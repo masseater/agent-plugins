@@ -2,8 +2,8 @@ import type { On } from "claude-code";
 import { expect, test } from "claude-code/testing";
 import type { Engine as TestEngine } from "claude-code/testing";
 
+import { awaited, runTest } from "./hooks.test.kit.js";
 import { BODY_REQUEST } from "./issue-reply.js";
-import { awaited, runTest } from "./kit.test.support.js";
 import { Array as Arr, Effect, String as Str, pipe } from "./vendor/effect.js";
 
 const quietSession = (on: On): void => {

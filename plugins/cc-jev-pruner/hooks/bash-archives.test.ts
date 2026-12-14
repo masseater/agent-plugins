@@ -9,8 +9,8 @@ import {
   runPlain,
   STDOUT,
   stdoutOf,
-} from "./bash.test.support.js";
-import type { Run, Setup } from "./bash.test.support.js";
+} from "./bash.test.kit.js";
+import type { Run, Setup } from "./bash.test.kit.js";
 import {
   Array as Arr,
   Effect,

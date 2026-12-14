@@ -5,7 +5,7 @@ import { collectToolCalls } from "./compaction-calls.js";
 import { resolveOptions } from "./compaction-options.js";
 import { fitState } from "./compaction-state.js";
 import type { HistoryEntry } from "./compaction-types.js";
-import { call, FILE_A, FIT, message, transcript } from "./compaction.test.support.js";
+import { call, FILE_A, FIT, message, transcript } from "./compaction.test.kit.js";
 import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 

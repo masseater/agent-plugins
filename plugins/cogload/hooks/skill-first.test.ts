@@ -2,7 +2,7 @@ import type { On } from "claude-code";
 import { expect, test } from "claude-code/testing";
 import type { Engine as TestEngine } from "claude-code/testing";
 
-import { awaited, commandOf, runTest } from "./kit.test.support.js";
+import { awaited, commandOf, runTest } from "./hooks.test.kit.js";
 import { COMMAND_RULES, FIGURE_SKILL, RULES } from "./skill-first.js";
 import { Array as Arr, Effect, String as Str, pipe } from "./vendor/effect.js";
 

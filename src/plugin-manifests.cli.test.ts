@@ -19,8 +19,9 @@ import {
 } from "effect";
 import { ChildProcess } from "effect/process";
 
-import { claude } from "./claude-cli.test.support.ts";
-import type { Ran } from "./claude-cli.test.support.ts";
+const { claude } = skillsTest;
+
+type Ran = Readonly<Effect.Success<ReturnType<typeof claude>>>;
 
 /** @hime5 skills.plugin-manifests-test.cli-minutes */
 const CLI_MINUTES = 10;

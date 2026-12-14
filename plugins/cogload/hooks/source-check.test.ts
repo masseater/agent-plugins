@@ -10,7 +10,7 @@ import {
   failedCall,
   runTest,
   withoutHost,
-} from "./kit.test.support.js";
+} from "./hooks.test.kit.js";
 import { CONFIDENT, candidatesOf, urlsIn } from "./source-check.js";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 

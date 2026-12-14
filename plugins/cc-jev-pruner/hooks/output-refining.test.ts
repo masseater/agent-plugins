@@ -16,8 +16,8 @@ import {
   runTest,
   scoringAll,
   trim,
-} from "./output.test.support.js";
-import { allKept, around, importantAsk, LAST, progressWith } from "./progress.test.support.js";
+} from "./output.test.kit.js";
+import { allKept, around, importantAsk, LAST, progressWith } from "./progress.test.kit.js";
 import { Array as Arr, Effect, Option, Ref, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-refining-test.error-at */

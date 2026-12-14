@@ -5,7 +5,7 @@ import { collectToolCalls } from "./compaction-calls.js";
 import { batchCalls, decideCall } from "./compaction-options.js";
 import type { CallAnswer, CallDecision } from "./compaction-options.js";
 import type { Message, ToolCall } from "./compaction-types.js";
-import { call, result, transcript } from "./compaction.test.support.js";
+import { call, result, transcript } from "./compaction.test.kit.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-decide-test.none */

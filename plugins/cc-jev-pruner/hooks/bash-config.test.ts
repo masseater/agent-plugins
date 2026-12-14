@@ -3,7 +3,7 @@ import { expect, test } from "claude-code/testing";
 import { jsonParsed } from "./backend.js";
 import { resolveBashConfig } from "./bash-config.js";
 import { looksSecret } from "./bash-secrets.js";
-import { hooked, runPlain } from "./bash.test.support.js";
+import { hooked, runPlain } from "./bash.test.kit.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-config-test.min-tokens */

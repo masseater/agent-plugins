@@ -16,8 +16,8 @@ import {
   result,
   scoredBy,
   secondKept,
-} from "./compaction-session.test.support.js";
-import { runTest } from "./output.test.support.js";
+} from "./compaction-session.test.kit.js";
+import { runTest } from "./output.test.kit.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-report-test.none */

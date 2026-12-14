@@ -1,44 +1,4 @@
-import { Array as Arr, Effect, Layer, Option, pipe } from "effect";
-
-import { choose } from "#hooks/index.ts";
-import { DEFAULT_BOUNDS, inspect } from "#jevgrep/source.ts";
-import type { Inspection } from "#jevgrep/source.ts";
-import { ParsersLive } from "#jevgrep/tree.ts";
-import type { Range } from "#jevgrep/types.ts";
-import { TypeScriptParserLive } from "#jevgrep/typescript-parser-live.ts";
-
-/** @hime5 cc-jev-pruner.jevgrep-source-test-support.parsing */
-export const Parsing = Layer.mergeAll(ParsersLive, TypeScriptParserLive);
-
-/** @hime5 cc-jev-pruner.jevgrep-source-test-support.summary */
-export interface Summary {
-  readonly mode: string;
-  readonly fallback: string;
-  readonly units: readonly string[];
-  readonly comments: readonly string[];
-}
-
-const lines = (range: Range): string => `${String(range.startLine)}-${String(range.endLine)}`;
-
-export const inspected = (path: string, source: string): ReturnType<typeof inspect> =>
-  inspect({ path, contentHash: "", source }, DEFAULT_BOUNDS);
-
-const unitLine = (unit: Inspection["units"][number]): string => {
-  const headers = pipe(unit.ownerHeaders, Arr.map(lines), Arr.join(","));
-  return `${unit.name} ${lines(unit.range)}${choose(Arr.isReadonlyArrayNonEmpty(unit.ownerHeaders), ` [${headers}]`, "")}`;
-};
-
-export const summarize = Effect.fn("summarize")(function* summarize(path: string, source: string) {
-  const inspection = yield* inspected(path, source);
-  return {
-    mode: inspection.mode,
-    fallback: Option.getOrElse(inspection.fallback, () => "none"),
-    units: pipe(inspection.units, Arr.map(unitLine)),
-    comments: pipe(inspection.comments, Arr.map(lines)),
-  } satisfies Summary;
-});
-
-/** @hime5 cc-jev-pruner.jevgrep-source-test-support.ts */
+/** @hime5 cc-jev-pruner.jevgrep-source-test-fixture.ts */
 export const TS = `// Keeps the shared settings.
 import { readFileSync } from "node:fs";
 
@@ -101,7 +61,7 @@ export default class {
 load("x");
 `;
 
-/** @hime5 cc-jev-pruner.jevgrep-source-test-support.tsx */
+/** @hime5 cc-jev-pruner.jevgrep-source-test-fixture.tsx */
 export const TSX = `import { useState } from "react";
 
 // A counter.
@@ -122,7 +82,7 @@ export class View extends Component<Props> {
 }
 `;
 
-/** @hime5 cc-jev-pruner.jevgrep-source-test-support.jsx */
+/** @hime5 cc-jev-pruner.jevgrep-source-test-fixture.jsx */
 export const JSX = `export const App = () => (
   <main>
     <h1>Title</h1>
@@ -135,7 +95,7 @@ function List({ items }) {
 }
 `;
 
-/** @hime5 cc-jev-pruner.jevgrep-source-test-support.js */
+/** @hime5 cc-jev-pruner.jevgrep-source-test-fixture.js */
 export const JS = `#!/usr/bin/env node
 // Entry point.
 "use strict";

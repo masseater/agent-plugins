@@ -4,7 +4,7 @@ import { answersOf, gatewayFrom } from "./decision.js";
 import type { Gateway } from "./decision.js";
 import { Engine } from "./engine.js";
 import type { EngineShape, EnvValues } from "./engine.js";
-import { runTest } from "./kit.test.support.js";
+import { runTest } from "./hooks.test.kit.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 const NO_ENV: EnvValues = {};

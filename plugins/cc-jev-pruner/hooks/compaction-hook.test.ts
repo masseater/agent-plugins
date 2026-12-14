@@ -2,12 +2,12 @@ import type { HttpResponse } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
 import { jsonParsed } from "./backend.js";
-import { answering, bodyOf } from "./bash.test.support.js";
+import { answering, bodyOf } from "./bash.test.kit.js";
 import { resolveHookConfig } from "./compaction-config.js";
 import { compactSession } from "./compaction-hook.js";
 import type { CompactOutcome } from "./compaction-session.js";
-import { DECIDED, TRANSCRIPT, handles, secondKept } from "./compaction-session.test.support.js";
-import { withEngine } from "./output.test.support.js";
+import { DECIDED, TRANSCRIPT, handles, secondKept } from "./compaction-session.test.kit.js";
+import { withEngine } from "./output.test.kit.js";
 import {
   Array as Arr,
   Effect,

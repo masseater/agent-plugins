@@ -14,7 +14,7 @@ import {
   run,
   THREE,
   TWO,
-} from "./history.test.support.js";
+} from "./history.test.kit.js";
 import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 

@@ -2,14 +2,14 @@ import type { CommandInfo, HttpResponse, On } from "claude-code";
 
 import { Effect, Record as Rec, Schema } from "./vendor/effect.js";
 
-/** @hime5 cogload.hooks.kit.test.support.options */
+/** @hime5 cogload.hooks.test-kit.options */
 export const OPTIONS = {
   options: { cloudflare_account_id: "account", cloudflare_api_token: "token" },
 };
 
-/** @hime5 cogload.hooks.kit.test.support.ok-status */
+/** @hime5 cogload.hooks.test-kit.ok-status */
 const OK_STATUS = 200;
-/** @hime5 cogload.hooks.kit.test.support.failed-status */
+/** @hime5 cogload.hooks.test-kit.failed-status */
 const FAILED_STATUS = 500;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
@@ -26,7 +26,7 @@ export const commandOf = (name: string): CommandInfo => ({
   source: "plugin",
 });
 
-/** @hime5 cogload.hooks.kit.test.support.absent */
+/** @hime5 cogload.hooks.test-kit.absent */
 const ABSENT: { readonly value?: undefined } = {};
 
 export const nothing = (): { readonly value: undefined } => ({ value: ABSENT.value });

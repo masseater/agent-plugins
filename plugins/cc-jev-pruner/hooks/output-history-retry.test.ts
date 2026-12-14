@@ -2,7 +2,7 @@ import { expect, test } from "claude-code/testing";
 
 import type { ConversationMessage } from "./bash-history.js";
 import { choose } from "./choose.js";
-import { historyTextOf, message, OUTPUT } from "./history.test.support.js";
+import { historyTextOf, message, OUTPUT } from "./history.test.kit.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
 import {
@@ -18,7 +18,7 @@ import {
   scoringAll,
   stateTokensOf,
   trim,
-} from "./output.test.support.js";
+} from "./output.test.kit.js";
 import { Array as Arr, Effect, Ref, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-history-retry-test.state-tokens */

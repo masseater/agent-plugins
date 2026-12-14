@@ -19,17 +19,17 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-output-test-support.none */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.none */
 export const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-output-test-support.one */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.one */
 export const ONE = 1;
-/** @hime5 cc-jev-pruner.hooks-output-test-support.keep */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.keep */
 export const KEEP = 0.9;
-/** @hime5 cc-jev-pruner.hooks-output-test-support.drop */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.drop */
 export const DROP = 0.1;
-/** @hime5 cc-jev-pruner.hooks-output-test-support.barely */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.barely */
 export const BARELY = 0.01;
-/** @hime5 cc-jev-pruner.hooks-output-test-support.overflow */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.overflow */
 export const OVERFLOW = 'Jev request failed (400): {"detail":{"error_type":"max_tokens_exceeded"}}';
 
 const missing = (): Promise<never> => Promise.reject(new Error("not available in tests"));
@@ -67,7 +67,7 @@ export const answersFor = (questions: Questions, score: (id: string) => number):
     ),
   );
 
-/** @hime5 cc-jev-pruner.hooks-output-test-support.counted */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.counted */
 export interface Counted {
   readonly ask: Ask;
   readonly calls: Effect.Effect<number>;
@@ -97,7 +97,7 @@ export const failingWith =
 
 export const stateTokensOf = (state: object): number => estimateStateTokens(jsonText(state));
 
-/** @hime5 cc-jev-pruner.hooks-output-test-support.trimming */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.trimming */
 export interface Trimming {
   readonly command: string;
   readonly goal: string;
@@ -150,7 +150,7 @@ export const contains = (text: string, part: string): boolean => Str.includes(pa
 export const lineAt = (lines: readonly string[], index: number): string =>
   Option.getOrElse(Arr.get(lines, index), () => "");
 
-/** @hime5 cc-jev-pruner.hooks-output-test-support.with-chunks */
+/** @hime5 cc-jev-pruner.hooks-output-test-kit.with-chunks */
 const WithChunks = Schema.Struct({
   chunks: Schema.Array(Schema.Struct({ id: Schema.String, text: Schema.String })),
   history: Schema.optional(Schema.Unknown),

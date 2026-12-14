@@ -16,16 +16,8 @@ import {
   runTest,
   scoringAll,
   trim,
-} from "./output.test.support.js";
-import {
-  allKept,
-  around,
-  DROP,
-  IMPORTANT,
-  KEEP,
-  LAST,
-  progressWith,
-} from "./progress.test.support.js";
+} from "./output.test.kit.js";
+import { allKept, around, DROP, IMPORTANT, KEEP, LAST, progressWith } from "./progress.test.kit.js";
 import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 

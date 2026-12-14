@@ -10,7 +10,7 @@ import {
   nothing,
   runTest,
   withoutHost,
-} from "./kit.test.support.js";
+} from "./hooks.test.kit.js";
 import { CONFIDENT } from "./short-report.js";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 

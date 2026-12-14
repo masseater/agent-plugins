@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
 import { jsonParsed } from "./backend.js";
-import { withEngine } from "./output.test.support.js";
+import { withEngine } from "./output.test.kit.js";
 import {
   REQUEST_LOG,
   REQUEST_LOG_IGNORE,

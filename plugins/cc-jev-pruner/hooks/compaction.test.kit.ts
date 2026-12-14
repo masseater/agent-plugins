@@ -1,9 +1,9 @@
 import type { Message } from "./compaction-types.js";
 import type { Ask } from "./jev.js";
-import { answersFor } from "./output.test.support.js";
+import { answersFor } from "./output.test.kit.js";
 import { Effect, Record as Rec, Ref, String as Str } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-compaction-test-support.file-lines */
+/** @hime5 cc-jev-pruner.hooks-compaction-test-kit.file-lines */
 const FILE_LINES = 50;
 
 export const message = (
@@ -17,7 +17,7 @@ export const message = (
   ...extra,
 });
 
-/** @hime5 cc-jev-pruner.hooks-compaction-test-support.calling */
+/** @hime5 cc-jev-pruner.hooks-compaction-test-kit.calling */
 export interface Calling {
   readonly tool: string;
   readonly input: Readonly<Record<string, unknown>>;
@@ -30,9 +30,9 @@ export const call = (id: string, calling: Calling): Message =>
 export const result = (id: string, text: string, isError = false): Message =>
   message("user", "", { toolResults: [{ tool_use_id: id, text, isError }] });
 
-/** @hime5 cc-jev-pruner.hooks-compaction-test-support.file-a */
+/** @hime5 cc-jev-pruner.hooks-compaction-test-kit.file-a */
 export const FILE_A = Str.repeat(FILE_LINES)("export const a = 1;\n");
-/** @hime5 cc-jev-pruner.hooks-compaction-test-support.file-b */
+/** @hime5 cc-jev-pruner.hooks-compaction-test-kit.file-b */
 export const FILE_B = Str.repeat(FILE_LINES)("export const b = 2;\n");
 
 export const transcript = (): readonly Message[] => [
@@ -48,7 +48,7 @@ export const transcript = (): readonly Message[] => [
   message("user", "go ahead"),
 ];
 
-/** @hime5 cc-jev-pruner.hooks-compaction-test-support.seen */
+/** @hime5 cc-jev-pruner.hooks-compaction-test-kit.seen */
 export interface Seen {
   readonly state: object;
   readonly questions: readonly string[];
@@ -62,7 +62,7 @@ export const fakeJev =
       Effect.as(answersFor(questions, answer)),
     );
 
-/** @hime5 cc-jev-pruner.hooks-compaction-test-support.fit */
+/** @hime5 cc-jev-pruner.hooks-compaction-test-kit.fit */
 export const FIT = {
   maxStateTokens: 25_000,
   preserveRecentMessages: 0,
