@@ -97,7 +97,7 @@ Cloudflare の使用量は `work-metrics cloudflare --days <n>` でリソース�
 
 Claude の API エラーとツール失敗は `work-metrics claude --dir <dir>` で見る。
 
-本番環境では Workers Issues に未捕捉例外・5xx レスポンス・エラーログが集約される。
+本番環境では Workers Issues に未捕捉例外・5xx レスポンス・エラーログが集約される。plover アプリのエラーは `worker-logs` の `issues` で読む。捕捉したエラーは Effect のログに cause 付きで書き、`console.error` は足さない。plover の website の Worker の Issues に入るのは、Worker 自身の未捕捉の例外と 5xx だけになる。
 
 ## 変更頻度
 

@@ -4,7 +4,7 @@ description: Cloudflare Workers でトレースや Issues の測定を設定す�
 
 # Cloudflare での測定
 
-[Workers tracing](https://web.archive.org/web/20261122023741/https://developers.cloudflare.com/workers/observability/traces/) は SDK なしで外向き `fetch`、KV・R2・D1、Durable Objects、他 Worker への呼び出しをスパンにする。[Workers Issues](https://web.archive.org/web/20261116063517/https://developers.cloudflare.com/workers/observability/issues/) は未捕捉の例外、5xx レスポンス、エラーログを issue にまとめる。Issues は既定で無効で、有効化後のトラフィックしか残らないため最初から有効にする。捕捉済みのエラーも載せたいときは `console.error()` で出す。
+[Workers tracing](https://web.archive.org/web/20261122023741/https://developers.cloudflare.com/workers/observability/traces/) は SDK なしで外向き `fetch`、KV・R2・D1、Durable Objects、他 Worker への呼び出しをスパンにする。[Workers Issues](https://web.archive.org/web/20261116063517/https://developers.cloudflare.com/workers/observability/issues/) は未捕捉の例外、5xx レスポンス、エラーログを issue にまとめる。Issues は既定で無効で、有効化後のトラフィックしか残らないため最初から有効にする。plover アプリのエラーは `worker-logs` の `issues` で読む。捕捉したエラーは Effect のログに cause 付きで書き、`console.error` は足さない。構造化ログの中のスタックの文字列は Issues に検出されないので、plover の website の Worker の Issues に入るのは Worker 自身の未捕捉の例外と 5xx だけになる。
 
 Effect のアプリには [`@r_masseater/workers-otel`](github:masseater/ecosystems/libs/workers-otel) を入れ（`plover` アプリは組み込み済み）、Effect はすべて付属の `run` か `runner` で実行する。Effect のスパンがプラットフォーム標準のスパンと 1 本のトレースにまとまるので、トレーサーやスパン用ミドルウェアを自作しない。
 
