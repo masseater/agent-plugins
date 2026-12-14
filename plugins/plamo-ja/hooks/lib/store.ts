@@ -25,8 +25,11 @@ const HALF = 2;
 /** @hime5 plamo-ja.hooks.lib.store.none */
 const NONE = 0;
 
+/** @hime5 plamo-ja.hooks.lib.store.rewrite */
+const Rewrite = Schema.Literals(["unknown", "ok", "refused"]);
+
 /** @hime5 plamo-ja.hooks.lib.store.rewrite-mode */
-export type RewriteMode = "unknown" | "ok" | "refused";
+export type RewriteMode = typeof Rewrite.Type;
 
 /** @hime5 plamo-ja.hooks.lib.store.store */
 export interface Store {
@@ -37,8 +40,6 @@ export interface Store {
 const Pairs = Schema.Array(TranslationPairSchema);
 /** @hime5 plamo-ja.hooks.lib.store.digests */
 const Digests = Schema.Array(Schema.String);
-/** @hime5 plamo-ja.hooks.lib.store.rewrite */
-const Rewrite = Schema.Literals(["ok", "refused"]);
 const encodeTexts = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(Schema.String)));
 
 const sizeOf = (pair: TranslationPair): number => pair.en.length + pair.ja.length;
@@ -85,8 +86,11 @@ const digestOf = Effect.fn("digestOf")(function* digestOf(texts: readonly string
  */
 export type StoreError = KeyValueStore.KeyValueStoreError | SqlError.SqlError;
 
-/** @hime5 plamo-ja.hooks.lib.store.store-services */
-type StoreServices = FileSystem.FileSystem | Path.Path;
+/**
+ * @hime5 plamo-ja.hooks.lib.store.store-services
+ * @internal
+ */
+export type StoreServices = FileSystem.FileSystem | Path.Path;
 
 const storeFile = Effect.fn("storeFile")(function* storeFile(store: Store) {
   const path = yield* Path.Path;

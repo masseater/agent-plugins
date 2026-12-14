@@ -30,7 +30,7 @@ export {
 } from "./task-graph.ts";
 export type { Graph } from "./task-graph.ts";
 export { batchUrl, completeLines, destination, toolEvent } from "./telemetry.ts";
-export type { Cursor, Destination, TelemetryEvent } from "./telemetry.ts";
+export type { Destination, TelemetryEvent } from "./telemetry.ts";
 export { keyOf } from "./skill-body.ts";
 export { lastReportLine, threadIdFromTranscript } from "./thread-transcript.ts";
 export { readTranscriptReads } from "./transcript-reads.ts";
