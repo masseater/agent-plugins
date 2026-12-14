@@ -89,4 +89,4 @@ description: スキル文書を書くときの構成と表現の基準を確認�
 
 ## 書式
 
-frontmatter に置く項目、前提スキルの書き方、コードと出典へのリンクの形は方言 mdlct が決め、`mdlct check` が検査する。書式は [mdlct のスキル](https://github.com/masseater/ecosystems/blob/74b5bd8b7a1dd8b9bbcc53bf2d1a2f956f008da1/libs/mdlct/skills/check-skill-dialect/SKILL.md) に従う。
+frontmatter に置く項目、前提スキルの書き方、コードと出典へのリンクの形は方言 mdlct が決め、`y8`（`mdlct` プリセット）が検査する。書式は [mdlct のスキル](https://github.com/masseater/ecosystems/blob/74b5bd8b7a1dd8b9bbcc53bf2d1a2f956f008da1/libs/mdlct/skills/check-skill-dialect/SKILL.md) に従う。

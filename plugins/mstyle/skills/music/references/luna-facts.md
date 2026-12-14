@@ -8,7 +8,7 @@ SDK 3.1.2（ベータ）と LUNA の組み合わせで確かめた挙動をま�
 
 `ua-builder` は Add On 向けコマンド（`new`・`serve`・`test`・`install`・`pack`・`probe`・`doctor`・`tree`）に限られ、セッションを編集するサブコマンドはない。
 
-`Luna.connect()` は素の Node 22 で動作し、LUNA 起動中は `127.0.0.1:4718` のエンジンへつながる。`luna.sessions.items` は配列ではないため `luna.session()` を使うこと。
+`Luna.connect()` は素の Node 22 で動作し、LUNA 起動中のローカルエンジンへつながる。`luna.sessions.items` は配列ではないため `luna.session()` を使うこと。
 
 `luna.plugins.items` にはそのマシンへ導入済みのプラグインだけが並ぶ。Windows の LUNA に入っているインストゥルメントは Polymax だけで、サンプラーとドラムマシンは同梱されていなかった。
 
