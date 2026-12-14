@@ -2,7 +2,8 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Option } from "effect";
 
 import { embeddedTypes } from "./embedded-types.ts";
-import { TYPES, binaryWith } from "./zstd.test.support.ts";
+
+const { TYPES, binaryWith } = skillsTest;
 
 describe("embeddedTypes", () => {
   it.effect("finds the declarations among other compressed files", () =>

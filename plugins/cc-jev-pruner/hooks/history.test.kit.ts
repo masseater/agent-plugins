@@ -2,13 +2,13 @@ import { jsonText } from "./backend.js";
 import type { ConversationMessage, OutputHistoryCall, OutputHistoryEntry } from "./bash-history.js";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-history-test-support.none */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.none */
 export const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-history-test-support.one */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.one */
 export const ONE = 1;
-/** @hime5 cc-jev-pruner.hooks-history-test-support.two */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.two */
 export const TWO = 2;
-/** @hime5 cc-jev-pruner.hooks-history-test-support.three */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.three */
 export const THREE = 3;
 
 export const message = (
@@ -55,18 +55,18 @@ export const resultOf = (entry: Option.Option<OutputHistoryEntry>): string =>
     Option.getOrElse(() => ""),
   );
 
-/** @hime5 cc-jev-pruner.hooks-history-test-support.lines */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.lines */
 const LINES = 200;
-/** @hime5 cc-jev-pruner.hooks-history-test-support.words */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.words */
 const WORDS = 55;
 
-/** @hime5 cc-jev-pruner.hooks-history-test-support.output */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.output */
 export const OUTPUT = Arr.join(
   Arr.makeBy(LINES, (index) => `module ${String(index)}: ${Str.repeat(WORDS)("cache ")}`),
   "\n",
 );
 
-/** @hime5 cc-jev-pruner.hooks-history-test-support.with-history */
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.with-history */
 const WithHistory = Schema.Struct({ history: Schema.Unknown });
 const decodeHistory = Schema.decodeUnknownOption(WithHistory);
 

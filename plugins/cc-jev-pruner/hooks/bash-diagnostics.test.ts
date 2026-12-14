@@ -10,8 +10,8 @@ import {
   runPlain,
   STDOUT,
   stdoutOf,
-} from "./bash.test.support.js";
-import type { Run, Setup } from "./bash.test.support.js";
+} from "./bash.test.kit.js";
+import type { Run, Setup } from "./bash.test.kit.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.none */

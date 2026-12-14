@@ -8,22 +8,22 @@ import {
   linesOf,
   ONE,
   repeated,
-} from "./output.test.support.js";
+} from "./output.test.kit.js";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-progress-test-support.lines */
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.lines */
 export const LINES = 1800;
-/** @hime5 cc-jev-pruner.hooks-progress-test-support.last */
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.last */
 export const LAST = 1799;
-/** @hime5 cc-jev-pruner.hooks-progress-test-support.words */
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.words */
 const WORDS = 5;
-/** @hime5 cc-jev-pruner.hooks-progress-test-support.keep */
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.keep */
 export const KEEP = 0.99;
-/** @hime5 cc-jev-pruner.hooks-progress-test-support.drop */
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.drop */
 export const DROP = 0.01;
-/** @hime5 cc-jev-pruner.hooks-progress-test-support.near */
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.near */
 const NEAR = 0.12;
-/** @hime5 cc-jev-pruner.hooks-progress-test-support.important */
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.important */
 export const IMPORTANT = /ERROR|Exit status/u;
 
 export const progressWith = (replacements: ReadonlyMap<number, string>): readonly string[] =>

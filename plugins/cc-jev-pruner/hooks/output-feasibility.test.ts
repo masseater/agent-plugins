@@ -15,8 +15,8 @@ import {
   scoring,
   scoringAll,
   trim,
-} from "./output.test.support.js";
-import type { Trimming } from "./output.test.support.js";
+} from "./output.test.kit.js";
+import type { Trimming } from "./output.test.kit.js";
 import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "./vendor/effect.js";
 

@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
 import { jsonText } from "./backend.js";
-import { archiveWrites, hooked, runPlain } from "./bash.test.support.js";
+import { archiveWrites, hooked, runPlain } from "./bash.test.kit.js";
 import type { Engine } from "./engine.js";
 import type { Ask } from "./jev.js";
 import type { TrimFailure } from "./output-trim.js";
@@ -17,7 +17,7 @@ import {
   runTest,
   scoringAll,
   trim,
-} from "./output.test.support.js";
+} from "./output.test.kit.js";
 import { estimateTokens } from "./tokens.js";
 import {
   Array as Arr,

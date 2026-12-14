@@ -11,9 +11,9 @@ import {
   pipe,
 } from "effect";
 
-import { repositoryWithMod } from "#/mod-fixture.test.support.ts";
-
 import { checkModVendor } from "./mod-vendor.ts";
+
+const { repositoryWithMod } = skillsTest;
 
 /** @hime5 skills.mod-vendor-mod-vendor-test.register */
 const REGISTER =

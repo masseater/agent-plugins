@@ -5,10 +5,10 @@ import { reductionRatio } from "./compaction-apply.js";
 import { collectToolCalls } from "./compaction-calls.js";
 import { fitState } from "./compaction-state.js";
 import { compact } from "./compaction.js";
-import { FIT, fakeJev, message, transcript } from "./compaction.test.support.js";
-import type { Seen } from "./compaction.test.support.js";
+import { FIT, fakeJev, message, transcript } from "./compaction.test.kit.js";
+import type { Seen } from "./compaction.test.kit.js";
 import { answersOf } from "./jev.js";
-import { runTest } from "./output.test.support.js";
+import { runTest } from "./output.test.kit.js";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-run-test.none */

@@ -3,9 +3,11 @@ import { describe, expect, layer } from "@effect/vitest";
 import type { PlatformError } from "effect";
 import { Array as Arr, Duration, Effect, FileSystem, Option, Path, pipe } from "effect";
 
-import { claude } from "./claude-cli.test.support.ts";
-import type { Ran } from "./claude-cli.test.support.ts";
 import { modsIn } from "./mods.ts";
+
+const { claude } = skillsTest;
+
+type Ran = Readonly<Effect.Success<ReturnType<typeof claude>>>;
 
 /** @hime5 skills.distributed-mods-test.passed */
 const PASSED = 0;

@@ -22,7 +22,7 @@ import {
   scoringAll,
   stateTokensOf,
   trim,
-} from "./output.test.support.js";
+} from "./output.test.kit.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.items */

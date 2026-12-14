@@ -18,7 +18,7 @@ import {
   runTest,
   stateTokensOf,
   trim,
-} from "./output.test.support.js";
+} from "./output.test.kit.js";
 import { Array as Arr, Effect, Option, Record as Rec, Ref, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-ordering-test.lines */

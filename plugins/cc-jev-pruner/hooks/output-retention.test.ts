@@ -21,7 +21,7 @@ import {
   scoringAll,
   splitLines,
   trim,
-} from "./output.test.support.js";
+} from "./output.test.kit.js";
 import { estimateTokens } from "./tokens.js";
 import {
   Array as Arr,

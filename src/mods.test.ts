@@ -2,8 +2,9 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Effect, Path } from "effect";
 
-import { repositoryWithMod } from "./mod-fixture.test.support.ts";
 import { modDirectoriesOf, modsIn } from "./mods.ts";
+
+const { repositoryWithMod } = skillsTest;
 
 /** @hime5 skills.mods-test.lists-only-mods */
 const listsOnlyMods = Effect.gen(function* listsOnlyMods() {

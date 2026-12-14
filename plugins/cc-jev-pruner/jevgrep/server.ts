@@ -4,9 +4,8 @@ import { McpProtocol, McpServer } from "effect/ai";
 import { Digest } from "effect/crypto";
 
 import { Handlers } from "#jevgrep/handlers.ts";
+import { ParsingLive } from "#jevgrep/parsing.ts";
 import { JevgrepTools } from "#jevgrep/tools.ts";
-import { ParsersLive } from "#jevgrep/tree.ts";
-import { TypeScriptParserLive } from "#jevgrep/typescript-parser-live.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-server.server */
 const Server = McpServer.layerStdio({
@@ -19,5 +18,5 @@ const Server = McpServer.layerStdio({
 
 runMainWith({
   serviceName: "jevgrep",
-  services: Layer.mergeAll(Digest.layerWebCrypto, ParsersLive, TypeScriptParserLive),
+  services: Layer.mergeAll(Digest.layerWebCrypto, ParsingLive),
 })(Server.pipe(Layer.launch));

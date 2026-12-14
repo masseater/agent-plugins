@@ -3,7 +3,7 @@ import { expect, test } from "claude-code/testing";
 import type { Engine as TestEngine } from "claude-code/testing";
 
 import { REVIEW_SKILL } from "./artifact-review.js";
-import { awaited, commandOf, runTest } from "./kit.test.support.js";
+import { awaited, commandOf, runTest } from "./hooks.test.kit.js";
 import { Array as Arr, Effect, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.artifact-review.test.stop */

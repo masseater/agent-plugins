@@ -1,8 +1,42 @@
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { JS, JSX, Parsing, TS, TSX, inspected, summarize } from "./source.test.support.ts";
+import { choose } from "#hooks/index.ts";
+
+import { ParsingLive } from "./parsing.ts";
+import { JS, JSX, TS, TSX } from "./source.test.fixture.ts";
+import { DEFAULT_BOUNDS, inspect } from "./source.ts";
+import type { Inspection } from "./source.ts";
 import { bytesOf, decoded } from "./text.ts";
+import type { Range } from "./types.ts";
+
+/** @hime5 cc-jev-pruner.jevgrep-source-test.summary */
+interface Summary {
+  readonly mode: string;
+  readonly fallback: string;
+  readonly units: readonly string[];
+  readonly comments: readonly string[];
+}
+
+const lines = (range: Range): string => `${String(range.startLine)}-${String(range.endLine)}`;
+
+const inspected = (path: string, source: string): ReturnType<typeof inspect> =>
+  inspect({ path, contentHash: "", source }, DEFAULT_BOUNDS);
+
+const unitLine = (unit: Inspection["units"][number]): string => {
+  const headers = pipe(unit.ownerHeaders, Arr.map(lines), Arr.join(","));
+  return `${unit.name} ${lines(unit.range)}${choose(Arr.isReadonlyArrayNonEmpty(unit.ownerHeaders), ` [${headers}]`, "")}`;
+};
+
+const summarize = Effect.fn("summarize")(function* summarize(path: string, source: string) {
+  const inspection = yield* inspected(path, source);
+  return {
+    mode: inspection.mode,
+    fallback: Option.getOrElse(inspection.fallback, () => "none"),
+    units: pipe(inspection.units, Arr.map(unitLine)),
+    comments: pipe(inspection.comments, Arr.map(lines)),
+  } satisfies Summary;
+});
 
 /** @hime5 cc-jev-pruner.jevgrep-source-test.ts-units */
 const TS_UNITS = [
@@ -67,7 +101,7 @@ const modesOf = (
     { concurrency: 1 },
   );
 
-layer(Parsing)("inspect for TypeScript", (it) => {
+layer(ParsingLive)("inspect for TypeScript", (it) => {
   it.effect("splits TypeScript into declarations, class members and comments", () =>
     Effect.gen(function* splits() {
       const summary = yield* summarize("src/store.ts", TS);
@@ -117,7 +151,7 @@ layer(Parsing)("inspect for TypeScript", (it) => {
   );
 });
 
-layer(Parsing)("inspect variants", (it) => {
+layer(ParsingLive)("inspect variants", (it) => {
   it.effect("parses .mts and .cts as TypeScript and picks the variant from the extension", () =>
     Effect.gen(function* variants() {
       const modes = yield* modesOf([
@@ -137,7 +171,7 @@ layer(Parsing)("inspect variants", (it) => {
   );
 });
 
-layer(Parsing)("inspect fallbacks", (it) => {
+layer(ParsingLive)("inspect fallbacks", (it) => {
   it.effect("falls back to text on syntax errors but keeps the comments", () =>
     Effect.gen(function* broken() {
       const source = "// Broken.\nexport function broken( {\n  return 1;\n}\n/* after */\n";
@@ -170,7 +204,7 @@ layer(Parsing)("inspect fallbacks", (it) => {
   );
 });
 
-layer(Parsing)("inspect units", (it) => {
+layer(ParsingLive)("inspect units", (it) => {
   it.effect("keeps a file of only comments as one text unit", () =>
     Effect.gen(function* comments() {
       const summary = yield* summarize("src/notes.ts", "// one\n/* two\n   three */\n");

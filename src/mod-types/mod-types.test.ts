@@ -2,10 +2,9 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Effect, FileSystem, Path } from "effect";
 
-import { repositoryWithMod } from "#/mod-fixture.test.support.ts";
-
 import { writeModTypes } from "./mod-types.ts";
-import { TYPES, binaryWith } from "./zstd.test.support.ts";
+
+const { repositoryWithMod, TYPES, binaryWith } = skillsTest;
 
 /** @hime5 skills.mod-types-mod-types-test.written */
 const WRITTEN = `// Written by Claude Code 2.1.0.\n${TYPES}`;

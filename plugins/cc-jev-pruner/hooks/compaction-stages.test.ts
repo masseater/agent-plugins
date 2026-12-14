@@ -5,7 +5,7 @@ import { collectToolCalls } from "./compaction-calls.js";
 import { fitState } from "./compaction-state.js";
 import type { HistoryTooLarge } from "./compaction-state.js";
 import type { FittedState, HistoryEntry, Message } from "./compaction-types.js";
-import { call, FIT, message, result } from "./compaction.test.support.js";
+import { call, FIT, message, result } from "./compaction.test.kit.js";
 import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 

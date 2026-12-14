@@ -21,7 +21,7 @@ import {
   scoringAll,
   stateTokensOf,
   trim,
-} from "./output.test.support.js";
+} from "./output.test.kit.js";
 import {
   Array as Arr,
   Effect,

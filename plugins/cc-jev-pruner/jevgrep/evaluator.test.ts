@@ -1,11 +1,15 @@
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, Option, Ref } from "effect";
+import { Array as Arr, Effect, Option, Ref, Schema } from "effect";
 import { Digest } from "effect/crypto";
 import { TestClock } from "effect/testing";
 
-import type { HttpReply } from "./evaluator-attempts.ts";
-import { configFor, fakeSend, memoryCache, reply } from "./evaluator.test.support.ts";
+import { backendFrom, jsonText } from "#hooks/index.ts";
+import type { JevBackend } from "#hooks/index.ts";
+
+import type { Cache } from "./cache.ts";
+import type { EvaluatorConfig, HttpReply, Send } from "./evaluator-attempts.ts";
 import { makeEvaluator } from "./evaluator.ts";
+import type { Answers } from "./provider-reply.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-evaluator-test.ok */
 const OK = 200;
@@ -19,6 +23,88 @@ const ONCE = 1;
 const TWICE = 2;
 /** @hime5 cc-jev-pruner.jevgrep-evaluator-test.request */
 const REQUEST = { state: { query: "events" }, questions: { useful: "Is the source useful?" } };
+
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.failed */
+const FAILED = 500;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.ok-end */
+const OK_END = 300;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.limit */
+const LIMIT = 100;
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.next */
+const NEXT = 1;
+const decodeBody = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
+
+const BACKEND: JevBackend = backendFrom(
+  { openrouter_api_key: "secret-key" },
+  {
+    OPENROUTER_API_KEY: "",
+    OPENROUTER_MODEL: "",
+    CC_JEV_TEACHER_ALLOW_TRAINING: "",
+    GITHUB_ACTIONS: "",
+    CLAUDE_CODE_REMOTE: "",
+  },
+  { project: "app", hook: "jevgrep", sessionId: "" },
+);
+
+const reply = (status: number, body: unknown): HttpReply => ({
+  status,
+  ok: status >= OK && status < OK_END,
+  text: jsonText(body),
+  retryAfter: Option.none(),
+});
+
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.sent */
+interface Sent {
+  readonly url: string;
+  readonly body: unknown;
+}
+
+/** @hime5 cc-jev-pruner.jevgrep-evaluator-test.fake */
+interface Fake {
+  readonly send: Send;
+  readonly sent: Ref.Ref<readonly Sent[]>;
+}
+
+const fakeSend = Effect.fn("fakeSend")(function* fakeSend(replies: readonly HttpReply[]) {
+  const queue = yield* Ref.make(replies);
+  const sent = yield* Ref.make<readonly Sent[]>([]);
+  const send: Send = (request) =>
+    Ref.update(sent, (all) => [
+      ...all,
+      { url: request.url, body: Option.getOrNull(decodeBody(request.body)) },
+    ]).pipe(
+      Effect.andThen(
+        Ref.modify(queue, (left) => [
+          Option.getOrElse(Arr.head(left), () => reply(FAILED, { error: "no more replies" })),
+          Arr.drop(left, NEXT),
+        ]),
+      ),
+    );
+  return { send, sent } satisfies Fake;
+});
+
+const memoryCache = Effect.fn("memoryCache")(function* memoryCache() {
+  const entries = yield* Ref.make<Readonly<Record<string, Answers>>>({});
+  return {
+    get: (key: string): Effect.Effect<Option.Option<Answers>> =>
+      entries.pipe(
+        Ref.get,
+        Effect.map((all) => Option.fromUndefinedOr(all[key])),
+      ),
+    put: (key: string, answers: Answers): Effect.Effect<void> =>
+      Ref.update(entries, (all) => ({ ...all, [key]: answers })),
+    issues: Effect.succeed([]),
+  } satisfies Cache;
+});
+
+const configFor = (fake: Fake, cache: Cache): EvaluatorConfig => ({
+  backend: BACKEND,
+  cache,
+  policyVersion: "{}",
+  requestLimit: LIMIT,
+  send: fake.send,
+  onRequest: () => Effect.void,
+});
 
 const evaluatorWith = Effect.fn("evaluatorWith")(function* evaluatorWith(
   replies: readonly HttpReply[],
