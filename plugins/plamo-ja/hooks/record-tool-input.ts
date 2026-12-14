@@ -5,6 +5,7 @@ import { Digest } from "effect/crypto";
 import {
   isActive,
   toolCall,
+  Rewrite,
   rewriteMode,
   setRewriteMode,
   wasIssued,
@@ -21,7 +22,7 @@ const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
     return false;
   }
   const mode = yield* rewriteMode(store, sessionId);
-  return mode === "unknown";
+  return mode === Rewrite.enums.unknown;
 });
 
 /**
@@ -55,7 +56,7 @@ export const recordToolInput = defineHook({
         Effect.succeed(unknown),
       );
       yield* Effect.when(
-        setRewriteMode(store, sessionId, "ok"),
+        setRewriteMode(store, sessionId, Rewrite.enums.ok),
         issued.pipe(Option.contains(true), Effect.succeed),
       );
       return {};

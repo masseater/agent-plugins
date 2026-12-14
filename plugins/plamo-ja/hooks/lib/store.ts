@@ -26,9 +26,8 @@ const HALF = 2;
 const NONE = 0;
 
 /** @hime5 plamo-ja.hooks.lib.store.rewrite */
-const Rewrite = Schema.Literals(["unknown", "ok", "refused"]);
+export const Rewrite = Schema.Enum({ unknown: "unknown", ok: "ok", refused: "refused" } as const);
 
-/** @hime5 plamo-ja.hooks.lib.store.rewrite-mode */
 export type RewriteMode = typeof Rewrite.Type;
 
 /** @hime5 plamo-ja.hooks.lib.store.store */
@@ -273,7 +272,7 @@ export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
   const mode = yield* readIn(store, read);
   return pipe(
     Option.flatten(mode),
-    Option.getOrElse((): RewriteMode => "unknown"),
+    Option.getOrElse((): RewriteMode => Rewrite.enums.unknown),
   );
 });
 
@@ -281,7 +280,7 @@ export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
 export const setRewriteMode = Effect.fn("setRewriteMode")(function* setRewriteMode(
   store: Store,
   sessionId: string,
-  mode: Exclude<RewriteMode, "unknown">,
+  mode: Exclude<RewriteMode, typeof Rewrite.enums.unknown>,
 ) {
   const modes = storeOf(Rewrite);
   yield* writeIn(
