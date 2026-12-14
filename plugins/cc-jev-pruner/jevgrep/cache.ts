@@ -1,3 +1,4 @@
+import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
 import {
   Array as Arr,
   Clock,
@@ -10,25 +11,24 @@ import {
   Schema,
   pipe,
 } from "effect";
+import { SqlClient, SqlSchema } from "effect/sql";
 
 import { choose } from "#hooks/index.ts";
 import type { Answers } from "#jevgrep/provider-reply.ts";
 import type { Tally } from "#jevgrep/types.ts";
 
-/** @hime5 cc-jev-pruner.jevgrep-cache.schema-version */
-const SCHEMA_VERSION = 1;
 /** @hime5 cc-jev-pruner.jevgrep-cache.day-ms */
 const DAY_MS = 86_400_000;
 /** @hime5 cc-jev-pruner.jevgrep-cache.ttl-days */
 const TTL_DAYS = 7;
 /** @hime5 cc-jev-pruner.jevgrep-cache.ttl-ms */
 const TTL_MS = DAY_MS * TTL_DAYS;
-/** @hime5 cc-jev-pruner.jevgrep-cache.max-entry-bytes */
-const MAX_ENTRY_BYTES = 1_048_576;
 /** @hime5 cc-jev-pruner.jevgrep-cache.none */
 const NONE = 0;
 /** @hime5 cc-jev-pruner.jevgrep-cache.one */
 const ONE = 1;
+/** @hime5 cc-jev-pruner.jevgrep-cache.store-file */
+const STORE_FILE = "cache.db";
 
 /** @hime5 cc-jev-pruner.jevgrep-cache.cache */
 export interface Cache {
@@ -37,17 +37,15 @@ export interface Cache {
   readonly issues: Effect.Effect<readonly Tally[]>;
 }
 
-/** @hime5 cc-jev-pruner.jevgrep-cache.entry */
-const Entry = Schema.Struct({
-  schema: Schema.Literal(SCHEMA_VERSION),
-  createdAt: Schema.Finite,
-  answers: Schema.Record(Schema.String, Schema.Finite),
-});
+/** @hime5 cc-jev-pruner.jevgrep-cache.answers-json */
+const AnswersJson = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Finite));
+const encodeAnswers = Schema.encodeEffect(AnswersJson);
 
-/** @hime5 cc-jev-pruner.jevgrep-cache.entry-json */
-const EntryJson = Schema.fromJsonString(Entry);
-const decodeEntry = Schema.decodeUnknownOption(EntryJson);
-const encodeEntry = Schema.encodeOption(EntryJson);
+/** @hime5 cc-jev-pruner.jevgrep-cache.entry-row */
+const EntryRow = Schema.Struct({ created_at: Schema.Finite, answers: AnswersJson });
+
+/** @hime5 cc-jev-pruner.jevgrep-cache.entry-request */
+const EntryRequest = Schema.Struct({ key: Schema.String });
 
 /** @hime5 cc-jev-pruner.jevgrep-cache.issues */
 type Issues = Ref.Ref<Readonly<Record<string, number>>>;
@@ -60,74 +58,50 @@ const warned = (issues: Issues, kind: string): Effect.Effect<void> =>
 
 /** @hime5 cc-jev-pruner.jevgrep-cache.store */
 interface Store {
-  readonly fs: FileSystem.FileSystem;
-  readonly entries: string;
+  readonly file: string;
   readonly issues: Issues;
-  readonly path: Path.Path;
 }
 
-const fileOf = (store: Store, key: string): string => store.path.join(store.entries, `${key}.json`);
-
-const freshAnswers = (text: string, now: number): Option.Option<Answers> =>
-  pipe(
-    decodeEntry(text),
-    Option.filter((entry) => now - entry.createdAt <= TTL_MS),
-    Option.map((entry) => entry.answers),
-  );
+/** @hime5 cc-jev-pruner.jevgrep-cache.table */
+const table = Effect.gen(function* tableOf() {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`CREATE TABLE IF NOT EXISTS entries (key TEXT PRIMARY KEY, created_at INTEGER NOT NULL, answers TEXT NOT NULL)`;
+  return sql;
+});
 
 const readEntry = Effect.fn("readEntry")(function* readEntry(store: Store, key: string) {
-  const file = fileOf(store, key);
-  const info = yield* store.fs.stat(file);
-  if (info.type !== "File" || Number(info.size) > MAX_ENTRY_BYTES) {
-    yield* warned(store.issues, "cache_corrupt");
-    return Option.none<Answers>();
-  }
-  const text = yield* store.fs.readFileString(file);
+  const sql = yield* table;
+  const one = SqlSchema.findOneOption({
+    Request: EntryRequest,
+    Result: EntryRow,
+    execute: (request) => sql`SELECT created_at, answers FROM entries WHERE key = ${request.key}`,
+  });
   const now = yield* Clock.currentTimeMillis;
-  const corrupt = Option.isNone(decodeEntry(text));
-  yield* choose(corrupt, warned(store.issues, "cache_corrupt"), Effect.void);
-  return freshAnswers(text, now);
-});
-
-const writeEntry = Effect.fn("writeEntry")(function* writeEntry(
-  store: Store,
-  key: string,
-  answers: Answers,
-) {
-  const createdAt = yield* Clock.currentTimeMillis;
-  const text = encodeEntry({ schema: SCHEMA_VERSION, createdAt, answers });
-  if (Option.isNone(text)) {
-    return;
-  }
-  const file = fileOf(store, key);
-  const pending = `${file}.${String(createdAt)}.pending`;
-  yield* store.fs.writeFileString(pending, text.value);
-  yield* store.fs.rename(pending, file);
-});
-
-const pruneExpired = Effect.fn("pruneExpired")(function* pruneExpired(store: Store) {
-  const names = yield* store.fs.readDirectory(store.entries);
-  const now = yield* Clock.currentTimeMillis;
-  yield* Effect.forEach(
-    names,
-    (name) => {
-      const file = store.path.join(store.entries, name);
-      return store.fs.stat(file).pipe(
-        Effect.flatMap((info) =>
-          pipe(
-            info.mtime,
-            Option.filter((modified) => now - modified.getTime() > TTL_MS),
-            Option.match({
-              onNone: () => Effect.void,
-              onSome: () => store.fs.remove(file),
-            }),
-          ),
-        ),
-        Effect.ignore,
-      );
-    },
-    { concurrency: 1, discard: true },
+  const entry = yield* one({ key }).pipe(
+    Effect.catchTag("SchemaError", () =>
+      warned(store.issues, "cache_corrupt").pipe(Effect.as(Option.none<typeof EntryRow.Type>())),
+    ),
   );
+  return pipe(
+    entry,
+    Option.filter((found) => now - found.created_at <= TTL_MS),
+    Option.map((found): Answers => found.answers),
+  );
+});
+
+const writeEntry = Effect.fn("writeEntry")(function* writeEntry(key: string, answers: Answers) {
+  const sql = yield* table;
+  const createdAt = yield* Clock.currentTimeMillis;
+  const text = yield* encodeAnswers(answers);
+  const row = { key, created_at: createdAt, answers: text };
+  yield* sql`INSERT INTO entries ${sql.insert(row)}
+    ON CONFLICT (key) DO UPDATE SET created_at = excluded.created_at, answers = excluded.answers`;
+});
+
+const pruneExpired = Effect.fn("pruneExpired")(function* pruneExpired() {
+  const sql = yield* table;
+  const now = yield* Clock.currentTimeMillis;
+  yield* sql`DELETE FROM entries WHERE created_at < ${now - TTL_MS}`;
 });
 
 const tallies = (counts: Readonly<Record<string, number>>): readonly Tally[] =>
@@ -141,23 +115,27 @@ export const makeCache = Effect.fn("makeCache")(function* makeCache(directory: s
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const issues: Issues = yield* Ref.make<Readonly<Record<string, number>>>({});
-  const entries = path.join(directory, "entries");
-  const ready = yield* fs.makeDirectory(entries, { recursive: true }).pipe(
+  const store: Store = { file: path.join(directory, STORE_FILE), issues };
+  const stored = withSqliteStore({ file: store.file });
+  const ready = yield* fs.makeDirectory(directory, { recursive: true }).pipe(
+    Effect.andThen(pruneExpired().pipe(stored)),
     Effect.as(true),
     Effect.orElseSucceed(() => false),
   );
-  const store: Store = { fs, entries, issues, path };
-  yield* choose(
-    ready,
-    pruneExpired(store).pipe(Effect.ignore),
-    warned(issues, "cache_unavailable"),
-  );
+  yield* choose(ready, Effect.void, warned(issues, "cache_unavailable"));
   return {
     get: (key: string): Effect.Effect<Option.Option<Answers>> =>
-      readEntry(store, key).pipe(Effect.orElseSucceed(() => Option.none<Answers>())),
+      readEntry(store, key).pipe(
+        stored,
+        Effect.orElseSucceed(() => Option.none<Answers>()),
+      ),
     put: (key: string, answers: Answers): Effect.Effect<void> =>
-      writeEntry(store, key, answers).pipe(
-        Effect.catchTag("PlatformError", () => warned(issues, "cache_unavailable")),
+      writeEntry(key, answers).pipe(
+        stored,
+        Effect.catchTags({
+          SqlError: () => warned(issues, "cache_unavailable"),
+          SchemaError: () => warned(issues, "cache_unavailable"),
+        }),
       ),
     issues: issues.pipe(Ref.get, Effect.map(tallies)),
   } satisfies Cache;

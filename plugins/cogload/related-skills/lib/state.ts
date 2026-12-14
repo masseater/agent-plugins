@@ -1,16 +1,16 @@
 import { tmpdir } from "node:os";
 
-import { Array as Arr, Config, Effect, FileSystem, Path, Schema, String as Str } from "effect";
+import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import { Array as Arr, Config, Effect, Option, Path, Schema } from "effect";
+import { KeyValueStore } from "effect/persistence";
+import type { SqlError } from "effect/sql";
 
-/** @hime5 cogload.related-skills.lib.state.unsafe */
-const UNSAFE = /[^A-Za-z0-9_-]/gu;
-/** @hime5 cogload.related-skills.lib.state.area */
-const AREA = "related-skills";
+/** @hime5 cogload.related-skills.lib.state.store-file */
+const STORE_FILE = "related-skills.db";
 
-/** @hime5 cogload.related-skills.lib.state.shown-file */
-const ShownFile = Schema.Array(Schema.String).pipe(Schema.fromJsonString);
-const decodeShown = Schema.decodeUnknownEffect(ShownFile);
-const encodeShown = Schema.encodeEffect(ShownFile);
+/** @hime5 cogload.related-skills.lib.state.shown */
+const Shown = Schema.Array(Schema.String);
 
 /** @internal */
 export const stateDirectory = Effect.fn("stateDirectory")(function* stateDirectory() {
@@ -19,20 +19,36 @@ export const stateDirectory = Effect.fn("stateDirectory")(function* stateDirecto
   return yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(Config.withDefault(fallback));
 });
 
-const fileOf = Effect.fn("fileOf")(function* fileOf(directory: string, session: string) {
-  const path = yield* Path.Path;
-  return path.join(directory, AREA, `${Str.replaceAll(UNSAFE, "_")(session)}.json`);
-});
+/** @internal */
+export const inState = <Value, Failure, Requirements>(
+  directory: string,
+  use: Effect.Effect<Value, Failure, Requirements>,
+): Effect.Effect<
+  Value,
+  Failure | SqlError.SqlError,
+  Exclude<Requirements, SqliteStore> | Path.Path
+> =>
+  Effect.gen(function* stored() {
+    const path = yield* Path.Path;
+    const file = path.join(directory, STORE_FILE);
+    return yield* use.pipe(withSqliteStore({ file }));
+  });
+
+const shownKey = (session: string): string => `shown\u0000${session}`;
 
 /** @internal */
 export const readShown = Effect.fn("readShown")(function* readShown(
   directory: string,
   session: string,
 ) {
-  const fs = yield* FileSystem.FileSystem;
-  const file = yield* fileOf(directory, session);
-  const names = yield* fs.readFileString(file).pipe(
-    Effect.flatMap(decodeShown),
+  const names = yield* inState(
+    directory,
+    Effect.gen(function* read() {
+      const kvs = yield* KeyValueStore.KeyValueStore;
+      return yield* KeyValueStore.toSchemaStore(kvs, Shown).get(shownKey(session));
+    }),
+  ).pipe(
+    Effect.map(Option.getOrElse((): readonly string[] => [])),
     Effect.orElseSucceed((): readonly string[] => []),
   );
   return new Set(names);
@@ -44,10 +60,14 @@ export const recordShown = Effect.fn("recordShown")(function* recordShown(
   session: string,
   shown: ReadonlySet<string>,
 ) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const file = yield* fileOf(directory, session);
-  yield* fs.makeDirectory(path.join(directory, AREA), { recursive: true });
-  const text = yield* encodeShown(Arr.fromIterable(shown));
-  yield* fs.writeFileString(file, text);
+  yield* inState(
+    directory,
+    Effect.gen(function* recorded() {
+      const kvs = yield* KeyValueStore.KeyValueStore;
+      yield* KeyValueStore.toSchemaStore(kvs, Shown).set(
+        shownKey(session),
+        Arr.fromIterable(shown),
+      );
+    }),
+  );
 }, Effect.ignore());

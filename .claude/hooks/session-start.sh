@@ -12,6 +12,8 @@ if ! vp env --help >/dev/null 2>&1; then
   . "$HOME/.config/vite-plus/env"
 fi
 
+echo "export NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" NODE_USE_ENV_PROXY=1 NO_PROXY=\"localhost,127.0.0.1${NO_PROXY:+,$NO_PROXY}\"" >>"$CLAUDE_ENV_FILE"
+
 cd "$CLAUDE_PROJECT_DIR"
 vp env on >&2
 vp install --frozen-lockfile >&2

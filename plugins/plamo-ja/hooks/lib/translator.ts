@@ -8,7 +8,7 @@ import { looksBroken } from "./render.ts";
 import type { TranslateBatch } from "./render.ts";
 import type { TranslationPair } from "./schema.ts";
 import { appendHistory, history } from "./store.ts";
-import type { Store } from "./store.ts";
+import type { Store, StoreError } from "./store.ts";
 
 /** @hime5 plamo-ja.hooks.lib.translator.server-slots */
 export const SERVER_SLOTS = 4;
@@ -115,7 +115,7 @@ export const batchTranslator =
   (
     batch: Batch,
     onFailure: OnFailure,
-  ): TranslateBatch<PlatformError.PlatformError | Schema.SchemaError, BatchNeeds> =>
+  ): TranslateBatch<PlatformError.PlatformError | Schema.SchemaError | StoreError, BatchNeeds> =>
   (sources) =>
     Effect.gen(function* translateBatch() {
       const previous = yield* history(batch.store, batch.sessionId, batch.settings.historyBudget);

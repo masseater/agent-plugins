@@ -1,6 +1,10 @@
 import { tmpdir } from "node:os";
 
-import { Config, Effect, FileSystem, Path, Schema } from "effect";
+import { inSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import { Config, Effect, Option, Path, Schema } from "effect";
+import { KeyValueStore } from "effect/persistence";
+import type { SqlError } from "effect/sql";
 
 /** @hime5 mstyle.hooks.lib.reads.reads-schema */
 const ReadsSchema = Schema.Struct({ style: Schema.Boolean, usecase: Schema.Boolean });
@@ -8,13 +12,6 @@ const ReadsSchema = Schema.Struct({ style: Schema.Boolean, usecase: Schema.Boole
 export type Reads = typeof ReadsSchema.Type;
 
 export const NOTHING_READ: Reads = { style: false, usecase: false };
-
-/** @hime5 mstyle.hooks.lib.reads.reads-json */
-const ReadsJson = Schema.fromJsonString(ReadsSchema);
-
-const decodeReads = Schema.decodeUnknownEffect(ReadsJson);
-
-const encodeReads = Schema.encodeEffect(ReadsJson);
 
 export const mergeReads = (before: Reads, now: Reads): Reads => ({
   style: before.style || now.style,
@@ -24,30 +21,37 @@ export const mergeReads = (before: Reads, now: Reads): Reads => ({
 export const readsChanged = (before: Reads, after: Reads): boolean =>
   before.style !== after.style || before.usecase !== after.usecase;
 
-const readsFile = Effect.fn("readsFile")(function* readsFile(session: string) {
-  const path = yield* Path.Path;
-  const base = yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(
-    Config.withDefault(tmpdir()),
-  );
-  return path.join(base, "reads", `${session}.json`);
-});
+/** @hime5 mstyle.hooks.lib.reads.store-file */
+const STORE_FILE = "reads.db";
+
+const inReads = <Value, Failure, Requirements>(
+  use: (
+    store: KeyValueStore.SchemaStore<typeof ReadsSchema>,
+  ) => Effect.Effect<Value, Failure, Requirements>,
+): Effect.Effect<
+  Value,
+  Failure | SqlError.SqlError | Config.ConfigError,
+  Exclude<Requirements, SqliteStore> | Path.Path
+> =>
+  Effect.gen(function* stored() {
+    const path = yield* Path.Path;
+    const base = yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(
+      Config.withDefault(tmpdir()),
+    );
+    return yield* inSqliteStore({ file: path.join(base, STORE_FILE) }, (kvs) =>
+      use(KeyValueStore.toSchemaStore(kvs, ReadsSchema)),
+    );
+  });
 
 /** @internal */
 export const loadReads = Effect.fn("loadReads")(function* loadReads(session: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const file = yield* readsFile(session);
-  return yield* fs.readFileString(file).pipe(
-    Effect.flatMap(decodeReads),
+  return yield* inReads((store) => store.get(session)).pipe(
+    Effect.map(Option.getOrElse(() => NOTHING_READ)),
     Effect.orElseSucceed(() => NOTHING_READ),
   );
 });
 
 /** @internal */
 export const saveReads = Effect.fn("saveReads")(function* saveReads(session: string, reads: Reads) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const file = yield* readsFile(session);
-  yield* fs.makeDirectory(path.dirname(file), { recursive: true });
-  const text = yield* encodeReads(reads);
-  yield* fs.writeFileString(file, text);
+  yield* inReads((store) => store.set(session, reads));
 });

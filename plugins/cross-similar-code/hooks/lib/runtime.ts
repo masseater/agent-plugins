@@ -1,14 +1,14 @@
-import { Clock, Duration, Effect, FileSystem, Option, Path, Schema, Stream, pipe } from "effect";
+import { plainText } from "@r_masseater/node-repo/process";
+import { sqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import { Context, Effect, FileSystem, Layer, Path, Schema } from "effect";
+import type { Option } from "effect";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
+import { SqlClient } from "effect/sql";
 
 /** @hime5 cross-similar-code.hooks-lib-runtime.cache-segments */
 export const CACHE_SEGMENTS = ["cross-similar-code"];
 
-/** @hime5 cross-similar-code.hooks-lib-runtime.lock-stale-minutes */
-const LOCK_STALE_MINUTES = 30;
-/** @hime5 cross-similar-code.hooks-lib-runtime.lock-stale */
-const LOCK_STALE = Duration.minutes(LOCK_STALE_MINUTES);
 /** @hime5 cross-similar-code.hooks-lib-runtime.model-ready */
 export const MODEL_READY = /^\s*Ready:\s*yes\s*$/mu;
 /** @hime5 cross-similar-code.hooks-lib-runtime.success */
@@ -29,7 +29,7 @@ const outputOf = Effect.fn("outputOf")(function* outputOf(
   args: readonly string[],
 ) {
   const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
-  const text = yield* handle.all.pipe(Stream.decodeText(), Stream.mkString);
+  const text = yield* plainText(handle.all);
   const exitCode = yield* handle.exitCode;
   return { code: Number(exitCode), text };
 }, Effect.scoped);
@@ -66,40 +66,23 @@ export const ensureRuntime = Effect.fn("ensureRuntime")(function* ensureRuntime(
   return FALLOW_BIN;
 });
 
-const isStale = Effect.fn("isStale")(function* isStale(lock: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const now = yield* Clock.currentTimeMillis;
-  const info = yield* fs.stat(lock).pipe(Effect.option);
-  return pipe(
-    info,
-    Option.flatMap(({ mtime }) => mtime),
-    Option.exists((mtime) => now - mtime.getTime() > Duration.toMillis(LOCK_STALE)),
+const claimed = (sql: SqlClient.SqlClient): Effect.Effect<boolean> =>
+  sql`PRAGMA busy_timeout = 0`.pipe(
+    Effect.andThen(sql`BEGIN IMMEDIATE`),
+    Effect.as(true),
+    Effect.orElseSucceed(() => false),
   );
-});
 
-const acquireLock = Effect.fn("acquireLock")(function* acquireLock(root: string) {
+const installLock = Effect.fn("installLock")(function* installLock(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(root, { recursive: true });
-  const lock = path.join(root, "install.lock");
-  yield* Effect.when(fs.remove(lock, { recursive: true }), isStale(lock));
-  return yield* fs.makeDirectory(lock).pipe(
-    Effect.as(Option.some(lock)),
-    Effect.orElseSucceed(() => Option.none<string>()),
+  const services = yield* Layer.build(sqliteStore({ file: path.join(root, "install.db") }));
+  const sql = Context.get(services, SqlClient.SqlClient);
+  return yield* Effect.acquireRelease(claimed(sql), (held) =>
+    sql`ROLLBACK`.pipe(Effect.ignore, Effect.when(Effect.succeed(held))),
   );
 });
-
-const releaseLock = (
-  held: Option.Option<string>,
-): Effect.Effect<void, never, FileSystem.FileSystem> =>
-  Option.match(held, {
-    onNone: () => Effect.void,
-    onSome: (lock) =>
-      FileSystem.FileSystem.pipe(
-        Effect.flatMap((fs) => fs.remove(lock, { recursive: true })),
-        Effect.ignore,
-      ),
-  });
 
 /** @internal */
 export const withInstallLock = <Success, Failure, Needs>(
@@ -107,15 +90,15 @@ export const withInstallLock = <Success, Failure, Needs>(
   work: Effect.Effect<Success, Failure, Needs>,
 ): Effect.Effect<
   Option.Option<Success>,
-  Failure | Effect.Error<ReturnType<typeof acquireLock>>,
+  Failure | Effect.Error<ReturnType<typeof installLock>>,
   Needs | FileSystem.FileSystem | Path.Path
 > =>
-  Effect.acquireUseRelease(
-    acquireLock(root),
-    (held) =>
-      Option.match(held, {
-        onNone: () => Effect.succeedNone,
-        onSome: () => Effect.asSome(work),
-      }),
-    releaseLock,
+  installLock(root).pipe(
+    Effect.flatMap((held) => {
+      if (held) {
+        return Effect.asSome(work);
+      }
+      return Effect.succeedNone;
+    }),
+    Effect.scoped,
   );

@@ -1,20 +1,20 @@
 import {
   Array as Arr,
   Effect,
-  FileSystem,
   Number as Num,
   Option,
-  Path,
   Record as Rec,
   Schema,
   String as Str,
   pipe,
 } from "effect";
 import { Digest } from "effect/crypto";
+import { KeyValueStore } from "effect/persistence";
 
 import { byScore } from "./bm25.ts";
 import type { Hit } from "./bm25.ts";
 import type { Skill } from "./catalog.ts";
+import { inState } from "./state.ts";
 import { firstOfEachName } from "./suggest.ts";
 
 /** @hime5 cogload.related-skills.lib.vectors.body-chars */
@@ -78,23 +78,28 @@ export type Vectors = ReadonlyMap<string, readonly number[]>;
 
 /** @hime5 cogload.related-skills.lib.vectors.vector */
 const Vector = Schema.Array(Schema.Finite);
-/** @hime5 cogload.related-skills.lib.vectors.vector-file */
-const VectorFile = Schema.Record(Schema.String, Vector).pipe(Schema.fromJsonString);
-const decodeVectors = Schema.decodeUnknownEffect(VectorFile);
-const encodeVectors = Schema.encodeEffect(VectorFile);
+/** @hime5 cogload.related-skills.lib.vectors.stored-vectors */
+const StoredVectors = Schema.Record(Schema.String, Vector);
 
-const fileOf = Effect.fn("fileOf")(function* fileOf(directory: string) {
-  const path = yield* Path.Path;
-  return path.join(directory, "related-skills", "vectors.json");
+/** @hime5 cogload.related-skills.lib.vectors.key */
+const KEY = "vectors";
+
+/** @hime5 cogload.related-skills.lib.vectors.vector-store */
+const vectorStore = Effect.gen(function* vectorStoreOf() {
+  const kvs = yield* KeyValueStore.KeyValueStore;
+  return KeyValueStore.toSchemaStore(kvs, StoredVectors);
 });
 
 /** @internal */
 export const readVectors = Effect.fn("readVectors")(function* readVectors(directory: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const file = yield* fileOf(directory);
-  return yield* fs.readFileString(file).pipe(
-    Effect.flatMap(decodeVectors),
-    Effect.map((stored): Vectors => new Map(Rec.toEntries(stored))),
+  const read = vectorStore.pipe(Effect.flatMap((store) => store.get(KEY)));
+  return yield* inState(directory, read).pipe(
+    Effect.map(
+      Option.match({
+        onNone: (): Vectors => new Map(),
+        onSome: (stored): Vectors => new Map(Rec.toEntries(stored)),
+      }),
+    ),
     Effect.orElseSucceed((): Vectors => new Map()),
   );
 });
@@ -106,19 +111,14 @@ export const writeVectors = Effect.fn("writeVectors")(function* writeVectors(
   directory: string,
   vectors: Vectors,
 ) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const file = yield* fileOf(directory);
-  yield* fs.makeDirectory(path.dirname(file), { recursive: true });
   const stored = Rec.fromEntries(
     pipe(
       Arr.fromIterable(vectors),
       Arr.map(([key, vector]) => [key, pipe(vector, Arr.map(rounded))] as const),
     ),
   );
-  const text = yield* encodeVectors(stored);
-  yield* fs.writeFileString(`${file}.tmp`, text);
-  yield* fs.rename(`${file}.tmp`, file);
+  const write = vectorStore.pipe(Effect.flatMap((store) => store.set(KEY, stored)));
+  yield* inState(directory, write);
 });
 
 export const missing = <Item extends Skill>(

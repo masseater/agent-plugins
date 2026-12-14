@@ -1,5 +1,8 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { enableCompileCache } from "node:module";
 
-import { modVendorCommand } from "#/mod-vendor/index.ts";
+enableCompileCache();
+
+const { runMain } = await import("@r_masseater/node-repo/node-main");
+const { modVendorCommand } = await import("#/mod-vendor/index.ts");
 
 modVendorCommand.pipe(runMain("mod-vendor"));
