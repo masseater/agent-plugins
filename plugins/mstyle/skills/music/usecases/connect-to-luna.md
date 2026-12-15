@@ -12,8 +12,8 @@ description: クラウドから持ち主の PC にある LUNA へつなぐとき
 
    ID トークンの有効期限は 5 分、証明書は 1 時間である。`ssh win` で `Connection closed` が返るか `tailscale status` が `Logged out` になっていたら、この手順をやり直す。
 
-2. `ssh win` の応答、`Get-Process LUNA` での起動状態、`127.0.0.1:4718` でのエンジン待ち受けを確かめる。持ち主がすでに LUNA を開いていればそのまま使う。起動していなければ画面を邪魔しないようタスクスケジューラは使わず、SSH から `Start-Process "C:\Program Files\LUNA\LUNA.exe" -WindowStyle Minimized` で直接起動する。閉じると LUNA も終了するため、その SSH セッションは閉じずに保つ。起動したまま残すと持ち主が LUNA を開けなくなるため、作業後はセッションを保存して自分で起動した LUNA を必ず終了する。
-3. ユーザーフォルダ配下の `sandbox`（`%USERPROFILE%\sandbox`）に一度だけ SDK を入れる。Windows の既定の改行コード変換では `SKILL.md` でビルドが落ちるので、次の 2 つを実行する。
+2. `ssh win` の応答、`Get-Process LUNA` での起動状態、LUNA エンジンのローカル待ち受け（SDK の `doctor` で確認できる）を確かめる。持ち主がすでに LUNA を開いていればそのまま使う。起動していなければ画面を邪魔しないようタスクスケジューラは使わず、SSH から `Start-Process "C:\Program Files\LUNA\LUNA.exe" -WindowStyle Minimized` で直接起動する。閉じると LUNA も終了するため、その SSH セッションは閉じずに保つ。起動したまま残すと持ち主が LUNA を開けなくなるため、作業後はセッションを保存して自分で起動した LUNA を必ず終了する。
+3. ホスト側の作業ディレクトリに一度だけ SDK を入れる。Windows の既定の改行コード変換では `SKILL.md` でビルドが落ちるので、次の 2 つを実行する。
 
    ```sh
    git clone --depth 1 -c core.autocrlf=false https://github.com/uaudio-labs/luna-builder-sdk

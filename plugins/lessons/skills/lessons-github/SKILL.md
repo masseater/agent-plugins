@@ -21,5 +21,5 @@ description: GitHub の PR をマージするとき、gh api で PR を操作す
 | 起きたこと           | masseater.dev でリポジトリ一覧（アーカイブ対象と資格情報の許可先）に非公開リポジトリ名を書いた PR が 2 本マージされ、main の verify の private-names 検査で main が赤くなった。コミットメッセージと PR 本文の名前は公開履歴に残った。 |
 | 原因                 | private-names は GitHub App の資格情報で非公開リポジトリ一覧を取得するため main の verify でしか動かない。pre-push もマージキューも名前を見ず、コミットメッセージと PR 本文はどこも検査しない。                                       |
 | 避け方               | 公開リポジトリでは非公開リポジトリを最初から ID で書く。コミットメッセージと PR のタイトル、本文も同じ。                                                                                                                              |
-| 検査に昇格しない理由 | App の資格情報なしでは一覧を取得できないため、pre-push に移せない（`infra/repositories/src/app/private-names-command.ts`）。                                                                                                          |
-| 根拠                 | https://github.com/masseater/masseater.dev/pull/2158 、https://github.com/masseater/masseater.dev/pull/2176 、https://github.com/masseater/masseater.dev/actions/runs/47508096803                                                     |
+| 検査に昇格しない理由 | App の資格情報なしでは一覧を取得できないため、pre-push に移せない（`infra/repositories/src/private-names-command.ts`）。                                                                                                              |
+| 根拠                 | masseater.dev の main verify の private-names 検査で検出（非公開リポジトリ名が差分から読めるため PR・実行ログの直リンクは掲載しない）                                                                                                 |

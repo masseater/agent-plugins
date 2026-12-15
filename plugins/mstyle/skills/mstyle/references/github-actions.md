@@ -18,14 +18,6 @@ Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credenti
 
 新しく作ったリポジトリの OIDC の `sub` は ID 入りの `repo:<owner>@<id>/<repo>@<id>:ref:...` である。旧形式のままではトークン交換が 403 になり、デプロイが止まる。
 
-## `concurrency` の使い分け
-
-| 対象                              | `concurrency` の設定                                                                                           | 理由                                                                                                  |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `main` への push で動く検証ジョブ | ジョブ単位で `cancel-in-progress: true` を付ける（ワークフロー全体への指定は fu4 の `workflow-cancel` が拒否） | キューがまとめた PR 群に対し最新コミットの 1 回だけ走らせれば足りるため                               |
-| デプロイ・リリースのジョブ        | `cancel-in-progress` は付けず、待機中の古い実行だけを置き換える。`queue: max` も付けない                       | 実行途中で止めると中途半端な配備状態が残り、`queue: max` は長い 1 本で後続をすべて詰まらせるため      |
-| `up-to-date.yml`                  | `concurrency` 自体を一切書かない                                                                               | 必須チェックの実行がキャンセルされると GitHub が未通過扱いのまま固定し、PR が永久にブロックされるため |
-
 ## 自前マージキューの仕組み
 
 GitHub 公式のマージキューは Organization 所有リポジトリでしか使えないため、`masseater.dev` の credentials Worker（`infra/repositories`）が自前のマージキューを動かす。キューを動かすのは Worker の 2 分ごとの cron だけで、GitHub 側から起こさない（`update-branches.yml` は手動の dispatch 用に残してある）。
@@ -68,7 +60,7 @@ R2 などに生ログを溜め込まず、必要になった時点で GitHub API
 
 cache ジョブは push のたびには動かさず、毎時の schedule と手動の dispatch だけで動く `cache.yml` に置き、push の CPU を `verify` に回す。Rust や依存を変えて main に入れたスレッドは、待たずに main の `cache.yml` を dispatch してよい。
 
-CI のテレメトリは [`ci-telemetry`](ci-telemetry.md) に従う。作成者のメールアドレスをそのまま出力する `dash0hq/otel-cicd-action` は使わない。公開リポジトリの artifact は誰でも読めるため、計装を足す前に秘密情報が混ざらないか確かめる。
+CI のテレメトリは [`ci-telemetry`](ci-telemetry.md) に従う。公開リポジトリの artifact は誰でも読めるため、計装を足す前に秘密情報が混ざらないか確かめる。
 
 ### 目印のタスク
 
