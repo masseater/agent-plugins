@@ -16,8 +16,6 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 /** @hime5 cross-similar-code.similar-code-units.warm-functions */
 const WARM_FUNCTIONS = 300;
-/** @hime5 cross-similar-code.similar-code-units.pair */
-const PAIR = 2;
 /** @hime5 cross-similar-code.similar-code-units.next */
 const NEXT = 1;
 /** @hime5 cross-similar-code.similar-code-units.start */
@@ -37,13 +35,17 @@ export interface Unit {
   readonly files: readonly string[];
 }
 
-/** @hime5 cross-similar-code.similar-code-units.plan */
-export interface Plan {
-  readonly roots: readonly (readonly Unit[])[];
-  readonly unresolved: readonly (readonly Unit[])[];
+/** @hime5 cross-similar-code.similar-code-units.counted */
+export interface Counted {
+  readonly unit: Unit;
+  readonly count: number;
 }
 
-const EMPTY_PLAN: Plan = { roots: [], unresolved: [] };
+/** @hime5 cross-similar-code.similar-code-units.bin */
+export interface Bin {
+  readonly units: readonly Unit[];
+  readonly count: number;
+}
 
 const extensionOf = (file: string): string => {
   const name = Option.getOrElse(Arr.last(Str.split(file, SEPARATOR)), () => EMPTY);
@@ -122,11 +124,6 @@ export const splittable = (unit: Unit): boolean =>
     Arr.some((file) => Option.isSome(headOf(unit, file))),
   );
 
-const byFiles = Order.mapInput(Order.flip(Order.Number), (unit: Unit) => unit.files.length);
-
-export const largest = (units: readonly Unit[]): Option.Option<Unit> =>
-  pipe(units, Arr.sortBy(byFiles), Arr.head);
-
 export const unitName = (unit: Unit): string => {
   const where = pipe([unit.repo, unit.dir], Arr.filter(Str.isNonEmpty), Arr.join(SEPARATOR));
   if (unit.shallow) {
@@ -154,72 +151,49 @@ export const warmTargets = <Failure, Needs>(
     return Arr.flatten(parts);
   });
 
-const merged = (plans: readonly Plan[]): Plan => ({
-  roots: pipe(
-    plans,
-    Arr.flatMap(({ roots }) => roots),
-  ),
-  unresolved: pipe(
-    plans,
-    Arr.flatMap(({ unresolved }) => unresolved),
-  ),
-});
+const byCount = Order.mapInput(Order.flip(Order.Number), (counted: Counted) => counted.count);
 
-const pairsOf = (units: readonly Unit[]): readonly (readonly Unit[])[] =>
-  pipe(
-    units,
+const placed =
+  (capacity: number) =>
+  (bins: readonly Bin[], { unit, count }: Counted): readonly Bin[] =>
+    pipe(
+      Arr.findFirstIndex(bins, (bin) => bin.count + count <= capacity),
+      Option.flatMap((index) =>
+        Arr.modify(bins, index, (bin) => ({
+          units: [...bin.units, unit],
+          count: bin.count + count,
+        })),
+      ),
+      Option.getOrElse(() => [...bins, { units: [unit], count }]),
+    );
+
+const packed = (
+  sorted: readonly Counted[],
+  bins: readonly Bin[],
+  capacity: number,
+): readonly Bin[] =>
+  Option.match(Arr.head(sorted), {
+    onNone: () => bins,
+    onSome: (next) => packed(Arr.drop(sorted, NEXT), placed(capacity)(bins, next), capacity),
+  });
+
+export const binsOf = (counted: readonly Counted[], capacity: number): readonly Bin[] =>
+  packed(Arr.sort(counted, byCount), [], capacity);
+
+export const groupsOf = (bins: readonly Bin[]): readonly (readonly Unit[])[] => {
+  if (bins.length <= NEXT) {
+    return pipe(
+      bins,
+      Arr.map((bin) => bin.units),
+    );
+  }
+  return pipe(
+    bins,
     Arr.flatMap((left, index) =>
       pipe(
-        Arr.drop(units, index + NEXT),
-        Arr.map((right) => [left, right]),
+        Arr.drop(bins, index + NEXT),
+        Arr.map((right) => Arr.appendAll(left.units, right.units)),
       ),
     ),
   );
-
-export type Capped<Failure, Needs> = (
-  units: readonly Unit[],
-) => Effect.Effect<boolean, Failure, Needs>;
-
-export const plan = <Failure, Needs>(
-  units: readonly Unit[],
-  capped: Capped<Failure, Needs>,
-): Effect.Effect<Plan, Failure, Needs> => {
-  const pairwise = Effect.suspend(() =>
-    Effect.all(
-      pipe(
-        pairsOf(units),
-        Arr.map((pair) => plan(pair, capped)),
-      ),
-      { concurrency: 1 },
-    ),
-  ).pipe(Effect.map(merged));
-  const splitting = Effect.suspend(() =>
-    Option.match(pipe(largest(units), Option.filter(splittable)), {
-      onNone: () => Effect.succeed<Plan>({ roots: [], unresolved: [units] }),
-      onSome: (biggest) =>
-        plan(
-          [
-            ...split(biggest),
-            ...pipe(
-              units,
-              Arr.filter((unit) => unit !== biggest),
-            ),
-          ],
-          capped,
-        ),
-    }),
-  );
-  return Effect.gen(function* planOf() {
-    if (Arr.isReadonlyArrayEmpty(units)) {
-      return EMPTY_PLAN;
-    }
-    const isCapped = yield* capped(units);
-    if (!isCapped) {
-      return { roots: [units], unresolved: [] };
-    }
-    if (units.length > PAIR) {
-      return yield* pairwise;
-    }
-    return yield* splitting;
-  });
 };

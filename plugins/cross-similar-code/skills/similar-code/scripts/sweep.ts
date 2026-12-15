@@ -21,13 +21,15 @@ import { CACHE_SEGMENTS, ensureRuntime } from "#/hooks/lib/runtime.ts";
 
 import { strongestFirst } from "./report.ts";
 import type { Pair } from "./report.ts";
-import { cappedBy, countOf, sweepRoot, warm } from "./runs.ts";
+import { compareGroup, countOf, warm } from "./runs.ts";
 import type { Counter, Work } from "./runs.ts";
-import { plan, sourceFiles, unitName, warmTargets } from "./units.ts";
+import { binsOf, groupsOf, sourceFiles, unitName, warmTargets } from "./units.ts";
 import type { Unit } from "./units.ts";
 
 /** @hime5 cross-similar-code.similar-code-sweep.default-budget-minutes */
 const DEFAULT_BUDGET_MINUTES = 150;
+/** @hime5 cross-similar-code.similar-code-sweep.bin-functions */
+const BIN_FUNCTIONS = 700;
 /** @hime5 cross-similar-code.similar-code-sweep.one */
 const ONE = 1;
 /** @hime5 cross-similar-code.similar-code-sweep.none */
@@ -173,32 +175,54 @@ const warmAll = Effect.fn("warmAll")(function* warmAll(
     ),
     { concurrency: 1 },
   );
+  return Arr.flatten(targets);
 });
+
+const leftOver = (compared: boolean, units: readonly Unit[]): readonly (readonly Unit[])[] => {
+  if (compared) {
+    return [];
+  }
+  return [units];
+};
 
 const sweepAll = Effect.fn("sweepAll")(function* sweepAll(
   run: Run,
   work: Work,
-  roots: readonly (readonly Unit[])[],
+  groups: readonly (readonly Unit[])[],
 ) {
   yield* Effect.all(
     pipe(
-      roots,
+      groups,
       Arr.map((units) =>
         Effect.flatMap(overBudget(run), (isOver) => {
           if (isOver) {
             const skipped = `not compared before the budget ended: ${Arr.join(namesOf(units), " + ")}`;
             return record(run, (state) => ({ ...state, skipped: [...state.skipped, skipped] }));
           }
-          return Effect.flatMap(sweepRoot(work, units), (swept) =>
+          return Effect.flatMap(compareGroup(work, units), ({ compared, swept }) =>
             record(run, (state) => ({
               ...state,
               roots: [...state.roots, units],
+              unresolved: Arr.appendAll(state.unresolved, leftOver(compared, units)),
               pairs: [...state.pairs, ...swept.pairs],
               failed: [...state.failed, ...swept.failed],
             })),
           );
         }),
       ),
+    ),
+    { concurrency: 1 },
+  );
+});
+
+const countedAll = Effect.fn("countedAll")(function* countedAll(
+  counter: Counter,
+  units: readonly Unit[],
+) {
+  return yield* Effect.all(
+    pipe(
+      units,
+      Arr.map((unit) => Effect.map(countOf(counter, unit), (count) => ({ unit, count }))),
     ),
     { concurrency: 1 },
   );
@@ -253,17 +277,15 @@ const prepare = Effect.fn("prepare")(function* prepare(options: Options) {
   const units = yield* unitsOf(clones);
   const work = yield* workFor(clones);
   const counts = yield* Ref.make<ReadonlyMap<string, number>>(new Map());
-  const limit = yield* Ref.make(NONE);
-  return { run, units, work, counter: { work, counts, limit } satisfies Counter };
+  return { run, units, work, counter: { work, counts } satisfies Counter };
 });
 
 const sweep = Effect.fn("sweep")(function* sweep(options: Options) {
   const { run, units, work, counter } = yield* prepare(options);
   yield* save(run);
-  yield* warmAll(run, counter, units);
-  const planned = yield* plan(units, (candidate) => cappedBy(counter, candidate));
-  yield* record(run, (state) => ({ ...state, unresolved: planned.unresolved }));
-  yield* sweepAll(run, work, planned.roots);
+  const targets = yield* warmAll(run, counter, units);
+  const counted = yield* countedAll(counter, targets);
+  yield* sweepAll(run, work, groupsOf(binsOf(counted, BIN_FUNCTIONS)));
   yield* record(run, (state) => ({ ...state, finished: true }));
   return yield* Ref.get(run.state).pipe(
     Effect.filterOrFail(isComplete, () => SweepIncomplete.make({ out: run.out })),
