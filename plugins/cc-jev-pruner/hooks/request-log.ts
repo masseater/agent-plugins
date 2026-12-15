@@ -1,7 +1,7 @@
 import { jsonText } from "./backend.js";
 import { Engine, log, now } from "./engine.js";
 import { estimateTokens } from "./tokens.js";
-import { Data, DateTime, Effect, Ref, String as Str } from "./vendor/effect.js";
+import { DateTime, Effect, Ref, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-request-log.request-log-dir */
 export const REQUEST_LOG_DIR = ".claude/cc-jev-teacher";
@@ -51,18 +51,30 @@ const WRITE_ATTEMPTS = 8;
 /** @hime5 cc-jev-pruner.hooks-request-log.absent */
 const ABSENT = 0;
 
-class LogMoved extends Data.TaggedError("LogMoved")<{}> {}
+/** @hime5 cc-jev-pruner.hooks-request-log.held-log */
+interface HeldLog {
+  readonly version: number;
+  readonly text: string;
+}
+
+const heldLog = Effect.fn("heldLog")(function* heldLog() {
+  const engine = yield* Engine;
+  const present = yield* Effect.promise(() => engine.exists(REQUEST_LOG));
+  if (!present) {
+    return { version: ABSENT, text: "" } satisfies HeldLog;
+  }
+  const info = yield* Effect.promise(() => engine.stat(REQUEST_LOG));
+  const text = yield* Effect.promise(() => engine.read(REQUEST_LOG));
+  return { version: info.version ?? ABSENT, text } satisfies HeldLog;
+});
 
 const appendedOnce = Effect.fn("appendedOnce")(function* appendedOnce(line: string) {
   const engine = yield* Engine;
-  const version = yield* Effect.promise(() => engine.versionOf(REQUEST_LOG));
-  const previous = version === ABSENT ? "" : yield* Effect.promise(() => engine.read(REQUEST_LOG));
+  const held = yield* heldLog();
   const written = yield* Effect.promise(() =>
-    engine.writeAt(REQUEST_LOG, appendedLog(previous, line), version),
+    engine.writeIf(REQUEST_LOG, appendedLog(held.text, line), held.version),
   );
-  if (!written) {
-    return yield* new LogMoved();
-  }
+  return written.isSet;
 });
 
 const appendLine = Effect.fn("appendLine")(function* appendLine(line: string) {
@@ -71,7 +83,12 @@ const appendLine = Effect.fn("appendLine")(function* appendLine(line: string) {
   if (!ignored) {
     yield* Effect.promise(() => engine.write(REQUEST_LOG_IGNORE, "*\n"));
   }
-  yield* appendedOnce(line).pipe(Effect.retry({ times: WRITE_ATTEMPTS }));
+  const written = yield* appendedOnce(line).pipe(
+    Effect.repeat({ until: (isSet) => isSet, times: WRITE_ATTEMPTS }),
+  );
+  if (!written) {
+    yield* log("request log not written");
+  }
 });
 
 export const writeRequestLog = Effect.fn("writeRequestLog")(function* writeRequestLog(
@@ -90,8 +107,5 @@ export const writeRequestLog = Effect.fn("writeRequestLog")(function* writeReque
     model,
     ...sent,
   });
-  yield* appendLine(line).pipe(
-    Effect.catchTag("LogMoved", () => log("request log not written")),
-    Effect.catchDefect(() => log("request log not written")),
-  );
+  yield* appendLine(line).pipe(Effect.catchDefect(() => log("request log not written")));
 });

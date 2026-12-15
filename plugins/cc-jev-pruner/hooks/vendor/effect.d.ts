@@ -2,7 +2,6 @@ export { pipe } from "./effect/dist/Function.js";
 export * as Array from "./effect/dist/Array.js";
 export * as Cause from "./effect/dist/Cause.js";
 export * as Context from "./effect/dist/Context.js";
-export * as Data from "./effect/dist/Data.js";
 export * as DateTime from "./effect/dist/DateTime.js";
 export * as Deferred from "./effect/dist/Deferred.js";
 export * as Effect from "./effect/dist/Effect.js";

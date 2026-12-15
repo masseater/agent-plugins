@@ -46,9 +46,9 @@ test("the request log records the hook, the model, the count and a token estimat
       record(path, text);
       return Promise.resolve();
     },
-    writeAt: (path, text) => {
+    writeIf: (path, text) => {
       record(path, text);
-      return Promise.resolve(true);
+      return Promise.resolve({ isSet: true, version: ONE });
     },
   });
   return Effect.gen(function* logged() {
@@ -81,9 +81,9 @@ test("nothing is written when no request was sent", () => {
       MutableRef.increment(writes);
       return Promise.resolve();
     },
-    writeAt: () => {
+    writeIf: () => {
       MutableRef.increment(writes);
-      return Promise.resolve(true);
+      return Promise.resolve({ isSet: true, version: ONE });
     },
   });
   return Effect.gen(function* silent() {
@@ -99,19 +99,27 @@ test("a line is not lost when another hook writes the log between the read and t
   const log = MutableRef.make({ version: NONE, text: "" });
   const raced = MutableRef.make(false);
   const engine = withEngine({
-    versionOf: () => Promise.resolve(MutableRef.get(log).version),
+    exists: () => Promise.resolve(MutableRef.get(log).version !== NONE),
+    stat: () =>
+      Promise.resolve({
+        kind: "file",
+        size: NONE,
+        mtimeMs: NONE,
+        isLink: false,
+        version: MutableRef.get(log).version,
+      }),
     read: () => Promise.resolve(MutableRef.get(log).text),
-    writeAt: (_path, text, version) => {
+    writeIf: (_path, text, version) => {
       if (!MutableRef.get(raced)) {
         MutableRef.set(raced, true);
         MutableRef.set(log, { version: ONE, text: "other\n" });
       }
       const current = MutableRef.get(log);
       if (current.version !== version) {
-        return Promise.resolve(false);
+        return Promise.resolve({ isSet: false, version: current.version });
       }
       MutableRef.set(log, { version: current.version + ONE, text });
-      return Promise.resolve(true);
+      return Promise.resolve({ isSet: true, version: current.version + ONE });
     },
   });
   return Effect.gen(function* racedWrite() {

@@ -27,6 +27,17 @@ export const countSent = (sent: Ref.Ref<RequestTally>, body: string): Effect.Eff
     tokens: tally.tokens + estimateTokens(body),
   }));
 
+const rotated = Effect.fn("rotated")(function* rotated(log: string, older: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const size = yield* fs.stat(log).pipe(
+    Effect.map((info) => Number(info.size)),
+    Effect.orElseSucceed(() => NONE),
+  );
+  if (size > MAX_BYTES) {
+    yield* fs.rename(log, older).pipe(Effect.ignore);
+  }
+});
+
 const appended = Effect.fn("appended")(function* appended(projectDir: string, line: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -36,13 +47,7 @@ const appended = Effect.fn("appended")(function* appended(projectDir: string, li
     yield* fs.writeFileString(ignore, "*\n");
   }
   const log = path.join(projectDir, REQUEST_LOG_DIR, LOG);
-  const size = yield* fs.stat(log).pipe(
-    Effect.map((info) => Number(info.size)),
-    Effect.orElseSucceed(() => NONE),
-  );
-  if (size > MAX_BYTES) {
-    yield* fs.rename(log, path.join(projectDir, REQUEST_LOG_DIR, ROTATED)).pipe(Effect.ignore);
-  }
+  yield* rotated(log, path.join(projectDir, REQUEST_LOG_DIR, ROTATED));
   yield* fs.writeFileString(log, line, { flag: "a" });
 });
 

@@ -165,12 +165,11 @@ const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
     appended(record.events, `write ${path}`);
     return (setup.write ?? ((): Promise<void> => Promise.resolve()))(path);
   },
-  versionOf: (): ReturnType<EngineShape["versionOf"]> => Promise.resolve(0),
-  writeAt: async (path, text): ReturnType<EngineShape["writeAt"]> => {
+  stat: missing,
+  writeIf: (path, text): ReturnType<EngineShape["writeIf"]> => {
     appended(record.writes, [path, text] as const);
     appended(record.events, `write ${path}`);
-    await (setup.write ?? ((): Promise<void> => Promise.resolve()))(path);
-    return true;
+    return Promise.resolve({ isSet: true, version: ONE });
   },
   log: (text): ReturnType<EngineShape["log"]> => {
     appended(record.logs, text);

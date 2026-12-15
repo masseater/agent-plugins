@@ -35,10 +35,8 @@ const engineOf = (host: EngineInterface): EngineShape => {
     exists: (path) => host.fs.exists(path),
     read: (path) => host.fs.read(path),
     write: (path, text) => host.fs.write(path, text),
-    versionOf: async (path) =>
-      (await host.fs.exists(path)) ? (await host.fs.stat(path)).version : 0,
-    writeAt: async (path, text, version) =>
-      (await host.fs.write(path, text, { ifVersion: version })).isSet,
+    stat: (path) => host.fs.stat(path),
+    writeIf: (path, text, version) => host.fs.write(path, text, { ifVersion: version }),
     log: (text): void => {
       host.ui.log(text);
     },
