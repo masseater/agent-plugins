@@ -103,7 +103,6 @@ const configFor = (fake: Fake, cache: Cache): EvaluatorConfig => ({
   policyVersion: "{}",
   requestLimit: LIMIT,
   send: fake.send,
-  onRequest: () => Effect.void,
 });
 
 const evaluatorWith = Effect.fn("evaluatorWith")(function* evaluatorWith(

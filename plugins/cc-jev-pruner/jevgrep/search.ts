@@ -5,7 +5,6 @@ import { jsonText } from "#hooks/index.ts";
 import { makeCache } from "#jevgrep/cache.ts";
 import { makeEvaluator } from "#jevgrep/evaluator.ts";
 import { makeHttpSend } from "#jevgrep/http-send.ts";
-import { countSent, makeSent, writeRequestLog } from "#jevgrep/request-log.ts";
 import { retrieve } from "#jevgrep/retrieve.ts";
 import { HOOK, backendFor, policyOf, projectDir, readerFor } from "#jevgrep/search-env.ts";
 import type { PolicyArgs } from "#jevgrep/tools.ts";
@@ -22,7 +21,6 @@ export interface SearchArgs extends PolicyArgs {
 const evaluatorFor = Effect.fn("evaluatorFor")(function* evaluatorFor(
   jev: Effect.Success<ReturnType<typeof backendFor>>,
   policyVersion: string,
-  sent: Effect.Success<typeof makeSent>,
 ) {
   const cacheRoot = yield* cacheRootEffect([HOOK]);
   const cache = yield* makeCache(cacheRoot);
@@ -33,7 +31,6 @@ const evaluatorFor = Effect.fn("evaluatorFor")(function* evaluatorFor(
     policyVersion,
     requestLimit: REQUEST_LIMIT,
     send,
-    onRequest: (body) => countSent(sent, body),
   });
 });
 
@@ -44,11 +41,8 @@ export const search = Effect.fn("search")(function* search(args: SearchArgs) {
   const jev = yield* backendFor(path.basename(base));
   const policy = policyOf(args);
   const reader = yield* readerFor(Option.fromUndefinedOr(args.root), policy);
-  const sent = yield* makeSent;
-  const evaluator = yield* evaluatorFor(jev, jsonText(policy), sent).pipe(
+  const evaluator = yield* evaluatorFor(jev, jsonText(policy)).pipe(
     Effect.mapError(() => "The search cache could not be opened."),
   );
-  return yield* retrieve(reader, args.query, evaluator).pipe(
-    Effect.ensuring(writeRequestLog(base, jev.model, sent)),
-  );
+  return yield* retrieve(reader, args.query, evaluator);
 });

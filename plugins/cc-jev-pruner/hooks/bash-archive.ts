@@ -7,7 +7,7 @@ import type { TraceRef } from "./bash-trace.js";
 import { Engine } from "./engine.js";
 import { askerOf } from "./jev.js";
 import type { Ask } from "./jev.js";
-import type { Tally } from "./request-log.js";
+import type { RequestCount } from "./request-count.js";
 import { Effect, Option } from "./vendor/effect.js";
 
 const saveOutput = Effect.fn("saveOutput")(function* saveOutput(path: string, text: string) {
@@ -48,7 +48,7 @@ export const archiveFor = (
 export interface Scoring {
   readonly step: Step;
   readonly record: BashRecord;
-  readonly tally: Tally;
+  readonly tally: RequestCount;
 }
 
 export const askFor = Effect.fn("askFor")(function* askFor(
