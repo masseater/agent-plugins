@@ -1,3 +1,5 @@
+import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
 import {
   Array as Arr,
   Effect,
@@ -6,47 +8,38 @@ import {
   Option,
   Path,
   Schema,
-  String as Str,
   pipe,
 } from "effect";
 import { Digest } from "effect/crypto";
+import { KeyValueStore } from "effect/persistence";
+import { SqlClient } from "effect/sql";
+import type { SqlError } from "effect/sql";
 
 import { TranslationPairSchema } from "./schema.ts";
 import type { TranslationPair } from "./schema.ts";
 
-/** @hime5 plamo-ja.hooks.lib.store.unsafe */
-const UNSAFE = /[^\w-]/gu;
+/** @hime5 plamo-ja.hooks.lib.store.store-file */
+const STORE_FILE = "plamo-ja.db";
 /** @hime5 plamo-ja.hooks.lib.store.half */
 const HALF = 2;
 /** @hime5 plamo-ja.hooks.lib.store.none */
 const NONE = 0;
-/** @hime5 plamo-ja.hooks.lib.store.line-break */
-const LINE_BREAK = "\n";
 
-/** @hime5 plamo-ja.hooks.lib.store.area */
-export type Area = "sessions" | "messages";
+/** @hime5 plamo-ja.hooks.lib.store.rewrite */
+export const Rewrite = Schema.Enum({ unknown: "unknown", ok: "ok", refused: "refused" } as const);
 
-/** @hime5 plamo-ja.hooks.lib.store.rewrite-mode */
-export type RewriteMode = "unknown" | "ok" | "refused";
+export type RewriteMode = typeof Rewrite.Type;
 
 /** @hime5 plamo-ja.hooks.lib.store.store */
 export interface Store {
   readonly dataDir: string;
 }
 
-/** @hime5 plamo-ja.hooks.lib.store.pair-line */
-const PairLine = Schema.fromJsonString(TranslationPairSchema);
-const decodePair = Schema.decodeUnknownEffect(PairLine);
-const encodePair = Schema.encodeEffect(PairLine);
+/** @hime5 plamo-ja.hooks.lib.store.pairs */
+const Pairs = Schema.Array(TranslationPairSchema);
+/** @hime5 plamo-ja.hooks.lib.store.digests */
+const Digests = Schema.Array(Schema.String);
 const encodeTexts = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(Schema.String)));
-
-export const safeName = (id: string): string => {
-  const safe = Str.replaceAll(UNSAFE, "_")(id);
-  if (Str.isEmpty(safe)) {
-    return "default";
-  }
-  return safe;
-};
 
 const sizeOf = (pair: TranslationPair): number => pair.en.length + pair.ja.length;
 
@@ -86,90 +79,67 @@ const digestOf = Effect.fn("digestOf")(function* digestOf(texts: readonly string
   return yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(json));
 });
 
-/** @internal */
-export const fileOf = Effect.fn("fileOf")(function* fileOf(store: Store, area: Area, name: string) {
+/**
+ * @hime5 plamo-ja.hooks.lib.store.store-error
+ * @internal
+ */
+export type StoreError = KeyValueStore.KeyValueStoreError | SqlError.SqlError;
+
+/**
+ * @hime5 plamo-ja.hooks.lib.store.store-services
+ * @internal
+ */
+export type StoreServices = FileSystem.FileSystem | Path.Path;
+
+const storeFile = Effect.fn("storeFile")(function* storeFile(store: Store) {
   const path = yield* Path.Path;
-  return path.join(store.dataDir, area, name);
+  return path.join(store.dataDir, STORE_FILE);
 });
-
-const sessionFile = (
-  store: Store,
-  sessionId: string,
-  ext: string,
-): Effect.Effect<string, never, Path.Path> =>
-  fileOf(store, "sessions", `${safeName(sessionId)}${ext}`);
 
 /** @internal */
-export const writableFile = Effect.fn("writableFile")(function* writableFile(
+export const writeIn = <Value, Failure, Requirements>(
   store: Store,
-  area: Area,
-  name: string,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  yield* fs.makeDirectory(path.join(store.dataDir, area), { recursive: true });
-  return yield* fileOf(store, area, name);
-});
+  use: Effect.Effect<Value, Failure, Requirements>,
+): Effect.Effect<
+  Value,
+  Failure | SqlError.SqlError | Effect.Error<ReturnType<FileSystem.FileSystem["makeDirectory"]>>,
+  Exclude<Requirements, SqliteStore> | StoreServices
+> =>
+  Effect.gen(function* written() {
+    const fs = yield* FileSystem.FileSystem;
+    yield* fs.makeDirectory(store.dataDir, { recursive: true });
+    const file = yield* storeFile(store);
+    return yield* use.pipe(withSqliteStore({ file }));
+  });
 
-const sessionExists = Effect.fn("sessionExists")(function* sessionExists(
+/** @internal */
+export const readIn = <Value, Failure, Requirements>(
   store: Store,
-  sessionId: string,
-  ext: string,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const target = yield* sessionFile(store, sessionId, ext);
-  return yield* fs.exists(target);
-});
+  use: Effect.Effect<Value, Failure, Requirements>,
+): Effect.Effect<
+  Option.Option<Value>,
+  Failure | SqlError.SqlError | Effect.Error<ReturnType<FileSystem.FileSystem["exists"]>>,
+  Exclude<Requirements, SqliteStore> | StoreServices
+> =>
+  Effect.gen(function* read() {
+    const fs = yield* FileSystem.FileSystem;
+    const file = yield* storeFile(store);
+    const stored = yield* fs.exists(file);
+    if (!stored) {
+      return Option.none();
+    }
+    return yield* use.pipe(withSqliteStore({ file }), Effect.asSome);
+  });
 
-const removeSession = Effect.fn("removeSession")(function* removeSession(
-  store: Store,
-  sessionId: string,
-  ext: string,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const target = yield* sessionFile(store, sessionId, ext);
-  yield* fs.remove(target, { force: true });
-});
+const keyOf = (kind: string, sessionId: string): string => `${kind}\u0000${sessionId}`;
 
-/** @hime5 plamo-ja.hooks.lib.store.session-file */
-interface SessionFile {
-  readonly sessionId: string;
-  readonly ext: string;
-}
-
-/** @hime5 plamo-ja.hooks.lib.store.content */
-interface Content {
-  readonly text: string;
-  readonly flag: "a" | "w";
-}
-
-const writeSession = Effect.fn("writeSession")(function* writeSession(
-  store: Store,
-  file: SessionFile,
-  content: Content,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const target = yield* writableFile(store, "sessions", `${safeName(file.sessionId)}${file.ext}`);
-  yield* fs.writeFileString(target, content.text, { flag: content.flag });
-});
-
-const linesOf = Effect.fn("linesOf")(function* linesOf(target: string) {
-  const fs = yield* FileSystem.FileSystem;
-  if (!(yield* fs.exists(target))) {
-    return [];
-  }
-  const text = yield* fs.readFileString(target);
-  return pipe(Str.split(text, LINE_BREAK), Arr.filter(Str.isNonEmpty));
-});
-
-const pairLines = Effect.fn("pairLines")(function* pairLines(pairs: readonly TranslationPair[]) {
-  const lines = yield* Effect.forEach(pairs, (pair) => encodePair(pair), { concurrency: 1 });
-  return pipe(
-    lines,
-    Arr.map((line) => `${line}${LINE_BREAK}`),
-    Arr.join(""),
-  );
-});
+const storeOf = <Codec extends Schema.Constraint>(
+  schema: Codec,
+): Effect.Effect<KeyValueStore.SchemaStore<Codec>, never, KeyValueStore.KeyValueStore> =>
+  Effect.gen(function* schemaStore() {
+    const kvs = yield* KeyValueStore.KeyValueStore;
+    return KeyValueStore.toSchemaStore(kvs, schema);
+  });
 
 /** @internal */
 export const isOn = Effect.fn("isOn")(function* isOn(
@@ -177,18 +147,14 @@ export const isOn = Effect.fn("isOn")(function* isOn(
   sessionId: string,
   defaultOn: boolean,
 ) {
-  if (yield* sessionExists(store, sessionId, ".off")) {
-    return false;
-  }
-  return defaultOn || (yield* sessionExists(store, sessionId, ".on"));
+  const switches = storeOf(Schema.Boolean);
+  const read = switches.pipe(Effect.flatMap((kept) => kept.get(keyOf("on", sessionId))));
+  const switched = yield* readIn(store, read);
+  return pipe(
+    Option.flatten(switched),
+    Option.getOrElse(() => defaultOn),
+  );
 });
-
-const switchesOf = (on: boolean): readonly [string, string] => {
-  if (on) {
-    return [".on", ".off"];
-  }
-  return [".off", ".on"];
-};
 
 /** @internal */
 export const setOn = Effect.fn("setOn")(function* setOn(
@@ -196,9 +162,11 @@ export const setOn = Effect.fn("setOn")(function* setOn(
   sessionId: string,
   on: boolean,
 ) {
-  const [set, unset] = switchesOf(on);
-  yield* writeSession(store, { sessionId, ext: set }, { text: "", flag: "w" });
-  yield* removeSession(store, sessionId, unset);
+  const switches = storeOf(Schema.Boolean);
+  yield* writeIn(
+    store,
+    switches.pipe(Effect.flatMap((kept) => kept.set(keyOf("on", sessionId), on))),
+  );
 });
 
 /** @internal */
@@ -206,9 +174,27 @@ export const clearHistory = Effect.fn("clearHistory")(function* clearHistory(
   store: Store,
   sessionId: string,
 ) {
-  yield* removeSession(store, sessionId, ".jsonl");
-  yield* removeSession(store, sessionId, ".issued");
+  const cleared = Effect.gen(function* clearing() {
+    const kvs = yield* KeyValueStore.KeyValueStore;
+    yield* kvs.remove(keyOf("history", sessionId));
+    yield* kvs.remove(keyOf("issued", sessionId));
+  });
+  yield* readIn(store, cleared);
 });
+
+const pairsOf = Effect.fn("pairsOf")(function* pairsOf(sessionId: string) {
+  const pairs = yield* storeOf(Pairs);
+  const kept = yield* pairs.get(keyOf("history", sessionId));
+  return Option.getOrElse(kept, (): readonly TranslationPair[] => []);
+});
+
+const inTransaction = <Value, Failure, Requirements>(
+  use: Effect.Effect<Value, Failure, Requirements>,
+): Effect.Effect<Value, Failure | SqlError.SqlError, Requirements | SqlClient.SqlClient> =>
+  Effect.gen(function* transaction() {
+    const sql = yield* SqlClient.SqlClient;
+    return yield* sql.withTransaction(use);
+  });
 
 /** @internal */
 export const appendHistory = Effect.fn("appendHistory")(function* appendHistory(
@@ -219,8 +205,12 @@ export const appendHistory = Effect.fn("appendHistory")(function* appendHistory(
   if (Arr.isReadonlyArrayEmpty(pairs)) {
     return;
   }
-  const text = yield* pairLines(pairs);
-  yield* writeSession(store, { sessionId, ext: ".jsonl" }, { text, flag: "a" });
+  const appended = Effect.gen(function* appending() {
+    const before = yield* pairsOf(sessionId);
+    const kept = yield* storeOf(Pairs);
+    yield* kept.set(keyOf("history", sessionId), [...before, ...pairs]);
+  });
+  yield* writeIn(store, inTransaction(appended));
 });
 
 /** @internal */
@@ -229,19 +219,18 @@ export const history = Effect.fn("history")(function* history(
   sessionId: string,
   budget: number,
 ) {
-  const target = yield* sessionFile(store, sessionId, ".jsonl");
-  const lines = yield* linesOf(target);
-  const all = yield* Effect.forEach(lines, (line) => decodePair(line), { concurrency: 1 });
-  return yield* Option.match(trimmed(all, budget), {
-    onNone: () => Effect.succeed(all),
-    onSome: (kept) =>
-      pairLines(kept).pipe(
-        Effect.flatMap((text) =>
-          writeSession(store, { sessionId, ext: ".jsonl" }, { text, flag: "w" }),
-        ),
-        Effect.as(kept),
-      ),
+  const trimmedHistory = Effect.gen(function* keeping() {
+    const all = yield* pairsOf(sessionId);
+    const left = trimmed(all, budget);
+    if (Option.isNone(left)) {
+      return all;
+    }
+    const kept = yield* storeOf(Pairs);
+    yield* kept.set(keyOf("history", sessionId), left.value);
+    return left.value;
   });
+  const read = yield* readIn(store, inTransaction(trimmedHistory));
+  return Option.getOrElse(read, (): readonly TranslationPair[] => []);
 });
 
 /** @internal */
@@ -251,11 +240,13 @@ export const markIssued = Effect.fn("markIssued")(function* markIssued(
   texts: readonly string[],
 ) {
   const digest = yield* digestOf(texts);
-  yield* writeSession(
-    store,
-    { sessionId, ext: ".issued" },
-    { text: `${digest}${LINE_BREAK}`, flag: "a" },
-  );
+  const marked = Effect.gen(function* marking() {
+    const digests = yield* storeOf(Digests);
+    const before = yield* digests.get(keyOf("issued", sessionId));
+    const issued = Option.getOrElse(before, (): readonly string[] => []);
+    yield* digests.set(keyOf("issued", sessionId), [...issued, digest]);
+  });
+  yield* writeIn(store, inTransaction(marked));
 });
 
 /** @internal */
@@ -264,10 +255,11 @@ export const wasIssued = Effect.fn("wasIssued")(function* wasIssued(
   sessionId: string,
   texts: readonly string[],
 ) {
-  const target = yield* sessionFile(store, sessionId, ".issued");
-  const issued = yield* linesOf(target);
   const digest = yield* digestOf(texts);
-  return Arr.contains(issued, digest);
+  const digests = storeOf(Digests);
+  const read = digests.pipe(Effect.flatMap((kept) => kept.get(keyOf("issued", sessionId))));
+  const issued = yield* readIn(store, read);
+  return pipe(issued, Option.flatten, Option.exists(Arr.contains(digest)));
 });
 
 /** @internal */
@@ -275,19 +267,24 @@ export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
   store: Store,
   sessionId: string,
 ) {
-  if (yield* sessionExists(store, sessionId, ".rewrite-refused")) {
-    return "refused" satisfies RewriteMode;
-  }
-  if (yield* sessionExists(store, sessionId, ".rewrite-ok")) {
-    return "ok" satisfies RewriteMode;
-  }
-  return "unknown" satisfies RewriteMode;
+  const modes = storeOf(Rewrite);
+  const read = modes.pipe(Effect.flatMap((kept) => kept.get(keyOf("rewrite", sessionId))));
+  const mode = yield* readIn(store, read);
+  return pipe(
+    Option.flatten(mode),
+    Option.getOrElse((): RewriteMode => Rewrite.enums.unknown),
+  );
 });
 
 /** @internal */
-export const setRewriteMode = (
+export const setRewriteMode = Effect.fn("setRewriteMode")(function* setRewriteMode(
   store: Store,
   sessionId: string,
-  mode: Exclude<RewriteMode, "unknown">,
-): ReturnType<typeof writeSession> =>
-  writeSession(store, { sessionId, ext: `.rewrite-${mode}` }, { text: "", flag: "w" });
+  mode: Exclude<RewriteMode, typeof Rewrite.enums.unknown>,
+) {
+  const modes = storeOf(Rewrite);
+  yield* writeIn(
+    store,
+    modes.pipe(Effect.flatMap((kept) => kept.set(keyOf("rewrite", sessionId), mode))),
+  );
+});

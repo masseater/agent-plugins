@@ -14,6 +14,6 @@
     "effect": "4.2.1"
   },
   "devDependencies": {
-    "@r_masseater/agent-effect-plugins": "0.11.0"
+    "@r_masseater/agent-effect-plugins": "0.14.0"
   }
 }

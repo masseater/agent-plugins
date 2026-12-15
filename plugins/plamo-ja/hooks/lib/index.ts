@@ -6,7 +6,7 @@ export { pruneMessages, readMessage, writeMessage } from "./messages.ts";
 export { renderLines, splitLines, translatableUnits } from "./render.ts";
 export type { MessageState } from "./schema.ts";
 export { ensureServer } from "./server.ts";
-export { markIssued, rewriteMode, setRewriteMode, wasIssued } from "./store.ts";
+export { Rewrite, markIssued, rewriteMode, setRewriteMode, wasIssued } from "./store.ts";
 export type { RewriteMode, Store } from "./store.ts";
 export { TRANSLATED_FIELDS, fieldTexts, translateToolInput } from "./tool-input.ts";
 export { batchTranslator } from "./translator.ts";

@@ -1,50 +1,66 @@
-import { Duration, Effect, FileSystem, Path, Schema } from "effect";
+import { Duration, Effect, Option, Path, Schema } from "effect";
+import { KeyValueStore } from "effect/persistence";
 import { ChildProcess } from "effect/process";
+import { SqlClient } from "effect/sql";
+
+import { inState } from "./state.ts";
 
 /** @hime5 cogload.related-skills.lib.indexer.fresh-minutes */
 const FRESH_MINUTES = 15;
 /** @hime5 cogload.related-skills.lib.indexer.fresh */
 const FRESH = Duration.minutes(FRESH_MINUTES);
 
-const lockOf = Effect.fn("lockOf")(function* lockOf(directory: string) {
-  const path = yield* Path.Path;
-  return path.join(directory, "related-skills", "index.lock");
+/** @hime5 cogload.related-skills.lib.indexer.key */
+const KEY = "indexing";
+
+/** @hime5 cogload.related-skills.lib.indexer.started-store */
+const startedStore = Effect.gen(function* startedStoreOf() {
+  const kvs = yield* KeyValueStore.KeyValueStore;
+  return KeyValueStore.toSchemaStore(kvs, Schema.Finite);
 });
 
-const decodeStarted = Schema.decodeUnknownEffect(Schema.FiniteFromString);
+const freshAt =
+  (now: number) =>
+  (started: number): boolean =>
+    now - started < Duration.toMillis(FRESH);
+
+const runningAt = Effect.fn("runningAt")(function* runningAt(now: number) {
+  const store = yield* startedStore;
+  const started = yield* store.get(KEY);
+  return Option.exists(started, freshAt(now));
+});
 
 /** @internal */
 export const isIndexing = Effect.fn("isIndexing")(function* isIndexing(
   directory: string,
   now: number,
 ) {
-  const fs = yield* FileSystem.FileSystem;
-  const lock = yield* lockOf(directory);
-  return yield* fs.readFileString(lock).pipe(
-    Effect.flatMap(decodeStarted),
-    Effect.map((started) => Number.isFinite(started) && now - started < Duration.toMillis(FRESH)),
-    Effect.orElseSucceed(() => false),
-  );
+  return yield* inState(directory, runningAt(now)).pipe(Effect.orElseSucceed(() => false));
+});
+
+const claimed = Effect.fn("claimed")(function* claimed(now: number) {
+  const sql = yield* SqlClient.SqlClient;
+  const claim = Effect.gen(function* claiming() {
+    const running = yield* runningAt(now);
+    if (running) {
+      return false;
+    }
+    const store = yield* startedStore;
+    yield* store.set(KEY, now);
+    return true;
+  });
+  return yield* sql.withTransaction(claim);
 });
 
 /** @internal */
 export const takeLock = Effect.fn("takeLock")(function* takeLock(directory: string, now: number) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  if (yield* isIndexing(directory, now)) {
-    return false;
-  }
-  const lock = yield* lockOf(directory);
-  yield* fs.makeDirectory(path.dirname(lock), { recursive: true });
-  yield* fs.writeFileString(lock, String(now));
-  return true;
+  return yield* inState(directory, claimed(now)).pipe(Effect.orElseSucceed(() => false));
 });
 
 /** @internal */
 export const releaseLock = Effect.fn("releaseLock")(function* releaseLock(directory: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const lock = yield* lockOf(directory);
-  yield* fs.remove(lock, { force: true });
+  const released = startedStore.pipe(Effect.flatMap((store) => store.remove(KEY)));
+  yield* inState(directory, released);
 });
 
 /** @internal */

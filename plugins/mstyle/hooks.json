@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh session-start-style.ts",
+        "command": "sh ./hooks/install-deps.sh session-start-style.ts --process-timeout=9000ms",
         "timeout": 120
       }
     ]
@@ -14,7 +14,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh skill-refresh.ts",
+            "command": "sh ./hooks/install-deps.sh skill-refresh.ts --process-timeout=9000ms",
             "timeout": 10
           }
         ]
@@ -23,7 +23,7 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh skill-refresh.ts",
+        "command": "sh ./hooks/install-deps.sh skill-refresh.ts --process-timeout=9000ms",
         "timeout": 10
       }
     ]
@@ -32,7 +32,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh telemetry.ts --use-env-proxy",
+        "command": "sh ./hooks/install-deps.sh telemetry.ts --use-env-proxy --process-timeout=13500ms",
         "timeout": 15
       }
     ]
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh require-style.ts",
+            "command": "sh ./hooks/install-deps.sh require-style.ts --process-timeout=9000ms",
             "timeout": 10
           }
         ]
@@ -57,7 +57,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh task-graph.ts",
+            "command": "sh ./hooks/install-deps.sh task-graph.ts --process-timeout=40500ms",
             "timeout": 45
           }
         ]
@@ -69,7 +69,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh task-graph.ts",
+            "command": "sh ./hooks/install-deps.sh task-graph.ts --process-timeout=18000ms",
             "timeout": 20
           }
         ]
@@ -83,7 +83,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts",
+            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts --process-timeout=9000ms",
             "timeout": 10
           }
         ]
@@ -97,7 +97,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh telemetry-tool.ts",
+            "command": "sh ./hooks/install-deps.sh telemetry-tool.ts --process-timeout=4500ms",
             "timeout": 5
           }
         ]

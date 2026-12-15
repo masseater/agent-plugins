@@ -18,7 +18,11 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "prompt.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
+              "prompt.ts",
+              "--process-timeout=13500ms"
+            ],
             "timeout": 15
           }
         ]

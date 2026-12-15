@@ -72,7 +72,6 @@ interface VendoredMod {
   readonly vendor: string;
   readonly sources: readonly string[];
   readonly from: string;
-  readonly root: string;
 }
 
 const isModSource = (path: Path.Path, file: string): boolean => {
@@ -87,7 +86,7 @@ const isModSource = (path: Path.Path, file: string): boolean => {
 const isRelativeSpecifier = (specifier: string): boolean =>
   Str.startsWith(CURRENT_DIR)(specifier) || Str.startsWith(PARENT_DIR)(specifier);
 
-const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(root: string, mod: Mod) {
+const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(mod: Mod) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const listed = yield* fs
@@ -103,7 +102,6 @@ const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(root: string, mo
     vendor: path.join(mod.directory, VENDOR),
     sources,
     from: mod.plugin,
-    root,
   } satisfies VendoredMod;
 });
 
@@ -149,8 +147,7 @@ const wantedOf = Effect.fn("wantedOf")(function* wantedOf(mod: VendoredMod) {
 const expectedOf = Effect.fn("expectedOf")(function* expectedOf(mod: VendoredMod, wanted: Wanted) {
   const built = yield* Effect.forEach(
     Rec.toEntries(wanted),
-    ([name, { names, types }]) =>
-      vendorFiles({ name, names, types, from: mod.from, root: mod.root }),
+    ([name, { names, types }]) => vendorFiles({ name, names, types, from: mod.from }),
     { concurrency: 1 },
   );
   return pipe(built, Arr.flatMap(Rec.toEntries), Rec.fromEntries) satisfies Files;
@@ -280,7 +277,7 @@ const checkMod = Effect.fn("checkMod")(function* checkMod(mod: VendoredMod) {
 /** @internal */
 export const checkModVendor = Effect.fn("checkModVendor")(function* checkModVendor(root: string) {
   const mods = yield* modsIn(root);
-  const vendored = yield* Effect.forEach(mods, (mod) => vendoredOf(root, mod), {
+  const vendored = yield* Effect.forEach(mods, (mod) => vendoredOf(mod), {
     concurrency: CONCURRENCY,
   });
   const found = yield* Effect.forEach(vendored, checkMod, { concurrency: CONCURRENCY });

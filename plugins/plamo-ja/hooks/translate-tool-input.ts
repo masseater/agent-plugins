@@ -13,6 +13,7 @@ import {
   translatableUnits,
   ensureServer,
   markIssued,
+  Rewrite,
   rewriteMode,
   setRewriteMode,
   wasIssued,
@@ -87,7 +88,7 @@ const rewriteOutput = (call: Call, translated: Translated, mode: RewriteMode): A
       onNone: () => ({}),
       onSome: (updatedInput) => ({ updatedInput }),
     }),
-    ...(mode === "unknown" && {
+    ...(mode === Rewrite.enums.unknown && {
       additionalContext:
         "plamo-ja replaced the user-facing text of this call with a Japanese translation. " +
         "If the call ran, do not send it again. If it was refused because a hook changed its " +
@@ -107,7 +108,7 @@ const issued = Effect.fn("issued")(function* issued(call: Call, translated: Tran
   const sessionId = call.input.session_id;
   yield* markIssued(call.store, sessionId, fieldTexts(translated.value, call.paths));
   const mode = yield* rewriteMode(call.store, sessionId);
-  if (mode === "refused") {
+  if (mode === Rewrite.enums.refused) {
     return yield* deny(
       "plamo-ja translated the user-facing text into Japanese. Hooks cannot change this " +
         `call's input in this environment, so ${RESEND}\n${translated.json}`,
@@ -147,8 +148,8 @@ const alreadyIssued = Effect.fn("alreadyIssued")(function* alreadyIssued(
   if (!(yield* wasIssued(call.store, sessionId, texts))) {
     return false;
   }
-  if ((yield* rewriteMode(call.store, sessionId)) === "unknown") {
-    yield* setRewriteMode(call.store, sessionId, "refused");
+  if ((yield* rewriteMode(call.store, sessionId)) === Rewrite.enums.unknown) {
+    yield* setRewriteMode(call.store, sessionId, Rewrite.enums.refused);
   }
   return true;
 });

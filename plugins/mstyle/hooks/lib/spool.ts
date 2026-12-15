@@ -1,73 +1,137 @@
 import { tmpdir } from "node:os";
 
-import { Effect, FileSystem, Path, Schema, String as Str } from "effect";
+import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import { Array as Arr, Effect, Option, Path, Schema, pipe } from "effect";
+import { KeyValueStore } from "effect/persistence";
+import { SqlClient, SqlSchema } from "effect/sql";
+import type { SqlError } from "effect/sql";
 
-/** @hime5 mstyle.hooks.lib.spool.dir-name */
-const DIR_NAME = "mstyle-telemetry";
-/** @hime5 mstyle.hooks.lib.spool.unsafe */
-const UNSAFE = /[^A-Za-z0-9_-]/gu;
+import type { Cursor } from "./telemetry.ts";
 
-const safe = (session: string): string => Str.replaceAll(UNSAFE, "_")(session);
+/** @hime5 mstyle.hooks.lib.spool.store-file */
+const STORE_FILE = "mstyle-telemetry.db";
+/** @hime5 mstyle.hooks.lib.spool.nothing */
+const NOTHING = 0;
 
-const fileOf = Effect.fn("fileOf")(function* fileOf(session: string, suffix: string) {
-  const path = yield* Path.Path;
-  const dir = path.join(tmpdir(), DIR_NAME);
-  return { dir, file: path.join(dir, `${safe(session)}.${suffix}`) };
-});
+/** @hime5 mstyle.hooks.lib.spool.cursor-schema */
+const CursorSchema = Schema.Struct({ offset: Schema.Finite, sequence: Schema.Finite });
+
+/** @hime5 mstyle.hooks.lib.spool.row */
+const Row = Schema.Struct({ id: Schema.Finite, line: Schema.String });
+
+/** @hime5 mstyle.hooks.lib.spool.session-request */
+const SessionRequest = Schema.Struct({ session: Schema.String });
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** @internal */
-export const spoolPath = Effect.fn("spoolPath")(function* spoolPath(session: string) {
-  const { file } = yield* fileOf(session, "spool.jsonl");
-  return file;
-});
+/**
+ * @hime5 mstyle.hooks.lib.spool.spooled
+ * @internal
+ */
+export interface Spooled {
+  readonly text: string;
+  readonly last: number;
+}
 
-/** @internal */
-export const cursorPath = Effect.fn("cursorPath")(function* cursorPath(session: string) {
-  const { file } = yield* fileOf(session, "cursor.json");
-  return file;
-});
+/** @hime5 mstyle.hooks.lib.spool.empty */
+const EMPTY: Spooled = { text: "", last: NOTHING };
+
+const inStore = <Value, Failure, Requirements>(
+  use: Effect.Effect<Value, Failure, Requirements>,
+): Effect.Effect<
+  Value,
+  Failure | SqlError.SqlError,
+  Exclude<Requirements, SqliteStore> | Path.Path
+> =>
+  Effect.gen(function* stored() {
+    const path = yield* Path.Path;
+    const file = path.join(tmpdir(), STORE_FILE);
+    const sql = Effect.gen(function* prepared() {
+      const client = yield* SqlClient.SqlClient;
+      yield* client`CREATE TABLE IF NOT EXISTS spool (id INTEGER PRIMARY KEY, session TEXT NOT NULL, line TEXT NOT NULL)`;
+      return yield* use;
+    });
+    return yield* sql.pipe(withSqliteStore({ file }));
+  });
+
+const cursorKey = (session: string): string => `cursor\u0000${session}`;
 
 /** @internal */
 export const append = Effect.fn("append")(function* append(session: string, line: unknown) {
-  const fs = yield* FileSystem.FileSystem;
-  const { dir, file } = yield* fileOf(session, "spool.jsonl");
-  yield* fs.makeDirectory(dir, { recursive: true });
   const text = yield* encodeJson(line);
-  yield* fs.writeFileString(file, `${text}\n`, { flag: "a" });
+  yield* inStore(
+    Effect.gen(function* inserted() {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql`INSERT INTO spool ${sql.insert({ session, line: text })}`;
+    }),
+  );
+});
+
+const spooledOf = (rows: readonly (typeof Row.Type)[]): Spooled => ({
+  text: pipe(
+    rows,
+    Arr.map(({ line }) => `${line}\n`),
+    Arr.join(""),
+  ),
+  last: pipe(
+    Arr.last(rows),
+    Option.map(({ id }) => id),
+    Option.getOrElse(() => NOTHING),
+  ),
 });
 
 /** @internal */
 export const readSpool = Effect.fn("readSpool")(function* readSpool(session: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const file = yield* spoolPath(session);
-  return yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
+  return yield* inStore(
+    Effect.gen(function* spooled() {
+      const sql = yield* SqlClient.SqlClient;
+      const all = SqlSchema.findAll({
+        Request: SessionRequest,
+        Result: Row,
+        execute: (request) =>
+          sql`SELECT id, line FROM spool WHERE session = ${request.session} ORDER BY id`,
+      });
+      const rows = yield* all({ session });
+      return spooledOf(rows);
+    }),
+  ).pipe(Effect.orElseSucceed(() => EMPTY));
 });
 
-const unsent = (now: string, sent: string): string => {
-  if (Str.startsWith(sent)(now)) {
-    return Str.slice(sent.length)(now);
-  }
-  return now;
-};
+/** @internal */
+export const dropSent = Effect.fn("dropSent")(function* dropSent(session: string, sent: Spooled) {
+  yield* inStore(
+    Effect.gen(function* dropped() {
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql`DELETE FROM spool WHERE session = ${session} AND id <= ${sent.last}`;
+    }),
+  );
+});
 
 /** @internal */
-export const dropSent = Effect.fn("dropSent")(function* dropSent(session: string, sent: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const file = yield* spoolPath(session);
-  const now = yield* readSpool(session);
-  yield* fs.writeFileString(file, unsent(now, sent));
+export const readCursor = Effect.fn("readCursor")(function* readCursor(session: string) {
+  return yield* inStore(
+    Effect.gen(function* read() {
+      const kvs = yield* KeyValueStore.KeyValueStore;
+      const store = KeyValueStore.toSchemaStore(kvs, CursorSchema);
+      return yield* store.get(cursorKey(session));
+    }),
+  ).pipe(
+    Effect.map(Option.getOrElse((): Cursor => ({ offset: NOTHING, sequence: NOTHING }))),
+    Effect.orElseSucceed((): Cursor => ({ offset: NOTHING, sequence: NOTHING })),
+  );
 });
 
 /** @internal */
 export const writeCursor = Effect.fn("writeCursor")(function* writeCursor(
   session: string,
-  cursor: unknown,
+  cursor: Cursor,
 ) {
-  const fs = yield* FileSystem.FileSystem;
-  const { dir, file } = yield* fileOf(session, "cursor.json");
-  yield* fs.makeDirectory(dir, { recursive: true });
-  const text = yield* encodeJson(cursor);
-  yield* fs.writeFileString(file, text);
+  yield* inStore(
+    Effect.gen(function* written() {
+      const kvs = yield* KeyValueStore.KeyValueStore;
+      const store = KeyValueStore.toSchemaStore(kvs, CursorSchema);
+      yield* store.set(cursorKey(session), cursor);
+    }),
+  );
 });

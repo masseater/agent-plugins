@@ -1,5 +1,6 @@
 import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
-import { Effect, FileSystem, Option, Path, Record as Rec, Schema, Stream } from "effect";
+import { plainText } from "@r_masseater/node-repo/process";
+import { Effect, FileSystem, Option, Path, Record as Rec, Schema } from "effect";
 import { Digest } from "effect/crypto";
 import { ChildProcess } from "effect/process";
 
@@ -101,7 +102,7 @@ const succeeded = Effect.fn("succeeded")(function* succeeded(
   args: readonly string[],
 ) {
   const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
-  const output = yield* handle.all.pipe(Stream.decodeText(), Stream.mkString);
+  const output = yield* plainText(handle.all);
   const code = yield* handle.exitCode;
   yield* Effect.when(
     RuntimeFailed.make({ message: `${command} exited with ${code}: ${output}` }),
