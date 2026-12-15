@@ -1,13 +1,6 @@
 import { Clock, DateTime, Effect, FileSystem, Path, Ref } from "effect";
 
-import {
-  REQUEST_LOG,
-  REQUEST_LOG_DIR,
-  REQUEST_LOG_IGNORE,
-  appendedLog,
-  requestLine,
-  estimateTokens,
-} from "#hooks/index.ts";
+import { REQUEST_LOG_DIR, REQUEST_LOG_IGNORE, requestLine, estimateTokens } from "#hooks/index.ts";
 import type { RequestTally } from "#hooks/index.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-request-log.none */
@@ -16,6 +9,12 @@ const NONE = 0;
 const ONE = 1;
 /** @hime5 cc-jev-pruner.jevgrep-request-log.hook */
 const HOOK = "jevgrep";
+/** @hime5 cc-jev-pruner.jevgrep-request-log.log */
+const LOG = "jevgrep.jsonl";
+/** @hime5 cc-jev-pruner.jevgrep-request-log.rotated */
+const ROTATED = "jevgrep.1.jsonl";
+/** @hime5 cc-jev-pruner.jevgrep-request-log.max-bytes */
+const MAX_BYTES = 1_048_576;
 
 export const makeSent: Effect.Effect<Ref.Ref<RequestTally>> = Ref.make({
   requests: NONE,
@@ -36,9 +35,15 @@ const appended = Effect.fn("appended")(function* appended(projectDir: string, li
   if (!(yield* fs.exists(ignore))) {
     yield* fs.writeFileString(ignore, "*\n");
   }
-  const log = path.join(projectDir, REQUEST_LOG);
-  const previous = yield* fs.readFileString(log).pipe(Effect.orElseSucceed(() => ""));
-  yield* fs.writeFileString(log, appendedLog(previous, line));
+  const log = path.join(projectDir, REQUEST_LOG_DIR, LOG);
+  const size = yield* fs.stat(log).pipe(
+    Effect.map((info) => Number(info.size)),
+    Effect.orElseSucceed(() => NONE),
+  );
+  if (size > MAX_BYTES) {
+    yield* fs.rename(log, path.join(projectDir, REQUEST_LOG_DIR, ROTATED)).pipe(Effect.ignore);
+  }
+  yield* fs.writeFileString(log, line, { flag: "a" });
 });
 
 /** @internal */

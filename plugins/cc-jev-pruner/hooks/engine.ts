@@ -21,6 +21,8 @@ export interface EngineShape {
   readonly exists: (path: string) => Promise<boolean>;
   readonly read: (path: string) => Promise<string>;
   readonly write: (path: string, text: string) => Promise<void>;
+  readonly versionOf: (path: string) => Promise<number>;
+  readonly writeAt: (path: string, text: string, version: number) => Promise<boolean>;
   readonly log: (text: string) => void;
   readonly toast: (text: string, timeoutMs: number) => void;
 }

@@ -5,7 +5,6 @@ import {
   requireStyle,
   sessionStartStyle,
   skillRefresh,
-  taskGraphHook,
   telemetryTool,
   telemetryHook,
 } from "./hooks/index.ts";
@@ -19,7 +18,6 @@ export const plugin = definePlugin({
     skillRefresh,
     telemetryHook,
     requireStyle,
-    taskGraphHook,
     preToolGuard,
     telemetryTool,
   ],

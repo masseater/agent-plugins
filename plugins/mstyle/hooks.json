@@ -50,32 +50,6 @@
       }
     ]
   },
-  "hooks/task-graph": {
-    "PreToolUse": [
-      {
-        "matcher": "^(call_mcp_tool|mcp_.*)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh ./hooks/install-deps.sh task-graph.ts --process-timeout=40500ms",
-            "timeout": 45
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "^(call_mcp_tool|mcp_.*)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh ./hooks/install-deps.sh task-graph.ts --process-timeout=18000ms",
-            "timeout": 20
-          }
-        ]
-      }
-    ]
-  },
   "hooks/pre-tool-guard": {
     "PreToolUse": [
       {

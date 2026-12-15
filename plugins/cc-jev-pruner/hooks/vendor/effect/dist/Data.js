@@ -1,7 +1,16 @@
+import { __exportAll } from "../../_virtual/effect/_rolldown/runtime.js";
 import { Error as Error$1, TaggedError as TaggedError$1 } from "./internal/core.js";
 import { assignProperties } from "./internal/record.js";
 import { Class as Class$1 } from "./Pipeable.js";
+import { isTagged } from "./Predicate.js";
 // ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Data.js
+var Data_exports = /* @__PURE__ */ __exportAll({
+	Class: () => Class,
+	Error: () => Error,
+	TaggedClass: () => TaggedClass,
+	TaggedError: () => TaggedError,
+	taggedEnum: () => taggedEnum
+});
 /**
 * Provides a base class for immutable data types.
 *
@@ -38,6 +47,131 @@ const Class = class extends Class$1 {
 		if (props) assignProperties(this, props);
 	}
 };
+/**
+* Provides a base class for immutable data types with a `_tag` discriminator.
+*
+* **When to use**
+*
+* Use when you need a single-variant tagged type or an ad-hoc discriminator.
+*
+* **Details**
+*
+* Like {@link Class}, but the resulting instances also carry a
+* `readonly _tag: Tag` property. The `_tag` is excluded from the constructor
+* argument.
+*
+* **Example** (Defining a tagged class)
+*
+* ```ts import.meta.vitest
+* import { Data } from "effect"
+*
+* class Person extends Data.TaggedClass("Person")<{
+*   readonly name: string
+* }> {}
+*
+* new Person({ name: "Mike" })._tag // => "Person"
+* ```
+*
+* @see {@link Class} — without a `_tag`
+* @see {@link TaggedError} — tagged error variant
+* @see {@link TaggedEnum} — multi-variant unions
+*
+* @stability stable
+* @category constructors
+* @since 2.0.0
+*/
+const TaggedClass = (tag) => class extends Class {
+	_tag = tag;
+};
+/**
+* Creates constructors and matchers for a `TaggedEnum` type.
+*
+* **When to use**
+*
+* Use when you model a closed union with plain data objects and want
+* construction, tag checks, and exhaustive matching from the same definition.
+*
+* **Details**
+*
+* Returns an object with:
+* - One constructor per variant (keyed by tag name)
+* - `$is(tag)` — returns a type-guard function that checks only the `_tag` field
+* - `$match` — exhaustive pattern matching (data-first or data-last)
+*
+* **Gotchas**
+*
+* - Constructors produce **plain objects**, not class instances.
+* - `$is(tag)` only checks the `_tag` field, not the full structure. It relies
+*   on the tag being globally unique and the value being produced by your
+*   constructors. For untrusted input, validate with the `Schema` module first.
+*
+* **Example** (Creating and matching tagged enum values)
+*
+* ```ts import.meta.vitest
+* import { Data } from "effect"
+*
+* type HttpError = Data.TaggedEnum<{
+*   BadRequest: { readonly message: string }
+*   NotFound: { readonly url: string }
+* }>
+*
+* const { BadRequest, NotFound, $is, $match } = Data.taggedEnum<HttpError>()
+*
+* const err = NotFound({ url: "/missing" })
+*
+* $is("NotFound")(err) // => true
+*
+* $match(err, {
+*   BadRequest: (e) => e.message,
+*   NotFound: (e) => `${e.url} not found`
+* }) // => "/missing not found"
+* ```
+*
+* **Example** (Defining a generic tagged enum)
+*
+* ```ts import.meta.vitest
+* import { Data } from "effect"
+*
+* type MyResult<E, A> = Data.TaggedEnum<{
+*   Failure: { readonly error: E }
+*   Success: { readonly value: A }
+* }>
+* interface MyResultDef extends Data.TaggedEnum.WithGenerics<2> {
+*   readonly taggedEnum: MyResult<this["A"], this["B"]>
+* }
+* const { Failure, Success } = Data.taggedEnum<MyResultDef>()
+*
+* const ok = Success({ value: 42 })
+* // ok: { readonly _tag: "Success"; readonly value: number }
+* ok // => { value: 42, _tag: "Success" }
+* ```
+*
+* @see {@link TaggedEnum} — the type-level companion
+* @see {@link TaggedEnum.Constructor} — the returned object type
+* @see {@link TaggedEnum.WithGenerics} — generic enum support
+*
+* @stability stable
+* @category constructors
+* @since 2.0.0
+*/
+const taggedEnum = () => new Proxy({}, { get(_target, tag, _receiver) {
+	if (tag === "$is") return isTagged;
+	else if (tag === "$match") return taggedMatch;
+	return (props) => ({
+		...props,
+		_tag: tag
+	});
+} });
+function taggedMatch() {
+	if (arguments.length === 1) {
+		const cases = arguments[0];
+		return function(value) {
+			return cases[value._tag](value);
+		};
+	}
+	const value = arguments[0];
+	return arguments[1][value._tag](value);
+}
 /**
 * Provides a base class for yieldable errors.
 *
@@ -125,4 +259,4 @@ const Error = Error$1;
 * @since 2.0.0
 */
 const TaggedError = TaggedError$1;
-export { Class, Error, TaggedError };
+export { Class, Data_exports, Error, TaggedClass, TaggedError, taggedEnum };

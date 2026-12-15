@@ -1,6 +1,7 @@
 import { Array_exports } from "./effect/dist/Array.js";
 import { Cause_exports } from "./effect/dist/Cause.js";
 import { Context_exports } from "./effect/dist/Context.js";
+import { Data_exports } from "./effect/dist/Data.js";
 import { DateTime_exports } from "./effect/dist/DateTime.js";
 import { Deferred_exports } from "./effect/dist/Deferred.js";
 import { Effect_exports } from "./effect/dist/Effect.js";
@@ -16,4 +17,4 @@ import { Result_exports } from "./effect/dist/Result.js";
 import { Schema_exports } from "./effect/dist/Schema.js";
 import { String_exports } from "./effect/dist/String.js";
 import { pipe } from "./effect/dist/Function.js";
-export { Array_exports as Array, Cause_exports as Cause, Context_exports as Context, DateTime_exports as DateTime, Deferred_exports as Deferred, Effect_exports as Effect, Fiber_exports as Fiber, MutableRef_exports as MutableRef, Number_exports as Number, Option_exports as Option, Order_exports as Order, Predicate_exports as Predicate, Record_exports as Record, Ref_exports as Ref, Result_exports as Result, Schema_exports as Schema, String_exports as String, pipe };
+export { Array_exports as Array, Cause_exports as Cause, Context_exports as Context, Data_exports as Data, DateTime_exports as DateTime, Deferred_exports as Deferred, Effect_exports as Effect, Fiber_exports as Fiber, MutableRef_exports as MutableRef, Number_exports as Number, Option_exports as Option, Order_exports as Order, Predicate_exports as Predicate, Record_exports as Record, Ref_exports as Ref, Result_exports as Result, Schema_exports as Schema, String_exports as String, pipe };
