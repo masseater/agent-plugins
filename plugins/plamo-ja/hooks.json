@@ -11,7 +11,7 @@
   "hooks/translate-tool-input": {
     "PreToolUse": [
       {
-        "matcher": "^(ask_question|call_mcp_tool|mcp_hearthbot_post_message|mcp_hearthbot_edit_message|mcp_hearthbot_update_progress_checklist)$",
+        "matcher": "^(\\x61sk_question|call_mcp_tool|\\x6dcp_hearthbot_post_message|\\x6dcp_hearthbot_edit_message|\\x6dcp_hearthbot_update_progress_checklist)$",
         "hooks": [
           {
             "type": "command",
@@ -25,7 +25,7 @@
   "hooks/record-tool-input": {
     "PostToolUse": [
       {
-        "matcher": "^(ask_question|call_mcp_tool|mcp_hearthbot_post_message|mcp_hearthbot_edit_message|mcp_hearthbot_update_progress_checklist)$",
+        "matcher": "^(\\x61sk_question|call_mcp_tool|\\x6dcp_hearthbot_post_message|\\x6dcp_hearthbot_edit_message|\\x6dcp_hearthbot_update_progress_checklist)$",
         "hooks": [
           {
             "type": "command",

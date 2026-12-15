@@ -1,9 +1,7 @@
 import { artifactBlock } from "./artifact-review.js";
+import type { Options } from "./decision.js";
 import { sourceBlock } from "./source-check.js";
 import { Array as Arr, Effect, Option } from "./vendor/effect.js";
-
-/** @hime5 cogload.hooks.stop.options */
-export type Options = Readonly<Record<string, unknown>>;
 
 /** @hime5 cogload.hooks.stop.stop-event */
 export interface StopEvent {

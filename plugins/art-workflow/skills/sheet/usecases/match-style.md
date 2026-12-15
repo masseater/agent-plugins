@@ -34,11 +34,7 @@ Playwright で PNG に書き出し、全体図と顔・胴の拡大画像を自�
 
 ## 揺れの検査
 
-評価へ回す前に毎回 [`scripts/lint-wobble.ts`](../scripts/lint-wobble.ts) を通し、検出数が `0` になるまで直す。
-
-```sh
-node scripts/lint-wobble.ts sheet.svg flagged.png
-```
+評価へ回す前に毎回、SKILL.md のコマンドで [`scripts/lint-wobble.ts`](../scripts/lint-wobble.ts) を通し、検出数が `0` になるまで直す。
 
 このスクリプトは画面上 1.5px ごとに線を標本化し、短い区間で曲がる向きが繰り返し入れ替わる箇所を検出する。終了コードは検出なしで `0`、検出ありで `1`、理由のない除外があれば `2` になる。第 2 引数を渡すと、検出箇所を緑で塗った PNG を出力する。
 

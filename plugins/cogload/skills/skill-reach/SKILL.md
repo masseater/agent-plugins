@@ -29,6 +29,29 @@ description: スキルやルールを書き換える前後に、持ち主の指�
 
 類似度は TF-IDF のコサイン類似度で、オフラインで毎回同じ結果になる。
 
+## コマンド
+
+プローブを取る（[`measure`](usecases/measure.md)）。
+
+```sh
+node ${CLAUDE_SKILL_DIR}/scripts/skill-reach.ts --workspace <リポジトリを並べたディレクトリ> --repositories <名前,名前> --take-probe <probe.json>
+```
+
+到達率を測る（[`measure`](usecases/measure.md)）。
+
+```sh
+node ${CLAUDE_SKILL_DIR}/scripts/skill-reach.ts --workspace <リポジトリを並べたディレクトリ> --cases <cases.json> --probe <probe.json>
+```
+
+変更前後を走らせる（[`live`](usecases/live.md)）。判定は [`scripts/assert.ts`](scripts/assert.ts) が行う。
+
+```sh
+SKILL_REACH_CASES=<cases.json> SKILL_REACH_CWD=<作業先のリポジトリ> \
+SKILL_REACH_BEFORE=<前のプラグイン>:<共通のプラグイン> SKILL_REACH_AFTER=<後のプラグイン>:<共通のプラグイン> \
+npx -y -p promptfoo@0.127.0 -p @anthropic-ai/claude-agent-sdk@0.3.335 \
+  promptfoo eval -c ${CLAUDE_SKILL_DIR}/scripts/promptfooconfig.ts --no-cache --repeat 3 -o <出力>.json
+```
+
 ## ユースケース
 
 - [`measure`](usecases/measure.md)。プローブを取り、ケースが届く割合を測る。

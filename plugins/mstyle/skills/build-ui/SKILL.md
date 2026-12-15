@@ -19,6 +19,14 @@ argument-hint: "[作る画面や調整したい要素]"
 | [`tweak-visually`](usecases/tweak-visually.md)           | React アプリの余白や角丸、影、色、文字を、持ち主がブラウザ上で直接動かして決められるようにする |
 | [`desktop-app-quality`](usecases/desktop-app-quality.md) | デスクトップアプリを設計、開発、レビューし、各 OS の作法と日本語入力を確かめる                 |
 
+## 見た目の調整を公開するコマンド
+
+[`tweak-visually`](usecases/tweak-visually.md) でビルドした画面を Artifact へ包む。`<名前>` はアプリ名にする。
+
+```sh
+node ${CLAUDE_SKILL_DIR}/scripts/wrap-artifact.ts dist/index.html artifact.html "<名前>"
+```
+
 ## 出典
 
 - [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/063bee94c3f4df8453406c830b0a7df0f2860278/skills/react-best-practices)

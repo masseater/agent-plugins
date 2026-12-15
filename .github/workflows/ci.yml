@@ -17,19 +17,14 @@ jobs:
       contents: read
     concurrency:
       group: ci-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@9bfc082c4d5eaf6aa39f2c0e4db0c3ec43aec690
+      - uses: masseater/ecosystems/.github/shared-actions/setup@ccc2b1b226c41ae5852cf3b6687090247f31774c
         with:
           cache: "true"
-          save: "false"
-          session-path: "true"
-          native: "false"
-          tools: "true"
-          rust-cache: "false"
-          sccache: "false"
-          telemetry: "false"
+          toolchain: tools
       - run: vp run ci
         timeout-minutes: 30

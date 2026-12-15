@@ -33,7 +33,7 @@ AI は中身の Markdown と目次構成だけを書き、どの資料も共通�
 ## ビルドと公開
 
 ```sh
-node <スキルのディレクトリ>/scripts/build.ts <資料のディレクトリ> <出力先>
+node ${CLAUDE_SKILL_DIR}/scripts/build.ts <資料のディレクトリ> <出力先>
 ```
 
 出力された JSON の `file_path` と `files` をそのまま Artifact の publish に渡す。手直しするときは Markdown を編集して同じ `<出力先>` にビルドし直し、別 URL にならないよう同じ `file_path` で再度 publish する。

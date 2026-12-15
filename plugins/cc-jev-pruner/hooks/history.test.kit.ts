@@ -2,10 +2,6 @@ import { jsonText } from "./backend.js";
 import type { ConversationMessage, OutputHistoryCall, OutputHistoryEntry } from "./bash-history.js";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-history-test-kit.none */
-export const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-history-test-kit.one */
-export const ONE = 1;
 /** @hime5 cc-jev-pruner.hooks-history-test-kit.two */
 export const TWO = 2;
 /** @hime5 cc-jev-pruner.hooks-history-test-kit.three */

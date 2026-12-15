@@ -1,7 +1,7 @@
 import type { SessionMessage } from "claude-code";
 
 import { choiceOf, decide, gatewayFrom } from "./decision.js";
-import type { Answers, ChoiceQuestion, Decided } from "./decision.js";
+import type { Answers, ChoiceQuestion, Decided, Options } from "./decision.js";
 import { Engine, now, pluginName } from "./engine.js";
 import { record } from "./measure.js";
 import {
@@ -260,9 +260,6 @@ const snippetsOf = (turn: Turn, candidates: readonly Page[]): Readonly<Record<st
     Rec.fromEntries,
     Rec.set("request", Str.slice(START, REQUEST_CHARS)(turn.request)),
   );
-
-/** @hime5 cogload.hooks.source-check.options */
-export type Options = Readonly<Record<string, unknown>>;
 
 const flaggedOf = Effect.fn("flaggedOf")(function* flaggedOf(
   candidates: readonly Page[],

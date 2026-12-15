@@ -45,8 +45,8 @@ description: スライドを 1 枚 1 ページの GitBook 風単一 HTML に組�
 ## ビルド・目視検査・受け渡し
 
 ```sh
-node <スキルのディレクトリ>/scripts/build.ts <デッキのディレクトリ> <出力先> --pdf
-node <スキルのディレクトリ>/scripts/preview.ts <デッキのディレクトリ> preview.png
+node ${CLAUDE_SKILL_DIR}/scripts/build.ts <デッキのディレクトリ> <出力先> --pdf
+node ${CLAUDE_SKILL_DIR}/scripts/preview.ts <デッキのディレクトリ> preview.png
 ```
 
 ビルドが通っても描画の崩れまでは防げない。渡す前に必ず `preview.ts` で書き出した一覧画像を目で確かめ、SVG ラベルと枠線の接触、はみ出し、表セルの 1〜2 文字だけの折り返し、見出しの不自然な改行を直す。

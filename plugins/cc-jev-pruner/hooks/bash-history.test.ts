@@ -8,13 +8,12 @@ import {
   callResult,
   entryAt,
   message,
-  NONE,
-  ONE,
   resultOf,
   run,
   THREE,
   TWO,
 } from "./history.test.kit.js";
+import { NONE, ONE } from "./output.test.kit.js";
 import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 

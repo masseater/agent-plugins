@@ -1,19 +1,13 @@
-import { jsonParsed } from "./backend.js";
 import { classifyInformation } from "./bash-retention.js";
 import {
   commandSegments,
   hasCompoundChar,
-  hasDocumentCommand,
   isBuildSegment,
-  isIdentChar,
-  isIdentStart,
   isSearchSegment,
 } from "./output-classify-command.js";
-import { DIFF_HEADS, MARKUP_HEADS } from "./output-classify-tables.js";
+import { looksStructured } from "./output-classify-markup.js";
 import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
-
-export { simpleCommand } from "./output-classify-command.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.min-output-tokens */
 export const MIN_OUTPUT_TOKENS = 10_000;
@@ -33,10 +27,6 @@ const DELETE = 127;
 const FIRST = 0;
 /** @hime5 cc-jev-pruner.hooks-output-classify.one */
 const ONE = 1;
-/** @hime5 cc-jev-pruner.hooks-output-classify.two */
-const TWO = 2;
-/** @hime5 cc-jev-pruner.hooks-output-classify.min-tag-length */
-const MIN_TAG_LENGTH = 3;
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.output-category */
 export type OutputCategory = "build" | "search" | "document" | "unknown";
@@ -62,63 +52,6 @@ export const looksBinary = (output: string): boolean => {
     ),
   ).length;
   return control > Str.length(sample) * BINARY_CONTROL_RATIO;
-};
-
-const parsesAsJson = (output: string): boolean => Option.isSome(jsonParsed(output));
-
-const charAt = (text: string, pos: number): string => Option.getOrElse(Str.at(pos)(text), () => "");
-
-const isTagNameChar = (ch: string): boolean =>
-  isIdentChar(ch) || ch === ":" || ch === "." || ch === "-";
-
-const isTagEnd = (head: string, pos: number, ch: string): boolean =>
-  ch === " " ||
-  ch === "\t" ||
-  ch === "\n" ||
-  ch === "\r" ||
-  ch === ">" ||
-  Str.startsWith("/>", pos)(head);
-
-const looksMarkupTag = (head: string): boolean => {
-  if (!Str.startsWith("<")(head) || head.length < MIN_TAG_LENGTH) {
-    return false;
-  }
-  if (!isIdentStart(charAt(head, ONE))) {
-    return false;
-  }
-  let pos = TWO;
-  while (pos < head.length && isTagNameChar(charAt(head, pos))) {
-    pos += ONE;
-  }
-  return pos < head.length && isTagEnd(head, pos, charAt(head, pos));
-};
-
-const hasDiffLine = (output: string): boolean =>
-  pipe(
-    Str.split("\n")(output),
-    Arr.some((line) =>
-      pipe(
-        DIFF_HEADS,
-        Arr.some((prefix) => Str.startsWith(prefix)(line)),
-      ),
-    ),
-  );
-
-const looksMarkup = (head: string, output: string): boolean =>
-  pipe(
-    MARKUP_HEADS,
-    Arr.some((prefix) => Str.startsWith(prefix)(head)),
-  ) ||
-  looksMarkupTag(head) ||
-  hasDiffLine(output);
-
-export const looksStructured = (command: string, output: string): boolean => {
-  const head = Str.trimStart(output);
-  const jsonHead = Str.startsWith("{")(head) || Str.startsWith("[")(head);
-  if (jsonHead && parsesAsJson(output)) {
-    return true;
-  }
-  return looksMarkup(head, output) || hasDocumentCommand(command);
 };
 
 const classifySimpleSegment = (only: readonly string[]): OutputCategory => {

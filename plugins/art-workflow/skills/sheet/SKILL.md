@@ -35,8 +35,16 @@ description: 確定したアート作品の定義から、3 面図、表情や�
 | キャラクター全身 | 輪郭の重なりで胴が隠れないよう、腕と脚を胴から離した無表情の立ち姿にする                                                                              |
 | パネル表記と差分 | 各パネルにラベル（`front`、`side`、`back` や `a`、`i`、`u`、`e`、`o` など）を付け、表情や口形、時間帯などの差分では変更箇所以外を確定画像と一致させる |
 
+## 揺れの検査
+
+SVG で描いた図は評価の前に [`scripts/lint-wobble.ts`](scripts/lint-wobble.ts) を通す。第 2 引数は検出箇所を塗った PNG の出力先になる。
+
+```sh
+node ${CLAUDE_SKILL_DIR}/scripts/lint-wobble.ts sheet.svg flagged.png
+```
+
 ## ユースケース
 
-- [`match-style`](usecases/match-style.md)。確定した姿を保ったまま絵柄だけを別の参考画像に寄せる（SVG で描いた図は評価前に [`scripts/lint-wobble.ts`](scripts/lint-wobble.ts) を通す）
+- [`match-style`](usecases/match-style.md)。確定した姿を保ったまま絵柄だけを別の参考画像に寄せる
 
 選んだ手順も読むこと。

@@ -5,7 +5,7 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 import { escape } from "#/skills/gitbook-pages/scripts/html.ts";
 import { FONTS } from "#/skills/gitbook-pages/scripts/theme.ts";
 
-import { ICON, SCRIPT, STYLE } from "./chrome.ts";
+import { ICON, DECK_SCRIPT, DECK_STYLE } from "./chrome.ts";
 import type { Deck, Slide } from "./deck.ts";
 
 /** @hime5 cogload.gitbook-slides.render.numbered */
@@ -114,7 +114,7 @@ const notesOf = (deck: Deck): string =>
     Arr.join("\n"),
   );
 
-export const render = (deck: Deck): string => `<!doctype html>
+export const renderDeck = (deck: Deck): string => `<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -123,7 +123,7 @@ export const render = (deck: Deck): string => `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
-<style>${STYLE}</style>
+<style>${DECK_STYLE}</style>
 <style>${deck.css}</style>
 </head>
 <body data-deck="${escape(deck.title)}">
@@ -155,7 +155,7 @@ ${notesOf(deck)}
 </div></main>
 </div>
 <div class="overview" role="dialog" aria-label="スライド一覧"><div class="overview-grid">${overviewOf(deck)}</div></div>
-<script>${SCRIPT}</script>
+<script>${DECK_SCRIPT}</script>
 </body>
 </html>
 `;

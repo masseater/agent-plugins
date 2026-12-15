@@ -14,7 +14,7 @@ import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
 import { readCompletion, readPairs } from "./report.ts";
-import type { Completion, Pair } from "./report.ts";
+import type { Completion } from "./report.ts";
 import { unitName } from "./units.ts";
 import type { Unit } from "./units.ts";
 
@@ -63,12 +63,6 @@ export interface Work {
   readonly bin: string;
   readonly counter: Ref.Ref<number>;
   readonly clones: Clones;
-}
-
-/** @hime5 cross-similar-code.similar-code-runs.swept */
-export interface Swept {
-  readonly pairs: readonly Pair[];
-  readonly failed: readonly string[];
 }
 
 const materialize = Effect.fn("materialize")(function* materialize(

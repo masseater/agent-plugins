@@ -21,6 +21,12 @@ description: fallow similar-code を使って masseater の全リポジトリか
 
 非公開コードを露出させないため、公開 CI 上では実行しない。公開リポジトリ、PR、コミット、公開ログでは、非公開リポジトリを名前ではなくリポジトリ ID で指す。リポジトリ名を使ってよいのはコーディネーターへの報告に限る。
 
+## 走査のコマンド
+
+```bash
+node ${CLAUDE_SKILL_DIR}/scripts/sweep.ts --repos <チェックアウト群の親ディレクトリ> --out <result.json> [--budget-minutes <n>]
+```
+
 ## ユースケース
 
 - [`sweep`](usecases/sweep.md)。チェックアウト済みの全リポジトリに `fallow similar-code` を走らせて類似ペアを取得する

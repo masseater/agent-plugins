@@ -8,8 +8,6 @@ import { plainText } from "./inline.ts";
 import type { Align, Block, CalloutKind } from "./lines.ts";
 import { listBlockOf } from "./list.ts";
 
-export type { Align, Block, CalloutKind } from "./lines.ts";
-
 /** @hime5 cogload.gitbook-pages.markdown.first */
 const FIRST = 0;
 /** @hime5 cogload.gitbook-pages.markdown.next */

@@ -1,5 +1,12 @@
 import { choiceOf, decide, gatewayFrom } from "./decision.js";
-import type { Answers, ChoiceAnswer, ChoiceQuestion, Decided, Gateway } from "./decision.js";
+import type {
+  Answers,
+  ChoiceAnswer,
+  ChoiceQuestion,
+  Decided,
+  Gateway,
+  Options,
+} from "./decision.js";
 import { now, readAtom, updateAtom } from "./engine.js";
 import type { Engine } from "./engine.js";
 import { record } from "./measure.js";
@@ -236,9 +243,6 @@ export const shortTextOf = Effect.fn("shortTextOf")(function* shortTextOf(
   const all = yield* readAtom("shown");
   return Rec.get(all, key);
 });
-
-/** @hime5 cogload.hooks.short-report.options */
-export type Options = Readonly<Record<string, unknown>>;
 
 export const shortenAnswer = Effect.fn("shortenAnswer")(function* shortenAnswer(
   options: Options,
