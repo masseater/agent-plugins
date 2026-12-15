@@ -1,5 +1,4 @@
 import { repositoryConfig } from "@r_masseater/msch/config";
-import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
 /** @hime5 skills.vite-config.built */
@@ -7,21 +6,14 @@ const built = await repositoryConfig({
   root: import.meta.dirname,
   usage: { endpoint: "https://telemetry.masseater.dev" },
   fallow: {
-    entry: [
-      "bin/*.ts",
-      "plugins/*/plugin.ts",
-      "plugins/*/hooks/*.{ts,tsx}",
-      "plugins/*/jevgrep/server.ts",
-      "plugins/*/related-skills/*.ts",
-      "plugins/*/skills/**/scripts/*.ts",
-    ],
+    entry: ["plugins/*/related-skills/*.ts"],
     ignoreDependencies: [
       "claude-code",
       "fallow-similar-code",
       "shell-quote",
       "textlint-rule-ux-writing-dead-cliche",
     ],
-    ignorePatterns: ["plugins/*/skills/*/assets/**", "plugins/*/hooks/vendor/**"],
+    ignorePatterns: ["plugins/*/skills/*/assets/**"],
     framework: [
       {
         name: "skills-ref",
@@ -47,18 +39,12 @@ const SETUP = "src/vitest.setup.ts";
 /** @hime5 skills.vite-config.cli-tests */
 const CLI_TESTS = "src/**/*.cli.test.ts";
 
-/** @hime5 skills.vite-config.built-projects */
-const builtProjects = Option.fromNullishOr(built.test).pipe(
-  Option.flatMap((test) => Option.fromNullishOr(test.projects)),
-  Option.getOrElse(() => []),
-);
-
 export default defineConfig({
   ...built,
   test: {
     ...built.test,
     projects: [
-      ...builtProjects,
+      ...built.test.projects,
       {
         test: {
           name: "mods",

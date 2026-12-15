@@ -54,7 +54,7 @@ const guidanceOf = (category: OutputCategory): object => {
   return {};
 };
 
-export const stateFor = (
+export const outputStateOf = (
   scoring: Scoring,
   chunks: readonly OutputChunk[],
   history: readonly OutputHistoryEntry[],
@@ -203,7 +203,7 @@ const requestsFor = Effect.fn("requestsFor")(function* requestsFor(
   costs: Costs,
 ) {
   const stateCost = costOf(costs, "state");
-  const base = tokensOf(stateFor(scoring.scoring, [], history));
+  const base = tokensOf(outputStateOf(scoring.scoring, [], history));
   const fitting = pipe(
     scoring.chunks,
     Arr.filter((chunk) => base + stateCost(chunk) <= scoring.maxStateTokens),
@@ -212,7 +212,7 @@ const requestsFor = Effect.fn("requestsFor")(function* requestsFor(
   const pending = pipe(
     groups,
     Arr.map((group) => {
-      const state = stateFor(scoring.scoring, group, history);
+      const state = outputStateOf(scoring.scoring, group, history);
       return Effect.map(batches(group, tokensOf(state), costs), (found) =>
         pipe(
           found,

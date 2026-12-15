@@ -6,17 +6,8 @@ import type { FragmentTooLarge } from "./bash-history-split.js";
 import { historyEntries } from "./bash-history.js";
 import type { ConversationMessage, OutputHistoryEntry, PartField } from "./bash-history.js";
 import { foldLeft } from "./fold.js";
-import {
-  callInput,
-  callResult,
-  entryAt,
-  message,
-  NONE,
-  ONE,
-  resultOf,
-  run,
-  TWO,
-} from "./history.test.kit.js";
+import { callInput, callResult, entryAt, message, resultOf, run, TWO } from "./history.test.kit.js";
+import { NONE, ONE } from "./output.test.kit.js";
 import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 

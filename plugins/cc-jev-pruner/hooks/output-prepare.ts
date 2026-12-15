@@ -3,7 +3,7 @@ import { chunkOutput, diagnosticsOf, MAX_CHUNKS, splitLongLines } from "./output
 import type { OutputChunk } from "./output-chunks.js";
 import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.js";
 import { minimumRetainedChars } from "./output-render.js";
-import { stateFor } from "./output-requests.js";
+import { outputStateOf } from "./output-requests.js";
 import type { Scoring } from "./output-requests.js";
 import { untrimmed } from "./output-types.js";
 import type { TrimInput, TrimOptions, TrimResult } from "./output-types.js";
@@ -86,7 +86,7 @@ export const prepare = (
   });
 
 export const historyTokens = (prepared: Prepared, maxStateTokens: number): number => {
-  const state = stateFor(prepared.scoring, prepared.chunks, []);
+  const state = outputStateOf(prepared.scoring, prepared.chunks, []);
   const outputTokens = estimateStateTokens(jsonText(state));
   const reserved = Math.min(outputTokens, Math.ceil(maxStateTokens / HALF));
   return Math.min(MAX_HISTORY_TOKENS, maxStateTokens - reserved);

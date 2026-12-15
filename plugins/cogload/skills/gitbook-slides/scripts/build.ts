@@ -4,7 +4,7 @@ import { Argument, Command, Flag } from "effect/cli";
 
 import { SLIDE, browserCall, printedDeck } from "./browser.ts";
 import { readDeck } from "./deck.ts";
-import { render, script } from "./render.ts";
+import { renderDeck, script } from "./render.ts";
 
 /** @hime5 cogload.gitbook-slides.build.version */
 const VERSION = "0.0.0";
@@ -46,7 +46,7 @@ const writtenDeck = Effect.fn("writtenDeck")(function* writtenDeck(source: strin
   const deck = yield* readDeck(source);
   const htmlPath = path.join(outDir, "index.html");
   const scriptPath = path.join(outDir, "script.md");
-  yield* fs.writeFileString(htmlPath, render(deck));
+  yield* fs.writeFileString(htmlPath, renderDeck(deck));
   yield* fs.writeFileString(scriptPath, script(deck));
   return { htmlPath, scriptPath };
 });

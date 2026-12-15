@@ -31,7 +31,7 @@ export const EMPTY = raw("");
 
 const isChildren = (child: Child): child is readonly Child[] => Arr.isArray(child);
 
-export const render = (child: Child): string => {
+export const renderChild = (child: Child): string => {
   if (Predicate.isString(child)) {
     return escape(child);
   }
@@ -41,7 +41,7 @@ export const render = (child: Child): string => {
   if (isChildren(child)) {
     return pipe(
       child,
-      Arr.map((item) => render(item)),
+      Arr.map((item) => renderChild(item)),
       Arr.join(""),
     );
   }
@@ -68,5 +68,5 @@ export const el = (tag: string, attrs: Attrs, ...children: readonly Child[]): Ht
   if (VOID.has(tag)) {
     return raw(`<${tag}${written}>`);
   }
-  return raw(`<${tag}${written}>${render(children)}</${tag}>`);
+  return raw(`<${tag}${written}>${renderChild(children)}</${tag}>`);
 };

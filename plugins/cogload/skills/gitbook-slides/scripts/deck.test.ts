@@ -3,7 +3,7 @@ import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, FileSystem, Option, Path, Record as Rec, pipe } from "effect";
 
 import { readDeck } from "./deck.ts";
-import { render } from "./render.ts";
+import { renderDeck } from "./render.ts";
 
 /** @hime5 cogload.gitbook-slides.deck.test.sequential */
 const sequential = { concurrency: 1 } as const;
@@ -115,14 +115,14 @@ layer(nodeServices)("readDeck assets", (test) => {
   );
 });
 
-layer(nodeServices)("render of a read deck", (test) => {
+layer(nodeServices)("renderDeck of a read deck", (test) => {
   test.effect("pins a message to the bottom and centers a statement slide", () =>
     Effect.gen(function* message() {
       const pinned = yield* read({
         "SUMMARY.md": "# Deck\n\n* [Body](a.html)\n",
         "a.html": '<section><p>A</p><p class="message">Point</p></section>',
       });
-      const html = render(pinned);
+      const html = renderDeck(pinned);
 
       expect(html).toContain('<p class="message">Point</p>');
       expect(html).toMatch(/\.slide > \.message \{ position: absolute;[^}]*bottom:/u);

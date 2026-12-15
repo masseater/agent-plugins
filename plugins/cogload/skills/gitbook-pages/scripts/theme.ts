@@ -36,7 +36,7 @@ export const DARK = `
   color-scheme: dark;`;
 
 /** @hime5 cogload.gitbook-pages.theme.style */
-export const STYLE = `
+export const SITE_STYLE = `
 :root {${LIGHT}
   --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -155,7 +155,7 @@ h1 { margin: 0 0 28px; font-size: 2rem; line-height: 1.35; font-weight: 700; let
 `;
 
 /** @hime5 cogload.gitbook-pages.theme.script */
-export const SCRIPT = `
+export const SITE_SCRIPT = `
 (() => {
   const root = document.documentElement;
   const key = "gitbook-pages:sidebar";

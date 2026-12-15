@@ -9,7 +9,7 @@ import { resolveLinks } from "./resolve.ts";
 import type { Place } from "./resolve.ts";
 import { parseSummary, placeEntries } from "./summary.ts";
 import type { Entry, Summary } from "./summary.ts";
-import { FONTS, SCRIPT, STYLE } from "./theme.ts";
+import { FONTS, SITE_SCRIPT, SITE_STYLE } from "./theme.ts";
 
 /** @hime5 cogload.gitbook-pages.site.built */
 export interface Built {
@@ -167,8 +167,8 @@ const pageOf = Effect.fn("pageOf")(function* pageOf(site: Site, page: Flat, inde
     body: rendered.html,
     prev: neighbour(site.pages, index - NEXT),
     next: neighbour(site.pages, index + NEXT),
-    style: STYLE,
-    script: SCRIPT,
+    style: SITE_STYLE,
+    script: SITE_SCRIPT,
     fonts: FONTS,
   });
   return { file: [page.file, html] as const, assets: links.assets };

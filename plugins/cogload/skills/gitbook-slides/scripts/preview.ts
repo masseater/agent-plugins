@@ -7,7 +7,7 @@ import { browserCall, printedDeck } from "./browser.ts";
 import type { BrowserPage } from "./browser.ts";
 import { readDeck } from "./deck.ts";
 import type { Deck } from "./deck.ts";
-import { render } from "./render.ts";
+import { renderDeck } from "./render.ts";
 
 /** @hime5 cogload.gitbook-slides.preview.version */
 const VERSION = "0.0.0";
@@ -76,7 +76,7 @@ const command = Command.make(
     const deck = yield* readDeck(path.resolve(source));
     const work = yield* fs.makeTempDirectoryScoped({ prefix: "gitbook-slides-" });
     const htmlPath = path.join(work, "index.html");
-    yield* fs.writeFileString(htmlPath, render(deck));
+    yield* fs.writeFileString(htmlPath, renderDeck(deck));
     yield* pictured(deck, htmlPath, path.resolve(png));
   }, Effect.scoped),
 );

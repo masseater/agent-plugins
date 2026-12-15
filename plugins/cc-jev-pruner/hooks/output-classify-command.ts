@@ -93,21 +93,6 @@ const programAndArgs = (
     })),
   );
 
-export const simpleCommand = (command: string): string => {
-  if (hasCompoundChar(command)) {
-    return "";
-  }
-  const segments = commandSegments(command);
-  if (segments.length !== ONE) {
-    return "";
-  }
-  return pipe(
-    programAndArgs(segments[FIRST] ?? []),
-    Option.map(({ program, args }) => Arr.join([program, ...args], " ")),
-    Option.getOrElse(() => ""),
-  );
-};
-
 const matchesDocumentProgram = (program: string, allowDiff: boolean): boolean => {
   if (allowDiff) {
     return DOCUMENT_PROGRAMS.has(program);

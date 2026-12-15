@@ -117,7 +117,7 @@ const sectionOf = ([key, value]: readonly [string, unknown]): string => {
   return `## ${key}\n${text}`;
 };
 
-export const stateFor = (backend: JevBackend, state: object): object | string => {
+export const backendStateOf = (backend: JevBackend, state: object): object | string => {
   if (!backend.textState) {
     return state;
   }
@@ -143,7 +143,7 @@ export const systemOneRequest = (
   body: jsonText({
     ...backend.extra,
     model: backend.model,
-    state: stateFor(backend, state),
+    state: backendStateOf(backend, state),
     questions,
   }),
 });

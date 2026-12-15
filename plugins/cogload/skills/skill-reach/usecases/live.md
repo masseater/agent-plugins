@@ -6,18 +6,11 @@ metadata:
 
 # live
 
-変更前後のプラグインに同じ依頼を渡し、promptfoo の `anthropic:claude-agent-sdk` で実行する。提示された候補、読んだファイル、変更しようとしたタイミング、最終返答に挙げたファイル名は `scripts/assert.ts` がトランスクリプトから判定する。変更系のツール呼び出しは弾かれるため、作業先のリポジトリは書き換わらない。
+変更前後のプラグインに同じ依頼を渡し、promptfoo の `anthropic:claude-agent-sdk` で実行する。提示された候補、読んだファイル、変更しようとしたタイミング、最終返答に挙げたファイル名は [`scripts/assert.ts`](../scripts/assert.ts) がトランスクリプトから判定する。変更系のツール呼び出しは弾かれるため、作業先のリポジトリは書き換わらない。
 
 1. ケースを書く。各ケースは `id`、`prompt`、`expect` の JSON 配列の要素である。`expect` には読まれるべき手順のパスかスキル名に一致する正規表現を書く。スキルが呼ばれるべきでない依頼も、`expect` を空にした対照ケースとして入れておく。持ち主の言葉を使うケースは非公開の場所に置く。
 2. 変更前のプラグインを `git worktree add <ディレクトリ> <変更前のコミット>` で取り出し、そのプラグインのディレクトリで `vp exec bun install` を走らせる。
-3. 変更前と変更後を走らせる。`SKILL_REACH_BEFORE` と `SKILL_REACH_AFTER` には、対象のプラグインと依存するプラグインのディレクトリを `:` でつないで渡す。前後で変えるのは対象のプラグインだけにする。
-
-   ```sh
-   SKILL_REACH_CASES=<cases.json> SKILL_REACH_CWD=<作業先のリポジトリ> \
-   SKILL_REACH_BEFORE=<前のプラグイン>:<共通のプラグイン> SKILL_REACH_AFTER=<後のプラグイン>:<共通のプラグイン> \
-   npx -y -p promptfoo@0.127.0 -p @anthropic-ai/claude-agent-sdk@0.3.335 \
-     promptfoo eval -c <このスキルのディレクトリ>/scripts/promptfooconfig.ts --no-cache --repeat 3 -o <出力>.json
-   ```
+3. SKILL.md の「変更前後を走らせる」のコマンドで、変更前と変更後を [`scripts/promptfooconfig.ts`](../scripts/promptfooconfig.ts) で走らせる。`SKILL_REACH_BEFORE` と `SKILL_REACH_AFTER` には、対象のプラグインと依存するプラグインのディレクトリを `:` でつないで渡す。前後で変えるのは対象のプラグインだけにする。
 
 4. 指標ごとの前後の通過数を `<出力>.json` の `results.prompts[].metrics.namedScores` で並べる。差が出たケースは、`results.results[]` の `gradingResult.componentResults[].reason` と、`response.sessionId` のトランスクリプトで確かめる。
 

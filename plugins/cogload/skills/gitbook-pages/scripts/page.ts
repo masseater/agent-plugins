@@ -1,7 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { TocEntry } from "./headings.ts";
-import { EMPTY, el, optional, raw, render } from "./html.ts";
+import { EMPTY, el, optional, raw, renderChild } from "./html.ts";
 import type { Child, Html } from "./html.ts";
 
 /** @hime5 cogload.gitbook-pages.page.nav-item */
@@ -215,7 +215,7 @@ export const Page = (props: PageProps): Html => {
   const head = headOf(props);
   const content = contentOf(props);
   if (!props.standalone) {
-    return raw(pipe([...head, ...content], Arr.map(render), Arr.join("\n")));
+    return raw(pipe([...head, ...content], Arr.map(renderChild), Arr.join("\n")));
   }
-  return raw(`<!doctype html>\n${render(documentOf(head, content))}`);
+  return raw(`<!doctype html>\n${renderChild(documentOf(head, content))}`);
 };

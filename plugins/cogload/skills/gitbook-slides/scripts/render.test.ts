@@ -2,7 +2,7 @@ import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { Slide } from "./deck.ts";
-import { render, script } from "./render.ts";
+import { renderDeck, script } from "./render.ts";
 
 const slide = (title: string, notes: string): Slide => ({
   title,
@@ -15,7 +15,7 @@ const slide = (title: string, notes: string): Slide => ({
 
 describe("render", () => {
   it("writes every slide, its notes, its sidebar entry and its overview card into one page", () => {
-    const html = render({
+    const html = renderDeck({
       title: "Deck",
       css: ".slide{}",
       slides: [
@@ -37,7 +37,7 @@ describe("render", () => {
   });
 
   it("starts with the 16:9 stage maximized and sidebar and notes collapsed until toggled", () => {
-    const html = render({
+    const html = renderDeck({
       title: "Deck",
       css: "",
       slides: [slide("A", "<p>n</p>")],

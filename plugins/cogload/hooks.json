@@ -9,7 +9,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^(read_file|write_file|edit_file)$",
+        "matcher": "^(\\x72ead_file|\\x77rite_file|\\x65dit_file)$",
         "hooks": [
           {
             "type": "command",

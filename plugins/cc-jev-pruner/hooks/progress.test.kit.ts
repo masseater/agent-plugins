@@ -17,10 +17,10 @@ export const LINES = 1800;
 export const LAST = 1799;
 /** @hime5 cc-jev-pruner.hooks-progress-test-kit.words */
 const WORDS = 5;
-/** @hime5 cc-jev-pruner.hooks-progress-test-kit.keep */
-export const KEEP = 0.99;
-/** @hime5 cc-jev-pruner.hooks-progress-test-kit.drop */
-export const DROP = 0.01;
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.sure-keep */
+export const SURE_KEEP = 0.99;
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.sure-drop */
+export const SURE_DROP = 0.01;
 /** @hime5 cc-jev-pruner.hooks-progress-test-kit.near */
 const NEAR = 0.12;
 /** @hime5 cc-jev-pruner.hooks-progress-test-kit.important */
@@ -51,7 +51,11 @@ export const importantAsk =
   (state, questions) => {
     const texts = chunkTextsOf(state);
     const score = (id: string): number =>
-      choose(IMPORTANT.test(texts.get(id) ?? ""), KEEP, choose(Arr.contains(near, id), NEAR, DROP));
+      choose(
+        IMPORTANT.test(texts.get(id) ?? ""),
+        SURE_KEEP,
+        choose(Arr.contains(near, id), NEAR, SURE_DROP),
+      );
     return Effect.succeed(
       pipe(
         answersFor(questions, score),

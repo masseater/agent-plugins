@@ -17,7 +17,15 @@ import {
   scoringAll,
   trim,
 } from "./output.test.kit.js";
-import { allKept, around, DROP, IMPORTANT, KEEP, LAST, progressWith } from "./progress.test.kit.js";
+import {
+  allKept,
+  around,
+  IMPORTANT,
+  LAST,
+  progressWith,
+  SURE_DROP,
+  SURE_KEEP,
+} from "./progress.test.kit.js";
 import { estimateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
@@ -54,7 +62,8 @@ const isolatingAsk =
       Arr.filter((id) => Str.startsWith("g")(id)),
       Arr.map((id) => texts.get(id) ?? ""),
     );
-    const score = (id: string): number => choose(IMPORTANT.test(texts.get(id) ?? ""), KEEP, DROP);
+    const score = (id: string): number =>
+      choose(IMPORTANT.test(texts.get(id) ?? ""), SURE_KEEP, SURE_DROP);
     return refined.pipe(
       Ref.update((seen) => [...seen, ...groups]),
       Effect.as(answersFor(questions, score)),
@@ -90,7 +99,7 @@ const refiningAs =
   (mode: Mode): Ask =>
   (state, questions) => {
     if (!isRefinement(questions)) {
-      return scoringAll(KEEP)(state, questions);
+      return scoringAll(SURE_KEEP)(state, questions);
     }
     if (mode === "failed") {
       return Effect.fail(JevFailed.make({ reason: "unavailable" }));

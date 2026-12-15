@@ -1,7 +1,7 @@
 import { DARK, LIGHT } from "#/skills/gitbook-pages/scripts/theme.ts";
 
 /** @hime5 cogload.gitbook-slides.chrome.style */
-export const STYLE = `
+export const DECK_STYLE = `
 :root {${LIGHT}
   --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
   --topbar: 48px;
@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; }
 `;
 
 /** @hime5 cogload.gitbook-slides.chrome.script */
-export const SCRIPT = `
+export const DECK_SCRIPT = `
 (() => {
   const root = document.documentElement;
   const slides = [...document.querySelectorAll(".slide")];

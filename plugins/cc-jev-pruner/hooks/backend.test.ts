@@ -5,7 +5,7 @@ import {
   backendOf,
   jsonParsed,
   placeOf,
-  stateFor,
+  backendStateOf,
   systemOneRequest,
 } from "./backend.js";
 import type { BackendEnv } from "./backend.js";
@@ -75,7 +75,7 @@ test("Respan models get the state as Markdown sections with the request's origin
     request.headers.authorization,
     Option.getOrNull(Rec.get(request.headers, "HTTP-Referer")),
     Option.getOrNull(jsonParsed(request.body)),
-    stateFor(backend, { plain: "text" }),
+    backendStateOf(backend, { plain: "text" }),
   ]).toEqual([
     "https://openrouter.ai/api/v1/systemone",
     "Bearer or",

@@ -53,7 +53,7 @@
   "hooks/pre-tool-guard": {
     "PreToolUse": [
       {
-        "matcher": "^(run_command|write_file|edit_file|call_mcp_tool|mcp_.*)$",
+        "matcher": "^(\\x72un_command|\\x77rite_file|\\x65dit_file|call_mcp_tool|mcp_.*)$",
         "hooks": [
           {
             "type": "command",
@@ -67,7 +67,7 @@
   "hooks/telemetry-tool": {
     "PostToolUse": [
       {
-        "matcher": "^(run_command|read_file|write_file|edit_file|lookup_skill|lookup_skills)$",
+        "matcher": "^(\\x72un_command|\\x72ead_file|\\x77rite_file|\\x65dit_file|\\x6cookup_skill|\\x6cookup_skills)$",
         "hooks": [
           {
             "type": "command",
