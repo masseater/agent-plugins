@@ -1,4 +1,6 @@
 import { homedir } from "node:os";
+import { promisify } from "node:util";
+import { zstdCompress } from "node:zlib";
 
 import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
 import type { HookInput } from "@r_masseater/agent-effect-plugins";
@@ -8,7 +10,6 @@ import {
   Config,
   Duration,
   Effect,
-  FileSystem,
   Option,
   Ref,
   Record as Rec,
@@ -23,8 +24,8 @@ import {
   nowIso,
   quietly,
   targetIn,
-  cursorPath,
   dropSent,
+  readCursor,
   readSpool,
   writeCursor,
   batchUrl,
@@ -32,12 +33,10 @@ import {
   destination,
   readFrom,
 } from "./lib/index.ts";
-import type { Repositories, Cursor, Destination, TelemetryEvent } from "./lib/index.ts";
+import type { Repositories, Destination, TelemetryEvent } from "./lib/index.ts";
 
 /** @hime5 mstyle.hooks.telemetry.timeout-seconds */
 const TIMEOUT_SECONDS = 8;
-/** @hime5 mstyle.hooks.telemetry.nothing */
-const NOTHING = 0;
 /** @hime5 mstyle.hooks.telemetry.next */
 const NEXT = 1;
 /** @hime5 mstyle.hooks.telemetry.batch-version */
@@ -48,36 +47,19 @@ type Input = HookInput<"Stop"> | HookInput<"SessionEnd">;
 
 const taggedError = Schema.TaggedError;
 
-class GzipFailed extends taggedError<GzipFailed, { readonly brand: unique symbol }>()(
-  "GzipFailed",
+class ZstdFailed extends taggedError<ZstdFailed, { readonly brand: unique symbol }>()(
+  "ZstdFailed",
   { reason: Schema.String },
 ) {}
 
-/** @hime5 mstyle.hooks.telemetry.no-bytes */
-const noBytes = Effect.succeed(NOTHING);
-/** @hime5 mstyle.hooks.telemetry.zero */
-const zero = Schema.Finite.pipe(Schema.withDecodingDefaultKey(noBytes));
-/** @hime5 mstyle.hooks.telemetry.cursor-schema */
-const CursorSchema = Schema.Struct({ offset: zero, sequence: zero });
-const decodeCursor = Schema.decodeUnknownEffect(Schema.fromJsonString(CursorSchema));
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-const readCursor = Effect.fn("readCursor")(function* readCursor(session: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const file = yield* cursorPath(session);
-  return yield* fs.readFileString(file).pipe(
-    Effect.flatMap(decodeCursor),
-    Effect.orElseSucceed((): Cursor => ({ offset: NOTHING, sequence: NOTHING })),
-  );
-});
+const compressed = promisify(zstdCompress);
 
-const gzipStream = (text: string): ReadableStream<Uint8Array> =>
-  new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
-
-const gzipped = (text: string): Effect.Effect<Uint8Array, GzipFailed> =>
+const zstd = (text: string): Effect.Effect<Uint8Array, ZstdFailed> =>
   Effect.tryPromise({
-    try: () => new Response(gzipStream(text)).bytes(),
-    catch: (failure) => GzipFailed.make({ reason: String(failure) }),
+    try: () => compressed(text),
+    catch: (failure) => ZstdFailed.make({ reason: String(failure) }),
   });
 
 /** @hime5 mstyle.hooks.telemetry.batch */
@@ -120,7 +102,7 @@ const bodyOf = Effect.fn("bodyOf")(function* bodyOf(batch: Batch) {
     plugins,
     events: batch.events,
   });
-  return yield* gzipped(text);
+  return yield* zstd(text);
 });
 
 const authorization = (to: Destination): Readonly<Record<string, string>> =>
@@ -132,8 +114,8 @@ const authorization = (to: Destination): Readonly<Record<string, string>> =>
 const sent = Effect.fn("sent")(function* sent(to: Destination, url: string, body: Uint8Array) {
   const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
   const request = HttpClientRequest.put(url).pipe(
-    HttpClientRequest.bodyUint8Array(body, "application/gzip"),
-    HttpClientRequest.setHeaders(authorization(to)),
+    HttpClientRequest.bodyUint8Array(body, "application/zstd"),
+    HttpClientRequest.setHeaders({ ...authorization(to), "content-encoding": "zstd" }),
   );
   yield* client.execute(request).pipe(Effect.timeout(Duration.seconds(TIMEOUT_SECONDS)));
 });
@@ -145,7 +127,7 @@ const collected = Effect.fn("collected")(function* collected(input: Input) {
   const bytes = yield* readFrom(input.transcript_path, cursor.offset);
   const { text, consumed } = completeLines(bytes);
   const spool = yield* readSpool(session);
-  const events = yield* batchEvents(repositories, spool, text);
+  const events = yield* batchEvents(repositories, spool.text, text);
   return { repositories, cursor, consumed, spool, events };
 });
 

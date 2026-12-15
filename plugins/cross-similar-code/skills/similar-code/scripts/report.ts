@@ -39,7 +39,7 @@ const Phase = Schema.Struct({
   phase: Schema.String,
   status: Schema.optional(Schema.String),
   processed: Schema.optional(Schema.Finite),
-  total: Schema.optional(Schema.Finite),
+  total: Schema.Finite.pipe(Schema.NullOr, Schema.optional),
 });
 
 /** @hime5 cross-similar-code.similar-code-report.skip */
@@ -135,7 +135,7 @@ const embeddedWhole = (read: Read): boolean =>
   Option.exists(
     phaseOf(read, "embedding"),
     ({ processed, total }) =>
-      Predicate.isNotUndefined(total) &&
+      Predicate.isNumber(total) &&
       processed === total &&
       pipe(
         read.skips,

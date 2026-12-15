@@ -28,6 +28,7 @@
       {
         "name": "@effect/language-service",
         "diagnostics": false,
+        "allowedExperimentalApis": ["@r_masseater/node-repo/sqlite-store"],
         "allowedUnstableApis": [
           "@effect/ai-openrouter",
           "@effect/atom-react",

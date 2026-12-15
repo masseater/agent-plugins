@@ -46,6 +46,8 @@ const QUIET_ENGINE: EngineShape = {
   exists: () => Promise.resolve(false),
   read: missing,
   write: () => Promise.resolve(),
+  stat: missing,
+  writeIf: () => Promise.resolve({ isSet: true, version: 1 }),
   log: () => Option.getOrUndefined(Option.none()),
   toast: () => Option.getOrUndefined(Option.none()),
 };

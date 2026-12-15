@@ -1,7 +1,9 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
+import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
 import { Array as Arr, Clock, Duration, Effect, FileSystem, Layer, Option, Path } from "effect";
 import { Digest } from "effect/crypto";
+import { SqlClient } from "effect/sql";
 
 import { pruneMessages, readMessage, writeMessage } from "./messages.ts";
 import { emptyMessageState } from "./schema.ts";
@@ -77,11 +79,15 @@ const modesOf = Effect.fn("modesOf")(function* modesOf(store: Store, defaultOn: 
 });
 
 const aged = Effect.fn("aged")(function* aged(store: Store, id: string) {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const now = yield* Clock.currentTimeMillis;
   const old = now - Duration.toMillis(OLD);
-  yield* fs.utimes(path.join(store.dataDir, "messages", `${id}.json`), old, old);
+  const file = path.join(store.dataDir, "plamo-ja.db");
+  const updated = Effect.gen(function* updating() {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`UPDATE messages SET at = ${old} WHERE id = ${id}`;
+  });
+  yield* updated.pipe(withSqliteStore({ file }));
 });
 
 layer(TestServices)("Store のモード", (it) => {
@@ -115,7 +121,7 @@ layer(TestServices)("Store のモード", (it) => {
     }),
   );
 
-  it.effect("読むだけではデータディレクトリを作らない", () =>
+  it.effect("読むだけではデータベースを作らない", () =>
     Effect.gen(function* readsOnly() {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -123,10 +129,9 @@ layer(TestServices)("Store のモード", (it) => {
       const on = yield* isOn(store, "s", false);
       yield* pruneMessages(store);
       const message = yield* readMessage(store, "m");
-      const sessions = yield* fs.exists(path.join(store.dataDir, "sessions"));
-      const messages = yield* fs.exists(path.join(store.dataDir, "messages"));
+      const created = yield* fs.exists(path.join(store.dataDir, "plamo-ja.db"));
 
-      expect([on, sessions, messages]).toStrictEqual([false, false, false]);
+      expect([on, created]).toStrictEqual([false, false]);
       expect(message).toStrictEqual(emptyMessageState);
     }),
   );

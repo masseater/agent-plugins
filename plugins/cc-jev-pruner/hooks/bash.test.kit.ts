@@ -165,6 +165,12 @@ const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
     appended(record.events, `write ${path}`);
     return (setup.write ?? ((): Promise<void> => Promise.resolve()))(path);
   },
+  stat: missing,
+  writeIf: (path, text): ReturnType<EngineShape["writeIf"]> => {
+    appended(record.writes, [path, text] as const);
+    appended(record.events, `write ${path}`);
+    return Promise.resolve({ isSet: true, version: ONE });
+  },
   log: (text): ReturnType<EngineShape["log"]> => {
     appended(record.logs, text);
     (setup.log ?? ((): void => Option.getOrUndefined(Option.none())))(text);

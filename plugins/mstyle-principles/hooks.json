@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts",
+            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts --process-timeout=9000ms",
             "timeout": 10
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh principle-loader.ts",
+            "command": "sh ./hooks/install-deps.sh principle-loader.ts --process-timeout=9000ms",
             "timeout": 10
           }
         ]

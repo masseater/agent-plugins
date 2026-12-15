@@ -1,9 +1,11 @@
 import type {
+  FsStat,
   HttpInit,
   HttpResponse,
   SessionCompactResult,
   SessionMessage,
   SessionUsage,
+  StoreSetResult,
 } from "claude-code";
 
 import { Context, Effect } from "./vendor/effect.js";
@@ -21,6 +23,8 @@ export interface EngineShape {
   readonly exists: (path: string) => Promise<boolean>;
   readonly read: (path: string) => Promise<string>;
   readonly write: (path: string, text: string) => Promise<void>;
+  readonly stat: (path: string) => Promise<FsStat>;
+  readonly writeIf: (path: string, text: string, version: number) => Promise<StoreSetResult>;
   readonly log: (text: string) => void;
   readonly toast: (text: string, timeoutMs: number) => void;
 }

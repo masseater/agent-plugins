@@ -19,7 +19,7 @@ import type { HttpClientRequest } from "effect/http";
 import type { Settings } from "./config.ts";
 import { DEFAULT_CONTEXT } from "./plamo.ts";
 import { appendHistory, history } from "./store.ts";
-import type { Store } from "./store.ts";
+import type { Store, StoreError } from "./store.ts";
 import { SERVER_SLOTS, batchTranslator } from "./translator.ts";
 import type { OnFailure } from "./translator.ts";
 
@@ -151,7 +151,7 @@ const setup = Effect.fn("setup")(function* setup(
     sources: readonly string[],
   ): Effect.Effect<
     readonly string[],
-    PlatformError.PlatformError | Schema.SchemaError,
+    PlatformError.PlatformError | Schema.SchemaError | StoreError,
     FileSystem.FileSystem | Path.Path
   > => batch(sources).pipe(Effect.provideService(HttpClient.HttpClient, client));
   return { store, server, translate };

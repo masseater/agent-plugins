@@ -14,6 +14,8 @@ import { Array as Arr, Effect, MutableRef, Option, String as Str, pipe } from ".
 
 /** @hime5 cc-jev-pruner.hooks-request-log-test.none */
 const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-request-log-test.one */
+const ONE = 1;
 /** @hime5 cc-jev-pruner.hooks-request-log-test.two */
 const TWO = 2;
 /** @hime5 cc-jev-pruner.hooks-request-log-test.old-lines */
@@ -36,10 +38,17 @@ const lineOf = (written: readonly Written[]): unknown =>
 
 test("the request log records the hook, the model, the count and a token estimate", () => {
   const writes = MutableRef.make<readonly Written[]>([]);
+  const record = (path: string, text: string): void => {
+    MutableRef.update(writes, (before) => [...before, { path, text }]);
+  };
   const engine = withEngine({
     write: (path, text) => {
-      MutableRef.update(writes, (before) => [...before, { path, text }]);
+      record(path, text);
       return Promise.resolve();
+    },
+    writeIf: (path, text) => {
+      record(path, text);
+      return Promise.resolve({ isSet: true, version: ONE });
     },
   });
   return Effect.gen(function* logged() {
@@ -72,6 +81,10 @@ test("nothing is written when no request was sent", () => {
       MutableRef.increment(writes);
       return Promise.resolve();
     },
+    writeIf: () => {
+      MutableRef.increment(writes);
+      return Promise.resolve({ isSet: true, version: ONE });
+    },
   });
   return Effect.gen(function* silent() {
     const tally = yield* makeTally;
@@ -79,6 +92,46 @@ test("nothing is written when no request was sent", () => {
     const count = MutableRef.get(writes);
 
     expect(count).toBe(NONE);
+  }).pipe(engine, Effect.runPromise);
+});
+
+test("a line is not lost when another hook writes the log between the read and the write", () => {
+  const log = MutableRef.make({ version: NONE, text: "" });
+  const raced = MutableRef.make(false);
+  const engine = withEngine({
+    exists: () => Promise.resolve(MutableRef.get(log).version !== NONE),
+    stat: () =>
+      Promise.resolve({
+        kind: "file",
+        size: NONE,
+        mtimeMs: NONE,
+        isLink: false,
+        version: MutableRef.get(log).version,
+      }),
+    read: () => Promise.resolve(MutableRef.get(log).text),
+    writeIf: (_path, text, version) => {
+      if (!MutableRef.get(raced)) {
+        MutableRef.set(raced, true);
+        MutableRef.set(log, { version: ONE, text: "other\n" });
+      }
+      const current = MutableRef.get(log);
+      if (current.version !== version) {
+        return Promise.resolve({ isSet: false, version: current.version });
+      }
+      MutableRef.set(log, { version: current.version + ONE, text });
+      return Promise.resolve({ isSet: true, version: current.version + ONE });
+    },
+  });
+  return Effect.gen(function* racedWrite() {
+    const tally = yield* makeTally;
+    yield* counted(tally, "x");
+    yield* writeRequestLog("bash-output", "m", tally);
+    const { text } = MutableRef.get(log);
+
+    expect([Str.startsWith("other\n")(text), Str.includes("bash-output")(text)]).toEqual([
+      true,
+      true,
+    ]);
   }).pipe(engine, Effect.runPromise);
 });
 

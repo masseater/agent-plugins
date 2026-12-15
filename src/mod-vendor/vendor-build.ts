@@ -1,3 +1,4 @@
+import { findPackageJSON } from "node:module";
 import { stripVTControlCharacters } from "node:util";
 
 import {
@@ -20,14 +21,6 @@ import { declarationFiles } from "./vendor-types.ts";
 
 /** @hime5 skills.mod-vendor-vendor-build.entry-prefix */
 const ENTRY_PREFIX = "\0mod-vendor:";
-/** @hime5 skills.mod-vendor-vendor-build.node-modules */
-const NODE_MODULES = "node_modules";
-/** @hime5 skills.mod-vendor-vendor-build.separator */
-const SEPARATOR = "/";
-/** @hime5 skills.mod-vendor-vendor-build.scope */
-const SCOPE = "@";
-/** @hime5 skills.mod-vendor-vendor-build.one */
-const ONE = 1;
 /** @hime5 skills.mod-vendor-vendor-build.extension */
 const EXTENSION = ".js";
 /** @hime5 skills.mod-vendor-vendor-build.package-file */
@@ -52,7 +45,6 @@ export interface VendorRequest {
   readonly names: readonly string[];
   readonly types: readonly string[];
   readonly from: string;
-  readonly root: string;
 }
 
 const isCodeChar = (char: string): boolean => (char >= "A" && char <= "Z") || char === "_";
@@ -101,53 +93,21 @@ const bundleErrorDetail = (error: unknown): string => {
   );
 };
 
-const ancestors = (
-  from: string,
-  root: string,
-  dirname: (file: string) => string,
-): readonly string[] =>
-  Arr.unfold(
-    Option.some(from),
-    (current): Option.Option<readonly [string, Option.Option<string>]> =>
-      pipe(
-        current,
-        Option.map((directory) => {
-          const parent = dirname(directory);
-          const next = pipe(
-            parent,
-            Option.liftPredicate(() => directory !== root && parent !== directory),
-          );
-          return [directory, next] as const;
-        }),
-      ),
-  );
-
-const packageNameOf = (specifier: string): string => {
-  const parts = Str.split(specifier, SEPARATOR);
-  const length = pipe(
-    Arr.head(parts),
-    Option.exists(Str.startsWith(SCOPE)),
-    (scoped) => Number(scoped) + ONE,
-  );
-  return Arr.join(Arr.take(parts, length), SEPARATOR);
-};
-
 const packageDirectory = Effect.fn("packageDirectory")(function* packageDirectory(
   request: VendorRequest,
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const candidates = pipe(
-    ancestors(request.from, request.root, path.dirname),
-    Arr.map((directory) => path.join(directory, NODE_MODULES, packageNameOf(request.name))),
+  const base = path.join(request.from, PACKAGE_FILE);
+  const manifest = yield* Effect.try({
+    try: () => Option.fromUndefinedOr(findPackageJSON(request.name, base)),
+    catch: () => `${request.name} is not installed, so it cannot be bundled.`,
+  }).pipe(
+    Effect.flatMap(
+      Effect.fromOption(() => `${request.name} is not installed, so it cannot be bundled.`),
+    ),
   );
-  const found = yield* Effect.findFirst(candidates, (candidate) =>
-    fs.exists(path.join(candidate, PACKAGE_FILE)).pipe(Effect.orElseSucceed(() => false)),
-  );
-  return yield* Option.match(found, {
-    onNone: () => Effect.fail(`${request.name} is not installed, so it cannot be bundled.`),
-    onSome: (directory) => fs.realPath(directory).pipe(Effect.mapError(({ message }) => message)),
-  });
+  return yield* fs.realPath(path.dirname(manifest)).pipe(Effect.mapError(({ message }) => message));
 });
 
 const fileNameOf = ({ name }: PreRenderedChunk): string => `${vendoredName(name)}${EXTENSION}`;

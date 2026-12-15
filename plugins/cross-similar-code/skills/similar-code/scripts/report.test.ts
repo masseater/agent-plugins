@@ -1,4 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
+import { Option, Schema } from "effect";
 
 import { readCompletion, uniquePairs } from "./report.ts";
 import type { Pair } from "./report.ts";
@@ -31,16 +32,21 @@ const pair = (left: string, right: string): Pair => ({
   right: side(right),
 });
 
-const reportOf = (extracted: number, embedding: string, comparison: string): unknown => ({
-  completion: {
-    limits: { max_functions: LIMIT },
-    phases: [
-      { phase: "extraction", status: "partial", processed: extracted },
-      { phase: "embedding", status: embedding },
-      { phase: "comparison", status: comparison },
-    ],
-  },
-});
+const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
+
+const reportOf = (extracted: number, embedding: string, comparison: string): unknown =>
+  Option.getOrThrow(
+    decodeJson(`{
+    "completion": {
+      "limits": { "max_functions": ${LIMIT} },
+      "phases": [
+        { "phase": "extraction", "status": "partial", "processed": ${extracted}, "total": null, "reason": null },
+        { "phase": "embedding", "status": "${embedding}" },
+        { "phase": "comparison", "status": "${comparison}", "total": null, "reason": null }
+      ]
+    }
+  }`),
+  );
 
 const truncatedBy = (reason: string): unknown => ({
   completion: {

@@ -6,7 +6,11 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "session-start.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
+              "session-start.ts",
+              "--process-timeout=216000ms"
+            ],
             "timeout": 240
           }
         ]
@@ -18,7 +22,11 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "translate-display.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
+              "translate-display.ts",
+              "--process-timeout=135000ms"
+            ],
             "timeout": 150
           }
         ]
@@ -31,7 +39,11 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "translate-tool-input.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
+              "translate-tool-input.ts",
+              "--process-timeout=270000ms"
+            ],
             "timeout": 300
           }
         ]
@@ -44,7 +56,11 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "record-tool-input.ts"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
+              "record-tool-input.ts",
+              "--process-timeout=9000ms"
+            ],
             "timeout": 10
           }
         ]
