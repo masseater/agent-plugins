@@ -1,15 +1,14 @@
 import type { ToolCallResult } from "claude-code";
 
 import { trimmedAnswer } from "./bash-output.js";
-import { HOOK } from "./bash-plan.js";
 import { recordOf } from "./bash-record.js";
 import type { BashRecord } from "./bash-record.js";
 import type { BashCall, BashContext } from "./bash-steps.js";
 import { initialTrace, logDiagnostics, traced } from "./bash-trace.js";
 import type { Before, TraceRef } from "./bash-trace.js";
 import { log, now } from "./engine.js";
-import { makeTally, writeRequestLog } from "./request-log.js";
-import type { Tally } from "./request-log.js";
+import { makeRequestCount } from "./request-count.js";
+import type { RequestCount } from "./request-count.js";
 import { Effect, Option, Predicate, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-hook.trimmed */
@@ -73,21 +72,20 @@ interface Finishing {
   readonly context: BashContext;
   readonly before: Before;
   readonly trace: TraceRef;
-  readonly tally: Tally;
+  readonly tally: RequestCount;
 }
 
 const finish = Effect.fn("finish")(function* finish(finishing: Finishing) {
-  const ended = yield* Ref.get(finishing.trace);
-  yield* writeRequestLog(HOOK, ended.model, finishing.tally);
   if (!finishing.context.config.diagnostics) {
     return;
   }
-  const sent = yield* Ref.get(finishing.tally);
+  const ended = yield* Ref.get(finishing.trace);
+  const requests = yield* Ref.get(finishing.tally);
   const finished = yield* now();
   yield* logDiagnostics({
     before: finishing.before,
     trace: ended,
-    requests: sent.requests,
+    requests,
     finished,
   });
 });
@@ -101,7 +99,7 @@ export const bashOutput = Effect.fn("bashOutput")(function* bashOutput(
   const trace = yield* Ref.make(
     initialTrace(firstDecision(call.answer), before.hookStdoutCharsBefore),
   );
-  const tally = yield* makeTally;
+  const tally = yield* makeRequestCount;
   const outcome = yield* trimmedAnswer({ call, context, trace }, tally).pipe(
     Effect.map((found): Trimmed => ({ answer: found.answer, archived: found.path })),
     Effect.catchTag("Skipped", () => Effect.succeed(untouched(call))),

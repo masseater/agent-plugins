@@ -66,7 +66,6 @@ export interface EvaluatorConfig {
   readonly policyVersion: string;
   readonly requestLimit: number;
   readonly send: Send;
-  readonly onRequest: (body: string) => Effect.Effect<void>;
 }
 
 /** @hime5 cc-jev-pruner.jevgrep-evaluator-attempts.attempted */
@@ -145,7 +144,6 @@ const sendOnce = Effect.fn("sendOnce")(function* sendOnce(
   const { backend } = state.config;
   const outgoing = outgoingOf(backend, request);
   yield* Ref.update(state.requests, (count) => count + ONE);
-  yield* state.config.onRequest(outgoing.body);
   const reply = yield* state.config.send(outgoing).pipe(Effect.mapError(sendFailure));
   if (reply.status === TOO_MANY) {
     yield* noted429(state, reply);

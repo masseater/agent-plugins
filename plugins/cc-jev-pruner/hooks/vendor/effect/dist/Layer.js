@@ -1,8 +1,8 @@
 import { Service, add, getOrUndefined, make, mergeAll as mergeAll$1 } from "./Context.js";
 import { await as _await, doneUnsafe, makeUnsafe } from "./Deferred.js";
-import { constant, dual, identity } from "./Function.js";
+import { dual, identity } from "./Function.js";
 import { withFiber } from "./internal/core.js";
-import { forEach, map, onExit, onExitPrimitive, provideService, scopeAddFinalizerUnsafe, succeed as succeed$1, suspend, sync as sync$1, void as void_ } from "./internal/effect.js";
+import { forEach, map, onExit, onExitPrimitive, provideService, scopeAddFinalizerUnsafe, suspend, void as void_ } from "./internal/effect.js";
 import { pipeArguments } from "./Pipeable.js";
 import { close, forkUnsafe, makeUnsafe as makeUnsafe$1, provide } from "./Scope.js";
 // ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Layer.js
@@ -350,168 +350,6 @@ const buildWithMemoMap = /*#__PURE__*/ dual(3, (self, memoMap, scope) => provide
 */
 const buildWithScope = /*#__PURE__*/ dual(2, (self, scope) => withFiber((fiber) => buildWithMemoMap(self, CurrentMemoMap.forkOrCreate(fiber.context), scope)));
 /**
-* Constructs a layer that provides a single service from an already available
-* value.
-*
-* **When to use**
-*
-* Use when you need a `Layer` that provides a service from an already
-* constructed implementation without effectful acquisition.
-*
-* **Example** (Creating a layer from a service implementation)
-*
-* ```ts import.meta.vitest
-* import { Context, Effect, Layer } from "effect"
-*
-* class Database extends Context.Service<Database, {
-*   readonly query: (sql: string) => Effect.Effect<string>
-* }>()("Database") {}
-*
-* const DatabaseLayer = Layer.succeed(Database, {
-*   query: Effect.fn("Database.query")((sql: string) => Effect.succeed(`Query result: ${sql}`))
-* })
-* const program = Database.use((database) => database.query("SELECT 1"))
-* Effect.runSync(Effect.provide(program, DatabaseLayer)) // => "Query result: SELECT 1"
-* ```
-*
-* @see {@link sync} for constructing layers from lazy values
-*
-* @stability stable
-* @category constructors
-* @since 2.0.0
-*/
-const succeed = function() {
-	if (arguments.length === 1) return (resource) => succeedContext(make(arguments[0], resource));
-	return succeedContext(make(arguments[0], arguments[1]));
-};
-/**
-* Constructs a layer that provides all services in an already available
-* `Context`.
-*
-* **When to use**
-*
-* Use when you need a `Layer` built from an existing `Context`, including when
-* you need to provide multiple services at once.
-*
-* **Details**
-*
-* This is a more general version of `succeed` that allows you to provide
-* multiple services at once through a `Context`.
-*
-* **Example** (Providing multiple services from a context)
-*
-* ```ts import.meta.vitest
-* import { Context, Effect, Layer } from "effect"
-*
-* class Database extends Context.Service<Database, {
-*   readonly query: (sql: string) => Effect.Effect<string>
-* }>()("Database") {}
-*
-* class Logger extends Context.Service<Logger, {
-*   readonly log: (msg: string) => Effect.Effect<void>
-* }>()("Logger") {}
-*
-* const logs: Array<string> = []
-* const context = Context.make(Database, {
-*   query: Effect.fn("Database.query")((sql: string) => Effect.succeed("result"))
-* }).pipe(
-*   Context.add(Logger, {
-*     log: (msg: string) => Effect.sync(() => logs.push(msg))
-*   })
-* )
-*
-* const layer = Layer.succeedContext(context)
-* const program = Logger.use((logger) => logger.log("ready"))
-* Effect.runSync(Effect.provide(program, layer))
-* logs // => ["ready"]
-* ```
-*
-* @see {@link succeed} for providing a single service from a value
-*
-* @stability stable
-* @category constructors
-* @since 2.0.0
-*/
-const succeedContext = (context) => fromBuildUnsafe(constant(succeed$1(context)));
-/**
-* Constructs a layer lazily that provides a single service.
-*
-* **When to use**
-*
-* Use when you need a `Layer` that provides one service whose value is created
-* synchronously, but creation should be deferred until the layer is built.
-*
-* **Details**
-*
-* This is a lazy version of `succeed` where the service value is computed
-* synchronously only when the layer is built.
-*
-* **Example** (Lazily providing a service)
-*
-* ```ts import.meta.vitest
-* import { Context, Effect, Layer } from "effect"
-*
-* class Database extends Context.Service<Database, {
-*   readonly query: (sql: string) => Effect.Effect<string>
-* }>()("Database") {}
-*
-* const layer = Layer.sync(Database, () => ({
-*   query: (sql: string) => Effect.succeed(`Query: ${sql}`)
-* }))
-* const program = Database.use((database) => database.query("SELECT 1"))
-* Effect.runSync(Effect.provide(program, layer)) // => "Query: SELECT 1"
-* ```
-*
-* @see {@link succeed} for constructing layers from static values
-*
-* @stability stable
-* @category constructors
-* @since 2.0.0
-*/
-const sync = function() {
-	if (arguments.length === 1) return (evaluate) => syncContext(() => make(arguments[0], evaluate()));
-	return syncContext(() => make(arguments[0], arguments[1]()));
-};
-/**
-* Constructs a layer lazily that provides all services in a `Context`.
-*
-* **When to use**
-*
-* Use when you need a `Layer` that creates multiple services synchronously but
-* defers that work until the layer is built.
-*
-* **Details**
-*
-* This is a lazy version of `succeedContext` where the `Context` is computed
-* synchronously only when the layer is built.
-*
-* **Example** (Lazily providing a context)
-*
-* ```ts import.meta.vitest
-* import { Context, Effect, Layer } from "effect"
-*
-* class Database extends Context.Service<Database, {
-*   readonly query: (sql: string) => Effect.Effect<string>
-* }>()("Database") {}
-*
-* const layer = Layer.syncContext(() =>
-*   Context.make(Database, {
-*     query: (sql: string) => Effect.succeed(`Query: ${sql}`)
-*   })
-* )
-* const program = Database.use((database) => database.query("SELECT 1"))
-* Effect.runSync(Effect.provide(program, layer)) // => "Query: SELECT 1"
-* ```
-*
-* @see {@link sync} for lazily providing a single service
-* @see {@link succeedContext} for providing an already available context
-*
-* @stability stable
-* @category constructors
-* @since 2.0.0
-*/
-const syncContext = (evaluate) => fromBuildMemo(constant(sync$1(evaluate)));
-/**
 * Constructs a layer from an effect that produces a single service.
 *
 * **When to use**
@@ -649,4 +487,4 @@ const mergeAllEffect = (layers, memoMap, scope) => {
 * @since 2.0.0
 */
 const mergeAll = (...layers) => fromBuildMemo((memoMap, scope) => mergeAllEffect(layers, memoMap, scope));
-export { CurrentMemoMap, buildWithMemoMap, buildWithScope, effect, effectContext, forkMemoMapUnsafe, fromBuild, fromBuildMemo, makeMemoMapUnsafe, mergeAll, succeed, succeedContext, sync, syncContext };
+export { CurrentMemoMap, buildWithMemoMap, buildWithScope, effect, effectContext, forkMemoMapUnsafe, fromBuild, fromBuildMemo, makeMemoMapUnsafe, mergeAll };

@@ -8,7 +8,7 @@ import { answeredRecord, screenedOutput, sourceOutput } from "./bash-steps.js";
 import type { Step } from "./bash-steps.js";
 import { pruningOf, report, skipWhen, traced } from "./bash-trace.js";
 import { trimOutput } from "./output-trim.js";
-import type { Tally } from "./request-log.js";
+import type { RequestCount } from "./request-count.js";
 import { Effect, Option, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-output.none */
@@ -60,7 +60,7 @@ const published = Effect.fn("published")(function* published(
 
 export const trimmedAnswer = Effect.fn("trimmedAnswer")(function* trimmedAnswer(
   step: Step,
-  tally: Tally,
+  tally: RequestCount,
 ) {
   const record = yield* answeredRecord(step);
   const output = yield* sourceOutput(step, record);

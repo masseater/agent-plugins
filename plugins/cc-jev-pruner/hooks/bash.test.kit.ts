@@ -6,7 +6,6 @@ import { bashOutput } from "./bash-hook.js";
 import type { Trimmed } from "./bash-hook.js";
 import { Engine } from "./engine.js";
 import type { EngineShape } from "./engine.js";
-import { REQUEST_LOG_DIR } from "./request-log.js";
 import {
   Array as Arr,
   Effect,
@@ -219,11 +218,7 @@ export const hooked = (setup: Setup = {}): Effect.Effect<Run> => {
   );
 };
 
-export const archiveWrites = (run: Run): readonly (readonly [string, string])[] =>
-  pipe(
-    run.writes,
-    Arr.filter(([path]) => !Str.startsWith(REQUEST_LOG_DIR)(path)),
-  );
+export const archiveWrites = (run: Run): readonly (readonly [string, string])[] => run.writes;
 
 export const stdoutOf = (run: Run): string =>
   pipe(

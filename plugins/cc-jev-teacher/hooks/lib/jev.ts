@@ -2,7 +2,6 @@ import { stateFor } from "@r_masseater/node-repo/plugin-kit";
 import type { JevBackend, JevState } from "@r_masseater/node-repo/plugin-kit";
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import type { NoulQuestion, Questions, SystemOneResult } from "@typesafe-ai/sdk";
-import type { FileSystem } from "effect";
 import {
   Array as Arr,
   Config,
@@ -16,7 +15,6 @@ import {
 } from "effect";
 
 import { configBackend } from "./backend.ts";
-import { logRequest } from "./request-log.ts";
 
 /** @hime5 cc-jev-teacher.hooks-lib-jev.threshold */
 export const THRESHOLD = 0.7;
@@ -56,7 +54,6 @@ const TIMEOUT_MILLISECONDS = 50_000;
 const MAX_RETRIES = 1;
 /** @hime5 cc-jev-teacher.hooks-lib-jev.no-answer */
 const NO_ANSWER = 0;
-const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
 const projectOf = Effect.fn("projectOf")(function* projectOf() {
   const path = yield* Path.Path;
@@ -84,15 +81,10 @@ export const systemOne = <const Asked extends Questions>(
   jev: Jev,
   state: JevState,
   questions: Asked,
-): Effect.Effect<SystemOneResult<Asked>, JevFailed, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<SystemOneResult<Asked>, JevFailed, Path.Path> =>
   Effect.gen(function* asked() {
     const { apiKey, baseURL, model, extra, headers } = jev.backend;
     const body = { ...extra, state: stateFor(jev.backend, state), questions };
-    yield* logRequest(
-      jev.hook,
-      model,
-      Option.getOrElse(encodeJson(body), () => ""),
-    );
     const client = new TypeSafeClient({
       apiKey,
       baseURL,

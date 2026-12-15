@@ -1,16 +1,11 @@
 import { IllegalArgumentError } from "../Cause.js";
-import { currentTimeMillis } from "../Clock.js";
-import { fromInputUnsafe, millis, toMillis } from "../Duration.js";
 import { equals, symbol } from "../Equal.js";
 import { make as make$1 } from "../Equivalence.js";
-import { dual } from "../Function.js";
 import { combine, hash, number, string, symbol as symbol$1 } from "../Hash.js";
 import { NodeInspectSymbol } from "../Inspectable.js";
-import { isNone, liftThrowable, map, none, some } from "../Option.js";
-import { clamp as clamp$1, isBetween, isGreaterThan as isGreaterThan$1, isGreaterThanOrEqualTo as isGreaterThanOrEqualTo$1, isLessThan as isLessThan$1, isLessThanOrEqualTo as isLessThanOrEqualTo$1, make as make$2, max as max$1, min as min$1 } from "../Order.js";
+import { isNone, liftThrowable, none, some } from "../Option.js";
 import { pipeArguments } from "../Pipeable.js";
 import { hasProperty } from "../Predicate.js";
-import { map as map$1, try as try_ } from "./effect.js";
 // ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/dateTime.js
 /** @internal */
 const TypeId = "~effect/DateTime";
@@ -145,7 +140,6 @@ const makeZonedProto = (epochMillis, zone, partsUtc) => {
 };
 /** @internal */
 const isDateTime = (u) => hasProperty(u, TypeId);
-const isDateTimeArgs = (args) => isDateTime(args[0]);
 /** @internal */
 const isTimeZone = (u) => hasProperty(u, TimeZoneTypeId);
 /** @internal */
@@ -158,10 +152,6 @@ const isUtc = (self) => self._tag === "Utc";
 const isZoned = (self) => self._tag === "Zoned";
 /** @internal */
 const Equivalence = /*#__PURE__*/ make$1((a, b) => a.epochMilliseconds === b.epochMilliseconds);
-/** @internal */
-const Order = /*#__PURE__*/ make$2((self, that) => self.epochMilliseconds < that.epochMilliseconds ? -1 : self.epochMilliseconds > that.epochMilliseconds ? 1 : 0);
-/** @internal */
-const clamp = /*#__PURE__*/ clamp$1(Order);
 const makeUtc = (epochMillis) => {
 	const self = Object.create(ProtoUtc);
 	self.epochMilliseconds = epochMillis;
@@ -258,17 +248,7 @@ const makeZonedFromString = (input) => {
 	return makeZoned(isoString, { timeZone });
 };
 /** @internal */
-const now = /*#__PURE__*/ map$1(currentTimeMillis, makeUtc);
-/** @internal */
-const nowAsDate = /*#__PURE__*/ map$1(currentTimeMillis, (millis) => new Date(millis));
-/** @internal */
-const nowUnsafe = () => makeUtc(Date.now());
-/** @internal */
 const toUtc = (self) => makeUtc(self.epochMilliseconds);
-/** @internal */
-const setZone = /*#__PURE__*/ dual(isDateTimeArgs, (self, zone, options) => options?.adjustForTimeZone === true ? makeZonedFromAdjusted(self.epochMilliseconds, zone, options?.disambiguation ?? "compatible") : makeZonedProto(self.epochMilliseconds, zone, self.partsUtc));
-/** @internal */
-const setZoneOffset = /*#__PURE__*/ dual(isDateTimeArgs, (self, offset, options) => setZone(self, zoneMakeOffset(offset), options));
 const validZoneCache = /*#__PURE__*/ new Map();
 const formatOptions = {
 	day: "numeric",
@@ -323,16 +303,6 @@ const zoneMakeNamed = (zoneId) => {
 		return none();
 	}
 };
-/** @internal */
-const zoneMakeNamedEffect = (zoneId) => try_({
-	try: () => zoneMakeNamedUnsafe(zoneId),
-	catch: (e) => e
-});
-/** @internal */
-const zoneMakeLocal = () => {
-	const format = new Intl.DateTimeFormat("en-US", formatOptions);
-	return zoneMakeIntl(format, format.resolvedOptions().timeZone);
-};
 const offsetZoneRegExp = /^(?:GMT)?[+-]/;
 const standaloneOffsetRegExp = /^(?:GMT)?([+-])([01]\d|2[0-3]):?([0-5]\d)$/;
 /** @internal */
@@ -348,34 +318,6 @@ const zoneToString = (self) => {
 	if (self._tag === "Offset") return offsetToString(self.offset);
 	return self.id;
 };
-/** @internal */
-const setZoneNamed = /*#__PURE__*/ dual(isDateTimeArgs, (self, zoneId, options) => map(zoneMakeNamed(zoneId), (zone) => setZone(self, zone, options)));
-/** @internal */
-const setZoneNamedUnsafe = /*#__PURE__*/ dual(isDateTimeArgs, (self, zoneId, options) => setZone(self, zoneMakeNamedUnsafe(zoneId), options));
-/** @internal */
-const distance = /*#__PURE__*/ dual(2, (self, other) => millis(toEpochMillis(other) - toEpochMillis(self)));
-/** @internal */
-const min = /*#__PURE__*/ min$1(Order);
-/** @internal */
-const max = /*#__PURE__*/ max$1(Order);
-/** @internal */
-const isGreaterThan = /*#__PURE__*/ isGreaterThan$1(Order);
-/** @internal */
-const isGreaterThanOrEqualTo = /*#__PURE__*/ isGreaterThanOrEqualTo$1(Order);
-/** @internal */
-const isLessThan = /*#__PURE__*/ isLessThan$1(Order);
-/** @internal */
-const isLessThanOrEqualTo = /*#__PURE__*/ isLessThanOrEqualTo$1(Order);
-/** @internal */
-const between = /*#__PURE__*/ isBetween(Order);
-/** @internal */
-const isFuture = (self) => map$1(now, isLessThan(self));
-/** @internal */
-const isFutureUnsafe = (self) => isLessThan(nowUnsafe(), self);
-/** @internal */
-const isPast = (self) => map$1(now, isGreaterThan(self));
-/** @internal */
-const isPastUnsafe = (self) => isGreaterThan(nowUnsafe(), self);
 /** @internal */
 const toDateUtc = (self) => new Date(self.epochMilliseconds);
 /** @internal */
@@ -416,44 +358,6 @@ const offsetToString = (offset) => {
 const zonedOffsetIso = (self) => offsetToString(zonedOffset(self));
 /** @internal */
 const toEpochMillis = (self) => self.epochMilliseconds;
-/** @internal */
-const toEpochSeconds = (self) => Math.floor(self.epochMilliseconds / 1e3);
-/** @internal */
-const fromEpochSeconds = (seconds) => makeUtc(seconds * 1e3);
-/** @internal */
-const removeTime = (self) => withDate(self, (date) => {
-	date.setUTCHours(0, 0, 0, 0);
-	return makeUtc(date.getTime());
-});
-const dateToParts = (date) => ({
-	millisecond: date.getUTCMilliseconds(),
-	second: date.getUTCSeconds(),
-	minute: date.getUTCMinutes(),
-	hour: date.getUTCHours(),
-	day: date.getUTCDate(),
-	weekDay: date.getUTCDay(),
-	month: date.getUTCMonth() + 1,
-	year: date.getUTCFullYear()
-});
-/** @internal */
-const toParts = (self) => {
-	if (self._tag === "Utc") return toPartsUtc(self);
-	else if (self.partsAdjusted !== void 0) return self.partsAdjusted;
-	const parts = withDate(self, dateToParts);
-	self.partsAdjusted = parts;
-	return parts;
-};
-/** @internal */
-const toPartsUtc = (self) => {
-	if (self.partsUtc !== void 0) return self.partsUtc;
-	const parts = withDateUtc(self, dateToParts);
-	self.partsUtc = parts;
-	return parts;
-};
-/** @internal */
-const getPartUtc = /*#__PURE__*/ dual(2, (self, part) => toPartsUtc(self)[part]);
-/** @internal */
-const getPart = /*#__PURE__*/ dual(2, (self, part) => toParts(self)[part]);
 const setPartsDate = (date, parts) => {
 	if (parts.year !== void 0 || parts.month !== void 0 || parts.day !== void 0) date.setUTCFullYear(parts.year ?? date.getUTCFullYear(), parts.month !== void 0 ? parts.month - 1 : date.getUTCMonth(), parts.day ?? date.getUTCDate());
 	if (parts.weekDay !== void 0) {
@@ -465,10 +369,6 @@ const setPartsDate = (date, parts) => {
 	if (parts.second !== void 0) date.setUTCSeconds(parts.second);
 	if (parts.millisecond !== void 0) date.setUTCMilliseconds(parts.millisecond);
 };
-/** @internal */
-const setParts = /*#__PURE__*/ dual(2, (self, parts) => mutateWithOffset(self, (date) => setPartsDate(date, parts)));
-/** @internal */
-const setPartsUtc = /*#__PURE__*/ dual(2, (self, parts) => mutateUtc(self, (date) => setPartsDate(date, parts)));
 const constDayMillis = 864e5;
 const clampBeforeGap = (adjustedMillis, lo, hi, zone) => {
 	while (lo + 1 < hi) {
@@ -524,187 +424,8 @@ const calculateNamedOffset = (utcMillis, zone) => {
 	if (result === null) return zonedOffset(makeZonedProto(utcMillis, zone));
 	return result;
 };
-const mutateInternal = (self, f, disambiguation = "compatible") => {
-	if (self._tag === "Utc") {
-		const date = toDateUtc(self);
-		f(date);
-		return makeUtc(date.getTime());
-	}
-	const date = toDate(self);
-	f(date);
-	return makeZonedFromAdjusted(date.getTime(), self.zone, disambiguation);
-};
-/** @internal */
-const mutate = /*#__PURE__*/ dual(isDateTimeArgs, (self, f, options) => mutateInternal(self, f, options?.disambiguation));
-const mutateWithOffset = (self, f, disambiguation = "compatible") => {
-	if (self._tag === "Utc" || self.zone._tag === "Offset") return mutateInternal(self, f, disambiguation);
-	const date = toDate(self);
-	const offset = date.getTime() - Math.trunc(self.epochMilliseconds);
-	f(date);
-	const adjustedMillis = date.getTime();
-	const result = makeZonedProto(adjustedMillis - offset, self.zone);
-	return zonedOffset(result) === offset ? result : makeZonedFromAdjusted(adjustedMillis, self.zone, disambiguation);
-};
-/** @internal */
-const mutateUtc = /*#__PURE__*/ dual(2, (self, f) => mapEpochMillis(self, (millis) => {
-	const date = new Date(millis);
-	f(date);
-	return date.getTime();
-}));
-/** @internal */
-const mapEpochMillis = /*#__PURE__*/ dual(2, (self, f) => {
-	const millis = f(toEpochMillis(self));
-	return self._tag === "Utc" ? makeUtc(millis) : makeZonedProto(millis, self.zone);
-});
-/** @internal */
-const withDate = /*#__PURE__*/ dual(2, (self, f) => f(toDate(self)));
-/** @internal */
-const withDateUtc = /*#__PURE__*/ dual(2, (self, f) => f(toDateUtc(self)));
-/** @internal */
-const match = /*#__PURE__*/ dual(2, (self, options) => self._tag === "Utc" ? options.onUtc(self) : options.onZoned(self));
-/** @internal */
-const addDuration = /*#__PURE__*/ dual(2, (self, duration) => mapEpochMillis(self, (millis) => millis + toMillis(fromInputUnsafe(duration))));
-/** @internal */
-const subtractDuration = /*#__PURE__*/ dual(2, (self, duration) => mapEpochMillis(self, (millis) => millis - toMillis(fromInputUnsafe(duration))));
-/** @internal */
-const add = /*#__PURE__*/ dual(2, (self, parts) => {
-	const shifted = mutateUtc(self, (date) => {
-		if (parts.milliseconds) date.setTime(date.getTime() + parts.milliseconds);
-		if (parts.seconds) date.setTime(date.getTime() + parts.seconds * 1e3);
-		if (parts.minutes) date.setTime(date.getTime() + parts.minutes * 60 * 1e3);
-		if (parts.hours) date.setTime(date.getTime() + parts.hours * 60 * 60 * 1e3);
-	});
-	if (!parts.days && !parts.weeks && !parts.months && !parts.years) return shifted;
-	return mutate(shifted, (date) => {
-		if (parts.days) date.setUTCDate(date.getUTCDate() + parts.days);
-		if (parts.weeks) date.setUTCDate(date.getUTCDate() + parts.weeks * 7);
-		if (parts.months) {
-			const day = date.getUTCDate();
-			date.setUTCMonth(date.getUTCMonth() + parts.months + 1, 0);
-			if (day < date.getUTCDate()) date.setUTCDate(day);
-		}
-		if (parts.years) {
-			const day = date.getUTCDate();
-			const month = date.getUTCMonth();
-			date.setUTCFullYear(date.getUTCFullYear() + parts.years, month + 1, 0);
-			if (day < date.getUTCDate()) date.setUTCDate(day);
-		}
-	});
-});
-/** @internal */
-const subtract = /*#__PURE__*/ dual(2, (self, parts) => {
-	const newParts = {};
-	for (const key in parts) newParts[key] = -1 * parts[key];
-	return add(self, newParts);
-});
-const mutateRounding = (self, part, f, disambiguation) => part === "day" || part === "week" || part === "month" || part === "year" ? mutateInternal(self, f, disambiguation) : mutateWithOffset(self, f, disambiguation);
-const startOfDate = (date, part, options) => {
-	switch (part) {
-		case "second":
-			date.setUTCMilliseconds(0);
-			break;
-		case "minute":
-			date.setUTCSeconds(0, 0);
-			break;
-		case "hour":
-			date.setUTCMinutes(0, 0, 0);
-			break;
-		case "day":
-			date.setUTCHours(0, 0, 0, 0);
-			break;
-		case "week": {
-			const weekStartsOn = options?.weekStartsOn ?? 0;
-			const diff = (date.getUTCDay() - weekStartsOn + 7) % 7;
-			date.setUTCDate(date.getUTCDate() - diff);
-			date.setUTCHours(0, 0, 0, 0);
-			break;
-		}
-		case "month":
-			date.setUTCDate(1);
-			date.setUTCHours(0, 0, 0, 0);
-			break;
-		case "year":
-			date.setUTCMonth(0, 1);
-			date.setUTCHours(0, 0, 0, 0);
-	}
-};
-/** @internal */
-const startOf = /*#__PURE__*/ dual(isDateTimeArgs, (self, part, options) => mutateRounding(self, part, (date) => startOfDate(date, part, options)));
-const endOfDate = (date, part, options) => {
-	switch (part) {
-		case "second":
-			date.setUTCMilliseconds(999);
-			break;
-		case "minute":
-			date.setUTCSeconds(59, 999);
-			break;
-		case "hour":
-			date.setUTCMinutes(59, 59, 999);
-			break;
-		case "day":
-			date.setUTCHours(23, 59, 59, 999);
-			break;
-		case "week": {
-			const weekStartsOn = options?.weekStartsOn ?? 0;
-			const diff = (date.getUTCDay() - weekStartsOn + 7) % 7;
-			date.setUTCDate(date.getUTCDate() - diff + 6);
-			date.setUTCHours(23, 59, 59, 999);
-			break;
-		}
-		case "month":
-			date.setUTCMonth(date.getUTCMonth() + 1, 0);
-			date.setUTCHours(23, 59, 59, 999);
-			break;
-		case "year":
-			date.setUTCMonth(11, 31);
-			date.setUTCHours(23, 59, 59, 999);
-	}
-};
-/** @internal */
-const endOf = /*#__PURE__*/ dual(isDateTimeArgs, (self, part, options) => mutateRounding(self, part, (date) => endOfDate(date, part, options), "endOf"));
-/** @internal */
-const nearest = /*#__PURE__*/ dual(isDateTimeArgs, (self, part, options) => mutateRounding(self, part, (date) => {
-	if (part === "millisecond") return;
-	const millis = date.getTime();
-	const start = new Date(millis);
-	startOfDate(start, part, options);
-	const startMillis = start.getTime();
-	const end = new Date(millis);
-	endOfDate(end, part, options);
-	const endMillis = end.getTime() + 1;
-	if (millis - startMillis < endMillis - millis) date.setTime(startMillis);
-	else date.setTime(endMillis);
-}));
-/** @internal */
-const format = /*#__PURE__*/ dual(isDateTimeArgs, (self, options) => {
-	const timeZone = options?.timeZone;
-	try {
-		return new Intl.DateTimeFormat(options?.locale, {
-			...options,
-			timeZone: timeZone !== void 0 ? timeZone : self._tag === "Utc" ? "UTC" : zoneToString(self.zone)
-		}).format(self.epochMilliseconds);
-	} catch {
-		return new Intl.DateTimeFormat(options?.locale, {
-			...options,
-			timeZone: timeZone === void 0 ? "UTC" : timeZone
-		}).format(toDate(self));
-	}
-});
-/** @internal */
-const formatLocal = /*#__PURE__*/ dual(isDateTimeArgs, (self, options) => new Intl.DateTimeFormat(options?.locale, options).format(self.epochMilliseconds));
-/** @internal */
-const formatUtc = /*#__PURE__*/ dual(isDateTimeArgs, (self, options) => new Intl.DateTimeFormat(options?.locale, {
-	...options,
-	timeZone: "UTC"
-}).format(self.epochMilliseconds));
-/** @internal */
-const formatIntl = /*#__PURE__*/ dual(2, (self, format) => format.format(self.epochMilliseconds));
 /** @internal */
 const formatIso = (self) => toDateUtc(self).toISOString();
-/** @internal */
-const formatIsoDate = (self) => toDate(self).toISOString().split("T")[0];
-/** @internal */
-const formatIsoDateUtc = (self) => toDateUtc(self).toISOString().split("T")[0];
 /** @internal */
 const formatIsoOffset = (self) => {
 	const date = toDate(self);
@@ -712,4 +433,4 @@ const formatIsoOffset = (self) => {
 };
 /** @internal */
 const formatIsoZoned = (self) => self.zone._tag === "Offset" ? formatIsoOffset(self) : `${formatIsoOffset(self)}[${self.zone.id}]`;
-export { Equivalence, Order, TimeZoneTypeId, TypeId, add, addDuration, between, clamp, distance, endOf, format, formatIntl, formatIso, formatIsoDate, formatIsoDateUtc, formatIsoOffset, formatIsoZoned, formatLocal, formatUtc, fromDateUnsafe, fromEpochSeconds, getPart, getPartUtc, isDateTime, isFuture, isFutureUnsafe, isGreaterThan, isGreaterThanOrEqualTo, isLessThan, isLessThanOrEqualTo, isPast, isPastUnsafe, isTimeZone, isTimeZoneNamed, isTimeZoneOffset, isUtc, isZoned, make, makeUnsafe, makeZoned, makeZonedFromString, makeZonedProto, makeZonedUnsafe, mapEpochMillis, match, max, min, mutate, mutateUtc, nearest, now, nowAsDate, nowUnsafe, removeTime, setParts, setPartsUtc, setZone, setZoneNamed, setZoneNamedUnsafe, setZoneOffset, startOf, subtract, subtractDuration, toDate, toDateUtc, toEpochMillis, toEpochSeconds, toParts, toPartsUtc, toUtc, withDate, withDateUtc, zoneFromString, zoneMakeLocal, zoneMakeNamed, zoneMakeNamedEffect, zoneMakeNamedUnsafe, zoneMakeOffset, zoneToString, zonedOffset, zonedOffsetIso };
+export { Equivalence, TimeZoneTypeId, TypeId, formatIso, formatIsoOffset, formatIsoZoned, fromDateUnsafe, isDateTime, isTimeZone, isTimeZoneNamed, isTimeZoneOffset, isUtc, isZoned, make, makeUnsafe, makeZoned, makeZonedFromString, makeZonedProto, makeZonedUnsafe, toDate, toDateUtc, toEpochMillis, toUtc, zoneFromString, zoneMakeNamed, zoneMakeNamedUnsafe, zoneMakeOffset, zoneToString, zonedOffset, zonedOffsetIso };

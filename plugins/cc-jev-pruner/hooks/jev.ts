@@ -1,8 +1,8 @@
 import { systemOneRequest } from "./backend.js";
 import type { JevBackend } from "./backend.js";
 import { Engine } from "./engine.js";
-import { counted } from "./request-log.js";
-import type { Tally } from "./request-log.js";
+import { counted } from "./request-count.js";
+import type { RequestCount } from "./request-count.js";
 import {
   Effect,
   Option,
@@ -83,12 +83,12 @@ export type Ask = (
 ) => Effect.Effect<Answers, JevFailed, Engine>;
 
 export const askerOf =
-  (backend: JevBackend, tally: Tally): Ask =>
+  (backend: JevBackend, tally: RequestCount): Ask =>
   (state, questions) =>
     Effect.gen(function* ask() {
       const engine = yield* Engine;
       const request = systemOneRequest(backend, state, questions);
-      yield* counted(tally, request.body);
+      yield* counted(tally);
       const response = yield* Effect.tryPromise({
         try: () =>
           engine.fetch(request.url, {
