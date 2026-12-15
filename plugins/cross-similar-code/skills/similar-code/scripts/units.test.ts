@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, Number as Num, pipe } from "effect";
+import { Array as Arr, Effect, pipe } from "effect";
 
-import { plan, sourceFiles, split, unitName, warmTargets } from "./units.ts";
+import { binsOf, groupsOf, sourceFiles, split, unitName, warmTargets } from "./units.ts";
 import type { Unit } from "./units.ts";
 
 const unit = (repo: string, files: readonly string[], dir = ""): Unit => ({
@@ -19,38 +19,14 @@ const FEW = 5;
 const MANY = 20;
 /** @hime5 cross-similar-code.similar-code-units-test.flat */
 const FLAT = 40;
-/** @hime5 cross-similar-code.similar-code-units-test.one-file */
-const ONE_FILE = 1;
-/** @hime5 cross-similar-code.similar-code-units-test.two-files */
-const TWO_FILES = 2;
+/** @hime5 cross-similar-code.similar-code-units-test.one */
+const ONE = 1;
 
 const filesIn = (count: number, prefix: string): readonly string[] =>
   Arr.makeBy(count, (index) => `${prefix}/f${index}.ts`);
 
 const countByFiles = (part: Unit): Effect.Effect<number> =>
   Effect.succeed(part.files.length * FUNCTIONS_PER_FILE);
-
-const never = (): Effect.Effect<boolean> => Effect.succeed(false);
-
-const overTwoFiles = (units: readonly Unit[]): Effect.Effect<boolean> =>
-  Effect.succeed(
-    pipe(
-      units,
-      Arr.map((part) => part.files.length),
-      Num.sumAll,
-    ) > TWO_FILES,
-  );
-
-const namesOf = (roots: readonly (readonly Unit[])[]): readonly (readonly string[])[] =>
-  pipe(
-    roots,
-    Arr.map((root) =>
-      pipe(
-        root,
-        Arr.map((part) => unitName(part)),
-      ),
-    ),
-  );
 
 describe("sourceFiles", () => {
   it("keeps tracked script sources and drops everything else", () => {
@@ -120,99 +96,83 @@ describe("warmTargets", () => {
 });
 
 /** @hime5 cross-similar-code.similar-code-units-test.first */
-const first = unit("a", ["x/1.ts", "y/2.ts", "3.ts"]);
+const first = unit("a", ["x/1.ts"]);
 /** @hime5 cross-similar-code.similar-code-units-test.second */
 const second = unit("b", ["q/1.ts"]);
 /** @hime5 cross-similar-code.similar-code-units-test.third */
 const third = unit("c", ["r/1.ts"]);
+/** @hime5 cross-similar-code.similar-code-units-test.capacity */
+const CAPACITY = 10;
 
-describe("plan without a cap", () => {
-  it.effect("compares the inside of a single repository", () =>
-    Effect.gen(function* single() {
-      const result = yield* plan([first], never);
-
-      expect(result).toStrictEqual({ roots: [[first]], unresolved: [] });
-    }),
+const reposOf = (groups: readonly (readonly Unit[])[]): readonly (readonly string[])[] =>
+  pipe(
+    groups,
+    Arr.map((group) =>
+      pipe(
+        group,
+        Arr.map((part) => part.repo),
+      ),
+    ),
   );
 
-  it.effect("uses one root when nothing is capped", () =>
-    Effect.gen(function* oneRoot() {
-      const result = yield* plan([first, second, third], never);
+describe("binsOf", () => {
+  it("packs the largest units first into the first bin they fit", () => {
+    const bins = binsOf(
+      [
+        { unit: first, count: FEW },
+        { unit: second, count: CAPACITY - FEW + ONE },
+        { unit: third, count: FEW - ONE },
+      ],
+      CAPACITY,
+    );
 
-      expect(result).toStrictEqual({
-        roots: [[first, second, third]],
-        unresolved: [],
-      });
-    }),
-  );
+    expect(
+      pipe(
+        bins,
+        Arr.map((bin) => [bin.count, bin.units]),
+      ),
+    ).toStrictEqual([
+      [CAPACITY, [second, third]],
+      [FEW, [first]],
+    ]);
+  });
+
+  it("keeps a unit over the capacity alone in its own bin", () => {
+    const bins = binsOf(
+      [
+        { unit: first, count: MANY },
+        { unit: second, count: ONE },
+      ],
+      CAPACITY,
+    );
+
+    expect(
+      pipe(
+        bins,
+        Arr.map((bin) => bin.units),
+      ),
+    ).toStrictEqual([[first], [second]]);
+  });
 });
 
-describe("plan under a cap", () => {
-  it.effect("falls back to repository pairs when the whole set is capped", () =>
-    Effect.gen(function* pairs() {
-      const result = yield* plan([first, second, third], (units) =>
-        Effect.succeed(units.length > TWO_FILES),
-      );
+describe("groupsOf", () => {
+  it("compares a single bin with itself", () => {
+    expect(groupsOf([{ units: [first, second], count: FEW }])).toStrictEqual([[first, second]]);
+  });
 
-      expect(
-        pipe(
-          result.roots,
-          Arr.map((root) =>
-            pipe(
-              root,
-              Arr.map((part) => part.repo),
-            ),
-          ),
-        ),
-      ).toStrictEqual([
-        ["a", "b"],
-        ["a", "c"],
-        ["b", "c"],
-      ]);
-    }),
-  );
-});
-
-describe("plan that splits", () => {
-  it.effect(
-    "splits the larger side of a capped pair and compares the parts with each other too",
-    () =>
-      Effect.gen(function* splitsPair() {
-        const result = yield* plan([first, second], overTwoFiles);
-
-        expect(result.unresolved).toStrictEqual([]);
-
-        const sizes = pipe(
-          result.roots,
-          Arr.flatten,
-          Arr.map((part) => part.files.length),
-          Arr.dedupe,
-        );
-
-        expect(sizes).toStrictEqual([ONE_FILE]);
-        expect(namesOf(result.roots)).toContainEqual(["a/x", "a/y"]);
-        expect(namesOf(result.roots)).toContainEqual(["a/x", "b"]);
-      }),
-  );
-
-  it.effect("splits a single capped repository and compares its parts pairwise", () =>
-    Effect.gen(function* splitsSingle() {
-      const result = yield* plan([first], overTwoFiles);
-
-      expect(namesOf(result.roots)).toStrictEqual([
-        ["a/x", "a/y"],
-        ["a/x", "a (top files)"],
-        ["a/y", "a (top files)"],
-      ]);
-    }),
-  );
-
-  it.effect("reports what cannot be split", () =>
-    Effect.gen(function* stuck() {
-      const result = yield* plan([unit("a", ["1.ts", "2.ts"]), second], () => Effect.succeed(true));
-
-      expect(result.roots).toStrictEqual([]);
-      expect(result.unresolved).toHaveLength(ONE_FILE);
-    }),
-  );
+  it("compares every pair of bins once", () => {
+    expect(
+      reposOf(
+        groupsOf([
+          { units: [first], count: FEW },
+          { units: [second], count: FEW },
+          { units: [third], count: FEW },
+        ]),
+      ),
+    ).toStrictEqual([
+      ["a", "b"],
+      ["a", "c"],
+      ["b", "c"],
+    ]);
+  });
 });
