@@ -6,6 +6,8 @@ metadata:
 
 # 機能、画面、アプリを作る
 
+新しいプロジェクトの立ち上げは [新しくプロジェクトを作る](create-project.md) に従う。公開境界・スキーマ・課金経路などの事前設計を要する作業は [ドメインと境界を設計する](domain-design.md) で確定した issue の `## 設計` に従い、`## 設計` が無ければ実装に入らない。
+
 ## 前提
 
 - <skill:mstyle-principles#principle-build-only-for-owner>
