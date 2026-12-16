@@ -3,7 +3,7 @@ import { expect, test } from "claude-code/testing";
 import type { Engine as TestEngine } from "claude-code/testing";
 
 import { awaited, commandOf, runTest } from "./hooks.test.kit.js";
-import { COMMAND_RULES, FIGURE_SKILL, RULES } from "./skill-first.js";
+import { COMMAND_RULES, FIGURE_SKILL, LP_SKILL, RULES } from "./skill-first.js";
 import { Array as Arr, Effect, String as Str, pipe } from "./vendor/effect.js";
 
 const [{ skill: UI_SKILL }] = RULES;
@@ -94,14 +94,15 @@ test("a skill loaded through the Skill tool counts when skill.prompt never reach
   );
 });
 
+/** @hime5 cogload.hooks.skill-first.test.build */
+const BUILD = "node /plugins/cogload/skills/gitbook-slides/scripts/build.ts deck out --pdf";
 /** @hime5 cogload.hooks.skill-first.test.slide-skills */
 const SLIDE_SKILLS = pipe(
   COMMAND_RULES,
+  Arr.filter((rule) => rule.matches(BUILD)),
   Arr.map((rule) => rule.skill),
   Arr.dedupe,
 );
-/** @hime5 cogload.hooks.skill-first.test.build */
-const BUILD = "node /plugins/cogload/skills/gitbook-slides/scripts/build.ts deck out --pdf";
 
 const missingFrom = (deny: string | undefined): readonly string[] =>
   pipe(
@@ -229,6 +230,62 @@ test("a prompt without a figure request leaves page writes alone", (engine: Test
       const allowed = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
 
       expect(allowed.deny).toBeUndefined();
+    }),
+  );
+});
+
+/** @hime5 cogload.hooks.skill-first.test.check-lp */
+const CHECK_LP = "node /plugins/cogload/skills/landing-page/scripts/check-lp.ts page.html out";
+
+test("asking for an LP refuses writes, check-lp and publish until landing-page is loaded", (engine: TestEngine, on: On) => {
+  installed(on, [`cogload:${LP_SKILL}`]);
+  submitting(on);
+
+  return runTest(
+    Effect.gen(function* lpRequest() {
+      const asked = yield* awaited(() =>
+        engine.prompt.submit({
+          text: "新しく作るアプリのLPを最初に作って",
+          wait: false,
+          origin: { kind: "composer" },
+        }),
+      );
+      const write = yield* awaited(() => engine.tool.call(PAGE_WRITE));
+      const check = yield* awaited(() => engine.tool.call({ tool: "Bash", command: CHECK_LP }));
+      const publish = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+
+      expect([asked.context, write.deny, check.deny, publish.deny]).toEqual([
+        [expect.stringContaining(LP_SKILL)],
+        expect.stringContaining(LP_SKILL),
+        expect.stringContaining(LP_SKILL),
+        expect.stringContaining(LP_SKILL),
+      ]);
+
+      yield* loadSkill(engine, `cogload:${LP_SKILL}`);
+      const after = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+
+      expect(after.deny).toBeUndefined();
+    }),
+  );
+});
+
+test("words containing lp such as OTLP or help do not trigger the landing-page gate", (engine: TestEngine, on: On) => {
+  installed(on, [`cogload:${LP_SKILL}`]);
+  submitting(on);
+
+  return runTest(
+    Effect.gen(function* otlpRequest() {
+      const otlp = yield* awaited(() =>
+        engine.prompt.submit({
+          text: "OTLP のトレースを help 画面に送る",
+          wait: false,
+          origin: { kind: "composer" },
+        }),
+      );
+      const publish = yield* awaited(() => engine.tool.call(PAGE_PUBLISH));
+
+      expect(otlp.context).toBeUndefined();
+      expect(publish.deny).toBeUndefined();
     }),
   );
 });

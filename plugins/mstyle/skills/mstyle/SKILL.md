@@ -31,6 +31,8 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 - [計測する、性能や費用を改善する](usecases/measure.md)
 - [計測が取れているか、適切かを確かめる](usecases/verify-measurement.md)
 - [プロンプトの改善を確かめる](usecases/verify-prompt.md)
+- [新しくプロジェクトを作る](usecases/create-project.md)
+- [ドメインと境界を設計する](usecases/domain-design.md)
 - [機能、画面、アプリを作る](usecases/build-feature.md)
 - [一致判定、抽出、パースを書く](usecases/match-input.md)
 - [新しいライブラリや手段を入れる](usecases/integrate.md)

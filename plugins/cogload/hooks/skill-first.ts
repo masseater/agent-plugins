@@ -1,6 +1,6 @@
 import { isPagePublish } from "./artifact-publish.js";
 import { commandNames, pluginName, readAtom, updateAtom } from "./engine.js";
-import type { Engine } from "./engine.js";
+import type { CogloadState, Engine } from "./engine.js";
 import { fieldsOf } from "./tool-input.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 import { parseFragment } from "./vendor/parse5.js";
@@ -26,6 +26,13 @@ const FIGURE_KEYWORDS: readonly string[] = [
   "flowchart",
 ];
 
+/** @hime5 cogload.hooks.skill-first.lp-phrases */
+const LP_PHRASES: readonly string[] = ["ランディングページ", "landing page", "landing-page"];
+/** @hime5 cogload.hooks.skill-first.lp-word */
+const LP_WORD = "lp";
+/** @hime5 cogload.hooks.skill-first.word-segmenter */
+const WORD_SEGMENTER = new Intl.Segmenter("ja", { granularity: "word" });
+
 /** @hime5 cogload.hooks.skill-first.ui-extensions */
 const UI_EXTENSIONS: ReadonlySet<string> = new Set([
   ".tsx",
@@ -48,6 +55,8 @@ const FIGURE_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 /** @hime5 cogload.hooks.skill-first.slides-build */
 const SLIDES_BUILD = "gitbook-slides/scripts/build.ts";
+/** @hime5 cogload.hooks.skill-first.lp-check */
+const LP_CHECK = "landing-page/scripts/check-lp.ts";
 /** @hime5 cogload.hooks.skill-first.first-index */
 const FIRST_INDEX = 0;
 
@@ -71,6 +80,7 @@ const isSvgFile = hasExtension(SVG_EXTENSIONS);
 const isFigureFile = hasExtension(FIGURE_EXTENSIONS);
 
 const isSlidesBuildCommand = (command: string): boolean => Str.includes(SLIDES_BUILD)(command);
+const isLpCheckCommand = (command: string): boolean => Str.includes(LP_CHECK)(command);
 
 const isTaggedNode = (
   child: unknown,
@@ -118,6 +128,8 @@ export const RULES = [
 
 /** @hime5 cogload.hooks.skill-first.figure-skill */
 export const FIGURE_SKILL = "infographic";
+/** @hime5 cogload.hooks.skill-first.lp-skill */
+export const LP_SKILL = "landing-page";
 
 /** @hime5 cogload.hooks.skill-first.command-rules */
 export const COMMAND_RULES = [
@@ -125,6 +137,8 @@ export const COMMAND_RULES = [
   { skill: "infographic", matches: isSlidesBuildCommand },
   { skill: "gitbook-slides", matches: isSlidesBuildCommand },
   { skill: "cognitive-load", matches: isSlidesBuildCommand },
+  { skill: LP_SKILL, matches: isLpCheckCommand },
+  { skill: "cognitive-load", matches: isLpCheckCommand },
 ] as const;
 
 /** @hime5 cogload.hooks.skill-first.target */
@@ -135,13 +149,90 @@ interface Target {
   readonly publish?: boolean | undefined;
 }
 
+/** @hime5 cogload.hooks.skill-first.flag-key */
+type FlagKey = {
+  readonly [Key in keyof CogloadState]: CogloadState[Key] extends boolean ? Key : never;
+}[keyof CogloadState];
+
+/** @hime5 cogload.hooks.skill-first.prompt-gate */
+interface PromptGate {
+  readonly atom: FlagKey;
+  readonly skill: string;
+  readonly subject: string;
+  readonly matchesPrompt: (text: string) => boolean;
+  readonly matchesFile: (filePath: string) => boolean;
+}
+
+const isFigureRequest = (text: string): boolean => {
+  const lower = Str.toLowerCase(text);
+  return pipe(
+    FIGURE_KEYWORDS,
+    Arr.some((keyword) => Str.includes(keyword)(lower)),
+  );
+};
+
+const hasLpWord = (lower: string): boolean => {
+  for (const part of WORD_SEGMENTER.segment(lower)) {
+    if (part.isWordLike === true && part.segment === LP_WORD) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const isLpRequest = (text: string): boolean => {
+  const lower = Str.toLowerCase(text);
+  return (
+    hasLpWord(lower) ||
+    pipe(
+      LP_PHRASES,
+      Arr.some((phrase) => Str.includes(phrase)(lower)),
+    )
+  );
+};
+
+/** @hime5 cogload.hooks.skill-first.prompt-gates */
+const PROMPT_GATES: readonly PromptGate[] = [
+  {
+    atom: "figureAsked",
+    skill: FIGURE_SKILL,
+    subject: "a figure",
+    matchesPrompt: isFigureRequest,
+    matchesFile: isFigureFile,
+  },
+  {
+    atom: "lpAsked",
+    skill: LP_SKILL,
+    subject: "a landing page",
+    matchesPrompt: isLpRequest,
+    matchesFile: isUiFile,
+  },
+];
+
 const matching = (value: string | undefined, predicate: (text: string) => boolean): boolean =>
   pipe(Option.fromNullishOr(value), Option.exists(predicate));
 
-const isFigureAsked = (target: Target, asked: boolean): boolean =>
-  asked && (target.publish === true || matching(target.filePath, isFigureFile));
+const isGateTarget = (target: Target, gate: PromptGate): boolean =>
+  target.publish === true || matching(target.filePath, gate.matchesFile);
 
-const requiredSkills = (target: Target, asked: boolean): readonly string[] => {
+const readGateSkill = Effect.fn("readGateSkill")(function* readGateSkill(
+  target: Target,
+  gate: PromptGate,
+) {
+  const asked = yield* readAtom(gate.atom);
+  return Option.liftPredicate(gate.skill, () => asked && isGateTarget(target, gate));
+});
+
+const activeGateSkills = Effect.fn("activeGateSkills")(function* activeGateSkills(target: Target) {
+  const checks = pipe(
+    PROMPT_GATES,
+    Arr.map((gate) => readGateSkill(target, gate)),
+  );
+  const active = yield* Effect.all(checks, { concurrency: 1 });
+  return Arr.getSomes(active);
+});
+
+const requiredSkills = Effect.fn("requiredSkills")(function* requiredSkills(target: Target) {
   const byPath = pipe(
     RULES,
     Arr.filter((rule) => matching(target.filePath, rule.matches)),
@@ -150,15 +241,17 @@ const requiredSkills = (target: Target, asked: boolean): readonly string[] => {
     COMMAND_RULES,
     Arr.filter((rule) => matching(target.command, rule.matches)),
   );
-  const isFigure = matching(target.content, hasSvgFigureElement) || isFigureAsked(target, asked);
-  const figure = Option.toArray(Option.liftPredicate(FIGURE_SKILL, () => isFigure));
+  const hasSvg = matching(target.content, hasSvgFigureElement);
+  const svgSkill = Option.toArray(Option.liftPredicate(FIGURE_SKILL, () => hasSvg));
+  const gated = yield* activeGateSkills(target);
   return pipe(
     [...byPath, ...byCommand],
     Arr.map((rule): string => rule.skill),
-    Arr.appendAll(figure),
+    Arr.appendAll(svgSkill),
+    Arr.appendAll(gated),
     Arr.dedupe,
   );
-};
+});
 
 const nameOf = (skill: string): string => pipe(Str.split(skill, ":"), Arr.lastNonEmpty);
 
@@ -176,9 +269,9 @@ const loadRequest = (name: string, missing: readonly string[], action: string): 
 
 const denial = Effect.fn("denial")(function* denial(target: Target, action: string) {
   const done = yield* readAtom("skills");
-  const asked = yield* readAtom("figureAsked");
+  const allRequired = yield* requiredSkills(target);
   const required = pipe(
-    requiredSkills(target, asked),
+    allRequired,
     Arr.filter((skill) => !Arr.contains(done, skill)),
   );
   if (Arr.isReadonlyArrayEmpty(required)) {
@@ -200,28 +293,39 @@ const denial = Effect.fn("denial")(function* denial(target: Target, action: stri
   );
 });
 
-const figureContext = (name: string): string =>
-  `${name}: the person asked for a figure. Load \`${FIGURE_SKILL}\` with the Skill tool before you design or write it. Writes and publishes are refused until you have.`;
+const gateContext = (name: string, gate: PromptGate): string =>
+  `${name}: the person asked for ${gate.subject}. Load \`${gate.skill}\` with the Skill tool before you design or write it. Writes and publishes are refused until you have.`;
 
-const isFigureRequest = (text: string): boolean => {
-  const lower = Str.toLowerCase(text);
-  return pipe(
-    FIGURE_KEYWORDS,
-    Arr.some((keyword) => Str.includes(keyword)(lower)),
-  );
-};
+/** @hime5 cogload.hooks.skill-first.prompt-context */
+interface PromptContext {
+  readonly text: string;
+  readonly done: readonly string[];
+  readonly name: string;
+}
 
-export const figurePrompt = Effect.fn("figurePrompt")(function* figurePrompt(text: string) {
-  if (!isFigureRequest(text)) {
+const noticeForGate = Effect.fn("noticeForGate")(function* noticeForGate(
+  ctx: PromptContext,
+  gate: PromptGate,
+) {
+  if (!gate.matchesPrompt(ctx.text)) {
     return Option.none<string>();
   }
-  yield* updateAtom("figureAsked", () => true);
+  yield* updateAtom(gate.atom, () => true);
+  if (Arr.contains(ctx.done, gate.skill)) {
+    return Option.none<string>();
+  }
+  return Option.some(gateContext(ctx.name, gate));
+});
+
+export const promptNotices = Effect.fn("promptNotices")(function* promptNotices(text: string) {
   const done = yield* readAtom("skills");
-  if (Arr.contains(done, FIGURE_SKILL)) {
-    return Option.none<string>();
-  }
   const name = yield* pluginName();
-  return Option.some(figureContext(name));
+  const runs = pipe(
+    PROMPT_GATES,
+    Arr.map((gate) => noticeForGate({ text, done, name }, gate)),
+  );
+  const notices = yield* Effect.all(runs, { concurrency: 1 });
+  return Arr.getSomes(notices);
 });
 
 const fileAction = (verb: string, filePath: string | undefined): string =>
