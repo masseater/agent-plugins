@@ -145,12 +145,12 @@ const wantedOf = Effect.fn("wantedOf")(function* wantedOf(mod: VendoredMod) {
 });
 
 const expectedOf = Effect.fn("expectedOf")(function* expectedOf(mod: VendoredMod, wanted: Wanted) {
-  const built = yield* Effect.forEach(
-    Rec.toEntries(wanted),
-    ([name, { names, types }]) => vendorFiles({ name, names, types, from: mod.from }),
-    { concurrency: 1 },
-  );
-  return pipe(built, Arr.flatMap(Rec.toEntries), Rec.fromEntries) satisfies Files;
+  return (yield* vendorFiles(
+    pipe(
+      Rec.toEntries(wanted),
+      Arr.map(([name, { names, types }]) => ({ name, names, types, from: mod.from })),
+    ),
+  )) satisfies Files;
 });
 
 const currentOf = Effect.fn("currentOf")(function* currentOf(mod: VendoredMod) {

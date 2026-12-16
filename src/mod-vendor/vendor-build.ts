@@ -16,13 +16,15 @@ import { rolldown } from "rolldown";
 import type { OutputAsset, OutputChunk, PreRenderedChunk } from "rolldown";
 
 import { entrySource } from "./vendor-imports.ts";
-import { vendorPathOf, vendoredName } from "./vendor-paths.ts";
+import { vendoredName } from "./vendor-paths.ts";
 import { declarationFiles } from "./vendor-types.ts";
 
 /** @hime5 skills.mod-vendor-vendor-build.entry-prefix */
 const ENTRY_PREFIX = "\0mod-vendor:";
 /** @hime5 skills.mod-vendor-vendor-build.extension */
 const EXTENSION = ".js";
+/** @hime5 skills.mod-vendor-vendor-build.virtual-directory */
+const VIRTUAL_DIRECTORY = "_virtual";
 /** @hime5 skills.mod-vendor-vendor-build.package-file */
 const PACKAGE_FILE = "package.json";
 /** @hime5 skills.mod-vendor-vendor-build.shown-errors */
@@ -122,33 +124,43 @@ interface VirtualPlugin {
   readonly load: (id: string) => string | null;
 }
 
-const vendorPlugin = (request: VendorRequest): VirtualPlugin => {
-  const entry = `${ENTRY_PREFIX}${request.name}`;
-  const isEntry = (id: string): boolean => id === entry;
+const entryOf = (name: string): string => `${ENTRY_PREFIX}${name}`;
+
+const vendorPlugin = (requests: readonly VendorRequest[]): VirtualPlugin => {
+  const requestOf = (id: string): Option.Option<VendorRequest> =>
+    Arr.findFirst(requests, ({ name }) => entryOf(name) === id);
   return {
     name: "mod-vendor",
-    resolveId: (id) => pipe(id, Option.liftPredicate(isEntry), Option.getOrNull),
+    resolveId: (id) =>
+      pipe(
+        requestOf(id),
+        Option.map(() => id),
+        Option.getOrNull,
+      ),
     load: (id) =>
       pipe(
-        id,
-        Option.liftPredicate(isEntry),
-        Option.map(() => entrySource(request.name, request.names)),
+        requestOf(id),
+        Option.map(({ name, names }) => entrySource(name, names)),
         Option.getOrNull,
       ),
   };
 };
 
-const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(request: VendorRequest) {
-  const path = yield* Path.Path;
-  const directory = yield* packageDirectory(request);
+const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(
+  requests: Arr.NonEmptyReadonlyArray<VendorRequest>,
+) {
   const built = yield* Effect.tryPromise({
     try: () =>
       rolldown({
-        input: { [request.name]: `${ENTRY_PREFIX}${request.name}` },
-        cwd: request.from,
+        input: pipe(
+          requests,
+          Arr.map(({ name }) => [name, entryOf(name)] as const),
+          Rec.fromEntries,
+        ),
+        cwd: Arr.headNonEmpty(requests).from,
         platform: "neutral",
         logLevel: "silent",
-        plugins: [vendorPlugin(request)],
+        plugins: [vendorPlugin(requests)],
       }),
     catch: bundleErrorDetail,
   });
@@ -157,10 +169,9 @@ const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(request: V
       built.generate({
         format: "esm",
         preserveModules: true,
-        preserveModulesRoot: path.dirname(directory),
         entryFileNames: fileNameOf,
         charset: "ascii",
-        virtualDirname: `_virtual/${vendorPathOf(request.name)}`,
+        virtualDirname: VIRTUAL_DIRECTORY,
       }),
     catch: bundleErrorDetail,
   }).pipe(Effect.ensuring(Effect.promise(() => built.close())));
@@ -172,17 +183,27 @@ const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(request: V
 });
 
 /** @internal */
-export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(request: VendorRequest) {
-  const runtime = yield* Effect.suspend(() => {
-    if (Arr.isReadonlyArrayEmpty(request.names)) {
-      return packageDirectory(request).pipe(Effect.as([]));
-    }
-    return runtimeFiles(request);
-  });
-  const declarations = yield* declarationFiles(
-    request.name,
-    Arr.dedupe([...request.names, ...request.types]),
-    request.from,
+export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(
+  requests: readonly VendorRequest[],
+) {
+  yield* Effect.forEach(requests, packageDirectory, { concurrency: 1, discard: true });
+  const runtime = yield* pipe(
+    requests,
+    Arr.filter(({ names }) => Arr.isReadonlyArrayNonEmpty(names)),
+    Arr.match({
+      onEmpty: () => Effect.succeed([]),
+      onNonEmpty: runtimeFiles,
+    }),
   );
-  return Rec.fromEntries([...runtime, ...declarations]);
+  const declarations = yield* Effect.forEach(
+    requests,
+    (request) =>
+      declarationFiles(
+        request.name,
+        Arr.dedupe([...request.names, ...request.types]),
+        request.from,
+      ),
+    { concurrency: 1 },
+  );
+  return Rec.fromEntries([...runtime, ...Arr.flatten(declarations)]);
 });
