@@ -83,3 +83,104 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
     }),
   );
 });
+
+const writeFile = Effect.fn("writeFile")(function* writeFile(file: string, content: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+  yield* fs.writeFileString(file, content);
+});
+
+const runInAntigravity = Effect.fn("runInAntigravity")(function* runInAntigravity(
+  options: Readonly<{
+    readonly pluginRoot: string;
+    readonly home: string;
+    readonly claudeDir: string;
+    readonly cwd: string;
+  }>,
+) {
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const text = yield* encodeJson({
+    conversationId: "c1",
+    transcriptPath: "",
+    cwd: options.cwd,
+    hookEventName: "PreToolUse",
+    toolCall: {
+      id: "t",
+      name: "edit_file",
+      args: { Path: "/r/a.ts", Target: "a", Replacement: "b" },
+    },
+  });
+  const entry = path.join(import.meta.dirname, "pre-tool-guard.ts");
+  return yield* spawner.string(
+    ChildProcess.make(process.execPath, [entry], {
+      cwd: options.pluginRoot,
+      stdin: Stream.make(text).pipe(Stream.encodeText),
+      env: {
+        HOME: options.home,
+        CLAUDE_CONFIG_DIR: options.claudeDir,
+        CLAUDE_PROJECT_DIR: "",
+        GEMINI_HOME: "",
+      },
+      extendEnv: true,
+    }),
+  );
+});
+
+const makeAntigravityBox = Effect.fn("makeAntigravityBox")(function* makeAntigravityBox() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-agy-" });
+  const pluginRoot = path.join(root, "plugin-root");
+  const projectWithClaude = path.join(root, "project-claude");
+  const projectEmpty = path.join(root, "project-empty");
+  yield* fs.makeDirectory(pluginRoot, { recursive: true });
+  yield* fs.makeDirectory(projectEmpty, { recursive: true });
+  yield* writeFile(path.join(projectWithClaude, ".claude", "settings.json"), PRINCIPLES_ON);
+  return {
+    root,
+    pluginRoot,
+    home: path.join(root, "home"),
+    claudeDir: path.join(root, "claude"),
+    projectWithClaude,
+    projectEmpty,
+  };
+});
+
+const registerInGeminiPlugins = Effect.fn("registerInGeminiPlugins")(
+  function* registerInGeminiPlugins(root: string, home: string) {
+    const path = yield* Path.Path;
+    const pluginsDir = path.join(root, "plugins");
+    const manifest = path.join(
+      pluginsDir,
+      "mstyle-principles",
+      ".antigravity-plugin",
+      "plugin.json",
+    );
+    yield* writeFile(manifest, '{"name":"mstyle-principles"}');
+    const pluginsJson = yield* encodeJson({ entries: [{ path: pluginsDir }] });
+    yield* writeFile(path.join(home, ".gemini", "config", "plugins.json"), pluginsJson);
+  },
+);
+
+const allowsInAntigravity = Effect.fn("allowsInAntigravity")(function* allowsInAntigravity() {
+  const box = yield* makeAntigravityBox();
+  const base = { pluginRoot: box.pluginRoot, home: box.home, claudeDir: box.claudeDir };
+  const allowedByCwd = yield* runInAntigravity({ ...base, cwd: box.projectWithClaude });
+  const deniedWithout = yield* runInAntigravity({ ...base, cwd: box.projectEmpty });
+
+  yield* registerInGeminiPlugins(box.root, box.home);
+  const allowedByPluginsJson = yield* runInAntigravity({ ...base, cwd: box.projectEmpty });
+
+  expect(allowedByCwd).not.toContain('"decision":"deny"');
+  expect(deniedWithout).toContain('"decision":"deny"');
+  expect(allowedByPluginsJson).not.toContain('"decision":"deny"');
+});
+
+layer(nodeServices)("pre-tool-guard.ts: Antigravity hook invocation", (test) => {
+  test.effect(
+    "allows edits when hook input cwd or ~/.gemini/config/plugins.json has principles",
+    () => allowsInAntigravity(),
+  );
+});
