@@ -12,15 +12,18 @@ import {
 } from "./lib/index.ts";
 import type { HookOutput, ToolCall } from "./lib/index.ts";
 
-const principlesGuard = Effect.fn("principlesGuard")(function* principlesGuard(call: ToolCall) {
+const principlesGuard = Effect.fn("principlesGuard")(function* principlesGuard(
+  call: ToolCall,
+  cwd: string,
+) {
   if (!blocksWithoutPrinciples(call)) {
     return Option.none<HookOutput>();
   }
-  const present = yield* principlesPresent();
+  const present = yield* principlesPresent(cwd);
   return Option.liftPredicate(denial(MISSING), () => !present);
 });
 
-const decided = Effect.fn("decided")(function* decided(call: ToolCall) {
+const decided = Effect.fn("decided")(function* decided(call: ToolCall, cwd: string) {
   const pure = pipe(
     [hookBypassGuard, gatewayGuard],
     Arr.findFirst((guard) => guard(call)),
@@ -28,7 +31,7 @@ const decided = Effect.fn("decided")(function* decided(call: ToolCall) {
   if (Option.isSome(pure)) {
     return pure;
   }
-  return yield* principlesGuard(call);
+  return yield* principlesGuard(call, cwd);
 });
 
 /**
@@ -44,7 +47,9 @@ export const preToolGuard = defineHook({
   },
   timeout: 10,
   run: (input) =>
-    decided(toolCallOf(input)).pipe(Effect.map(Option.getOrElse((): HookOutput => ({})))),
+    decided(toolCallOf(input), input.cwd).pipe(
+      Effect.map(Option.getOrElse((): HookOutput => ({}))),
+    ),
 });
 
 if (import.meta.main) {

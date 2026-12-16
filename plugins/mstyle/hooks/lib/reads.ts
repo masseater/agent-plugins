@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 
 import { inSqliteStore } from "@r_masseater/node-repo/sqlite-store";
 import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import { Config, Effect, Option, Path, Schema } from "effect";
+import { Config, Effect, Option, Path, Schema, String as Str, pipe } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import type { SqlError } from "effect/sql";
 
@@ -24,6 +24,11 @@ export const readsChanged = (before: Reads, after: Reads): boolean =>
 /** @hime5 mstyle.hooks.lib.reads.store-file */
 const STORE_FILE = "reads.db";
 
+const nonEmptyEnv = (name: string): Config.Config<Option.Option<string>> =>
+  Config.option(Config.String(name)).pipe(
+    Config.map((value) => pipe(value, Option.map(Str.trim), Option.filter(Str.isNonEmpty))),
+  );
+
 const inReads = <Value, Failure, Requirements>(
   use: (
     store: KeyValueStore.SchemaStore<typeof ReadsSchema>,
@@ -35,8 +40,12 @@ const inReads = <Value, Failure, Requirements>(
 > =>
   Effect.gen(function* stored() {
     const path = yield* Path.Path;
-    const base = yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(
-      Config.withDefault(tmpdir()),
+    const claudeData = yield* nonEmptyEnv("CLAUDE_PLUGIN_DATA");
+    const pluginData = yield* nonEmptyEnv("PLUGIN_DATA");
+    const base = pipe(
+      claudeData,
+      Option.orElse(() => pluginData),
+      Option.getOrElse(() => tmpdir()),
     );
     return yield* inSqliteStore({ file: path.join(base, STORE_FILE) }, (kvs) =>
       use(KeyValueStore.toSchemaStore(kvs, ReadsSchema)),

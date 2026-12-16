@@ -29,4 +29,14 @@ describe("readsInTranscript", () => {
 
     expect(readsInTranscript(text)).toStrictEqual({ style: false, usecase: false });
   });
+
+  it("finds the entry skill inside a multi-skill lookup_skills call", () => {
+    const multi =
+      '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"s","name":"lookup_skills","input":{"skill_names":["cognitive-load","mstyle:mstyle"]}}]}}';
+
+    expect(readsInTranscript(transcriptOf([multi]))).toStrictEqual({
+      style: true,
+      usecase: false,
+    });
+  });
 });

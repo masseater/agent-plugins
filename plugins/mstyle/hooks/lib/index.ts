@@ -13,7 +13,7 @@ export { loadReads, mergeReads, readsChanged, saveReads } from "./reads.ts";
 export type { Reads } from "./reads.ts";
 export { targetIn } from "./repositories.ts";
 export type { Repositories } from "./repositories.ts";
-export { readsStyleNow, styleRequirement } from "./require-style.ts";
+export { STYLE_REASON, readsStyleNow, styleRequirement } from "./require-style.ts";
 export { readsUsecaseNow, usecaseRequirement } from "./require-usecase.ts";
 export { entrySkillFile, readEntry, startOutput } from "./session-start.ts";
 export { append, dropSent, readCursor, readSpool, writeCursor } from "./spool.ts";

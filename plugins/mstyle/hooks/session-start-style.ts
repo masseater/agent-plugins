@@ -85,7 +85,7 @@ export const sessionStartStyle = defineHook({
   timeout: 10,
   run: (input) =>
     Effect.gen(function* starting() {
-      const principles = yield* principlesPresent();
+      const principles = yield* principlesPresent(input.cwd);
       const file = yield* entrySkillFile();
       const entry = yield* readEntry(file);
       if (!principles) {

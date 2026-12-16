@@ -14,6 +14,8 @@ import {
   pipe,
 } from "effect";
 
+import { antigravityPluginPresent, nonEmptyText, readJsonFile } from "./antigravity-plugins.ts";
+
 /** @hime5 mstyle.hooks.lib.principles-present.principles-plugin */
 export const PRINCIPLES_PLUGIN = "mstyle-principles";
 
@@ -27,6 +29,14 @@ export const MISSING = `${PRINCIPLES_PLUGIN} プラグインが有効になっ�
 const PREFIX = `${PRINCIPLES_PLUGIN}@`;
 /** @hime5 mstyle.hooks.lib.principles-present.managed-settings */
 const MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
+/** @hime5 mstyle.hooks.lib.principles-present.claude-dir */
+const CLAUDE_DIR = ".claude";
+/** @hime5 mstyle.hooks.lib.principles-present.gemini-dir */
+const GEMINI_DIR = ".gemini";
+/** @hime5 mstyle.hooks.lib.principles-present.config-segment */
+const CONFIG_SEGMENT = "config";
+/** @hime5 mstyle.hooks.lib.principles-present.plugins-dir */
+const PLUGINS_DIR = "plugins";
 
 /** @hime5 mstyle.hooks.lib.principles-present.settings-layer */
 const SettingsLayer = Schema.Struct({
@@ -34,7 +44,6 @@ const SettingsLayer = Schema.Struct({
 });
 
 const decodeLayer = Schema.decodeUnknownOption(SettingsLayer);
-const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
 const switchesIn = (layer: unknown): readonly boolean[] =>
   pipe(
@@ -85,6 +94,9 @@ export interface SettingsDirs {
   readonly projectDir: string;
 }
 
+const envString = (name: string): Config.Config<Option.Option<string>> =>
+  Config.option(Config.String(name)).pipe(Config.map(nonEmptyText));
+
 /** @internal */
 export const settingsFiles = Effect.fn("settingsFiles")(function* settingsFiles(
   dirs: SettingsDirs,
@@ -92,37 +104,50 @@ export const settingsFiles = Effect.fn("settingsFiles")(function* settingsFiles(
   const path = yield* Path.Path;
   return [
     path.join(dirs.configDir, "settings.json"),
-    path.join(dirs.projectDir, ".claude", "settings.json"),
-    path.join(dirs.projectDir, ".claude", "settings.local.json"),
+    path.join(dirs.projectDir, CLAUDE_DIR, "settings.json"),
+    path.join(dirs.projectDir, CLAUDE_DIR, "settings.local.json"),
     MANAGED_SETTINGS,
   ];
 });
 
-const settingsDirs = Effect.fn("settingsDirs")(function* settingsDirs() {
+const fallbackProjectDir = (cwd: string | undefined): string =>
+  Option.fromUndefinedOr(cwd).pipe(
+    nonEmptyText,
+    Option.getOrElse(() => process.cwd()),
+  );
+
+const readHomeDir = Effect.fn("readHomeDir")(function* readHomeDir() {
+  const envHome = yield* envString("HOME");
+  return Option.getOrElse(envHome, () => homedir());
+});
+
+const resolvedDirs = Effect.fn("resolvedDirs")(function* resolvedDirs(cwd?: string) {
   const path = yield* Path.Path;
-  const home = path.join(homedir(), ".claude");
-  const configDir = yield* Config.NonEmptyString("CLAUDE_CONFIG_DIR").pipe(
-    Config.withDefault(home),
-  );
-  const here = process.cwd();
-  const projectDir = yield* Config.NonEmptyString("CLAUDE_PROJECT_DIR").pipe(
-    Config.withDefault(here),
-  );
-  return { configDir, projectDir } satisfies SettingsDirs;
+  const homeDir = yield* readHomeDir();
+  const claudeConfig = yield* envString("CLAUDE_CONFIG_DIR");
+  const claudeProject = yield* envString("CLAUDE_PROJECT_DIR");
+  const geminiHome = yield* envString("GEMINI_HOME");
+  return {
+    configDir: Option.getOrElse(claudeConfig, () => path.join(homeDir, CLAUDE_DIR)),
+    projectDir: Option.getOrElse(claudeProject, () => fallbackProjectDir(cwd)),
+    geminiConfigDir: path.join(
+      Option.getOrElse(geminiHome, () => path.join(homeDir, GEMINI_DIR)),
+      CONFIG_SEGMENT,
+    ),
+    homeDir,
+    claudeProjectSet: Option.isSome(claudeProject),
+  };
 });
 
 const readLayer = Effect.fn("readLayer")(function* readLayer(file: string) {
-  const fs = yield* FileSystem.FileSystem;
-  return yield* fs.readFileString(file).pipe(
-    Effect.flatMap(decodeJson),
-    Effect.orElseSucceed((): unknown => ({})),
-  );
+  const found = yield* readJsonFile(file);
+  return Option.getOrElse(found, (): unknown => ({}));
 });
 
 const syncedManifests = Effect.fn("syncedManifests")(function* syncedManifests(configDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const root = path.join(configDir, "plugins", "synced");
+  const root = path.join(configDir, PLUGINS_DIR, "synced");
   const accounts = yield* fs
     .readDirectory(root)
     .pipe(Effect.orElseSucceed((): readonly string[] => []));
@@ -134,9 +159,21 @@ const syncedManifests = Effect.fn("syncedManifests")(function* syncedManifests(c
 });
 
 /** @internal */
-export const principlesPresent = Effect.fn("principlesPresent")(function* principlesPresent() {
-  const dirs = yield* settingsDirs();
-  const files = yield* settingsFiles(dirs);
+export const principlesPresent = Effect.fn("principlesPresent")(function* principlesPresent(
+  cwd?: string,
+) {
+  const dirs = yield* resolvedDirs(cwd);
+  if (!dirs.claudeProjectSet) {
+    const inAntigravity = yield* antigravityPluginPresent(PRINCIPLES_PLUGIN, {
+      geminiConfigDir: dirs.geminiConfigDir,
+      projectDir: dirs.projectDir,
+      homeDir: dirs.homeDir,
+    });
+    if (inAntigravity) {
+      return true;
+    }
+  }
+  const files = yield* settingsFiles({ configDir: dirs.configDir, projectDir: dirs.projectDir });
   const layers = yield* Effect.forEach(files, readLayer, { concurrency: 1 });
   const manifests = yield* syncedManifests(dirs.configDir);
   return Option.getOrElse(principlesSwitch(layers), () => principlesSynced(manifests));
