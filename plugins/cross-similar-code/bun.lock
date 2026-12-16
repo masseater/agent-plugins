@@ -9,6 +9,7 @@
         "@effect/sql-sqlite-node": "4.2.1",
         "@r_masseater/agent-effect-plugins": "0.14.1",
         "@r_masseater/node-repo": "0.12.0",
+        "@r_masseater/quinvaro": "0.1.0",
         "effect": "4.2.1",
         "fallow": "3.54.0",
         "fallow-similar-code": "3.54.0",
@@ -57,6 +58,8 @@
     "@r_masseater/agent-effect-plugins": ["@r_masseater/agent-effect-plugins@0.14.1", "", { "dependencies": { "@r_masseater/node-repo": ">=0.10.0" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.332", "@effect/platform-node": "^4.1.0", "@effect/sql-sqlite-node": "^4.1.0", "effect": "^4.1.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"], "bin": { "agent-effect-plugins": "dist/agent-effect-plugins.mjs" } }, "sha512-Gz73zsGU9qqF2IN+Pcqoy5maC1Yp/F1N8U2XaiEbrXojgCFOMNmOn8st5tozA0vMSKEDoikuuJERFdmbx61uzw=="],
 
     "@r_masseater/node-repo": ["@r_masseater/node-repo@0.12.0", "", { "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.332", "@effect/platform-node": ">=4.1.5", "@effect/sql-sqlite-node": ">=4.1.5", "@npmcli/package-json": ">=8.0.1", "@pnpm/deps.path": ">=1101.0.11", "@pnpm/lockfile.fs": ">=1100.2.20", "@pnpm/workspace.projects-reader": ">=1101.1.9", "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4", "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13", "effect": "^4.1.0", "quicktype-core": ">=26.0.0", "srvx": ">=1.0.8", "ts-content-mapper": ">=0.1.1", "vite-plus": "^1.8.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk", "@effect/platform-node", "@effect/sql-sqlite-node", "@npmcli/package-json", "@pnpm/deps.path", "@pnpm/lockfile.fs", "@pnpm/workspace.projects-reader", "@pnpm/workspace.workspace-manifest-reader", "@pnpm/workspace.workspace-manifest-writer", "quicktype-core", "srvx", "ts-content-mapper", "vite-plus"] }, "sha512-v9vkciTew3uMdvC9OJ1qoN/8GjrOO1joEHOghxYfBxzUmwK9h8lcSW8jAM2doUCbaoSZPKrTGg5qwy11afl6UA=="],
+
+    "@r_masseater/quinvaro": ["@r_masseater/quinvaro@0.1.0", "", { "peerDependencies": { "effect": "^4.1.0", "minimatch": ">=11.0.12" }, "optionalPeers": ["minimatch"] }, "sha512-qXqvTJLSKIAwvp4+CHSt/pa905ty0wBqG2jhWSR93xatkMfFHx6++qMRNAMkLiMK0yHrMCG8Vppe3FltX9g4sg=="],
 
     "@redis/bloom": ["@redis/bloom@6.4.0", "", { "peerDependencies": { "@redis/client": "^6.4.0" } }, "sha512-haBv1OKeJoKxoAxwKEHPDKdoZaLIuWAKNr4VFRF2C3Rjjn7Ese5fijEW6295rMBIyddZfuIOcvH1aZ/yKzy8vQ=="],
 

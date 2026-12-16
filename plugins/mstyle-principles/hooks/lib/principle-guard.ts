@@ -1,3 +1,4 @@
+import { baseName } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
@@ -108,9 +109,6 @@ const ONE = 1;
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.two */
 const TWO = 2;
 
-const basenameOf = (value: string): string =>
-  Option.getOrElse(Arr.last(Str.split("/")(value)), () => value);
-
 const isGithubWrite = (toolName: string): boolean =>
   Str.startsWith("mcp__")(toolName) &&
   Str.includes("github")(toolName) &&
@@ -166,7 +164,7 @@ const isMutatingCommand = (words: readonly string[]): boolean =>
   Option.exists(
     Arr.findFirstIndex(words, (word) => !Str.includes("=")(word)),
     (firstIndex) =>
-      matchesMutator(basenameOf(words.at(firstIndex) ?? ""), Arr.drop(words, firstIndex + ONE)),
+      matchesMutator(baseName(words.at(firstIndex) ?? ""), Arr.drop(words, firstIndex + ONE)),
   );
 
 const tokenTouchesPrinciple = (token: string): boolean => {

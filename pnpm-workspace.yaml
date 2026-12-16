@@ -44,6 +44,8 @@ permissions:
     skills: false
   "@r_masseater/msch":
     skills: false
+  "@r_masseater/quinvaro":
+    skills: true
   drizzle-kit:
     skills: false
   fallow:

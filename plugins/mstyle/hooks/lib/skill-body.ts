@@ -1,3 +1,4 @@
+import { baseName, withoutLeadingNewline } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
@@ -9,10 +10,6 @@ const NEXT = 1;
 const START_INDEX = 0;
 /** @hime5 mstyle.hooks.lib.skill-body.folder-offset */
 const FOLDER_OFFSET = 3;
-/** @hime5 mstyle.hooks.lib.skill-body.crlf */
-const CRLF = "\r\n";
-/** @hime5 mstyle.hooks.lib.skill-body.lf */
-const LF = "\n";
 /** @hime5 mstyle.hooks.lib.skill-body.arguments-prefix */
 const ARGUMENTS_PREFIX = "\n\nARGUMENTS: ";
 /** @hime5 mstyle.hooks.lib.skill-body.generation-marker */
@@ -56,19 +53,6 @@ const posixDirname = (filePath: string): string => {
   );
 };
 
-export const posixBasename = (filePath: string): string => {
-  const parts = pipe(filePath, Str.split("/"), Arr.filter(Str.isNonEmpty));
-  return pipe(
-    Arr.last(parts),
-    Option.getOrElse(() => {
-      if (Str.includes("/")(filePath)) {
-        return "/";
-      }
-      return "";
-    }),
-  );
-};
-
 const isDigits = (text: string): boolean =>
   Str.isNonEmpty(text) &&
   pipe(
@@ -83,16 +67,6 @@ export const stripGeneration = (folder: string): string =>
     Option.map((index) => Str.slice(START_INDEX, index)(folder)),
     Option.getOrElse(() => folder),
   );
-
-const stripLeadingNewline = (text: string): string => {
-  if (Str.startsWith(CRLF)(text)) {
-    return Str.slice(CRLF.length)(text);
-  }
-  if (Str.startsWith(LF)(text)) {
-    return Str.slice(LF.length)(text);
-  }
-  return text;
-};
 
 const yamlEndOffset = (file: string): Option.Option<number> => {
   const options = {
@@ -111,7 +85,7 @@ const yamlEndOffset = (file: string): Option.Option<number> => {
 const stripFrontmatter = (file: string): string =>
   Option.match(yamlEndOffset(file), {
     onNone: () => file,
-    onSome: (offset) => stripLeadingNewline(Str.slice(offset)(file)),
+    onSome: (offset) => withoutLeadingNewline(Str.slice(offset)(file)),
   });
 
 const stripArgumentsLine = (body: string): string => {
@@ -128,7 +102,7 @@ const stripArgumentsLine = (body: string): string => {
 
 const pluginRootOf = (dir: string): Option.Option<string> => {
   const parent = posixDirname(dir);
-  if (posixBasename(parent) !== "skills") {
+  if (baseName(parent) !== "skills") {
     return Option.none();
   }
   const root = posixDirname(parent);

@@ -1,3 +1,4 @@
+import { dot } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Effect,
@@ -128,14 +129,6 @@ export const missing = <Item extends Skill>(
   pipe(
     skills,
     Arr.filter((skill) => !vectors.has(skill.key)),
-  );
-
-const dot = (left: readonly number[], right: readonly number[]): number =>
-  Num.sumAll(
-    pipe(
-      Arr.zip(left, right),
-      Arr.map(([one, other]) => one * other),
-    ),
   );
 
 const scoreAt = (hits: readonly Hit<unknown>[], index: number): number =>

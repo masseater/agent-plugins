@@ -1,11 +1,10 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
+import { baseName, hasExtension, toPosix } from "@r_masseater/quinvaro";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import {
-  basenameOf,
   existing,
-  extensionOf,
   sectionsOf,
   postToolTeacher,
   toolField,
@@ -52,12 +51,12 @@ const isWorkflowFile = (filePath: string): boolean => {
     segments.length >= WORKFLOW_DEPTH &&
     segments.at(-WORKFLOW_DEPTH) === ".github" &&
     segments.at(-WORKFLOW_DIR_OFFSET) === "workflows" &&
-    YAML_EXTENSIONS.has(extensionOf(filePath))
+    hasExtension(YAML_EXTENSIONS)(toPosix(filePath))
   );
 };
 
 const isScriptFile = (filePath: string): boolean =>
-  SCRIPT_NAMES.has(basenameOf(filePath)) || isWorkflowFile(filePath);
+  SCRIPT_NAMES.has(baseName(toPosix(filePath))) || isWorkflowFile(filePath);
 
 /** @hime5 cc-jev-teacher.hooks-script-review.checks */
 const checks = {

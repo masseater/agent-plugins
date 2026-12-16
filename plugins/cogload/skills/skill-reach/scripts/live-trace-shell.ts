@@ -1,3 +1,4 @@
+import { baseName } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
@@ -48,15 +49,6 @@ const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&"
 /** @hime5 cogload.skill-reach.live-trace-shell.redirects */
 const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
 
-const basenameOf = (word: string): string =>
-  pipe(
-    word,
-    Str.split("/"),
-    Arr.filter(Str.isNonEmpty),
-    Arr.last,
-    Option.getOrElse(() => ""),
-  );
-
 const isAssignmentWord = (word: string): boolean => {
   const eq = Str.indexOf("=")(word);
   if (Option.isNone(eq) || eq.value === NONE) {
@@ -93,7 +85,7 @@ const isReadOnlySegment = (words: readonly string[]): boolean => {
   if (Option.isNone(firstIndex)) {
     return true;
   }
-  const program = basenameOf(words[firstIndex.value] ?? "");
+  const program = baseName(words[firstIndex.value] ?? "");
   const args = Arr.drop(words, firstIndex.value + STEP);
   return isReadOnlyProgram(program, args);
 };

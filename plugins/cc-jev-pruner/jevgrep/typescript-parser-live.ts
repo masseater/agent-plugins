@@ -1,4 +1,5 @@
-import { Array as Arr, Effect, Layer, Option, String as Str, pipe } from "effect";
+import { baseName } from "@r_masseater/quinvaro";
+import { Effect, Layer, Option, pipe } from "effect";
 import { API } from "typescript/async";
 import type { APIOptions, Diagnostic as ApiDiagnostic } from "typescript/async";
 import { serverFS } from "typescript/fs";
@@ -36,13 +37,6 @@ const attempt = <Value>(run: () => Promise<Value>): Effect.Effect<Value, ParseFa
 const UNRESOLVED = { moduleResolutions: { fallback: "unresolved" as const, entries: [] } };
 
 const FALLBACK: TypeScriptUnits = { units: [], comments: [], syntax: true };
-
-const baseName = (path: string): string =>
-  pipe(
-    Str.split("/")(path),
-    Arr.last,
-    Option.getOrElse(() => "source.ts"),
-  );
 
 /** @hime5 cc-jev-pruner.jevgrep-typescript-parser-live.type-script-parser-live */
 export const TypeScriptParserLive = Layer.effect(TypeScriptParser)(

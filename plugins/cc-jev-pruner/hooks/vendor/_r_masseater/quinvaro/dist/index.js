@@ -1,0 +1,12 @@
+import { filter, last, zipWith } from "../../../effect/dist/Array.js";
+import { dual, pipe } from "../../../effect/dist/Function.js";
+import { multiply, sumAll } from "../../../effect/dist/Number.js";
+import { getOrElse } from "../../../effect/dist/Option.js";
+import { String as String$1, TaggedError } from "../../../effect/dist/Schema.js";
+import { isNonEmpty, replaceAll, split } from "../../../effect/dist/String.js";
+TaggedError()("GunzipFailed", { message: String$1 });
+replaceAll("\\", "/");
+const segments = (path) => split(path, "/");
+const baseName = (path) => pipe(segments(path), filter(isNonEmpty), last, getOrElse(() => ""));
+dual(2, (left, right) => sumAll(zipWith(left, right, multiply)));
+export { baseName, segments };

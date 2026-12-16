@@ -1,8 +1,9 @@
+import { baseName, extensionOf } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
 import { jsonText, choose } from "#hooks/index.ts";
 import type { DirectoryEntry } from "#jevgrep/filesystem.ts";
-import { baseName, extensionOf, joined } from "#jevgrep/paths.ts";
+import { joined } from "#jevgrep/paths.ts";
 import type { ContentSample, DirectoryPreview, NavigationItem } from "#jevgrep/requests.ts";
 import { issue, snapshotAt } from "#jevgrep/retrieval-state.ts";
 import type { Retrieval } from "#jevgrep/retrieval-state.ts";
@@ -57,7 +58,7 @@ const fitting = (entries: readonly DirectoryEntry[]): readonly Child[] => {
 };
 
 const extensionKey = (child: Child): string =>
-  choose(Str.isEmpty(extensionOf(child.name)), "[no extension]", extensionOf(child.name));
+  Option.getOrElse(extensionOf(child.name), () => "[no extension]");
 
 const extensionCounts = (children: readonly Child[]): Readonly<Record<string, number>> =>
   pipe(

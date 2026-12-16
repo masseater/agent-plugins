@@ -2,6 +2,7 @@ import { isPagePublish } from "./artifact-publish.js";
 import { commandNames, pluginName, readAtom, updateAtom } from "./engine.js";
 import type { CogloadState, Engine } from "./engine.js";
 import { fieldsOf } from "./tool-input.js";
+import { hasExtension, toPosix } from "./vendor/_r_masseater/quinvaro.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 import { parseFragment } from "./vendor/parse5.js";
 
@@ -57,27 +58,14 @@ const FIGURE_EXTENSIONS: ReadonlySet<string> = new Set([
 const SLIDES_BUILD = "gitbook-slides/scripts/build.ts";
 /** @hime5 cogload.hooks.skill-first.lp-check */
 const LP_CHECK = "landing-page/scripts/check-lp.ts";
-/** @hime5 cogload.hooks.skill-first.first-index */
-const FIRST_INDEX = 0;
-
-const extensionOf = (filePath: string): string => {
-  const base = pipe(filePath, Str.replaceAll("\\", "/"), Str.split("/"), Arr.lastNonEmpty);
-  return pipe(
-    Str.lastIndexOf(".")(base),
-    Option.filter((index) => index > FIRST_INDEX),
-    Option.map((index) => Str.slice(index)(base)),
-    Option.getOrElse(() => ""),
-  );
-};
-
-const hasExtension =
+const matchesExtension =
   (extensions: ReadonlySet<string>) =>
   (filePath: string): boolean =>
-    extensions.has(extensionOf(filePath));
+    hasExtension(extensions)(toPosix(filePath));
 
-const isUiFile = hasExtension(UI_EXTENSIONS);
-const isSvgFile = hasExtension(SVG_EXTENSIONS);
-const isFigureFile = hasExtension(FIGURE_EXTENSIONS);
+const isUiFile = matchesExtension(UI_EXTENSIONS);
+const isSvgFile = matchesExtension(SVG_EXTENSIONS);
+const isFigureFile = matchesExtension(FIGURE_EXTENSIONS);
 
 const isSlidesBuildCommand = (command: string): boolean => Str.includes(SLIDES_BUILD)(command);
 const isLpCheckCommand = (command: string): boolean => Str.includes(LP_CHECK)(command);

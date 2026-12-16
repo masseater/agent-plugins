@@ -1,6 +1,7 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import { runMain } from "@r_masseater/node-repo/node-main";
+import { reasonOf } from "@r_masseater/quinvaro";
 import { Console, Effect, Stream } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
@@ -14,12 +15,7 @@ const VERSION = "0.0.0";
 
 const isResult = (message: SDKMessage): message is SDKResultMessage => message.type === "result";
 
-const reasonOf = (cause: unknown): ScriptFailed => {
-  if (cause instanceof Error) {
-    return ScriptFailed.make({ message: cause.message });
-  }
-  return ScriptFailed.make({ message: String(cause) });
-};
+const failedOf = (cause: unknown): ScriptFailed => ScriptFailed.make({ message: reasonOf(cause) });
 
 const answerOf = (message: SDKResultMessage): Effect.Effect<string, ScriptFailed> => {
   if (message.subtype === "success" && !message.is_error) {
@@ -33,7 +29,7 @@ const runPrompt = Effect.fn("runPrompt")(function* runPrompt(request: RunRequest
   const prompt = yield* findPrompt(prompts, request.id);
   const last = yield* Stream.fromAsyncIterable(
     query({ prompt: prompt.text, options: runOptions(request) }),
-    reasonOf,
+    failedOf,
   ).pipe(Stream.filter(isResult), Stream.runLast);
   const message = yield* Effect.fromOption(last).pipe(
     Effect.mapError(() => ScriptFailed.make({ message: "the run ended without a result" })),
