@@ -1,4 +1,5 @@
 import { repositoryConfig } from "@r_masseater/msch/config";
+import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
 /** @hime5 skills.vite-config.built */
@@ -33,6 +34,12 @@ const built = await repositoryConfig({
   },
 });
 
+/** @hime5 skills.vite-config.built-projects */
+const BUILT_PROJECTS = Option.fromNullishOr(built.test).pipe(
+  Option.flatMapNullishOr((test) => test.projects),
+  Option.getOrElse(() => []),
+);
+
 /** @hime5 skills.vite-config.setup */
 const SETUP = "src/vitest.setup.ts";
 
@@ -44,7 +51,7 @@ export default defineConfig({
   test: {
     ...built.test,
     projects: [
-      ...built.test.projects,
+      ...BUILT_PROJECTS,
       {
         test: {
           name: "mods",
