@@ -1,8 +1,8 @@
-import { Array as Arr, Effect, pipe } from "effect";
+import { extensionOf } from "@r_masseater/quinvaro";
+import { Array as Arr, Effect, Option, pipe } from "effect";
 import { extname } from "pathe";
 
 import { jsonText } from "#hooks/index.ts";
-import { extensionOf } from "#jevgrep/paths.ts";
 import { sampledPreview } from "#jevgrep/python-source.ts";
 import type { Declaration, FilePreview } from "#jevgrep/requests.ts";
 import { MAX_PARSE_BYTES, inspect, isPython } from "#jevgrep/source.ts";
@@ -43,7 +43,7 @@ const openingPreview = (snapshot: Snapshot): FilePreview => {
   const text = openingText(bytes);
   return {
     sizeBytes: bytes.length,
-    extension: extensionOf(snapshot.path),
+    extension: Option.getOrElse(extensionOf(snapshot.path), () => ""),
     text,
     previewBytes: byteLength(text),
     truncated: byteLength(text) < bytes.length,

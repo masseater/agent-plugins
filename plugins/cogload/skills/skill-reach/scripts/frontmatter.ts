@@ -1,3 +1,4 @@
+import { withoutLeadingNewline } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Option,
@@ -18,10 +19,6 @@ export type Groups = Readonly<Record<string, string>>;
 
 /** @hime5 cogload.skill-reach.frontmatter.spaces */
 const SPACES = /\s+/gu;
-/** @hime5 cogload.skill-reach.frontmatter.lf-length */
-const LF_LENGTH = 1;
-/** @hime5 cogload.skill-reach.frontmatter.crlf-length */
-const CRLF_LENGTH = 2;
 
 const noGroups = (): Groups => ({});
 
@@ -67,16 +64,6 @@ const fieldsIn = (block: string): Groups =>
     Option.getOrElse(noGroups),
   );
 
-const stripLeadingNewline = (text: string): string => {
-  if (Str.startsWith("\r\n")(text)) {
-    return Str.slice(CRLF_LENGTH)(text);
-  }
-  if (Str.startsWith("\n")(text)) {
-    return Str.slice(LF_LENGTH)(text);
-  }
-  return text;
-};
-
 export const frontmatterOf = (text: string): Frontmatter => {
   const tree = fromMarkdown(text, {
     extensions: [frontmatter(["yaml"])],
@@ -91,7 +78,7 @@ export const frontmatterOf = (text: string): Frontmatter => {
         Option.flatMap((position) => Option.fromUndefinedOr(position.end.offset)),
         Option.map((endOffset): Frontmatter => ({
           fields: fieldsIn(node.value),
-          body: stripLeadingNewline(Str.slice(endOffset)(text)),
+          body: withoutLeadingNewline(Str.slice(endOffset)(text)),
         })),
       ),
     ),

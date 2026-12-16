@@ -1,3 +1,4 @@
+import { attributeOf, baseName, textOf } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Effect,
@@ -123,13 +124,6 @@ const textOfContent = (content: string | readonly unknown[]): string => {
   );
 };
 
-const lastSegment = (dir: string): string =>
-  pipe(
-    Str.split("/")(dir),
-    Arr.last,
-    Option.getOrElse(() => dir),
-  );
-
 const called = (state: InvokedState, line: AssistantLine): InvokedState => {
   const calls = pipe(
     line.message.content,
@@ -149,7 +143,7 @@ const loaded = Effect.fn("loaded")(function* loaded(state: InvokedState, line: M
   }
   const name = pipe(
     Rec.get(state.pending, line.sourceToolUseID),
-    Option.getOrElse(() => lastSegment(delivered.value.dir)),
+    Option.getOrElse(() => baseName(delivered.value.dir)),
   );
   const rest = { ...state, pending: Rec.remove(state.pending, line.sourceToolUseID) };
   return yield* deliver(rest, { name, delivered: delivered.value, uuid: line.uuid });
@@ -200,34 +194,13 @@ const isElement = (
   node: DefaultTreeAdapterTypes.ChildNode,
 ): node is DefaultTreeAdapterTypes.Element => "tagName" in node && "childNodes" in node;
 
-const attrOf = (element: DefaultTreeAdapterTypes.Element, name: string): Option.Option<string> => {
-  for (const attr of element.attrs) {
-    if (attr.name === name) {
-      return Option.some(attr.value);
-    }
-  }
-  return Option.none();
-};
-
-const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string => {
-  const parts: string[] = [];
-  for (const child of node.childNodes) {
-    if ("value" in child) {
-      parts.push(child.value);
-    } else if ("childNodes" in child) {
-      parts.push(textContentOf(child));
-    }
-  }
-  return Arr.join(parts, "");
-};
-
 const deliveryFromRefresh = (
   element: DefaultTreeAdapterTypes.Element,
   uuid: string,
 ): Option.Option<Delivery> => {
-  const name = attrOf(element, "name");
-  const sha = attrOf(element, "sha");
-  const delivered = deliveredOf(Str.trimStart(textContentOf(element)));
+  const name = attributeOf("name")(element);
+  const sha = attributeOf("sha")(element);
+  const delivered = deliveredOf(Str.trimStart(textOf(element)));
   if (Option.isSome(name) && Option.isSome(sha) && Option.isSome(delivered)) {
     return Option.some({ name: name.value, delivered: delivered.value, uuid });
   }

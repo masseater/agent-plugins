@@ -1,5 +1,6 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { Options, SdkPluginConfig } from "@anthropic-ai/claude-agent-sdk";
+import { reasonOf } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   DateTime,
@@ -39,13 +40,6 @@ export interface Sources {
   readonly repositories: readonly string[];
   readonly pluginDirs: readonly string[];
 }
-
-const reasonOf = (cause: unknown): string => {
-  if (cause instanceof Error) {
-    return cause.message;
-  }
-  return String(cause);
-};
 
 const probeOptions = Effect.fn("probeOptions")(function* probeOptions(
   debugFile: string,

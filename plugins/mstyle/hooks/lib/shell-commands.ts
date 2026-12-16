@@ -1,8 +1,7 @@
+import { baseName } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
-
-import { posixBasename } from "./skill-body.ts";
 
 /** @hime5 mstyle.hooks.lib.shell-commands.redirects */
 const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
@@ -126,7 +125,7 @@ const programAt = (words: readonly string[], index: number): Option.Option<Progr
   pipe(
     Arr.get(words, index),
     Option.map((first) => ({
-      name: posixBasename(first),
+      name: baseName(first),
       args: Arr.drop(words, index + NEXT),
     })),
   );

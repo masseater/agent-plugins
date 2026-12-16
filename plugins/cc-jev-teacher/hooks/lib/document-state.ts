@@ -1,3 +1,4 @@
+import { hasExtension, toPosix } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
 import { existing, readText } from "./files.ts";
@@ -22,29 +23,8 @@ const THREE = 3;
 /** @hime5 cc-jev-teacher.hooks-lib-document-state.sequential */
 const sequential = { concurrency: 1 } as const;
 
-export const basenameOf = (filePath: string): string =>
-  pipe(
-    filePath,
-    Str.replaceAll("\\", "/"),
-    Str.split("/"),
-    Arr.last,
-    Option.getOrElse(() => ""),
-  );
-
-export const extensionOf = (filePath: string): string => {
-  const name = basenameOf(filePath);
-  return pipe(
-    Str.lastIndexOf(".")(name),
-    Option.filter((dot) => dot > FIRST),
-    Option.map((dot) => Str.slice(dot)(name)),
-    Option.getOrElse(() => ""),
-  );
-};
-
-export const isProseFile = (filePath: string): boolean => {
-  const ext = Str.toLowerCase(extensionOf(filePath));
-  return PROSE_EXTENSIONS.has(ext);
-};
+export const isProseFile = (filePath: string): boolean =>
+  hasExtension(PROSE_EXTENSIONS)(Str.toLowerCase(toPosix(filePath)));
 
 const clipped = (text: string): string => Str.slice(FIRST, LIMIT)(text);
 

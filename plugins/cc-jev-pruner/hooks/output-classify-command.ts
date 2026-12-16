@@ -10,6 +10,7 @@ import {
   SEARCH_PROGRAMS,
   SEPARATORS,
 } from "./output-classify-tables.js";
+import { baseName } from "./vendor/_r_masseater/quinvaro.js";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 import { parse } from "./vendor/shell-quote.js";
 
@@ -50,9 +51,6 @@ const isAssignmentWord = (word: string): boolean =>
     ),
   );
 
-const basenameOf = (value: string): string =>
-  Option.getOrElse(Arr.last(Str.split("/")(value)), () => value);
-
 export const hasCompoundChar = (command: string): boolean =>
   pipe(
     Arr.fromIterable(command),
@@ -88,7 +86,7 @@ const programAndArgs = (
   pipe(
     Arr.findFirstIndex(words, (word) => !isAssignmentWord(word)),
     Option.map((index) => ({
-      program: basenameOf(words.at(index) ?? ""),
+      program: baseName(words.at(index) ?? ""),
       args: Arr.drop(words, index + ONE),
     })),
   );

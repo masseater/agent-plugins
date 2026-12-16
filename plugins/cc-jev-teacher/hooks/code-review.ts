@@ -1,11 +1,10 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
+import { baseName, hasExtension, toPosix } from "@r_masseater/quinvaro";
 import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
 import {
-  basenameOf,
   existing,
-  extensionOf,
   matchingSections,
   readText,
   postToolTeacher,
@@ -56,10 +55,10 @@ const SHORT_LIMIT = 2000;
 /** @hime5 cc-jev-teacher.hooks-code-review.first */
 const FIRST = 0;
 
-const isCodeFile = (filePath: string): boolean => CODE_EXTENSIONS.has(extensionOf(filePath));
+const isCodeFile = (filePath: string): boolean => hasExtension(CODE_EXTENSIONS)(toPosix(filePath));
 
 const isGlossaryFile = (filePath: string): boolean => {
-  const lower = Str.toLowerCase(basenameOf(filePath));
+  const lower = Str.toLowerCase(baseName(toPosix(filePath)));
   return (
     GLOSSARY_NAMES.has(lower) || (Str.startsWith("glossary")(lower) && Str.endsWith(".md")(lower))
   );

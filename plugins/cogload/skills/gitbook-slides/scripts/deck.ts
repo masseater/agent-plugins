@@ -1,3 +1,4 @@
+import { attributeOf } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Effect,
@@ -74,16 +75,10 @@ const isWhitespaceText = (node: ChildNode): boolean =>
 
 const isLocalRef = (ref: string): boolean => Str.startsWith("#")(ref) || Str.startsWith("/")(ref);
 
-const attrOf = (element: Element, name: string): Option.Option<string> =>
-  pipe(
-    Arr.findFirst(element.attrs, (attr) => attr.name === name),
-    Option.map((attr) => attr.value),
-  );
-
 const isNotesAside = (node: ChildNode): node is Element =>
   isElement(node) &&
   node.tagName === "aside" &&
-  Option.exists(attrOf(node, "class"), (value) => value === "notes");
+  Option.exists(attributeOf("class")(node), (value) => value === "notes");
 
 const inlinedUrl = Effect.fn("inlinedUrl")(function* inlinedUrl(asset: Asset, ref: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -197,7 +192,7 @@ const buildSlide = (
     title: placed.entry.title,
     group: placed.group,
     source: placed.entry.source,
-    className: Option.getOrElse(attrOf(section, "class"), () => ""),
+    className: Option.getOrElse(attributeOf("class")(section), () => ""),
     body: Str.trim(serialize({ ...section, childNodes: [...kept] })),
     notes: Option.match(notes, {
       onNone: () => "",

@@ -1,3 +1,4 @@
+import { textOf as nodeTextOf } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Effect,
@@ -50,17 +51,6 @@ const attrEquals = (
     Arr.some((attr) => attr.name === name && attr.value === value),
   );
 
-const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string =>
-  Arr.reduce(node.childNodes, "", (acc, child) => {
-    if ("value" in child) {
-      return acc + child.value;
-    }
-    if ("childNodes" in child) {
-      return acc + textContentOf(child);
-    }
-    return acc;
-  });
-
 const bodiesOf = (prompt: string): readonly string[] => {
   if (!Str.includes("<message")(prompt) && !Str.includes("<cited")(prompt)) {
     return [];
@@ -76,7 +66,7 @@ const bodiesOf = (prompt: string): readonly string[] => {
             attrEquals(child, "trust", "principal")) ||
           (child.tagName === "cited" && attrEquals(child, "author", "user"))
         ) {
-          bodies.push(textContentOf(child));
+          bodies.push(nodeTextOf(child));
         } else {
           visit(child);
         }
@@ -146,11 +136,11 @@ const typedSlashCommand = (text: string): string => {
     return text;
   }
   const fragment = parseFragment(text);
-  const name = Option.map(findElement(fragment, "command-name"), textContentOf);
+  const name = Option.map(findElement(fragment, "command-name"), nodeTextOf);
   if (Option.isNone(name)) {
     return text;
   }
-  const args = Option.map(findElement(fragment, "command-args"), textContentOf);
+  const args = Option.map(findElement(fragment, "command-args"), nodeTextOf);
   return Arr.join([name.value, ...Option.toArray(args)], SPACE);
 };
 

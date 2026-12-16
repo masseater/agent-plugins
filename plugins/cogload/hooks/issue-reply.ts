@@ -2,6 +2,7 @@ import type { ToolCallInput, ToolCallResult } from "claude-code";
 
 import { pluginName } from "./engine.js";
 import { fieldsOf } from "./tool-input.js";
+import { baseName } from "./vendor/_r_masseater/quinvaro.js";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 import { parse } from "./vendor/shell-quote.js";
 
@@ -116,13 +117,6 @@ const simpleCommands = (command: string): readonly (readonly string[])[] => {
   return commands;
 };
 
-const programOf = (word: string): string =>
-  pipe(
-    Str.split("/")(word),
-    Arr.last,
-    Option.getOrElse(() => ""),
-  );
-
 const isGhReplyArgs = (args: readonly string[]): boolean => {
   const [sub, ...rest] = args;
   const [second] = rest;
@@ -144,7 +138,7 @@ const isGhReplyArgs = (args: readonly string[]): boolean => {
 
 const isGhReplyCommand = (words: readonly string[]): boolean => {
   const firstIndex = Arr.findFirstIndex(words, (word) => !Str.includes("=")(word));
-  if (Option.isNone(firstIndex) || programOf(words[firstIndex.value] ?? "") !== "gh") {
+  if (Option.isNone(firstIndex) || baseName(words[firstIndex.value] ?? "") !== "gh") {
     return false;
   }
   return isGhReplyArgs(Arr.drop(words, firstIndex.value + STEP));

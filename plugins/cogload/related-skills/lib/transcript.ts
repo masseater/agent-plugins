@@ -1,3 +1,4 @@
+import { textOf } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Effect,
@@ -34,21 +35,6 @@ const strip = (name: string): string => {
   return Str.trim(name);
 };
 
-const textContentOf = (node: DefaultTreeAdapterTypes.ParentNode): string =>
-  pipe(
-    node.childNodes,
-    Arr.map((child) => {
-      if ("value" in child) {
-        return child.value;
-      }
-      if ("childNodes" in child) {
-        return textContentOf(child);
-      }
-      return "";
-    }),
-    Arr.join(""),
-  );
-
 const commandsIn = (text: string): readonly string[] => {
   if (!Str.includes("<command-name>")(text)) {
     return [];
@@ -59,7 +45,7 @@ const commandsIn = (text: string): readonly string[] => {
     for (const child of parent.childNodes) {
       if ("tagName" in child && "childNodes" in child) {
         if (child.tagName === "command-name") {
-          const name = strip(textContentOf(child));
+          const name = strip(textOf(child));
           if (Str.isNonEmpty(name)) {
             found.push(name);
           }
