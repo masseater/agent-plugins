@@ -7,7 +7,6 @@ catalog:
   "@r_masseater/msch": 0.178.0
   "@r_masseater/node-repo": 0.12.0
   fallow: 3.54.0
-  skills-ref: 0.1.5
   rolldown: 1.4.0
   oxc-resolver: 11.25.0
   pathe: 2.0.3

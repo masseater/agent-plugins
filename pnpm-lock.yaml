@@ -228,9 +228,6 @@ catalogs:
     rolldown:
       specifier: 1.4.0
       version: 1.4.0
-    skills-ref:
-      specifier: 0.1.5
-      version: 0.1.5
     tsrs:
       specifier: 7.1.0-beta.tsrs9
       version: 7.1.0-beta.tsrs9
@@ -299,9 +296,6 @@ importers:
       oxlint-tsgolint:
         specifier: 'catalog:'
         version: 7.0.2009
-      skills-ref:
-        specifier: 'catalog:'
-        version: 0.1.5
       tsrs:
         specifier: 'catalog:'
         version: 7.1.0-beta.tsrs9
@@ -3613,10 +3607,6 @@ packages:
   comma-separated-tokens@1.0.8:
     resolution: {integrity: sha512-GHuDRO12Sypu2cV70d1dkA2EUmXHgntrzbpvOB+Qy+49ypNfGgFQIC2fhhXbnyrJRynDCAARsT7Ou0M6hirpfw==}
 
-  commander@12.1.0:
-    resolution: {integrity: sha512-Vw8qHK3bZM9y/P10u3Vib8o/DdkvA2OtPtZvD871QKjy74Wj1WSKFILMPRPSdUSx5RFK1arlJzEtA4PkFgnbuA==}
-    engines: {node: '>=18'}
-
   commandpost@1.4.0:
     resolution: {integrity: sha512-aE2Y4MTFJ870NuB/+2z1cXBhSBBzRydVVjzhFC4gtenEhpnj15yu0qptWGJsO9YGrcPZ3ezX8AWb1VA391MKpQ==}
 
@@ -5622,11 +5612,6 @@ packages:
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
-
-  skills-ref@0.1.5:
-    resolution: {integrity: sha512-C2vyZbUQqt3PXA9vcdUmJ0lwbH9jK19C9fwQjl/ICPy2e5bzV3CaropViakJCv+HLt/9zsgjZ/NLJ5xEri0jSA==}
-    engines: {node: '>=18.0.0'}
-    hasBin: true
 
   sort-keys@6.0.1:
     resolution: {integrity: sha512-w7xWRu8U9MneKNna8ptG194jp9PLtbd/Rl6gwrmbK4yUeKbE66a64rHgl0iKTBBDr/hpanx7zMGP1Qo8MRkc/w==}
@@ -8957,8 +8942,6 @@ snapshots:
 
   comma-separated-tokens@1.0.8: {}
 
-  commander@12.1.0: {}
-
   commandpost@1.4.0: {}
 
   comment-parser@1.4.11: {}
@@ -11322,11 +11305,6 @@ snapshots:
       '@polka/url': 1.0.0-next.29
       mrmime: 2.0.1
       totalist: 3.0.1
-
-  skills-ref@0.1.5:
-    dependencies:
-      commander: 12.1.0
-      js-yaml: 4.3.3
 
   sort-keys@6.0.1:
     dependencies:

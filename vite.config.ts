@@ -15,13 +15,6 @@ const built = await repositoryConfig({
       "textlint-rule-ux-writing-dead-cliche",
     ],
     ignorePatterns: ["plugins/*/skills/*/assets/**"],
-    framework: [
-      {
-        name: "skills-ref",
-        enablers: ["vite-plus"],
-        toolingDependencies: ["skills-ref"],
-      },
-    ],
   },
   markdown: {
     docs: {
@@ -30,9 +23,15 @@ const built = await repositoryConfig({
   },
   textlint: { properNouns: ["個人情報保護法", "電気通信事業法"] },
   run: {
-    tasks: { "mod-types": "node bin/mod-types.ts", "mod-vendor": "node bin/mod-vendor.ts" },
+    tasks: { "mod-vendor": "node bin/mod-vendor.ts" },
   },
 });
+
+/** @hime5 skills.vite-config.built-tasks */
+const BUILT_TASKS = Option.fromNullishOr(built.run).pipe(
+  Option.flatMapNullishOr((run) => run.tasks),
+  Option.getOrElse(() => ({})),
+);
 
 /** @hime5 skills.vite-config.built-projects */
 const BUILT_PROJECTS = Option.fromNullishOr(built.test).pipe(
@@ -48,6 +47,13 @@ const CLI_TESTS = "src/**/*.cli.test.ts";
 
 export default defineConfig({
   ...built,
+  run: {
+    ...built.run,
+    tasks: {
+      ...BUILT_TASKS,
+      "mod-types": { command: "node bin/mod-types.ts", cache: false },
+    },
+  },
   test: {
     ...built.test,
     projects: [
