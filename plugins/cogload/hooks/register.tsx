@@ -7,12 +7,12 @@ import { withBodyRequest } from "./issue-reply.js";
 import { EMPTY_REPORT } from "./report-state.js";
 import { makeSeen, shortTextOf, shortenAnswer } from "./short-report.js";
 import type { Seen } from "./short-report.js";
-import { figurePrompt, recordSkill, toolDenial } from "./skill-first.js";
+import { promptNotices, recordSkill, toolDenial } from "./skill-first.js";
 import { stopBlock } from "./stop.js";
 import type { StopEvent } from "./stop.js";
 import { FULL_BUTTON, PANE, currentReport, lineOf } from "./surface.js";
 import { afterToolCall } from "./tool-calls.js";
-import { Effect, Function as Fn, Option, Predicate } from "./vendor/effect.js";
+import { Array as Arr, Effect, Function as Fn, Option, Predicate } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.register.report */
 const report = atom({ plugin: "cogload", key: "report" } as const, EMPTY_REPORT);
@@ -24,6 +24,8 @@ const shown = atom({ plugin: "cogload", key: "shown" } as const, {});
 const published = atom({ plugin: "cogload", key: "published" } as const, false);
 /** @hime5 cogload.hooks.register.figure-asked */
 const figureAsked = atom({ plugin: "cogload", key: "figureAsked" } as const, false);
+/** @hime5 cogload.hooks.register.lp-asked */
+const lpAsked = atom({ plugin: "cogload", key: "lpAsked" } as const, false);
 
 const statesOf = (host: EngineInterface): States => ({
   report: { read: () => read(host, report), update: (change) => update(host, report, change) },
@@ -36,6 +38,10 @@ const statesOf = (host: EngineInterface): States => ({
   figureAsked: {
     read: () => read(host, figureAsked),
     update: (change) => update(host, figureAsked, change),
+  },
+  lpAsked: {
+    read: () => read(host, lpAsked),
+    update: (change) => update(host, lpAsked, change),
   },
 });
 
@@ -98,16 +104,23 @@ const onSkillPrompt: MatchedHook<"skill.prompt", object> = (host, event, next) =
     ),
   );
 
+const mergedContext = (
+  existing: readonly string[] | undefined,
+  added: readonly string[],
+): readonly string[] | undefined => {
+  if (Arr.isReadonlyArrayEmpty(added)) {
+    return existing;
+  }
+  return [...(existing ?? []), ...added];
+};
+
 /** @hime5 cogload.hooks.register.on-prompt-submit */
 const onPromptSubmit: MatchedHook<"prompt.submit", object> = (host, event, next) =>
   run(
     host,
     Effect.gen(function* promptSubmit() {
-      const added = yield* figurePrompt(event.text);
-      const context = Option.match(added, {
-        onNone: () => event.context,
-        onSome: (line) => [...(event.context ?? []), line],
-      });
+      const added = yield* promptNotices(event.text);
+      const context = mergedContext(event.context, added);
       return yield* Effect.promise(() => next({ ...event, context }));
     }),
   );

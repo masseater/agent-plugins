@@ -13,11 +13,76 @@ export interface Shot {
   readonly screenshot: () => Promise<Uint8Array>;
 }
 
+/** @hime5 cogload.gitbook-slides.browser.eval-child-node */
+export interface EvalChildNode {
+  readonly nodeType: number;
+  readonly textContent: string | null;
+}
+
+/** @hime5 cogload.gitbook-slides.browser.eval-rect */
+export interface EvalRect {
+  readonly top: number;
+  readonly bottom: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** @hime5 cogload.gitbook-slides.browser.eval-computed-style */
+export interface EvalComputedStyle {
+  readonly display: string;
+  readonly visibility: string;
+  readonly opacity: string;
+  readonly fontFamily: string;
+  readonly fontSize: string;
+  readonly fontWeight: string;
+  readonly color: string;
+  readonly backgroundColor: string;
+  readonly backgroundImage: string;
+  readonly backdropFilter: string;
+  readonly borderTopWidth: string;
+  readonly borderRightWidth: string;
+  readonly borderBottomWidth: string;
+  readonly borderLeftWidth: string;
+  readonly borderTopColor: string;
+  readonly borderLeftColor: string;
+}
+
+/** @hime5 cogload.gitbook-slides.browser.eval-element */
+export interface EvalElement {
+  readonly tagName: string;
+  readonly id: string;
+  readonly textContent: string | null;
+  readonly scrollWidth: number;
+  readonly parentElement: EvalElement | null;
+  readonly dataset: Readonly<Record<string, string | undefined>>;
+  readonly children: Iterable<EvalElement>;
+  readonly childNodes: Iterable<EvalChildNode>;
+  readonly getAttribute: (name: string) => string | null;
+  readonly getBoundingClientRect: () => EvalRect;
+  readonly ownerDocument: {
+    readonly body: EvalElement;
+    readonly defaultView: {
+      readonly getComputedStyle: (el: EvalElement) => EvalComputedStyle;
+    } | null;
+    readonly querySelector: (selector: string) => EvalElement | null;
+    readonly querySelectorAll: (selector: string) => Iterable<EvalElement>;
+  };
+}
+
+/** @hime5 cogload.gitbook-slides.browser.browser-locator */
+export interface BrowserLocator {
+  readonly all: () => Promise<readonly Shot[]>;
+  readonly evaluate: <Result, Arg>(
+    fn: (element: EvalElement, arg: Arg) => Result,
+    arg: Arg,
+  ) => Promise<Result>;
+}
+
 /** @hime5 cogload.gitbook-slides.browser.browser-page */
 export interface BrowserPage {
   readonly goto: (url: string, options: { readonly waitUntil: "networkidle" }) => Promise<unknown>;
   readonly emulateMedia: (options: { readonly media: "print" | "screen" }) => Promise<void>;
-  readonly locator: (selector: string) => { readonly all: () => Promise<readonly Shot[]> };
+  readonly locator: (selector: string) => BrowserLocator;
   readonly setViewportSize: (size: Viewport) => Promise<void>;
   readonly setContent: (html: string) => Promise<void>;
   readonly screenshot: (options: {

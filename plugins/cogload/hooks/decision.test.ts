@@ -31,6 +31,7 @@ const engineWith = (env: EnvValues): EngineShape => ({
     shown: UNUSED_CELL,
     published: UNUSED_CELL,
     figureAsked: UNUSED_CELL,
+    lpAsked: UNUSED_CELL,
   },
 });
 

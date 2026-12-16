@@ -6,7 +6,7 @@ metadata:
 
 # ドメインと境界を設計する
 
-画面の見た目や部品の調整は <skill:mstyle#build-ui> に従い、アート作品の造形探索は <skill:art-workflow#core> に従う。単一モジュール内に閉じて下記の境界が変わらない変更はここを通さず、[機能、画面、アプリを作る](build-feature.md) や [バグを直す](fix-bug.md)、[減らす、まとめる](simplify.md) へ直接進む。
+画面の見た目や部品の調整は <skill:mstyle#build-ui>、完成前提のランディングページ（LP）は <skill:cogload#landing-page> に従い、アート作品の造形探索は <skill:art-workflow#core> に従う。単一モジュール内に閉じて下記の境界が変わらない変更はここを通さず、[機能、画面、アプリを作る](build-feature.md) や [バグを直す](fix-bug.md)、[減らす、まとめる](simplify.md) へ直接進む。
 
 次のいずれかに当たる作業は事前設計を必須とする。事前設計は Gemini が専任で担い、Claude は設計しない。
 
