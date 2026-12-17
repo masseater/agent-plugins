@@ -13,7 +13,7 @@ metadata:
 ## 手順
 
 1. 公開するパッケージが [公開パッケージの基準](../references/published-packages.md) と [入口の決まり](../references/entry-points.md) を満たすか確かめる。
-2. [公開の手順](../references/publish-npm-package.md) に従って設定し、バージョンは上げずに PR を main へ入れる。版は `msch publish propose` のリリース PR が上げる。マージ後は `msch publish dispatch main` で未公開ワークスペースごとの `publish.yml` を依存段単位に並列起動して公開する。
+2. [公開の手順](../references/publish-npm-package.md) に従って設定し、バージョンは上げずに PR を main へ入れる。版は `msch publish propose` のリリース PR が上げる。リリース PR をマージすれば、`release.yml` の `msch publish dispatch` が依存の揃った未公開ワークスペースの `publish.yml` を並列に起動し、公開を終えた `publish.yml` が `release.yml` を起動し直して次の段へ進むので、手元から dispatch しない。
 3. 新しい名前の確保、Trusted Publisher の登録、deprecate が要るときは、<skill:mstyle#npm-web-auth> に従い、承認リンクを 1 通にまとめて持ち主に渡す。
 4. 公開されたバージョンをレジストリで確かめる。
 
