@@ -82,7 +82,6 @@ const plannedLines = Effect.fn("plannedLines")(function* plannedLines(
 export const sessionStartStyle = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },
-  timeout: 10,
   run: (input) =>
     Effect.gen(function* starting() {
       const principles = yield* principlesPresent(input.cwd);

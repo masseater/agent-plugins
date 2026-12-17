@@ -12,8 +12,7 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh prompt.ts --process-timeout=13500ms",
-        "timeout": 15
+        "command": "sh ./hooks/install-deps.sh prompt.ts"
       }
     ]
   }

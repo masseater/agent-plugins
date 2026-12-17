@@ -12,7 +12,6 @@ export const telemetryTool = defineHook({
   on: {
     PostToolUse: { matcher: "^(Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Glob|Grep|Skill)$" },
   },
-  timeout: 5,
   run: (input) =>
     Effect.gen(function* recording() {
       const to = yield* destination();

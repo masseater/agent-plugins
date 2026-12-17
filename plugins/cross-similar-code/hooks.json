@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh session-start.ts --process-timeout=18000ms",
+        "command": "sh ./hooks/install-deps.sh session-start.ts",
         "timeout": 120
       }
     ]

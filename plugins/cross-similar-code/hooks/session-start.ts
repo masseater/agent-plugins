@@ -12,7 +12,6 @@ import { CACHE_SEGMENTS } from "./lib/index.ts";
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },
-  timeout: 20,
   run: () =>
     Effect.gen(function* starting() {
       const fs = yield* FileSystem.FileSystem;

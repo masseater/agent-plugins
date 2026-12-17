@@ -19,12 +19,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "script-edit.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "script-edit.ts"]
           }
         ]
       },
@@ -34,12 +29,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "search-before-build.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "search-before-build.ts"]
           }
         ]
       },
@@ -49,12 +39,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "config-relax.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "config-relax.ts"]
           }
         ]
       }
@@ -66,12 +51,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "document-review.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "document-review.ts"]
           }
         ]
       },
@@ -81,12 +61,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "script-review.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "script-review.ts"]
           }
         ]
       },
@@ -96,12 +71,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "code-review.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "code-review.ts"]
           }
         ]
       }
@@ -112,12 +82,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "stop-report-check.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "stop-report-check.ts"]
           }
         ]
       },
@@ -126,12 +91,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "stop-session-check.ts",
-              "--process-timeout=54000ms"
-            ],
-            "timeout": 60
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "stop-session-check.ts"]
           }
         ]
       }

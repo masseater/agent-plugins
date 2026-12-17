@@ -45,7 +45,6 @@ export const preToolGuard = defineHook({
       matcher: String.raw`^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$`,
     },
   },
-  timeout: 10,
   run: (input) =>
     decided(toolCallOf(input), input.cwd).pipe(
       Effect.map(Option.getOrElse((): HookOutput => ({}))),

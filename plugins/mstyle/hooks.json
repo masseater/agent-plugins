@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh session-start-style.ts --process-timeout=9000ms",
+        "command": "sh ./hooks/install-deps.sh session-start-style.ts",
         "timeout": 120
       }
     ]
@@ -14,8 +14,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh skill-refresh.ts --process-timeout=9000ms",
-            "timeout": 10
+            "command": "sh ./hooks/install-deps.sh skill-refresh.ts"
           }
         ]
       }
@@ -23,8 +22,7 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh skill-refresh.ts --process-timeout=9000ms",
-        "timeout": 10
+        "command": "sh ./hooks/install-deps.sh skill-refresh.ts"
       }
     ]
   },
@@ -32,8 +30,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh telemetry.ts --use-env-proxy --process-timeout=13500ms",
-        "timeout": 15
+        "command": "sh ./hooks/install-deps.sh telemetry.ts --use-env-proxy"
       }
     ]
   },
@@ -43,8 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh require-style.ts --process-timeout=9000ms",
-            "timeout": 10
+            "command": "sh ./hooks/install-deps.sh require-style.ts"
           }
         ]
       }
@@ -57,8 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts --process-timeout=9000ms",
-            "timeout": 10
+            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts"
           }
         ]
       }
@@ -71,8 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh telemetry-tool.ts --process-timeout=4500ms",
-            "timeout": 5
+            "command": "sh ./hooks/install-deps.sh telemetry-tool.ts"
           }
         ]
       }

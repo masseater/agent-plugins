@@ -10,10 +10,8 @@
             "command": "sh",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "../related-skills/related-skills.ts",
-              "--process-timeout=9000ms"
-            ],
-            "timeout": 10
+              "../related-skills/related-skills.ts"
+            ]
           }
         ]
       }
@@ -26,10 +24,8 @@
             "command": "sh",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "../related-skills/related-skills.ts",
-              "--process-timeout=9000ms"
-            ],
-            "timeout": 10
+              "../related-skills/related-skills.ts"
+            ]
           }
         ]
       }
@@ -42,8 +38,7 @@
             "command": "sh",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "../related-skills/related-skills.ts",
-              "--process-timeout=9000ms"
+              "../related-skills/related-skills.ts"
             ],
             "timeout": 120
           }
