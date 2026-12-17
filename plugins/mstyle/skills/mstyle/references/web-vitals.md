@@ -4,7 +4,7 @@ description: Web Vitals の測定方法と手順を確認するときに読む�
 
 # Web Vitals の測定
 
-コマンドとフラグ、合否の決まり方は `measure-web-vitals` スキル（`@r_masseater/web-vitals-flow`）に従う。
+`@r_masseater/web-vitals-flow` で測る。
 
 - デプロイ後のジョブから、デプロイ済みの本番 URL に対して実行する。CI ランナーの CPU 性能はばらつきが大きく単発の実行では測定にならないため、回数（既定 5 回）を減らさない。
 - `--report-dir` に出る `flow-<run>.html` と `flow-<run>.json` は CI アーティファクトとして保存する。
