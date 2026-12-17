@@ -1,6 +1,9 @@
-import { NodeServices } from "../../../_effect/platform-node/dist/NodeServices.js";
 import { Effect, Layer, Runtime, Schema, Stdio } from "../../../effect/dist/index.js";
 import { HttpClient } from "../../../effect/dist/http/index.js";
+
+declare const nodeServicesLayer: Layer.Layer<import("../../../effect/dist/process/ChildProcessSpawner.js").ChildProcessSpawner | import("../../../effect/dist/FileSystem.js").FileSystem | import("../../../effect/dist/Path.js").Path | import("../../../effect/dist/Stdio.js").Stdio | import("../../../effect/dist/Terminal.js").Terminal, never, never>;
+
+type NodeServices = Layer.Success<typeof nodeServicesLayer>;
 
 type Platform = NodeServices | HttpClient.HttpClient;
 
@@ -37,4 +40,5 @@ declare const runHookWith: <Provided, LayerFailure>({ serviceName, services }: R
 }>) => Run<Provided>;
 
 declare const runHook: (serviceName: string) => Run<never>;
-export { readHookInput as a, runMain as c, blockHook as i, runMainWith as l, runHookWith as n, writeHookOutput as o, HookBlocked as r, Platform as s, runHook as t };
+declare const setExitCode: (failed: boolean) => Effect.Effect<void>;
+export { blockHook as a, Platform as c, HookBlocked as i, runMain as l, runHook as n, readHookInput as o, runHookWith as r, writeHookOutput as s, setExitCode as t, runMainWith as u };

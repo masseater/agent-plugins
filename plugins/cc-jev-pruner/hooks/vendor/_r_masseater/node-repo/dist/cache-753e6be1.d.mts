@@ -4,8 +4,8 @@ declare const CacheRootError_base: Schema.Class<CacheRootError, Schema.TaggedStr
 }>, import("../../../effect/dist/Cause.js").YieldableError & {
   readonly brand: unique symbol;
 }>;
-export declare class CacheRootError extends CacheRootError_base {}
+declare class CacheRootError extends CacheRootError_base {}
 
-export declare const CACHE_DIRECTORY_NAME = ".cache";
-export declare const cacheRootEffect: (segments: readonly string[]) => Effect.Effect<string, CacheRootError>;
-export {};
+declare const CACHE_DIRECTORY_NAME = ".cache";
+declare const cacheRootEffect: (segments: readonly string[]) => Effect.Effect<string, CacheRootError>;
+export { CacheRootError as n, cacheRootEffect as r, CACHE_DIRECTORY_NAME as t };
