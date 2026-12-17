@@ -4,6 +4,7 @@
     "name": "masseater",
     "url": "https://github.com/masseater"
   },
+  "allowCrossMarketplaceDependenciesOn": ["cloudflare"],
   "plugins": [
     {
       "name": "art-workflow",
