@@ -7,6 +7,6 @@ disable-model-invocation: true
 
 # do-display
 
-日本語表示モードを切り替える（`plamo-ja:display-mode`）。
+日本語表示モードを切り替える（<skill:plamo-ja#display-mode>）。
 
 モード: `$ARGUMENTS`（空なら on）。
