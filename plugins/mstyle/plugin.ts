@@ -22,7 +22,6 @@ export const plugin = definePlugin({
     telemetryTool,
   ],
   manifest: {
-    dependencies: ["mstyle-principles"],
     author: {
       name: "masseater",
       url: "https://github.com/masseater",

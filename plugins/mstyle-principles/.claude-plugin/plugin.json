@@ -7,6 +7,5 @@
   },
   "homepage": "https://github.com/masseater/skills#mstyle-principles",
   "repository": "https://github.com/masseater/skills",
-  "license": "AGPL-3.0-only",
-  "dependencies": ["cloudflare@cloudflare"]
+  "license": "AGPL-3.0-only"
 }

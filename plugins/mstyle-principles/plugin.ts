@@ -8,7 +8,6 @@ export const plugin = definePlugin({
   installDependencies: true,
   hooks: [preToolGuard, principleLoader],
   manifest: {
-    dependencies: ["cloudflare@cloudflare"],
     author: { name: "masseater", url: "https://github.com/masseater" },
     homepage: "https://github.com/masseater/skills#mstyle-principles",
     repository: "https://github.com/masseater/skills",
