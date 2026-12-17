@@ -4,7 +4,7 @@ description: パッケージを npm に公開する手順を確認するとき�
 
 # パッケージを npm に公開する
 
-公開対象の宣言、Trusted Publishing、版の上げ方、対応範囲の検査は `release-msch-workspace` スキルに従う。ワークスペースごとの設定は `configure-msch-workspace` スキルに従う。版は機能の PR で上げず、`msch publish propose` のリリース PR が上げる。パッケージが満たす基準は [`published-packages`](published-packages.md) に従う。
+公開対象の宣言、Trusted Publishing、版の上げ方、対応範囲の検査は <skill:@r_masseater/msch#release-msch-workspace> に従う。ワークスペースごとの設定は <skill:@r_masseater/msch#configure-msch-workspace> に従う。版は機能の PR で上げず、`msch publish propose` のリリース PR が上げる。パッケージが満たす基準は [`published-packages`](published-packages.md) に従う。
 
 1. npm 側の Trusted Publisher には `publish.yml` と environment `npm` を登録し、トークンは保管しない。新しい名前の確保と登録は <skill:mstyle#npm-web-auth> に従う。
 2. `vp pack` の設定に `publint: { strict: true }` と `attw: { profile: "esm-only", level: "error" }` を書き、devDependencies に `publint` と `@arethetypeswrong/core` を足す。fallow はこの 2 つの利用経路を辿れないため、`vite.config.ts` の `msch.fallow.ignoreDependencies` に載せる。

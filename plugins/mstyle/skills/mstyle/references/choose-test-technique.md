@@ -38,4 +38,4 @@ description: 変更内容に合うテスト手法を選ぶときに読む。
 
 ## オラクルテスト
 
-仕様の不変条件と実ランタイム境界の両方を機械検査で守り続けたいワークスペース（検査ゲート基盤、OTel・計測基盤など）は、`vite.config.ts` に `msch: { oracles: true }` を書いてオプトインする。置けるファイル種と書き方は [`configure-msch-workspace`](github:masseater/ecosystems/libs/msch/skills/configure-msch-workspace/SKILL.md) の `oracles` に従う。
+仕様の不変条件と実ランタイム境界の両方を機械検査で守り続けたいワークスペース（検査ゲート基盤、OTel・計測基盤など）は、`vite.config.ts` に `msch: { oracles: true }` を書いてオプトインする。置けるファイル種と書き方は <skill:@r_masseater/msch#configure-msch-workspace> の `oracles` に従う。
