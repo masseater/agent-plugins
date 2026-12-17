@@ -6,11 +6,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "session-start.ts",
-              "--process-timeout=18000ms"
-            ],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "session-start.ts"],
             "timeout": 120
           }
         ]

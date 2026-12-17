@@ -15,8 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh script-edit.ts --process-timeout=54000ms",
-            "timeout": 60
+            "command": "sh ./hooks/install-deps.sh script-edit.ts"
           }
         ]
       }
@@ -29,8 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh search-before-build.ts --process-timeout=54000ms",
-            "timeout": 60
+            "command": "sh ./hooks/install-deps.sh search-before-build.ts"
           }
         ]
       }
@@ -43,8 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh config-relax.ts --process-timeout=54000ms",
-            "timeout": 60
+            "command": "sh ./hooks/install-deps.sh config-relax.ts"
           }
         ]
       }
@@ -57,8 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh document-review.ts --process-timeout=54000ms",
-            "timeout": 60
+            "command": "sh ./hooks/install-deps.sh document-review.ts"
           }
         ]
       }
@@ -71,8 +67,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh script-review.ts --process-timeout=54000ms",
-            "timeout": 60
+            "command": "sh ./hooks/install-deps.sh script-review.ts"
           }
         ]
       }
@@ -85,8 +80,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh code-review.ts --process-timeout=54000ms",
-            "timeout": 60
+            "command": "sh ./hooks/install-deps.sh code-review.ts"
           }
         ]
       }
@@ -96,8 +90,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh stop-report-check.ts --process-timeout=54000ms",
-        "timeout": 60
+        "command": "sh ./hooks/install-deps.sh stop-report-check.ts"
       }
     ]
   },
@@ -105,8 +98,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh stop-session-check.ts --process-timeout=54000ms",
-        "timeout": 60
+        "command": "sh ./hooks/install-deps.sh stop-session-check.ts"
       }
     ]
   }

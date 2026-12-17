@@ -191,7 +191,6 @@ export const translateToolInputHook = defineHook({
       ],
     },
   },
-  timeout: 300,
   run: (input) =>
     Effect.gen(function* translating() {
       const call = yield* toolCall(input);

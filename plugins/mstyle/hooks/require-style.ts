@@ -59,7 +59,6 @@ const denied = (reason: Option.Option<string>): HookOutput =>
 export const requireStyle = defineHook({
   entry: import.meta.url,
   on: { PreToolUse: {} },
-  timeout: 10,
   run: (input) =>
     Effect.gen(function* requiring() {
       if (Str.isEmpty(input.session_id)) {

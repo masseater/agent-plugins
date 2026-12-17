@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts --process-timeout=9000ms",
+        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts",
         "timeout": 120
       }
     ],
@@ -13,8 +13,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts --process-timeout=9000ms",
-            "timeout": 10
+            "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts"
           }
         ]
       }
@@ -22,8 +21,7 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts --process-timeout=9000ms",
-        "timeout": 10
+        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts"
       }
     ]
   }

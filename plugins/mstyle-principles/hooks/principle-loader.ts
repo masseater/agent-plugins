@@ -33,7 +33,6 @@ const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciple
 export const principleLoader = defineHook({
   entry: import.meta.url,
   on: { PostToolUse: { tools: ["Read", "Write", "Edit", "NotebookEdit"] } },
-  timeout: 10,
   run: (input) =>
     Effect.gen(function* loading() {
       const unread = yield* unreadPrinciples(input);

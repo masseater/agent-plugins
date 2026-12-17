@@ -44,7 +44,6 @@ const translated = Effect.fn("translated")(function* translated(
 export const translateDisplay = defineHook({
   entry: import.meta.url,
   on: { MessageDisplay: {} },
-  timeout: 150,
   run: (input) =>
     Effect.gen(function* displaying() {
       const store = yield* openStore(Option.none());

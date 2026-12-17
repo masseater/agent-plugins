@@ -47,7 +47,6 @@ const contextOf = (up: boolean): string => {
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },
-  timeout: 240,
   run: (input) =>
     Effect.gen(function* starting() {
       const store = yield* openStore(Option.none());

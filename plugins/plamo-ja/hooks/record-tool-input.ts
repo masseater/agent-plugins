@@ -41,7 +41,6 @@ export const recordToolInput = defineHook({
       ],
     },
   },
-  timeout: 10,
   run: (hookInput) =>
     Effect.gen(function* recording() {
       const call = yield* toolCall(hookInput);

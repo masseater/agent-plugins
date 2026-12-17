@@ -1,5 +1,5 @@
 import { blockHook, defineHook } from "@r_masseater/agent-effect-plugins";
-import type { CommonOutput, Hook, HookInput } from "@r_masseater/agent-effect-plugins";
+import type { CommonOutput, Hook, HookInput, Trigger } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, Schema } from "effect";
 import type { Config, FileSystem, Path } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
@@ -8,9 +8,6 @@ import { hasApiKey, jevOf } from "./jev.ts";
 import type { Jev } from "./jev.ts";
 import { stringOf } from "./transcript-entry.ts";
 import type { Fields } from "./transcript-entry.ts";
-
-/** @hime5 cc-jev-teacher.hooks-lib-hook.timeout */
-const TIMEOUT = 60;
 
 /** @hime5 cc-jev-teacher.hooks-lib-hook.tool-use */
 export type ToolUse = HookInput<"PreToolUse"> | HookInput<"PostToolUse">;
@@ -75,7 +72,6 @@ export const preToolTeacher = <Failure>(
   defineHook({
     entry,
     on: { PreToolUse: { matcher } },
-    timeout: TIMEOUT,
     run: (input) => taught(hook, input, run),
   });
 
@@ -88,7 +84,6 @@ export const postToolTeacher = <Failure>(
   defineHook({
     entry,
     on: { PostToolUse: { matcher } },
-    timeout: TIMEOUT,
     run: (input) => taught(hook, input, run),
   });
 
@@ -97,9 +92,9 @@ export const stopTeacher = <Failure>(
   hook: string,
   entry: string,
   run: Teach<StopUse, Failure>,
-): Hook<{ Stop: { timeout: number } }, Failure | Blocked | Config.ConfigError, Services> =>
+): Hook<{ Stop: Trigger<"Stop"> }, Failure | Blocked | Config.ConfigError, Services> =>
   defineHook({
     entry,
-    on: { Stop: { timeout: TIMEOUT } },
+    on: { Stop: {} },
     run: (input) => taught(hook, input, run),
   });
