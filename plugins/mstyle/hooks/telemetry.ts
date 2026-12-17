@@ -161,7 +161,6 @@ const telemetry = Effect.fn("telemetry")(function* telemetry(input: Input) {
 export const telemetryHook = defineHook({
   entry: import.meta.url,
   on: { Stop: {}, SessionEnd: {} },
-  timeout: 15,
   node: ["--use-env-proxy"],
   run: (input) => telemetry(input).pipe(quietly, Effect.as({})),
 });

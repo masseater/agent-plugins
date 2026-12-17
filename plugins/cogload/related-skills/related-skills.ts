@@ -214,7 +214,6 @@ const answer = Effect.fn("answer")(function* answer(hook: InputOf<typeof ON>) {
 export const relatedSkillsHook = defineHook({
   entry: import.meta.url,
   on: ON,
-  timeout: 10,
   run: (input) => answer(input).pipe(Effect.orElseSucceed(() => ({}))),
 });
 

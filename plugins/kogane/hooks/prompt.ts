@@ -10,7 +10,7 @@ import { dataDirectory } from "#hooks/config/index.ts";
  */
 export const promptHook = defineHook({
   entry: import.meta.url,
-  on: { UserPromptSubmit: { timeout: 15 } },
+  on: { UserPromptSubmit: {} },
   run: (input) =>
     Effect.gen(function* suggest() {
       const directory = yield* dataDirectory;

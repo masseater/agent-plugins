@@ -19,12 +19,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "pre-tool-guard.ts",
-              "--process-timeout=9000ms"
-            ],
-            "timeout": 10
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "pre-tool-guard.ts"]
           }
         ]
       }
@@ -36,12 +31,7 @@
           {
             "type": "command",
             "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "principle-loader.ts",
-              "--process-timeout=9000ms"
-            ],
-            "timeout": 10
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "principle-loader.ts"]
           }
         ]
       }
