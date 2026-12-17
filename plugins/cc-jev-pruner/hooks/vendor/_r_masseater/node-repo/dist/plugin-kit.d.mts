@@ -1,5 +1,5 @@
-import { CACHE_DIRECTORY_NAME, CacheRootError, cacheRootEffect } from "./cache.mjs";
-import { a as readHookInput, i as blockHook, n as runHookWith, o as writeHookOutput, r as HookBlocked, s as Platform, t as runHook } from "./index-f44116e6.mjs";
+import { n as CacheRootError, r as cacheRootEffect, t as CACHE_DIRECTORY_NAME } from "./cache-753e6be1.mjs";
+import { a as blockHook, c as Platform, i as HookBlocked, n as runHook, o as readHookInput, r as runHookWith, s as writeHookOutput } from "./index-f467b589.mjs";
 import { Effect, FileSystem, Path, Schema } from "../../../effect/dist/index.js";
 export declare const isRecord: <I>(input: I) => input is I & {
   readonly [x: string]: unknown;
@@ -122,4 +122,6 @@ export declare const placeOf: (env: PlaceEnv) => Place;
 export declare const jevBackend: (settings: JevSettings, origin: Origin) => JevBackend;
 export declare const stateFor: (backend: JevBackend, state: JevState) => JevState | string;
 export declare const estimateTokens: (text: string) => number;
+export declare const modDirectoriesOf: (hooks: string) => readonly string[];
+export declare const isShellAssignment: (word: string) => boolean;
 export { CACHE_DIRECTORY_NAME, CacheRootError, type CompactionState, type FitOptions, type FittedState, type HistoryEntry, type HistoryToolCall, HookBlocked, type InstalledPlugin, type JevBackend, type JevSettings, type JevState, type Message, type Origin, type Place, type PlaceEnv, type Platform, type Role, type ToolCall, type ToolResult, type ToolUse, blockHook, cacheRootEffect, readHookInput, runHook, runHookWith, writeHookOutput };
