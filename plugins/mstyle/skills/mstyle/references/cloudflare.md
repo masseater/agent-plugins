@@ -6,6 +6,14 @@ description: Cloudflare にデプロイするリポジトリのオリジン配�
 
 Workers Paid プランを前提に設計してよい。クラウド認証は Alchemy プロファイルで管理し、Bot Fight Mode は使わない。`masseater.dev` ゾーンの WAF カスタムルールと Logpush ジョブは `masseater/masseater.dev` だけが所有する。他のリポジトリでは上書きの競合を防ぐため `OWNED_ZONE` を `Option.none()` のままにする。`APP_NAME` やスタック名を変えるとリソースが作り直される。
 
+## 設計の見直し
+
+Cloudflare 上のアプリを設計するときは、構成を決める前に Cloudflare 公式プラグイン `cloudflare@cloudflare` の次のスキルで見直す。
+
+- `cloudflare` で、要件ごとに使う製品を選び直す。
+- `workers-best-practices` で、Worker の書き方と設定を照らす。
+- `durable-objects` で、複数のリクエストや利用者が触る状態をどこで調停するかを決める。
+
 ## 公開形態とオリジン配置
 
 同じオリジン（`masseater.dev/<名前>/`）上のサイトは cookie や `localStorage`、IndexedDB、Service Worker を共有する。ログイン機能のあるアプリをパス配下に置くと、別ページの XSS から管理 API を叩かれる。passkey の登録先ドメインや MCP の認可 URL もホスト単位で紐づく。画面のない API・MCP を除く Web 画面は次の表に従って配置する。
