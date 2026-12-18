@@ -26,9 +26,7 @@ const engineWith = (env: EnvValues): EngineShape => ({
   storeGet: unused,
   storeSet: unused,
   state: {
-    report: UNUSED_CELL,
     skills: UNUSED_CELL,
-    shown: UNUSED_CELL,
     published: UNUSED_CELL,
     figureAsked: UNUSED_CELL,
     lpAsked: UNUSED_CELL,

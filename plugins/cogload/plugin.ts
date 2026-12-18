@@ -22,7 +22,7 @@ export const plugin = definePlugin({
         type: "string",
         title: "Cloudflare account ID",
         description:
-          "Cloudflare のアカウント ID。報告を短くする判定に Workers AI の Clef Flash を AI Gateway 経由で使う",
+          "Cloudflare のアカウント ID。出典が公式かの判定に Workers AI の Clef Flash を AI Gateway 経由で使う",
         required: false,
       },
       cloudflare_api_token: {
