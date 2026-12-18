@@ -273,7 +273,7 @@ const flaggedOf = Effect.fn("flaggedOf")(function* flaggedOf(
   const at = yield* now();
   const units = candidates.length;
   const dropped = flagged.length;
-  yield* record({ hook: "source-check", at, ms, chars, units, dropped, isShortened: false });
+  yield* record({ hook: "source-check", at, ms, chars, units, dropped });
   return pipe(
     flagged,
     Arr.map(({ url }) => url),

@@ -1,30 +1,5 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { pipeArguments } from "./Pipeable.js";
 // ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/Function.js
-var Function_exports = /* @__PURE__ */ __exportAll({
-	SK: () => SK,
-	absurd: () => absurd,
-	apply: () => apply,
-	cast: () => cast,
-	compose: () => compose,
-	constFalse: () => constFalse,
-	constNull: () => constNull,
-	constTrue: () => constTrue,
-	constUndefined: () => constUndefined,
-	constVoid: () => constVoid,
-	constant: () => constant,
-	dual: () => dual,
-	flip: () => flip,
-	flow: () => flow,
-	hole: () => hole,
-	identity: () => identity,
-	memoize: () => memoize,
-	memoizeIdempotent: () => memoizeIdempotent,
-	pipe: () => pipe,
-	satisfies: () => satisfies,
-	tupled: () => tupled,
-	untupled: () => untupled
-});
 /**
 * Creates a function that can be called in data-first style or data-last
 * (`pipe`-friendly) style.
@@ -113,33 +88,6 @@ const dual = function(arity, body) {
 	};
 };
 /**
-* Applies a function to a given value.
-*
-* **When to use**
-*
-* Use to pass a fixed value into a unary function, especially when the function
-* is the value flowing through `pipe`.
-*
-* **Details**
-*
-* `apply(a)(f)` is equivalent to `f(a)`.
-*
-* **Example** (Applying an argument to a function)
-*
-* ```ts import.meta.vitest
-* import { Function, pipe, String } from "effect"
-*
-* pipe(String.length, Function.apply("hello")) // => 5
-* ```
-*
-* @see {@link pipe} for building left-to-right pipelines
-*
-* @stability stable
-* @category combinators
-* @since 2.0.0
-*/
-const apply = (a) => (self) => self(a);
-/**
 * Returns its input argument unchanged.
 *
 * **When to use**
@@ -159,54 +107,6 @@ const apply = (a) => (self) => self(a);
 * @since 2.0.0
 */
 const identity = (a) => a;
-/**
-* Ensures that the type of an expression matches some type,
-* without changing the resulting type of that expression.
-*
-* **When to use**
-*
-* Use to check assignability while preserving the expression's precise inferred
-* type.
-*
-* **Example** (Checking an expression against a type)
-*
-* ```ts import.meta.vitest
-* import { Function } from "effect"
-*
-* const test1 = Function.satisfies<number>()(5 as const) // => 5
-* // ^? const test: 5
-* // @ts-expect-error
-* const test2 = Function.satisfies<string>()(5)
-* // ^? Argument of type 'number' is not assignable to parameter of type 'string'
-* ```
-*
-* @see {@link cast} for changing only the static TypeScript type
-*
-* @stability stable
-* @category utility types
-* @since 2.0.0
-*/
-const satisfies = () => (b) => b;
-/**
-* Returns the input value with a different static type.
-*
-* **When to use**
-*
-* Use when you need an explicit type-level cast and accept that the value is
-* returned unchanged at runtime.
-*
-* **Gotchas**
-*
-* This is a type-level cast only; it performs no runtime validation or
-* conversion.
-*
-* @see {@link satisfies} for checking assignability without changing the resulting type
-*
-* @stability stable
-* @category utility types
-* @since 4.0.0
-*/
-const cast = identity;
 /**
 * Creates a zero-argument function that always returns the provided value.
 *
@@ -332,219 +232,9 @@ const constUndefined = /*#__PURE__*/ constant(void 0);
 * @since 2.0.0
 */
 const constVoid = constUndefined;
-/**
-* Reverses the order of arguments for a curried function.
-*
-* **When to use**
-*
-* Use to adapt a curried function when its argument groups need to be supplied
-* in the opposite order.
-*
-* **Example** (Flipping curried arguments)
-*
-* ```ts import.meta.vitest
-* import { Function } from "effect"
-*
-* const f = (a: number) => (b: string) => a - b.length
-*
-* Function.flip(f)("aaa")(2) // => -1
-* ```
-*
-* @stability stable
-* @category combinators
-* @since 2.0.0
-*/
-const flip = (f) => (...b) => (...a) => f(...a)(...b);
-/**
-* Composes two functions, `ab` and `bc` into a single function that takes in an argument `a` of type `A` and returns a result of type `C`.
-* The result is obtained by first applying the `ab` function to `a` and then applying the `bc` function to the result of `ab`.
-*
-* **When to use**
-*
-* Use to compose exactly two unary functions into a reusable unary function.
-*
-* **Example** (Composing two functions)
-*
-* ```ts import.meta.vitest
-* import { Function } from "effect"
-*
-* const increment = (n: number) => n + 1
-* const square = (n: number) => n * n
-*
-* Function.compose(increment, square)(2) // => 9
-* ```
-*
-* @see {@link flow} for composing a left-to-right sequence of functions
-* @see {@link pipe} for applying a value through a left-to-right sequence immediately
-*
-* @stability stable
-* @category combinators
-* @since 2.0.0
-*/
-const compose = /*#__PURE__*/ dual(2, (ab, bc) => (a) => bc(ab(a)));
-/**
-* Marks an impossible branch by accepting a `never` value and returning any
-* type.
-*
-* **When to use**
-*
-* Use when you need a return value in a branch that exhaustive checks prove
-* cannot be reached.
-*
-* **Gotchas**
-*
-* Calling `absurd` throws, because a value of type `never` should be
-* impossible at runtime.
-*
-* **Example** (Handling impossible values)
-*
-* ```ts import.meta.vitest
-* import { absurd } from "effect"
-*
-* const handleNever = (value: never) => {
-*   return absurd(value) // This will throw an error if called
-* }
-* ```
-*
-* @stability stable
-* @category utility types
-* @since 2.0.0
-*/
-const absurd = (_) => {
-	throw new Error("Called `absurd` function which should be uncallable");
-};
-/**
-* Creates a tupled version of this function: instead of `n` arguments, it accepts a single tuple argument.
-*
-* **When to use**
-*
-* Use to adapt a multi-argument function so it accepts one tuple argument.
-*
-* **Example** (Converting arguments to a tuple)
-*
-* ```ts import.meta.vitest
-* import { Function } from "effect"
-*
-* const sumTupled = Function.tupled((x: number, y: number): number => x + y)
-*
-* sumTupled([1, 2]) // => 3
-* ```
-*
-* @see {@link untupled} for adapting a tuple-argument function back to multiple arguments
-*
-* @stability stable
-* @category combinators
-* @since 2.0.0
-*/
-const tupled = (f) => (a) => f(...a);
-/**
-* Converts a tupled function back to an uncurried function.
-*
-* **When to use**
-*
-* Use to adapt a tuple-argument function so it accepts multiple arguments.
-*
-* **Example** (Converting a tuple to arguments)
-*
-* ```ts import.meta.vitest
-* import { Function } from "effect"
-*
-* const getFirst = Function.untupled(<A, B>(tuple: [A, B]): A => tuple[0])
-*
-* getFirst(1, 2) // => 1
-* ```
-*
-* @see {@link tupled} for adapting a multi-argument function to one tuple argument
-*
-* @stability stable
-* @category combinators
-* @since 2.0.0
-*/
-const untupled = (f) => (...a) => f(a);
 function pipe(a, ...args) {
 	return pipeArguments(a, args);
 }
-function flow(ab, bc, cd, de, ef, fg, gh, hi, ij) {
-	switch (arguments.length) {
-		case 1: return ab;
-		case 2: return function() {
-			return bc(ab.apply(this, arguments));
-		};
-		case 3: return function() {
-			return cd(bc(ab.apply(this, arguments)));
-		};
-		case 4: return function() {
-			return de(cd(bc(ab.apply(this, arguments))));
-		};
-		case 5: return function() {
-			return ef(de(cd(bc(ab.apply(this, arguments)))));
-		};
-		case 6: return function() {
-			return fg(ef(de(cd(bc(ab.apply(this, arguments))))));
-		};
-		case 7: return function() {
-			return gh(fg(ef(de(cd(bc(ab.apply(this, arguments)))))));
-		};
-		case 8: return function() {
-			return hi(gh(fg(ef(de(cd(bc(ab.apply(this, arguments))))))));
-		};
-		case 9: return function() {
-			return ij(hi(gh(fg(ef(de(cd(bc(ab.apply(this, arguments)))))))));
-		};
-	}
-}
-/**
-* Creates a compile-time placeholder for a value of any type.
-*
-* **When to use**
-*
-* Use as a temporary typed placeholder while developing incomplete code.
-*
-* **Gotchas**
-*
-* `hole` is intended for temporary development use. If the placeholder is
-* evaluated at runtime, it throws.
-*
-* **Example** (Creating a development placeholder)
-*
-* ```ts import.meta.vitest
-* import { hole } from "effect"
-*
-* // Intentionally not called: `hole` throws if the placeholder is evaluated.
-* const buildUser = (id: number): { readonly id: number; readonly name: string } => ({
-*   id,
-*   name: hole<string>()
-* })
-*
-* ```
-*
-* @stability stable
-* @category utility types
-* @since 2.0.0
-*/
-const hole = /*#__PURE__*/ cast(absurd);
-/**
-* Returns the second argument and discards the first. The SK combinator is
-* a fundamental combinator in the lambda calculus and the SKI combinator
-* calculus.
-*
-* **When to use**
-*
-* Use to discard the first argument and return the second argument.
-*
-* **Example** (Discarding the first argument)
-*
-* ```ts import.meta.vitest
-* import { Function } from "effect"
-*
-* Function.SK(0, "hello") // => "hello"
-* ```
-*
-* @stability stable
-* @category combinators
-* @since 2.0.0
-*/
-const SK = (_, b) => b;
 /**
 * Creates a memoized function whose input is an object, caching results by
 * object identity.
@@ -618,4 +308,4 @@ function memoizeIdempotent(f) {
 		return result;
 	};
 }
-export { Function_exports, SK, absurd, apply, cast, compose, constFalse, constNull, constTrue, constUndefined, constVoid, constant, dual, flip, flow, hole, identity, memoize, memoizeIdempotent, pipe, satisfies, tupled, untupled };
+export { constFalse, constNull, constTrue, constUndefined, constVoid, constant, dual, identity, memoize, memoizeIdempotent, pipe };

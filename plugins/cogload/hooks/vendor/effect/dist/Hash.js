@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { dual } from "./Function.js";
 import { addBackEdge, backEdges, byReferenceInstances, combine as combine$1, getAllObjectKeys, hashCache, isDomReference, mix, objectKind, toBytes } from "./internal/equal.js";
 import { hasProperty } from "./internal/predicate.js";
@@ -15,19 +14,6 @@ import { hasProperty } from "./internal/predicate.js";
 * @stability stable
 * @since 2.0.0
 */
-var Hash_exports = /* @__PURE__ */ __exportAll({
-	array: () => array,
-	combine: () => combine,
-	hash: () => hash,
-	isHash: () => isHash,
-	number: () => number,
-	optimize: () => optimize,
-	random: () => random,
-	string: () => string,
-	structure: () => structure,
-	structureKeys: () => structureKeys,
-	symbol: () => symbol
-});
 /**
 * Defines the unique identifier used to identify objects that implement the Hash interface.
 *
@@ -446,4 +432,4 @@ const hashMapEntry = ([k, v]) => combine$1(hash(k), hash(v));
 const hashSetElement = (element) => combine$1(setSeed, hash(element));
 const randomHashCache = /*#__PURE__*/ new WeakMap();
 const visitedObjects = /*#__PURE__*/ new WeakSet();
-export { Hash_exports, array, combine, hash, isHash, number, optimize, random, string, structure, structureKeys, symbol };
+export { array, combine, hash, isHash, number, optimize, random, string, structure, structureKeys, symbol };

@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Predicate, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { parseFragment } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
@@ -6,20 +6,8 @@ import { rank } from "./bm25.ts";
 import type { Hit } from "./bm25.ts";
 import type { Listed, Skill } from "./catalog.ts";
 
-/** @hime5 cogload.related-skills.lib.suggest.trigger */
-export type Trigger = "prompt" | "tool";
-
 /** @hime5 cogload.related-skills.lib.suggest.policy */
-export interface Policy {
-  readonly limit: number;
-  readonly minimum: number;
-  readonly ratio: number;
-}
-
-export const POLICIES: Readonly<Record<Trigger, Policy>> = {
-  prompt: { limit: 8, minimum: 12, ratio: 0.3 },
-  tool: { limit: 5, minimum: 23, ratio: 0.4 },
-};
+const POLICY = { limit: 8, minimum: 12, ratio: 0.3 } as const;
 
 /** @hime5 cogload.related-skills.lib.suggest.description-chars */
 const DESCRIPTION_CHARS = 120;
@@ -41,11 +29,6 @@ const SPACES = /\s+/gu;
 /** @hime5 cogload.related-skills.lib.suggest.empty-string */
 const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
 
-/** @hime5 cogload.related-skills.lib.suggest.tool-input */
-const toolInput = Schema.Record(Schema.String, Schema.Unknown).pipe(
-  Schema.withDecodingDefaultKey(Effect.succeed({})),
-);
-
 /** @hime5 cogload.related-skills.lib.suggest.related-input-schema */
 export const RelatedInputSchema = Schema.Struct({
   hook_event_name: emptyString,
@@ -53,7 +36,6 @@ export const RelatedInputSchema = Schema.Struct({
   cwd: emptyString,
   session_id: emptyString,
   transcript_path: emptyString,
-  tool_input: toolInput,
 });
 
 export type RelatedInput = typeof RelatedInputSchema.Type;
@@ -77,7 +59,6 @@ const promptWords = (prompt: string): string => {
 
 /** @hime5 cogload.related-skills.lib.suggest.query */
 export interface Query {
-  readonly trigger: Trigger;
   readonly text: string;
 }
 
@@ -85,47 +66,15 @@ const promptQuery = (input: Pick<RelatedInput, "prompt">): Option.Option<Query> 
   pipe(
     Option.liftPredicate(promptWords(input.prompt), Str.isNonEmpty),
     Option.filter((prompt) => !Str.startsWith("/")(prompt)),
-    Option.map((prompt): Query => ({ trigger: "prompt", text: Str.takeLeft(prompt, QUERY_CHARS) })),
+    Option.map((prompt): Query => ({ text: Str.takeLeft(prompt, QUERY_CHARS) })),
   );
-
-const toolQuery = (input: Pick<RelatedInput, "tool_input">): Option.Option<Query> =>
-  pipe(
-    [input.tool_input["file_path"], input.tool_input["notebook_path"], input.tool_input["path"]],
-    Arr.filter(Predicate.isString),
-    Arr.filter(Str.isNonEmpty),
-    Option.liftPredicate(Arr.isReadonlyArrayNonEmpty),
-    Option.map((parts): Query => ({ trigger: "tool", text: Arr.join(parts, " ") })),
-  );
-
-/** @hime5 cogload.related-skills.lib.suggest.tool-events */
-const TOOL_EVENTS = new Set(["PostToolUse", "PreToolUse"]);
 
 export const queryOf = (
-  input: Pick<RelatedInput, "hook_event_name" | "prompt" | "tool_input">,
-): Option.Option<Query> => {
-  if (input.hook_event_name === "UserPromptSubmit") {
-    return promptQuery(input);
-  }
-  if (TOOL_EVENTS.has(input.hook_event_name)) {
-    return toolQuery(input);
-  }
-  return Option.none();
-};
-
-/** @hime5 cogload.related-skills.lib.suggest.skills-directory */
-const SKILLS_DIRECTORY = "/skills/";
-
-const skillsTail = (file: string): Option.Option<string> =>
-  pipe(
-    Str.lastIndexOf(SKILLS_DIRECTORY)(file),
-    Option.map((start) => Str.slice(start)(file)),
-  );
-
-export const isQueriedFile = (query: Query, skill: Pick<Skill, "file">): boolean =>
-  query.trigger === "tool" &&
-  pipe(
-    skillsTail(skill.file),
-    Option.exists((tail) => Str.endsWith(tail)(query.text)),
+  input: Pick<RelatedInput, "hook_event_name" | "prompt">,
+): Option.Option<Query> =>
+  Option.flatMap(
+    Option.liftPredicate(input, ({ hook_event_name: event }) => event === "UserPromptSubmit"),
+    promptQuery,
   );
 
 export const firstOfEachName = <Item extends Skill>(
@@ -138,7 +87,6 @@ export const pick = <Item extends Skill>(
   query: Query,
   skip: (skill: Item) => boolean,
 ): readonly Hit<Item>[] => {
-  const policy = POLICIES[query.trigger];
   const hits = pipe(
     rank(skills, query.text),
     Arr.filter((hit) => !skip(hit.item)),
@@ -149,13 +97,13 @@ export const pick = <Item extends Skill>(
     Option.map((hit) => hit.score),
     Option.getOrElse(() => NONE),
   );
-  if (top < policy.minimum) {
+  if (top < POLICY.minimum) {
     return [];
   }
   return pipe(
     hits,
-    Arr.filter((hit) => hit.score >= top * policy.ratio),
-    Arr.take(policy.limit),
+    Arr.filter((hit) => hit.score >= top * POLICY.ratio),
+    Arr.take(POLICY.limit),
   );
 };
 
