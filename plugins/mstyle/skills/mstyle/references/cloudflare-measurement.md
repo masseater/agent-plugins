@@ -10,6 +10,8 @@ Effect のアプリには [`@r_masseater/workers-otel`](github:masseater/ecosyst
 
 Alchemy スタックではプロバイダーへ `withWorkersTracing` を渡す。トレース、`issues.enabled: true`、構造化ログが有効になり、`invocationLogs` は `false` になる。各 Worker に個別の `observability` や互換性日付を書かなければ、後から足した Worker も自動でトレースされる。`telemetry-sink` のような受信 Worker は自己ループを避けるため `traces.enabled` と `invocationLogs` を `false` にし、`issues.enabled: true` だけ残す。
 
+フレームワークに載らない素の Worker は、Alchemy の Effect Worker として `*.worker.ts` に書き、`Cloudflare.Telemetry()` を渡す。受信 Worker では `Cloudflare.Telemetry({ enabled: false })` にする。Effect のスパンを Workers のトレースへ写すのは Alchemy の `CloudflareTracer` であり、`workers-otel` の `run` と `runner` もこれを使う。自前のトレーサーは書かない。Effect のスパンの id は Workers のスパンの id と異なるため、Workers の trace id は `cloudflare:workers` の `tracing.getActiveSpan()` から読む。Wide Event と `runWorkersAi` はこの方法で読んでいる。
+
 ## In-Isolate Tail Sampling
 
 `workers-otel/workers-tracing/effect` と plover の Worker 実行境界は、構造化ログと子スパンをファイバー単位でメモリに溜め、リクエスト終了時に出すかを決める。
