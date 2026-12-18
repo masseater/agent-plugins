@@ -23,6 +23,7 @@ const built = await repositoryConfig({
   },
   textlint: { properNouns: ["個人情報保護法", "電気通信事業法"] },
   run: {
+    remoteCache: "https://task-cache.masseater.dev/projects",
     tasks: { "mod-vendor": "node bin/mod-vendor.ts" },
   },
 });

@@ -73,7 +73,7 @@ interface SandboxShape {
 }
 
 class Sandbox extends Context.Service<Sandbox, SandboxShape>()(
-  "masseater/plugin-manifests.cli.test/Sandbox",
+  "skills/plugin-manifests.cli.test/Sandbox",
 ) {}
 
 const trackedFiles = Effect.fn("trackedFiles")(function* trackedFiles(root: string) {
