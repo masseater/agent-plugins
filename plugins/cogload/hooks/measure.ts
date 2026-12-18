@@ -3,13 +3,12 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.measure.measure */
 export interface Measure {
-  readonly hook: "short-report" | "source-check";
+  readonly hook: "source-check";
   readonly at: number;
   readonly ms: number;
   readonly chars: number;
   readonly units: number;
   readonly dropped: number;
-  readonly isShortened: boolean;
 }
 
 /** @hime5 cogload.hooks.measure.key */

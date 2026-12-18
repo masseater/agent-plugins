@@ -15,7 +15,6 @@ import {
   stateDirectory,
   RelatedInputSchema,
   contextOf,
-  isQueriedFile,
   pick,
   queryOf,
   readSessionFile,
@@ -55,9 +54,7 @@ interface Search {
 type Vectors = Effect.Success<ReturnType<typeof readVectors>>;
 
 const readyFor = (search: Search, vectors: Vectors): boolean =>
-  search.query.trigger === "prompt" &&
-  vectors.size > NONE &&
-  Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
+  vectors.size > NONE && Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
 
 const semantic = Effect.fn("semantic")(function* semantic(search: Search) {
   const vectors = yield* readVectors(search.directory);
@@ -141,13 +138,10 @@ const sessionOf = Effect.fn("sessionOf")(function* sessionOf(input: RelatedInput
   } satisfies SessionState;
 });
 
-const indexMissing = Effect.fn("indexMissing")(function* indexMissing(
-  state: SessionState,
-  query: Query,
-) {
+const indexMissing = Effect.fn("indexMissing")(function* indexMissing(state: SessionState) {
   const vectors = yield* readVectors(state.directory);
   const stale = Arr.isReadonlyArrayNonEmpty(missing(state.keyed, vectors));
-  if (query.trigger !== "prompt" || !stale) {
+  if (!stale) {
     return;
   }
   const now = yield* Clock.currentTimeMillis;
@@ -156,9 +150,8 @@ const indexMissing = Effect.fn("indexMissing")(function* indexMissing(
 
 const suggested = Effect.fn("suggested")(function* suggested(input: RelatedInput, query: Query) {
   const state = yield* sessionOf(input);
-  yield* indexMissing(state, query);
+  yield* indexMissing(state);
   const skip = (skill: Listed): boolean =>
-    isQueriedFile(query, skill) ||
     state.shown.has(skill.listed) ||
     state.view.used.has(skill.listed) ||
     state.view.used.has(skill.name);
@@ -184,7 +177,6 @@ const suggested = Effect.fn("suggested")(function* suggested(input: RelatedInput
 const ON = {
   SessionStart: {},
   UserPromptSubmit: {},
-  PostToolUse: { matcher: "^(Read|Edit|Write|MultiEdit|NotebookEdit)$" },
 } as const;
 
 const decodeRelated = Schema.decodeUnknownEffect(RelatedInputSchema);
