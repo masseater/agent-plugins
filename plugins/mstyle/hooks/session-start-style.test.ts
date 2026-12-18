@@ -88,9 +88,14 @@ const started = Effect.fn("started")(function* started(
 layer(nodeServices)("session-start-style.ts: the hook command Claude Code runs", (test) => {
   test.effect("leaves the entry skill to skill-refresh after a compaction once it was called", () =>
     Effect.gen(function* compacted() {
-      const calledThenCompacted = yield* started("compact", true, THREAD_TOOLS);
-      const neverCalled = yield* started("compact", false, THREAD_TOOLS);
-      const resumed = yield* started("resume", true, THREAD_TOOLS);
+      const [calledThenCompacted, neverCalled, resumed] = yield* Effect.all(
+        [
+          started("compact", true, THREAD_TOOLS),
+          started("compact", false, THREAD_TOOLS),
+          started("resume", true, THREAD_TOOLS),
+        ],
+        { concurrency: "unbounded" },
+      );
 
       expect(
         pipe(
@@ -105,11 +110,14 @@ layer(nodeServices)("session-start-style.ts: the hook command Claude Code runs",
     "also asks the coordinator to read project-operations, and only the coordinator",
     () =>
       Effect.gen(function* coordinating() {
-        const outputs = [
-          yield* started("startup", false, COORDINATOR_TOOLS),
-          yield* started("compact", true, COORDINATOR_TOOLS),
-          yield* started("startup", false, THREAD_TOOLS),
-        ];
+        const outputs = yield* Effect.all(
+          [
+            started("startup", false, COORDINATOR_TOOLS),
+            started("compact", true, COORDINATOR_TOOLS),
+            started("startup", false, THREAD_TOOLS),
+          ],
+          { concurrency: "unbounded" },
+        );
 
         expect(
           pipe(

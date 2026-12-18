@@ -50,10 +50,15 @@ const bash = (command: string): { readonly tool_name: string; readonly tool_inpu
 layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (test) => {
   test.effect("denies a bypass and still runs the AI Gateway guard", () =>
     Effect.gen(function* denies() {
-      const bypass = yield* guarded(bash(`git push ${NO_VERIFY}`), PRINCIPLES_ON);
-      const gateway = yield* guarded(
-        bash("curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m"),
-        PRINCIPLES_ON,
+      const [bypass, gateway] = yield* Effect.all(
+        [
+          guarded(bash(`git push ${NO_VERIFY}`), PRINCIPLES_ON),
+          guarded(
+            bash("curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m"),
+            PRINCIPLES_ON,
+          ),
+        ],
+        { concurrency: "unbounded" },
       );
 
       expect([bypass, gateway]).toStrictEqual([
@@ -165,13 +170,30 @@ const registerInGeminiPlugins = Effect.fn("registerInGeminiPlugins")(
 );
 
 const allowsInAntigravity = Effect.fn("allowsInAntigravity")(function* allowsInAntigravity() {
-  const box = yield* makeAntigravityBox();
-  const base = { pluginRoot: box.pluginRoot, home: box.home, claudeDir: box.claudeDir };
-  const allowedByCwd = yield* runInAntigravity({ ...base, cwd: box.projectWithClaude });
-  const deniedWithout = yield* runInAntigravity({ ...base, cwd: box.projectEmpty });
+  const [unregistered, registered] = yield* Effect.all(
+    [makeAntigravityBox(), makeAntigravityBox()],
+    { concurrency: "unbounded" },
+  );
+  yield* registerInGeminiPlugins(registered.root, registered.home);
 
-  yield* registerInGeminiPlugins(box.root, box.home);
-  const allowedByPluginsJson = yield* runInAntigravity({ ...base, cwd: box.projectEmpty });
+  const unregisteredBase = {
+    pluginRoot: unregistered.pluginRoot,
+    home: unregistered.home,
+    claudeDir: unregistered.claudeDir,
+  };
+  const [allowedByCwd, deniedWithout, allowedByPluginsJson] = yield* Effect.all(
+    [
+      runInAntigravity({ ...unregisteredBase, cwd: unregistered.projectWithClaude }),
+      runInAntigravity({ ...unregisteredBase, cwd: unregistered.projectEmpty }),
+      runInAntigravity({
+        pluginRoot: registered.pluginRoot,
+        home: registered.home,
+        claudeDir: registered.claudeDir,
+        cwd: registered.projectEmpty,
+      }),
+    ],
+    { concurrency: "unbounded" },
+  );
 
   expect(allowedByCwd).not.toContain('"decision":"deny"');
   expect(deniedWithout).toContain('"decision":"deny"');
