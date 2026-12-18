@@ -8,12 +8,11 @@ description: Claude のクラウドセッション環境の仕様と制約を確
 
 ## 環境のセットアップスクリプト
 
-セットアップスクリプトは各リポジトリの SessionStart フックを動かし、PATH を通し、プラグインを入れるだけの橋渡しに徹する。個々のツールはリポジトリのフックや `mise.toml`、devDependencies、プラグイン自身で宣言して入れる。プロジェクトを作り直すと消えるため `/mnt/project-files` にはツールを置かず、スクリプトにはコメントを書かない。
+セットアップスクリプトはリポジトリの中身を読まず、Vite+、環境変数、otelcol、プラグインといった固定の内容を入れ、clone された各リポジトリで `vp install` を走らせるだけにする。リポジトリ固有の準備は `vp install` の prepare（`vpa --prepare`）が受け持ち、`.github/linux-packages.txt` の apt パッケージと `tools`、スキル、git フックを入れる。リポジトリには SessionStart フックもセットアップ用のスクリプトも置かない。プロジェクトを作り直すと消えるため `/mnt/project-files` にはツールを置かず、スクリプトにはコメントを書かない。
 
-- セットアップスクリプト自体は変更しない。クラウド環境の秘密情報も Claude から設定しない（ドキュメントで禁じられている）。スレッドが古いプラグインのスナップショットで動いているときはスレッドを立て直す。
+- クラウド環境の秘密情報は Claude から設定しない（ドキュメントで禁じられている）。スレッドが古いプラグインのスナップショットで動いているときはスレッドを立て直す。
 - 実行結果はコンテナのスナップショットになり、スクリプトを書き換えるまでキャッシュされる。`|| echo warn` で握りつぶした失敗は見えないので、失敗はそのまま落とす。
 - Claude が起動する Bash は `~/.bashrc` と `/etc/profile.d` を読まない。ツールを優先させるには `/opt/node22/bin` より前にある `~/.local/bin` へ symlink を置く。
-- プロジェクトスレッドのセッションは `/home/user` で始まるため、リポジトリの SessionStart フックは自動で動かない。
 
 ## verify を回す
 
@@ -22,7 +21,6 @@ verify は Mac に頼らずクラウドで回す。
 - `vp` は npm ではなく `curl -fsSL https://vite.plus | VP_NODE_MANAGER=no bash` で入れる。続けて `vp env setup && vp env on` を一度動かす。`~/.local/share/vite-plus/bin` を PATH の先頭に置き、Node 26 と pnpm 12 を使う。システムの Node 22 と pnpm 10 では lockfile が書き換わる。
 - `/opt/node22/bin/vp` は同梱の oxlint binding を読み、lint が `Unknown plugin: 'effecttsgo'` で落ちる。リポジトリの `node_modules/.bin/vp` を使う。
 - コンテナは 4 コア、メモリ約 14 GB（cgroup）、書き込み可能ディスク約 40 GB である。`vp check --deny-warnings` が 13 GB を超えると、コードの不備でなくても「lint failed, Error running tsgolint … SIGKILL」で落ちる。`GOMEMLIMIT=4GiB` を付けて `vp run --concurrency-limit 1 verify` で回す。oxlint の JS プラグインが 134 で落ちるときは `NODE_OPTIONS=--max-old-space-size=6144` を足す。
-- 複数のリポジトリにまたがるセッションでは、verify の前に `.github/linux-packages.txt` の apt パッケージを入れる。入れないと `spawn ssh-keygen ENOENT` で落ちる。
 - Rust の成果物は 12〜19 GB に膨らみ `No space left on device` で終わり、`vp` はタスクに `CARGO_*` を渡さない。リポジトリではなくコンテナの `~/.cargo/config.toml` に次を書くと `target/debug` が約 3 GB に収まる。空きが足りなければ `target/debug/incremental`、重複したテストバイナリ、`target/release`、`~/.cache/pnpm` を消す。
 
 ```toml
