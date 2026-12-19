@@ -91,7 +91,13 @@ const WRITES = [
   "find TARGET -delete",
   "find . -path 'TARGET' -exec sed -i s/a/b/ {} +",
   String.raw`printf '%s\n' TARGET | xargs rm -f`,
+];
+
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.test.variable-writes */
+const VARIABLE_WRITES = [
   "T=TARGET; rm -f $T",
+  "T=TARGET; sudo rm -f $T",
+  "export T=TARGET && find $T -delete",
 ];
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.test.launchers */
@@ -135,6 +141,25 @@ describe("touchesPrinciple on a shell write, however it is launched", () => {
 
   it("leaves the same writes to other files alone", () => {
     expect(pipe(launchedOn(OTHER_FILES), Arr.filter(bash))).toStrictEqual([]);
+  });
+
+  it("catches a write through a variable assigned earlier", () => {
+    const commands = pipe(
+      VARIABLE_WRITES,
+      Arr.flatMap((write) =>
+        pipe(
+          PRINCIPLE_FILES,
+          Arr.map((file) => Str.replaceAll(TARGET, file)(write)),
+        ),
+      ),
+    );
+
+    expect(
+      pipe(
+        commands,
+        Arr.filter((command) => !bash(command)),
+      ),
+    ).toStrictEqual([]);
   });
 
   it.each([`cat ${PRINCIPLE}`, `sed -n 1,5p ${PRINCIPLE}`, "grep -rn x plugins/mstyle-principles"])(

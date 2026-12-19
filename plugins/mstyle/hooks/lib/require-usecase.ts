@@ -1,6 +1,6 @@
+import { allSimpleCommands } from "@r_masseater/node-repo/shell-commands";
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
-import { allSimpleCommands } from "./shell-commands.ts";
 import { STYLE_SKILL } from "./style-skill.ts";
 
 /** @hime5 mstyle.hooks.lib.require-usecase.usecase-reason */
