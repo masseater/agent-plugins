@@ -5,7 +5,7 @@ import { hasProperty } from "../Predicate.js";
 import { fail, flatMap, succeed } from "../Result.js";
 import { fromString as fromString$1, ipv4FromString as ipv4FromString$1, ipv6FromString as ipv6FromString$1, make as make$1 } from "./IpInterface.js";
 import { NetAddressError, formatIp, ipv4ToOctets, ipv6ToOctets, isIpv4Address, isIpv6Address } from "./NetAddress.js";
-// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/net/IpNetwork.js
+// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/net/IpNetwork.js
 /**
 * Pure, canonical IPv4 and IPv6 network prefixes using CIDR notation.
 *

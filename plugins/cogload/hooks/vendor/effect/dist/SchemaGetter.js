@@ -10,7 +10,7 @@ import { isNotUndefined, isString } from "./Predicate.js";
 import { match } from "./Result.js";
 import { Forbidden, InvalidValue } from "./SchemaIssue.js";
 import { isWellFormed, trim as trim$1 } from "./String.js";
-// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/SchemaGetter.js
+// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/SchemaGetter.js
 /**
 * Builds one-way conversions used by schemas.
 *
