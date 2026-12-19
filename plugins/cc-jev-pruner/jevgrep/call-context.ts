@@ -89,7 +89,7 @@ const contextOf = (
   callLeads: pipe(kept, Arr.map(leadOf)),
 });
 
-export const localCallContext = Effect.fn("localCallContext")(function* localCallContext(
+export const localCallContext = Effect.fn(function* localCallContext(
   snapshot: Snapshot,
   file: FileEvidence,
 ) {

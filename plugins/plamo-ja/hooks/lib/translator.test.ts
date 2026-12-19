@@ -101,7 +101,7 @@ const respond = (
       ),
   });
 
-const counted = Effect.fn("counted")(function* counted(server: Server, sent: Sent) {
+const counted = Effect.fn(function* counted(server: Server, sent: Sent) {
   yield* Ref.update(server.sent, Arr.append(sent));
   const active = yield* Ref.updateAndGet(server.active, (count) => count + ONLY);
   yield* Ref.update(server.peak, (peak) => Math.max(peak, active));
@@ -109,10 +109,7 @@ const counted = Effect.fn("counted")(function* counted(server: Server, sent: Sen
   yield* Ref.update(server.active, (count) => count - ONLY);
 });
 
-const serving = Effect.fn("serving")(function* serving(
-  answers: readonly Answer[],
-  fallback: Answer,
-) {
+const serving = Effect.fn(function* serving(answers: readonly Answer[], fallback: Answer) {
   const queue = yield* Ref.make(answers);
   const server: Server = {
     sent: yield* Ref.make<readonly Sent[]>([]),
@@ -137,7 +134,7 @@ const serving = Effect.fn("serving")(function* serving(
 
 const ignored: OnFailure = () => Effect.void;
 
-const setup = Effect.fn("setup")(function* setup(
+const setup = Effect.fn(function* setup(
   answers: readonly Answer[],
   fallback: Answer,
   onFailure: OnFailure = ignored,
@@ -170,7 +167,7 @@ const rolesAt = (sent: readonly Sent[], index: number): readonly string[] =>
     }),
   );
 
-const secondRoles = Effect.fn("secondRoles")(function* secondRoles(server: Server) {
+const secondRoles = Effect.fn(function* secondRoles(server: Server) {
   const sent = yield* Ref.get(server.sent);
   return rolesAt(sent, SECOND);
 });

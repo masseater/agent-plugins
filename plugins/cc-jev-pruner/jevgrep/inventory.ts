@@ -129,7 +129,7 @@ const summary = (walk: Walk): Inventory => {
   };
 };
 
-export const inventory = Effect.fn("inventory")(function* inventory(reader: Reader) {
+export const inventory = Effect.fn(function* inventory(reader: Reader) {
   let walk: Walk = {
     pending: [""],
     seen: NONE,

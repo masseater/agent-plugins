@@ -19,10 +19,7 @@ const MIN_UNIT_BYTES = 4;
 /** @hime5 cc-jev-pruner.jevgrep-anchor.max-classes-bytes */
 const MAX_CLASSES_BYTES = 4000;
 
-const classesIn = Effect.fn("classesIn")(function* classesIn(
-  retrieval: Retrieval,
-  candidate: Scored,
-) {
+const classesIn = Effect.fn(function* classesIn(retrieval: Retrieval, candidate: Scored) {
   const found = yield* snapshotAt(retrieval, candidate.path);
   if (Option.isNone(found)) {
     return [];
@@ -40,10 +37,7 @@ const classesIn = Effect.fn("classesIn")(function* classesIn(
   );
 });
 
-const anchorFor = Effect.fn("anchorFor")(function* anchorFor(
-  retrieval: Retrieval,
-  candidate: Scored,
-) {
+const anchorFor = Effect.fn(function* anchorFor(retrieval: Retrieval, candidate: Scored) {
   const classes = yield* classesIn(retrieval, candidate);
   return pipe(
     Option.some({ path: candidate.path, classes }),
@@ -55,7 +49,7 @@ const anchorFor = Effect.fn("anchorFor")(function* anchorFor(
   );
 });
 
-export const findAnchor = Effect.fn("findAnchor")(function* findAnchor(retrieval: Retrieval) {
+export const findAnchor = Effect.fn(function* findAnchor(retrieval: Retrieval) {
   const progress = yield* progressOf(retrieval);
   const relevant = pipe(
     sortedCandidates(progress.candidates),
@@ -70,7 +64,7 @@ export const findAnchor = Effect.fn("findAnchor")(function* findAnchor(retrieval
   return Option.none<RelationAnchor>();
 });
 
-export const anchorPass = Effect.fn("anchorPass")(function* anchorPass(
+export const anchorPass = Effect.fn(function* anchorPass(
   retrieval: Retrieval,
   anchor: RelationAnchor,
 ) {
@@ -92,7 +86,7 @@ export const anchorPass = Effect.fn("anchorPass")(function* anchorPass(
   yield* discover({ retrieval, anchor: Option.some(anchor) }, seeds);
 });
 
-export const explore = Effect.fn("explore")(function* explore(retrieval: Retrieval) {
+export const explore = Effect.fn(function* explore(retrieval: Retrieval) {
   yield* discover({ retrieval, anchor: Option.none() }, [""]);
   const anchor = yield* findAnchor(retrieval);
   const progress = yield* progressOf(retrieval);

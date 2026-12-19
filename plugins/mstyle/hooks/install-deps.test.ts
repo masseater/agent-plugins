@@ -74,19 +74,19 @@ interface Hook {
   readonly command: CommandEntry;
 }
 
-const manifestOf = Effect.fn("manifestOf")(function* manifestOf(plugin: string) {
+const manifestOf = Effect.fn(function* manifestOf(plugin: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(path.join(PLUGINS, plugin, MANIFEST));
   return yield* Schema.decodeEffect(Manifest)(text);
 });
 
-const declaredHooks = Effect.fn("declaredHooks")(function* declaredHooks(plugin: string) {
+const declaredHooks = Effect.fn(function* declaredHooks(plugin: string) {
   const manifest = yield* manifestOf(plugin);
   return Arr.ensure(manifest.hooks ?? []);
 });
 
-const serversOf = Effect.fn("serversOf")(function* serversOf(plugin: string) {
+const serversOf = Effect.fn(function* serversOf(plugin: string) {
   const path = yield* Path.Path;
   const manifest = yield* manifestOf(plugin).pipe(Effect.option);
   const file = path.join(PLUGINS, plugin, MANIFEST);
@@ -99,13 +99,13 @@ const serversOf = Effect.fn("serversOf")(function* serversOf(plugin: string) {
   );
 });
 
-const existing = Effect.fn("existing")(function* existing(file: string) {
+const existing = Effect.fn(function* existing(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const present = yield* fs.exists(file).pipe(Effect.orElseSucceed(() => false));
   return Option.liftPredicate(file, () => present);
 });
 
-const hooksFilesOf = Effect.fn("hooksFilesOf")(function* hooksFilesOf(plugin: string) {
+const hooksFilesOf = Effect.fn(function* hooksFilesOf(plugin: string) {
   const path = yield* Path.Path;
   const declared = yield* declaredHooks(plugin).pipe(
     Effect.orElseSucceed((): readonly string[] => []),
@@ -125,14 +125,14 @@ const commandsOf = (parsed: typeof HooksFile.Type): readonly CommandEntry[] =>
     Arr.filter((command) => command.type === "command"),
   );
 
-const hooksIn = Effect.fn("hooksIn")(function* hooksIn(plugin: string, file: string) {
+const hooksIn = Effect.fn(function* hooksIn(plugin: string, file: string) {
   const fs = yield* FileSystem.FileSystem;
   const text = yield* fs.readFileString(file);
   const parsed = yield* Schema.decodeEffect(HooksFile)(text);
   return Arr.map(commandsOf(parsed), (command): Hook => ({ plugin, file, command }));
 });
 
-const hooksOfPlugin = Effect.fn("hooksOfPlugin")(function* hooksOfPlugin(plugin: string) {
+const hooksOfPlugin = Effect.fn(function* hooksOfPlugin(plugin: string) {
   const files = yield* hooksFilesOf(plugin);
   const hooks = yield* Effect.forEach(files, (file) => hooksIn(plugin, file), { concurrency: 1 });
   const servers = yield* serversOf(plugin);
@@ -221,7 +221,7 @@ const visit = (
     return yield* Effect.reduce(imported, () => next, visit);
   });
 
-const entriesOf = Effect.fn("entriesOf")(function* entriesOf(hooks: readonly Hook[]) {
+const entriesOf = Effect.fn(function* entriesOf(hooks: readonly Hook[]) {
   const path = yield* Path.Path;
   return pipe(
     hooks,
@@ -233,10 +233,7 @@ const entriesOf = Effect.fn("entriesOf")(function* entriesOf(hooks: readonly Hoo
   );
 });
 
-const differsFromShared = Effect.fn("differsFromShared")(function* differsFromShared(
-  shared: string,
-  plugin: string,
-) {
+const differsFromShared = Effect.fn(function* differsFromShared(shared: string, plugin: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs

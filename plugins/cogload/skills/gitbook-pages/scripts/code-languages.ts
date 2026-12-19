@@ -39,7 +39,7 @@ const reasonOf = (source: string, lang: string): string => {
 };
 
 /** @internal */
-export const requireLanguages = Effect.fn("requireLanguages")(function* requireLanguages(
+export const requireLanguages = Effect.fn(function* requireLanguages(
   source: string,
   blocks: readonly Block[],
 ) {

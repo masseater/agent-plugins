@@ -18,11 +18,7 @@ import type { MessageState, Store } from "./lib/index.ts";
 /** @hime5 plamo-ja.hooks.translate-display.input */
 type Input = HookInput<"MessageDisplay">;
 
-const translated = Effect.fn("translated")(function* translated(
-  store: Store,
-  input: Input,
-  state: MessageState,
-) {
+const translated = Effect.fn(function* translated(store: Store, input: Input, state: MessageState) {
   const settings = yield* settingsIn(store.dataDir);
   const batch = batchTranslator({ store, sessionId: input.session_id, settings }, (failure) =>
     Console.error(

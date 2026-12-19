@@ -11,7 +11,7 @@ const skillUsed = (event: ToolCallInput, result: ToolCallResult): Option.Option<
     () => event.tool === "Skill" && succeeded(result),
   );
 
-export const afterToolCall = Effect.fn("afterToolCall")(function* afterToolCall(
+export const afterToolCall = Effect.fn(function* afterToolCall(
   event: ToolCallInput,
   result: ToolCallResult,
 ) {

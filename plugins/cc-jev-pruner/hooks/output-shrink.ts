@@ -61,7 +61,7 @@ const fullyCovered = (
   );
 };
 
-const scoresOf = Effect.fn("scoresOf")(function* scoresOf(
+const scoresOf = Effect.fn(function* scoresOf(
   shrinking: Shrinking,
   requests: readonly ScoringRequest[],
 ) {
@@ -148,10 +148,7 @@ const groupsOf = (lines: readonly string[], groupLines: number): readonly Output
     Arr.map((group, index) => chunkOf("g", index, group)),
   );
 
-const shrinkScored = Effect.fn("shrinkScored")(function* shrinkScored(
-  shrinking: Shrinking,
-  target: ShrinkTarget,
-) {
+const shrinkScored = Effect.fn(function* shrinkScored(shrinking: Shrinking, target: ShrinkTarget) {
   const lines = linesOf(target.chunk.text);
   const groupLines = choose(
     target.chunk.chars > target.targetChars,

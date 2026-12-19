@@ -36,7 +36,7 @@ export class WorkspaceIndex extends Context.Service<
   }
 >()("kogane/hooks/serve-suggestions/workspace-index/WorkspaceIndex") {}
 
-const locatedIn = Effect.fn("locatedIn")(function* locatedIn(root: string) {
+const locatedIn = Effect.fn(function* locatedIn(root: string) {
   const projects = yield* workspaceProjects(root);
   const own = yield* workspacesIn(root, projects);
   const dependencies = yield* dependenciesIn(root, projects);
@@ -54,7 +54,7 @@ const identities: Readonly<Record<Kind, (located: Located) => string>> = {
 
 const identityOf = (located: Located): string => identities[located.workspace.kind](located);
 
-const located = Effect.fn("located")(function* located(directory: string) {
+const located = Effect.fn(function* located(directory: string) {
   const roots = yield* monorepoRoots(directory);
   const found = yield* Effect.forEach(roots, locatedIn, { concurrency: ROOT_CONCURRENCY });
   return pipe(
@@ -84,7 +84,7 @@ export const workspaceIndexLayer: Layer.Layer<
     const services = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
     const store = yield* vectorStore(embedder);
     return WorkspaceIndex.of({
-      suggest: Effect.fn("suggest")(function* suggest(directory: string, prompt: string) {
+      suggest: Effect.fn(function* suggest(directory: string, prompt: string) {
         const candidates = yield* located(directory);
         yield* store.embedMissing(candidates);
         const query = yield* embedder.embedQuery(prompt);

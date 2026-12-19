@@ -48,7 +48,7 @@ const skillNameOf = (file: string): readonly string[] => {
   return [];
 };
 
-const skillsOf = Effect.fn("skillsOf")(function* skillsOf(repositoryFiles: readonly string[]) {
+const skillsOf = Effect.fn(function* skillsOf(repositoryFiles: readonly string[]) {
   const fs = yield* FileSystem.FileSystem;
   const root = yield* configDir;
   const installed = yield* fs
@@ -102,7 +102,7 @@ const mentionOf = (path: Path.Path, mentioning: Mentioning, entry: string): read
   return [];
 };
 
-const mentionedOf = Effect.fn("mentionedOf")(function* mentionedOf(
+const mentionedOf = Effect.fn(function* mentionedOf(
   repository: Repository,
   file: string,
   document: string,
@@ -118,10 +118,7 @@ const mentionedOf = Effect.fn("mentionedOf")(function* mentionedOf(
   );
 });
 
-const repositoryFor = Effect.fn("repositoryFor")(function* repositoryFor(
-  file: string,
-  isSkill: boolean,
-) {
+const repositoryFor = Effect.fn(function* repositoryFor(file: string, isSkill: boolean) {
   const path = yield* Path.Path;
   const fs = yield* FileSystem.FileSystem;
   const found = yield* repositoryOf(file);
@@ -138,12 +135,12 @@ const repositoryFor = Effect.fn("repositoryFor")(function* repositoryFor(
   return { root, files } satisfies Repository;
 });
 
-const realOf = Effect.fn("realOf")(function* realOf(file: string) {
+const realOf = Effect.fn(function* realOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.realPath(file).pipe(Effect.orElseSucceed(() => file));
 });
 
-const otherSection = Effect.fn("otherSection")(function* otherSection(
+const otherSection = Effect.fn(function* otherSection(
   repository: Repository,
   real: string,
   file: string,
@@ -162,10 +159,7 @@ const otherSection = Effect.fn("otherSection")(function* otherSection(
   return [`# ${file}\n${text}`];
 });
 
-const otherDocuments = Effect.fn("otherDocuments")(function* otherDocuments(
-  repository: Repository,
-  file: string,
-) {
+const otherDocuments = Effect.fn(function* otherDocuments(repository: Repository, file: string) {
   const real = yield* realOf(file);
   const sections = yield* Effect.forEach(
     repository.files,
@@ -176,10 +170,7 @@ const otherDocuments = Effect.fn("otherDocuments")(function* otherDocuments(
 });
 
 /** @internal */
-export const documentStateOf = Effect.fn("documentStateOf")(function* documentStateOf(
-  file: string,
-  isSkill: boolean,
-) {
+export const documentStateOf = Effect.fn(function* documentStateOf(file: string, isSkill: boolean) {
   const path = yield* Path.Path;
   const text = yield* readText(file);
   const document = clipped(text);

@@ -45,7 +45,7 @@ export const answeredRecord = (step: Step): Effect.Effect<BashRecord, Skipped> =
   });
 };
 
-const readOutput = Effect.fn("readOutput")(function* readOutput(record: BashRecord) {
+const readOutput = Effect.fn(function* readOutput(record: BashRecord) {
   const engine = yield* Engine;
   if (Option.isNone(record.persisted)) {
     return record.stdout;
@@ -54,10 +54,7 @@ const readOutput = Effect.fn("readOutput")(function* readOutput(record: BashReco
   return yield* Effect.promise(() => engine.read(path));
 });
 
-export const sourceOutput = Effect.fn("sourceOutput")(function* sourceOutput(
-  step: Step,
-  record: BashRecord,
-) {
+export const sourceOutput = Effect.fn(function* sourceOutput(step: Step, record: BashRecord) {
   const { call, context, trace } = step;
   const recovering = pipe(
     Arr.fromIterable(context.archives()),
@@ -83,7 +80,7 @@ const combinedOf = (record: BashRecord, output: string): string => {
   return `${output}\n${record.stderr}`;
 };
 
-export const screenedOutput = Effect.fn("screenedOutput")(function* screenedOutput(
+export const screenedOutput = Effect.fn(function* screenedOutput(
   step: Step,
   record: BashRecord,
   output: string,

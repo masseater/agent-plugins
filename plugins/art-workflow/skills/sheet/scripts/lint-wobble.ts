@@ -77,7 +77,7 @@ const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const failWith = (exit: number, message: string): Effect.Effect<never, LintFailed> =>
   Console.error(message).pipe(Effect.andThen(LintFailed.make({ exit, message })));
 
-const configAt = Effect.fn("configAt")(function* configAt(file: string) {
+const configAt = Effect.fn(function* configAt(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const text = yield* fs.readFileString(file);
   return yield* announced(
@@ -89,7 +89,7 @@ const configAt = Effect.fn("configAt")(function* configAt(file: string) {
   );
 });
 
-const configOf = Effect.fn("configOf")(function* configOf(given: Option.Option<string>) {
+const configOf = Effect.fn(function* configOf(given: Option.Option<string>) {
   const fs = yield* FileSystem.FileSystem;
   const found = yield* fs.exists(DEFAULT_CONFIG);
   const fallback = Option.some(DEFAULT_CONFIG).pipe(Option.filter(() => found));
@@ -133,11 +133,7 @@ const polylineOf = (points: readonly Point[]): string => {
   return `<polyline points="${coordinates}" fill="none" stroke="#00ff3c" stroke-width="5" stroke-opacity="0.85" stroke-linecap="round"/>`;
 };
 
-const drawFlagged = Effect.fn("drawFlagged")(function* drawFlagged(
-  page: Page,
-  drawing: Drawing,
-  output: string,
-) {
+const drawFlagged = Effect.fn(function* drawFlagged(page: Page, drawing: Drawing, output: string) {
   const { width, height } = drawing.sampled;
   const overlay = pipe(drawing.flagged, Arr.map(polylineOf), Arr.join(""));
   const html = `<html><body style="margin:0;position:relative">${drawing.svg}<svg style="position:absolute;left:0;top:0" width="${width}" height="${height}">${overlay}</svg></body></html>`;
@@ -199,11 +195,7 @@ interface Options {
   readonly config: Option.Option<string>;
 }
 
-const judged = Effect.fn("judged")(function* judged(
-  svg: string,
-  sampled: Sampled,
-  config: ConfigValues,
-) {
+const judged = Effect.fn(function* judged(svg: string, sampled: Sampled, config: ConfigValues) {
   const wobbles = pipe(
     sampled.shapes,
     Arr.map((shape) => analyze(shape.points, settingsOf(config))),
@@ -217,7 +209,7 @@ const judged = Effect.fn("judged")(function* judged(
   return { svg, sampled, flagged } satisfies Drawing;
 });
 
-const lint = Effect.fn("lint")(function* lint(options: Options) {
+const lint = Effect.fn(function* lint(options: Options) {
   const fs = yield* FileSystem.FileSystem;
   const config = yield* configOf(options.config);
   const svg = yield* fs.readFileString(options.input);

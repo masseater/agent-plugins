@@ -54,7 +54,7 @@ export const modDirectoriesOf = (hooks: string): readonly string[] =>
     Arr.dedupe,
   );
 
-const modsOfPlugin = Effect.fn("modsOfPlugin")(function* modsOfPlugin(plugin: string) {
+const modsOfPlugin = Effect.fn(function* modsOfPlugin(plugin: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const isPlugin = yield* fs
@@ -70,7 +70,7 @@ const modsOfPlugin = Effect.fn("modsOfPlugin")(function* modsOfPlugin(plugin: st
 });
 
 /** @internal */
-export const modsIn = Effect.fn("modsIn")(function* modsIn(root: string) {
+export const modsIn = Effect.fn(function* modsIn(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const plugins = path.join(root, PLUGINS);

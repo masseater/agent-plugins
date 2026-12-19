@@ -32,10 +32,7 @@ const tallies = (issues: Readonly<Record<string, number>>): readonly Tally[] =>
     Arr.map(([kind, count]) => ({ kind, count })),
   );
 
-export const selectFile = Effect.fn("selectFile")(function* selectFile(
-  ask: FileAsk,
-  evaluator: Evaluator,
-) {
+export const selectFile = Effect.fn(function* selectFile(ask: FileAsk, evaluator: Evaluator) {
   const { text, inspection, units } = yield* inspectedUnits(ask.snapshot);
   const previous = freshPrevious(ask);
   const changed = Option.isSome(ask.previous) && Option.isNone(previous);

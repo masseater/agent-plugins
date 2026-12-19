@@ -18,7 +18,7 @@ export const configDir = Effect.gen(function* configDirOf() {
 });
 
 /** @internal */
-export const isScratch = Effect.fn("isScratch")(function* isScratch(file: string) {
+export const isScratch = Effect.fn(function* isScratch(file: string) {
   const path = yield* Path.Path;
   const config = yield* configDir;
   return (

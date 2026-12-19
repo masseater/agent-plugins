@@ -127,7 +127,7 @@ export const browserCall = <Value>(
     catch: (failure) => BrowserFailed.make({ reason: String(failure) }),
   });
 
-const playwright = Effect.fn("playwright")(function* playwright() {
+const playwright = Effect.fn(function* playwright() {
   const loaded = yield* Effect.try({
     try: (): unknown => createRequire(import.meta.url)("playwright"),
     catch: (failure) => BrowserFailed.make({ reason: String(failure) }),
@@ -138,7 +138,7 @@ const playwright = Effect.fn("playwright")(function* playwright() {
   return loaded;
 });
 
-export const pageScoped = Effect.fn("pageScoped")(function* pageScoped(viewport: Viewport) {
+export const pageScoped = Effect.fn(function* pageScoped(viewport: Viewport) {
   const { chromium } = yield* playwright();
   const browser = yield* Effect.acquireRelease(
     browserCall(() => chromium.launch()),
@@ -150,7 +150,7 @@ export const pageScoped = Effect.fn("pageScoped")(function* pageScoped(viewport:
 /** @hime5 cogload.gitbook-slides.browser.slide */
 export const SLIDE = { width: 1920, height: 1080 } as const;
 
-export const printedDeck = Effect.fn("printedDeck")(function* printedDeck(htmlPath: string) {
+export const printedDeck = Effect.fn(function* printedDeck(htmlPath: string) {
   const page = yield* pageScoped(SLIDE);
   yield* browserCall(() => page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" }));
   yield* browserCall(() => page.emulateMedia({ media: "print" }));

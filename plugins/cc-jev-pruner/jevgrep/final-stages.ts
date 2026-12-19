@@ -24,7 +24,7 @@ const PRIORITY = "priority";
 /** @hime5 cc-jev-pruner.jevgrep-final-stages.test */
 const TEST = "test";
 
-const assess = Effect.fn("assess")(function* assess(stage: Stage, candidate: Candidate) {
+const assess = Effect.fn(function* assess(stage: Stage, candidate: Candidate) {
   const { retrieval } = stage;
   const preview = Rec.get((yield* progressOf(retrieval)).previews, candidate.path);
   if (Option.isNone(preview)) {
@@ -52,7 +52,7 @@ const assess = Effect.fn("assess")(function* assess(stage: Stage, candidate: Can
   );
 });
 
-const assessAll = Effect.fn("assessAll")(function* assessAll(stage: Stage) {
+const assessAll = Effect.fn(function* assessAll(stage: Stage) {
   yield* Effect.forEach(stage.ordered, (candidate) => assess(stage, candidate), {
     concurrency: WORKERS,
     discard: true,
@@ -94,7 +94,7 @@ const withFound = (
   }),
 });
 
-const withCalls = Effect.fn("withCalls")(function* withCalls(stage: Stage, candidate: Candidate) {
+const withCalls = Effect.fn(function* withCalls(stage: Stage, candidate: Candidate) {
   const final = yield* Ref.get(stage.final);
   const file = Rec.get(final.files, candidate.path);
   const snapshot = yield* snapshotAt(stage.retrieval, candidate.path);
@@ -127,7 +127,7 @@ const applied = (
     }),
   });
 
-const testInputs = Effect.fn("testInputs")(function* testInputs(stage: Stage) {
+const testInputs = Effect.fn(function* testInputs(stage: Stage) {
   const final = yield* Ref.get(stage.final);
   const tests = pipe(
     Rec.values(final.files),
@@ -144,7 +144,7 @@ const testInputs = Effect.fn("testInputs")(function* testInputs(stage: Stage) {
   return Arr.getSomes(inputs);
 });
 
-const trimTests = Effect.fn("trimTests")(function* trimTests(stage: Stage) {
+const trimTests = Effect.fn(function* trimTests(stage: Stage) {
   const { retrieval } = stage;
   const inputs = yield* testInputs(stage);
   yield* selectTestBodies(retrieval.query, inputs, retrieval.evaluator).pipe(
@@ -158,7 +158,7 @@ const trimTests = Effect.fn("trimTests")(function* trimTests(stage: Stage) {
   );
 });
 
-const finalStages = Effect.fn("finalStages")(function* finalStages(stage: Stage) {
+const finalStages = Effect.fn(function* finalStages(stage: Stage) {
   yield* Effect.all([selectEvidence(stage), assessAll(stage)], { concurrency: 2, discard: true });
   yield* Effect.forEach(stage.ordered, (candidate) => withCalls(stage, candidate), {
     concurrency: WORKERS,
@@ -167,9 +167,7 @@ const finalStages = Effect.fn("finalStages")(function* finalStages(stage: Stage)
   yield* trimTests(stage);
 });
 
-export const finishedFiles = Effect.fn("finishedFiles")(function* finishedFiles(
-  retrieval: Retrieval,
-) {
+export const finishedFiles = Effect.fn(function* finishedFiles(retrieval: Retrieval) {
   const found = yield* progressOf(retrieval);
   const ordered = Rec.values(found.candidates);
   const final = yield* Ref.make<Final>({

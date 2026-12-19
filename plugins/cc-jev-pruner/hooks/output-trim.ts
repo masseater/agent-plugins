@@ -23,7 +23,7 @@ const ONE = 1;
 
 export type { TrimFailure } from "./output-plan.js";
 
-const assembled = Effect.fn("assembled")(function* assembled(
+const assembled = Effect.fn(function* assembled(
   attempt: Attempt,
   prepared: Prepared,
   plan: Planned,
@@ -44,7 +44,7 @@ const assembled = Effect.fn("assembled")(function* assembled(
   });
 });
 
-const scoreAndAssemble = Effect.fn("scoreAndAssemble")(function* scoreAndAssemble(
+const scoreAndAssemble = Effect.fn(function* scoreAndAssemble(
   attempt: Attempt,
   prepared: Prepared,
 ) {
@@ -96,7 +96,7 @@ const trimAttempt = (
   );
 };
 
-export const trimOutput = Effect.fn("trimOutput")(function* trimOutput(
+export const trimOutput = Effect.fn(function* trimOutput(
   input: TrimInput,
   ask: Ask,
   options: TrimOptions,

@@ -28,7 +28,7 @@ const DISABLED_MANIFEST_BODY = { name: PRINCIPLES_PLUGIN, disabled: true };
 /** @hime5 mstyle.hooks.lib.principles-present.test.other-manifest-body */
 const OTHER_MANIFEST_BODY = { name: "mstyle" };
 
-const writeJson = Effect.fn("writeJson")(function* writeJson(file: string, content: unknown) {
+const writeJson = Effect.fn(function* writeJson(file: string, content: unknown) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* encodeJson(content);
@@ -36,10 +36,7 @@ const writeJson = Effect.fn("writeJson")(function* writeJson(file: string, conte
   yield* fs.writeFileString(file, text);
 });
 
-const writePlugin = Effect.fn("writePlugin")(function* writePlugin(
-  pluginDir: string,
-  manifest: unknown,
-) {
+const writePlugin = Effect.fn(function* writePlugin(pluginDir: string, manifest: unknown) {
   const path = yield* Path.Path;
   yield* writeJson(path.join(pluginDir, ".antigravity-plugin", "plugin.json"), manifest);
 });
@@ -52,7 +49,7 @@ const withEnv = <Value, Failure, Requirements>(
     Effect.provideService(ConfigProvider.ConfigProvider, ConfigProvider.fromEnvRecord(env)),
   );
 
-const makeSandbox = Effect.fn("makeSandbox")(function* makeSandbox() {
+const makeSandbox = Effect.fn(function* makeSandbox() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-principles-" });
@@ -71,7 +68,7 @@ const makeSandbox = Effect.fn("makeSandbox")(function* makeSandbox() {
   };
 });
 
-const makePluginsRepo = Effect.fn("makePluginsRepo")(function* makePluginsRepo(pluginsDir: string) {
+const makePluginsRepo = Effect.fn(function* makePluginsRepo(pluginsDir: string) {
   const path = yield* Path.Path;
   const pluginDir = path.join(pluginsDir, PRINCIPLES_PLUGIN);
   yield* writePlugin(pluginDir, MANIFEST_BODY);
@@ -79,7 +76,7 @@ const makePluginsRepo = Effect.fn("makePluginsRepo")(function* makePluginsRepo(p
   return pluginDir;
 });
 
-const usesHookCwd = Effect.fn("usesHookCwd")(function* usesHookCwd() {
+const usesHookCwd = Effect.fn(function* usesHookCwd() {
   const path = yield* Path.Path;
   const box = yield* makeSandbox();
   const empty = path.join(box.root, "empty");
@@ -91,42 +88,38 @@ const usesHookCwd = Effect.fn("usesHookCwd")(function* usesHookCwd() {
   expect([fromProject, fromEmpty]).toStrictEqual([true, false]);
 });
 
-const prefersClaudeProjectDir = Effect.fn("prefersClaudeProjectDir")(
-  function* prefersClaudeProjectDir() {
-    const path = yield* Path.Path;
-    const box = yield* makeSandbox();
-    const empty = path.join(box.root, "empty");
-    const pluginDir = yield* makePluginsRepo(path.join(box.root, "plugins"));
-    yield* writeJson(path.join(box.project, ".claude", "settings.json"), ENABLED);
-    yield* writeJson(path.join(box.geminiConfig, "plugins.json"), {
-      entries: [{ path: pluginDir }],
-    });
-    const env = { ...box.env, CLAUDE_PROJECT_DIR: empty };
+const prefersClaudeProjectDir = Effect.fn(function* prefersClaudeProjectDir() {
+  const path = yield* Path.Path;
+  const box = yield* makeSandbox();
+  const empty = path.join(box.root, "empty");
+  const pluginDir = yield* makePluginsRepo(path.join(box.root, "plugins"));
+  yield* writeJson(path.join(box.project, ".claude", "settings.json"), ENABLED);
+  yield* writeJson(path.join(box.geminiConfig, "plugins.json"), {
+    entries: [{ path: pluginDir }],
+  });
+  const env = { ...box.env, CLAUDE_PROJECT_DIR: empty };
 
-    const present = yield* withEnv(env, principlesPresent(box.project));
+  const present = yield* withEnv(env, principlesPresent(box.project));
 
-    expect(present).toBe(false);
-  },
-);
+  expect(present).toBe(false);
+});
 
-const detectsPluginsJsonEntries = Effect.fn("detectsPluginsJsonEntries")(
-  function* detectsPluginsJsonEntries() {
-    const path = yield* Path.Path;
-    const box = yield* makeSandbox();
-    const pluginDir = yield* makePluginsRepo(path.join(box.home, "skills", "plugins"));
-    const manifestFile = path.join(box.geminiConfig, "plugins.json");
+const detectsPluginsJsonEntries = Effect.fn(function* detectsPluginsJsonEntries() {
+  const path = yield* Path.Path;
+  const box = yield* makeSandbox();
+  const pluginDir = yield* makePluginsRepo(path.join(box.home, "skills", "plugins"));
+  const manifestFile = path.join(box.geminiConfig, "plugins.json");
 
-    yield* writeJson(manifestFile, { entries: [{ path: pluginDir }] });
-    const direct = yield* withEnv(box.env, principlesPresent(box.project));
+  yield* writeJson(manifestFile, { entries: [{ path: pluginDir }] });
+  const direct = yield* withEnv(box.env, principlesPresent(box.project));
 
-    yield* writeJson(manifestFile, { entries: [{ path: "~/skills/plugins" }] });
-    const scanned = yield* withEnv(box.env, principlesPresent(box.project));
+  yield* writeJson(manifestFile, { entries: [{ path: "~/skills/plugins" }] });
+  const scanned = yield* withEnv(box.env, principlesPresent(box.project));
 
-    expect([direct, scanned]).toStrictEqual([true, true]);
-  },
-);
+  expect([direct, scanned]).toStrictEqual([true, true]);
+});
 
-const honorsEntryFilters = Effect.fn("honorsEntryFilters")(function* honorsEntryFilters() {
+const honorsEntryFilters = Effect.fn(function* honorsEntryFilters() {
   const path = yield* Path.Path;
   const box = yield* makeSandbox();
   const pluginsDir = path.join(box.root, "plugins");
@@ -144,73 +137,63 @@ const honorsEntryFilters = Effect.fn("honorsEntryFilters")(function* honorsEntry
   expect([onlyOther, excluded]).toStrictEqual([false, false]);
 });
 
-const followsInheritsWithCycleGuard = Effect.fn("followsInheritsWithCycleGuard")(
-  function* followsInheritsWithCycleGuard() {
-    const path = yield* Path.Path;
-    const box = yield* makeSandbox();
-    const pluginsDir = path.join(box.root, "plugins");
-    yield* makePluginsRepo(pluginsDir);
-    const manifestFile = path.join(box.geminiConfig, "plugins.json");
-    const sharedFile = path.join(box.root, "shared", "plugins.json");
+const followsInheritsWithCycleGuard = Effect.fn(function* followsInheritsWithCycleGuard() {
+  const path = yield* Path.Path;
+  const box = yield* makeSandbox();
+  const pluginsDir = path.join(box.root, "plugins");
+  yield* makePluginsRepo(pluginsDir);
+  const manifestFile = path.join(box.geminiConfig, "plugins.json");
+  const sharedFile = path.join(box.root, "shared", "plugins.json");
 
-    yield* writeJson(sharedFile, {
-      entries: [{ path: pluginsDir, include_only: [PRINCIPLES_PLUGIN] }],
-      inherits: [{ path: manifestFile }],
-    });
-    yield* writeJson(manifestFile, { inherits: [{ path: sharedFile }] });
+  yield* writeJson(sharedFile, {
+    entries: [{ path: pluginsDir, include_only: [PRINCIPLES_PLUGIN] }],
+    inherits: [{ path: manifestFile }],
+  });
+  yield* writeJson(manifestFile, { inherits: [{ path: sharedFile }] });
 
-    const viaInherits = yield* withEnv(box.env, principlesPresent(box.project));
+  const viaInherits = yield* withEnv(box.env, principlesPresent(box.project));
 
-    expect(viaInherits).toBe(true);
-  },
-);
+  expect(viaInherits).toBe(true);
+});
 
-const checksStandardDirsAndToggles = Effect.fn("checksStandardDirsAndToggles")(
-  function* checksStandardDirsAndToggles() {
-    const path = yield* Path.Path;
-    const box = yield* makeSandbox();
-    yield* writePlugin(
-      path.join(box.geminiConfig, "plugins", PRINCIPLES_PLUGIN),
-      DISABLED_MANIFEST_BODY,
-    );
+const checksStandardDirsAndToggles = Effect.fn(function* checksStandardDirsAndToggles() {
+  const path = yield* Path.Path;
+  const box = yield* makeSandbox();
+  yield* writePlugin(
+    path.join(box.geminiConfig, "plugins", PRINCIPLES_PLUGIN),
+    DISABLED_MANIFEST_BODY,
+  );
 
-    const disabledByDefault = yield* withEnv(box.env, principlesPresent(box.project));
+  const disabledByDefault = yield* withEnv(box.env, principlesPresent(box.project));
 
-    yield* writeJson(path.join(box.geminiConfig, "config.json"), {
-      plugins: { [PRINCIPLES_PLUGIN]: { enabled: true } },
-    });
-    const enabledByConfig = yield* withEnv(box.env, principlesPresent(box.project));
+  yield* writeJson(path.join(box.geminiConfig, "config.json"), {
+    plugins: { [PRINCIPLES_PLUGIN]: { enabled: true } },
+  });
+  const enabledByConfig = yield* withEnv(box.env, principlesPresent(box.project));
 
-    yield* writeJson(path.join(box.project, ".agents", "plugins.json"), {
-      exclude: [PRINCIPLES_PLUGIN],
-    });
-    const hiddenByExclude = yield* withEnv(box.env, principlesPresent(box.project));
+  yield* writeJson(path.join(box.project, ".agents", "plugins.json"), {
+    exclude: [PRINCIPLES_PLUGIN],
+  });
+  const hiddenByExclude = yield* withEnv(box.env, principlesPresent(box.project));
 
-    expect([disabledByDefault, enabledByConfig, hiddenByExclude]).toStrictEqual([
-      false,
-      true,
-      false,
-    ]);
-  },
-);
+  expect([disabledByDefault, enabledByConfig, hiddenByExclude]).toStrictEqual([false, true, false]);
+});
 
-const respectsDisabledConfigToggle = Effect.fn("respectsDisabledConfigToggle")(
-  function* respectsDisabledConfigToggle() {
-    const path = yield* Path.Path;
-    const box = yield* makeSandbox();
-    const pluginDir = yield* makePluginsRepo(path.join(box.root, "plugins"));
-    yield* writeJson(path.join(box.geminiConfig, "plugins.json"), {
-      entries: [{ path: pluginDir }],
-    });
-    yield* writeJson(path.join(box.geminiConfig, "config.json"), {
-      plugins: { [PRINCIPLES_PLUGIN]: { enabled: false } },
-    });
+const respectsDisabledConfigToggle = Effect.fn(function* respectsDisabledConfigToggle() {
+  const path = yield* Path.Path;
+  const box = yield* makeSandbox();
+  const pluginDir = yield* makePluginsRepo(path.join(box.root, "plugins"));
+  yield* writeJson(path.join(box.geminiConfig, "plugins.json"), {
+    entries: [{ path: pluginDir }],
+  });
+  yield* writeJson(path.join(box.geminiConfig, "config.json"), {
+    plugins: { [PRINCIPLES_PLUGIN]: { enabled: false } },
+  });
 
-    const present = yield* withEnv(box.env, principlesPresent(box.project));
+  const present = yield* withEnv(box.env, principlesPresent(box.project));
 
-    expect(present).toBe(false);
-  },
-);
+  expect(present).toBe(false);
+});
 
 describe("principlesSwitch", () => {
   it("finds the plugin enabled in any settings layer", () => {

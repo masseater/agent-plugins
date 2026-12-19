@@ -47,7 +47,7 @@ const embedded = (
   });
 };
 
-const embeddedChunk = Effect.fn("embeddedChunk")(function* embeddedChunk(
+const embeddedChunk = Effect.fn(function* embeddedChunk(
   directory: string,
   vectors: Vectors,
   chunk: readonly Keyed<Skill>[],
@@ -62,7 +62,7 @@ const embeddedChunk = Effect.fn("embeddedChunk")(function* embeddedChunk(
   return next;
 });
 
-const pendingIn = Effect.fn("pendingIn")(function* pendingIn(cwd: string, vectors: Vectors) {
+const pendingIn = Effect.fn(function* pendingIn(cwd: string, vectors: Vectors) {
   const roots = yield* skillRoots(cwd);
   const skills = yield* findSkills(roots);
   const invocable = pipe(
@@ -73,7 +73,7 @@ const pendingIn = Effect.fn("pendingIn")(function* pendingIn(cwd: string, vector
   return missing(keyedSkills, vectors);
 });
 
-const stepped = Effect.fn("stepped")(function* stepped(
+const stepped = Effect.fn(function* stepped(
   directory: string,
   current: Ref.Ref<Vectors>,
   chunk: readonly Keyed<Skill>[],
@@ -83,7 +83,7 @@ const stepped = Effect.fn("stepped")(function* stepped(
   yield* Ref.set(current, next);
 });
 
-const indexed = Effect.fn("indexed")(function* indexed(directory: string, cwd: string) {
+const indexed = Effect.fn(function* indexed(directory: string, cwd: string) {
   const vectors = yield* readVectors(directory);
   const pending = yield* pendingIn(cwd, vectors);
   const current = yield* Ref.make(vectors);
@@ -94,7 +94,7 @@ const indexed = Effect.fn("indexed")(function* indexed(directory: string, cwd: s
   );
 });
 
-const indexSkills = Effect.fn("indexSkills")(
+const indexSkills = Effect.fn(
   function* indexSkills({ cwd }: { readonly cwd: string }) {
     const directory = yield* stateDirectory();
     const now = yield* Clock.currentTimeMillis;

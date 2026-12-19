@@ -8,18 +8,18 @@ const sequential = { concurrency: 1 } as const;
 const FIRST = 0;
 
 /** @internal */
-export const existing = Effect.fn("existing")(function* existing(file: string) {
+export const existing = Effect.fn(function* existing(file: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.exists(file).pipe(Effect.orElseSucceed(() => false));
 });
 
 /** @internal */
-export const readText = Effect.fn("readText")(function* readText(file: string) {
+export const readText = Effect.fn(function* readText(file: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
 });
 
-const sectionOf = Effect.fn("sectionOf")(function* sectionOf(root: string, file: string) {
+const sectionOf = Effect.fn(function* sectionOf(root: string, file: string) {
   const path = yield* Path.Path;
   const absolute = path.join(root, file);
   const present = yield* existing(absolute);
@@ -31,7 +31,7 @@ const sectionOf = Effect.fn("sectionOf")(function* sectionOf(root: string, file:
 });
 
 /** @internal */
-export const sectionsOf = Effect.fn("sectionsOf")(function* sectionsOf(
+export const sectionsOf = Effect.fn(function* sectionsOf(
   repository: Repository,
   files: readonly string[],
   limit: number,

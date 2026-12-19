@@ -95,9 +95,7 @@ const bundleErrorDetail = (error: unknown): string => {
   );
 };
 
-const packageDirectory = Effect.fn("packageDirectory")(function* packageDirectory(
-  request: VendorRequest,
-) {
+const packageDirectory = Effect.fn(function* packageDirectory(request: VendorRequest) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const base = path.join(request.from, PACKAGE_FILE);
@@ -146,7 +144,7 @@ const vendorPlugin = (requests: readonly VendorRequest[]): VirtualPlugin => {
   };
 };
 
-const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(
+const runtimeFiles = Effect.fn(function* runtimeFiles(
   requests: Arr.NonEmptyReadonlyArray<VendorRequest>,
 ) {
   const built = yield* Effect.tryPromise({
@@ -183,9 +181,7 @@ const runtimeFiles = Effect.fn("runtimeFiles")(function* runtimeFiles(
 });
 
 /** @internal */
-export const vendorFiles = Effect.fn("vendorFiles")(function* vendorFiles(
-  requests: readonly VendorRequest[],
-) {
+export const vendorFiles = Effect.fn(function* vendorFiles(requests: readonly VendorRequest[]) {
   yield* Effect.forEach(requests, packageDirectory, { concurrency: 1, discard: true });
   const runtime = yield* pipe(
     requests,

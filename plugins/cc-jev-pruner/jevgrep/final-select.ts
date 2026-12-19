@@ -71,7 +71,7 @@ const stored = (
     selectedPaths: { ...final.selectedPaths, [candidate.path]: true as const },
   }));
 
-const selectCandidate = Effect.fn("selectCandidate")(function* selectCandidate(
+const selectCandidate = Effect.fn(function* selectCandidate(
   stage: Stage,
   candidate: Candidate,
   evidence: Option.Option<readonly Evidence[]>,
@@ -99,7 +99,7 @@ const selectCandidate = Effect.fn("selectCandidate")(function* selectCandidate(
   });
 });
 
-const selectAll = Effect.fn("selectAll")(function* selectAll(
+const selectAll = Effect.fn(function* selectAll(
   stage: Stage,
   evidence: Option.Option<readonly Evidence[]>,
 ) {
@@ -127,7 +127,7 @@ const evidenceOf = (stage: Stage, final: Final): readonly Evidence[] =>
     ),
   );
 
-export const selectEvidence = Effect.fn("selectEvidence")(function* selectEvidence(stage: Stage) {
+export const selectEvidence = Effect.fn(function* selectEvidence(stage: Stage) {
   yield* selectAll(stage, Option.none());
   const final = yield* Ref.get(stage.final);
   const progress = yield* progressOf(stage.retrieval);

@@ -62,10 +62,7 @@ export interface Planned {
   readonly requests: readonly ScoringRequest[];
 }
 
-export const planned = Effect.fn("planned")(function* planned(
-  attempt: Attempt,
-  prepared: Prepared,
-) {
+export const planned = Effect.fn(function* planned(attempt: Attempt, prepared: Prepared) {
   const { input, options, budget } = attempt;
   const split = yield* splitHistory(
     input.messages,

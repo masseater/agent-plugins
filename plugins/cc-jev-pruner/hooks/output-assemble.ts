@@ -148,11 +148,7 @@ const retainedChars = (assembling: Assembling, work: Work): number =>
     fixed: work.fixed,
   });
 
-const shrinkOne = Effect.fn("shrinkOne")(function* shrinkOne(
-  assembling: Assembling,
-  work: Work,
-  index: number,
-) {
+const shrinkOne = Effect.fn(function* shrinkOne(assembling: Assembling, work: Work, index: number) {
   const chunk = Option.getOrThrow(Arr.get(assembling.chunks, index));
   const remaining = yield* Ref.get(assembling.budget);
   const refined = yield* shrinkChunk(assembling.shrinking, {
@@ -170,10 +166,7 @@ interface Shrunk {
   readonly work: Work;
 }
 
-const shrinkToBudget = Effect.fn("shrinkToBudget")(function* shrinkToBudget(
-  assembling: Assembling,
-  start: Work,
-) {
+const shrinkToBudget = Effect.fn(function* shrinkToBudget(assembling: Assembling, start: Work) {
   let work = start;
   for (const index of candidatesOf(assembling, start.kept)) {
     const remaining = yield* Ref.get(assembling.budget);
@@ -224,7 +217,7 @@ const shrunkWithin = (
 const overBudget = (assembling: Assembling, text: string): boolean =>
   assembling.maxChars > NONE && Str.length(text) > assembling.maxChars;
 
-export const assemble = Effect.fn("assemble")(function* assemble(assembling: Assembling) {
+export const assemble = Effect.fn(function* assemble(assembling: Assembling) {
   const start: Work = { kept: keptAtStart(assembling), shrunk: new Map(), fixed: new Map() };
   if (overBudget(assembling, rendered(assembling, assembling.omitted, start.shrunk))) {
     return unfit(assembling, "budget_unfit");

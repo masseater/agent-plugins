@@ -12,13 +12,11 @@ const PRINCIPLE = "/r/plugins/mstyle-principles/skills/principle-measure/SKILL.m
 const ENABLE =
   "<command-message>mstyle-principles:do-principle</command-message>\n<command-name>/mstyle-principles:do-principle</command-name>\n<command-args>enable</command-args>";
 
-const promptLine = Effect.fn("promptLine")(function* promptLine(content: string) {
+const promptLine = Effect.fn(function* promptLine(content: string) {
   return yield* encodeJson({ type: "user", message: { role: "user", content } });
 });
 
-const transcriptWith = Effect.fn("transcriptWith")(function* transcriptWith(
-  prompts: readonly string[],
-) {
+const transcriptWith = Effect.fn(function* transcriptWith(prompts: readonly string[]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-principles-" });
@@ -28,7 +26,7 @@ const transcriptWith = Effect.fn("transcriptWith")(function* transcriptWith(
   return file;
 });
 
-const guarded = Effect.fn("guarded")(function* guarded(prompts: readonly string[]) {
+const guarded = Effect.fn(function* guarded(prompts: readonly string[]) {
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const fs = yield* FileSystem.FileSystem;

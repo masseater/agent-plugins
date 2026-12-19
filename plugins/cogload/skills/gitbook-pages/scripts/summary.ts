@@ -54,7 +54,7 @@ const firstLinkOf = (item: ListItem): Option.Option<Link> => {
 const entriesFromList = (list: List): Effect.Effect<readonly Entry[], DocumentError> =>
   Effect.forEach(
     list.children,
-    Effect.fn("entryFromListItem")(function* entryFromListItem(item: ListItem) {
+    Effect.fn(function* entryFromListItem(item: ListItem) {
       const link = firstLinkOf(item);
       if (Option.isNone(link)) {
         return Option.none<Entry>();
@@ -91,7 +91,7 @@ const appendGroupEntries = (
   ];
 };
 
-const stepSummary = Effect.fn("stepSummary")(function* stepSummary(
+const stepSummary = Effect.fn(function* stepSummary(
   state: Summary,
   node: ReturnType<typeof fromMarkdown>["children"][number],
 ) {
@@ -112,7 +112,7 @@ const stepSummary = Effect.fn("stepSummary")(function* stepSummary(
   return state;
 });
 
-export const parseSummary = Effect.fn("parseSummary")(function* parseSummary(text: string) {
+export const parseSummary = Effect.fn(function* parseSummary(text: string) {
   const tree = fromMarkdown(Str.replaceAll("\r\n", "\n")(text));
   const summary = yield* Effect.reduce(
     tree.children,

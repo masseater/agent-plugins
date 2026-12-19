@@ -29,10 +29,7 @@ const TABLE = Effect.gen(function* table() {
 });
 
 /** @internal */
-export const readMessage = Effect.fn("readMessage")(function* readMessage(
-  store: Store,
-  messageId: string,
-) {
+export const readMessage = Effect.fn(function* readMessage(store: Store, messageId: string) {
   const read = Effect.gen(function* reading() {
     const sql = yield* TABLE;
     const one = SqlSchema.findOneOption({
@@ -54,7 +51,7 @@ export const readMessage = Effect.fn("readMessage")(function* readMessage(
 });
 
 /** @internal */
-export const writeMessage = Effect.fn("writeMessage")(function* writeMessage(
+export const writeMessage = Effect.fn(function* writeMessage(
   store: Store,
   messageId: string,
   state: MessageState,
@@ -70,7 +67,7 @@ export const writeMessage = Effect.fn("writeMessage")(function* writeMessage(
 });
 
 /** @internal */
-export const pruneMessages = Effect.fn("pruneMessages")(function* pruneMessages(store: Store) {
+export const pruneMessages = Effect.fn(function* pruneMessages(store: Store) {
   const now = yield* Clock.currentTimeMillis;
   const oldest = now - Duration.toMillis(MESSAGE_LIFETIME);
   const pruned = Effect.gen(function* pruning() {

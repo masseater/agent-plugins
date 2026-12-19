@@ -33,10 +33,7 @@ const InjectedSpool = Schema.Struct({
 const SpoolLine = Schema.Union([ToolSpool, SkillSpool, InjectedSpool]);
 const decodeSpool = Schema.decodeUnknownOption(Schema.fromJsonString(SpoolLine));
 
-const spooledEvent = Effect.fn("spooledEvent")(function* spooledEvent(
-  repositories: Repositories,
-  line: string,
-) {
+const spooledEvent = Effect.fn(function* spooledEvent(repositories: Repositories, line: string) {
   const event = decodeSpool(line);
   if (Option.isNone(event)) {
     return Option.none<TelemetryEvent>();
@@ -49,7 +46,7 @@ const spooledEvent = Effect.fn("spooledEvent")(function* spooledEvent(
   return Option.some<TelemetryEvent>({ at, kind: "tool", tool, targets });
 });
 
-const resolvedTargets = Effect.fn("resolvedTargets")(function* resolvedTargets(
+const resolvedTargets = Effect.fn(function* resolvedTargets(
   repositories: Repositories,
   event: TelemetryEvent,
 ) {
@@ -65,7 +62,7 @@ const resolvedTargets = Effect.fn("resolvedTargets")(function* resolvedTargets(
 });
 
 /** @internal */
-export const batchEvents = Effect.fn("batchEvents")(function* batchEvents(
+export const batchEvents = Effect.fn(function* batchEvents(
   repositories: Repositories,
   spool: string,
   transcript: string,

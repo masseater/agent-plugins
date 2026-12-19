@@ -44,7 +44,7 @@ const MILLISECONDS = 1000;
 /** @hime5 mstyle.mstyle.approvals.sequential */
 const sequential = { concurrency: 1 } as const;
 
-const firstTry = Effect.fn("firstTry")(function* firstTry(job: Job, index: number) {
+const firstTry = Effect.fn(function* firstTry(job: Job, index: number) {
   const outcome = yield* Effect.result(attempt(job, Option.none(), RETRIES));
   if (Result.isSuccess(outcome)) {
     yield* say("DONE", job.label);
@@ -72,7 +72,7 @@ const without = (state: State, item: Pending): State => ({
   ),
 });
 
-const unfinishedAs = Effect.fn("unfinishedAs")(function* unfinishedAs(
+const unfinishedAs = Effect.fn(function* unfinishedAs(
   writing: Writing,
   item: Pending,
   line: string,
@@ -84,7 +84,7 @@ const unfinishedAs = Effect.fn("unfinishedAs")(function* unfinishedAs(
   yield* say(line, item.job.label);
 });
 
-const finished = Effect.fn("finished")(function* finished(
+const finished = Effect.fn(function* finished(
   writing: Writing,
   item: Pending,
   [value, note]: readonly [unknown, string],
@@ -96,18 +96,14 @@ const finished = Effect.fn("finished")(function* finished(
   yield* say("DONE", `${item.job.label}${note}`);
 });
 
-const reused = Effect.fn("reused")(function* reused(writing: Writing, other: Pending) {
+const reused = Effect.fn(function* reused(writing: Writing, other: Pending) {
   const outcome = yield* Effect.result(attempt(other.job, Option.none(), NO_RETRY));
   if (Result.isSuccess(outcome)) {
     yield* finished(writing, other, [outcome.success, " (no approval needed)"]);
   }
 });
 
-const written = Effect.fn("written")(function* written(
-  writing: Writing,
-  item: Pending,
-  token: string,
-) {
+const written = Effect.fn(function* written(writing: Writing, item: Pending, token: string) {
   yield* pace;
   const outcome = yield* Effect.result(attempt(item.job, Option.some(token), RETRIES));
   if (Result.isFailure(outcome)) {
@@ -119,7 +115,7 @@ const written = Effect.fn("written")(function* written(
   yield* Effect.forEach(state.open, (other) => reused(writing, other), sequential);
 });
 
-const visited = Effect.fn("visited")(function* visited(writing: Writing, item: Pending) {
+const visited = Effect.fn(function* visited(writing: Writing, item: Pending) {
   const state = yield* Ref.get(writing.state);
   if (!isOpen(state, item)) {
     return;
@@ -146,7 +142,7 @@ const rounds = (writing: Writing): Effect.Effect<void> =>
     yield* rounds(writing);
   });
 
-const announced = Effect.fn("announced")(function* announced(pending: readonly Pending[]) {
+const announced = Effect.fn(function* announced(pending: readonly Pending[]) {
   yield* Effect.forEach(
     pending,
     (item) => say("APPROVAL", `${item.approval.url} ${item.job.label}`),
@@ -163,7 +159,7 @@ const isDone = (first: First): first is Done => "_tag" in first;
 
 const indexOf = ([index]: readonly [number, unknown]): number => index;
 
-const leftOf = Effect.fn("leftOf")(function* leftOf(state: State) {
+const leftOf = Effect.fn(function* leftOf(state: State) {
   yield* Effect.forEach(state.open, (item) => say("EXPIRED", item.job.label), sequential);
   const unfinished = [
     ...state.unfinished,
@@ -191,7 +187,7 @@ const valuesOf = (firsts: readonly First[], state: State): readonly unknown[] =>
     Arr.map(([, value]) => value),
   );
 
-export const writeAll = Effect.fn("writeAll")(function* writeAll(
+export const writeAll = Effect.fn(function* writeAll(
   session: Session,
   options: Options,
   jobs: readonly Job[],
@@ -207,11 +203,7 @@ export const writeAll = Effect.fn("writeAll")(function* writeAll(
   return valuesOf(firsts, last);
 });
 
-export const write = Effect.fn("write")(function* write(
-  session: Session,
-  options: Options,
-  job: Job,
-) {
+export const write = Effect.fn(function* write(session: Session, options: Options, job: Job) {
   const values = yield* writeAll(session, options, [job]);
   return Arr.head(values);
 });

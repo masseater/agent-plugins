@@ -1,6 +1,6 @@
+import { allSimpleCommands, programOf } from "@r_masseater/node-repo/shell-commands";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-import { allSimpleCommands, programOf } from "./shell-commands.ts";
 import { denial } from "./tool-call.ts";
 import type { HookOutput, ToolCall } from "./tool-call.ts";
 

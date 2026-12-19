@@ -208,9 +208,7 @@ export const readSession = (text: string): SessionView => {
 };
 
 /** @internal */
-export const readSessionFile = Effect.fn("readSessionFile")(function* readSessionFile(
-  file: string,
-) {
+export const readSessionFile = Effect.fn(function* readSessionFile(file: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readFileString(file).pipe(
     Effect.map(readSession),

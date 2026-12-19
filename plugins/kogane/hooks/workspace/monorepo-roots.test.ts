@@ -4,7 +4,7 @@ import { Effect, FileSystem, Path } from "effect";
 
 import { monorepoRoots } from "./monorepo-roots.ts";
 
-const plainDirectory = Effect.fn("plainDirectory")(function* plainDirectory() {
+const plainDirectory = Effect.fn(function* plainDirectory() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "kogane-roots-" });

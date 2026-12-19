@@ -65,10 +65,7 @@ export interface Work {
   readonly clones: Clones;
 }
 
-const materialize = Effect.fn("materialize")(function* materialize(
-  work: Work,
-  units: readonly Unit[],
-) {
+const materialize = Effect.fn(function* materialize(work: Work, units: readonly Unit[]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.remove(work.dir, { recursive: true }).pipe(Effect.ignore);
@@ -100,7 +97,7 @@ const materialize = Effect.fn("materialize")(function* materialize(
   );
 });
 
-const runFallow = Effect.fn("runFallow")(function* runFallow(work: Work, files: readonly string[]) {
+const runFallow = Effect.fn(function* runFallow(work: Work, files: readonly string[]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const index = yield* Ref.getAndUpdate(work.counter, Num.increment);
@@ -150,10 +147,7 @@ const runEmbedded = (
   );
 
 /** @internal */
-export const compareGroup = Effect.fn("compareGroup")(function* compareGroup(
-  work: Work,
-  units: readonly Unit[],
-) {
+export const compareGroup = Effect.fn(function* compareGroup(work: Work, units: readonly Unit[]) {
   yield* materialize(work, units);
   const { completion, report } = yield* runEmbedded(work, [], ONE);
   const where = pipe(
@@ -174,7 +168,7 @@ export const compareGroup = Effect.fn("compareGroup")(function* compareGroup(
 });
 
 /** @internal */
-export const warm = Effect.fn("warm")(function* warm(work: Work, target: Unit) {
+export const warm = Effect.fn(function* warm(work: Work, target: Unit) {
   const seed = Arr.get(target.files, FIRST);
   if (Option.isNone(seed)) {
     return [];
@@ -196,7 +190,7 @@ export interface Counter {
 
 const keyOf = (unit: Unit): string => Arr.join([unit.repo, unit.dir, String(unit.shallow)], "\0");
 
-const probe = Effect.fn("probe")(function* probe(counter: Counter, unit: Unit) {
+const probe = Effect.fn(function* probe(counter: Counter, unit: Unit) {
   yield* materialize(counter.work, [unit]);
   const { completion } = yield* runFallow(counter.work, [PROBE_FILE]);
   yield* Ref.update(
@@ -207,7 +201,7 @@ const probe = Effect.fn("probe")(function* probe(counter: Counter, unit: Unit) {
 });
 
 /** @internal */
-export const countOf = Effect.fn("countOf")(function* countOf(counter: Counter, unit: Unit) {
+export const countOf = Effect.fn(function* countOf(counter: Counter, unit: Unit) {
   const counts = yield* Ref.get(counter.counts);
   const known = Option.fromUndefinedOr(counts.get(keyOf(unit)));
   if (Option.isSome(known)) {

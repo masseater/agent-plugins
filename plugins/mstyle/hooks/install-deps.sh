@@ -6,8 +6,41 @@ wait_seconds="${HOOK_DEPS_WAIT_SECONDS:-8}"
 export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-${data:-$root}/compile-cache}" NODE_USE_ENV_PROXY=1
 export NO_PROXY="localhost,127.0.0.1${NO_PROXY:+,$NO_PROXY}"
 
+inputs() {
+  cat "$root/package.json" "$root/hooks/install-deps.sh" "$root"/hooks/patches/* 2>/dev/null
+}
+
 installed() {
-  [ -d "$data/node_modules" ] && cmp -s "$root/package.json" "$data/installed.json"
+  [ -d "$data/node_modules" ] && inputs | cmp -s - "$data/installed.txt"
+}
+
+workspace() {
+  cat <<'PNPM_WORKSPACE'
+allowBuilds:
+  '@anthropic-ai/claude-code': true
+  '@openrouter/sdk': false
+  '@r_masseater/vite-plus-adopt': true
+  onnxruntime-node: false
+  protobufjs: false
+  tree-sitter-go: false
+  tree-sitter-python: false
+  tree-sitter-rust: false
+allowUnusedPatches: true
+patchedDependencies:
+  fallow-type-aware@3.54.0: patches/fallow-type-aware-3.54.0.patch
+registry: https://npm.flatt.tech/
+PNPM_WORKSPACE
+}
+
+install() {
+  cp "$root/package.json" "$data/package.json"
+  workspace > "$data/pnpm-workspace.yaml"
+  rm -rf "$data/patches"
+  if [ -d "$root/hooks/patches" ]; then
+    cp -R "$root/hooks/patches" "$data/patches"
+  fi
+  pnpm install --prod --no-frozen-lockfile --dir "$data" >/dev/null &&
+    inputs > "$data/installed.txt"
 }
 
 provide() {
@@ -18,9 +51,7 @@ provide() {
     rm -rf "$lock"
   fi
   if mkdir "$lock" 2>/dev/null; then
-    cp "$root/package.json" "$data/package.json"
-    npm install --omit=dev --no-audit --no-fund --no-package-lock --prefix "$data" >/dev/null &&
-      cp "$root/package.json" "$data/installed.json"
+    install
     rm -rf "$lock"
   else
     tries=$((wait_seconds * 5))

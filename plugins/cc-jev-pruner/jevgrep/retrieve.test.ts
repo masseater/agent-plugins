@@ -35,7 +35,7 @@ const POLICY = { hidden: false, noIgnore: false, includeDependencies: false, exc
 /** @hime5 cc-jev-pruner.jevgrep-retrieve-test.test-services */
 const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto, ParsingLive);
 
-const fakeEvaluator = Effect.fn("fakeEvaluator")(function* fakeEvaluator() {
+const fakeEvaluator = Effect.fn(function* fakeEvaluator() {
   const requests = yield* Ref.make(NONE);
   const evaluator: Evaluator = {
     evaluate: (request) => {
@@ -55,7 +55,7 @@ const fakeEvaluator = Effect.fn("fakeEvaluator")(function* fakeEvaluator() {
   return evaluator;
 });
 
-const repository = Effect.fn("repository")(function* repository() {
+const repository = Effect.fn(function* repository() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "jevgrep-" });

@@ -96,7 +96,7 @@ export const npmFailure = (reason: string): NpmFailed =>
 export const npmCall = <Value>(run: () => Promise<Value>): Effect.Effect<Value, NpmFailed> =>
   Effect.tryPromise({ try: run, catch: failedOf });
 
-export const say = Effect.fn("say")(function* say(kind: string, text: string) {
+export const say = Effect.fn(function* say(kind: string, text: string) {
   const now = yield* DateTime.now;
   yield* Console.log(`${DateTime.formatIso(now)} ${kind} ${text}`);
 });
@@ -131,14 +131,14 @@ const loaded = <Value>(
     ),
   );
 
-const npmRequire = Effect.fn("npmRequire")(function* npmRequire() {
+const npmRequire = Effect.fn(function* npmRequire() {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const path = yield* Path.Path;
   const root = yield* spawner.string(ChildProcess.make("npm", ["root", "-g"]));
   return createRequire(path.join(Str.trim(root), "npm", "package.json"));
 });
 
-const settings = Effect.fn("settings")(function* settings() {
+const settings = Effect.fn(function* settings() {
   const path = yield* Path.Path;
   const registry = yield* Config.String("NPM_WEB_REGISTRY").pipe(
     Config.withDefault("https://registry.npmjs.org/"),
@@ -151,7 +151,7 @@ const settings = Effect.fn("settings")(function* settings() {
 });
 
 /** @internal */
-export const sessionOf = Effect.fn("sessionOf")(function* sessionOf() {
+export const sessionOf = Effect.fn(function* sessionOf() {
   const path = yield* Path.Path;
   const fs = yield* FileSystem.FileSystem;
   const { registry, dir } = yield* settings();
@@ -172,10 +172,7 @@ export const sessionOf = Effect.fn("sessionOf")(function* sessionOf() {
 });
 
 /** @internal */
-export const optionsFor = Effect.fn("optionsFor")(function* optionsFor(
-  session: Session,
-  npmCommand: string,
-) {
+export const optionsFor = Effect.fn(function* optionsFor(session: Session, npmCommand: string) {
   const fs = yield* FileSystem.FileSystem;
   const present = yield* fs.exists(session.npmrc);
   if (!present) {

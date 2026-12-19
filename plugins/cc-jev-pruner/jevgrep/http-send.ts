@@ -20,7 +20,7 @@ const requestOf = (request: SystemOneRequest): HttpClientRequest.HttpClientReque
   );
 
 /** @internal */
-export const makeHttpSend = Effect.fn("makeHttpSend")(function* makeHttpSend() {
+export const makeHttpSend = Effect.fn(function* makeHttpSend() {
   const client = yield* HttpClient.HttpClient;
   const send: Send = (request) =>
     Effect.gen(function* sent() {

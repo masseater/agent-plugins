@@ -21,7 +21,7 @@ export const makeRuleCache: Effect.Effect<RuleCache> = Ref.make<
 export const isNotFound = (failure: { readonly reason: unknown }): boolean =>
   Predicate.isTagged(failure.reason, "NotFound");
 
-const loadRules = Effect.fn("loadRules")(function* loadRules(file: string) {
+const loadRules = Effect.fn(function* loadRules(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const info = yield* fs.lstat(file);
   if (info.type !== "File" || Number(info.size) > MAX_IGNORE_BYTES) {
@@ -31,7 +31,7 @@ const loadRules = Effect.fn("loadRules")(function* loadRules(file: string) {
   return Option.some(ignore().add(text));
 });
 
-const cachedRules = Effect.fn("cachedRules")(function* cachedRules(cache: RuleCache, file: string) {
+const cachedRules = Effect.fn(function* cachedRules(cache: RuleCache, file: string) {
   const known = Option.fromUndefinedOr((yield* Ref.get(cache)).get(file));
   if (Option.isSome(known)) {
     return known.value;
@@ -44,7 +44,7 @@ const cachedRules = Effect.fn("cachedRules")(function* cachedRules(cache: RuleCa
 });
 
 /** @internal */
-export const scopeAt = Effect.fn("scopeAt")(function* scopeAt(cache: RuleCache, directory: string) {
+export const scopeAt = Effect.fn(function* scopeAt(cache: RuleCache, directory: string) {
   const path = yield* Path.Path;
   const git = yield* cachedRules(cache, path.join(directory, ".gitignore"));
   const search = yield* cachedRules(cache, path.join(directory, ".ignore"));
@@ -52,9 +52,7 @@ export const scopeAt = Effect.fn("scopeAt")(function* scopeAt(cache: RuleCache, 
 });
 
 /** @internal */
-export const startsRepository = Effect.fn("startsRepository")(function* startsRepository(
-  directory: string,
-) {
+export const startsRepository = Effect.fn(function* startsRepository(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fs.exists(path.join(directory, ".git"));

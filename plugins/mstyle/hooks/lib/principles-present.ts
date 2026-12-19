@@ -98,9 +98,7 @@ const envString = (name: string): Config.Config<Option.Option<string>> =>
   Config.option(Config.String(name)).pipe(Config.map(nonEmptyText));
 
 /** @internal */
-export const settingsFiles = Effect.fn("settingsFiles")(function* settingsFiles(
-  dirs: SettingsDirs,
-) {
+export const settingsFiles = Effect.fn(function* settingsFiles(dirs: SettingsDirs) {
   const path = yield* Path.Path;
   return [
     path.join(dirs.configDir, "settings.json"),
@@ -116,12 +114,12 @@ const fallbackProjectDir = (cwd: string | undefined): string =>
     Option.getOrElse(() => process.cwd()),
   );
 
-const readHomeDir = Effect.fn("readHomeDir")(function* readHomeDir() {
+const readHomeDir = Effect.fn(function* readHomeDir() {
   const envHome = yield* envString("HOME");
   return Option.getOrElse(envHome, () => homedir());
 });
 
-const resolvedDirs = Effect.fn("resolvedDirs")(function* resolvedDirs(cwd?: string) {
+const resolvedDirs = Effect.fn(function* resolvedDirs(cwd?: string) {
   const path = yield* Path.Path;
   const homeDir = yield* readHomeDir();
   const claudeConfig = yield* envString("CLAUDE_CONFIG_DIR");
@@ -139,12 +137,12 @@ const resolvedDirs = Effect.fn("resolvedDirs")(function* resolvedDirs(cwd?: stri
   };
 });
 
-const readLayer = Effect.fn("readLayer")(function* readLayer(file: string) {
+const readLayer = Effect.fn(function* readLayer(file: string) {
   const found = yield* readJsonFile(file);
   return Option.getOrElse(found, (): unknown => ({}));
 });
 
-const syncedManifests = Effect.fn("syncedManifests")(function* syncedManifests(configDir: string) {
+const syncedManifests = Effect.fn(function* syncedManifests(configDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = path.join(configDir, PLUGINS_DIR, "synced");
@@ -159,9 +157,7 @@ const syncedManifests = Effect.fn("syncedManifests")(function* syncedManifests(c
 });
 
 /** @internal */
-export const principlesPresent = Effect.fn("principlesPresent")(function* principlesPresent(
-  cwd?: string,
-) {
+export const principlesPresent = Effect.fn(function* principlesPresent(cwd?: string) {
   const dirs = yield* resolvedDirs(cwd);
   if (!dirs.claudeProjectSet) {
     const inAntigravity = yield* antigravityPluginPresent(PRINCIPLES_PLUGIN, {

@@ -63,7 +63,7 @@ export type InvokedState = typeof InvokedSkills.Type;
 export const NO_SKILLS: InvokedState = { offset: 0, order: 0, pending: {}, skills: {} };
 
 /** @internal */
-export const shaOf = Effect.fn("shaOf")(function* shaOf(text: string) {
+export const shaOf = Effect.fn(function* shaOf(text: string) {
   const digest = yield* Digest.Digest;
   const bytes = new TextEncoder().encode(text);
   const hex = yield* digest.digestHex(Digest.sha256, bytes);
@@ -84,7 +84,7 @@ const askedBefore = (state: InvokedState, key: string): Partial<Pick<Invoked, "a
     Option.match({ onNone: () => ({}), onSome: (asked) => ({ asked }) }),
   );
 
-const deliver = Effect.fn("deliver")(function* deliver(state: InvokedState, delivery: Delivery) {
+const deliver = Effect.fn(function* deliver(state: InvokedState, delivery: Delivery) {
   const { dir, body } = delivery.delivered;
   const sha = yield* shaOf(portable(body, dir));
   const key = keyOf(dir);
@@ -100,7 +100,7 @@ const deliver = Effect.fn("deliver")(function* deliver(state: InvokedState, deli
   return { ...state, order, skills: Rec.set(state.skills, key, entry) } satisfies InvokedState;
 });
 
-const deliverAll = Effect.fn("deliverAll")(function* deliverAll(
+const deliverAll = Effect.fn(function* deliverAll(
   state: InvokedState,
   deliveries: readonly Delivery[],
 ) {
@@ -136,7 +136,7 @@ const called = (state: InvokedState, line: AssistantLine): InvokedState => {
   return { ...state, pending };
 };
 
-const loaded = Effect.fn("loaded")(function* loaded(state: InvokedState, line: MetaLine) {
+const loaded = Effect.fn(function* loaded(state: InvokedState, line: MetaLine) {
   const delivered = deliveredOf(textOfContent(line.message.content));
   if (Option.isNone(delivered)) {
     return state;
@@ -237,7 +237,7 @@ const markerDeliveries = (uuid: string, attachment: HookContext): readonly Deliv
     Arr.flatMap((text) => markersIn(text, uuid)),
   );
 
-const applyLine = Effect.fn("applyLine")(function* applyLine(state: InvokedState, line: Line) {
+const applyLine = Effect.fn(function* applyLine(state: InvokedState, line: Line) {
   if (line.type === "assistant") {
     return called(state, line);
   }
@@ -261,10 +261,7 @@ const worthDecoding = (line: string): boolean =>
   );
 
 /** @internal */
-export const scanLines = Effect.fn("scanLines")(function* scanLines(
-  state: InvokedState,
-  text: string,
-) {
+export const scanLines = Effect.fn(function* scanLines(state: InvokedState, text: string) {
   const lines = pipe(Str.split("\n")(text), Arr.filter(worthDecoding));
   return yield* Effect.reduce(
     lines,

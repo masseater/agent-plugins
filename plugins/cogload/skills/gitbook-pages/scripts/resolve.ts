@@ -47,11 +47,7 @@ const sanitizeAssetName = (asset: string): string => {
   return trimmed;
 };
 
-const assetLink = Effect.fn("assetLink")(function* assetLink(
-  place: Place,
-  href: string,
-  target: string,
-) {
+const assetLink = Effect.fn(function* assetLink(place: Place, href: string, target: string) {
   const path = yield* Path.Path;
   const asset = yield* resolveInside(place.here, target, place.source);
   const published = `assets/${sanitizeAssetName(asset)}`;
@@ -62,7 +58,7 @@ const assetLink = Effect.fn("assetLink")(function* assetLink(
   } satisfies Resolved;
 });
 
-const pageLink = Effect.fn("pageLink")(function* pageLink(
+const pageLink = Effect.fn(function* pageLink(
   place: Place,
   href: string,
   parts: readonly string[],
@@ -85,10 +81,7 @@ const pageLink = Effect.fn("pageLink")(function* pageLink(
 });
 
 /** @internal */
-export const resolveHref = Effect.fn("resolveHref")(function* resolveHref(
-  place: Place,
-  href: string,
-) {
+export const resolveHref = Effect.fn(function* resolveHref(place: Place, href: string) {
   yield* safeLink(href, place.source);
   if (isExternalLink(href) || isLocalHref(href)) {
     return { href, target: href, asset: Option.none() } satisfies Resolved;
@@ -112,7 +105,7 @@ export interface Links {
 const sequential = { concurrency: 1 } as const;
 
 /** @internal */
-export const resolveLinks = Effect.fn("resolveLinks")(function* resolveLinks(
+export const resolveLinks = Effect.fn(function* resolveLinks(
   place: Place,
   blocks: readonly Block[],
 ) {

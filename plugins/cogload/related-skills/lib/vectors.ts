@@ -56,7 +56,7 @@ export interface Keyed<Item extends Skill> {
   readonly key: string;
 }
 
-const keyOf = Effect.fn("keyOf")(function* keyOf(skill: Skill) {
+const keyOf = Effect.fn(function* keyOf(skill: Skill) {
   const digest = yield* Digest.Digest;
   const { title, text } = documentOf(skill);
   const bytes = new TextEncoder().encode(`${title}\n${text}`);
@@ -92,7 +92,7 @@ const vectorStore = Effect.gen(function* vectorStoreOf() {
 });
 
 /** @internal */
-export const readVectors = Effect.fn("readVectors")(function* readVectors(directory: string) {
+export const readVectors = Effect.fn(function* readVectors(directory: string) {
   const read = vectorStore.pipe(Effect.flatMap((store) => store.get(KEY)));
   return yield* inState(directory, read).pipe(
     Effect.map(
@@ -108,10 +108,7 @@ export const readVectors = Effect.fn("readVectors")(function* readVectors(direct
 const rounded = (value: number): number => Num.round(value, DIGITS);
 
 /** @internal */
-export const writeVectors = Effect.fn("writeVectors")(function* writeVectors(
-  directory: string,
-  vectors: Vectors,
-) {
+export const writeVectors = Effect.fn(function* writeVectors(directory: string, vectors: Vectors) {
   const stored = Rec.fromEntries(
     pipe(
       Arr.fromIterable(vectors),

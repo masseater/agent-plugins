@@ -66,7 +66,7 @@ const untilIdle = (touched: Ref.Ref<number>): Effect.Effect<void> =>
   );
 
 /** @internal */
-export const serve = Effect.fn("serve")(function* serve(dataDirectory: string) {
+export const serve = Effect.fn(function* serve(dataDirectory: string) {
   const path = yield* Path.Path;
   const started = yield* Clock.currentTimeMillis;
   const touched = yield* Ref.make(started);

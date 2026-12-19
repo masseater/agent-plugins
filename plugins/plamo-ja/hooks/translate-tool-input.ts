@@ -104,7 +104,7 @@ const recordingFailures =
     return Ref.update(failed, Arr.append(failure.en)).pipe(Effect.andThen(reported));
   };
 
-const issued = Effect.fn("issued")(function* issued(call: Call, translated: Translated) {
+const issued = Effect.fn(function* issued(call: Call, translated: Translated) {
   const sessionId = call.input.session_id;
   yield* markIssued(call.store, sessionId, fieldTexts(translated.value, call.paths));
   const mode = yield* rewriteMode(call.store, sessionId);
@@ -117,10 +117,7 @@ const issued = Effect.fn("issued")(function* issued(call: Call, translated: Tran
   return rewriteOutput(call, translated, mode);
 });
 
-const translatedCall = Effect.fn("translatedCall")(function* translatedCall(
-  call: Call,
-  settings: Settings,
-) {
+const translatedCall = Effect.fn(function* translatedCall(call: Call, settings: Settings) {
   const failed = yield* Ref.make<readonly string[]>([]);
   const batch = batchTranslator(
     { store: call.store, sessionId: call.input.session_id, settings },
@@ -140,10 +137,7 @@ const translatedCall = Effect.fn("translatedCall")(function* translatedCall(
   return yield* issued(call, { value: translation.value, json });
 });
 
-const alreadyIssued = Effect.fn("alreadyIssued")(function* alreadyIssued(
-  call: Call,
-  texts: readonly string[],
-) {
+const alreadyIssued = Effect.fn(function* alreadyIssued(call: Call, texts: readonly string[]) {
   const sessionId = call.input.session_id;
   if (!(yield* wasIssued(call.store, sessionId, texts))) {
     return false;
@@ -160,9 +154,7 @@ const hasProse = (texts: readonly string[]): boolean =>
     Arr.some((text) => Arr.isReadonlyArrayNonEmpty(translatableUnits(text))),
   );
 
-const translatedWhenNeeded = Effect.fn("translatedWhenNeeded")(function* translatedWhenNeeded(
-  call: Call,
-) {
+const translatedWhenNeeded = Effect.fn(function* translatedWhenNeeded(call: Call) {
   const texts = fieldTexts(call.input.tool_input, call.paths);
   if ((yield* alreadyIssued(call, texts)) || !hasProse(texts)) {
     return NOTHING;

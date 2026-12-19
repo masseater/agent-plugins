@@ -12,7 +12,7 @@ const FIRST = 0;
 /** @hime5 cogload.gitbook-slides.deck.test.second */
 const SECOND = 1;
 
-const fileWritten = Effect.fn("fileWritten")(function* fileWritten(
+const fileWritten = Effect.fn(function* fileWritten(
   dir: string,
   [name, text]: readonly [string, string],
 ) {
@@ -23,19 +23,19 @@ const fileWritten = Effect.fn("fileWritten")(function* fileWritten(
   yield* fs.writeFileString(file, text);
 });
 
-const deckDir = Effect.fn("deckDir")(function* deckDir(files: Readonly<Record<string, string>>) {
+const deckDir = Effect.fn(function* deckDir(files: Readonly<Record<string, string>>) {
   const fs = yield* FileSystem.FileSystem;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: "gitbook-slides-test-" });
   yield* Effect.forEach(Rec.toEntries(files), (entry) => fileWritten(dir, entry), sequential);
   return dir;
 });
 
-const read = Effect.fn("read")(function* read(files: Readonly<Record<string, string>>) {
+const read = Effect.fn(function* read(files: Readonly<Record<string, string>>) {
   const dir = yield* deckDir(files);
   return yield* readDeck(dir);
 });
 
-const refusal = Effect.fn("refusal")(function* refusal(files: Readonly<Record<string, string>>) {
+const refusal = Effect.fn(function* refusal(files: Readonly<Record<string, string>>) {
   const dir = yield* deckDir(files);
   return yield* readDeck(dir).pipe(
     Effect.as(""),

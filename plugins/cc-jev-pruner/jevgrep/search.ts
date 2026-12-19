@@ -18,7 +18,7 @@ export interface SearchArgs extends PolicyArgs {
   readonly root?: string | undefined;
 }
 
-const evaluatorFor = Effect.fn("evaluatorFor")(function* evaluatorFor(
+const evaluatorFor = Effect.fn(function* evaluatorFor(
   jev: Effect.Success<ReturnType<typeof backendFor>>,
   policyVersion: string,
 ) {
@@ -35,7 +35,7 @@ const evaluatorFor = Effect.fn("evaluatorFor")(function* evaluatorFor(
 });
 
 /** @internal */
-export const search = Effect.fn("search")(function* search(args: SearchArgs) {
+export const search = Effect.fn(function* search(args: SearchArgs) {
   const base = yield* projectDir();
   const path = yield* Path.Path;
   const jev = yield* backendFor(path.basename(base));

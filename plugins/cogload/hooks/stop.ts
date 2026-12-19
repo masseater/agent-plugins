@@ -15,10 +15,7 @@ const joined = (blocks: readonly Option.Option<string>[]): Option.Option<string>
     onNonEmpty: (found) => Option.some(Arr.join(found, "\n")),
   });
 
-export const stopBlock = Effect.fn("stopBlock")(function* stopBlock(
-  options: Options,
-  event: StopEvent,
-) {
+export const stopBlock = Effect.fn(function* stopBlock(options: Options, event: StopEvent) {
   const artifact = yield* artifactBlock(event.stop_hook_active);
   if (event.stop_hook_active) {
     return joined([artifact]);

@@ -97,7 +97,7 @@ const stepGroup = (context: RunContext, run: Run, group: Group): Effect.Effect<S
   );
 };
 
-export const runGroups = Effect.fn("runGroups")(function* runGroups(
+export const runGroups = Effect.fn(function* runGroups(
   context: RunContext,
   start: Run,
   groups: readonly Group[],

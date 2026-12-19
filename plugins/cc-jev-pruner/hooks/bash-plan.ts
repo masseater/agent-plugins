@@ -72,7 +72,7 @@ const pathOf = (step: Step, record: BashRecord): Option.Option<string> =>
     Option.orElse(() => Option.some(`${ARCHIVE_DIR}/bash-${step.call.toolUseId}.txt`)),
   );
 
-const backendWithKey = Effect.fn("backendWithKey")(function* backendWithKey(step: Step) {
+const backendWithKey = Effect.fn(function* backendWithKey(step: Step) {
   yield* traced(step.trace, { stage: "credentials" });
   const backend = yield* backendOf(step.context.options, HOOK);
   yield* traced(step.trace, { model: backend.model });
@@ -93,7 +93,7 @@ const skipFooterOverBudget = (
   return skipWhen(step.trace, "footer_exceeds_budget", over);
 };
 
-export const planned = Effect.fn("planned")(function* planned(
+export const planned = Effect.fn(function* planned(
   step: Step,
   record: BashRecord,
   combined: string,

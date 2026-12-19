@@ -41,7 +41,7 @@ const fakeEmbedder = (calls: Ref.Ref<number>, model: string): Embedder["Service"
     keyOf: ({ title, text }): string => `${model}\n${title}\n${text}`,
   });
 
-const embedWith = Effect.fn("embedWith")(function* embedWith(
+const embedWith = Effect.fn(function* embedWith(
   filename: string,
   calls: Ref.Ref<number>,
   model: string,
@@ -57,7 +57,7 @@ const embedWith = Effect.fn("embedWith")(function* embedWith(
   return store.vectorsOf(CANDIDATES);
 }, Effect.scoped);
 
-const twice = Effect.fn("twice")(function* twice(model: string) {
+const twice = Effect.fn(function* twice(model: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = yield* fs.makeTempDirectoryScoped({ prefix: "kogane-" });

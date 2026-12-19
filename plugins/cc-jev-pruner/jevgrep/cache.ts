@@ -69,7 +69,7 @@ const table = Effect.gen(function* tableOf() {
   return sql;
 });
 
-const readEntry = Effect.fn("readEntry")(function* readEntry(store: Store, key: string) {
+const readEntry = Effect.fn(function* readEntry(store: Store, key: string) {
   const sql = yield* table;
   const one = SqlSchema.findOneOption({
     Request: EntryRequest,
@@ -89,7 +89,7 @@ const readEntry = Effect.fn("readEntry")(function* readEntry(store: Store, key: 
   );
 });
 
-const writeEntry = Effect.fn("writeEntry")(function* writeEntry(key: string, answers: Answers) {
+const writeEntry = Effect.fn(function* writeEntry(key: string, answers: Answers) {
   const sql = yield* table;
   const createdAt = yield* Clock.currentTimeMillis;
   const text = yield* encodeAnswers(answers);
@@ -98,7 +98,7 @@ const writeEntry = Effect.fn("writeEntry")(function* writeEntry(key: string, ans
     ON CONFLICT (key) DO UPDATE SET created_at = excluded.created_at, answers = excluded.answers`;
 });
 
-const pruneExpired = Effect.fn("pruneExpired")(function* pruneExpired() {
+const pruneExpired = Effect.fn(function* pruneExpired() {
   const sql = yield* table;
   const now = yield* Clock.currentTimeMillis;
   yield* sql`DELETE FROM entries WHERE created_at < ${now - TTL_MS}`;
@@ -111,7 +111,7 @@ const tallies = (counts: Readonly<Record<string, number>>): readonly Tally[] =>
   );
 
 /** @internal */
-export const makeCache = Effect.fn("makeCache")(function* makeCache(directory: string) {
+export const makeCache = Effect.fn(function* makeCache(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const issues: Issues = yield* Ref.make<Readonly<Record<string, number>>>({});

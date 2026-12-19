@@ -115,7 +115,7 @@ const topLines = (
 };
 
 /** @internal */
-export const linesOf = Effect.fn("linesOf")(function* linesOf(
+export const linesOf = Effect.fn(function* linesOf(
   jev: Jev,
   state: JevState & { readonly document: string },
   { checks, failed }: Review,
@@ -134,7 +134,7 @@ export const linesOf = Effect.fn("linesOf")(function* linesOf(
 });
 
 /** @internal */
-export const reviewOf = Effect.fn("reviewOf")(function* reviewOf(
+export const reviewOf = Effect.fn(function* reviewOf(
   jev: Jev,
   state: JevState & { readonly document: string },
   checks: Checks,

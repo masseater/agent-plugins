@@ -15,7 +15,7 @@ const NO_KEY =
 /** @hime5 cc-jev-pruner.jevgrep-search-env.root-invalid */
 export const ROOT_INVALID = "The root must be an existing directory.";
 
-const configured = Effect.fn("configured")(function* configured(name: string) {
+const configured = Effect.fn(function* configured(name: string) {
   return yield* Config.String(name).pipe(Config.withDefault(""));
 });
 
@@ -23,7 +23,7 @@ const variable = (name: string): Effect.Effect<string> =>
   configured(name).pipe(Effect.orElseSucceed(() => ""));
 
 /** @internal */
-export const projectDir = Effect.fn("projectDir")(function* projectDir() {
+export const projectDir = Effect.fn(function* projectDir() {
   const given = yield* variable("CLAUDE_PROJECT_DIR");
   const path = yield* Path.Path;
   return path.resolve(given);
@@ -42,7 +42,7 @@ export const policyOf = (args: PolicyArgs): FilesystemPolicy => ({
 });
 
 /** @internal */
-export const readerFor = Effect.fn("readerFor")(function* readerFor(
+export const readerFor = Effect.fn(function* readerFor(
   root: Option.Option<string>,
   policy: FilesystemPolicy,
 ) {
@@ -66,7 +66,7 @@ const NAMES = [
   "CLAUDE_PLUGIN_OPTION_OPENROUTER_MODEL",
 ] as const;
 
-export const backendFor = Effect.fn("backendFor")(function* backendFor(project: string) {
+export const backendFor = Effect.fn(function* backendFor(project: string) {
   const values = yield* Effect.forEach(NAMES, variable, { concurrency: 1 });
   const read = (name: string): string =>
     pipe(
@@ -91,7 +91,7 @@ export interface FilesArgs extends PolicyArgs {
 }
 
 /** @internal */
-export const files = Effect.fn("files")(function* files(args: FilesArgs) {
+export const files = Effect.fn(function* files(args: FilesArgs) {
   const reader = yield* readerFor(Option.fromUndefinedOr(args.root), policyOf(args));
   const counted = yield* inventory(reader);
   return renderInventory(counted);

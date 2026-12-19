@@ -9,15 +9,13 @@ import { TRANSLATED_FIELDS } from "./tool-input.ts";
 export type ToolUse = Readonly<{ session_id: string; tool_name: string; tool_input: unknown }>;
 
 /** @internal */
-export const openStore = Effect.fn("openStore")(function* openStore(
-  explicit: Option.Option<string>,
-) {
+export const openStore = Effect.fn(function* openStore(explicit: Option.Option<string>) {
   const dataDir = yield* dataDirOf(explicit);
   return { dataDir } satisfies Store;
 });
 
 /** @internal */
-export const isActive = Effect.fn("isActive")(function* isActive(store: Store, sessionId: string) {
+export const isActive = Effect.fn(function* isActive(store: Store, sessionId: string) {
   const defaultOn = yield* autoOn;
   return yield* isOn(store, sessionId, defaultOn);
 });
@@ -30,7 +28,7 @@ export interface ToolCall {
 }
 
 /** @internal */
-export const toolCall = Effect.fn("toolCall")(function* toolCall(input: ToolUse) {
+export const toolCall = Effect.fn(function* toolCall(input: ToolUse) {
   const paths = Rec.get(TRANSLATED_FIELDS, input.tool_name);
   if (Option.isNone(paths)) {
     return Option.none<ToolCall>();

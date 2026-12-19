@@ -18,7 +18,7 @@ import type { InvokedState, Step } from "./lib/index.ts";
 /** @hime5 mstyle.hooks.skill-refresh.input */
 type Input = HookInput<"PreToolUse"> | HookInput<"UserPromptSubmit">;
 
-const plan = Effect.fn("plan")(function* plan(state: InvokedState) {
+const plan = Effect.fn(function* plan(state: InvokedState) {
   const stale = yield* staleSkills(state);
   const steps = planSteps(state, stale, CONTEXT_LIMIT);
   return [steps, afterSteps(state, steps)] as const;
@@ -31,7 +31,7 @@ const sourceOf = (step: Step): string => {
   return `ask:${step.reason}`;
 };
 
-const recorded = Effect.fn("recorded")(function* recorded(session: string, steps: readonly Step[]) {
+const recorded = Effect.fn(function* recorded(session: string, steps: readonly Step[]) {
   yield* Effect.forEach(
     steps,
     (step) =>
@@ -44,7 +44,7 @@ const recorded = Effect.fn("recorded")(function* recorded(session: string, steps
   );
 });
 
-const refreshed = Effect.fn("refreshed")(function* refreshed(input: Input) {
+const refreshed = Effect.fn(function* refreshed(input: Input) {
   if (Str.isEmpty(input.session_id) || Predicate.isNotUndefined(input.agent_id)) {
     return Option.none<string>();
   }

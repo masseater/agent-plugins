@@ -3,6 +3,7 @@ import { definePlugin } from "@r_masseater/agent-effect-plugins";
 /** @hime5 art-workflow.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
+  installDependencies: true,
   manifest: {
     author: { name: "masseater", url: "https://github.com/masseater" },
     homepage: "https://github.com/masseater/skills#art-workflow",

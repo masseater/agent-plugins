@@ -261,10 +261,7 @@ const snippetsOf = (turn: Turn, candidates: readonly Page[]): Readonly<Record<st
     Rec.set("request", Str.slice(START, REQUEST_CHARS)(turn.request)),
   );
 
-const flaggedOf = Effect.fn("flaggedOf")(function* flaggedOf(
-  candidates: readonly Page[],
-  decided: Decided,
-) {
+const flaggedOf = Effect.fn(function* flaggedOf(candidates: readonly Page[], decided: Decided) {
   const { answers, ms, chars } = decided;
   const flagged = pipe(
     candidates,
@@ -280,11 +277,7 @@ const flaggedOf = Effect.fn("flaggedOf")(function* flaggedOf(
   );
 });
 
-const judge = Effect.fn("judge")(function* judge(
-  options: Options,
-  turn: Turn,
-  candidates: readonly Page[],
-) {
+const judge = Effect.fn(function* judge(options: Options, turn: Turn, candidates: readonly Page[]) {
   const gateway = yield* gatewayFrom(options);
   const snippets = snippetsOf(turn, candidates);
   const decided = yield* decide(gateway, { snippets, questions: questionsOf(candidates) });
@@ -314,7 +307,7 @@ const sourceRequest = (name: string, unofficial: readonly string[]): string => {
   return `${name}: this turn relied on pages that do not look like official sources:\n${list}\nFor each fact you took from them, find the page of the maker or maintainer (official documentation, specification, repository or release notes), confirm the fact there and rest your answer on that source. Where no official source exists, say so in the answer. Then end the turn.`;
 };
 
-export const sourceBlock = Effect.fn("sourceBlock")(function* sourceBlock(
+export const sourceBlock = Effect.fn(function* sourceBlock(
   options: Options,
   lastAnswer: Option.Option<string>,
 ) {

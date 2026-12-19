@@ -77,7 +77,7 @@ const linesOf = (text: string): readonly unknown[] =>
     Arr.getSomes,
   );
 
-const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(session: string) {
+const transcriptOf = Effect.fn(function* transcriptOf(session: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* configDirectory;
@@ -97,7 +97,7 @@ const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(session: s
   return linesOf(text);
 });
 
-const titleOf = Effect.fn("titleOf")(function* titleOf(file: string) {
+const titleOf = Effect.fn(function* titleOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const text = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
   const tree = fromMarkdown(text);
@@ -107,7 +107,7 @@ const titleOf = Effect.fn("titleOf")(function* titleOf(file: string) {
   );
 });
 
-const titlesOf = Effect.fn("titlesOf")(function* titlesOf(trace: Trace) {
+const titlesOf = Effect.fn(function* titlesOf(trace: Trace) {
   const files = pipe(
     trace.steps,
     Arr.flatMap((step) => step.reads),
@@ -213,7 +213,7 @@ export const grades = {
   controlDocs: controlGrade((found) => found.docsRead, "対照で読んだ手順"),
 };
 
-const graded = Effect.fn("graded")(function* graded(grade: (found: Score) => Grade, raw: unknown) {
+const graded = Effect.fn(function* graded(grade: (found: Score) => Grade, raw: unknown) {
   const context = yield* decodeContext(raw);
   const transcript = yield* transcriptOf(context.providerResponse.sessionId);
   const trace = traceFrom(context, transcript);

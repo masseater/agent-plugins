@@ -42,7 +42,7 @@ const skillIn = (file: string, fallbackName: string, content: string): Skill => 
 };
 
 /** @internal */
-export const skillOf = Effect.fn("skillOf")(function* skillOf(file: string) {
+export const skillOf = Effect.fn(function* skillOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(file).pipe(Effect.option);
@@ -62,7 +62,7 @@ interface Walk {
   readonly depth: number;
 }
 
-const isDirectory = Effect.fn("isDirectory")(function* isDirectory(dir: string) {
+const isDirectory = Effect.fn(function* isDirectory(dir: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.stat(dir).pipe(
     Effect.map((info) => info.type === "Directory"),
@@ -70,7 +70,7 @@ const isDirectory = Effect.fn("isDirectory")(function* isDirectory(dir: string) 
   );
 });
 
-const firstVisit = Effect.fn("firstVisit")(function* firstVisit(seen: Seen, dir: string) {
+const firstVisit = Effect.fn(function* firstVisit(seen: Seen, dir: string) {
   const fs = yield* FileSystem.FileSystem;
   const real = yield* fs.realPath(dir).pipe(Effect.option);
   if (Option.isNone(real)) {
@@ -84,10 +84,7 @@ const firstVisit = Effect.fn("firstVisit")(function* firstVisit(seen: Seen, dir:
   return true;
 });
 
-const childrenOf = Effect.fn("childrenOf")(function* childrenOf(
-  dir: string,
-  keep: (entry: string) => boolean,
-) {
+const childrenOf = Effect.fn(function* childrenOf(dir: string, keep: (entry: string) => boolean) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* fs.readDirectory(dir).pipe(Effect.orElseSucceed((): string[] => []));
@@ -98,12 +95,12 @@ const childrenOf = Effect.fn("childrenOf")(function* childrenOf(
   );
 });
 
-const childDirectories = Effect.fn("childDirectories")(function* childDirectories(dir: string) {
+const childDirectories = Effect.fn(function* childDirectories(dir: string) {
   const children = yield* childrenOf(dir, (entry) => !SKIP.has(entry));
   return yield* Effect.filter(children, isDirectory, { concurrency: 1 });
 });
 
-const skillFileIn = Effect.fn("skillFileIn")(function* skillFileIn(dir: string) {
+const skillFileIn = Effect.fn(function* skillFileIn(dir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const skillFile = path.join(dir, "SKILL.md");
@@ -111,7 +108,7 @@ const skillFileIn = Effect.fn("skillFileIn")(function* skillFileIn(dir: string) 
   return Option.liftPredicate(skillFile, () => isSkill);
 });
 
-const stopAt = Effect.fn("stopAt")(function* stopAt(dir: string, state: Walk) {
+const stopAt = Effect.fn(function* stopAt(dir: string, state: Walk) {
   const first = yield* firstVisit(state.seen, dir);
   if (!first) {
     return Option.some<readonly string[]>([]);
@@ -141,7 +138,7 @@ const walk = (
     return Arr.flatten(found);
   });
 
-const pluginRoots = Effect.fn("pluginRoots")(function* pluginRoots(home: string) {
+const pluginRoots = Effect.fn(function* pluginRoots(home: string) {
   const path = yield* Path.Path;
   const installed = yield* installedPlugins(home);
   return pipe(
@@ -150,7 +147,7 @@ const pluginRoots = Effect.fn("pluginRoots")(function* pluginRoots(home: string)
   );
 });
 
-const projectRoots = Effect.fn("projectRoots")(function* projectRoots(dir: string) {
+const projectRoots = Effect.fn(function* projectRoots(dir: string) {
   const path = yield* Path.Path;
   const children = yield* childrenOf(dir, (entry) => !Str.startsWith(".")(entry));
   return pipe(
@@ -160,10 +157,7 @@ const projectRoots = Effect.fn("projectRoots")(function* projectRoots(dir: strin
 });
 
 /** @internal */
-export const skillRoots = Effect.fn("skillRoots")(function* skillRoots(
-  cwd: string,
-  home: string = homedir(),
-) {
+export const skillRoots = Effect.fn(function* skillRoots(cwd: string, home: string = homedir()) {
   const path = yield* Path.Path;
   const projects = yield* projectRoots(cwd);
   const plugins = yield* pluginRoots(home);
@@ -176,7 +170,7 @@ export const skillRoots = Effect.fn("skillRoots")(function* skillRoots(
 });
 
 /** @internal */
-export const findSkills = Effect.fn("findSkills")(function* findSkills(roots: readonly string[]) {
+export const findSkills = Effect.fn(function* findSkills(roots: readonly string[]) {
   const seen: Seen = yield* Ref.make<ReadonlySet<string>>(new Set());
   const files = yield* Effect.forEach(roots, (root) => walk(root, { seen, depth: START_DEPTH }), {
     concurrency: 1,

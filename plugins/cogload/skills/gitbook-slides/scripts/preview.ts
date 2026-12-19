@@ -24,7 +24,7 @@ const NEXT = 1;
 /** @hime5 cogload.gitbook-slides.preview.sequential */
 const sequential = { concurrency: 1 } as const;
 
-const shotsOf = Effect.fn("shotsOf")(function* shotsOf(page: BrowserPage) {
+const shotsOf = Effect.fn(function* shotsOf(page: BrowserPage) {
   const slides = yield* browserCall(() => page.locator(".slide").all());
   return yield* Effect.forEach(
     slides,
@@ -47,11 +47,7 @@ const sheetOf = (deck: Deck, shots: readonly string[]): string => {
   return `<style>body{margin:0;padding:${GAP}px;background:#e9ebe8;font:16px system-ui,sans-serif;color:#1d2424}main{display:grid;grid-template-columns:repeat(${COLUMNS},${TILE}px);gap:${GAP}px}figure{margin:0}img{display:block;width:${TILE}px;border:1px solid #cfd4cf}figcaption{margin-top:8px}</style><main>${tiles}</main>`;
 };
 
-const pictured = Effect.fn("pictured")(function* pictured(
-  deck: Deck,
-  htmlPath: string,
-  out: string,
-) {
+const pictured = Effect.fn(function* pictured(deck: Deck, htmlPath: string, out: string) {
   const page = yield* printedDeck(htmlPath);
   const shots = yield* shotsOf(page);
   yield* browserCall(() => page.emulateMedia({ media: "screen" }));
@@ -70,7 +66,7 @@ const command = Command.make(
       Argument.withDescription("The PNG to write every slide into as tiles"),
     ),
   },
-  Effect.fn("preview")(function* preview({ source, png }) {
+  Effect.fn(function* preview({ source, png }) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const deck = yield* readDeck(path.resolve(source));

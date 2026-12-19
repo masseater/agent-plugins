@@ -16,14 +16,14 @@ interface SearchInput {
   readonly keywords: readonly string[];
 }
 
-const showPrompt = Effect.fn("showPrompt")(function* showPrompt({ id }: { readonly id: string }) {
+const showPrompt = Effect.fn(function* showPrompt({ id }: { readonly id: string }) {
   const prompts = yield* loadPrompts();
   const prompt = yield* findPrompt(prompts, id);
   const stdio = yield* Stdio.Stdio;
   yield* Stream.make(prompt.text).pipe(Stream.run(stdio.stdout()), Effect.orDie);
 });
 
-const searchPrompts = Effect.fn("searchPrompts")(function* searchPrompts(input: SearchInput) {
+const searchPrompts = Effect.fn(function* searchPrompts(input: SearchInput) {
   const prompts = yield* loadPrompts();
   const lines = searchLines(prompts, input.keywords, input.level);
   if (!Arr.isReadonlyArrayNonEmpty(lines)) {

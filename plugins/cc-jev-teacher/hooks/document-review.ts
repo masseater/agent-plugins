@@ -15,7 +15,7 @@ import {
 } from "./lib/index.ts";
 import type { Checks } from "./lib/index.ts";
 
-const reviewed = Effect.fn("reviewed")(function* reviewed(file: string) {
+const reviewed = Effect.fn(function* reviewed(file: string) {
   const present = yield* existing(file);
   const scratch = yield* isScratch(file);
   return isProseFile(file) && present && !scratch;

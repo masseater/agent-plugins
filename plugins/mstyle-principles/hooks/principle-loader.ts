@@ -10,7 +10,7 @@ import {
 } from "./lib/index.ts";
 import type { ToolUse } from "./lib/index.ts";
 
-const unreadPrinciples = Effect.fn("unreadPrinciples")(function* unreadPrinciples(
+const unreadPrinciples = Effect.fn(function* unreadPrinciples(
   input: ToolUse & Readonly<{ transcript_path: string }>,
 ) {
   const filePath = filePathOf(input);

@@ -23,17 +23,14 @@ const INDENT = 2;
 const sequential = { concurrency: 1 } as const;
 const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
-const copied = Effect.fn("copied")(function* copied(
-  outDir: string,
-  [name, from]: readonly [string, string],
-) {
+const copied = Effect.fn(function* copied(outDir: string, [name, from]: readonly [string, string]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* requireFile(from, `${from} is linked but does not exist`);
   yield* fs.copyFile(from, path.join(outDir, name));
 });
 
-const written = Effect.fn("written")(function* written(outDir: string, built: Built) {
+const written = Effect.fn(function* written(outDir: string, built: Built) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(path.join(outDir, "assets"), { recursive: true });
@@ -45,7 +42,7 @@ const written = Effect.fn("written")(function* written(outDir: string, built: Bu
   yield* Effect.forEach(built.assets, (asset) => copied(outDir, asset), sequential);
 });
 
-const publishOf = Effect.fn("publishOf")(function* publishOf(outDir: string, built: Built) {
+const publishOf = Effect.fn(function* publishOf(outDir: string, built: Built) {
   const path = yield* Path.Path;
   const extra = pipe(
     [...built.files, ...built.assets],
@@ -72,7 +69,7 @@ const command = Command.make(
     ),
     out: Argument.String("out").pipe(Argument.withDescription("The folder to write the site to")),
   },
-  Effect.fn("buildSite")(function* buildSite({ source, out }) {
+  Effect.fn(function* buildSite({ source, out }) {
     const path = yield* Path.Path;
     const built = yield* build(path.resolve(source));
     const outDir = path.resolve(out);

@@ -85,7 +85,7 @@ const presentations = (
   };
 };
 
-export const fileOf = Effect.fn("fileOf")(function* fileOf(finished: Finished) {
+export const fileOf = Effect.fn(function* fileOf(finished: Finished) {
   const { ask, text, run } = finished;
   const chosen = mergeSpans(run.selection.selected);
   const wholeRanges = wholeRangesOf(finished);

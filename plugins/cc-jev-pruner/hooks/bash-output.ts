@@ -16,7 +16,7 @@ const NONE = 0;
 /** @hime5 cc-jev-pruner.hooks-bash-output.one */
 const ONE = 1;
 
-const trimmedBy = Effect.fn("trimmedBy")(function* trimmedBy(
+const trimmedBy = Effect.fn(function* trimmedBy(
   scoring: Scoring,
   output: string,
   combined: string,
@@ -43,7 +43,7 @@ const trimmedBy = Effect.fn("trimmedBy")(function* trimmedBy(
   return { plan, result };
 });
 
-const published = Effect.fn("published")(function* published(
+const published = Effect.fn(function* published(
   scoring: Scoring,
   output: string,
   combined: string,
@@ -58,10 +58,7 @@ const published = Effect.fn("published")(function* published(
   return { path: plan.path, answer };
 });
 
-export const trimmedAnswer = Effect.fn("trimmedAnswer")(function* trimmedAnswer(
-  step: Step,
-  tally: RequestCount,
-) {
+export const trimmedAnswer = Effect.fn(function* trimmedAnswer(step: Step, tally: RequestCount) {
   const record = yield* answeredRecord(step);
   const output = yield* sourceOutput(step, record);
   const combined = yield* screenedOutput(step, record, output);

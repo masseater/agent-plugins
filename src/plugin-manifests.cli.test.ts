@@ -76,7 +76,7 @@ class Sandbox extends Context.Service<Sandbox, SandboxShape>()(
   "skills/plugin-manifests.cli.test/Sandbox",
 ) {}
 
-const trackedFiles = Effect.fn("trackedFiles")(function* trackedFiles(root: string) {
+const trackedFiles = Effect.fn(function* trackedFiles(root: string) {
   const handle = yield* ChildProcess.make(
     "git",
     ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
@@ -86,11 +86,7 @@ const trackedFiles = Effect.fn("trackedFiles")(function* trackedFiles(root: stri
   return pipe(Str.split(listing, "\0"), Arr.filter(Str.isNonEmpty));
 }, Effect.scoped);
 
-const copyFile = Effect.fn("copyFile")(function* copyFile(
-  root: string,
-  repo: string,
-  file: string,
-) {
+const copyFile = Effect.fn(function* copyFile(root: string, repo: string, file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const from = path.join(root, file);
@@ -116,7 +112,7 @@ const pluginsOf = (marketplace: typeof Marketplace.Type): readonly LocalPlugin[]
     ),
   );
 
-const copyTracked = Effect.fn("copyTracked")(function* copyTracked(root: string, repo: string) {
+const copyTracked = Effect.fn(function* copyTracked(root: string, repo: string) {
   const files = yield* trackedFiles(root);
   yield* Effect.all(
     pipe(
@@ -127,14 +123,14 @@ const copyTracked = Effect.fn("copyTracked")(function* copyTracked(root: string,
   );
 });
 
-const marketplaceOf = Effect.fn("marketplaceOf")(function* marketplaceOf(root: string) {
+const marketplaceOf = Effect.fn(function* marketplaceOf(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(path.join(root, ".claude-plugin/marketplace.json"));
   return yield* Schema.decodeEffect(Marketplace)(text);
 });
 
-const addMarketplace = Effect.fn("addMarketplace")(function* addMarketplace(
+const addMarketplace = Effect.fn(function* addMarketplace(
   repo: string,
   env: Readonly<Record<string, string>>,
 ) {
@@ -160,12 +156,12 @@ const sandbox = Effect.gen(function* sandbox() {
 /** @hime5 skills.plugin-manifests-test.sandbox-live */
 const SandboxLive = Layer.effect(Sandbox, sandbox).pipe(Layer.provideMerge(nodeServices));
 
-const inSandbox = Effect.fn("inSandbox")(function* inSandbox(args: readonly string[]) {
+const inSandbox = Effect.fn(function* inSandbox(args: readonly string[]) {
   const { repo, env } = yield* Sandbox;
   return yield* claude(args, { cwd: repo, env });
 });
 
-const warningsOf = Effect.fn("warningsOf")(function* warningsOf(ran: Ran) {
+const warningsOf = Effect.fn(function* warningsOf(ran: Ran) {
   expect(ran.status, ran.output).toBe(PASSED);
 
   const report = yield* Schema.decodeEffect(Report)(ran.output);
@@ -186,7 +182,7 @@ const listed = (details: string, kind: string): readonly string[] =>
     Option.getOrElse((): readonly string[] => []),
   );
 
-const namesIn = Effect.fn("namesIn")(function* namesIn(directory: string) {
+const namesIn = Effect.fn(function* namesIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
 });
@@ -194,7 +190,7 @@ const namesIn = Effect.fn("namesIn")(function* namesIn(directory: string) {
 /** @hime5 skills.plugin-manifests-test.start */
 const START = 0;
 
-const markdownNames = Effect.fn("markdownNames")(function* markdownNames(directory: string) {
+const markdownNames = Effect.fn(function* markdownNames(directory: string) {
   const names = yield* namesIn(directory);
   return pipe(
     names,
@@ -203,7 +199,7 @@ const markdownNames = Effect.fn("markdownNames")(function* markdownNames(directo
   );
 });
 
-const skillNames = Effect.fn("skillNames")(function* skillNames(pluginRoot: string) {
+const skillNames = Effect.fn(function* skillNames(pluginRoot: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = path.join(pluginRoot, "skills");
@@ -213,7 +209,7 @@ const skillNames = Effect.fn("skillNames")(function* skillNames(pluginRoot: stri
   });
 });
 
-const expectedNames = Effect.fn("expectedNames")(function* expectedNames(pluginRoot: string) {
+const expectedNames = Effect.fn(function* expectedNames(pluginRoot: string) {
   const path = yield* Path.Path;
   const skills = yield* skillNames(pluginRoot);
   const commands = yield* markdownNames(path.join(pluginRoot, "commands"));
@@ -224,7 +220,7 @@ const expectedNames = Effect.fn("expectedNames")(function* expectedNames(pluginR
   };
 });
 
-const detailsOf = Effect.fn("detailsOf")(function* detailsOf(plugin: LocalPlugin) {
+const detailsOf = Effect.fn(function* detailsOf(plugin: LocalPlugin) {
   const { marketplace } = yield* Sandbox;
   const id = `${plugin.name}@${marketplace}`;
   const installed = yield* inSandbox(["plugin", "install", id, "--scope", "user"]);
@@ -238,7 +234,7 @@ const detailsOf = Effect.fn("detailsOf")(function* detailsOf(plugin: LocalPlugin
   return details.output;
 });
 
-const contentsMatch = Effect.fn("contentsMatch")(function* contentsMatch(plugin: LocalPlugin) {
+const contentsMatch = Effect.fn(function* contentsMatch(plugin: LocalPlugin) {
   const { root } = yield* Sandbox;
   const path = yield* Path.Path;
   const details = yield* detailsOf(plugin);
@@ -248,7 +244,7 @@ const contentsMatch = Effect.fn("contentsMatch")(function* contentsMatch(plugin:
   expect(listed(details, "Agents"), details).toStrictEqual(expected.agents);
 });
 
-const pluginWarnings = Effect.fn("pluginWarnings")(function* pluginWarnings(plugin: LocalPlugin) {
+const pluginWarnings = Effect.fn(function* pluginWarnings(plugin: LocalPlugin) {
   const ran = yield* inSandbox(["plugin", "validate", plugin.source, "--json"]);
   const warnings = yield* warningsOf(ran);
   return pipe(

@@ -18,7 +18,7 @@ const NOTHING = 0;
 /** @hime5 mstyle.hooks.lib.invoked-store.store-file */
 const STORE_FILE = "invoked-skills.db";
 
-const storeFile = Effect.fn("storeFile")(function* storeFile() {
+const storeFile = Effect.fn(function* storeFile() {
   const path = yield* Path.Path;
   const base = yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(
     Config.withDefault(tmpdir()),

@@ -90,7 +90,7 @@ const requestOf = (
 });
 
 /** @internal */
-export const translate = Effect.fn("translate")(function* translate(
+export const translate = Effect.fn(function* translate(
   en: string,
   history: readonly TranslationPair[],
   options: PlamoOptions,

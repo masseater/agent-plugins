@@ -80,7 +80,7 @@ const isNotesAside = (node: ChildNode): node is Element =>
   node.tagName === "aside" &&
   Option.exists(attributeOf("class")(node), (value) => value === "notes");
 
-const inlinedUrl = Effect.fn("inlinedUrl")(function* inlinedUrl(asset: Asset, ref: string) {
+const inlinedUrl = Effect.fn(function* inlinedUrl(asset: Asset, ref: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const inside = yield* resolveInside(asset.here, ref, asset.source);
@@ -113,7 +113,7 @@ const rewriteNodeAssets = (
     }
     const attrs = yield* Effect.forEach(
       node.attrs,
-      Effect.fn("rewriteAttr")(function* rewriteAttr(attr) {
+      Effect.fn(function* rewriteAttr(attr) {
         if (!ASSET_ATTRS.has(attr.name)) {
           return attr;
         }
@@ -201,10 +201,7 @@ const buildSlide = (
   };
 };
 
-const readSection = Effect.fn("readSection")(function* readSection(
-  deckDir: string,
-  source: string,
-) {
+const readSection = Effect.fn(function* readSection(deckDir: string, source: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const file = yield* requireFile(
@@ -221,7 +218,7 @@ const readSection = Effect.fn("readSection")(function* readSection(
   return section.value;
 });
 
-const slideOf = Effect.fn("slideOf")(function* slideOf(deckDir: string, placed: Placed) {
+const slideOf = Effect.fn(function* slideOf(deckDir: string, placed: Placed) {
   const path = yield* Path.Path;
   const { source } = placed.entry;
   const section = yield* readSection(deckDir, source);
@@ -234,7 +231,7 @@ const slideOf = Effect.fn("slideOf")(function* slideOf(deckDir: string, placed: 
   return buildSlide(section, placed, rewrittenChildren);
 });
 
-const readOptional = Effect.fn("readOptional")(function* readOptional(file: string) {
+const readOptional = Effect.fn(function* readOptional(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const present = yield* fs.exists(file);
   if (!present) {
@@ -244,7 +241,7 @@ const readOptional = Effect.fn("readOptional")(function* readOptional(file: stri
 });
 
 /** @internal */
-export const readDeck = Effect.fn("readDeck")(function* readDeck(deckDir: string) {
+export const readDeck = Effect.fn(function* readDeck(deckDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const summaryPath = path.join(deckDir, "SUMMARY.md");

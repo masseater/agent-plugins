@@ -80,7 +80,7 @@ const scriptsOf = (files: readonly string[]): readonly string[] =>
     Arr.filter((file) => isScriptFile(file) && !Str.includes("node_modules/")(file)),
   );
 
-const reviewed = Effect.fn("reviewed")(function* reviewed(path: string) {
+const reviewed = Effect.fn(function* reviewed(path: string) {
   const present = yield* existing(path);
   const scratch = yield* isScratch(path);
   if (!isScriptFile(path) || !present || scratch) {
