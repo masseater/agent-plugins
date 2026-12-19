@@ -6,6 +6,7 @@ import type { Ask } from "./jev.js";
 import {
   answersFor,
   contains,
+  KEEP,
   joined,
   lineAt,
   linesOf,
@@ -169,5 +170,89 @@ test("compact markers still leave output whole when kept content cannot fit", ()
       });
 
       expect([result.trimmed, result.output === INPUT.output]).toEqual([false, true]);
+    }),
+  ));
+
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.long-line-words */
+const LONG_LINE_WORDS = 700;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.long-at */
+const LONG_AT = 895;
+
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.long-line */
+const LONG_LINE = `error: payload ${repeated('{"field":"value"} ', LONG_LINE_WORDS)}end`;
+
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.long-input */
+const LONG_INPUT = {
+  ...INPUT,
+  output: joined(
+    linesOf(LINES, (index) => choose(index === LONG_AT, LONG_LINE, runnerLine(index))),
+  ),
+};
+
+test("a protected line longer than a chunk line is kept whole even across chunks", () =>
+  runTest(
+    Effect.gen(function* whole() {
+      const results = [
+        yield* trim(LONG_INPUT, uncertainAsk),
+        yield* trim(LONG_INPUT, uncertainAsk, { compactMarkers: true }),
+      ];
+
+      expect(
+        pipe(
+          results,
+          Arr.map((result) => [result.trimmed, contains(result.output, LONG_LINE)]),
+        ),
+      ).toEqual([
+        [true, true],
+        [true, true],
+      ]);
+    }),
+  ));
+
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.plain-long-line */
+const PLAIN_LONG_LINE = `payload ${repeated('{"keep-field":1} ', LONG_LINE_WORDS)}end`;
+
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.plain-budget */
+const PLAIN_BUDGET = 20_000;
+
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.plain-long-input */
+const PLAIN_LONG_INPUT = {
+  ...INPUT,
+  output: joined(
+    linesOf(LINES, (index) => choose(index === LONG_AT, PLAIN_LONG_LINE, runnerLine(index))),
+  ),
+};
+
+const fieldAsk: Ask = (state, questions) => {
+  const texts = chunkTexts(state);
+  const scored = (id: string): number =>
+    choose(contains(texts.get(id) ?? "", "keep-field"), KEEP, NOISE);
+  return Effect.succeed(
+    pipe(
+      answersFor(questions, scored),
+      Rec.filter((_answer, id) => texts.has(id)),
+    ),
+  );
+};
+
+test("pieces of a long line kept across chunks join back into the line", () =>
+  runTest(
+    Effect.gen(function* rejoined() {
+      const results = [
+        yield* trim(PLAIN_LONG_INPUT, fieldAsk),
+        yield* trim(PLAIN_LONG_INPUT, fieldAsk, { compactMarkers: true }),
+        yield* trim(PLAIN_LONG_INPUT, fieldAsk, { maxChars: PLAIN_BUDGET }),
+      ];
+
+      expect(
+        pipe(
+          results,
+          Arr.map((result) => [result.trimmed, contains(result.output, PLAIN_LONG_LINE)]),
+        ),
+      ).toEqual([
+        [true, true],
+        [true, true],
+        [true, true],
+      ]);
     }),
   ));
