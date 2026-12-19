@@ -1,6 +1,6 @@
 import { choose, onlyIf } from "./choose.js";
-import { chunkBoundary, linesOf, protectedLines } from "./output-chunks.js";
-import type { OutputChunk } from "./output-chunks.js";
+import { chunkBoundary, joinPieces, linesOf, piecesIn, protectedLines } from "./output-chunks.js";
+import type { OutputChunk, Piece } from "./output-chunks.js";
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-render.compact-header */
@@ -64,44 +64,93 @@ const keepsLine = (rendering: Rendering, index: number, at: number): boolean =>
     onSome: (refined) => refined.keptLines.has(at),
   });
 
-const compactBody = (rendering: Rendering): string => {
-  const parts: string[] = [];
-  let omitted = NONE;
-  for (const [index, chunk] of rendering.chunks.entries()) {
-    for (const [at, line] of linesOf(chunk.text).entries()) {
-      if (keepsLine(rendering, index, at)) {
-        parts.push(...omittedMarker(omitted), line);
-        omitted = NONE;
-      } else {
-        omitted += ONE;
-      }
+const markerPieces = (texts: readonly string[]): readonly Piece[] =>
+  pipe(
+    texts,
+    Arr.map((line) => ({ line, continues: false })),
+  );
+
+/** @hime5 cc-jev-pruner.hooks-output-render.compacting */
+interface Compacting {
+  readonly parts: readonly Piece[];
+  readonly omitted: number;
+  readonly previousKept: boolean;
+}
+
+/** @hime5 cc-jev-pruner.hooks-output-render.placed-line */
+interface PlacedLine {
+  readonly index: number;
+  readonly at: number;
+  readonly line: string;
+  readonly continues: boolean;
+}
+
+const placedLines = (rendering: Rendering): readonly PlacedLine[] =>
+  pipe(
+    rendering.chunks,
+    Arr.flatMap((chunk, index) =>
+      pipe(
+        piecesIn(chunk),
+        Arr.map(({ line, continues }, at) => ({ index, at, line, continues })),
+      ),
+    ),
+  );
+
+const compactStep =
+  (rendering: Rendering) =>
+  (state: Compacting, placed: PlacedLine): Compacting => {
+    if (!keepsLine(rendering, placed.index, placed.at)) {
+      return { ...state, omitted: state.omitted + ONE, previousKept: false };
     }
-  }
-  parts.push(...omittedMarker(omitted));
-  return Arr.join(parts, "\n");
+    const kept = { line: placed.line, continues: state.previousKept && placed.continues };
+    return {
+      parts: [...state.parts, ...markerPieces(omittedMarker(state.omitted)), kept],
+      omitted: NONE,
+      previousKept: true,
+    };
+  };
+
+const compactBody = (rendering: Rendering): string => {
+  const done = Arr.reduce(
+    placedLines(rendering),
+    { parts: [], omitted: NONE, previousKept: false } satisfies Compacting,
+    compactStep(rendering),
+  );
+  return joinPieces([...done.parts, ...markerPieces(omittedMarker(done.omitted))]);
 };
 
 const shownText = (rendering: Rendering, index: number, chunk: OutputChunk): string =>
   Option.match(Option.fromUndefinedOr(rendering.shrunk.get(index)), {
-    onNone: () => chunk.text,
+    onNone: () => joinPieces(piecesIn(chunk)),
     onSome: (refined) => refined.text,
   });
+
+const continuesKept = (rendering: Rendering, index: number, chunk: OutputChunk): boolean =>
+  chunk.continues.has(NONE) &&
+  rendering.kept.has(index - ONE) &&
+  keepsLine(rendering, index, NONE) &&
+  Option.exists(Arr.get(rendering.chunks, index - ONE), (previous) =>
+    keepsLine(rendering, index - ONE, previous.lines - ONE),
+  );
 
 const runMarker = (rendering: Rendering, run: readonly OutputChunk[]): readonly string[] =>
   onlyIf(Arr.isReadonlyArrayNonEmpty(run), outputMarker(run, rendering.fullOutputPath));
 
 const markedBody = (rendering: Rendering): string => {
-  const parts: string[] = [];
+  const parts: Piece[] = [];
   let run: OutputChunk[] = [];
   for (const [index, chunk] of rendering.chunks.entries()) {
     if (rendering.kept.has(index)) {
-      parts.push(...runMarker(rendering, run), shownText(rendering, index, chunk));
+      parts.push(...markerPieces(runMarker(rendering, run)), {
+        line: shownText(rendering, index, chunk),
+        continues: continuesKept(rendering, index, chunk),
+      });
       run = [];
     } else {
       run.push(chunk);
     }
   }
-  return Arr.join([...parts, ...runMarker(rendering, run)], "\n");
+  return joinPieces([...parts, ...markerPieces(runMarker(rendering, run))]);
 };
 
 export const renderOutput = (rendering: Rendering): string => {

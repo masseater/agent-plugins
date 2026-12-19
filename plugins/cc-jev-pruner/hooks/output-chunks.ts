@@ -17,6 +17,13 @@ export interface OutputChunk {
   readonly text: string;
   readonly lines: number;
   readonly chars: number;
+  readonly continues: ReadonlySet<number>;
+}
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.piece */
+export interface Piece {
+  readonly line: string;
+  readonly continues: boolean;
 }
 
 /** @hime5 cc-jev-pruner.hooks-output-chunks.boundary */
@@ -27,21 +34,33 @@ export interface Boundary {
 
 export const linesOf = (text: string): readonly string[] => Str.split("\n")(text);
 
-const piecesOf = (line: string): readonly string[] => {
-  if (Str.length(line) <= MAX_LINE_CHARS) {
-    return [line];
+const piecesOf = (line: string): readonly Piece[] => {
+  if (Str.length(line) <= MAX_LINE_CHARS || isProtectedLine(line)) {
+    return [{ line, continues: false }];
   }
   const pieces = Math.ceil(Str.length(line) / MAX_LINE_CHARS);
   return pipe(
     Arr.range(NONE, pieces - ONE),
-    Arr.map((piece) => Str.slice(piece * MAX_LINE_CHARS, (piece + ONE) * MAX_LINE_CHARS)(line)),
+    Arr.map((piece) => ({
+      line: Str.slice(piece * MAX_LINE_CHARS, (piece + ONE) * MAX_LINE_CHARS)(line),
+      continues: piece > NONE,
+    })),
   );
 };
 
-export const splitLongLines = (output: string): readonly string[] =>
+export const splitLongLines = (output: string): readonly Piece[] =>
   pipe(
     linesOf(output),
     Arr.flatMap((line) => piecesOf(line)),
+  );
+
+export const joinPieces = (pieces: readonly Piece[]): string =>
+  pipe(
+    pieces,
+    Arr.map(
+      ({ line, continues }, index) => `${choose(index > NONE && !continues, "\n", "")}${line}`,
+    ),
+    Arr.join(""),
   );
 
 /** @hime5 cc-jev-pruner.hooks-output-chunks.grouping */
@@ -51,40 +70,48 @@ interface Grouping {
 }
 
 class Group {
-  public readonly lines: string[] = [];
+  public readonly pieces: Piece[] = [];
   #chars = NONE;
 
-  public admits(grouping: Grouping, line: string): boolean {
-    if (Arr.isReadonlyArrayEmpty(this.lines)) {
+  public admits(grouping: Grouping, piece: Piece): boolean {
+    if (Arr.isReadonlyArrayEmpty(this.pieces)) {
       return true;
     }
     if (grouping.charLimit > NONE) {
-      return this.#chars + ONE + Str.length(line) <= grouping.charLimit;
+      return this.#chars + ONE + Str.length(piece.line) <= grouping.charLimit;
     }
-    return this.lines.length < grouping.lineLimit;
+    return this.pieces.length < grouping.lineLimit;
   }
 
-  public add(line: string): void {
-    this.#chars += Str.length(line) + Number(Arr.isReadonlyArrayNonEmpty(this.lines));
-    this.lines.push(line);
+  public add(piece: Piece): void {
+    this.#chars += Str.length(piece.line) + Number(Arr.isReadonlyArrayNonEmpty(this.pieces));
+    this.pieces.push(piece);
   }
 }
 
 const groupLines = (
-  lines: readonly string[],
+  pieces: readonly Piece[],
   grouping: Grouping,
-): readonly (readonly string[])[] => {
-  const groups: (readonly string[])[] = [];
+): readonly (readonly Piece[])[] => {
+  const groups: (readonly Piece[])[] = [];
   let current = new Group();
-  for (const line of lines) {
-    if (!current.admits(grouping, line)) {
-      groups.push(current.lines);
+  for (const piece of pieces) {
+    if (!current.admits(grouping, piece)) {
+      groups.push(current.pieces);
       current = new Group();
     }
-    current.add(line);
+    current.add(piece);
   }
-  return [...groups, ...onlyIf(Arr.isReadonlyArrayNonEmpty(current.lines), current.lines)];
+  return [...groups, ...onlyIf(Arr.isReadonlyArrayNonEmpty(current.pieces), current.pieces)];
 };
+
+const continuesOf = (pieces: readonly Piece[]): ReadonlySet<number> =>
+  new Set(
+    pipe(
+      pieces,
+      Arr.flatMap(({ continues }, at) => onlyIf(continues, at)),
+    ),
+  );
 
 export const chunkOf = (prefix: string, index: number, lines: readonly string[]): OutputChunk => {
   const text = Arr.join(lines, "\n");
@@ -93,8 +120,27 @@ export const chunkOf = (prefix: string, index: number, lines: readonly string[])
     text,
     lines: lines.length,
     chars: Str.length(text),
+    continues: new Set(),
   };
 };
+
+const pieceChunkOf = (index: number, pieces: readonly Piece[]): OutputChunk => ({
+  ...chunkOf(
+    "c",
+    index,
+    pipe(
+      pieces,
+      Arr.map(({ line }) => line),
+    ),
+  ),
+  continues: continuesOf(pieces),
+});
+
+export const piecesIn = (chunk: OutputChunk): readonly Piece[] =>
+  pipe(
+    linesOf(chunk.text),
+    Arr.map((line, at) => ({ line, continues: chunk.continues.has(at) })),
+  );
 
 export const chunkOutput = (
   output: string,
@@ -108,7 +154,7 @@ export const chunkOutput = (
   return pipe(
     groups,
     Arr.chunksOf(merge),
-    Arr.map((merged, index) => chunkOf("c", index, Arr.flatten(merged))),
+    Arr.map((merged, index) => pieceChunkOf(index, Arr.flatten(merged))),
   );
 };
 

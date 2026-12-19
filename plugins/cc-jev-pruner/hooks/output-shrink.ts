@@ -4,8 +4,8 @@ import { choose, onlyIf } from "./choose.js";
 import type { Engine } from "./engine.js";
 import { noulOf } from "./jev.js";
 import type { Ask } from "./jev.js";
-import { chunkOf, linesOf, protectedLines } from "./output-chunks.js";
-import type { Boundary, OutputChunk } from "./output-chunks.js";
+import { chunkOf, joinPieces, linesOf, piecesIn, protectedLines } from "./output-chunks.js";
+import type { Boundary, OutputChunk, Piece } from "./output-chunks.js";
 import type { RefinedChunk } from "./output-render.js";
 import { questionsOf, scoringRequests } from "./output-requests.js";
 import type { Scoring, ScoringRequest } from "./output-requests.js";
@@ -83,23 +83,25 @@ const marker = (compact: boolean, count: number): string =>
     `[fast-jev-output trimmed ${String(count)} more lines from this section]`,
   );
 
-const refinedText = (
-  lines: readonly string[],
-  keep: ReadonlySet<number>,
-  compact: boolean,
-): string => {
-  const parts: string[] = [];
+const markerPiece = (compact: boolean, removed: number): readonly Piece[] =>
+  onlyIf(removed > NONE, { line: marker(compact, removed), continues: false });
+
+const refinedText = (chunk: OutputChunk, keep: ReadonlySet<number>, compact: boolean): string => {
+  const parts: Piece[] = [];
   let removed = NONE;
-  for (const [index, line] of lines.entries()) {
+  for (const [index, { line, continues }] of piecesIn(chunk).entries()) {
     if (keep.has(index)) {
-      parts.push(...onlyIf(removed > NONE, marker(compact, removed)), line);
+      parts.push(...markerPiece(compact, removed), {
+        line,
+        continues: continues && removed === NONE && keep.has(index - ONE),
+      });
       removed = NONE;
     } else {
       removed += ONE;
     }
   }
-  parts.push(...onlyIf(removed > NONE, marker(compact, removed)));
-  return Arr.join(parts, "\n");
+  parts.push(...markerPiece(compact, removed));
+  return joinPieces(parts);
 };
 
 /** @hime5 cc-jev-pruner.hooks-output-shrink.kept */
@@ -136,7 +138,7 @@ const refinedOf = (
   if (keep.size === NONE) {
     return Option.some({ text: "", keptLines: keep });
   }
-  return Option.some({ text: refinedText(kept.lines, keep, shrinking.compact), keptLines: keep });
+  return Option.some({ text: refinedText(target.chunk, keep, shrinking.compact), keptLines: keep });
 };
 
 const groupsOf = (lines: readonly string[], groupLines: number): readonly OutputChunk[] =>
