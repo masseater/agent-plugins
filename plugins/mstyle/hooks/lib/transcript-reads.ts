@@ -53,7 +53,7 @@ export const readsInTranscript = (text: string): Reads => {
 };
 
 /** @internal */
-export const readTranscriptReads = Effect.fn("readTranscriptReads")(
+export const readTranscriptReads = Effect.fn(
   function* readTranscriptReads(transcript: string) {
     const fs = yield* FileSystem.FileSystem;
     const text = yield* fs.readFileString(transcript);

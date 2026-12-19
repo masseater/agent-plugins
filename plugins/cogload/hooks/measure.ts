@@ -18,7 +18,7 @@ const KEPT = 2000;
 
 const decodeList = Schema.decodeUnknownOption(Schema.Array(Schema.Unknown));
 
-export const record = Effect.fn("record")(function* record(entry: Measure) {
+export const record = Effect.fn(function* record(entry: Measure) {
   const engine = yield* Engine;
   const stored = yield* Effect.promise(() => engine.storeGet(KEY));
   const list = Option.getOrElse(decodeList(stored), (): readonly unknown[] => []);

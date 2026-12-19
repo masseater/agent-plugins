@@ -106,9 +106,7 @@ export const groupsOf = (
 ): readonly Batch<SourceUnit>[] =>
   batchesWhile(units, (pending, unit) => fits(text, pending, unit));
 
-export const inspectedUnits = Effect.fn("inspectedUnits")(function* inspectedUnits(
-  snapshot: Snapshot,
-) {
+export const inspectedUnits = Effect.fn(function* inspectedUnits(snapshot: Snapshot) {
   const text = sourceText(snapshot.source);
   const maxUnitBytes = choose(
     hasGiantLine(text),
@@ -122,10 +120,7 @@ export const inspectedUnits = Effect.fn("inspectedUnits")(function* inspectedUni
 export const probeLimit = (final: boolean): number =>
   choose(final, MAX_PARSE_BYTES, WHOLE_FILE_CONTEXT_BYTES);
 
-export const unfitForProbe = Effect.fn("unfitForProbe")(function* unfitForProbe(
-  snapshot: Snapshot,
-  final: boolean,
-) {
+export const unfitForProbe = Effect.fn(function* unfitForProbe(snapshot: Snapshot, final: boolean) {
   if (final || byteLength(snapshot.source) > WHOLE_FILE_CONTEXT_BYTES) {
     return byteLength(snapshot.source) > probeLimit(final);
   }

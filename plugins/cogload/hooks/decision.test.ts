@@ -39,7 +39,7 @@ const gatewayWith = (
 ): Effect.Effect<Option.Option<Gateway>> =>
   gatewayFrom(options).pipe(Effect.provideService(Engine, engineWith(env)));
 
-const expectGateway = Effect.fn("expectGateway")(function* expectGateway(
+const expectGateway = Effect.fn(function* expectGateway(
   env: EnvValues,
   options: Readonly<Record<string, unknown>>,
   expected: Option.Option<Gateway>,

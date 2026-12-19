@@ -12,7 +12,7 @@ const VERSION = "0.0.0";
 const INDENT = 2;
 const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
-const writePdf = Effect.fn("writePdf")(function* writePdf(htmlPath: string, pdfPath: string) {
+const writePdf = Effect.fn(function* writePdf(htmlPath: string, pdfPath: string) {
   const page = yield* printedDeck(htmlPath);
   yield* browserCall(() =>
     page.pdf({
@@ -25,11 +25,7 @@ const writePdf = Effect.fn("writePdf")(function* writePdf(htmlPath: string, pdfP
   );
 }, Effect.scoped);
 
-const pdfOf = Effect.fn("pdfOf")(function* pdfOf(
-  outDir: string,
-  htmlPath: string,
-  wanted: boolean,
-) {
+const pdfOf = Effect.fn(function* pdfOf(outDir: string, htmlPath: string, wanted: boolean) {
   const path = yield* Path.Path;
   if (!wanted) {
     return Option.none<string>();
@@ -39,7 +35,7 @@ const pdfOf = Effect.fn("pdfOf")(function* pdfOf(
   return Option.some(pdfPath);
 });
 
-const writtenDeck = Effect.fn("writtenDeck")(function* writtenDeck(source: string, outDir: string) {
+const writtenDeck = Effect.fn(function* writtenDeck(source: string, outDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(outDir, { recursive: true });
@@ -64,7 +60,7 @@ const command = Command.make(
       Flag.withDefault(false),
     ),
   },
-  Effect.fn("buildDeck")(function* buildDeck({ source, out, pdf }) {
+  Effect.fn(function* buildDeck({ source, out, pdf }) {
     const path = yield* Path.Path;
     const outDir = path.resolve(out);
     const { htmlPath, scriptPath } = yield* writtenDeck(path.resolve(source), outDir);

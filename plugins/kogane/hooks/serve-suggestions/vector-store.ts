@@ -49,7 +49,7 @@ const documentOf = ({ workspace }: Located): Readonly<{ title: string; text: str
   text: workspace.description,
 });
 
-const opened = Effect.fn("opened")(function* opened() {
+const opened = Effect.fn(function* opened() {
   const db = yield* make({});
   yield* migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
   const rows = yield* db.select().from(vectorTable);
@@ -61,9 +61,7 @@ const opened = Effect.fn("opened")(function* opened() {
 }, Effect.mapError(unsaved));
 
 /** @internal */
-export const vectorStore = Effect.fn("vectorStore")(function* vectorStore(
-  embedder: Embedder["Service"],
-) {
+export const vectorStore = Effect.fn(function* vectorStore(embedder: Embedder["Service"]) {
   const { db, vectors } = yield* opened();
   const keyOf = (candidate: Located): string => embedder.keyOf(documentOf(candidate));
   const isMissing = (candidate: Located): boolean => !MutableHashMap.has(vectors, keyOf(candidate));
@@ -75,9 +73,7 @@ export const vectorStore = Effect.fn("vectorStore")(function* vectorStore(
       .insert(vectorTable)
       .values({ key: keyOf(candidate), vector: bytesOf(vector) })
       .onConflictDoUpdate({ target: vectorTable.key, set: { vector: bytesOf(vector) } });
-  const embedMissing = Effect.fn("embedMissing")(function* embedMissing(
-    candidates: readonly Located[],
-  ) {
+  const embedMissing = Effect.fn(function* embedMissing(candidates: readonly Located[]) {
     const missing = pipe(
       candidates,
       Arr.filter(isMissing),

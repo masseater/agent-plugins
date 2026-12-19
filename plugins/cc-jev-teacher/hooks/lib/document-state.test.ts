@@ -14,7 +14,7 @@ const FILES = {
   "other/hidden.ts": "export const hidden = 1;\n",
 };
 
-const written = Effect.fn("written")(function* written(root: string, file: string, text: string) {
+const written = Effect.fn(function* written(root: string, file: string, text: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const target = path.join(root, file);
@@ -22,7 +22,7 @@ const written = Effect.fn("written")(function* written(root: string, file: strin
   yield* fs.writeFileString(target, text);
 });
 
-const repository = Effect.fn("repository")(function* repository() {
+const repository = Effect.fn(function* repository() {
   const fs = yield* FileSystem.FileSystem;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "cc-jev-teacher-" });

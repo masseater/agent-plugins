@@ -121,7 +121,7 @@ const neighbour = (pages: readonly Flat[], index: number): Option.Option<Link> =
     Option.map((other) => ({ title: other.entry.title, file: other.file })),
   );
 
-const readPage = Effect.fn("readPage")(function* readPage(site: Site, page: Flat) {
+const readPage = Effect.fn(function* readPage(site: Site, page: Flat) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const file = path.join(site.sourceDir, page.entry.source);
@@ -135,7 +135,7 @@ const readPage = Effect.fn("readPage")(function* readPage(site: Site, page: Flat
   return yield* requireLanguages(page.entry.source, parseMarkdown(text));
 });
 
-const placeOf = Effect.fn("placeOf")(function* placeOf(site: Site, page: Flat) {
+const placeOf = Effect.fn(function* placeOf(site: Site, page: Flat) {
   const path = yield* Path.Path;
   return {
     source: page.entry.source,
@@ -151,7 +151,7 @@ const docTitleOf = (site: Site, pageTitle: string): string =>
     Option.getOrElse(() => pageTitle),
   );
 
-const pageOf = Effect.fn("pageOf")(function* pageOf(site: Site, page: Flat, index: number) {
+const pageOf = Effect.fn(function* pageOf(site: Site, page: Flat, index: number) {
   const blocks = yield* readPage(site, page);
   const [pageTitle, body] = splitTitle(blocks, page.entry.title);
   const place = yield* placeOf(site, page);
@@ -175,7 +175,7 @@ const pageOf = Effect.fn("pageOf")(function* pageOf(site: Site, page: Flat, inde
   return { file: [page.file, html] as const, assets: links.assets };
 });
 
-const readSummary = Effect.fn("readSummary")(function* readSummary(sourceDir: string) {
+const readSummary = Effect.fn(function* readSummary(sourceDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const summaryPath = path.join(sourceDir, "SUMMARY.md");
@@ -187,7 +187,7 @@ const readSummary = Effect.fn("readSummary")(function* readSummary(sourceDir: st
   return yield* parseSummary(text);
 });
 
-const siteOf = Effect.fn("siteOf")(function* siteOf(sourceDir: string) {
+const siteOf = Effect.fn(function* siteOf(sourceDir: string) {
   const path = yield* Path.Path;
   const summary = yield* readSummary(sourceDir);
   const pages = flatten(summary);
@@ -209,7 +209,7 @@ const siteOf = Effect.fn("siteOf")(function* siteOf(sourceDir: string) {
 });
 
 /** @internal */
-export const build = Effect.fn("build")(function* build(sourceDir: string) {
+export const build = Effect.fn(function* build(sourceDir: string) {
   const site = yield* siteOf(sourceDir);
   const built = yield* Effect.forEach(
     site.pages,

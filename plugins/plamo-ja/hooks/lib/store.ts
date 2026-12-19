@@ -73,7 +73,7 @@ export const trimmed = (
   return Option.some(Arr.drop(pairs, keptFrom(pairs, budget)));
 };
 
-const digestOf = Effect.fn("digestOf")(function* digestOf(texts: readonly string[]) {
+const digestOf = Effect.fn(function* digestOf(texts: readonly string[]) {
   const digest = yield* Digest.Digest;
   const json = yield* Effect.orDie(encodeTexts(texts));
   return yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(json));
@@ -91,7 +91,7 @@ export type StoreError = KeyValueStore.KeyValueStoreError | SqlError.SqlError;
  */
 export type StoreServices = FileSystem.FileSystem | Path.Path;
 
-const storeFile = Effect.fn("storeFile")(function* storeFile(store: Store) {
+const storeFile = Effect.fn(function* storeFile(store: Store) {
   const path = yield* Path.Path;
   return path.join(store.dataDir, STORE_FILE);
 });
@@ -142,11 +142,7 @@ const storeOf = <Codec extends Schema.Constraint>(
   });
 
 /** @internal */
-export const isOn = Effect.fn("isOn")(function* isOn(
-  store: Store,
-  sessionId: string,
-  defaultOn: boolean,
-) {
+export const isOn = Effect.fn(function* isOn(store: Store, sessionId: string, defaultOn: boolean) {
   const switches = storeOf(Schema.Boolean);
   const read = switches.pipe(Effect.flatMap((kept) => kept.get(keyOf("on", sessionId))));
   const switched = yield* readIn(store, read);
@@ -157,11 +153,7 @@ export const isOn = Effect.fn("isOn")(function* isOn(
 });
 
 /** @internal */
-export const setOn = Effect.fn("setOn")(function* setOn(
-  store: Store,
-  sessionId: string,
-  on: boolean,
-) {
+export const setOn = Effect.fn(function* setOn(store: Store, sessionId: string, on: boolean) {
   const switches = storeOf(Schema.Boolean);
   yield* writeIn(
     store,
@@ -170,10 +162,7 @@ export const setOn = Effect.fn("setOn")(function* setOn(
 });
 
 /** @internal */
-export const clearHistory = Effect.fn("clearHistory")(function* clearHistory(
-  store: Store,
-  sessionId: string,
-) {
+export const clearHistory = Effect.fn(function* clearHistory(store: Store, sessionId: string) {
   const cleared = Effect.gen(function* clearing() {
     const kvs = yield* KeyValueStore.KeyValueStore;
     yield* kvs.remove(keyOf("history", sessionId));
@@ -182,7 +171,7 @@ export const clearHistory = Effect.fn("clearHistory")(function* clearHistory(
   yield* readIn(store, cleared);
 });
 
-const pairsOf = Effect.fn("pairsOf")(function* pairsOf(sessionId: string) {
+const pairsOf = Effect.fn(function* pairsOf(sessionId: string) {
   const pairs = yield* storeOf(Pairs);
   const kept = yield* pairs.get(keyOf("history", sessionId));
   return Option.getOrElse(kept, (): readonly TranslationPair[] => []);
@@ -197,7 +186,7 @@ const inTransaction = <Value, Failure, Requirements>(
   });
 
 /** @internal */
-export const appendHistory = Effect.fn("appendHistory")(function* appendHistory(
+export const appendHistory = Effect.fn(function* appendHistory(
   store: Store,
   sessionId: string,
   pairs: readonly TranslationPair[],
@@ -214,7 +203,7 @@ export const appendHistory = Effect.fn("appendHistory")(function* appendHistory(
 });
 
 /** @internal */
-export const history = Effect.fn("history")(function* history(
+export const history = Effect.fn(function* history(
   store: Store,
   sessionId: string,
   budget: number,
@@ -234,7 +223,7 @@ export const history = Effect.fn("history")(function* history(
 });
 
 /** @internal */
-export const markIssued = Effect.fn("markIssued")(function* markIssued(
+export const markIssued = Effect.fn(function* markIssued(
   store: Store,
   sessionId: string,
   texts: readonly string[],
@@ -250,7 +239,7 @@ export const markIssued = Effect.fn("markIssued")(function* markIssued(
 });
 
 /** @internal */
-export const wasIssued = Effect.fn("wasIssued")(function* wasIssued(
+export const wasIssued = Effect.fn(function* wasIssued(
   store: Store,
   sessionId: string,
   texts: readonly string[],
@@ -263,10 +252,7 @@ export const wasIssued = Effect.fn("wasIssued")(function* wasIssued(
 });
 
 /** @internal */
-export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
-  store: Store,
-  sessionId: string,
-) {
+export const rewriteMode = Effect.fn(function* rewriteMode(store: Store, sessionId: string) {
   const modes = storeOf(Rewrite);
   const read = modes.pipe(Effect.flatMap((kept) => kept.get(keyOf("rewrite", sessionId))));
   const mode = yield* readIn(store, read);
@@ -277,7 +263,7 @@ export const rewriteMode = Effect.fn("rewriteMode")(function* rewriteMode(
 });
 
 /** @internal */
-export const setRewriteMode = Effect.fn("setRewriteMode")(function* setRewriteMode(
+export const setRewriteMode = Effect.fn(function* setRewriteMode(
   store: Store,
   sessionId: string,
   mode: Exclude<RewriteMode, typeof Rewrite.enums.unknown>,

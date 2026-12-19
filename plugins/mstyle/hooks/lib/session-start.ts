@@ -26,13 +26,13 @@ export interface StartOutput {
 }
 
 /** @internal */
-export const entrySkillFile = Effect.fn("entrySkillFile")(function* entrySkillFile() {
+export const entrySkillFile = Effect.fn(function* entrySkillFile() {
   const path = yield* Path.Path;
   return path.join(import.meta.dirname, "..", "..", "skills", STYLE_SKILL, "SKILL.md");
 });
 
 /** @internal */
-export const readEntry = Effect.fn("readEntry")(function* readEntry(file: string) {
+export const readEntry = Effect.fn(function* readEntry(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const digest = yield* Digest.Digest;
   const skill = yield* fs.readFile(file);

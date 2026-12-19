@@ -23,7 +23,7 @@ const VENDOR = "plugins/mod/hooks/vendor";
 /** @hime5 skills.mod-vendor-mod-vendor-test.one */
 const ONE = 1;
 
-const withEffect = Effect.fn("withEffect")(function* withEffect(register: string) {
+const withEffect = Effect.fn(function* withEffect(register: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* repositoryWithMod(register);
@@ -33,13 +33,13 @@ const withEffect = Effect.fn("withEffect")(function* withEffect(register: string
   return root;
 });
 
-const isFile = Effect.fn("isFile")(function* isFile(file: string) {
+const isFile = Effect.fn(function* isFile(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const info = yield* fs.stat(file);
   return info.type === "File";
 });
 
-const vendoredFiles = Effect.fn("vendoredFiles")(function* vendoredFiles(root: string) {
+const vendoredFiles = Effect.fn(function* vendoredFiles(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const vendor = path.join(root, VENDOR);
@@ -56,13 +56,13 @@ const firstMessage = (problems: readonly { readonly message: string }[]): string
     Option.getOrElse(() => ""),
   );
 
-const vendoredText = Effect.fn("vendoredText")(function* vendoredText(root: string, name: string) {
+const vendoredText = Effect.fn(function* vendoredText(root: string, name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fs.readFileString(path.join(root, VENDOR, name));
 });
 
-const vendoredEffect = Effect.fn("vendoredEffect")(function* vendoredEffect(root: string) {
+const vendoredEffect = Effect.fn(function* vendoredEffect(root: string) {
   const entry = yield* vendoredText(root, "effect.js");
   const types = yield* vendoredText(root, "effect.d.ts");
   const option = yield* vendoredText(root, "effect/dist/Option.d.ts");
@@ -130,7 +130,7 @@ const STORE_FILES: Readonly<Record<string, string>> = {
     'export const inner = () => "\u200B";\n',
 };
 
-const withStoredPackage = Effect.fn("withStoredPackage")(function* withStoredPackage() {
+const withStoredPackage = Effect.fn(function* withStoredPackage() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* repositoryWithMod(

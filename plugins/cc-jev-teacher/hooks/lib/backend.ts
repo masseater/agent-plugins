@@ -14,9 +14,7 @@ const text = (name: string): Config.Config<string> =>
 const firstOf = (values: readonly string[]): string =>
   Option.getOrElse(Arr.findFirst(values, Str.isNonEmpty), () => "");
 
-export const configBackend = Effect.fn("configBackend")(function* configBackend(
-  origin: Omit<Origin, "place">,
-) {
+export const configBackend = Effect.fn(function* configBackend(origin: Omit<Origin, "place">) {
   const keys = yield* Config.all([
     text("CLAUDE_PLUGIN_OPTION_OPENROUTER_API_KEY"),
     text("OPENROUTER_API_KEY"),

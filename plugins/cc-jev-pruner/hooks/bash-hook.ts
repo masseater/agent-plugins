@@ -75,7 +75,7 @@ interface Finishing {
   readonly tally: RequestCount;
 }
 
-const finish = Effect.fn("finish")(function* finish(finishing: Finishing) {
+const finish = Effect.fn(function* finish(finishing: Finishing) {
   if (!finishing.context.config.diagnostics) {
     return;
   }
@@ -90,10 +90,7 @@ const finish = Effect.fn("finish")(function* finish(finishing: Finishing) {
   });
 });
 
-export const bashOutput = Effect.fn("bashOutput")(function* bashOutput(
-  call: BashCall,
-  context: BashContext,
-) {
+export const bashOutput = Effect.fn(function* bashOutput(call: BashCall, context: BashContext) {
   const started = yield* now();
   const before = beforeOf(call, started);
   const trace = yield* Ref.make(

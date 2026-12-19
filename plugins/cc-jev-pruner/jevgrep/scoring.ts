@@ -126,10 +126,7 @@ const evaluated = (
   );
 };
 
-const scoreGroup = Effect.fn("scoreGroup")(function* scoreGroup(
-  scoring: Scoring,
-  group: Batch<NavigationItem>,
-) {
+const scoreGroup = Effect.fn(function* scoreGroup(scoring: Scoring, group: Batch<NavigationItem>) {
   if ((yield* progressOf(scoring.retrieval)).stopped) {
     return { kind: "skipped" } satisfies Outcome;
   }
@@ -143,7 +140,7 @@ const scoreGroup = Effect.fn("scoreGroup")(function* scoreGroup(
   return yield* evaluated(scoring, group);
 });
 
-const batchesFor = Effect.fn("batchesFor")(function* batchesFor(
+const batchesFor = Effect.fn(function* batchesFor(
   scoring: Scoring,
   items: readonly NavigationItem[],
 ) {
@@ -177,7 +174,7 @@ const outcomesOf = <Kind extends Outcome["kind"]>(
     ),
   );
 
-const afterPause = Effect.fn("afterPause")(function* afterPause(
+const afterPause = Effect.fn(function* afterPause(
   retrieval: Retrieval,
   results: readonly ScoredItem[],
 ) {
@@ -195,10 +192,7 @@ interface Round {
   readonly next: readonly Batch<NavigationItem>[];
 }
 
-const round = Effect.fn("round")(function* round(
-  scoring: Scoring,
-  queue: readonly Batch<NavigationItem>[],
-) {
+const round = Effect.fn(function* round(scoring: Scoring, queue: readonly Batch<NavigationItem>[]) {
   const outcomes = yield* Effect.forEach(queue, (group) => scoreGroup(scoring, group), {
     concurrency: WORKERS,
   });
@@ -220,7 +214,7 @@ const round = Effect.fn("round")(function* round(
   } satisfies Round;
 });
 
-export const score = Effect.fn("score")(function* score(
+export const score = Effect.fn(function* score(
   retrieval: Retrieval,
   items: readonly NavigationItem[],
   anchor: Option.Option<RelationAnchor>,

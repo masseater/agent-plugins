@@ -204,7 +204,7 @@ const addFragment =
     return { ...segmenting, current: grown };
   };
 
-export const splitHistory = Effect.fn("splitHistory")(function* splitHistory(
+export const splitHistory = Effect.fn(function* splitHistory(
   messages: readonly ConversationMessage[],
   maxTokens: number,
 ) {

@@ -98,7 +98,7 @@ const extractNodes = (html: EvalElement, arg: NodeEvalArg): readonly RawDomNode[
   });
 };
 
-export const inspectViewport = Effect.fn("inspectViewport")(function* inspectViewport(
+export const inspectViewport = Effect.fn(function* inspectViewport(
   page: BrowserPage,
   viewport: ViewportKind,
   size: Viewport,

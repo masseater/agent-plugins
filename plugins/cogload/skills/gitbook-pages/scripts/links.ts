@@ -40,10 +40,7 @@ export class DocumentError extends taggedError<DocumentError, { readonly brand: 
 ) {}
 
 /** @internal */
-export const requireFile = Effect.fn("requireFile")(function* requireFile(
-  file: string,
-  reason: string,
-) {
+export const requireFile = Effect.fn(function* requireFile(file: string, reason: string) {
   const fs = yield* FileSystem.FileSystem;
   const present = yield* fs.exists(file);
   if (!present) {
@@ -52,7 +49,7 @@ export const requireFile = Effect.fn("requireFile")(function* requireFile(
   return file;
 });
 
-export const safeLink = Effect.fn("safeLink")(function* safeLink(href: string, source: string) {
+export const safeLink = Effect.fn(function* safeLink(href: string, source: string) {
   if (isExternalLink(href) && !isSafeLink(href)) {
     return yield* DocumentError.make({
       reason: `${source} links ${href}; only http, https, mailto, tel and image data links are allowed`,
@@ -62,7 +59,7 @@ export const safeLink = Effect.fn("safeLink")(function* safeLink(href: string, s
 });
 
 /** @internal */
-export const resolveInside = Effect.fn("resolveInside")(function* resolveInside(
+export const resolveInside = Effect.fn(function* resolveInside(
   here: string,
   target: string,
   source: string,

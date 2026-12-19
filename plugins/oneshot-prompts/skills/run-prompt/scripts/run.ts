@@ -24,7 +24,7 @@ const answerOf = (message: SDKResultMessage): Effect.Effect<string, ScriptFailed
   return Effect.fail(ScriptFailed.make({ message: `the run ended with ${message.subtype}` }));
 };
 
-const runPrompt = Effect.fn("runPrompt")(function* runPrompt(request: RunRequest) {
+const runPrompt = Effect.fn(function* runPrompt(request: RunRequest) {
   const prompts = yield* loadPrompts();
   const prompt = yield* findPrompt(prompts, request.id);
   const last = yield* Stream.fromAsyncIterable(

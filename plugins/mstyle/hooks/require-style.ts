@@ -24,10 +24,7 @@ const requirement = (toolName: string, reads: Reads): Option.Option<string> =>
     usecaseRequirement(toolName, reads.usecase),
   );
 
-const withTranscript = Effect.fn("withTranscript")(function* withTranscript(
-  input: Input,
-  reads: Reads,
-) {
+const withTranscript = Effect.fn(function* withTranscript(input: Input, reads: Reads) {
   if (Option.isNone(requirement(input.tool_name, reads))) {
     return reads;
   }
@@ -35,7 +32,7 @@ const withTranscript = Effect.fn("withTranscript")(function* withTranscript(
   return mergeReads(reads, found);
 });
 
-const readsAfter = Effect.fn("readsAfter")(function* readsAfter(input: Input) {
+const readsAfter = Effect.fn(function* readsAfter(input: Input) {
   const before = yield* loadReads(input.session_id);
   const now = mergeReads(before, {
     style: readsStyleNow(input.tool_name, input.tool_input),

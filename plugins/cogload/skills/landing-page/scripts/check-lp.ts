@@ -54,7 +54,7 @@ const isUrlTarget = (target: string): boolean =>
   Str.startsWith("https://")(target) ||
   Str.startsWith("file://")(target);
 
-const targetUrlOf = Effect.fn("targetUrlOf")(function* targetUrlOf(target: string) {
+const targetUrlOf = Effect.fn(function* targetUrlOf(target: string) {
   const path = yield* Path.Path;
   if (isUrlTarget(target)) {
     return target;
@@ -63,7 +63,7 @@ const targetUrlOf = Effect.fn("targetUrlOf")(function* targetUrlOf(target: strin
   return pathToFileURL(resolved).href;
 });
 
-const readDesign = Effect.fn("readDesign")(function* readDesign(designFlag: Option.Option<string>) {
+const readDesign = Effect.fn(function* readDesign(designFlag: Option.Option<string>) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   if (Option.isSome(designFlag)) {
@@ -81,16 +81,13 @@ const readDesign = Effect.fn("readDesign")(function* readDesign(designFlag: Opti
   return yield* fs.readFileString(local);
 });
 
-const inspectAndShot = Effect.fn("inspectAndShot")(function* inspectAndShot(
-  page: BrowserPage,
-  spec: ShotSpec,
-) {
+const inspectAndShot = Effect.fn(function* inspectAndShot(page: BrowserPage, spec: ShotSpec) {
   const snapshot = yield* inspectViewport(page, spec.viewport, spec.size);
   yield* browserCall(() => page.screenshot({ path: spec.pngPath, fullPage: true }));
   return snapshot;
 });
 
-const captureAndAudit = Effect.fn("captureAndAudit")(function* captureAndAudit(
+const captureAndAudit = Effect.fn(function* captureAndAudit(
   url: string,
   outDir: string,
   designMarkdown: string,
@@ -119,10 +116,7 @@ const captureAndAudit = Effect.fn("captureAndAudit")(function* captureAndAudit(
   } satisfies AuditReport;
 }, Effect.scoped);
 
-const writeReport = Effect.fn("writeReport")(function* writeReport(
-  outDir: string,
-  report: AuditReport,
-) {
+const writeReport = Effect.fn(function* writeReport(outDir: string, report: AuditReport) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const reportPath = path.join(outDir, "report.json");
@@ -154,7 +148,7 @@ const command = Command.make(
       Flag.optional,
     ),
   },
-  Effect.fn("runCheckLp")(function* runCheckLp({ target, out, design }) {
+  Effect.fn(function* runCheckLp({ target, out, design }) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const outDir = path.resolve(out);

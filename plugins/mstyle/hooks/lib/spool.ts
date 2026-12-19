@@ -58,7 +58,7 @@ const inStore = <Value, Failure, Requirements>(
 const cursorKey = (session: string): string => `cursor\u0000${session}`;
 
 /** @internal */
-export const append = Effect.fn("append")(function* append(session: string, line: unknown) {
+export const append = Effect.fn(function* append(session: string, line: unknown) {
   const text = yield* encodeJson(line);
   yield* inStore(
     Effect.gen(function* inserted() {
@@ -82,7 +82,7 @@ const spooledOf = (rows: readonly (typeof Row.Type)[]): Spooled => ({
 });
 
 /** @internal */
-export const readSpool = Effect.fn("readSpool")(function* readSpool(session: string) {
+export const readSpool = Effect.fn(function* readSpool(session: string) {
   return yield* inStore(
     Effect.gen(function* spooled() {
       const sql = yield* SqlClient.SqlClient;
@@ -99,7 +99,7 @@ export const readSpool = Effect.fn("readSpool")(function* readSpool(session: str
 });
 
 /** @internal */
-export const dropSent = Effect.fn("dropSent")(function* dropSent(session: string, sent: Spooled) {
+export const dropSent = Effect.fn(function* dropSent(session: string, sent: Spooled) {
   yield* inStore(
     Effect.gen(function* dropped() {
       const sql = yield* SqlClient.SqlClient;
@@ -109,7 +109,7 @@ export const dropSent = Effect.fn("dropSent")(function* dropSent(session: string
 });
 
 /** @internal */
-export const readCursor = Effect.fn("readCursor")(function* readCursor(session: string) {
+export const readCursor = Effect.fn(function* readCursor(session: string) {
   return yield* inStore(
     Effect.gen(function* read() {
       const kvs = yield* KeyValueStore.KeyValueStore;
@@ -123,10 +123,7 @@ export const readCursor = Effect.fn("readCursor")(function* readCursor(session: 
 });
 
 /** @internal */
-export const writeCursor = Effect.fn("writeCursor")(function* writeCursor(
-  session: string,
-  cursor: Cursor,
-) {
+export const writeCursor = Effect.fn(function* writeCursor(session: string, cursor: Cursor) {
   yield* inStore(
     Effect.gen(function* written() {
       const kvs = yield* KeyValueStore.KeyValueStore;

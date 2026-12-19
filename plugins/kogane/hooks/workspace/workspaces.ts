@@ -39,9 +39,7 @@ const projectsIn = (
   });
 
 /** @internal */
-export const workspaceProjects = Effect.fn("workspaceProjects")(function* workspaceProjects(
-  root: string,
-) {
+export const workspaceProjects = Effect.fn(function* workspaceProjects(root: string) {
   const patterns = yield* patternsIn(root);
   if (!Arr.isReadonlyArrayNonEmpty(patterns)) {
     return [];

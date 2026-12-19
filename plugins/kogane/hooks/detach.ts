@@ -7,7 +7,7 @@ import { ChildProcess } from "effect/process";
 const SERVER = fileURLToPath(new URL("./serve.ts", import.meta.url));
 
 /** @internal */
-export const runDetached = Effect.fn("runDetached")(function* runDetached() {
+export const runDetached = Effect.fn(function* runDetached() {
   const handle = yield* ChildProcess.make(process.execPath, [SERVER], {
     detached: true,
     stdin: "ignore",

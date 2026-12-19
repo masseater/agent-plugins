@@ -38,7 +38,7 @@ export interface Scored {
   readonly omitted: ReadonlySet<number>;
 }
 
-export const scoredOf = Effect.fn("scoredOf")(function* scoredOf(
+export const scoredOf = Effect.fn(function* scoredOf(
   chunks: readonly OutputChunk[],
   requests: readonly ScoringRequest[],
   answered: readonly Answers[],

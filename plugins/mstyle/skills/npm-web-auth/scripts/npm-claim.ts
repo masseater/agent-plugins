@@ -32,7 +32,7 @@ const PackageShape = Schema.fromJsonString(
 const encodePretty = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
 /** @internal */
-export const login = Effect.fn("login")(function* login(session: Session) {
+export const login = Effect.fn(function* login(session: Session) {
   const fs = yield* FileSystem.FileSystem;
   const options = {
     registry: session.registry,
@@ -64,7 +64,7 @@ const visible = (session: Session, name: string): Effect.Effect<void> =>
     ),
   );
 
-const placeholderOf = Effect.fn("placeholderOf")(function* placeholderOf(
+const placeholderOf = Effect.fn(function* placeholderOf(
   session: Session,
   manifest: { readonly name: string },
 ) {
@@ -81,7 +81,7 @@ const placeholderOf = Effect.fn("placeholderOf")(function* placeholderOf(
   return placeholder;
 });
 
-const claimJob = Effect.fn("claimJob")(function* claimJob(session: Session, packageDir: string) {
+const claimJob = Effect.fn(function* claimJob(session: Session, packageDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(path.join(packageDir, "package.json"));
@@ -107,10 +107,7 @@ const claimJob = Effect.fn("claimJob")(function* claimJob(session: Session, pack
 });
 
 /** @internal */
-export const claim = Effect.fn("claim")(function* claim(
-  session: Session,
-  packageDirs: readonly string[],
-) {
+export const claim = Effect.fn(function* claim(session: Session, packageDirs: readonly string[]) {
   const jobs = yield* Effect.forEach(
     packageDirs,
     (packageDir) => claimJob(session, packageDir),

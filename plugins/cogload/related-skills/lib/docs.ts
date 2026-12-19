@@ -78,7 +78,7 @@ const isDoc =
       Arr.some((part) => SKIP.has(part)),
     );
 
-const docAt = Effect.fn("docAt")(function* docAt(doc: DocFile) {
+const docAt = Effect.fn(function* docAt(doc: DocFile) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readFileString(doc.file).pipe(
     Effect.map((content) => docIn(doc, content)),
@@ -86,7 +86,7 @@ const docAt = Effect.fn("docAt")(function* docAt(doc: DocFile) {
   );
 });
 
-const docsUnder = Effect.fn("docsUnder")(function* docsUnder(owner: Skill, base: string) {
+const docsUnder = Effect.fn(function* docsUnder(owner: Skill, base: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* fs
@@ -106,7 +106,7 @@ const docsUnder = Effect.fn("docsUnder")(function* docsUnder(owner: Skill, base:
 });
 
 /** @internal */
-export const docsOf = Effect.fn("docsOf")(function* docsOf(owner: Skill) {
+export const docsOf = Effect.fn(function* docsOf(owner: Skill) {
   const path = yield* Path.Path;
   const found = yield* Effect.forEach(
     DOC_DIRECTORIES,

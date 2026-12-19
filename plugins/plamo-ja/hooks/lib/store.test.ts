@@ -72,13 +72,13 @@ const appendedTimes = (
     { concurrency: 1, discard: true },
   );
 
-const modesOf = Effect.fn("modesOf")(function* modesOf(store: Store, defaultOn: boolean) {
+const modesOf = Effect.fn(function* modesOf(store: Store, defaultOn: boolean) {
   const first = yield* isOn(store, "a", defaultOn);
   const other = yield* isOn(store, "b", defaultOn);
   return [first, other];
 });
 
-const aged = Effect.fn("aged")(function* aged(store: Store, id: string) {
+const aged = Effect.fn(function* aged(store: Store, id: string) {
   const path = yield* Path.Path;
   const now = yield* Clock.currentTimeMillis;
   const old = now - Duration.toMillis(OLD);

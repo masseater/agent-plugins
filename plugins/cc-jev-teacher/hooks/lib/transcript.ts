@@ -28,7 +28,7 @@ const QueuedPrompt = Schema.Struct({
 });
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
-const allEntries = Effect.fn("allEntries")(function* allEntries(transcriptPath: string) {
+const allEntries = Effect.fn(function* allEntries(transcriptPath: string) {
   const fs = yield* FileSystem.FileSystem;
   const text = yield* fs.readFileString(transcriptPath);
   return pipe(
@@ -38,7 +38,7 @@ const allEntries = Effect.fn("allEntries")(function* allEntries(transcriptPath: 
 });
 
 /** @internal */
-export const entriesOf = Effect.fn("entriesOf")(function* entriesOf(transcriptPath: string) {
+export const entriesOf = Effect.fn(function* entriesOf(transcriptPath: string) {
   const entries = yield* allEntries(transcriptPath);
   const start = pipe(
     entries,
@@ -159,7 +159,7 @@ const isConversation = (entry: Fields): boolean => {
 };
 
 /** @internal */
-export const messagesOf = Effect.fn("messagesOf")(function* messagesOf(transcriptPath: string) {
+export const messagesOf = Effect.fn(function* messagesOf(transcriptPath: string) {
   const entries = yield* allEntries(transcriptPath);
   const start = pipe(
     entries,

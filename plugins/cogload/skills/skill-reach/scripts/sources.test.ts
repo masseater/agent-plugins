@@ -19,7 +19,7 @@ interface Skill {
   readonly body: string;
 }
 
-const written = Effect.fn("written")(function* written(workspace: string, skill: Skill) {
+const written = Effect.fn(function* written(workspace: string, skill: Skill) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = path.join(workspace, skill.repository, ".claude", "skills", skill.name);
@@ -30,7 +30,7 @@ const written = Effect.fn("written")(function* written(workspace: string, skill:
   );
 });
 
-const entriesIn = Effect.fn("entriesIn")(function* entriesIn(skills: readonly Skill[]) {
+const entriesIn = Effect.fn(function* entriesIn(skills: readonly Skill[]) {
   const fs = yield* FileSystem.FileSystem;
   const workspace = yield* fs.makeTempDirectoryScoped({ prefix: "skill-reach-" });
   yield* Effect.forEach(skills, (skill) => written(workspace, skill), { concurrency: 1 });

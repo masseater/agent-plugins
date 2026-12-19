@@ -166,7 +166,7 @@ export const parsePython = <Value>(
     );
   });
 
-const declarationsOf = Effect.fn("declarationsOf")(function* declarationsOf(snapshot: Snapshot) {
+const declarationsOf = Effect.fn(function* declarationsOf(snapshot: Snapshot) {
   const parsers = yield* Parsers;
   const { path, source } = snapshot;
   if (isPython(path)) {
@@ -194,10 +194,7 @@ const declarationsOf = Effect.fn("declarationsOf")(function* declarationsOf(snap
   );
 });
 
-const scriptInspection = Effect.fn("scriptInspection")(function* scriptInspection(
-  snapshot: Snapshot,
-  bounds: Bounds,
-) {
+const scriptInspection = Effect.fn(function* scriptInspection(snapshot: Snapshot, bounds: Bounds) {
   const parser = yield* TypeScriptParser;
   const parsed = yield* parser.inspect(snapshot.source, snapshot.path);
   if (parsed.syntax) {
@@ -206,7 +203,7 @@ const scriptInspection = Effect.fn("scriptInspection")(function* scriptInspectio
   return parsedInspection(snapshot, bounds, { mode: "typescript", ...parsed });
 });
 
-export const inspect = Effect.fn("inspect")(function* inspect(snapshot: Snapshot, bounds: Bounds) {
+export const inspect = Effect.fn(function* inspect(snapshot: Snapshot, bounds: Bounds) {
   const { path } = snapshot;
   if (byteLength(snapshot.source) > bounds.maxParseBytes) {
     return fallbackOf(snapshot, bounds, "size");

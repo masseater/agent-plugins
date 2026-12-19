@@ -117,7 +117,7 @@ const filled = (name: string): Config.Config<Option.Option<string>> =>
   );
 
 /** @internal */
-export const destination = Effect.fn("destination")(function* destination() {
+export const destination = Effect.fn(function* destination() {
   const pluginUrl = yield* filled("CLAUDE_PLUGIN_OPTION_TELEMETRY_URL");
   const agentUrl = yield* filled("AGENT_TELEMETRY_URL");
   const pluginKey = yield* filled("CLAUDE_PLUGIN_OPTION_TELEMETRY_API_KEY");
@@ -143,7 +143,7 @@ export const completeLines = (bytes: Uint8Array): { text: string; consumed: numb
     }),
   );
 
-const isFile = Effect.fn("isFile")(function* isFile(file: string) {
+const isFile = Effect.fn(function* isFile(file: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.stat(file).pipe(
     Effect.map((info) => info.type === "File"),
@@ -155,10 +155,7 @@ const looksLikePath = (word: string): boolean =>
   !Str.startsWith("-")(word) && (Str.includes("/")(word) || Str.includes(".")(word));
 
 /** @internal */
-export const commandPaths = Effect.fn("commandPaths")(function* commandPaths(
-  command: string,
-  cwd: string,
-) {
+export const commandPaths = Effect.fn(function* commandPaths(command: string, cwd: string) {
   const path = yield* Path.Path;
   const candidates = pipe(
     allSimpleCommands(command),
@@ -187,7 +184,7 @@ const skillEvent = (
     Option.map((name): SpoolEvent => ({ at, kind: "skill", name })),
   );
 
-const pathsOf = Effect.fn("pathsOf")(function* pathsOf(input: ToolEventInput) {
+const pathsOf = Effect.fn(function* pathsOf(input: ToolEventInput) {
   const path = yield* Path.Path;
   const args = input.tool_input;
   if (input.tool_name === "Bash") {
@@ -202,10 +199,7 @@ const pathsOf = Effect.fn("pathsOf")(function* pathsOf(input: ToolEventInput) {
 });
 
 /** @internal */
-export const toolEvent = Effect.fn("toolEvent")(function* toolEvent(
-  input: ToolEventInput,
-  at: string,
-) {
+export const toolEvent = Effect.fn(function* toolEvent(input: ToolEventInput, at: string) {
   if (input.tool_name === "Skill") {
     return skillEvent(input.tool_input, at);
   }
@@ -237,7 +231,7 @@ const rootFrom = (
   });
 
 /** @internal */
-export const rootOf = Effect.fn("rootOf")(function* rootOf(file: string) {
+export const rootOf = Effect.fn(function* rootOf(file: string) {
   const path = yield* Path.Path;
   const plain = yield* isFile(file);
   if (plain) {

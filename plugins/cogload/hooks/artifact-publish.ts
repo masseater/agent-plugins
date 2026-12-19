@@ -20,7 +20,7 @@ export interface Outcome {
 export const succeeded = (outcome: Outcome): boolean =>
   Predicate.isUndefined(outcome.deny) && outcome.isError !== true;
 
-export const afterArtifactCall = Effect.fn("afterArtifactCall")(function* afterArtifactCall(
+export const afterArtifactCall = Effect.fn(function* afterArtifactCall(
   input: unknown,
   outcome: Outcome,
 ) {

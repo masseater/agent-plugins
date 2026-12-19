@@ -9,7 +9,7 @@ const FIRST = { count: 1 };
 /** @hime5 mstyle.hooks.lib.spool.test.second */
 const SECOND = { count: 2 };
 
-const sendTwice = Effect.fn("sendTwice")(function* sendTwice(session: string) {
+const sendTwice = Effect.fn(function* sendTwice(session: string) {
   yield* append(session, FIRST);
   const sent = yield* readSpool(session);
   yield* append(session, SECOND);

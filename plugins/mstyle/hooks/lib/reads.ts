@@ -53,7 +53,7 @@ const inReads = <Value, Failure, Requirements>(
   });
 
 /** @internal */
-export const loadReads = Effect.fn("loadReads")(function* loadReads(session: string) {
+export const loadReads = Effect.fn(function* loadReads(session: string) {
   return yield* inReads((store) => store.get(session)).pipe(
     Effect.map(Option.getOrElse(() => NOTHING_READ)),
     Effect.orElseSucceed(() => NOTHING_READ),
@@ -61,6 +61,6 @@ export const loadReads = Effect.fn("loadReads")(function* loadReads(session: str
 });
 
 /** @internal */
-export const saveReads = Effect.fn("saveReads")(function* saveReads(session: string, reads: Reads) {
+export const saveReads = Effect.fn(function* saveReads(session: string, reads: Reads) {
   yield* inReads((store) => store.set(session, reads));
 });

@@ -24,20 +24,14 @@ export class CommandFailed extends taggedError<CommandFailed, { readonly brand: 
 /** @hime5 cross-similar-code.hooks-lib-runtime.fallow-bin */
 const FALLOW_BIN = `${import.meta.dirname}/../../node_modules/.bin/fallow`;
 
-const outputOf = Effect.fn("outputOf")(function* outputOf(
-  command: string,
-  args: readonly string[],
-) {
+const outputOf = Effect.fn(function* outputOf(command: string, args: readonly string[]) {
   const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
   const text = yield* plainText(handle.all);
   const exitCode = yield* handle.exitCode;
   return { code: Number(exitCode), text };
 }, Effect.scoped);
 
-const succeeded = Effect.fn("succeeded")(function* succeeded(
-  command: string,
-  args: readonly string[],
-) {
+const succeeded = Effect.fn(function* succeeded(command: string, args: readonly string[]) {
   const { code, text } = yield* outputOf(command, args);
   if (code !== SUCCESS) {
     return yield* CommandFailed.make({ command, code, output: text });
@@ -58,7 +52,7 @@ const missing = <Failure, Needs>(
 ): Effect.Effect<boolean, Failure, Needs> => present.pipe(Effect.map((found) => !found));
 
 /** @internal */
-export const ensureRuntime = Effect.fn("ensureRuntime")(function* ensureRuntime() {
+export const ensureRuntime = Effect.fn(function* ensureRuntime() {
   yield* Effect.when(
     succeeded(FALLOW_BIN, ["similar-code", "setup", "--local", "--yes"]),
     missing(modelReady(FALLOW_BIN)),
@@ -73,7 +67,7 @@ const claimed = (sql: SqlClient.SqlClient): Effect.Effect<boolean> =>
     Effect.orElseSucceed(() => false),
   );
 
-const installLock = Effect.fn("installLock")(function* installLock(root: string) {
+const installLock = Effect.fn(function* installLock(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(root, { recursive: true });

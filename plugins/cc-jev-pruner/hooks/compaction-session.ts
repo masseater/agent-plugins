@@ -108,7 +108,7 @@ export interface Compacting {
   readonly result: CompactResult;
 }
 
-export const outcomeOf = Effect.fn("outcomeOf")(function* outcomeOf(compacting: Compacting) {
+export const outcomeOf = Effect.fn(function* outcomeOf(compacting: Compacting) {
   const { messages, config, result } = compacting;
   if (reductionRatio(result.stats) < config.minReductionRatio) {
     yield* notify(

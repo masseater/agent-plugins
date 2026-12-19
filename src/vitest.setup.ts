@@ -11,10 +11,7 @@ interface Where {
   readonly env?: Readonly<Record<string, string>>;
 }
 
-const claude = Effect.fn("claude")(function* claude(
-  args: readonly string[],
-  { cwd, env = {} }: Where,
-) {
+const claude = Effect.fn(function* claude(args: readonly string[], { cwd, env = {} }: Where) {
   const path = yield* Path.Path;
   const bin = path.resolve(import.meta.dirname, "../node_modules/.bin/claude");
   const handle = yield* ChildProcess.make(bin, args, {
@@ -36,9 +33,7 @@ const MOD_FILES: Readonly<Record<string, string>> = {
   "plugins/plain/hooks/hooks.json": '{ "hooks": {} }\n',
 };
 
-const repositoryWithMod = Effect.fn("repositoryWithMod")(function* repositoryWithMod(
-  register: string,
-) {
+const repositoryWithMod = Effect.fn(function* repositoryWithMod(register: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "mods-" });

@@ -29,9 +29,7 @@ const stampOf = (version: string): string => `// Written by Claude Code ${versio
 const Manifest = Schema.fromJsonString(Schema.Struct({ version: Schema.String }));
 const decodeManifest = Schema.decodeUnknownOption(Manifest);
 
-const installedVersion = Effect.fn("installedVersion")(function* installedVersion(
-  directory: string,
-) {
+const installedVersion = Effect.fn(function* installedVersion(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const manifest = yield* fs
@@ -44,7 +42,7 @@ const installedVersion = Effect.fn("installedVersion")(function* installedVersio
   );
 });
 
-const typesOf = Effect.fn("typesOf")(function* typesOf(directory: string, version: string) {
+const typesOf = Effect.fn(function* typesOf(directory: string, version: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const binary = yield* fs.readFile(path.join(directory, BINARY)).pipe(Effect.option);
@@ -63,7 +61,7 @@ const isStamped =
   (text: string): boolean =>
     pipe(text, Str.startsWith(`${stamp}\n`));
 
-const writeAll = Effect.fn("writeAll")(function* writeAll(
+const writeAll = Effect.fn(function* writeAll(
   plugins: readonly string[],
   directory: string,
   version: string,
@@ -97,7 +95,7 @@ const writeAll = Effect.fn("writeAll")(function* writeAll(
 });
 
 /** @internal */
-export const writeModTypes = Effect.fn("writeModTypes")(function* writeModTypes(root: string) {
+export const writeModTypes = Effect.fn(function* writeModTypes(root: string) {
   const path = yield* Path.Path;
   const mods = yield* modsIn(root);
   const plugins = pipe(

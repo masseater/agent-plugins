@@ -12,10 +12,7 @@ import {
 } from "./lib/index.ts";
 import type { HookOutput, ToolCall } from "./lib/index.ts";
 
-const principlesGuard = Effect.fn("principlesGuard")(function* principlesGuard(
-  call: ToolCall,
-  cwd: string,
-) {
+const principlesGuard = Effect.fn(function* principlesGuard(call: ToolCall, cwd: string) {
   if (!blocksWithoutPrinciples(call)) {
     return Option.none<HookOutput>();
   }
@@ -23,7 +20,7 @@ const principlesGuard = Effect.fn("principlesGuard")(function* principlesGuard(
   return Option.liftPredicate(denial(MISSING), () => !present);
 });
 
-const decided = Effect.fn("decided")(function* decided(call: ToolCall, cwd: string) {
+const decided = Effect.fn(function* decided(call: ToolCall, cwd: string) {
   const pure = pipe(
     [hookBypassGuard, gatewayGuard],
     Arr.findFirst((guard) => guard(call)),

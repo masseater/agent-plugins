@@ -10,7 +10,7 @@ import type { Ask } from "./jev.js";
 import type { RequestCount } from "./request-count.js";
 import { Effect, Option } from "./vendor/effect.js";
 
-const saveOutput = Effect.fn("saveOutput")(function* saveOutput(path: string, text: string) {
+const saveOutput = Effect.fn(function* saveOutput(path: string, text: string) {
   const engine = yield* Engine;
   const ignore = `${ARCHIVE_DIR}/.gitignore`;
   const present = yield* Effect.promise(() => engine.exists(ignore));
@@ -51,7 +51,7 @@ export interface Scoring {
   readonly tally: RequestCount;
 }
 
-export const askFor = Effect.fn("askFor")(function* askFor(
+export const askFor = Effect.fn(function* askFor(
   scoring: Scoring,
   plan: BashPlan,
   combined: string,

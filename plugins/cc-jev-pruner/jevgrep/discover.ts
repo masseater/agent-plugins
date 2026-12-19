@@ -80,7 +80,7 @@ const chunkItems = (item: NavigationItem, snapshot: Snapshot): readonly Navigati
   );
 };
 
-const chunksOf = Effect.fn("chunksOf")(function* chunksOf(pass: Pass, item: NavigationItem) {
+const chunksOf = Effect.fn(function* chunksOf(pass: Pass, item: NavigationItem) {
   const found = yield* snapshotAt(pass.retrieval, item.path);
   return pipe(
     Option.toArray(found),
@@ -88,10 +88,7 @@ const chunksOf = Effect.fn("chunksOf")(function* chunksOf(pass: Pass, item: Navi
   );
 });
 
-const classify = Effect.fn("classify")(function* classify(
-  pass: Pass,
-  items: readonly NavigationItem[],
-) {
+const classify = Effect.fn(function* classify(pass: Pass, items: readonly NavigationItem[]) {
   const expand = pipe(
     items,
     Arr.filter((item) => tooLarge(pass, item)),
@@ -143,7 +140,7 @@ const recorded =
     return { ...progress, candidates, pruned: { ...progress.pruned, ...pruned } };
   };
 
-const nextLevel = Effect.fn("nextLevel")(function* nextLevel(pass: Pass, seeds: readonly string[]) {
+const nextLevel = Effect.fn(function* nextLevel(pass: Pass, seeds: readonly string[]) {
   const items = yield* levelItems(pass, seeds);
   const classified = yield* classify(pass, items);
   const progress = yield* progressOf(pass.retrieval);
@@ -159,10 +156,7 @@ const nextLevel = Effect.fn("nextLevel")(function* nextLevel(pass: Pass, seeds: 
 const exhausted = (progress: Progress): boolean =>
   progress.stopped || progress.entriesSeen >= MAX_ENTRIES;
 
-export const discover = Effect.fn("discover")(function* discover(
-  pass: Pass,
-  seeds: readonly string[],
-) {
+export const discover = Effect.fn(function* discover(pass: Pass, seeds: readonly string[]) {
   let directories = seeds;
   let progress = yield* progressOf(pass.retrieval);
   while (Arr.isReadonlyArrayNonEmpty(directories) && !exhausted(progress)) {

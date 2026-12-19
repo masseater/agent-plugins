@@ -31,10 +31,7 @@ export interface SourceAsk {
   readonly evidence: Option.Option<readonly Evidence[]>;
 }
 
-export const selectSource = Effect.fn("selectSource")(function* selectSource(
-  retrieval: Retrieval,
-  ask: SourceAsk,
-) {
+export const selectSource = Effect.fn(function* selectSource(retrieval: Retrieval, ask: SourceAsk) {
   if (byteLength(ask.snapshot.source) > MAX_PARSE_BYTES) {
     yield* issue(retrieval, "source_inspection_limit");
     return Option.none<SelectionResult>();
@@ -94,11 +91,7 @@ const pick = (
 const blocked = (progress: Progress, final: boolean): boolean =>
   progress.confidentSeen || progress.stopped || (!final && Rec.size(progress.probes) >= MAX_PROBES);
 
-const probed = Effect.fn("probed")(function* probed(
-  retrieval: Retrieval,
-  scored: Scored,
-  final: boolean,
-) {
+const probed = Effect.fn(function* probed(retrieval: Retrieval, scored: Scored, final: boolean) {
   yield* updated(retrieval, (progress) => ({
     ...progress,
     probes: { ...progress.probes, [scored.path]: true },
@@ -130,7 +123,7 @@ const probed = Effect.fn("probed")(function* probed(
   });
 });
 
-export const confirmSource = Effect.fn("confirmSource")(function* confirmSource(
+export const confirmSource = Effect.fn(function* confirmSource(
   retrieval: Retrieval,
   choices: readonly Scored[],
   final: boolean,

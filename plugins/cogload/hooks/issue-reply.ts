@@ -163,7 +163,7 @@ export const isIssueReply = (event: ToolCallInput): boolean => {
 const bodyRequest = (name: string): string =>
   `${name}: you posted a reply on a GitHub issue or pull request. If you wrote that issue or pull request, rewrite its body with what the reply adds ${BODY_REQUEST}, without an addendum or update section, since the edit history keeps how it changed. Then delete the reply.`;
 
-export const withBodyRequest = Effect.fn("withBodyRequest")(function* withBodyRequest(
+export const withBodyRequest = Effect.fn(function* withBodyRequest(
   event: ToolCallInput,
   result: ToolCallResult,
 ) {

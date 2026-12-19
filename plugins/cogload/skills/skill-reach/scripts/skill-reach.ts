@@ -82,11 +82,7 @@ const plainVerdict = (verdict: Verdict): Readonly<Record<string, unknown>> => ({
   chunkRank: Option.getOrUndefined(verdict.chunkRank),
 });
 
-const takeProbe = Effect.fn("takeProbe")(function* takeProbe(
-  options: Options,
-  workspace: string,
-  out: string,
-) {
+const takeProbe = Effect.fn(function* takeProbe(options: Options, workspace: string, out: string) {
   const fs = yield* FileSystem.FileSystem;
   const repositories = pipe(Str.split(",")(options.repositories), Arr.filter(Str.isNonEmpty));
   const probe = yield* probeOf(workspace, { repositories, pluginDirs: options.pluginDir });
@@ -94,7 +90,7 @@ const takeProbe = Effect.fn("takeProbe")(function* takeProbe(
   yield* fs.writeFileString(out, `${text}\n`);
 });
 
-const measured = Effect.fn("measured")(function* measured(
+const measured = Effect.fn(function* measured(
   workspace: string,
   casesFile: string,
   probeFile: string,
@@ -117,14 +113,14 @@ const measured = Effect.fn("measured")(function* measured(
   return { cases, probe, context, verdicts };
 });
 
-const printedText = Effect.fn("printedText")(function* printedText(json: boolean, result: Report) {
+const printedText = Effect.fn(function* printedText(json: boolean, result: Report) {
   if (!json) {
     return Str.trimEnd(report(result));
   }
   return yield* encodePretty(pipe(result.verdicts, Arr.map(plainVerdict)));
 });
 
-const printed = Effect.fn("printed")(function* printed(options: Options, workspace: string) {
+const printed = Effect.fn(function* printed(options: Options, workspace: string) {
   const inputs = Option.all({ cases: options.cases, probe: options.probe });
   if (Option.isNone(inputs)) {
     return yield* MissingInput.make({
@@ -136,7 +132,7 @@ const printed = Effect.fn("printed")(function* printed(options: Options, workspa
   return yield* Console.log(text);
 });
 
-const run = Effect.fn("run")(function* run(options: Options) {
+const run = Effect.fn(function* run(options: Options) {
   const path = yield* Path.Path;
   const workspace = path.resolve(options.workspace);
   if (Option.isSome(options.takeProbe)) {

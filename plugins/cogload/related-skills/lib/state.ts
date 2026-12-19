@@ -13,7 +13,7 @@ const STORE_FILE = "related-skills.db";
 const Shown = Schema.Array(Schema.String);
 
 /** @internal */
-export const stateDirectory = Effect.fn("stateDirectory")(function* stateDirectory() {
+export const stateDirectory = Effect.fn(function* stateDirectory() {
   const path = yield* Path.Path;
   const fallback = path.join(tmpdir(), "cogload");
   return yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(Config.withDefault(fallback));
@@ -37,10 +37,7 @@ export const inState = <Value, Failure, Requirements>(
 const shownKey = (session: string): string => `shown\u0000${session}`;
 
 /** @internal */
-export const readShown = Effect.fn("readShown")(function* readShown(
-  directory: string,
-  session: string,
-) {
+export const readShown = Effect.fn(function* readShown(directory: string, session: string) {
   const names = yield* inState(
     directory,
     Effect.gen(function* read() {
@@ -55,7 +52,7 @@ export const readShown = Effect.fn("readShown")(function* readShown(
 });
 
 /** @internal */
-export const recordShown = Effect.fn("recordShown")(function* recordShown(
+export const recordShown = Effect.fn(function* recordShown(
   directory: string,
   session: string,
   shown: ReadonlySet<string>,

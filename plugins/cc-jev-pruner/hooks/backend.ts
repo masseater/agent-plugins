@@ -164,7 +164,7 @@ const projectOf = (root: string): string =>
     Option.getOrElse(() => ""),
   );
 
-export const backendOf = Effect.fn("backendOf")(function* backendOf(
+export const backendOf = Effect.fn(function* backendOf(
   options: Readonly<Record<string, unknown>>,
   hook: string,
 ) {

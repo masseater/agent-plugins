@@ -74,7 +74,7 @@ const contentRefusal = (bytes: Uint8Array): Result.Result<string, Refusal> => {
   });
 };
 
-const snapshotOf = Effect.fn("snapshotOf")(function* snapshotOf(admitted: Eligible) {
+const snapshotOf = Effect.fn(function* snapshotOf(admitted: Eligible) {
   const fs = yield* FileSystem.FileSystem;
   const digest = yield* Digest.Digest;
   if (admitted.size > MAX_FILE_BYTES) {
@@ -92,7 +92,7 @@ const snapshotOf = Effect.fn("snapshotOf")(function* snapshotOf(admitted: Eligib
   } as const;
 });
 
-const readWith = Effect.fn("readWith")(function* readWith(env: Env, input: string) {
+const readWith = Effect.fn(function* readWith(env: Env, input: string) {
   const admitted = yield* admitWith(env, input, false);
   if (admitted.kind !== "eligible") {
     return admitted;
@@ -135,10 +135,7 @@ const listed = (listing: Listing, admission: Admission): Listing => {
   return { ...listing, issues: [...listing.issues, admission.issue] };
 };
 
-const listedChildren = Effect.fn("listedChildren")(function* listedChildren(
-  env: Env,
-  admitted: Eligible,
-) {
+const listedChildren = Effect.fn(function* listedChildren(env: Env, admitted: Eligible) {
   const fs = yield* FileSystem.FileSystem;
   const names = yield* fs.readDirectory(admitted.absolute);
   const prefix = choose(Str.isEmpty(admitted.path), "", `${admitted.path}/`);
@@ -150,7 +147,7 @@ const listedChildren = Effect.fn("listedChildren")(function* listedChildren(
   return listing;
 });
 
-const listWith = Effect.fn("listWith")(
+const listWith = Effect.fn(
   function* listWith(env: Env, input: string) {
     const admitted = yield* admitWith(env, input, false);
     if (admitted.kind === "issue") {
@@ -167,7 +164,7 @@ const listWith = Effect.fn("listWith")(
     ),
 );
 
-const resolvedPath = Effect.fn("resolvedPath")(function* resolvedPath(target: string) {
+const resolvedPath = Effect.fn(function* resolvedPath(target: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const absolute = path.resolve(target);
@@ -182,7 +179,7 @@ export class RootInvalid extends taggedError<RootInvalid, { readonly brand: uniq
 ) {}
 
 /** @internal */
-export const makeReader = Effect.fn("makeReader")(function* makeReader(
+export const makeReader = Effect.fn(function* makeReader(
   root: string,
   policy: FilesystemPolicy,
   protectedPaths: readonly string[],

@@ -106,7 +106,7 @@ const syncedPath = (dir: string): Option.Option<SyncedPath> => {
   return Option.none();
 };
 
-const generationOf = Effect.fn("generationOf")(function* generationOf(synced: SyncedPath) {
+const generationOf = Effect.fn(function* generationOf(synced: SyncedPath) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const manifest = yield* fs
@@ -122,7 +122,7 @@ const generationOf = Effect.fn("generationOf")(function* generationOf(synced: Sy
 });
 
 /** @internal */
-export const currentDir = Effect.fn("currentDir")(function* currentDir(dir: string) {
+export const currentDir = Effect.fn(function* currentDir(dir: string) {
   const path = yield* Path.Path;
   const synced = syncedPath(dir);
   if (Option.isNone(synced)) {
@@ -136,7 +136,7 @@ export const currentDir = Effect.fn("currentDir")(function* currentDir(dir: stri
   });
 });
 
-const currentOf = Effect.fn("currentOf")(function* currentOf(key: string, entry: Invoked) {
+const currentOf = Effect.fn(function* currentOf(key: string, entry: Invoked) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = yield* currentDir(entry.dir);
@@ -161,7 +161,7 @@ const isStale = (state: InvokedState, skill: Current): boolean =>
   );
 
 /** @internal */
-export const staleSkills = Effect.fn("staleSkills")(function* staleSkills(state: InvokedState) {
+export const staleSkills = Effect.fn(function* staleSkills(state: InvokedState) {
   const entries = Arr.sortWith(Rec.toEntries(state.skills), (entry) => entry, byRecent);
   const found = yield* Effect.forEach(entries, ([key, entry]) => currentOf(key, entry), {
     concurrency: 1,

@@ -137,7 +137,7 @@ export const nonEmptyText = (value: Option.Option<string>): Option.Option<string
   pipe(value, Option.map(Str.trim), Option.filter(Str.isNonEmpty));
 
 /** @internal */
-export const readJsonFile = Effect.fn("readJsonFile")(function* readJsonFile(file: string) {
+export const readJsonFile = Effect.fn(function* readJsonFile(file: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readFileString(file).pipe(Effect.flatMap(decodeJson), Effect.option);
 });
@@ -152,7 +152,7 @@ const expandHome = (raw: string, homeDir: string, path: Path.Path): string => {
   return raw;
 };
 
-const resolveEntryPath = Effect.fn("resolveEntryPath")(function* resolveEntryPath(
+const resolveEntryPath = Effect.fn(function* resolveEntryPath(
   raw: string,
   baseDir: string,
   homeDir: string,
@@ -169,7 +169,7 @@ const manifestBaseDir = (file: string, path: Path.Path): string => {
   return dir;
 };
 
-const inspectPluginDir = Effect.fn("inspectPluginDir")(function* inspectPluginDir(dir: string) {
+const inspectPluginDir = Effect.fn(function* inspectPluginDir(dir: string) {
   const path = yield* Path.Path;
   for (const segments of PLUGIN_MANIFEST_PATHS) {
     const raw = yield* readJsonFile(path.join(dir, ...segments));
@@ -188,7 +188,7 @@ const inspectPluginDir = Effect.fn("inspectPluginDir")(function* inspectPluginDi
   return Option.none<DiscoveredPlugin>();
 });
 
-const geminiUserToggle = Effect.fn("geminiUserToggle")(function* geminiUserToggle(
+const geminiUserToggle = Effect.fn(function* geminiUserToggle(
   geminiConfigDir: string,
   pluginName: string,
 ) {
@@ -241,7 +241,7 @@ const pluginMatches = (
   allowDisabled: boolean,
 ): boolean => plugin.name === pluginName && (!plugin.disabled || allowDisabled);
 
-const dirMatchesPlugin = Effect.fn("dirMatchesPlugin")(function* dirMatchesPlugin(
+const dirMatchesPlugin = Effect.fn(function* dirMatchesPlugin(
   dir: string,
   item: string,
   options: MatchOptions,
@@ -255,7 +255,7 @@ const dirMatchesPlugin = Effect.fn("dirMatchesPlugin")(function* dirMatchesPlugi
   );
 });
 
-const folderHasPlugin = Effect.fn("folderHasPlugin")(function* folderHasPlugin(
+const folderHasPlugin = Effect.fn(function* folderHasPlugin(
   dir: string,
   pluginName: string,
   allowDisabled: boolean,
@@ -274,7 +274,7 @@ const folderHasPlugin = Effect.fn("folderHasPlugin")(function* folderHasPlugin(
   return false;
 });
 
-const includedItemsMatch = Effect.fn("includedItemsMatch")(function* includedItemsMatch(
+const includedItemsMatch = Effect.fn(function* includedItemsMatch(
   resolved: string,
   items: readonly string[],
   options: MatchOptions,
@@ -288,10 +288,7 @@ const includedItemsMatch = Effect.fn("includedItemsMatch")(function* includedIte
   return false;
 });
 
-const childDirsMatch = Effect.fn("childDirsMatch")(function* childDirsMatch(
-  resolved: string,
-  options: MatchOptions,
-) {
+const childDirsMatch = Effect.fn(function* childDirsMatch(resolved: string, options: MatchOptions) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const children = yield* fs
@@ -305,7 +302,7 @@ const childDirsMatch = Effect.fn("childDirsMatch")(function* childDirsMatch(
   return false;
 });
 
-const entryHasPlugin = Effect.fn("entryHasPlugin")(function* entryHasPlugin(
+const entryHasPlugin = Effect.fn(function* entryHasPlugin(
   entry: PluginEntryType,
   context: EntryContext,
 ) {
@@ -329,7 +326,7 @@ const entryHasPlugin = Effect.fn("entryHasPlugin")(function* entryHasPlugin(
   });
 });
 
-const readManifest = Effect.fn("readManifest")(function* readManifest(file: string) {
+const readManifest = Effect.fn(function* readManifest(file: string) {
   const raw = yield* readJsonFile(file);
   return pipe(raw, Option.flatMap(decodePluginsManifest));
 });
@@ -371,27 +368,25 @@ const collectManifest = (
     ];
   });
 
-const standardFoldersHavePlugin = Effect.fn("standardFoldersHavePlugin")(
-  function* standardFoldersHavePlugin(
-    dirs: AntigravityDirs,
-    pluginName: string,
-    allowDisabled: boolean,
-  ) {
-    const path = yield* Path.Path;
-    const folders = [
-      path.join(dirs.geminiConfigDir, PLUGINS_DIR),
-      path.join(dirs.projectDir, AGENTS_DIR, PLUGINS_DIR),
-    ];
-    for (const dir of folders) {
-      if (yield* folderHasPlugin(dir, pluginName, allowDisabled)) {
-        return true;
-      }
+const standardFoldersHavePlugin = Effect.fn(function* standardFoldersHavePlugin(
+  dirs: AntigravityDirs,
+  pluginName: string,
+  allowDisabled: boolean,
+) {
+  const path = yield* Path.Path;
+  const folders = [
+    path.join(dirs.geminiConfigDir, PLUGINS_DIR),
+    path.join(dirs.projectDir, AGENTS_DIR, PLUGINS_DIR),
+  ];
+  for (const dir of folders) {
+    if (yield* folderHasPlugin(dir, pluginName, allowDisabled)) {
+      return true;
     }
-    return false;
-  },
-);
+  }
+  return false;
+});
 
-const anyManifestHasPlugin = Effect.fn("anyManifestHasPlugin")(function* anyManifestHasPlugin(
+const anyManifestHasPlugin = Effect.fn(function* anyManifestHasPlugin(
   manifests: readonly LoadedManifest[],
   context: Readonly<{
     readonly pluginName: string;
@@ -414,7 +409,7 @@ const anyManifestHasPlugin = Effect.fn("anyManifestHasPlugin")(function* anyMani
   return false;
 });
 
-const collectAllManifests = Effect.fn("collectAllManifests")(function* collectAllManifests(
+const collectAllManifests = Effect.fn(function* collectAllManifests(
   dirs: AntigravityDirs,
   pluginName: string,
 ) {
@@ -444,24 +439,25 @@ const isGloballyExcluded = (manifests: readonly LoadedManifest[], pluginName: st
   );
 
 /** @internal */
-export const antigravityPluginPresent = Effect.fn("antigravityPluginPresent")(
-  function* antigravityPluginPresent(pluginName: string, dirs: AntigravityDirs) {
-    const toggle = yield* geminiUserToggle(dirs.geminiConfigDir, pluginName);
-    if (Option.exists(toggle, (enabled) => !enabled)) {
-      return false;
-    }
-    const manifests = yield* collectAllManifests(dirs, pluginName);
-    if (isGloballyExcluded(manifests, pluginName)) {
-      return false;
-    }
-    const allowDisabled = Option.exists(toggle, (enabled) => enabled);
-    if (yield* standardFoldersHavePlugin(dirs, pluginName, allowDisabled)) {
-      return true;
-    }
-    return yield* anyManifestHasPlugin(manifests, {
-      pluginName,
-      homeDir: dirs.homeDir,
-      allowDisabled,
-    });
-  },
-);
+export const antigravityPluginPresent = Effect.fn(function* antigravityPluginPresent(
+  pluginName: string,
+  dirs: AntigravityDirs,
+) {
+  const toggle = yield* geminiUserToggle(dirs.geminiConfigDir, pluginName);
+  if (Option.exists(toggle, (enabled) => !enabled)) {
+    return false;
+  }
+  const manifests = yield* collectAllManifests(dirs, pluginName);
+  if (isGloballyExcluded(manifests, pluginName)) {
+    return false;
+  }
+  const allowDisabled = Option.exists(toggle, (enabled) => enabled);
+  if (yield* standardFoldersHavePlugin(dirs, pluginName, allowDisabled)) {
+    return true;
+  }
+  return yield* anyManifestHasPlugin(manifests, {
+    pluginName,
+    homeDir: dirs.homeDir,
+    allowDisabled,
+  });
+});

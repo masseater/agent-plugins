@@ -90,17 +90,14 @@ export const serverArgs = (port: string): readonly string[] => [
   "--metrics",
 ];
 
-const sha256Of = Effect.fn("sha256Of")(function* sha256Of(file: string) {
+const sha256Of = Effect.fn(function* sha256Of(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const digest = yield* Digest.Digest;
   const bytes = yield* fs.readFile(file);
   return yield* digest.digestHex(Digest.sha256, bytes);
 });
 
-const succeeded = Effect.fn("succeeded")(function* succeeded(
-  command: string,
-  args: readonly string[],
-) {
+const succeeded = Effect.fn(function* succeeded(command: string, args: readonly string[]) {
   const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
   const output = yield* plainText(handle.all);
   const code = yield* handle.exitCode;
@@ -110,7 +107,7 @@ const succeeded = Effect.fn("succeeded")(function* succeeded(
   );
 }, Effect.scoped);
 
-const isVerified = Effect.fn("isVerified")(function* isVerified(file: string, sha256: string) {
+const isVerified = Effect.fn(function* isVerified(file: string, sha256: string) {
   const fs = yield* FileSystem.FileSystem;
   if (!(yield* fs.exists(file))) {
     return false;
@@ -130,10 +127,7 @@ const CURL_ARGS = [
   "-",
 ] as const;
 
-const verifiedPart = Effect.fn("verifiedPart")(function* verifiedPart(
-  file: string,
-  sha256: string,
-) {
+const verifiedPart = Effect.fn(function* verifiedPart(file: string, sha256: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const partial = `${file}.part`;
@@ -154,7 +148,7 @@ interface Download {
   readonly sha256: string;
 }
 
-const fetchPinned = Effect.fn("fetchPinned")(function* fetchPinned(download: Download) {
+const fetchPinned = Effect.fn(function* fetchPinned(download: Download) {
   if (yield* isVerified(download.file, download.sha256)) {
     return;
   }
@@ -162,11 +156,7 @@ const fetchPinned = Effect.fn("fetchPinned")(function* fetchPinned(download: Dow
   yield* verifiedPart(download.file, download.sha256);
 });
 
-const unpacked = Effect.fn("unpacked")(function* unpacked(
-  root: string,
-  archive: string,
-  dir: string,
-) {
+const unpacked = Effect.fn(function* unpacked(root: string, archive: string, dir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const staging = path.join(root, "staging");
@@ -178,10 +168,7 @@ const unpacked = Effect.fn("unpacked")(function* unpacked(
   yield* fs.remove(archive, { force: true });
 });
 
-const installServer = Effect.fn("installServer")(function* installServer(
-  root: string,
-  archive: Pinned,
-) {
+const installServer = Effect.fn(function* installServer(root: string, archive: Pinned) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = path.join(root, `llama-${LLAMA_TAG}`);
@@ -195,7 +182,7 @@ const installServer = Effect.fn("installServer")(function* installServer(
   return server;
 });
 
-const installModel = Effect.fn("installModel")(function* installModel(root: string) {
+const installModel = Effect.fn(function* installModel(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = path.join(root, `model-${MODEL_REVISION}`);
@@ -214,7 +201,7 @@ const installModel = Effect.fn("installModel")(function* installModel(root: stri
 });
 
 /** @internal */
-export const installRuntime = Effect.fn("installRuntime")(function* installRuntime() {
+export const installRuntime = Effect.fn(function* installRuntime() {
   const fs = yield* FileSystem.FileSystem;
   const archive = serverArchive(process.platform, process.arch);
   if (Option.isNone(archive)) {
@@ -233,10 +220,7 @@ export const installRuntime = Effect.fn("installRuntime")(function* installRunti
 const APPEND_TO_LOG = 'exec "$@" >>"$PLAMO_JA_LOG" 2>&1';
 
 /** @internal */
-export const startRuntime = Effect.fn("startRuntime")(function* startRuntime(
-  runtime: Runtime,
-  port: string,
-) {
+export const startRuntime = Effect.fn(function* startRuntime(runtime: Runtime, port: string) {
   const path = yield* Path.Path;
   const server = yield* ChildProcess.make(
     "sh",

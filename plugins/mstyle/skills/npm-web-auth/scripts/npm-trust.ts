@@ -56,7 +56,7 @@ const idsOf = (listed: Option.Option<unknown>): readonly string[] =>
     Arr.map((config) => config.id),
   );
 
-const untrusted = Effect.fn("untrusted")(function* untrusted(
+const untrusted = Effect.fn(function* untrusted(
   session: Session,
   [name, path]: readonly [string, string],
   id: string,
@@ -71,7 +71,7 @@ const untrusted = Effect.fn("untrusted")(function* untrusted(
 });
 
 /** @internal */
-export const trust = Effect.fn("trust")(function* trust(
+export const trust = Effect.fn(function* trust(
   session: Session,
   publisher: Publisher,
   name: string,
@@ -137,7 +137,7 @@ const missingReported = (
     { concurrency: 1, discard: true },
   );
 
-const deprecateJob = Effect.fn("deprecateJob")(function* deprecateJob(
+const deprecateJob = Effect.fn(function* deprecateJob(
   session: Session,
   message: string,
   target: string,
@@ -168,7 +168,7 @@ const deprecateJob = Effect.fn("deprecateJob")(function* deprecateJob(
 });
 
 /** @internal */
-export const deprecate = Effect.fn("deprecate")(function* deprecate(
+export const deprecate = Effect.fn(function* deprecate(
   session: Session,
   message: string,
   targets: readonly string[],

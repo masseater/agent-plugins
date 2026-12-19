@@ -109,7 +109,7 @@ const tokenWithin = (polling: Polling, seconds: number): Effect.Effect<string, N
     ),
   );
 
-export const approved = Effect.fn("approved")(function* approved(
+export const approved = Effect.fn(function* approved(
   session: Session,
   options: Options,
   approval: Approval,

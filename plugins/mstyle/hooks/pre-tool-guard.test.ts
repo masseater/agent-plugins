@@ -19,7 +19,7 @@ const CALL = {
   tool_use_id: "t",
 };
 
-const configDir = Effect.fn("configDir")(function* configDir(settings: string) {
+const configDir = Effect.fn(function* configDir(settings: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-config-" });
@@ -27,7 +27,7 @@ const configDir = Effect.fn("configDir")(function* configDir(settings: string) {
   return dir;
 });
 
-const guarded = Effect.fn("guarded")(function* guarded(input: object, settings: string) {
+const guarded = Effect.fn(function* guarded(input: object, settings: string) {
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const dir = yield* configDir(settings);
@@ -89,14 +89,14 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
   );
 });
 
-const writeFile = Effect.fn("writeFile")(function* writeFile(file: string, content: string) {
+const writeFile = Effect.fn(function* writeFile(file: string, content: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(path.dirname(file), { recursive: true });
   yield* fs.writeFileString(file, content);
 });
 
-const runInAntigravity = Effect.fn("runInAntigravity")(function* runInAntigravity(
+const runInAntigravity = Effect.fn(function* runInAntigravity(
   options: Readonly<{
     readonly pluginRoot: string;
     readonly home: string;
@@ -133,7 +133,7 @@ const runInAntigravity = Effect.fn("runInAntigravity")(function* runInAntigravit
   );
 });
 
-const makeAntigravityBox = Effect.fn("makeAntigravityBox")(function* makeAntigravityBox() {
+const makeAntigravityBox = Effect.fn(function* makeAntigravityBox() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-agy-" });
@@ -153,23 +153,19 @@ const makeAntigravityBox = Effect.fn("makeAntigravityBox")(function* makeAntigra
   };
 });
 
-const registerInGeminiPlugins = Effect.fn("registerInGeminiPlugins")(
-  function* registerInGeminiPlugins(root: string, home: string) {
-    const path = yield* Path.Path;
-    const pluginsDir = path.join(root, "plugins");
-    const manifest = path.join(
-      pluginsDir,
-      "mstyle-principles",
-      ".antigravity-plugin",
-      "plugin.json",
-    );
-    yield* writeFile(manifest, '{"name":"mstyle-principles"}');
-    const pluginsJson = yield* encodeJson({ entries: [{ path: pluginsDir }] });
-    yield* writeFile(path.join(home, ".gemini", "config", "plugins.json"), pluginsJson);
-  },
-);
+const registerInGeminiPlugins = Effect.fn(function* registerInGeminiPlugins(
+  root: string,
+  home: string,
+) {
+  const path = yield* Path.Path;
+  const pluginsDir = path.join(root, "plugins");
+  const manifest = path.join(pluginsDir, "mstyle-principles", ".antigravity-plugin", "plugin.json");
+  yield* writeFile(manifest, '{"name":"mstyle-principles"}');
+  const pluginsJson = yield* encodeJson({ entries: [{ path: pluginsDir }] });
+  yield* writeFile(path.join(home, ".gemini", "config", "plugins.json"), pluginsJson);
+});
 
-const allowsInAntigravity = Effect.fn("allowsInAntigravity")(function* allowsInAntigravity() {
+const allowsInAntigravity = Effect.fn(function* allowsInAntigravity() {
   const [unregistered, registered] = yield* Effect.all(
     [makeAntigravityBox(), makeAntigravityBox()],
     { concurrency: "unbounded" },

@@ -7,14 +7,14 @@ export interface Repository {
   readonly files: readonly string[];
 }
 
-const git = Effect.fn("git")(function* git(cwd: string, args: readonly string[]) {
+const git = Effect.fn(function* git(cwd: string, args: readonly string[]) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   return yield* spawner.string(
     ChildProcess.make("git", [...args], { cwd, stdin: "ignore", stderr: "ignore" }),
   );
 });
 
-const found = Effect.fn("found")(function* found(file: string) {
+const found = Effect.fn(function* found(file: string) {
   const path = yield* Path.Path;
   const top = yield* git(path.dirname(file), ["rev-parse", "--show-toplevel"]);
   const root = Str.trim(top);

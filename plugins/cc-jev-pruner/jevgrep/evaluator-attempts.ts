@@ -115,7 +115,7 @@ const INVALID: Attempted = {
   description: "Invalid or incomplete provider response",
 };
 
-const waitForCooldown = Effect.fn("waitForCooldown")(function* waitForCooldown(state: State) {
+const waitForCooldown = Effect.fn(function* waitForCooldown(state: State) {
   let wait = (yield* Ref.get(state.cooldownUntil)) - (yield* Clock.currentTimeMillis);
   while (wait > NONE) {
     yield* Effect.sleep(Duration.millis(Math.min(MAX_WAIT_MS, wait)));
@@ -123,7 +123,7 @@ const waitForCooldown = Effect.fn("waitForCooldown")(function* waitForCooldown(s
   }
 });
 
-const noted429 = Effect.fn("noted429")(function* noted429(state: State, reply: HttpReply) {
+const noted429 = Effect.fn(function* noted429(state: State, reply: HttpReply) {
   const now = yield* Clock.currentTimeMillis;
   const until = now + retryAfterMs(reply.retryAfter, now);
   yield* Ref.update(state.cooldownUntil, (before) => Math.max(before, until));
@@ -137,10 +137,7 @@ const outgoingOf = (backend: JevBackend, request: EvaluationRequest): SystemOneR
   return systemOneRequest(backend, request.state, questions);
 };
 
-const sendOnce = Effect.fn("sendOnce")(function* sendOnce(
-  state: State,
-  request: EvaluationRequest,
-) {
+const sendOnce = Effect.fn(function* sendOnce(state: State, request: EvaluationRequest) {
   const { backend } = state.config;
   const outgoing = outgoingOf(backend, request);
   yield* Ref.update(state.requests, (count) => count + ONE);
@@ -163,7 +160,7 @@ export interface Plan {
   readonly limit: number;
 }
 
-export const guarded = Effect.fn("guarded")(function* guarded(state: State) {
+export const guarded = Effect.fn(function* guarded(state: State) {
   const failed = yield* Ref.get(state.authenticationFailed);
   const sent = yield* Ref.get(state.requests);
   yield* choose<Effect.Effect<void, EvaluationFailed>>(
@@ -203,7 +200,7 @@ const retryPlan = (plan: Plan, attempted: Attempted): Plan => ({
   ),
 });
 
-const afterFailure = Effect.fn("afterFailure")(function* afterFailure(
+const afterFailure = Effect.fn(function* afterFailure(
   state: State,
   plan: Plan,
   attempted: Attempted,

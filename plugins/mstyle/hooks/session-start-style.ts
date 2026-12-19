@@ -30,7 +30,7 @@ interface Called {
 /** @hime5 mstyle.hooks.session-start-style.none-called */
 const NONE_CALLED: Called = { style: false, operations: false };
 
-const calledBefore = Effect.fn("calledBefore")(function* calledBefore(input: Input, file: string) {
+const calledBefore = Effect.fn(function* calledBefore(input: Input, file: string) {
   if (input.source !== "compact") {
     return NONE_CALLED;
   }
@@ -65,11 +65,7 @@ const sourceOf = (input: Input, coordinator: boolean): string =>
     },
   );
 
-const plannedLines = Effect.fn("plannedLines")(function* plannedLines(
-  input: Input,
-  file: string,
-  entry: string,
-) {
+const plannedLines = Effect.fn(function* plannedLines(input: Input, file: string, entry: string) {
   const coordinator = yield* isCoordinator().pipe(Effect.orElseSucceed(() => false));
   const called = yield* calledBefore(input, file).pipe(Effect.orElseSucceed(() => NONE_CALLED));
   return { coordinator, lines: instructions(entry, coordinator, called) };
