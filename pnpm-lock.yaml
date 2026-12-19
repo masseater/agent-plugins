@@ -199,11 +199,11 @@ catalogs:
       specifier: 4.2.1
       version: 4.2.1
     '@r_masseater/msch':
-      specifier: 0.183.0
-      version: 0.183.0
+      specifier: 0.185.0
+      version: 0.185.0
     '@r_masseater/node-repo':
-      specifier: 0.14.0
-      version: 0.14.0
+      specifier: 0.14.2
+      version: 0.14.2
     '@types/node':
       specifier: 26.6.11
       version: 26.6.11
@@ -252,7 +252,7 @@ importers:
     dependencies:
       '@r_masseater/node-repo':
         specifier: 'catalog:'
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect:
         specifier: 'catalog:'
         version: 4.2.1
@@ -283,7 +283,7 @@ importers:
         version: 4.2.1(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1)(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.183.0(0488204046608170ab89e97e5b50469f)
+        version: 0.185.0(1d651ba6237786b0e66156f2f2911535)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -315,8 +315,8 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect:
         specifier: 4.2.1
         version: 4.2.1
@@ -326,7 +326,7 @@ importers:
     devDependencies:
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
 
   plugins/cc-jev-pruner:
     dependencies:
@@ -338,10 +338,10 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/quinvaro':
         specifier: 0.1.1
         version: 0.1.1(effect@4.2.1)(minimatch@11.0.13)
@@ -383,10 +383,10 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/quinvaro':
         specifier: 0.1.1
         version: 0.1.1(effect@4.2.1)(minimatch@11.0.13)
@@ -413,10 +413,10 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/quinvaro':
         specifier: 0.1.1
         version: 0.1.1(effect@4.2.1)(minimatch@11.0.13)
@@ -467,10 +467,10 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/quinvaro':
         specifier: 0.1.1
         version: 0.1.1(effect@4.2.1)(minimatch@11.0.13)
@@ -503,10 +503,10 @@ importers:
         version: 1100.3.4
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
@@ -525,7 +525,7 @@ importers:
     devDependencies:
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
 
   plugins/mstyle:
     dependencies:
@@ -537,10 +537,10 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/quinvaro':
         specifier: 0.1.1
         version: 0.1.1(effect@4.2.1)(minimatch@11.0.13)
@@ -576,7 +576,7 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/quinvaro':
         specifier: 0.1.1
         version: 0.1.1(effect@4.2.1)(minimatch@11.0.13)
@@ -602,8 +602,8 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/quinvaro':
         specifier: 0.1.1
         version: 0.1.1(effect@4.2.1)(minimatch@11.0.13)
@@ -613,7 +613,7 @@ importers:
     devDependencies:
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
 
   plugins/plamo-ja:
     dependencies:
@@ -625,10 +625,10 @@ importers:
         version: 4.2.1(effect@4.2.1)
       '@r_masseater/agent-effect-plugins':
         specifier: 0.15.0
-        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        version: 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@r_masseater/node-repo':
-        specifier: 0.14.0
-        version: 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+        specifier: 0.14.2
+        version: 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@types/mdast':
         specifier: 4.0.4
         version: 4.0.4
@@ -2159,27 +2159,27 @@ packages:
       '@anthropic-ai/claude-agent-sdk':
         optional: true
 
-  '@r_masseater/fu4-darwin-arm64@0.21.0':
-    resolution: {integrity: sha512-VNOmYNdDjXLVwBh5P82Jnvga1ISdoHKFoEWrLLX0EafvKi7xDx70P6S1CnMPNBGI3ACgKpVMKCu14M9+VagrKg==}
+  '@r_masseater/fu4-darwin-arm64@0.22.1':
+    resolution: {integrity: sha512-zXs8yCJ9YL14Febn0atvokzQExLHywwMIMLDwvBjBqizcmddrr3Voi6Qv7xT++OoqAqodj+D4b1NDoyxoUuzyg==}
     engines: {node: '>=26.13.1'}
     cpu: [arm64]
     os: [darwin]
 
-  '@r_masseater/fu4-linux-x64-gnu@0.21.0':
-    resolution: {integrity: sha512-hqWpGB1TLJhgmUE7HRsA1g4vYbaOfgVxLVg5xFUo+4fAYu45TZHMGZRS+JvERQjsDXrpFltmd7EqYFr4BtpSug==}
+  '@r_masseater/fu4-linux-x64-gnu@0.22.1':
+    resolution: {integrity: sha512-izQjv+O0f35dfo6ZD0l9k4y6nk+3fRsNU53Z4qhWy89dvTKNc0QuavhhtqZZn1bRXcyj5ys8aHrs+wMJwCHYfw==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/fu4-win32-x64-msvc@0.21.0':
-    resolution: {integrity: sha512-20e/OHZ8TYibYkjpA5TRdF4Zx1A1DxHZwiZx8pPpLgQVZZdB96y+9I4lVzelbye/cELOdlNuBwnbMQ0ZKrLDhg==}
+  '@r_masseater/fu4-win32-x64-msvc@0.22.1':
+    resolution: {integrity: sha512-zppckYFZ1h1dFTQ1RM9HngMjhexV2Tmn8jmbZzpBbw4iS+6sUNTVCTYNE7jXqMchPxVAh3YmiwBbP+6jpKmpfA==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/fu4@0.21.0':
-    resolution: {integrity: sha512-4t5PBllipq8s00IGs80pMxeJtXUnSiNTpzvflXS7poq+yWUyysI1kiKHIjijSMBJrMaTWvyxzWzMV30MzzVTsg==}
+  '@r_masseater/fu4@0.22.1':
+    resolution: {integrity: sha512-vjOQ+ZQTMAK/WStV0TNjY6qmWGsEtCmXwKzqqaHwtBhCDmuFp2SqsKkDAD9EGp43pyN2CaejJDxfReNrbpzgmQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -2188,27 +2188,27 @@ packages:
       vite: '*'
       vite-plus: '>=1.8.0'
 
-  '@r_masseater/h56m-darwin-arm64@0.14.0':
-    resolution: {integrity: sha512-5uZd5wk4stnYO2kOe3HGFeuMiG00ZwemghSUh49qpP+vQObf/GR9EDLAwYo8xyebNPpdO9LBMNW4luslKaXgJg==}
+  '@r_masseater/h56m-darwin-arm64@0.15.1':
+    resolution: {integrity: sha512-JCCjuiw0R9TO8zYp2wnvudDshSkKtah7jGBvicLnQVoV8gxzQsgdye81kefYAlo0N5St8XL53M0bPig5R45dbg==}
     engines: {node: '>=26.13.1'}
     cpu: [arm64]
     os: [darwin]
 
-  '@r_masseater/h56m-linux-x64-gnu@0.14.0':
-    resolution: {integrity: sha512-Qnhr27UJ2O9u9ge/NRLl2u+GFhjcOgWaPdaE5JSQHFbHZqFoXosX+Wt7C61nb5mynCZYNGVYZBEq5h5h9GAb4A==}
+  '@r_masseater/h56m-linux-x64-gnu@0.15.1':
+    resolution: {integrity: sha512-tzM8xkQhDkIvYt+TVhUPUvObP0bTNzj5uLUdTw2qhV0wU4xmtMequL5S2VtmgkaK9dQgoWJVZrZaeAvCPUDjQg==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/h56m-win32-x64-msvc@0.14.0':
-    resolution: {integrity: sha512-yjYLW1MxhRsGTQDMOyt/k1YB5+gD49ZKfqBvoEbIYIc3HTfTAI+VMk9hGT4tI/mw9VlYXbUIlnrSjm3ao07joQ==}
+  '@r_masseater/h56m-win32-x64-msvc@0.15.1':
+    resolution: {integrity: sha512-5WCXEVxjkQrG8sL6hlfrs04yx+Q3t1EPvEohVsx9bdbWjI/hB4l0wbm318CXpHA9rd4A7PU1HGm7uZw4q8QhsQ==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/h56m@0.14.0':
-    resolution: {integrity: sha512-/5IGNV+sWPSgXixYZrZBBbIyohDWvU6kIiYS64BvWgzGEyFegOBD/Q1SJMCZwnzIyxnnE3RmJrXzMt0+zJ0r+Q==}
+  '@r_masseater/h56m@0.15.1':
+    resolution: {integrity: sha512-qXlgfG1Tci6WvubaA3r/vQAPqA7dSKjTA820WdWXbUt7VtMZZgxdf3ptcSI30r1//lArOmt1xGAJgofCd+WK1w==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       effect: ^4.1.0
@@ -2220,13 +2220,12 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/hime5@0.13.0':
-    resolution: {integrity: sha512-uPhaBrgt/pOpOPF3xv5uQXTL7+bOSBOpRdo697IB6kyisjimPdVHbAR0PebY/KIUvMzW+Ac8a8xPobI55jhXow==}
+  '@r_masseater/hime5@0.15.0':
+    resolution: {integrity: sha512-9DXGKGd4cEHcq4nhPy0BmEIcYtK02lBkR5QgH6oXvazKwSnfLaD57CpXLon6chglxgRhynVyRXlLqiBuXKDoyQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
       '@effect/platform-node-shared': ^4.1.0
-      '@effect/sql-sqlite-node': ^4.1.0
       effect: ^4.1.0
       tsrs: '>=7.1.0-beta.tsrs7'
 
@@ -2242,8 +2241,8 @@ packages:
       '@r_masseater/y8':
         optional: true
 
-  '@r_masseater/msch@0.183.0':
-    resolution: {integrity: sha512-40nUAZaQl3DamBt1MC/hHDo+OoSoDXGJFySocvB8mQ6RO7+lxGYQh2Ky4cbXJ3ZVFQDxckp5gM3GLBOhrNJPrQ==}
+  '@r_masseater/msch@0.185.0':
+    resolution: {integrity: sha512-j/tWNXHoKJX+atjjLQeCsOW7pyoM5HVFmoiST7r04N0v573ZR2b7WuetwVQ65Q7XmQ0XbXCFxGyYq7ChFjnviQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -2252,8 +2251,8 @@ packages:
       '@effect/sql-sqlite-node': ^4.1.0
       '@effect/tsgo': '>=0.74.3'
       '@eslint-community/regexpp': '>=4.12.2'
-      '@r_masseater/h56m': ^0.14.0
-      '@r_masseater/vite-plus-adopt': ^0.50.0
+      '@r_masseater/h56m': ^0.15.1
+      '@r_masseater/vite-plus-adopt': ^0.52.0
       effect: ^4.1.0
       tsrs: '>=7.1.0-beta.tsrs7'
       vite: '*'
@@ -2264,8 +2263,8 @@ packages:
       '@eslint-community/regexpp':
         optional: true
 
-  '@r_masseater/node-repo@0.14.0':
-    resolution: {integrity: sha512-A97G4RQBauz8ei5ZrKVFCzWUYmVMu48pTzB3wrM+pHlEkzlTLIe1mMiQy+exk/tdktBWbzqz/+9y6CVO2IOEZA==}
+  '@r_masseater/node-repo@0.14.2':
+    resolution: {integrity: sha512-EirZ7mU1Wa7XnmpFJN9lBy9+OYDo81SOR5IyFPPy9QEqeessYTV3WDaqB1Bukpseyxvm87PzhkqDXUnwug4BSA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@anthropic-ai/claude-agent-sdk': '>=0.3.332'
@@ -2278,6 +2277,7 @@ packages:
       '@pnpm/workspace.workspace-manifest-reader': '>=1100.3.4'
       '@pnpm/workspace.workspace-manifest-writer': '>=1100.2.13'
       '@r_masseater/quinvaro': ^0.1.1
+      '@vscode/tree-sitter-wasm': '>=0.3.1'
       effect: ^4.1.0
       quicktype-core: '>=26.0.0'
       srvx: '>=1.0.8'
@@ -2302,6 +2302,8 @@ packages:
         optional: true
       '@pnpm/workspace.workspace-manifest-writer':
         optional: true
+      '@vscode/tree-sitter-wasm':
+        optional: true
       quicktype-core:
         optional: true
       srvx:
@@ -2311,8 +2313,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/oxlint-plugin-decision@0.22.0':
-    resolution: {integrity: sha512-FOQom59H5MdLhIMFqrNOVf/ybyG3jRhxnQlrBy8TyA8iI2l6LGJLxZP2jSK3NuOegYvKL2L9VThHeYI6lMScXQ==}
+  '@r_masseater/oxlint-plugin-decision@0.22.3':
+    resolution: {integrity: sha512-+u0ULHvT0oB/rGyBlZv2zsrFjD7bgl8fpzEGE6GUtwxEbu38qCbiLwWEsal8ThUtzAfN1fO82AhpeTGDkKrWRg==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@effect/platform-node-shared': ^4.1.0
@@ -2337,8 +2339,8 @@ packages:
       minimatch:
         optional: true
 
-  '@r_masseater/textlint-rule-preset-ja@0.14.0':
-    resolution: {integrity: sha512-Z5tdh4bjhZIvCuyM6QwxrCL/aARXgXi6rOZbBPQBIBMYnyx+Q/SuPf+E9J5XNOIaeIZP5aAG6ME5Q39Ni7V3Xw==}
+  '@r_masseater/textlint-rule-preset-ja@0.14.1':
+    resolution: {integrity: sha512-ORxTb2uf398LaDVfSHrr3+IHXKM3ExMcr1klt0W+z39CZKBqCQGGgY3OAkS7gk07sMcZvgZcaBrNaQs+ztYWMA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@effect/platform-node-shared': ^4.1.0
@@ -2348,16 +2350,16 @@ packages:
       sentence-splitter:
         optional: true
 
-  '@r_masseater/vite-plus-adopt@0.50.0':
-    resolution: {integrity: sha512-WDexAyGhcN23kWxLcNYtBw/+IKFnnyM9G9gYV2RfohxeW+G2xRRtHkD572uPDt93v4DcYatj8tk3r2KQ5rj9Pg==}
+  '@r_masseater/vite-plus-adopt@0.52.0':
+    resolution: {integrity: sha512-ArupcpVsJLfUl+UTKa5R5ESCJ5P2gM8UeOQBCl0D6EJPk1Lcf4LWKNPNeiZ/sZzp8L0Z92OXRH5YI+9/rGpg3Q==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
       '@andrewbranch/untar.js': '>=1.0.4'
       '@effect/platform-node-shared': ^4.1.0
       '@loaderkit/resolve': '>=1.0.6'
-      '@r_masseater/h56m': ^0.14.0
-      '@r_masseater/node-repo': ^0.14.0
+      '@r_masseater/h56m': ^0.15.1
+      '@r_masseater/node-repo': ^0.14.1
       cjs-module-lexer: '>=2.3.0'
       effect: ^4.1.0
       fflate: '>=0.8.3'
@@ -2379,27 +2381,27 @@ packages:
       validate-npm-package-name:
         optional: true
 
-  '@r_masseater/wism-darwin-arm64@0.20.0':
-    resolution: {integrity: sha512-iOKSRSw6QNb1yhxlhZmhGafR5p3oDfQJYbXgVYXIOpDKR4wbqthedjopBFsP9BFZ7NnCkkpift2GY5cAsQDPhg==}
+  '@r_masseater/wism-darwin-arm64@0.20.2':
+    resolution: {integrity: sha512-lpG3/c9HqXbM83x4eeih3nahZtE7xNi5OsDwZQMXDt1Tk7LSA5Ck82FNXxCroXQtZdJn/NeFltLxb8ABjQ9rFA==}
     engines: {node: '>=26.13.1'}
     cpu: [arm64]
     os: [darwin]
 
-  '@r_masseater/wism-linux-x64-gnu@0.20.0':
-    resolution: {integrity: sha512-A4ibzHHOGILzM/DvqWFnkh673Qo8rfBfqQqElmke1A+AMVsyKABKLgPMxSdSSmYw5My4AHx+kBD0W6KOIty9QA==}
+  '@r_masseater/wism-linux-x64-gnu@0.20.2':
+    resolution: {integrity: sha512-PpKf2jEQ6LnYjQTF9K9JpmqW7Qk8st9zf68T2sKwYuPMVPsXdPvrdHhPdXA7XHLggCnkhsKAk6Ij+ZMNPCMo9A==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/wism-win32-x64-msvc@0.20.0':
-    resolution: {integrity: sha512-E49g56vER5Jiq9OvDRITgnzwdS7NI7MX88AlEaET9UPQry0WBd+xF1YSdvvyPNPhC+b/KzG8SILTDijTAbwZnA==}
+  '@r_masseater/wism-win32-x64-msvc@0.20.2':
+    resolution: {integrity: sha512-YG6QtUx3Vb24x5oSJzs0OSzCMwHSXdyuavwq51hA0XU1hLN6Fr8glmdaHmtlCZMyh7IF5G3xONwlXzUOF7MSDQ==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/wism@0.20.0':
-    resolution: {integrity: sha512-3M6zK+Wx6PZkc+I0cpYy+d+KfRWL0UzFM1vdM+RzwQJ3cEGM0QPbV4/oPSuHz9evDuR2jH0I7jLyIuggo3oB0w==}
+  '@r_masseater/wism@0.20.2':
+    resolution: {integrity: sha512-1TpkAJKWjbWgAaKQPRD4HdOjgugLZctHdoU/zOgNAyeJ6HFQicNpUN/9n9T9dC+c1yCFGUuIWoTmo/ST9Zqi1g==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -2408,27 +2410,27 @@ packages:
       vite: '*'
       vite-plus: '>=1.8.0'
 
-  '@r_masseater/y8-darwin-arm64@0.24.0':
-    resolution: {integrity: sha512-IV256y3QkALyUAL9cgW571JrV1iyUDinhC2JfJwXySjl8LGMsDC9peuY0B/hKIDQNy+7JddLz8xLx1h+a/lCxQ==}
+  '@r_masseater/y8-darwin-arm64@0.24.2':
+    resolution: {integrity: sha512-IBzlO8drNp2YuuHqxGHbcEf1MO5oN3kFnWGAcNSphhm4XJs+Sn2I7ls1GbPK0KJogwghtao/Y1Fw2MRh+7ulLg==}
     engines: {node: '>=26.13.1'}
     cpu: [arm64]
     os: [darwin]
 
-  '@r_masseater/y8-linux-x64-gnu@0.24.0':
-    resolution: {integrity: sha512-6pOpUpSVEARzGH2/qyoO9gXv1uPD6g9IWUwdsQlIIDxxxkB3WG0dKAZIlou7aqgz+FDrB7K5123RKPpduZG+yg==}
+  '@r_masseater/y8-linux-x64-gnu@0.24.2':
+    resolution: {integrity: sha512-sUxychHXf04dcD6ekdIhpF3UZ7Vr7ceLKVZxVG56cZdKN1TA+pZD06rXoLnuNRfcmPRYuCslpuxD87gvvqQhTQ==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@r_masseater/y8-win32-x64-msvc@0.24.0':
-    resolution: {integrity: sha512-XrPVa85ScpLyzZq6+ZEFGia9yrq9H++VAxTopg4yIJsqvKqnuME305xiWTMbZyuJfTo8YSj5yM64cWKGFKbuSA==}
+  '@r_masseater/y8-win32-x64-msvc@0.24.2':
+    resolution: {integrity: sha512-WZWHQGgrevVhsnmOCCEZnsGmziMXyzrYiTVChEe6Jl+hbF8A5Z4HM8RJKgrcuPdPzrfTcCMfvB6BXcYovnC32g==}
     engines: {node: '>=26.13.1'}
     cpu: [x64]
     os: [win32]
 
-  '@r_masseater/y8@0.24.0':
-    resolution: {integrity: sha512-1vDsrtBRLLfkxSyCwWUtrUEIZoUcPKhG80r+6vIX80TAhPOaPsdXAJhuy4yi37aD0GzzK8C9YFGsmEKUXH07Hg==}
+  '@r_masseater/y8@0.24.2':
+    resolution: {integrity: sha512-TT/ON0FVdm/vdkstsyFzbdk6Camq5lo6sJKqSProLyQL7RNN2ZBUXbOBCXKYTW/mvgbgE5M10u8x6BOLF/Lg+Q==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -7508,11 +7510,11 @@ snapshots:
 
   '@protobufjs/utf8@1.1.2': {}
 
-  '@r_masseater/agent-effect-plugins@0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
-    dependencies:
+  ? '@r_masseater/agent-effect-plugins@0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))'
+  : dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
       '@effect/sql-sqlite-node': 4.2.1(effect@4.2.1)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
     optionalDependencies:
       '@anthropic-ai/claude-agent-sdk': 0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
@@ -7524,16 +7526,17 @@ snapshots:
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - ts-content-mapper
       - vite-plus
 
-  '@r_masseater/agent-effect-plugins@0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))':
-    dependencies:
+  ? '@r_masseater/agent-effect-plugins@0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))'
+  : dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
       '@effect/sql-sqlite-node': 4.2.1(effect@4.2.1)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
     optionalDependencies:
       '@anthropic-ai/claude-agent-sdk': 0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
@@ -7545,31 +7548,32 @@ snapshots:
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - ts-content-mapper
       - vite-plus
 
-  '@r_masseater/fu4-darwin-arm64@0.21.0':
+  '@r_masseater/fu4-darwin-arm64@0.22.1':
     optional: true
 
-  '@r_masseater/fu4-linux-x64-gnu@0.21.0':
+  '@r_masseater/fu4-linux-x64-gnu@0.22.1':
     optional: true
 
-  '@r_masseater/fu4-win32-x64-msvc@0.21.0':
+  '@r_masseater/fu4-win32-x64-msvc@0.22.1':
     optional: true
 
-  '@r_masseater/fu4@0.21.0(44fff9d35394125410ebe85b414296a4)':
+  '@r_masseater/fu4@0.22.1(6e7a25b53d249a0d6f63b7c44b6f74e1)':
     dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)
     optionalDependencies:
-      '@r_masseater/fu4-darwin-arm64': 0.21.0
-      '@r_masseater/fu4-linux-x64-gnu': 0.21.0
-      '@r_masseater/fu4-win32-x64-msvc': 0.21.0
+      '@r_masseater/fu4-darwin-arm64': 0.22.1
+      '@r_masseater/fu4-linux-x64-gnu': 0.22.1
+      '@r_masseater/fu4-win32-x64-msvc': 0.22.1
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
       - '@effect/sql-sqlite-node'
@@ -7580,55 +7584,57 @@ snapshots:
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - ts-content-mapper
 
-  '@r_masseater/h56m-darwin-arm64@0.14.0':
+  '@r_masseater/h56m-darwin-arm64@0.15.1':
     optional: true
 
-  '@r_masseater/h56m-linux-x64-gnu@0.14.0':
+  '@r_masseater/h56m-linux-x64-gnu@0.15.1':
     optional: true
 
-  '@r_masseater/h56m-win32-x64-msvc@0.14.0':
+  '@r_masseater/h56m-win32-x64-msvc@0.15.1':
     optional: true
 
-  '@r_masseater/h56m@0.14.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
+  '@r_masseater/h56m@0.15.1(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
     dependencies:
       effect: 4.2.1
     optionalDependencies:
-      '@r_masseater/h56m-darwin-arm64': 0.14.0
-      '@r_masseater/h56m-linux-x64-gnu': 0.14.0
-      '@r_masseater/h56m-win32-x64-msvc': 0.14.0
+      '@r_masseater/h56m-darwin-arm64': 0.15.1
+      '@r_masseater/h56m-linux-x64-gnu': 0.15.1
+      '@r_masseater/h56m-win32-x64-msvc': 0.15.1
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)
 
-  '@r_masseater/hime5@0.13.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(tsrs@7.1.0-beta.tsrs9)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
+  '@r_masseater/hime5@0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(tsrs@7.1.0-beta.tsrs9)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
     dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      '@effect/sql-sqlite-node': 4.2.1(effect@4.2.1)
       '@npmcli/package-json': 8.0.1
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
       pathe: 2.0.3
       tsrs: 7.1.0-beta.tsrs9
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
+      - '@effect/sql-sqlite-node'
       - '@pnpm/deps.path'
       - '@pnpm/lockfile.fs'
       - '@pnpm/workspace.projects-reader'
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - ts-content-mapper
       - vite-plus
 
-  '@r_masseater/mdlct@0.23.0(adc0968ad459060264ba838da2c7727c)':
+  '@r_masseater/mdlct@0.23.0(8aba74ef27bfc61c285ecd0a2b5033e6)':
     dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
       mdast-util-to-string: 4.0.0
       remark-parse: 11.0.0
@@ -7637,7 +7643,7 @@ snapshots:
       unist-util-visit: 5.2.0
       yaml: 2.9.1
     optionalDependencies:
-      '@r_masseater/y8': 0.24.0(44fff9d35394125410ebe85b414296a4)
+      '@r_masseater/y8': 0.24.2(6e7a25b53d249a0d6f63b7c44b6f74e1)
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
       - '@effect/sql-sqlite-node'
@@ -7648,13 +7654,14 @@ snapshots:
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - supports-color
       - ts-content-mapper
       - vite-plus
 
-  '@r_masseater/msch@0.183.0(0488204046608170ab89e97e5b50469f)':
+  '@r_masseater/msch@0.185.0(1d651ba6237786b0e66156f2f2911535)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
@@ -7668,18 +7675,18 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
-      '@r_masseater/agent-effect-plugins': 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      '@r_masseater/fu4': 0.21.0(44fff9d35394125410ebe85b414296a4)
-      '@r_masseater/h56m': 0.14.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      '@r_masseater/hime5': 0.13.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(tsrs@7.1.0-beta.tsrs9)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      '@r_masseater/mdlct': 0.23.0(adc0968ad459060264ba838da2c7727c)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      '@r_masseater/oxlint-plugin-decision': 0.22.0(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(effect@4.2.1)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)))
+      '@r_masseater/agent-effect-plugins': 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/fu4': 0.22.1(6e7a25b53d249a0d6f63b7c44b6f74e1)
+      '@r_masseater/h56m': 0.15.1(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/hime5': 0.15.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(tsrs@7.1.0-beta.tsrs9)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/mdlct': 0.23.0(8aba74ef27bfc61c285ecd0a2b5033e6)
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/oxlint-plugin-decision': 0.22.3(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(effect@4.2.1)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)))
       '@r_masseater/oxlint-typed-rules': 0.15.0(effect@4.2.1)(tsrs@7.1.0-beta.tsrs9)
-      '@r_masseater/textlint-rule-preset-ja': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(sentence-splitter@5.1.0)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      '@r_masseater/vite-plus-adopt': 0.50.0(92fd18a3f75e5291fa2fca9083b000e3)
-      '@r_masseater/wism': 0.20.0(44fff9d35394125410ebe85b414296a4)
-      '@r_masseater/y8': 0.24.0(44fff9d35394125410ebe85b414296a4)
+      '@r_masseater/textlint-rule-preset-ja': 0.14.1(d92a459d15f977c671abf025660fbffc)
+      '@r_masseater/vite-plus-adopt': 0.52.0(19525ab6e4abef80867bd61881f5113c)
+      '@r_masseater/wism': 0.20.2(6e7a25b53d249a0d6f63b7c44b6f74e1)
+      '@r_masseater/y8': 0.24.2(6e7a25b53d249a0d6f63b7c44b6f74e1)
       '@shadcn/lint': 0.2.5(eslint@10.14.0(jiti@2.7.0))
       '@tanstack/intent': 0.5.7
       '@textlint-ja/textlint-rule-preset-ai-writing': 1.7.2
@@ -7724,7 +7731,7 @@ snapshots:
       - textlint
       - ts-content-mapper
 
-  '@r_masseater/node-repo@0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
+  '@r_masseater/node-repo@0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))':
     dependencies:
       '@r_masseater/quinvaro': 0.1.1(effect@4.2.1)(minimatch@11.0.13)
       effect: 4.2.1
@@ -7738,10 +7745,11 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
+      '@vscode/tree-sitter-wasm': 0.3.1
       srvx: 1.0.8
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)
 
-  '@r_masseater/node-repo@0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))':
+  '@r_masseater/node-repo@0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1))':
     dependencies:
       '@r_masseater/quinvaro': 0.1.1(effect@4.2.1)(minimatch@11.0.13)
       effect: 4.2.1
@@ -7755,10 +7763,11 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
+      '@vscode/tree-sitter-wasm': 0.3.1
       srvx: 1.0.8
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261202.1)(vitest@5.1.2)(yaml@2.9.1)
 
-  '@r_masseater/oxlint-plugin-decision@0.22.0(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(effect@4.2.1)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)))':
+  '@r_masseater/oxlint-plugin-decision@0.22.3(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(effect@4.2.1)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)))':
     dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
       '@effect/sql-sqlite-node': 4.2.1(effect@4.2.1)
@@ -7777,10 +7786,10 @@ snapshots:
     optionalDependencies:
       minimatch: 11.0.13
 
-  ? '@r_masseater/textlint-rule-preset-ja@0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(sentence-splitter@5.1.0)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))'
-  : dependencies:
+  '@r_masseater/textlint-rule-preset-ja@0.14.1(d92a459d15f977c671abf025660fbffc)':
+    dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
       lindera: 7.4.2
     optionalDependencies:
@@ -7795,12 +7804,13 @@ snapshots:
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - ts-content-mapper
       - vite-plus
 
-  '@r_masseater/vite-plus-adopt@0.50.0(92fd18a3f75e5291fa2fca9083b000e3)':
+  '@r_masseater/vite-plus-adopt@0.52.0(19525ab6e4abef80867bd61881f5113c)':
     dependencies:
       '@commitlint/lint': 21.3.0
       '@commitlint/load': 21.3.0(typescript@7.1.0-dev.20261129.1)
@@ -7810,8 +7820,8 @@ snapshots:
       '@pnpm/logger': 1100.0.0
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
-      '@r_masseater/h56m': 0.14.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/h56m': 0.15.1(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       '@textlint/config-loader': 16.1.4
       '@textlint/kernel': 16.1.4
       '@textlint/utils': 16.1.4
@@ -7833,26 +7843,26 @@ snapshots:
       - supports-color
       - typescript
 
-  '@r_masseater/wism-darwin-arm64@0.20.0':
+  '@r_masseater/wism-darwin-arm64@0.20.2':
     optional: true
 
-  '@r_masseater/wism-linux-x64-gnu@0.20.0':
+  '@r_masseater/wism-linux-x64-gnu@0.20.2':
     optional: true
 
-  '@r_masseater/wism-win32-x64-msvc@0.20.0':
+  '@r_masseater/wism-win32-x64-msvc@0.20.2':
     optional: true
 
-  '@r_masseater/wism@0.20.0(44fff9d35394125410ebe85b414296a4)':
+  '@r_masseater/wism@0.20.2(6e7a25b53d249a0d6f63b7c44b6f74e1)':
     dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)
     optionalDependencies:
-      '@r_masseater/wism-darwin-arm64': 0.20.0
-      '@r_masseater/wism-linux-x64-gnu': 0.20.0
-      '@r_masseater/wism-win32-x64-msvc': 0.20.0
+      '@r_masseater/wism-darwin-arm64': 0.20.2
+      '@r_masseater/wism-linux-x64-gnu': 0.20.2
+      '@r_masseater/wism-win32-x64-msvc': 0.20.2
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
       - '@effect/sql-sqlite-node'
@@ -7863,23 +7873,24 @@ snapshots:
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - ts-content-mapper
 
-  '@r_masseater/y8-darwin-arm64@0.24.0':
+  '@r_masseater/y8-darwin-arm64@0.24.2':
     optional: true
 
-  '@r_masseater/y8-linux-x64-gnu@0.24.0':
+  '@r_masseater/y8-linux-x64-gnu@0.24.2':
     optional: true
 
-  '@r_masseater/y8-win32-x64-msvc@0.24.0':
+  '@r_masseater/y8-win32-x64-msvc@0.24.2':
     optional: true
 
-  '@r_masseater/y8@0.24.0(44fff9d35394125410ebe85b414296a4)':
+  '@r_masseater/y8@0.24.2(6e7a25b53d249a0d6f63b7c44b6f74e1)':
     dependencies:
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
-      '@r_masseater/node-repo': 0.14.0(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
+      '@r_masseater/node-repo': 0.14.2(@anthropic-ai/claude-agent-sdk@0.3.337(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.1(effect@4.2.1))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.1.1(effect@4.2.1)(minimatch@11.0.13))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1))
       effect: 4.2.1
       mdast-util-from-markdown: 2.1.0
       mdast-util-frontmatter: 2.0.1
@@ -7889,9 +7900,9 @@ snapshots:
       vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(typescript@7.1.0-dev.20261129.1)(vitest@5.1.2)(yaml@2.9.1)
       yaml: 2.9.1
     optionalDependencies:
-      '@r_masseater/y8-darwin-arm64': 0.24.0
-      '@r_masseater/y8-linux-x64-gnu': 0.24.0
-      '@r_masseater/y8-win32-x64-msvc': 0.24.0
+      '@r_masseater/y8-darwin-arm64': 0.24.2
+      '@r_masseater/y8-linux-x64-gnu': 0.24.2
+      '@r_masseater/y8-win32-x64-msvc': 0.24.2
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@anthropic-ai/claude-agent-sdk'
@@ -7903,6 +7914,7 @@ snapshots:
       - '@pnpm/workspace.workspace-manifest-reader'
       - '@pnpm/workspace.workspace-manifest-writer'
       - '@r_masseater/quinvaro'
+      - '@vscode/tree-sitter-wasm'
       - quicktype-core
       - srvx
       - supports-color

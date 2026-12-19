@@ -10,7 +10,7 @@
     "@effect/platform-node": "4.2.1",
     "@effect/sql-sqlite-node": "4.2.1",
     "@r_masseater/agent-effect-plugins": "0.15.0",
-    "@r_masseater/node-repo": "0.14.0",
+    "@r_masseater/node-repo": "0.14.2",
     "@types/mdast": "4.0.4",
     "effect": "4.2.1",
     "mdast-util-from-markdown": "2.1.0",

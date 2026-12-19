@@ -9,7 +9,7 @@
         "@effect/platform-node": "4.2.1",
         "@effect/sql-sqlite-node": "4.2.1",
         "@r_masseater/agent-effect-plugins": "0.15.0",
-        "@r_masseater/node-repo": "0.14.0",
+        "@r_masseater/node-repo": "0.14.2",
         "@r_masseater/quinvaro": "0.1.1",
         "@types/mdast": "4.0.4",
         "effect": "4.2.1",
@@ -68,7 +68,7 @@
 
     "@r_masseater/agent-effect-plugins": ["@r_masseater/agent-effect-plugins@0.15.0", "", { "dependencies": { "@r_masseater/node-repo": "^0.14.0" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.332", "@effect/platform-node-shared": "^4.1.0", "@effect/sql-sqlite-node": "^4.1.0", "effect": "^4.1.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"], "bin": { "agent-effect-plugins": "dist/agent-effect-plugins.mjs" } }, "sha512-FhaTvPcKEwsq8FQZJjoYxzNKJgcOHeNaoa6/uloYJG41m8ZE2KmDcdQsi+sQRvNSlVXQy6LF29VvY8/5C9366A=="],
 
-    "@r_masseater/node-repo": ["@r_masseater/node-repo@0.14.0", "", { "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.332", "@effect/platform-node-shared": "^4.1.0", "@effect/sql-sqlite-node": ">=4.1.5", "@npmcli/package-json": ">=8.0.1", "@pnpm/deps.path": ">=1101.0.11", "@pnpm/lockfile.fs": ">=1100.2.20", "@pnpm/workspace.projects-reader": ">=1101.1.9", "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4", "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13", "@r_masseater/quinvaro": "^0.1.1", "effect": "^4.1.0", "quicktype-core": ">=26.0.0", "srvx": ">=1.0.8", "ts-content-mapper": ">=0.1.1", "vite-plus": "^1.8.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk", "@effect/platform-node-shared", "@effect/sql-sqlite-node", "@npmcli/package-json", "@pnpm/deps.path", "@pnpm/lockfile.fs", "@pnpm/workspace.projects-reader", "@pnpm/workspace.workspace-manifest-reader", "@pnpm/workspace.workspace-manifest-writer", "quicktype-core", "srvx", "ts-content-mapper", "vite-plus"] }, "sha512-A97G4RQBauz8ei5ZrKVFCzWUYmVMu48pTzB3wrM+pHlEkzlTLIe1mMiQy+exk/tdktBWbzqz/+9y6CVO2IOEZA=="],
+    "@r_masseater/node-repo": ["@r_masseater/node-repo@0.14.2", "", { "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.332", "@effect/platform-node-shared": "^4.1.0", "@effect/sql-sqlite-node": ">=4.1.5", "@npmcli/package-json": ">=8.0.1", "@pnpm/deps.path": ">=1101.0.11", "@pnpm/lockfile.fs": ">=1100.2.20", "@pnpm/workspace.projects-reader": ">=1101.1.9", "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4", "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13", "@r_masseater/quinvaro": "^0.1.1", "@vscode/tree-sitter-wasm": ">=0.3.1", "effect": "^4.1.0", "quicktype-core": ">=26.0.0", "srvx": ">=1.0.8", "ts-content-mapper": ">=0.1.1", "vite-plus": "^1.8.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk", "@effect/platform-node-shared", "@effect/sql-sqlite-node", "@npmcli/package-json", "@pnpm/deps.path", "@pnpm/lockfile.fs", "@pnpm/workspace.projects-reader", "@pnpm/workspace.workspace-manifest-reader", "@pnpm/workspace.workspace-manifest-writer", "@vscode/tree-sitter-wasm", "quicktype-core", "srvx", "ts-content-mapper", "vite-plus"] }, "sha512-EirZ7mU1Wa7XnmpFJN9lBy9+OYDo81SOR5IyFPPy9QEqeessYTV3WDaqB1Bukpseyxvm87PzhkqDXUnwug4BSA=="],
 
     "@r_masseater/quinvaro": ["@r_masseater/quinvaro@0.1.1", "", { "peerDependencies": { "effect": "^4.1.0", "minimatch": ">=11.0.12" }, "optionalPeers": ["minimatch"] }, "sha512-S62od7k2w0Z/t1v9pBSmI/F1L5q8nOicUsxc2AX9Cqcamirfth1Jzz3OcG/ANPP9Z26zP5XK8lzgPIkR2t7dEw=="],
 
