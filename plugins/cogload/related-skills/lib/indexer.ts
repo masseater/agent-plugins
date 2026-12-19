@@ -52,15 +52,29 @@ const claimed = Effect.fn("claimed")(function* claimed(now: number) {
   return yield* sql.withTransaction(claim);
 });
 
+const released = Effect.fn("released")(function* released(started: number) {
+  const sql = yield* SqlClient.SqlClient;
+  const release = Effect.gen(function* releasing() {
+    const store = yield* startedStore;
+    const held = yield* store.get(KEY);
+    if (Option.contains(held, started)) {
+      yield* store.remove(KEY);
+    }
+  });
+  yield* sql.withTransaction(release);
+});
+
 /** @internal */
 export const takeLock = Effect.fn("takeLock")(function* takeLock(directory: string, now: number) {
   return yield* inState(directory, claimed(now)).pipe(Effect.orElseSucceed(() => false));
 });
 
 /** @internal */
-export const releaseLock = Effect.fn("releaseLock")(function* releaseLock(directory: string) {
-  const released = startedStore.pipe(Effect.flatMap((store) => store.remove(KEY)));
-  yield* inState(directory, released);
+export const releaseLock = Effect.fn("releaseLock")(function* releaseLock(
+  directory: string,
+  started: number,
+) {
+  yield* inState(directory, released(started));
 });
 
 /** @internal */

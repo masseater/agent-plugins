@@ -102,7 +102,7 @@ const indexSkills = Effect.fn("indexSkills")(
     if (!locked) {
       return;
     }
-    const release = Effect.ignore(releaseLock(directory));
+    const release = Effect.ignore(releaseLock(directory, now));
     yield* indexed(directory, cwd).pipe(Effect.ensuring(release));
   },
   Effect.tapError((failure) => Console.error(`related-skills index: ${String(failure)}`)),
