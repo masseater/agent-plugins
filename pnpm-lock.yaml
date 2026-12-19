@@ -314,6 +314,9 @@ importers:
       '@effect/sql-sqlite-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)
+      '@r_masseater/agent-effect-plugins':
+        specifier: 0.18.0
+        version: 0.18.0(2509b187f2ee33cf3cc4a9d6a2d9dfa4)
       '@r_masseater/node-repo':
         specifier: 0.17.0
         version: 0.17.0(2509b187f2ee33cf3cc4a9d6a2d9dfa4)
@@ -323,10 +326,6 @@ importers:
       playwright:
         specifier: 1.65.2
         version: 1.65.2
-    devDependencies:
-      '@r_masseater/agent-effect-plugins':
-        specifier: 0.18.0
-        version: 0.18.0(2509b187f2ee33cf3cc4a9d6a2d9dfa4)
 
   plugins/cc-jev-pruner:
     dependencies:
@@ -510,6 +509,9 @@ importers:
       '@r_masseater/node-repo':
         specifier: 0.17.0
         version: 0.17.0(2509b187f2ee33cf3cc4a9d6a2d9dfa4)
+      drizzle-kit:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7))
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
@@ -519,10 +521,6 @@ importers:
       srvx:
         specifier: 1.0.8
         version: 1.0.8
-    devDependencies:
-      drizzle-kit:
-        specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@effect/sql-sqlite-node@4.2.1(effect@4.2.1))(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7))
 
   plugins/lessons:
     devDependencies:
@@ -607,6 +605,9 @@ importers:
       '@effect/sql-sqlite-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)
+      '@r_masseater/agent-effect-plugins':
+        specifier: 0.18.0
+        version: 0.18.0(2509b187f2ee33cf3cc4a9d6a2d9dfa4)
       '@r_masseater/node-repo':
         specifier: 0.17.0
         version: 0.17.0(2509b187f2ee33cf3cc4a9d6a2d9dfa4)
@@ -616,10 +617,6 @@ importers:
       effect:
         specifier: 4.2.1
         version: 4.2.1
-    devDependencies:
-      '@r_masseater/agent-effect-plugins':
-        specifier: 0.18.0
-        version: 0.18.0(2509b187f2ee33cf3cc4a9d6a2d9dfa4)
 
   plugins/plamo-ja:
     dependencies:
