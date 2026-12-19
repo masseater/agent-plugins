@@ -161,3 +161,17 @@ layer(nodeServices)("build refusals", (test) => {
     }),
   );
 });
+
+layer(nodeServices)("code block languages", (test) => {
+  test.effect("refuses a code block it cannot highlight", () =>
+    Effect.gen(function* uncolored() {
+      const unnamed = yield* failureOf("```\nconst a = 1;\n```");
+      const unknown = yield* failureOf("- item\n\n  ```fumx\n  a\n  ```");
+      const plain = yield* failureOf("```text\na\n```\n\n```ts\nconst a = 1;\n```");
+
+      expect(mentions(unnamed, "a.md has a code block without a language")).toBe(true);
+      expect(mentions(unknown, "a.md has a code block in fumx")).toBe(true);
+      expect(plain).toBe("");
+    }),
+  );
+});

@@ -1,5 +1,6 @@
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
+import { requireLanguages } from "./code-languages.ts";
 import { renderBody } from "./content.ts";
 import { DocumentError } from "./links.ts";
 import { parseMarkdown, splitTitle } from "./markdown.ts";
@@ -131,7 +132,7 @@ const readPage = Effect.fn(function* readPage(site: Site, page: Flat) {
     });
   }
   const text = yield* fs.readFileString(file);
-  return parseMarkdown(text);
+  return yield* requireLanguages(page.entry.source, parseMarkdown(text));
 });
 
 const placeOf = Effect.fn(function* placeOf(site: Site, page: Flat) {

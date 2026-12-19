@@ -16,6 +16,7 @@ export const LIGHT = `
   --important: #0d6a66;
   --warning: #8a5800;
   --caution: #b3242d;
+  --keyword: #9a3fa5;
   --scrim: rgb(16 24 24 / 0.32);`;
 
 /** @hime5 cogload.gitbook-pages.theme.dark */
@@ -32,6 +33,7 @@ export const DARK = `
   --important: #52bcb4;
   --warning: #e0b04f;
   --caution: #f07a7f;
+  --keyword: #d49be0;
   --scrim: rgb(0 0 0 / 0.5);
   color-scheme: dark;`;
 
@@ -96,6 +98,7 @@ h1 { margin: 0 0 28px; font-size: 2rem; line-height: 1.35; font-weight: 700; let
 .code { position: relative; margin: 0 0 1.2em; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
 .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.65 var(--font-mono); }
 .prose .code code { padding: 0; background: none; font: inherit; }
+.code { --code-foreground: var(--fg); --code-token-keyword: var(--keyword); --code-token-string: var(--tip); --code-token-string-expression: var(--tip); --code-token-constant: var(--warning); --code-token-function: var(--note); --code-token-parameter: var(--fg); --code-token-comment: var(--muted); --code-token-punctuation: var(--muted); --code-token-link: var(--accent); }
 .code-lang { position: absolute; top: 4px; right: 10px; color: var(--muted); font: 11px/1.6 var(--font-mono); }
 .figure { margin: 0 0 1.2em; overflow-x: auto; }
 .figure pre.mermaid { margin: 0; background: none; text-align: center; }
