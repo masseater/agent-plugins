@@ -1,5 +1,6 @@
 import { Array as Arr, Match, Option, pipe } from "effect";
 
+import { highlight } from "./highlight.ts";
 import { EMPTY, el, escape, optional, raw } from "./html.ts";
 import type { Child, Html } from "./html.ts";
 import { parseInline } from "./inline.ts";
@@ -81,7 +82,11 @@ export const CodeBlock = (lang: string, code: string): Html => {
     language,
     Option.map((name) => `language-${name}`),
   );
-  const body = el("code", optional("class", codeClass), code);
+  const body = el(
+    "code",
+    optional("class", codeClass),
+    Option.getOrElse<Child, Child>(highlight(lang, code), () => code),
+  );
   return el("div", { class: "code" }, label, el("pre", {}, body));
 };
 
