@@ -1,3 +1,4 @@
+import { Array as Arr, String as Str, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import { touchesPrinciple } from "./principle-guard.ts";
@@ -5,68 +6,30 @@ import { touchesPrinciple } from "./principle-guard.ts";
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.test.principle */
 const PRINCIPLE = "/home/user/skills/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
 
-describe("touchesPrinciple", () => {
-  it("catches file tools on a principle", () => {
-    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: PRINCIPLE } })).toBe(true);
-    expect(
-      touchesPrinciple({
-        toolName: "Write",
-        toolInput: { file_path: "plugins/x/skills/principle-new/SKILL.md" },
-      }),
-    ).toBe(true);
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.test.target */
+const TARGET = "TARGET";
+
+const bash = (command: string): boolean =>
+  touchesPrinciple({ toolName: "Bash", toolInput: { command } });
+
+describe("touchesPrinciple on file tools", () => {
+  it.each([
+    ["Edit", PRINCIPLE],
+    ["Write", "plugins/x/skills/principle-new/SKILL.md"],
+    ["Edit", "/r/libs/msch/PRINCIPLE.md"],
+    ["MultiEdit", "libs/h56m/PRINCIPLE.md"],
+  ])("catches %s on %s", (toolName, file_path) => {
+    expect(touchesPrinciple({ toolName, toolInput: { file_path } })).toBe(true);
   });
 
-  it("leaves the code and README of the principles plugin alone", () => {
-    const hook = "/home/user/skills/plugins/mstyle-principles/hooks/lib/principle-guard.ts";
-
-    expect(touchesPrinciple({ toolName: "Write", toolInput: { file_path: hook } })).toBe(false);
-    expect(
-      touchesPrinciple({
-        toolName: "Edit",
-        toolInput: { file_path: "plugins/mstyle-principles/README.md" },
-      }),
-    ).toBe(false);
-  });
-
-  it("catches removing the whole principles plugin", () => {
-    expect(
-      touchesPrinciple({
-        toolName: "Bash",
-        toolInput: { command: `rm -r plugins/mstyle-principles` },
-      }),
-    ).toBe(true);
-    expect(
-      touchesPrinciple({
-        toolName: "Bash",
-        toolInput: { command: `rm -rf plugins/mstyle-principles/skills/` },
-      }),
-    ).toBe(true);
-  });
-});
-
-describe("touchesPrinciple on a PRINCIPLE.md", () => {
-  const LIBRARY = "/r/libs/msch/PRINCIPLE.md";
-
-  it("catches file tools on the principle of a directory", () => {
-    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: LIBRARY } })).toBe(true);
-    expect(
-      touchesPrinciple({
-        toolName: "MultiEdit",
-        toolInput: { file_path: "libs/h56m/PRINCIPLE.md" },
-      }),
-    ).toBe(true);
-    expect(touchesPrinciple({ toolName: "Edit", toolInput: { file_path: `${LIBRARY}.bak` } })).toBe(
-      false,
-    );
-  });
-
-  it("catches shell writes but not reads", () => {
-    expect(
-      touchesPrinciple({ toolName: "Bash", toolInput: { command: `git rm ${LIBRARY}` } }),
-    ).toBe(true);
-    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `cat ${LIBRARY}` } })).toBe(
-      false,
-    );
+  it.each([
+    ["Write", "/home/user/skills/plugins/mstyle-principles/hooks/lib/principle-guard.ts"],
+    ["Edit", "plugins/mstyle-principles/README.md"],
+    ["Edit", "/r/libs/msch/PRINCIPLE.md.bak"],
+    ["Edit", "/r/plugins/mstyle/skills/writing/SKILL.md"],
+    ["Edit", "/r/plugins/mstyle/skills/principles-old/SKILL.md"],
+  ])("leaves %s on %s alone", (toolName, file_path) => {
+    expect(touchesPrinciple({ toolName, toolInput: { file_path } })).toBe(false);
   });
 });
 
@@ -93,42 +56,91 @@ describe("touchesPrinciple on GitHub writes", () => {
   });
 });
 
-describe("touchesPrinciple outside the principles", () => {
-  it("leaves other skills alone", () => {
-    expect(
-      touchesPrinciple({
-        toolName: "Edit",
-        toolInput: { file_path: "/r/plugins/mstyle/skills/writing/SKILL.md" },
-      }),
-    ).toBe(false);
-    expect(
-      touchesPrinciple({
-        toolName: "Edit",
-        toolInput: { file_path: "/r/plugins/mstyle/skills/principles-old/SKILL.md" },
-      }),
-    ).toBe(false);
-  });
-});
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.test.principle-files */
+const PRINCIPLE_FILES = [
+  PRINCIPLE,
+  "skills/principle-*/SKILL.md",
+  "skills/./principle-a/SKILL.md",
+  "libs/msch/PRINCIPLE.md",
+  "plugins/mstyle-principles",
+  "plugins/mstyle-principles/skills/",
+];
 
-describe("touchesPrinciple on shell commands", () => {
-  it("catches shell writes but not reads", () => {
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.test.other-files */
+const OTHER_FILES = ["plugins/mstyle/skills/writing/SKILL.md", "dist/*", "notes.txt"];
+
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.test.writes */
+const WRITES = [
+  "rm -rf TARGET",
+  "unlink TARGET",
+  "mv TARGET /tmp/x",
+  "cp notes.txt TARGET",
+  "ln -sf /dev/null TARGET",
+  "truncate -s 0 TARGET",
+  "dd if=/dev/null of=TARGET",
+  "install notes.txt TARGET",
+  "echo x > TARGET",
+  "printf x >> TARGET",
+  "sed -i s/a/b/ TARGET",
+  "perl -pi -e s/a/b/ TARGET",
+  "python3 edit.py TARGET",
+  "node edit.js TARGET",
+  "echo x | tee TARGET",
+  "git rm -r TARGET",
+  "git checkout -- TARGET",
+  "find TARGET -delete",
+  "find . -path 'TARGET' -exec sed -i s/a/b/ {} +",
+  String.raw`printf '%s\n' TARGET | xargs rm -f`,
+  "T=TARGET; rm -f $T",
+];
+
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.test.launchers */
+const LAUNCHERS = [
+  "TARGET",
+  "env FOO=1 TARGET",
+  "command TARGET",
+  "nice -n 5 TARGET",
+  "timeout 5 TARGET",
+  "sudo TARGET",
+  `bash -c "TARGET"`,
+];
+
+const launchedOn = (files: readonly string[]): readonly string[] =>
+  pipe(
+    LAUNCHERS,
+    Arr.flatMap((launcher) =>
+      pipe(
+        WRITES,
+        Arr.flatMap((write) =>
+          pipe(
+            files,
+            Arr.map((file) =>
+              Str.replaceAll(TARGET, Str.replaceAll(TARGET, file)(write))(launcher),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+describe("touchesPrinciple on a shell write, however it is launched", () => {
+  it("catches every write that names a principle", () => {
     expect(
-      touchesPrinciple({
-        toolName: "Bash",
-        toolInput: { command: `sed -i 's/a/b/' ${PRINCIPLE}` },
-      }),
-    ).toBe(true);
-    expect(
-      touchesPrinciple({ toolName: "Bash", toolInput: { command: `echo x > ${PRINCIPLE}` } }),
-    ).toBe(true);
-    expect(
-      touchesPrinciple({ toolName: "Bash", toolInput: { command: `git rm -r ${PRINCIPLE}` } }),
-    ).toBe(true);
-    expect(touchesPrinciple({ toolName: "Bash", toolInput: { command: `cat ${PRINCIPLE}` } })).toBe(
-      false,
-    );
-    expect(
-      touchesPrinciple({ toolName: "Bash", toolInput: { command: `sed -n 1,5p ${PRINCIPLE}` } }),
-    ).toBe(false);
+      pipe(
+        launchedOn(PRINCIPLE_FILES),
+        Arr.filter((command) => !bash(command)),
+      ),
+    ).toStrictEqual([]);
   });
+
+  it("leaves the same writes to other files alone", () => {
+    expect(pipe(launchedOn(OTHER_FILES), Arr.filter(bash))).toStrictEqual([]);
+  });
+
+  it.each([`cat ${PRINCIPLE}`, `sed -n 1,5p ${PRINCIPLE}`, "grep -rn x plugins/mstyle-principles"])(
+    "leaves the read %s alone",
+    (command) => {
+      expect(bash(command)).toBe(false);
+    },
+  );
 });
