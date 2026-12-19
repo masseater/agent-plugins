@@ -30,7 +30,7 @@ const failedOf = (mod: string, ran: Ran): Option.Option<Failed> =>
     Option.filter(() => ran.status !== PASSED),
   );
 
-const copyOfMod = Effect.fn("copyOfMod")(function* copyOfMod(source: string, name: string) {
+const copyOfMod = Effect.fn(function* copyOfMod(source: string, name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const work = yield* fs.makeTempDirectoryScoped({ prefix: "mod-" });
@@ -57,13 +57,13 @@ const copyOfMod = Effect.fn("copyOfMod")(function* copyOfMod(source: string, nam
   return target;
 });
 
-const testedMod = Effect.fn("testedMod")(function* testedMod(plugin: string) {
+const testedMod = Effect.fn(function* testedMod(plugin: string) {
   const path = yield* Path.Path;
   const target = yield* copyOfMod(plugin, path.basename(plugin));
   return yield* claude(["plugin", "test", target], { cwd: target });
 }, Effect.scoped);
 
-const validatedMod = Effect.fn("validatedMod")(function* validatedMod(plugin: string) {
+const validatedMod = Effect.fn(function* validatedMod(plugin: string) {
   const path = yield* Path.Path;
   return yield* claude(["plugin", "validate", plugin], { cwd: path.dirname(plugin) });
 });

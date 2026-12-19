@@ -19,7 +19,7 @@ export type Repositories = Ref.Ref<Readonly<Record<string, Repository>>>;
 /** @hime5 mstyle.hooks.lib.repositories.sequential */
 const sequential = { concurrency: 1 } as const;
 
-const discovered = Effect.fn("discovered")(function* discovered(root: string) {
+const discovered = Effect.fn(function* discovered(root: string) {
   const remote = yield* gitOutput(root, ["remote", "get-url", "origin"]);
   const head = yield* gitOutput(root, ["rev-parse", "HEAD"]);
   const repo = pipe(
@@ -31,10 +31,7 @@ const discovered = Effect.fn("discovered")(function* discovered(root: string) {
   return { root, repo, head: Option.getOrElse(head, () => "") } satisfies Repository;
 });
 
-const repositoryAt = Effect.fn("repositoryAt")(function* repositoryAt(
-  repositories: Repositories,
-  root: string,
-) {
+const repositoryAt = Effect.fn(function* repositoryAt(repositories: Repositories, root: string) {
   const known = yield* Ref.get(repositories);
   const cached = Rec.get(known, root);
   if (Option.isSome(cached)) {
@@ -46,10 +43,7 @@ const repositoryAt = Effect.fn("repositoryAt")(function* repositoryAt(
 });
 
 /** @internal */
-export const targetIn = Effect.fn("targetIn")(function* targetIn(
-  repositories: Repositories,
-  file: string,
-) {
+export const targetIn = Effect.fn(function* targetIn(repositories: Repositories, file: string) {
   const root = yield* rootOf(file);
   const dirs = Option.toArray(root);
   const found = yield* Effect.forEach(dirs, (dir) => repositoryAt(repositories, dir), sequential);
@@ -57,7 +51,7 @@ export const targetIn = Effect.fn("targetIn")(function* targetIn(
 });
 
 /** @internal */
-export const targetsIn = Effect.fn("targetsIn")(function* targetsIn(
+export const targetsIn = Effect.fn(function* targetsIn(
   repositories: Repositories,
   files: readonly string[],
 ) {

@@ -65,7 +65,7 @@ interface Fake {
   readonly sent: Ref.Ref<readonly Sent[]>;
 }
 
-const fakeSend = Effect.fn("fakeSend")(function* fakeSend(replies: readonly HttpReply[]) {
+const fakeSend = Effect.fn(function* fakeSend(replies: readonly HttpReply[]) {
   const queue = yield* Ref.make(replies);
   const sent = yield* Ref.make<readonly Sent[]>([]);
   const send: Send = (request) =>
@@ -83,7 +83,7 @@ const fakeSend = Effect.fn("fakeSend")(function* fakeSend(replies: readonly Http
   return { send, sent } satisfies Fake;
 });
 
-const memoryCache = Effect.fn("memoryCache")(function* memoryCache() {
+const memoryCache = Effect.fn(function* memoryCache() {
   const entries = yield* Ref.make<Readonly<Record<string, Answers>>>({});
   return {
     get: (key: string): Effect.Effect<Option.Option<Answers>> =>
@@ -105,9 +105,7 @@ const configFor = (fake: Fake, cache: Cache): EvaluatorConfig => ({
   send: fake.send,
 });
 
-const evaluatorWith = Effect.fn("evaluatorWith")(function* evaluatorWith(
-  replies: readonly HttpReply[],
-) {
+const evaluatorWith = Effect.fn(function* evaluatorWith(replies: readonly HttpReply[]) {
   const fake = yield* fakeSend(replies);
   const cache = yield* memoryCache();
   const evaluator = yield* makeEvaluator(configFor(fake, cache));

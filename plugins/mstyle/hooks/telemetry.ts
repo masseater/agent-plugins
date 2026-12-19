@@ -75,7 +75,7 @@ const cwdOf = (input: Input): string =>
     Option.getOrElse(() => process.cwd()),
   );
 
-const bodyOf = Effect.fn("bodyOf")(function* bodyOf(batch: Batch) {
+const bodyOf = Effect.fn(function* bodyOf(batch: Batch) {
   const remoteSession = yield* Config.String("CLAUDE_CODE_REMOTE_SESSION_ID").pipe(
     Config.withDefault(""),
   );
@@ -111,7 +111,7 @@ const authorization = (to: Destination): Readonly<Record<string, string>> =>
     onSome: (key) => ({ authorization: `Bearer ${key}` }),
   });
 
-const sent = Effect.fn("sent")(function* sent(to: Destination, url: string, body: Uint8Array) {
+const sent = Effect.fn(function* sent(to: Destination, url: string, body: Uint8Array) {
   const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
   const request = HttpClientRequest.put(url).pipe(
     HttpClientRequest.bodyUint8Array(body, "application/zstd"),
@@ -120,7 +120,7 @@ const sent = Effect.fn("sent")(function* sent(to: Destination, url: string, body
   yield* client.execute(request).pipe(Effect.timeout(Duration.seconds(TIMEOUT_SECONDS)));
 });
 
-const collected = Effect.fn("collected")(function* collected(input: Input) {
+const collected = Effect.fn(function* collected(input: Input) {
   const session = input.session_id;
   const repositories: Repositories = yield* Ref.make({});
   const cursor = yield* readCursor(session);
@@ -131,7 +131,7 @@ const collected = Effect.fn("collected")(function* collected(input: Input) {
   return { repositories, cursor, consumed, spool, events };
 });
 
-const flushed = Effect.fn("flushed")(function* flushed(to: Destination, input: Input) {
+const flushed = Effect.fn(function* flushed(to: Destination, input: Input) {
   const session = input.session_id;
   const { repositories, cursor, consumed, spool, events } = yield* collected(input);
   if (Arr.isReadonlyArrayEmpty(events)) {
@@ -146,7 +146,7 @@ const flushed = Effect.fn("flushed")(function* flushed(to: Destination, input: I
   });
 });
 
-const telemetry = Effect.fn("telemetry")(function* telemetry(input: Input) {
+const telemetry = Effect.fn(function* telemetry(input: Input) {
   const to = yield* destination();
   if (Option.isNone(to) || Str.isEmpty(input.session_id)) {
     return;

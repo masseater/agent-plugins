@@ -30,10 +30,7 @@ export interface Evaluator {
   readonly cacheIssues: Effect.Effect<readonly Tally[]>;
 }
 
-const cacheKey = Effect.fn("cacheKey")(function* cacheKey(
-  config: EvaluatorConfig,
-  request: EvaluationRequest,
-) {
+const cacheKey = Effect.fn(function* cacheKey(config: EvaluatorConfig, request: EvaluationRequest) {
   const digest = yield* Digest.Digest;
   const namespace = {
     model: config.backend.model,
@@ -48,7 +45,7 @@ const cacheKey = Effect.fn("cacheKey")(function* cacheKey(
   return yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(text));
 });
 
-const cachedAnswers = Effect.fn("cachedAnswers")(function* cachedAnswers(
+const cachedAnswers = Effect.fn(function* cachedAnswers(
   state: State,
   key: Option.Option<string>,
   ids: readonly string[],
@@ -69,7 +66,7 @@ const cachedAnswers = Effect.fn("cachedAnswers")(function* cachedAnswers(
   return valid;
 });
 
-const evaluated = Effect.fn("evaluated")(function* evaluated(
+const evaluated = Effect.fn(function* evaluated(
   state: State,
   request: EvaluationRequest,
   navigation: boolean,
@@ -95,9 +92,7 @@ const evaluated = Effect.fn("evaluated")(function* evaluated(
 });
 
 /** @internal */
-export const makeEvaluator = Effect.fn("makeEvaluator")(function* makeEvaluator(
-  config: EvaluatorConfig,
-) {
+export const makeEvaluator = Effect.fn(function* makeEvaluator(config: EvaluatorConfig) {
   const context = yield* Effect.context<Digest.Digest>();
   const state: State = {
     config,

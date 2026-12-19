@@ -17,7 +17,7 @@ const ancestors = (path: string): readonly string[] => {
 const instructionPath = (directory: string): string =>
   choose(Str.isEmpty(directory), INSTRUCTIONS, `${directory}/${INSTRUCTIONS}`);
 
-export const repositoryContext = Effect.fn("repositoryContext")(function* repositoryContext(
+export const repositoryContext = Effect.fn(function* repositoryContext(
   reader: Reader,
   files: readonly FileEvidence[],
 ) {

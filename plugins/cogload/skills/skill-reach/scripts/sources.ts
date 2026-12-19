@@ -45,7 +45,7 @@ const listedOf = (listed: string): Listed =>
     }),
   });
 
-const cachedCopies = Effect.fn("cachedCopies")(function* cachedCopies(scope: string, name: string) {
+const cachedCopies = Effect.fn(function* cachedCopies(scope: string, name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const cache = path.join(homedir(), ".claude", "plugins", "cache");
@@ -66,7 +66,7 @@ const cachedCopies = Effect.fn("cachedCopies")(function* cachedCopies(scope: str
   return Arr.flatten(copies);
 });
 
-const candidatesOf = Effect.fn("candidatesOf")(function* candidatesOf(
+const candidatesOf = Effect.fn(function* candidatesOf(
   listed: Listed,
   workspace: string,
   repositories: readonly string[],
@@ -87,9 +87,7 @@ const candidatesOf = Effect.fn("candidatesOf")(function* candidatesOf(
   ];
 });
 
-const directoryAmong = Effect.fn("directoryAmong")(function* directoryAmong(
-  candidates: readonly string[],
-) {
+const directoryAmong = Effect.fn(function* directoryAmong(candidates: readonly string[]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* pipe(
@@ -116,7 +114,7 @@ const describedBy = (
 });
 
 /** @internal */
-export const entryOf = Effect.fn("entryOf")(function* entryOf(
+export const entryOf = Effect.fn(function* entryOf(
   listed: string,
   workspace: string,
   repositories: readonly string[],
@@ -168,15 +166,13 @@ const markdownIn = (directory: string): Walk =>
     return Arr.flatten(nested);
   });
 
-const markdownTexts = Effect.fn("markdownTexts")(function* markdownTexts(directory: string) {
+const markdownTexts = Effect.fn(function* markdownTexts(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const files = yield* markdownIn(directory);
   return yield* Effect.forEach(files, (file) => fs.readFileString(file), { concurrency: 1 });
 });
 
-const uniqueEntries = Effect.fn("uniqueEntries")(function* uniqueEntries(
-  entries: readonly Entry[],
-) {
+const uniqueEntries = Effect.fn(function* uniqueEntries(entries: readonly Entry[]) {
   const fs = yield* FileSystem.FileSystem;
   const located = pipe(
     entries,
@@ -201,7 +197,7 @@ const uniqueEntries = Effect.fn("uniqueEntries")(function* uniqueEntries(
 });
 
 /** @internal */
-export const chunksOf = Effect.fn("chunksOf")(function* chunksOf(entries: readonly Entry[]) {
+export const chunksOf = Effect.fn(function* chunksOf(entries: readonly Entry[]) {
   const unique = yield* uniqueEntries(entries);
   const lines = yield* Effect.forEach(
     unique,
@@ -214,7 +210,7 @@ export const chunksOf = Effect.fn("chunksOf")(function* chunksOf(entries: readon
   return uniqueChunks(Arr.flatten(lines));
 });
 
-const textsOf = Effect.fn("textsOf")(function* textsOf(entries: readonly Entry[]) {
+const textsOf = Effect.fn(function* textsOf(entries: readonly Entry[]) {
   const unique = yield* uniqueEntries(entries);
   return yield* Effect.forEach(
     unique,
@@ -245,7 +241,7 @@ const hubOf = (entries: readonly Entry[]): Option.Option<string> => {
   );
 };
 
-const hubInlineOf = Effect.fn("hubInlineOf")(function* hubInlineOf(entries: readonly Entry[]) {
+const hubInlineOf = Effect.fn(function* hubInlineOf(entries: readonly Entry[]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const hub = hubOf(entries);
@@ -256,10 +252,7 @@ const hubInlineOf = Effect.fn("hubInlineOf")(function* hubInlineOf(entries: read
 });
 
 /** @internal */
-export const contextOf = Effect.fn("contextOf")(function* contextOf(
-  entries: readonly Entry[],
-  budget: number,
-) {
+export const contextOf = Effect.fn(function* contextOf(entries: readonly Entry[], budget: number) {
   const hubInline = yield* hubInlineOf(entries);
   const chunks: readonly Chunk[] = yield* chunksOf(entries);
   const texts = yield* textsOf(entries);

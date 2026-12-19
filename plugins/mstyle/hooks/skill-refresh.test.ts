@@ -51,7 +51,7 @@ const skillDir = (place: Place, generation: number): string => {
 const filled = (body: string, dir: string): string =>
   Str.replaceAll(`\${CLAUDE_SKILL_DIR}`, dir)(body);
 
-const placed = Effect.fn("placed")(function* placed() {
+const placed = Effect.fn(function* placed() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "skill-refresh-" });
@@ -64,11 +64,7 @@ const placed = Effect.fn("placed")(function* placed() {
   } satisfies Place;
 });
 
-const release = Effect.fn("release")(function* release(
-  place: Place,
-  generation: number,
-  body: string,
-) {
+const release = Effect.fn(function* release(place: Place, generation: number, body: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = skillDir(place, generation);
@@ -116,7 +112,7 @@ const reattached = (dir: string, body: string): object => ({
   },
 });
 
-const write = Effect.fn("write")(function* write(place: Place, lines: readonly object[]) {
+const write = Effect.fn(function* write(place: Place, lines: readonly object[]) {
   const fs = yield* FileSystem.FileSystem;
   const texts = yield* Effect.forEach(lines, (line) => encodeJson(line), {
     concurrency: 1,
@@ -124,7 +120,7 @@ const write = Effect.fn("write")(function* write(place: Place, lines: readonly o
   yield* fs.writeFileString(place.transcript, `${Arr.join(texts, "\n")}\n`, { flag: "a" });
 });
 
-const refreshed = Effect.fn("refreshed")(function* refreshed(place: Place, extra: object) {
+const refreshed = Effect.fn(function* refreshed(place: Place, extra: object) {
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const text = yield* encodeJson({

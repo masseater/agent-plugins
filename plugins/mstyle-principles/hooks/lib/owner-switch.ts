@@ -193,12 +193,11 @@ export const switchedOnIn = (transcript: string, commands: readonly string[]): b
   );
 
 /** @internal */
-export const transcriptSwitchedOn = Effect.fn("transcriptSwitchedOn")(
-  function* transcriptSwitchedOn(transcriptPath: string, commands: readonly string[]) {
-    const fs = yield* FileSystem.FileSystem;
-    const transcript = yield* fs
-      .readFileString(transcriptPath)
-      .pipe(Effect.orElseSucceed(() => ""));
-    return switchedOnIn(transcript, commands);
-  },
-);
+export const transcriptSwitchedOn = Effect.fn(function* transcriptSwitchedOn(
+  transcriptPath: string,
+  commands: readonly string[],
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const transcript = yield* fs.readFileString(transcriptPath).pipe(Effect.orElseSucceed(() => ""));
+  return switchedOnIn(transcript, commands);
+});

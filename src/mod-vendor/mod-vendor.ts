@@ -86,7 +86,7 @@ const isModSource = (path: Path.Path, file: string): boolean => {
 const isRelativeSpecifier = (specifier: string): boolean =>
   Str.startsWith(CURRENT_DIR)(specifier) || Str.startsWith(PARENT_DIR)(specifier);
 
-const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(mod: Mod) {
+const vendoredOf = Effect.fn(function* vendoredOf(mod: Mod) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const listed = yield* fs
@@ -105,7 +105,7 @@ const vendoredOf = Effect.fn("vendoredOf")(function* vendoredOf(mod: Mod) {
   } satisfies VendoredMod;
 });
 
-const wantedIn = Effect.fn("wantedIn")(function* wantedIn(mod: VendoredMod, file: string) {
+const wantedIn = Effect.fn(function* wantedIn(mod: VendoredMod, file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const source = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => EMPTY));
@@ -124,7 +124,7 @@ const wantedIn = Effect.fn("wantedIn")(function* wantedIn(mod: VendoredMod, file
   );
 });
 
-const wantedOf = Effect.fn("wantedOf")(function* wantedOf(mod: VendoredMod) {
+const wantedOf = Effect.fn(function* wantedOf(mod: VendoredMod) {
   const found = yield* Effect.forEach(mod.sources, (file) => wantedIn(mod, file), {
     concurrency: CONCURRENCY,
   });
@@ -144,7 +144,7 @@ const wantedOf = Effect.fn("wantedOf")(function* wantedOf(mod: VendoredMod) {
   ) satisfies Wanted;
 });
 
-const expectedOf = Effect.fn("expectedOf")(function* expectedOf(mod: VendoredMod, wanted: Wanted) {
+const expectedOf = Effect.fn(function* expectedOf(mod: VendoredMod, wanted: Wanted) {
   return (yield* vendorFiles(
     pipe(
       Rec.toEntries(wanted),
@@ -153,7 +153,7 @@ const expectedOf = Effect.fn("expectedOf")(function* expectedOf(mod: VendoredMod
   )) satisfies Files;
 });
 
-const currentOf = Effect.fn("currentOf")(function* currentOf(mod: VendoredMod) {
+const currentOf = Effect.fn(function* currentOf(mod: VendoredMod) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* fs
@@ -219,11 +219,7 @@ const sameFiles = (current: Files, expected: Files): boolean =>
     Arr.every(([name, text]) => Option.contains(Rec.get(current, name), text)),
   );
 
-const rewrite = Effect.fn("rewrite")(function* rewrite(
-  mod: VendoredMod,
-  current: Files,
-  expected: Files,
-) {
+const rewrite = Effect.fn(function* rewrite(mod: VendoredMod, current: Files, expected: Files) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const stale = pipe(
@@ -250,7 +246,7 @@ const rewrite = Effect.fn("rewrite")(function* rewrite(
 const REWRITTEN =
   "A mod imports packages only as files of its own, so this check bundles the names the mod imports from vendor/<package>.js out of the installed package, unminified. It rewrote the vendor directory; commit the result.";
 
-const syncMod = Effect.fn("syncMod")(function* syncMod(mod: VendoredMod) {
+const syncMod = Effect.fn(function* syncMod(mod: VendoredMod) {
   const wanted = yield* wantedOf(mod);
   const expected = yield* expectedOf(mod, wanted);
   const current = yield* currentOf(mod);
@@ -268,14 +264,14 @@ const failedBundle =
     { vendor: mod.vendor, message: `The vendor directory could not be bundled. ${detail}` },
   ];
 
-const checkMod = Effect.fn("checkMod")(function* checkMod(mod: VendoredMod) {
+const checkMod = Effect.fn(function* checkMod(mod: VendoredMod) {
   return yield* syncMod(mod).pipe(
     Effect.catch((error) => Effect.succeed(failedBundle(mod)(error))),
   );
 });
 
 /** @internal */
-export const checkModVendor = Effect.fn("checkModVendor")(function* checkModVendor(root: string) {
+export const checkModVendor = Effect.fn(function* checkModVendor(root: string) {
   const mods = yield* modsIn(root);
   const vendored = yield* Effect.forEach(mods, (mod) => vendoredOf(mod), {
     concurrency: CONCURRENCY,

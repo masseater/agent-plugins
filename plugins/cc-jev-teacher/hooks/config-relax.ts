@@ -36,7 +36,7 @@ const clip = (text: string): string => {
   return `${Str.takeLeft(LIMIT)(text)}\n...(truncated)`;
 };
 
-const writtenFile = Effect.fn("writtenFile")(function* writtenFile(path: string) {
+const writtenFile = Effect.fn(function* writtenFile(path: string) {
   const present = yield* existing(path);
   if (!present) {
     return "";
@@ -44,7 +44,7 @@ const writtenFile = Effect.fn("writtenFile")(function* writtenFile(path: string)
   return yield* readText(path);
 });
 
-const changeOf = Effect.fn("changeOf")(function* changeOf(toolName: string, fields: Fields) {
+const changeOf = Effect.fn(function* changeOf(toolName: string, fields: Fields) {
   if (toolName === "Write") {
     const before = yield* writtenFile(stringOf(fields, "file_path"));
     return [before, stringOf(fields, "content")] as const;
@@ -52,7 +52,7 @@ const changeOf = Effect.fn("changeOf")(function* changeOf(toolName: string, fiel
   return [stringOf(fields, "old_string"), stringOf(fields, "new_string")] as const;
 });
 
-const stateOf = Effect.fn("stateOf")(function* stateOf(
+const stateOf = Effect.fn(function* stateOf(
   transcriptPath: string,
   path: string,
   [before, after]: readonly [string, string],
@@ -69,7 +69,7 @@ const stateOf = Effect.fn("stateOf")(function* stateOf(
   };
 });
 
-const changed = Effect.fn("changed")(function* changed(toolName: string, fields: Fields) {
+const changed = Effect.fn(function* changed(toolName: string, fields: Fields) {
   const path = stringOf(fields, "file_path");
   const scratch = yield* isScratch(path);
   const [before, after] = yield* changeOf(toolName, fields);

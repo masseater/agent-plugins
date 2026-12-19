@@ -62,10 +62,7 @@ interface Options {
   readonly data: Option.Option<string>;
 }
 
-const translatedText = Effect.fn("translatedText")(function* translatedText(
-  text: string,
-  settings: Settings,
-) {
+const translatedText = Effect.fn(function* translatedText(text: string, settings: Settings) {
   const failures = yield* Ref.make<readonly string[]>([]);
   const rendered = yield* renderLines(splitLines(text), Option.none(), (sources) =>
     translateSources(sources, [], {
@@ -80,7 +77,7 @@ const translatedText = Effect.fn("translatedText")(function* translatedText(
   return { text: rendered.text, failures: yield* Ref.get(failures) };
 });
 
-const written = Effect.fn("written")(function* written(out: Option.Option<string>, text: string) {
+const written = Effect.fn(function* written(out: Option.Option<string>, text: string) {
   const fs = yield* FileSystem.FileSystem;
   yield* Option.match(out, {
     onNone: () => Console.log(text),
@@ -88,9 +85,7 @@ const written = Effect.fn("written")(function* written(out: Option.Option<string
   });
 });
 
-const servedSettings = Effect.fn("servedSettings")(function* servedSettings(
-  data: Option.Option<string>,
-) {
+const servedSettings = Effect.fn(function* servedSettings(data: Option.Option<string>) {
   const dataDir = yield* dataDirOf(data);
   const stored = yield* settingsIn(dataDir);
   const settings = documentSettings(stored);
@@ -116,7 +111,7 @@ const reported = (failures: readonly string[]): Effect.Effect<void, TranslateFai
   return failWith(UNTRANSLATED, lines);
 };
 
-const translateFile = Effect.fn("translateFile")(function* translateFile(options: Options) {
+const translateFile = Effect.fn(function* translateFile(options: Options) {
   const fs = yield* FileSystem.FileSystem;
   const settings = yield* servedSettings(options.data);
   const source = yield* fs.readFileString(options.input);

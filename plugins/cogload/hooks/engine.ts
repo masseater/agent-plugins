@@ -38,12 +38,12 @@ export interface EngineShape {
 
 export class Engine extends Context.Service<Engine, EngineShape>()("cogload/hooks/engine") {}
 
-export const now = Effect.fn("now")(function* now() {
+export const now = Effect.fn(function* now() {
   const engine = yield* Engine;
   return yield* Effect.promise(() => engine.now());
 });
 
-export const pluginName = Effect.fn("pluginName")(function* pluginName() {
+export const pluginName = Effect.fn(function* pluginName() {
   const engine = yield* Engine;
   return engine.pluginName;
 });
@@ -67,7 +67,7 @@ export const updateAtom = <Key extends keyof CogloadState>(
     return yield* Effect.promise(() => cell.update(change));
   });
 
-export const commandNames = Effect.fn("commandNames")(function* commandNames() {
+export const commandNames = Effect.fn(function* commandNames() {
   const engine = yield* Engine;
   const commands = yield* Effect.promise(() => engine.commands());
   return pipe(

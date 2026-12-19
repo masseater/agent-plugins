@@ -6,7 +6,7 @@ import { frontmatterOf } from "#frontmatter";
 
 import { findSkills, matchListing, skillRoots } from "./catalog.ts";
 
-const written = Effect.fn("written")(function* written(file: string, text: string) {
+const written = Effect.fn(function* written(file: string, text: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(path.dirname(file), { recursive: true });

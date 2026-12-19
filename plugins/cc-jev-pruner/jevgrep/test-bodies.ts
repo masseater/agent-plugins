@@ -37,7 +37,7 @@ const eligibleUnit = (file: FileEvidence, unit: SourceUnit): boolean =>
     Arr.some((excerpt) => contains(excerpt.range, unit.range)),
   );
 
-const candidatesIn = Effect.fn("candidatesIn")(function* candidatesIn(input: TestInput) {
+const candidatesIn = Effect.fn(function* candidatesIn(input: TestInput) {
   const { snapshot, file } = input;
   if (!Arr.contains(file.roles, "test") || !wholeLinesShown(snapshot, file)) {
     return [];
@@ -69,9 +69,7 @@ const sizeOf = (batch: readonly TestCandidate[]): number =>
     Num.sumAll,
   );
 
-export const testCandidates = Effect.fn("testCandidates")(function* testCandidates(
-  inputs: readonly TestInput[],
-) {
+export const testCandidates = Effect.fn(function* testCandidates(inputs: readonly TestInput[]) {
   const found = yield* Effect.forEach(Arr.sortBy(byPath)(inputs), candidatesIn, {
     concurrency: 1,
   });

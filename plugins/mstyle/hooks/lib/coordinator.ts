@@ -16,7 +16,7 @@ export const startsThreads = (terminalTools: string): boolean =>
   pipe(Str.split(",")(terminalTools), Arr.map(Str.trim), Arr.contains(START_THREAD));
 
 /** @internal */
-export const isCoordinator = Effect.fn("isCoordinator")(function* isCoordinator() {
+export const isCoordinator = Effect.fn(function* isCoordinator() {
   const tools = yield* Config.String(TERMINAL_TOOLS).pipe(Config.withDefault(""));
   return startsThreads(tools);
 });

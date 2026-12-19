@@ -12,7 +12,7 @@ export interface Injection {
 }
 
 /** @internal */
-export const recordInjected = Effect.fn("recordInjected")(function* recordInjected(
+export const recordInjected = Effect.fn(function* recordInjected(
   session: string,
   injection: Injection,
 ) {

@@ -74,7 +74,7 @@ const within = (path: Path.Path, base: string, target: string): boolean => {
   );
 };
 
-const isProtected = Effect.fn("isProtected")(function* isProtected(env: Env, absolute: string) {
+const isProtected = Effect.fn(function* isProtected(env: Env, absolute: string) {
   const path = yield* Path.Path;
   return (
     Arr.contains(Str.split(path.sep)(absolute), ".git") ||
@@ -92,7 +92,7 @@ interface Named {
   readonly components: readonly string[];
 }
 
-const nameOf = Effect.fn("nameOf")(function* nameOf(env: Env, input: string) {
+const nameOf = Effect.fn(function* nameOf(env: Env, input: string) {
   const path = yield* Path.Path;
   const absolute = path.resolve(env.root, input);
   if (path.isAbsolute(input) || !within(path, env.root, absolute)) {
@@ -103,7 +103,7 @@ const nameOf = Effect.fn("nameOf")(function* nameOf(env: Env, input: string) {
   return Option.some({ path: relative, absolute, components });
 });
 
-const scopesFor = Effect.fn("scopesFor")(function* scopesFor(
+const scopesFor = Effect.fn(function* scopesFor(
   env: Env,
   directory: string,
   scopes: readonly Scope[],
@@ -172,7 +172,7 @@ const ruleReason = (
     }),
   );
 
-const inspectStep = Effect.fn("inspectStep")(function* inspectStep(env: Env, step: Step) {
+const inspectStep = Effect.fn(function* inspectStep(env: Env, step: Step) {
   const fs = yield* FileSystem.FileSystem;
   if (yield* isProtected(env, step.absolute)) {
     return yield* stop("protected");
@@ -194,11 +194,7 @@ interface Walked {
   readonly found: { readonly directory: boolean; readonly size: number };
 }
 
-const advance = Effect.fn("advance")(function* advance(
-  env: Env,
-  walked: Walked,
-  rootRelative: string,
-) {
+const advance = Effect.fn(function* advance(env: Env, walked: Walked, rootRelative: string) {
   const path = yield* Path.Path;
   if (!walked.found.directory) {
     return yield* stop("not_directory");
@@ -214,7 +210,7 @@ const advance = Effect.fn("advance")(function* advance(
   return { directory: absolute, scopes, found } satisfies Walked;
 });
 
-const walk = Effect.fn("walk")(function* walk(env: Env, named: Named) {
+const walk = Effect.fn(function* walk(env: Env, named: Named) {
   let walked: Walked = { directory: env.root, scopes: [], found: { directory: true, size: NONE } };
   for (const index of named.components.keys()) {
     const rootRelative = pipe(named.components, Arr.take(index + ONE), Arr.join("/"));
@@ -238,7 +234,7 @@ export const failureAdmission =
   };
 
 /** @internal */
-export const admitWith = Effect.fn("admitWith")(function* admitWith(
+export const admitWith = Effect.fn(function* admitWith(
   env: Env,
   input: string,
   allowMissing: boolean,

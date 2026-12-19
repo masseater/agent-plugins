@@ -20,7 +20,7 @@ const names = Argument.String("package-name").pipe(Argument.atLeast(AT_LEAST_ONE
 const loginCommand = Command.make(
   "login",
   {},
-  Effect.fn("loginCommand")(function* loginCommand() {
+  Effect.fn(function* loginCommand() {
     const session = yield* sessionOf();
     yield* login(session);
     yield* say("FINISHED", "login");
@@ -31,7 +31,7 @@ const loginCommand = Command.make(
 const claimCommand = Command.make(
   "claim",
   { packageDirs: Argument.String("package-dir").pipe(Argument.atLeast(AT_LEAST_ONE)) },
-  Effect.fn("claimCommand")(function* claimCommand({ packageDirs }) {
+  Effect.fn(function* claimCommand({ packageDirs }) {
     const session = yield* sessionOf();
     yield* claim(session, packageDirs);
     yield* say("FINISHED", "claim");
@@ -47,7 +47,7 @@ const trustCommand = Command.make(
     environment: Argument.String("environment"),
     names,
   },
-  Effect.fn("trustCommand")(function* trustCommand(publisher) {
+  Effect.fn(function* trustCommand(publisher) {
     const session = yield* sessionOf();
     yield* Effect.forEach(publisher.names, (name) => trust(session, publisher, name), sequential);
     yield* say("FINISHED", "trust");
@@ -61,7 +61,7 @@ const deprecateCommand = Command.make(
     message: Argument.String("message"),
     targets: Argument.String("package-name[@version,version]").pipe(Argument.atLeast(AT_LEAST_ONE)),
   },
-  Effect.fn("deprecateCommand")(function* deprecateCommand({ message, targets }) {
+  Effect.fn(function* deprecateCommand({ message, targets }) {
     const session = yield* sessionOf();
     yield* deprecate(session, message, targets);
     yield* say("FINISHED", "deprecate");

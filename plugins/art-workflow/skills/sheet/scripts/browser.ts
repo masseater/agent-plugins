@@ -73,17 +73,14 @@ const labelOf = (mark: Mark): string => {
   return `#${mark.id}`;
 };
 
-const marksAt = Effect.fn("marksAt")(function* marksAt(page: Page, selector: string) {
+const marksAt = Effect.fn(function* marksAt(page: Page, selector: string) {
   const handles = yield* inBrowser(() => page.$$(selector));
   return yield* Effect.forEach(handles, (handle) => inBrowser(() => handle.evaluate(markOf)), {
     concurrency: 1,
   });
 });
 
-const exemptionOf = Effect.fn("exemptionOf")(function* exemptionOf(
-  page: Page,
-  exemption: Exemption,
-) {
+const exemptionOf = Effect.fn(function* exemptionOf(page: Page, exemption: Exemption) {
   const count = yield* inBrowser(() => page.locator(exemption.selector).count());
   return { what: `${exemption.selector} (${count})`, reason: exemption.reason } satisfies Ignored;
 });
@@ -91,7 +88,7 @@ const exemptionOf = Effect.fn("exemptionOf")(function* exemptionOf(
 const tracedAt = (handle: ElementHandle, tracing: Tracing): Effect.Effect<Shape, LintFailed> =>
   inBrowser(() => handle.evaluate(traced, tracing));
 
-const shapesIn = Effect.fn("shapesIn")(function* shapesIn(page: Page, sampling: Sampling) {
+const shapesIn = Effect.fn(function* shapesIn(page: Page, sampling: Sampling) {
   const skipped = pipe(
     sampling.ignore,
     Arr.map((exemption) => exemption.selector),
@@ -109,7 +106,7 @@ const shapesIn = Effect.fn("shapesIn")(function* shapesIn(page: Page, sampling: 
   );
 });
 
-const ignoredIn = Effect.fn("ignoredIn")(function* ignoredIn(page: Page, sampling: Sampling) {
+const ignoredIn = Effect.fn(function* ignoredIn(page: Page, sampling: Sampling) {
   const reasoned = yield* marksAt(page, REASONED);
   const configured = yield* Effect.forEach(
     sampling.ignore,
@@ -128,7 +125,7 @@ const ignoredIn = Effect.fn("ignoredIn")(function* ignoredIn(page: Page, samplin
 const errorOf = (mark: Mark): string =>
   `<${mark.tag} id="${mark.id}"> has data-wobble="ignore" without data-wobble-reason`;
 
-export const sampleSvg = Effect.fn("sampleSvg")(function* sampleSvg(
+export const sampleSvg = Effect.fn(function* sampleSvg(
   page: Page,
   svg: string,
   sampling: Sampling,

@@ -105,7 +105,7 @@ interface Asked {
   readonly chars: number;
 }
 
-const requestOf = Effect.fn("requestOf")(function* requestOf(gateway: Gateway, body: string) {
+const requestOf = Effect.fn(function* requestOf(gateway: Gateway, body: string) {
   const metadata = yield* toJson({ tool: "cogload" });
   return {
     method: "POST",
@@ -125,7 +125,7 @@ interface Open {
   readonly snippets: Snippets;
 }
 
-const askPart = Effect.fn("askPart")(function* askPart(open: Open, part: Part) {
+const askPart = Effect.fn(function* askPart(open: Open, part: Part) {
   const engine = yield* Engine;
   const { gateway, snippets } = open;
   const body = yield* toJson({
@@ -163,7 +163,7 @@ const merged = (parts: readonly Asked[], ms: number): Decided => ({
   ),
 });
 
-const decideWith = Effect.fn("decideWith")(function* decideWith(open: Open, questions: Questions) {
+const decideWith = Effect.fn(function* decideWith(open: Open, questions: Questions) {
   const startedAt = yield* now();
   const chunks = Arr.chunksOf(Rec.toEntries(questions), MAX_QUESTIONS);
   const asks = pipe(
@@ -193,7 +193,7 @@ export const decide = (
 /** @hime5 cogload.hooks.decision.options */
 export type Options = Readonly<Record<string, unknown>>;
 
-const fromEnv = Effect.fn("fromEnv")(function* fromEnv(names: readonly EnvName[]) {
+const fromEnv = Effect.fn(function* fromEnv(names: readonly EnvName[]) {
   const engine = yield* Engine;
   const values = yield* Effect.promise(() => engine.env());
   return Option.firstSomeOf(
@@ -213,7 +213,7 @@ const settingOf = (
     onSome: (text) => Effect.succeedSome(text),
   });
 
-export const gatewayFrom = Effect.fn("gatewayFrom")(function* gatewayFrom(options: Options) {
+export const gatewayFrom = Effect.fn(function* gatewayFrom(options: Options) {
   const account = yield* settingOf(options.cloudflare_account_id, [
     "CLOUDFLARE_ACCOUNT_ID",
     "CF_PERSONAL_ACCOUNT_ID",

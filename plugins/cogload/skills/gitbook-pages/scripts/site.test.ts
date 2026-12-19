@@ -36,7 +36,7 @@ const sequential = { concurrency: 1 } as const;
 /** @hime5 cogload.gitbook-pages.site.test.unsafe-reason */
 const UNSAFE_REASON = "only http, https, mailto, tel and image data links";
 
-const fileWritten = Effect.fn("fileWritten")(function* fileWritten(
+const fileWritten = Effect.fn(function* fileWritten(
   dir: string,
   [name, text]: readonly [string, string],
 ) {
@@ -47,14 +47,14 @@ const fileWritten = Effect.fn("fileWritten")(function* fileWritten(
   yield* fs.writeFileString(file, text);
 });
 
-const written = Effect.fn("written")(function* written(files: Readonly<Record<string, string>>) {
+const written = Effect.fn(function* written(files: Readonly<Record<string, string>>) {
   const fs = yield* FileSystem.FileSystem;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: "gitbook-pages-" });
   yield* Effect.forEach(Rec.toEntries(files), (entry) => fileWritten(dir, entry), sequential);
   return dir;
 });
 
-const failureOf = Effect.fn("failureOf")(function* failureOf(page: string) {
+const failureOf = Effect.fn(function* failureOf(page: string) {
   const dir = yield* written({ "SUMMARY.md": "* [A](a.md)\n", "a.md": `${page}\n` });
   return yield* build(dir).pipe(
     Effect.as(""),

@@ -42,10 +42,7 @@ const wantedOf = ({ rootDir, manifest }: Project): readonly Wanted[] =>
     Arr.map(([name]) => ({ name, from: rootDir })),
   );
 
-const dependencyOf = Effect.fn("dependencyOf")(function* dependencyOf(
-  root: string,
-  { name, from }: Wanted,
-) {
+const dependencyOf = Effect.fn(function* dependencyOf(root: string, { name, from }: Wanted) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = path.join(from, MODULES, name);
@@ -65,7 +62,7 @@ const dependencyOf = Effect.fn("dependencyOf")(function* dependencyOf(
 });
 
 /** @internal */
-export const dependenciesIn = Effect.fn("dependenciesIn")(function* dependenciesIn(
+export const dependenciesIn = Effect.fn(function* dependenciesIn(
   root: string,
   projects: readonly Project[],
 ) {

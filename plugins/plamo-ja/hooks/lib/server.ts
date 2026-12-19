@@ -11,7 +11,7 @@ const POLL = Duration.seconds(POLL_SECONDS);
 /** @hime5 plamo-ja.hooks.lib.server.default-port */
 const DEFAULT_PORT = "80";
 
-const startCommand = Effect.fn("startCommand")(function* startCommand(command: string) {
+const startCommand = Effect.fn(function* startCommand(command: string) {
   const child = yield* ChildProcess.make("sh", ["-c", command], {
     detached: true,
     extendEnv: true,
@@ -31,7 +31,7 @@ const portOf = (url: string): string => {
   return port;
 };
 
-const startLocal = Effect.fn("startLocal")(function* startLocal(url: string) {
+const startLocal = Effect.fn(function* startLocal(url: string) {
   if (!isLocalUrl(url)) {
     return false;
   }
@@ -46,10 +46,7 @@ const startLocal = Effect.fn("startLocal")(function* startLocal(url: string) {
   return true;
 });
 
-const started = Effect.fn("started")(function* started(
-  url: string,
-  command: Option.Option<string>,
-) {
+const started = Effect.fn(function* started(url: string, command: Option.Option<string>) {
   if (Option.isSome(command)) {
     return yield* startCommand(command.value);
   }
@@ -57,7 +54,7 @@ const started = Effect.fn("started")(function* started(
 });
 
 /** @internal */
-export const ensureServer = Effect.fn("ensureServer")(function* ensureServer(
+export const ensureServer = Effect.fn(function* ensureServer(
   url: string,
   command: Option.Option<string>,
   wait: Duration.Duration,

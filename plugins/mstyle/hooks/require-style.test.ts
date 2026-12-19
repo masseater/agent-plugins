@@ -20,10 +20,7 @@ import { requireStyle } from "./require-style.ts";
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-const runAntigravity = Effect.fn("runAntigravity")(function* runAntigravity(
-  dataDir: string,
-  input: object,
-) {
+const runAntigravity = Effect.fn(function* runAntigravity(dataDir: string, input: object) {
   const chunks = yield* Ref.make<readonly string[]>([]);
   const record = (parts: readonly (string | Uint8Array)[]): Effect.Effect<void> =>
     Ref.update(chunks, Arr.appendAll(Arr.filter(Predicate.isString)(parts)));
@@ -56,51 +53,47 @@ const toolCall = (conversationId: string, name: string, args: object): object =>
 const runCommand = (conversationId: string): object =>
   toolCall(conversationId, "run_command", { CommandLine: "git status" });
 
-const unlocksAfterLookupSkills = Effect.fn("unlocksAfterLookupSkills")(
-  function* unlocksAfterLookupSkills() {
-    const fs = yield* FileSystem.FileSystem;
-    const dataDir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-reads-" });
-    const conv = "antigravity-multi-skill";
-    const answers = yield* Effect.forEach(
-      [
-        runCommand(conv),
-        toolCall(conv, "lookup_skills", { skill_names: ["cognitive-load", "other"] }),
-        runCommand(conv),
-        toolCall(conv, "lookup_skills", { skill_names: ["cognitive-load", "mstyle"] }),
-        runCommand(conv),
-      ],
-      (call) => runAntigravity(dataDir, call),
-      { concurrency: 1 },
-    );
+const unlocksAfterLookupSkills = Effect.fn(function* unlocksAfterLookupSkills() {
+  const fs = yield* FileSystem.FileSystem;
+  const dataDir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-reads-" });
+  const conv = "antigravity-multi-skill";
+  const answers = yield* Effect.forEach(
+    [
+      runCommand(conv),
+      toolCall(conv, "lookup_skills", { skill_names: ["cognitive-load", "other"] }),
+      runCommand(conv),
+      toolCall(conv, "lookup_skills", { skill_names: ["cognitive-load", "mstyle"] }),
+      runCommand(conv),
+    ],
+    (call) => runAntigravity(dataDir, call),
+    { concurrency: 1 },
+  );
 
-    expect(answers).toStrictEqual([
-      { decision: "deny", reason: STYLE_REASON },
-      expect.not.objectContaining({ decision: "deny" }),
-      { decision: "deny", reason: STYLE_REASON },
-      expect.not.objectContaining({ decision: "deny" }),
-      expect.not.objectContaining({ decision: "deny" }),
-    ]);
-  },
-);
+  expect(answers).toStrictEqual([
+    { decision: "deny", reason: STYLE_REASON },
+    expect.not.objectContaining({ decision: "deny" }),
+    { decision: "deny", reason: STYLE_REASON },
+    expect.not.objectContaining({ decision: "deny" }),
+    expect.not.objectContaining({ decision: "deny" }),
+  ]);
+});
 
-const unlocksAfterLookupSkill = Effect.fn("unlocksAfterLookupSkill")(
-  function* unlocksAfterLookupSkill() {
-    const fs = yield* FileSystem.FileSystem;
-    const dataDir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-reads-" });
-    const conv = "antigravity-single-skill";
+const unlocksAfterLookupSkill = Effect.fn(function* unlocksAfterLookupSkill() {
+  const fs = yield* FileSystem.FileSystem;
+  const dataDir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-reads-" });
+  const conv = "antigravity-single-skill";
 
-    const readStyle = yield* runAntigravity(
-      dataDir,
-      toolCall(conv, "lookup_skill", { skill_name: "mstyle:mstyle" }),
-    );
-    const afterRead = yield* runAntigravity(dataDir, runCommand(conv));
+  const readStyle = yield* runAntigravity(
+    dataDir,
+    toolCall(conv, "lookup_skill", { skill_name: "mstyle:mstyle" }),
+  );
+  const afterRead = yield* runAntigravity(dataDir, runCommand(conv));
 
-    expect([readStyle, afterRead]).toStrictEqual([
-      expect.not.objectContaining({ decision: "deny" }),
-      expect.not.objectContaining({ decision: "deny" }),
-    ]);
-  },
-);
+  expect([readStyle, afterRead]).toStrictEqual([
+    expect.not.objectContaining({ decision: "deny" }),
+    expect.not.objectContaining({ decision: "deny" }),
+  ]);
+});
 
 layer(nodeServices)("require-style.ts: Antigravity lookup_skills flow", (test) => {
   test.effect("recognizes reading mstyle via lookup_skills and unlocks later tool calls", () =>

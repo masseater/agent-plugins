@@ -54,7 +54,7 @@ const turnedOnMessage = (url: string, up: boolean): string => {
   );
 };
 
-const turnOn = Effect.fn("turnOn")(function* turnOn({ session, data }: Session) {
+const turnOn = Effect.fn(function* turnOn({ session, data }: Session) {
   const store = yield* openStore(data);
   yield* setOn(store, session, true);
   const settings = yield* settingsIn(store.dataDir);
@@ -63,13 +63,13 @@ const turnOn = Effect.fn("turnOn")(function* turnOn({ session, data }: Session) 
   yield* Console.log(turnedOnMessage(settings.url, up));
 });
 
-const turnOff = Effect.fn("turnOff")(function* turnOff({ session, data }: Session) {
+const turnOff = Effect.fn(function* turnOff({ session, data }: Session) {
   const store = yield* openStore(data);
   yield* setOn(store, session, false);
   yield* Console.log("Japanese display mode is off.");
 });
 
-const reset = Effect.fn("reset")(function* reset({ session, data }: Session) {
+const reset = Effect.fn(function* reset({ session, data }: Session) {
   const store = yield* openStore(data);
   yield* clearHistory(store, session);
   yield* Console.log("Translation history cleared.");
@@ -89,7 +89,7 @@ const onOrOff = (on: boolean): string => {
   return "off";
 };
 
-const status = Effect.fn("status")(function* status({ session, data }: Session) {
+const status = Effect.fn(function* status({ session, data }: Session) {
   const store = yield* openStore(data);
   const settings = yield* settingsIn(store.dataDir);
   const up = yield* isServerUp(settings.url);
@@ -97,7 +97,7 @@ const status = Effect.fn("status")(function* status({ session, data }: Session) 
   yield* Console.log(`mode: ${onOrOff(active)}\nserver: ${settings.url} (${upOrDown(up)})`);
 });
 
-const install = Effect.fn("install")(function* install() {
+const install = Effect.fn(function* install() {
   const runtime = yield* installRuntime();
   return yield* Option.match(runtime, {
     onNone: () =>

@@ -203,15 +203,12 @@ const matching = (value: string | undefined, predicate: (text: string) => boolea
 const isGateTarget = (target: Target, gate: PromptGate): boolean =>
   target.publish === true || matching(target.filePath, gate.matchesFile);
 
-const readGateSkill = Effect.fn("readGateSkill")(function* readGateSkill(
-  target: Target,
-  gate: PromptGate,
-) {
+const readGateSkill = Effect.fn(function* readGateSkill(target: Target, gate: PromptGate) {
   const asked = yield* readAtom(gate.atom);
   return Option.liftPredicate(gate.skill, () => asked && isGateTarget(target, gate));
 });
 
-const activeGateSkills = Effect.fn("activeGateSkills")(function* activeGateSkills(target: Target) {
+const activeGateSkills = Effect.fn(function* activeGateSkills(target: Target) {
   const checks = pipe(
     PROMPT_GATES,
     Arr.map((gate) => readGateSkill(target, gate)),
@@ -220,7 +217,7 @@ const activeGateSkills = Effect.fn("activeGateSkills")(function* activeGateSkill
   return Arr.getSomes(active);
 });
 
-const requiredSkills = Effect.fn("requiredSkills")(function* requiredSkills(target: Target) {
+const requiredSkills = Effect.fn(function* requiredSkills(target: Target) {
   const byPath = pipe(
     RULES,
     Arr.filter((rule) => matching(target.filePath, rule.matches)),
@@ -255,7 +252,7 @@ const loadRequest = (name: string, missing: readonly string[], action: string): 
   return `${name}: load ${skills} with the Skill tool, follow them, then ${action} again.`;
 };
 
-const denial = Effect.fn("denial")(function* denial(target: Target, action: string) {
+const denial = Effect.fn(function* denial(target: Target, action: string) {
   const done = yield* readAtom("skills");
   const allRequired = yield* requiredSkills(target);
   const required = pipe(
@@ -291,10 +288,7 @@ interface PromptContext {
   readonly name: string;
 }
 
-const noticeForGate = Effect.fn("noticeForGate")(function* noticeForGate(
-  ctx: PromptContext,
-  gate: PromptGate,
-) {
+const noticeForGate = Effect.fn(function* noticeForGate(ctx: PromptContext, gate: PromptGate) {
   if (!gate.matchesPrompt(ctx.text)) {
     return Option.none<string>();
   }
@@ -305,7 +299,7 @@ const noticeForGate = Effect.fn("noticeForGate")(function* noticeForGate(
   return Option.some(gateContext(ctx.name, gate));
 });
 
-export const promptNotices = Effect.fn("promptNotices")(function* promptNotices(text: string) {
+export const promptNotices = Effect.fn(function* promptNotices(text: string) {
   const done = yield* readAtom("skills");
   const name = yield* pluginName();
   const runs = pipe(

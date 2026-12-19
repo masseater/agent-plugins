@@ -28,7 +28,7 @@ const fallbackFor = (cause: Cause.Cause<unknown>): Effect.Effect<CompactOutcome,
   return Effect.as(notify(`fallback to built-in summary (${reason})`, TOAST_MS), FALLBACK);
 };
 
-export const compactSession = Effect.fn("compactSession")(function* compactSession(
+export const compactSession = Effect.fn(function* compactSession(
   messages: readonly SessionMessage[],
   config: HookConfig,
   options: Options,
@@ -46,9 +46,7 @@ export const compactSession = Effect.fn("compactSession")(function* compactSessi
   return outcome;
 });
 
-export const shouldCompact = Effect.fn("shouldCompact")(function* shouldCompact(
-  config: HookConfig,
-) {
+export const shouldCompact = Effect.fn(function* shouldCompact(config: HookConfig) {
   const engine = yield* Engine;
   const usage = yield* Effect.promise(() => engine.usage());
   const used = Option.getOrElse(Option.fromUndefinedOr(usage.context.percent), () => NONE);

@@ -42,7 +42,7 @@ const transcriptLines = (dir: string): readonly object[] => [
   },
 ];
 
-const sessionDir = Effect.fn("sessionDir")(function* sessionDir(calledStyle: boolean) {
+const sessionDir = Effect.fn(function* sessionDir(calledStyle: boolean) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-start-" });
@@ -54,7 +54,7 @@ const sessionDir = Effect.fn("sessionDir")(function* sessionDir(calledStyle: boo
   return dir;
 });
 
-const started = Effect.fn("started")(function* started(
+const started = Effect.fn(function* started(
   source: string,
   calledStyle: boolean,
   terminalTools: string,

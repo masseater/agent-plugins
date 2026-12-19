@@ -39,7 +39,7 @@ export interface Level {
 
 const byPath = Order.mapInput(Order.String, (entry: DirectoryEntry) => entry.path);
 
-const fileItem = Effect.fn("fileItem")(function* fileItem(level: Level, path: string) {
+const fileItem = Effect.fn(function* fileItem(level: Level, path: string) {
   const { retrieval } = level;
   const found = yield* snapshotAt(retrieval, path);
   if (Option.isNone(found)) {
@@ -62,10 +62,7 @@ const fileItem = Effect.fn("fileItem")(function* fileItem(level: Level, path: st
   });
 });
 
-const directoryItem = Effect.fn("directoryItem")(function* directoryItem(
-  level: Level,
-  path: string,
-) {
+const directoryItem = Effect.fn(function* directoryItem(level: Level, path: string) {
   const found = yield* previewDirectory(level.retrieval, path);
   return yield* Option.match(found, {
     onNone: () => Effect.succeed(Option.none<NavigationItem>()),
@@ -86,7 +83,7 @@ const directoryItem = Effect.fn("directoryItem")(function* directoryItem(
   });
 });
 
-const counted = Effect.fn("counted")(function* counted(retrieval: Retrieval, entries: number) {
+const counted = Effect.fn(function* counted(retrieval: Retrieval, entries: number) {
   const progress = yield* progressOf(retrieval);
   const allowed = Num.clamp(entries, {
     minimum: NONE,
@@ -108,7 +105,7 @@ interface Listed {
   readonly deeper: readonly Place[];
 }
 
-const listed = Effect.fn("listed")(function* listed(level: Level, place: Place) {
+const listed = Effect.fn(function* listed(level: Level, place: Place) {
   const { retrieval } = level;
   const page = yield* retrieval.reader.listDirectory(place.path);
   yield* Effect.forEach(page.issues, (kind) => issue(retrieval, kind), {
@@ -137,7 +134,7 @@ const listed = Effect.fn("listed")(function* listed(level: Level, place: Place) 
   } satisfies Listed;
 });
 
-const visit = Effect.fn("visit")(function* visit(retrieval: Retrieval, path: string) {
+const visit = Effect.fn(function* visit(retrieval: Retrieval, path: string) {
   return yield* Ref.modify(retrieval.progress, (progress) => {
     if (Rec.has(progress.visited, path)) {
       return [false, progress] as const;
@@ -149,10 +146,7 @@ const visit = Effect.fn("visit")(function* visit(retrieval: Retrieval, path: str
   });
 });
 
-export const levelItems = Effect.fn("levelItems")(function* levelItems(
-  level: Level,
-  seeds: readonly string[],
-) {
+export const levelItems = Effect.fn(function* levelItems(level: Level, seeds: readonly string[]) {
   let places: readonly Place[] = pipe(
     seeds,
     Arr.map((path) => ({ path, depth: NONE })),

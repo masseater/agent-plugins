@@ -64,7 +64,7 @@ interface State {
   readonly finished: boolean;
 }
 
-const listFiles = Effect.fn("listFiles")(function* listFiles(clone: string) {
+const listFiles = Effect.fn(function* listFiles(clone: string) {
   const handle = yield* ChildProcess.make("git", ["-C", clone, "ls-files", "-z"], {
     stdin: "ignore",
   });
@@ -72,7 +72,7 @@ const listFiles = Effect.fn("listFiles")(function* listFiles(clone: string) {
   return sourceFiles(listing);
 }, Effect.scoped);
 
-const clonesIn = Effect.fn("clonesIn")(function* clonesIn(reposDir: string) {
+const clonesIn = Effect.fn(function* clonesIn(reposDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const names = yield* fs.readDirectory(reposDir);
@@ -114,7 +114,7 @@ interface Run {
   readonly state: Ref.Ref<State>;
 }
 
-const save = Effect.fn("save")(function* save(run: Run) {
+const save = Effect.fn(function* save(run: Run) {
   const fs = yield* FileSystem.FileSystem;
   const state = yield* Ref.get(run.state);
   const now = yield* Clock.currentTimeMillis;
@@ -141,16 +141,12 @@ const save = Effect.fn("save")(function* save(run: Run) {
 const overBudget = (run: Run): Effect.Effect<boolean> =>
   Clock.currentTimeMillis.pipe(Effect.map((now) => now >= run.deadline));
 
-const record = Effect.fn("record")(function* record(run: Run, change: (state: State) => State) {
+const record = Effect.fn(function* record(run: Run, change: (state: State) => State) {
   yield* Ref.update(run.state, change);
   yield* save(run);
 });
 
-const warmAll = Effect.fn("warmAll")(function* warmAll(
-  run: Run,
-  counter: Counter,
-  units: readonly Unit[],
-) {
+const warmAll = Effect.fn(function* warmAll(run: Run, counter: Counter, units: readonly Unit[]) {
   const targets = yield* Effect.all(
     pipe(
       units,
@@ -185,7 +181,7 @@ const leftOver = (compared: boolean, units: readonly Unit[]): readonly (readonly
   return [units];
 };
 
-const sweepAll = Effect.fn("sweepAll")(function* sweepAll(
+const sweepAll = Effect.fn(function* sweepAll(
   run: Run,
   work: Work,
   groups: readonly (readonly Unit[])[],
@@ -215,10 +211,7 @@ const sweepAll = Effect.fn("sweepAll")(function* sweepAll(
   );
 });
 
-const countedAll = Effect.fn("countedAll")(function* countedAll(
-  counter: Counter,
-  units: readonly Unit[],
-) {
+const countedAll = Effect.fn(function* countedAll(counter: Counter, units: readonly Unit[]) {
   return yield* Effect.all(
     pipe(
       units,
@@ -235,7 +228,7 @@ interface Options {
   readonly budgetMinutes: number;
 }
 
-const startRun = Effect.fn("startRun")(function* startRun({ out, budgetMinutes }: Options) {
+const startRun = Effect.fn(function* startRun({ out, budgetMinutes }: Options) {
   const path = yield* Path.Path;
   const startedAt = yield* Clock.currentTimeMillis;
   const state = yield* Ref.make<State>({
@@ -250,7 +243,7 @@ const startRun = Effect.fn("startRun")(function* startRun({ out, budgetMinutes }
   return { out: path.resolve(out), startedAt, deadline, state } satisfies Run;
 });
 
-const workFor = Effect.fn("workFor")(function* workFor(clones: Clones) {
+const workFor = Effect.fn(function* workFor(clones: Clones) {
   const path = yield* Path.Path;
   const root = yield* cacheRootEffect(CACHE_SEGMENTS);
   const bin = yield* ensureRuntime();
@@ -258,7 +251,7 @@ const workFor = Effect.fn("workFor")(function* workFor(clones: Clones) {
   return { dir: path.join(root, "work"), bin, counter, clones } satisfies Work;
 });
 
-const unitsOf = Effect.fn("unitsOf")(function* unitsOf(clones: Clones) {
+const unitsOf = Effect.fn(function* unitsOf(clones: Clones) {
   return yield* Effect.all(
     pipe(
       Arr.fromIterable(clones),
@@ -270,7 +263,7 @@ const unitsOf = Effect.fn("unitsOf")(function* unitsOf(clones: Clones) {
   );
 });
 
-const prepare = Effect.fn("prepare")(function* prepare(options: Options) {
+const prepare = Effect.fn(function* prepare(options: Options) {
   const path = yield* Path.Path;
   const run = yield* startRun(options);
   const clones = yield* clonesIn(path.resolve(options.repos));
@@ -280,7 +273,7 @@ const prepare = Effect.fn("prepare")(function* prepare(options: Options) {
   return { run, units, work, counter: { work, counts } satisfies Counter };
 });
 
-const sweep = Effect.fn("sweep")(function* sweep(options: Options) {
+const sweep = Effect.fn(function* sweep(options: Options) {
   const { run, units, work, counter } = yield* prepare(options);
   yield* save(run);
   const targets = yield* warmAll(run, counter, units);

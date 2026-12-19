@@ -3,10 +3,7 @@ import { Cause, Effect, FileSystem, Path } from "effect";
 
 import { CACHE_SEGMENTS, ensureRuntime, withInstallLock } from "./lib/index.ts";
 
-const logFailure = Effect.fn("logFailure")(function* logFailure(
-  root: string,
-  cause: Cause.Cause<unknown>,
-) {
+const logFailure = Effect.fn(function* logFailure(root: string, cause: Cause.Cause<unknown>) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.writeFileString(path.join(root, "install.log"), `${Cause.pretty(cause)}\n`, {

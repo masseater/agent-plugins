@@ -16,12 +16,12 @@ export const filePathOf = ({ tool_input }: ToolUse): string =>
   );
 
 /** @internal */
-export const transcriptOf = Effect.fn("transcriptOf")(function* transcriptOf(file: string) {
+export const transcriptOf = Effect.fn(function* transcriptOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
 });
 
-const directoryAt = Effect.fn("directoryAt")(function* directoryAt(path: string) {
+const directoryAt = Effect.fn(function* directoryAt(path: string) {
   const fs = yield* FileSystem.FileSystem;
   const principle = yield* fs.exists(principleIn(path)).pipe(Effect.orElseSucceed(() => false));
   const root = yield* fs.exists(rootMarkerIn(path)).pipe(Effect.orElseSucceed(() => false));

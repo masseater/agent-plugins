@@ -23,7 +23,7 @@ const FILES: Readonly<Record<string, unknown>> = {
   "libs/app/node_modules/plain/package.json": {},
 };
 
-const writeJson = Effect.fn("writeJson")(function* writeJson(file: string, value: unknown) {
+const writeJson = Effect.fn(function* writeJson(file: string, value: unknown) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* encodeJson(value);
@@ -31,7 +31,7 @@ const writeJson = Effect.fn("writeJson")(function* writeJson(file: string, value
   yield* fs.writeFileString(file, text);
 });
 
-const monorepo = Effect.fn("monorepo")(function* monorepo() {
+const monorepo = Effect.fn(function* monorepo() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "kogane-deps-" });

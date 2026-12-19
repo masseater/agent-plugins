@@ -60,7 +60,7 @@ const frameAt =
 const isTypes = (frame: Buffer): Effect.Effect<boolean> =>
   pipe(decompressed(frame.subarray(START, PROBE), HEAD.length), Effect.map(Str.startsWith(HEAD)));
 
-export const embeddedTypes = Effect.fn("embeddedTypes")(function* embeddedTypes(bytes: Uint8Array) {
+export const embeddedTypes = Effect.fn(function* embeddedTypes(bytes: Uint8Array) {
   const binary = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const starts = frameStarts(binary);
   const frames = pipe(starts, Arr.map(frameAt(binary, starts)));

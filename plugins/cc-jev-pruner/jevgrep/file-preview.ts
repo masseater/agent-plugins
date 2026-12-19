@@ -53,7 +53,7 @@ const openingPreview = (snapshot: Snapshot): FilePreview => {
   };
 };
 
-const sampled = Effect.fn("sampled")(function* sampled(
+const sampled = Effect.fn(function* sampled(
   query: string,
   snapshot: Snapshot,
   preview: FilePreview,
@@ -109,7 +109,7 @@ const PARSEABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".rs",
 ]);
 
-const indexed = Effect.fn("indexed")(function* indexed(snapshot: Snapshot, preview: FilePreview) {
+const indexed = Effect.fn(function* indexed(snapshot: Snapshot, preview: FilePreview) {
   const parseable = PARSEABLE_EXTENSIONS.has(extname(snapshot.path));
   if (!preview.truncated || !parseable || preview.sizeBytes > MAX_PARSE_BYTES) {
     return preview;
@@ -130,10 +130,7 @@ const indexed = Effect.fn("indexed")(function* indexed(snapshot: Snapshot, previ
   return withinBudget(preview, declarations);
 });
 
-export const previewFile = Effect.fn("previewFile")(function* previewFile(
-  query: string,
-  snapshot: Snapshot,
-) {
+export const previewFile = Effect.fn(function* previewFile(query: string, snapshot: Snapshot) {
   const preview = yield* sampled(query, snapshot, openingPreview(snapshot));
   return yield* indexed(snapshot, preview);
 });

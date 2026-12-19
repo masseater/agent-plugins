@@ -9,7 +9,7 @@ const READ_CONCURRENCY = 16;
 
 const notRoot = (): Effect.Effect<boolean> => Effect.succeed(false);
 
-const isRoot = Effect.fn("isRoot")(function* isRoot(directory: string) {
+const isRoot = Effect.fn(function* isRoot(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fs
@@ -32,7 +32,7 @@ const ancestorsOf = (path: Path.Path, directory: string): readonly string[] =>
     ),
   );
 
-const firstRoot = Effect.fn("firstRoot")(function* firstRoot(candidates: readonly string[]) {
+const firstRoot = Effect.fn(function* firstRoot(candidates: readonly string[]) {
   const checked = yield* Effect.forEach(
     candidates,
     (candidate) => isRoot(candidate).pipe(Effect.map((found) => ({ candidate, found }))),
@@ -43,7 +43,7 @@ const firstRoot = Effect.fn("firstRoot")(function* firstRoot(candidates: readonl
   );
 });
 
-const childRoots = Effect.fn("childRoots")(function* childRoots(directory: string) {
+const childRoots = Effect.fn(function* childRoots(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const names = yield* fs.readDirectory(directory);
@@ -64,7 +64,7 @@ const childRoots = Effect.fn("childRoots")(function* childRoots(directory: strin
 });
 
 /** @internal */
-export const monorepoRoots = Effect.fn("monorepoRoots")(
+export const monorepoRoots = Effect.fn(
   function* monorepoRoots(directory: string) {
     const path = yield* Path.Path;
     const enclosing = yield* firstRoot([directory, ...ancestorsOf(path, directory)]);

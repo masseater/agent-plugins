@@ -75,7 +75,7 @@ const answerFor = (
     (answer) => [call.id, answer] as const,
   );
 
-const askBatch = Effect.fn("askBatch")(function* askBatch(
+const askBatch = Effect.fn(function* askBatch(
   ask: Ask,
   state: CompactionState,
   batch: readonly ToolCall[],
@@ -119,7 +119,7 @@ interface Scoring {
 
 const NOT_SCORED: Scored = { answers: new Map(), tokens: NONE, stage: "", requests: NONE };
 
-const scoreCalls = Effect.fn("scoreCalls")(function* scoreCalls(ask: Ask, scoring: Scoring) {
+const scoreCalls = Effect.fn(function* scoreCalls(ask: Ask, scoring: Scoring) {
   const { messages, calls, resolved } = scoring;
   const candidates = pipe(
     calls,
@@ -168,7 +168,7 @@ const statsOf = (outcome: Outcome, scored: Scored): Omit<CompactStats, "ms"> => 
 const answerOf = (scored: Scored, call: ToolCall): CallAnswer =>
   Option.getOrElse(Option.fromUndefinedOr(scored.answers.get(call.id)), () => KEEP_ALL);
 
-export const compact = Effect.fn("compact")(function* compact(
+export const compact = Effect.fn(function* compact(
   messages: readonly Message[],
   ask: Ask,
   options: CompactOptions,

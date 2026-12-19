@@ -13,10 +13,7 @@ import {
 } from "./lib/index.ts";
 import type { Store } from "./lib/index.ts";
 
-const modeUnknown = Effect.fn("modeUnknown")(function* modeUnknown(
-  store: Store,
-  sessionId: string,
-) {
+const modeUnknown = Effect.fn(function* modeUnknown(store: Store, sessionId: string) {
   const active = yield* isActive(store, sessionId);
   if (!active) {
     return false;

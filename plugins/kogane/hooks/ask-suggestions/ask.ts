@@ -43,10 +43,7 @@ const START_GRACE = Duration.minutes(START_GRACE_MINUTES);
 const ANSWER_LIMIT = Duration.seconds(ANSWER_SECONDS);
 const NO_SUGGESTIONS: readonly Suggestion[] = [];
 
-const youngerThan = Effect.fn("youngerThan")(function* youngerThan(
-  file: string,
-  limit: Duration.Duration,
-) {
+const youngerThan = Effect.fn(function* youngerThan(file: string, limit: Duration.Duration) {
   const fs = yield* FileSystem.FileSystem;
   const now = yield* Clock.currentTimeMillis;
   const info = yield* Effect.option(fs.stat(file));
@@ -57,7 +54,7 @@ const youngerThan = Effect.fn("youngerThan")(function* youngerThan(
   );
 });
 
-const claimStart = Effect.fn("claimStart")(function* claimStart(now: number) {
+const claimStart = Effect.fn(function* claimStart(now: number) {
   const sql = yield* SqlClient.SqlClient;
   const kvs = yield* KeyValueStore.KeyValueStore;
   const store = KeyValueStore.toSchemaStore(kvs, Schema.Finite);
@@ -73,7 +70,7 @@ const claimStart = Effect.fn("claimStart")(function* claimStart(now: number) {
   return yield* sql.withTransaction(claim);
 });
 
-const startServer = Effect.fn("startServer")(function* startServer(dataDirectory: string) {
+const startServer = Effect.fn(function* startServer(dataDirectory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const now = yield* Clock.currentTimeMillis;
@@ -88,16 +85,13 @@ const startServer = Effect.fn("startServer")(function* startServer(dataDirectory
   }
 });
 
-const suggestOnce = Effect.fn("suggestOnce")(function* suggestOnce(
-  dataDirectory: string,
-  request: Request,
-) {
+const suggestOnce = Effect.fn(function* suggestOnce(dataDirectory: string, request: Request) {
   const context = yield* Layer.build(koganeClientLayer(dataDirectory));
   const client = Context.get(context, KoganeClient);
   return yield* client.Suggest(request);
 }, Effect.scoped);
 
-const restartServer = Effect.fn("restartServer")(function* restartServer(dataDirectory: string) {
+const restartServer = Effect.fn(function* restartServer(dataDirectory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* Effect.ignore(fs.remove(path.join(dataDirectory, ENDPOINT_FILE)));
@@ -105,10 +99,7 @@ const restartServer = Effect.fn("restartServer")(function* restartServer(dataDir
   return NO_SUGGESTIONS;
 });
 
-const askServer = Effect.fn("askServer")(function* askServer(
-  dataDirectory: string,
-  request: Request,
-) {
+const askServer = Effect.fn(function* askServer(dataDirectory: string, request: Request) {
   const found = yield* suggestOnce(dataDirectory, request).pipe(
     Effect.timeoutOption(ANSWER_LIMIT),
     Effect.catchTag("RpcClientError", () => Effect.asSome(restartServer(dataDirectory))),
@@ -117,7 +108,7 @@ const askServer = Effect.fn("askServer")(function* askServer(
 });
 
 /** @internal */
-export const ask = Effect.fn("ask")(function* ask(dataDirectory: string, request: Request) {
+export const ask = Effect.fn(function* ask(dataDirectory: string, request: Request) {
   const path = yield* Path.Path;
   const endpointFile = path.join(dataDirectory, ENDPOINT_FILE);
   const alive = yield* youngerThan(endpointFile, Duration.sum(IDLE_LIMIT, START_GRACE));

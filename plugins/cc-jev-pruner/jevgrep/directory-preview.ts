@@ -70,7 +70,7 @@ const extensionCounts = (children: readonly Child[]): Readonly<Record<string, nu
 
 const byName = Order.mapInput(Order.String, (child: Child) => child.name);
 
-export const previewDirectory = Effect.fn("previewDirectory")(function* previewDirectory(
+export const previewDirectory = Effect.fn(function* previewDirectory(
   retrieval: Retrieval,
   path: string,
 ) {
@@ -135,35 +135,33 @@ const shrunk = (preview: DirectoryPreview): DirectoryPreview => {
   return { ...preview, contentSamples: samples };
 };
 
-export const withDirectoryContent = Effect.fn("withDirectoryContent")(
-  function* withDirectoryContent(
-    retrieval: Retrieval,
-    item: NavigationItem,
-    preview: DirectoryPreview,
-  ) {
-    const files = pipe(
-      preview.entries,
-      Arr.filter((child) => child.kind === "file"),
-    );
-    const perFile = Math.max(MIN_SAMPLE, Math.floor(SAMPLE_TOTAL / Math.max(ONE, files.length)));
-    const samples = yield* Effect.forEach(
-      files,
-      (child) =>
-        snapshotAt(retrieval, joined(item.path, child.name)).pipe(
-          Effect.map((found) =>
-            pipe(
-              found,
-              Option.filter((snapshot) => byteLength(snapshot.source) <= MAX_PARSE_BYTES),
-              Option.map((snapshot) => sampleOf(child.name, snapshot.source, perFile)),
-            ),
+export const withDirectoryContent = Effect.fn(function* withDirectoryContent(
+  retrieval: Retrieval,
+  item: NavigationItem,
+  preview: DirectoryPreview,
+) {
+  const files = pipe(
+    preview.entries,
+    Arr.filter((child) => child.kind === "file"),
+  );
+  const perFile = Math.max(MIN_SAMPLE, Math.floor(SAMPLE_TOTAL / Math.max(ONE, files.length)));
+  const samples = yield* Effect.forEach(
+    files,
+    (child) =>
+      snapshotAt(retrieval, joined(item.path, child.name)).pipe(
+        Effect.map((found) =>
+          pipe(
+            found,
+            Option.filter((snapshot) => byteLength(snapshot.source) <= MAX_PARSE_BYTES),
+            Option.map((snapshot) => sampleOf(child.name, snapshot.source, perFile)),
           ),
         ),
-      { concurrency: 1 },
-    );
-    const contentSamples = Arr.getSomes(samples);
-    return {
-      ...item,
-      childPreview: Option.some(shrunk({ ...preview, contentSamples })),
-    } satisfies NavigationItem;
-  },
-);
+      ),
+    { concurrency: 1 },
+  );
+  const contentSamples = Arr.getSomes(samples);
+  return {
+    ...item,
+    childPreview: Option.some(shrunk({ ...preview, contentSamples })),
+  } satisfies NavigationItem;
+});

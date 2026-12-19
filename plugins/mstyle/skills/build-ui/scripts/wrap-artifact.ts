@@ -92,7 +92,7 @@ const command = Command.make(
     ),
     title: Argument.String("title").pipe(Argument.withDescription("The name of the app")),
   },
-  Effect.fn("wrapArtifact")(function* wrapArtifact({ source, destination, title }) {
+  Effect.fn(function* wrapArtifact({ source, destination, title }) {
     const fs = yield* FileSystem.FileSystem;
     const html = yield* fs.readFileString(source);
     yield* fs.writeFileString(destination, wrapped(html, title));

@@ -91,11 +91,7 @@ const writtenOf = (toolName: string, fields: Fields): string => {
   return stringOf(fields, "new_string");
 };
 
-const stateOf = Effect.fn("stateOf")(function* stateOf(
-  repository: Repository,
-  path: string,
-  written: string,
-) {
+const stateOf = Effect.fn(function* stateOf(repository: Repository, path: string, written: string) {
   const paths = yield* Path.Path;
   const file = paths.relative(repository.root, path);
   const code = yield* readText(path);
@@ -117,7 +113,7 @@ const stateOf = Effect.fn("stateOf")(function* stateOf(
   };
 });
 
-const repositoryFor = Effect.fn("repositoryFor")(function* repositoryFor(path: string) {
+const repositoryFor = Effect.fn(function* repositoryFor(path: string) {
   const present = yield* existing(path);
   const scratch = yield* isScratch(path);
   if (!isCodeFile(path) || !present || scratch) {

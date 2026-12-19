@@ -56,7 +56,7 @@ type Vectors = Effect.Success<ReturnType<typeof readVectors>>;
 const readyFor = (search: Search, vectors: Vectors): boolean =>
   vectors.size > NONE && Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
 
-const semantic = Effect.fn("semantic")(function* semantic(search: Search) {
+const semantic = Effect.fn(function* semantic(search: Search) {
   const vectors = yield* readVectors(search.directory);
   if (!readyFor(search, vectors)) {
     return Option.none<readonly Hit<Listed>[]>();
@@ -78,10 +78,7 @@ const semantic = Effect.fn("semantic")(function* semantic(search: Search) {
   );
 });
 
-const listedSkills = Effect.fn("listedSkills")(function* listedSkills(
-  cwd: string,
-  view: SessionView,
-) {
+const listedSkills = Effect.fn(function* listedSkills(cwd: string, view: SessionView) {
   const roots = yield* skillRoots(cwd);
   const all = yield* findSkills(roots);
   const found = pipe(
@@ -97,7 +94,7 @@ const listedSkills = Effect.fn("listedSkills")(function* listedSkills(
   );
 });
 
-const hitsFor = Effect.fn("hitsFor")(function* hitsFor(search: Search) {
+const hitsFor = Effect.fn(function* hitsFor(search: Search) {
   const found = yield* semantic(search).pipe(Effect.orElseSucceed(() => Option.none()));
   return Option.getOrElse(found, () => pick(search.skills, search.query, search.skip));
 });
@@ -119,7 +116,7 @@ interface SessionState {
   readonly shown: ReadonlySet<string>;
 }
 
-const sessionOf = Effect.fn("sessionOf")(function* sessionOf(input: RelatedInput) {
+const sessionOf = Effect.fn(function* sessionOf(input: RelatedInput) {
   const cwd = orDefault(input.cwd, process.cwd());
   const directory = yield* stateDirectory();
   const session = orDefault(input.session_id, "unknown");
@@ -138,7 +135,7 @@ const sessionOf = Effect.fn("sessionOf")(function* sessionOf(input: RelatedInput
   } satisfies SessionState;
 });
 
-const indexMissing = Effect.fn("indexMissing")(function* indexMissing(state: SessionState) {
+const indexMissing = Effect.fn(function* indexMissing(state: SessionState) {
   const vectors = yield* readVectors(state.directory);
   const stale = Arr.isReadonlyArrayNonEmpty(missing(state.keyed, vectors));
   if (!stale) {
@@ -148,7 +145,7 @@ const indexMissing = Effect.fn("indexMissing")(function* indexMissing(state: Ses
   yield* startIndexing(state.directory, state.cwd, now);
 });
 
-const suggested = Effect.fn("suggested")(function* suggested(input: RelatedInput, query: Query) {
+const suggested = Effect.fn(function* suggested(input: RelatedInput, query: Query) {
   const state = yield* sessionOf(input);
   yield* indexMissing(state);
   const skip = (skill: Listed): boolean =>
@@ -181,7 +178,7 @@ const ON = {
 
 const decodeRelated = Schema.decodeUnknownEffect(RelatedInputSchema);
 
-const answer = Effect.fn("answer")(function* answer(hook: InputOf<typeof ON>) {
+const answer = Effect.fn(function* answer(hook: InputOf<typeof ON>) {
   const input = yield* decodeRelated(hook);
   if (hook.hook_event_name === "SessionStart") {
     const directory = yield* stateDirectory();

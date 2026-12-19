@@ -136,7 +136,7 @@ const parsed = (file: string, text: string): Omit<DeclarationFile, "file" | "tex
   return { references, comments: removed };
 };
 
-const readDeclaration = Effect.fn("readDeclaration")(function* readDeclaration(file: string) {
+const readDeclaration = Effect.fn(function* readDeclaration(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const text = yield* fs.readFileString(file).pipe(Effect.mapError(({ message }) => message));
   return { file, text, ...parsed(file, text) } satisfies DeclarationFile;
@@ -150,7 +150,7 @@ const targetsOf = (declarations: readonly DeclarationFile[]): readonly string[] 
     Arr.dedupe,
   );
 
-const closureOf = Effect.fn("closureOf")(function* closureOf(start: readonly string[]) {
+const closureOf = Effect.fn(function* closureOf(start: readonly string[]) {
   const seen = new Map<string, DeclarationFile>();
   let pending = Arr.dedupe(start);
   while (Arr.isReadonlyArrayNonEmpty(pending)) {
@@ -293,7 +293,7 @@ const entryTextOf = (entry: Entry, narrowed: Option.Option<readonly EntryExport[
   });
 
 /** @internal */
-export const declarationFiles = Effect.fn("declarationFiles")(function* declarationFiles(
+export const declarationFiles = Effect.fn(function* declarationFiles(
   name: string,
   names: readonly string[],
   from: string,

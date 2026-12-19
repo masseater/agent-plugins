@@ -122,7 +122,7 @@ const decided = (
     ),
   );
 
-export const selectTestBodies = Effect.fn("selectTestBodies")(function* selectTestBodies(
+export const selectTestBodies = Effect.fn(function* selectTestBodies(
   query: string,
   inputs: readonly TestInput[],
   evaluator: Evaluator,

@@ -55,7 +55,7 @@ const MAX_RETRIES = 1;
 /** @hime5 cc-jev-teacher.hooks-lib-jev.no-answer */
 const NO_ANSWER = 0;
 
-const projectOf = Effect.fn("projectOf")(function* projectOf() {
+const projectOf = Effect.fn(function* projectOf() {
   const path = yield* Path.Path;
   const dir = yield* Config.String("CLAUDE_PROJECT_DIR").pipe(Config.withDefault(""));
   const project = pipe(
@@ -66,7 +66,7 @@ const projectOf = Effect.fn("projectOf")(function* projectOf() {
 });
 
 /** @internal */
-export const jevOf = Effect.fn("jevOf")(function* jevOf(hook: string, sessionId: string) {
+export const jevOf = Effect.fn(function* jevOf(hook: string, sessionId: string) {
   const project = yield* projectOf();
   const backend = yield* configBackend({ project, hook, sessionId });
   return { hook, backend } satisfies Jev;
@@ -100,7 +100,7 @@ export const systemOne = <const Asked extends Questions>(
   });
 
 /** @internal */
-export const noulsOf = Effect.fn("noulsOf")(function* noulsOf(
+export const noulsOf = Effect.fn(function* noulsOf(
   jev: Jev,
   state: JevState,
   questions: Readonly<Record<string, NoulQuestion>>,
@@ -120,7 +120,7 @@ export const noulsOf = Effect.fn("noulsOf")(function* noulsOf(
 });
 
 /** @internal */
-export const yesKeysOf = Effect.fn("yesKeysOf")(function* yesKeysOf(
+export const yesKeysOf = Effect.fn(function* yesKeysOf(
   jev: Jev,
   state: JevState,
   questions: Readonly<Record<string, NoulQuestion>>,
@@ -140,11 +140,7 @@ export const questionsOf = (checks: Checks): Readonly<Record<string, NoulQuestio
   );
 
 /** @internal */
-export const failedOf = Effect.fn("failedOf")(function* failedOf(
-  jev: Jev,
-  state: JevState,
-  checks: Checks,
-) {
+export const failedOf = Effect.fn(function* failedOf(jev: Jev, state: JevState, checks: Checks) {
   const failed = yield* yesKeysOf(jev, state, questionsOf(checks));
   return pipe(
     failed,

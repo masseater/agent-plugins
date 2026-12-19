@@ -28,7 +28,7 @@ const unitLine = (unit: Inspection["units"][number]): string => {
   return `${unit.name} ${lines(unit.range)}${choose(Arr.isReadonlyArrayNonEmpty(unit.ownerHeaders), ` [${headers}]`, "")}`;
 };
 
-const summarize = Effect.fn("summarize")(function* summarize(path: string, source: string) {
+const summarize = Effect.fn(function* summarize(path: string, source: string) {
   const inspection = yield* inspected(path, source);
   return {
     mode: inspection.mode,

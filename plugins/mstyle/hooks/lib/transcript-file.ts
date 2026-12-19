@@ -10,7 +10,7 @@ const MAX_BYTES = MAX_MIB * KIB * KIB;
 const NOTHING = 0;
 
 /** @internal */
-export const readFrom = Effect.fn("readFrom")(
+export const readFrom = Effect.fn(
   function* readFrom(file: string, offset: number) {
     const fs = yield* FileSystem.FileSystem;
     const handle = yield* fs.open(file, { flag: "r" });

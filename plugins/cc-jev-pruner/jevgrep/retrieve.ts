@@ -9,7 +9,7 @@ import { repositoryContext } from "#jevgrep/repository-context.ts";
 import { EMPTY_PROGRESS, progressOf } from "#jevgrep/retrieval-state.ts";
 import type { RetrievalResult, Status } from "#jevgrep/types.ts";
 
-export const retrieve = Effect.fn("retrieve")(function* retrieve(
+export const retrieve = Effect.fn(function* retrieve(
   reader: Reader,
   query: string,
   evaluator: Evaluator,

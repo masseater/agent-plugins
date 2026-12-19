@@ -106,10 +106,7 @@ const remembered = (retrieval: Retrieval, snapshot: Snapshot): Effect.Effect<voi
     snapshots: { ...progress.snapshots, [snapshot.path]: snapshot },
   }));
 
-export const snapshotAt = Effect.fn("snapshotAt")(function* snapshotAt(
-  retrieval: Retrieval,
-  path: string,
-) {
+export const snapshotAt = Effect.fn(function* snapshotAt(retrieval: Retrieval, path: string) {
   const known = Rec.get((yield* progressOf(retrieval)).snapshots, path);
   if (Option.isSome(known)) {
     return known;

@@ -62,9 +62,7 @@ const historyBudget = Config.Finite("PLAMO_JA_HISTORY_BUDGET").pipe(
 
 const decodeGlossary = Schema.decodeUnknownEffect(Schema.fromJsonString(Glossary));
 
-export const dataDirOf = Effect.fn("dataDirOf")(function* dataDirOf(
-  explicit: Option.Option<string>,
-) {
+export const dataDirOf = Effect.fn(function* dataDirOf(explicit: Option.Option<string>) {
   const given = yield* Config.option(Config.NonEmptyString("CLAUDE_PLUGIN_DATA"));
   return yield* explicit.pipe(
     Option.orElse(() => given),
@@ -75,7 +73,7 @@ export const dataDirOf = Effect.fn("dataDirOf")(function* dataDirOf(
   );
 });
 
-const glossaryIn = Effect.fn("glossaryIn")(function* glossaryIn(dataDir: string) {
+const glossaryIn = Effect.fn(function* glossaryIn(dataDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const file = path.join(dataDir, "glossary.json");
@@ -87,7 +85,7 @@ const glossaryIn = Effect.fn("glossaryIn")(function* glossaryIn(dataDir: string)
 });
 
 /** @internal */
-export const settingsIn = Effect.fn("settingsIn")(function* settingsIn(dataDir: string) {
+export const settingsIn = Effect.fn(function* settingsIn(dataDir: string) {
   const glossary = yield* glossaryIn(dataDir);
   return {
     url: yield* url,

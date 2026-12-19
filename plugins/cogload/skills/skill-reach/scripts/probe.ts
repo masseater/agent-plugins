@@ -41,7 +41,7 @@ export interface Sources {
   readonly pluginDirs: readonly string[];
 }
 
-const probeOptions = Effect.fn("probeOptions")(function* probeOptions(
+const probeOptions = Effect.fn(function* probeOptions(
   debugFile: string,
   workspace: string,
   sources: Sources,
@@ -63,7 +63,7 @@ const probeOptions = Effect.fn("probeOptions")(function* probeOptions(
   } satisfies Options;
 });
 
-const probeRun = Effect.fn("probeRun")(function* probeRun(workspace: string, sources: Sources) {
+const probeRun = Effect.fn(function* probeRun(workspace: string, sources: Sources) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = yield* fs.makeTempDirectoryScoped({ prefix: "skill-reach-" });
@@ -78,7 +78,7 @@ const probeRun = Effect.fn("probeRun")(function* probeRun(workspace: string, sou
 }, Effect.scoped);
 
 /** @internal */
-export const probeOf = Effect.fn("probeOf")(function* probeOf(workspace: string, sources: Sources) {
+export const probeOf = Effect.fn(function* probeOf(workspace: string, sources: Sources) {
   const { init, debug } = yield* probeRun(workspace, sources);
   const now = yield* DateTime.now;
   return {

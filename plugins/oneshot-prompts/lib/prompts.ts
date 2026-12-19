@@ -68,7 +68,7 @@ export const idOf = (file: string, separator: string): string => {
 
 const byId = Order.mapInput(Str.Order, (prompt: Prompt) => prompt.id);
 
-const promptAt = Effect.fn("promptAt")(function* promptAt(root: string, file: string) {
+const promptAt = Effect.fn(function* promptAt(root: string, file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(path.join(root, file));
@@ -77,7 +77,7 @@ const promptAt = Effect.fn("promptAt")(function* promptAt(root: string, file: st
 });
 
 /** @internal */
-export const loadPrompts = Effect.fn("loadPrompts")(function* loadPrompts() {
+export const loadPrompts = Effect.fn(function* loadPrompts() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = path.resolve(import.meta.dirname, PROMPTS_DIRECTORY);

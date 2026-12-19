@@ -197,7 +197,7 @@ export interface HistoryScoring {
   readonly maxStateTokens: number;
 }
 
-const requestsFor = Effect.fn("requestsFor")(function* requestsFor(
+const requestsFor = Effect.fn(function* requestsFor(
   scoring: HistoryScoring,
   history: readonly OutputHistoryEntry[],
   costs: Costs,
@@ -249,7 +249,7 @@ const interleaved = (
   );
 };
 
-export const scoringRequests = Effect.fn("scoringRequests")(function* scoringRequests(
+export const scoringRequests = Effect.fn(function* scoringRequests(
   scoring: HistoryScoring,
   histories: readonly (readonly OutputHistoryEntry[])[],
 ) {

@@ -67,7 +67,7 @@ const WASM: Readonly<Record<LanguageName, () => string>> = {
 
 const wasmOf = (language: LanguageName): string => WASM[language]();
 
-const loader = Effect.fn("loader")(function* loader(language: LanguageName) {
+const loader = Effect.fn(function* loader(language: LanguageName) {
   return yield* Effect.cached(Effect.promise(() => Language.load(wasmOf(language))));
 });
 
