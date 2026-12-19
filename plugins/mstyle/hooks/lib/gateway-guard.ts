@@ -97,15 +97,7 @@ const invokesShellClient = (command: string): boolean =>
   pipe(
     allSimpleCommands(command),
     Arr.some((simple) =>
-      Option.exists(programOf(simple.words), (program) => {
-        if (SHELL_CLIENTS.has(program.name)) {
-          return true;
-        }
-        if (program.name === "sudo") {
-          return Option.exists(programOf(program.args), (inner) => SHELL_CLIENTS.has(inner.name));
-        }
-        return false;
-      }),
+      Option.exists(programOf(simple.words), (program) => SHELL_CLIENTS.has(program.name)),
     ),
   );
 

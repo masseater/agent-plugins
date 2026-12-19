@@ -10,6 +10,10 @@ import type { HookOutput, ToolCall } from "./tool-call.ts";
 export const REASON_HEAD =
   "git フックの迂回は禁止されている。pre-commit や pre-push の verify が落ちたら、迂回せずに落ちた原因を直して正規に通すこと。ネットワークの許可やメモリなど環境の都合で落ちるときも、その環境を直す。";
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.runtime-reason */
+const RUNTIME_REASON =
+  "git が実行するフックの実体（.git/hooks、.vite-hooks/_、.husky/_、hooks-init.sh）は書き換えない。Vite+ が vp config で生成する。";
+
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.rule */
 type Rule = (call: ToolCall) => Option.Option<string>;
 
@@ -75,8 +79,26 @@ const GITHUB_MCP_WRITE_SUFFIXES: readonly string[] = [
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.file-tools */
 const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
+const resolvedSegments = (segments: readonly string[]): readonly string[] => {
+  const resolved: string[] = [];
+  for (const segment of segments) {
+    if (segment === ".." && Option.exists(Arr.last(resolved), (last) => last !== "..")) {
+      resolved.pop();
+    } else if (segment !== ".") {
+      resolved.push(segment);
+    }
+  }
+  return resolved;
+};
+
 const pathSegments = (file: string): readonly string[] =>
-  pipe(file, Str.replaceAll("\\", "/"), Str.split("/"), Arr.filter(Str.isNonEmpty));
+  pipe(
+    file,
+    Str.replaceAll("\\", "/"),
+    Str.split("/"),
+    Arr.filter(Str.isNonEmpty),
+    resolvedSegments,
+  );
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.tail-segments */
 const TAIL_SEGMENTS = 2;
@@ -201,12 +223,24 @@ const anyMatches = (values: readonly string[], test: (value: string) => boolean)
 const setsVitePlusSkip = (simple: Simple): boolean =>
   anyMatches(simple.words, (word) => VITE_PLUS_SKIPS.has(word));
 
-const mutatesHookFile = (program: Program): boolean =>
-  FILE_MUTATORS.has(program.name) && anyMatches(program.args, isHookFile);
+const valueOf = (arg: string): string =>
+  pipe(
+    Str.indexOf("=")(arg),
+    Option.map((equals) => Str.slice(equals + NEXT)(arg)),
+    Option.getOrElse(() => arg),
+  );
 
-const touchesHookFile = (simple: Simple): boolean =>
-  anyMatches(simple.redirectTargets, isHookFile) ||
-  Option.exists(programOf(simple.words), mutatesHookFile);
+const mutates =
+  (isProtected: (file: string) => boolean) =>
+  (program: Program): boolean =>
+    FILE_MUTATORS.has(program.name) &&
+    anyMatches(program.args, (arg) => isProtected(arg) || isProtected(valueOf(arg)));
+
+const touches =
+  (isProtected: (file: string) => boolean) =>
+  (simple: Simple): boolean =>
+    anyMatches(simple.redirectTargets, isProtected) ||
+    Option.exists(programOf(simple.words), mutates(isProtected));
 
 const separateMethod = (args: readonly string[]): Option.Option<string> =>
   pipe(
@@ -281,8 +315,9 @@ const writesGithubContents = (simple: Simple): boolean =>
 
 const SHELL_RULES: readonly (readonly [(simple: Simple) => boolean, string])[] = [
   [setsVitePlusSkip, "VP_GIT_HOOKS=0 と VITE_GIT_HOOKS=0 は Vite+ の git フックを止める。"],
+  [touches(isHookRuntimeFile), RUNTIME_REASON],
   [
-    touchesHookFile,
+    touches(isHookFile),
     "git フックのファイル（.vite-hooks、.git/hooks、.husky、hooks-init.sh）をシェルで消したり書き換えたりすると、フックが動かなくなる。フックの中身を変えるなら Edit か Write で変え、コミットに含める。",
   ],
   [
@@ -338,7 +373,7 @@ const filePathOf = (toolInput: ToolCall["toolInput"]): Option.Option<string> =>
 
 const hookRuntimeWrite: Rule = ({ toolName, toolInput }) =>
   Option.liftPredicate(
-    "git が実行するフックの実体（.git/hooks、.vite-hooks/_、.husky/_、hooks-init.sh）は書き換えない。Vite+ が vp config で生成する。",
+    RUNTIME_REASON,
     () => FILE_TOOLS.has(toolName) && Option.exists(filePathOf(toolInput), isHookRuntimeFile),
   );
 

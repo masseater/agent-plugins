@@ -1,4 +1,4 @@
-import { Option, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import { hookBypassGuard, REASON_HEAD } from "./hook-bypass-guard.ts";
@@ -71,19 +71,88 @@ describe("hookBypassGuard: the hook managers' own off switches are denied", () =
   });
 });
 
-describe("hookBypassGuard: removing or rewriting hook files from the shell is denied", () => {
-  it.each([
-    "rm .vite-hooks/pre-push && git push",
-    "rm -rf /home/user/skills/.vite-hooks",
-    "mv .vite-hooks/pre-push /tmp/pre-push",
-    "chmod -x .vite-hooks/_/pre-push",
-    "echo 'exit 0' > .vite-hooks/pre-push",
-    "printf 'exit 0' >> .git/hooks/pre-push",
-    "sed -i 's/vp run verify/true/' .vite-hooks/pre-push",
-    "echo 'export VP_GIT_HOOKS=0' > ~/.config/vite-plus/hooks-init.sh",
-    "rm .husky/pre-commit",
-  ])("denies %s", (command) => {
-    expectDenied(bash(command));
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.target */
+const TARGET = "TARGET";
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.hook-files */
+const HOOK_FILES = [
+  ".vite-hooks/pre-push",
+  ".vite-hooks/_/pre-push",
+  ".git/hooks/pre-push",
+  "/home/user/skills/.git/./hooks/pre-commit",
+  ".husky/pre-commit",
+  ".husky/*",
+  "~/.config/vite-plus/hooks-init.sh",
+];
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.other-files */
+const OTHER_FILES = ["dist/a.js", "dist/*", "notes.txt"];
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.writes */
+const WRITES = [
+  "rm -f TARGET",
+  "unlink TARGET",
+  "mv TARGET /tmp/x",
+  "cp notes.txt TARGET",
+  "ln -sf /dev/null TARGET",
+  "chmod -x TARGET",
+  "truncate -s 0 TARGET",
+  "dd if=/dev/null of=TARGET",
+  "install -m 755 notes.txt TARGET",
+  "echo 'exit 0' > TARGET",
+  "printf x >> TARGET",
+  "sed -i s/a/b/ TARGET",
+  "perl -pi -e s/a/b/ TARGET",
+  "echo x | tee TARGET",
+  "find TARGET -type f -delete",
+  "find . -path 'TARGET' -exec rm {} +",
+  String.raw`printf '%s\n' TARGET | xargs -n 1 rm -f`,
+  "T=TARGET; rm -f $T",
+];
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.launchers */
+const LAUNCHERS = [
+  "TARGET",
+  "env FOO=1 TARGET",
+  "command TARGET",
+  "nice -n 5 TARGET",
+  "timeout -s KILL 5 TARGET",
+  "sudo -u root TARGET",
+  `bash -c "TARGET"`,
+];
+
+const launchedOn = (files: readonly string[]): readonly string[] =>
+  pipe(
+    LAUNCHERS,
+    Arr.flatMap((launcher) =>
+      pipe(
+        WRITES,
+        Arr.flatMap((write) =>
+          pipe(
+            files,
+            Arr.map((file) =>
+              Str.replaceAll(TARGET, Str.replaceAll(TARGET, file)(write))(launcher),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+const isDenied = (command: string): boolean => Option.isSome(bash(command));
+
+describe("hookBypassGuard: a shell write names its file however it is launched", () => {
+  it("denies every write to a hook file", () => {
+    expect(
+      pipe(
+        launchedOn(HOOK_FILES),
+        Arr.filter((command) => !isDenied(command)),
+      ),
+    ).toStrictEqual([]);
+  });
+
+  it("lets the same writes to other files through", () => {
+    expect(pipe(launchedOn(OTHER_FILES), Arr.filter(isDenied))).toStrictEqual([]);
   });
 });
 
@@ -103,6 +172,21 @@ describe("hookBypassGuard: writing to GitHub without going through git is denied
     expectDenied(tool("mcp__github__push_files", {}));
     expectDenied(tool("mcp__github__create_or_update_file", {}));
     expectDenied(tool("mcp__plugin_github_github__delete_file", {}));
+  });
+});
+
+const reason = (output: Output): Option.Option<string> =>
+  pipe(
+    output,
+    Option.flatMapNullishOr((value) => value.hookSpecificOutput),
+    Option.flatMapNullishOr((answer) => answer.permissionDecisionReason),
+  );
+
+describe("hookBypassGuard: the shell denial of the hook runtime does not send the agent to Edit", () => {
+  it.each([".git/hooks/pre-push", ".vite-hooks/_/pre-push", ".husky/_/h"])("%s", (file_path) => {
+    expect(reason(bash(`rm ${file_path}`))).toStrictEqual(
+      reason(tool("Edit", { file_path, old_string: "a", new_string: "b" })),
+    );
   });
 });
 
@@ -145,6 +229,7 @@ describe("hookBypassGuard: ordinary work is let through", () => {
     "curl -X DELETE https://api.github.com/repos/o/r/git/refs/heads/old-branch",
     "curl -s https://api.github.com/repos/o/r/contents/README.md",
     "VP_GIT_HOOKS=1 git push",
+    "ls .husky | xargs echo",
   ])("lets %s through", (command) => {
     expectAllowed(bash(command));
   });
