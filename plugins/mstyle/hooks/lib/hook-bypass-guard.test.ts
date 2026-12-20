@@ -107,7 +107,13 @@ const WRITES = [
   "find TARGET -type f -delete",
   "find . -path 'TARGET' -exec rm {} +",
   String.raw`printf '%s\n' TARGET | xargs -n 1 rm -f`,
+];
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.variable-writes */
+const VARIABLE_WRITES = [
   "T=TARGET; rm -f $T",
+  "T=TARGET; sudo rm -f $T",
+  "export T=TARGET && find $T -delete",
 ];
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.launchers */
@@ -146,6 +152,21 @@ describe("hookBypassGuard: a shell write names its file however it is launched",
     expect(
       pipe(
         launchedOn(HOOK_FILES),
+        Arr.filter((command) => !isDenied(command)),
+      ),
+    ).toStrictEqual([]);
+  });
+
+  it("denies a write through a variable assigned earlier", () => {
+    expect(
+      pipe(
+        VARIABLE_WRITES,
+        Arr.flatMap((write) =>
+          pipe(
+            HOOK_FILES,
+            Arr.map((file) => Str.replaceAll(TARGET, file)(write)),
+          ),
+        ),
         Arr.filter((command) => !isDenied(command)),
       ),
     ).toStrictEqual([]);

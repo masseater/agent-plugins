@@ -1,3 +1,4 @@
+import { allSimpleCommands } from "@r_masseater/node-repo/shell-commands";
 import {
   Array as Arr,
   Config,
@@ -9,8 +10,6 @@ import {
   String as Str,
   pipe,
 } from "effect";
-
-import { allSimpleCommands } from "./shell-commands.ts";
 
 /** @hime5 mstyle.hooks.lib.telemetry.target */
 export type Target =

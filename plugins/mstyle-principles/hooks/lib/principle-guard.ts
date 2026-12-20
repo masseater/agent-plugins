@@ -1,7 +1,6 @@
-import { baseName } from "@r_masseater/quinvaro";
-import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "effect";
-import { parse } from "shell-quote";
-import type { ParseEntry } from "shell-quote";
+import { allSimpleCommands, programOf } from "@r_masseater/node-repo/shell-commands";
+import type { Simple } from "@r_masseater/node-repo/shell-commands";
+import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.entry-commands */
 export const ENTRY_COMMANDS: readonly string[] = [
@@ -65,12 +64,6 @@ const GIT_MUTATORS: ReadonlySet<string> = new Set([
   "stash",
 ]);
 
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.separators */
-const SEPARATORS: ReadonlySet<string> = new Set([";", "&&", "||", "|", "&", "|&", "(", ")", ";;"]);
-
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.redirects */
-const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
-
 const isString = Schema.is(Schema.String);
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.pushed-file */
@@ -126,12 +119,28 @@ const hasPrincipleSkillSegment = (segments: readonly string[]): boolean =>
     }),
   );
 
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.current-segment */
+const CURRENT_SEGMENT = ".";
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.parent-segment */
+const PARENT_SEGMENT = "..";
+
+const settledSegments = (segments: readonly string[]): readonly string[] =>
+  Arr.reduce(segments, Arr.empty<string>(), (kept, segment) => {
+    if (segment === CURRENT_SEGMENT) {
+      return kept;
+    }
+    if (segment === PARENT_SEGMENT) {
+      return Arr.dropRight(kept, ONE);
+    }
+    return Arr.append(kept, segment);
+  });
+
 const isPrinciplePath = (path: string): boolean => {
   if (Str.isEmpty(path)) {
     return false;
   }
   const normalized = Str.replaceAll("\\", "/")(path);
-  const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty));
+  const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty), settledSegments);
   const last = segments.at(-ONE);
   if (last === PRINCIPLE_FILE || last === "mstyle-principles") {
     return true;
@@ -160,12 +169,8 @@ const matchesMutator = (program: string, args: readonly string[]): boolean => {
   return program === "git" && Option.exists(Arr.head(args), (sub) => GIT_MUTATORS.has(sub));
 };
 
-const isMutatingCommand = (words: readonly string[]): boolean =>
-  Option.exists(
-    Arr.findFirstIndex(words, (word) => !Str.includes("=")(word)),
-    (firstIndex) =>
-      matchesMutator(baseName(words.at(firstIndex) ?? ""), Arr.drop(words, firstIndex + ONE)),
-  );
+const isMutatingSimple = ({ words }: Simple): boolean =>
+  Option.exists(programOf(words), (program) => matchesMutator(program.name, program.args));
 
 const tokenTouchesPrinciple = (token: string): boolean => {
   if (isPrinciplePath(token)) {
@@ -178,46 +183,12 @@ const tokenTouchesPrinciple = (token: string): boolean => {
   return false;
 };
 
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.shell-scan */
-interface ShellScan {
-  readonly hasMutation: boolean;
-  readonly touchesPath: boolean;
-  readonly currentWords: readonly string[];
-}
+const simpleTouchesPrinciple = (simple: Simple): boolean =>
+  pipe(simple.redirectTargets, Arr.some(isPrinciplePath)) ||
+  (isMutatingSimple(simple) && pipe(simple.words, Arr.some(tokenTouchesPrinciple)));
 
-const flushScan = (scan: ShellScan): ShellScan => ({
-  hasMutation: scan.hasMutation || isMutatingCommand(scan.currentWords),
-  touchesPath: scan.touchesPath,
-  currentWords: [],
-});
-
-const applyShellEntry = (scan: ShellScan, entry: ParseEntry): ShellScan => {
-  if (Predicate.isString(entry)) {
-    return {
-      hasMutation: scan.hasMutation,
-      touchesPath: scan.touchesPath || tokenTouchesPrinciple(entry),
-      currentWords: Arr.append(scan.currentWords, entry),
-    };
-  }
-  if ("op" in entry) {
-    const mutated: ShellScan = {
-      ...scan,
-      hasMutation: scan.hasMutation || REDIRECTS.has(entry.op),
-    };
-    if (SEPARATORS.has(entry.op)) {
-      return flushScan(mutated);
-    }
-    return mutated;
-  }
-  return scan;
-};
-
-const shellTouches = (command: string): boolean => {
-  const entries: readonly ParseEntry[] = parse(command, (key) => `$${key}`);
-  const initial: ShellScan = { hasMutation: false, touchesPath: false, currentWords: [] };
-  const finalScan = flushScan(Arr.reduce(entries, initial, applyShellEntry));
-  return finalScan.touchesPath && finalScan.hasMutation;
-};
+const shellTouches = (command: string): boolean =>
+  Arr.some(allSimpleCommands(command), simpleTouchesPrinciple);
 
 export const touchesPrinciple = (call: ToolCall): boolean => {
   if (FILE_TOOLS.has(call.toolName)) {
