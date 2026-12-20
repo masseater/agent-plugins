@@ -199,8 +199,8 @@ catalogs:
       specifier: 4.2.1
       version: 4.2.1
     '@r_masseater/msch':
-      specifier: 0.189.3
-      version: 0.189.3
+      specifier: 0.191.3
+      version: 0.191.3
     '@r_masseater/node-repo':
       specifier: 0.17.0
       version: 0.17.0
@@ -284,7 +284,7 @@ importers:
         version: 4.2.1(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.189.3(7a8ae0ba9924756420f7cc0c77ad3876)
+        version: 0.191.3(7a8ae0ba9924756420f7cc0c77ad3876)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -2245,8 +2245,8 @@ packages:
       '@r_masseater/y8':
         optional: true
 
-  '@r_masseater/msch@0.189.3':
-    resolution: {integrity: sha512-esWMQ+6fRFlJOZ024KE89NYET5qZ56nN0qk+UBMuwKZE0/vdaFSH52KRp2ZlZ/JHoMbGsG3lZWXOTJ1SbkoKiA==}
+  '@r_masseater/msch@0.191.3':
+    resolution: {integrity: sha512-b9YyF3f+ARjUs2OGw0HfnlihPV/17o3cjDvnvCuj9ixDnHW+phBv3Vtt56+TQvuICqvbzS/NxUmDnv8YR1KcjA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -7770,7 +7770,7 @@ snapshots:
       - unbash
       - vite-plus
 
-  '@r_masseater/msch@0.189.3(7a8ae0ba9924756420f7cc0c77ad3876)':
+  '@r_masseater/msch@0.191.3(7a8ae0ba9924756420f7cc0c77ad3876)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))
@@ -7810,7 +7810,9 @@ snapshots:
       htmlparser2: 12.0.0
       mdast-util-from-markdown: 2.1.0
       mdast-util-frontmatter: 2.0.1
+      mdast-util-gfm: 3.1.0
       micromark-extension-frontmatter: 2.0.0
+      micromark-extension-gfm: 3.0.0
       modern-web-guidance: 1.0.4
       oxlint-plugin-eslint: 1.97.0
       pathe: 2.0.3
