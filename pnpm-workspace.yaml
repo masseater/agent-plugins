@@ -66,16 +66,6 @@ minimumReleaseAgeExclude:
   - "@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1"
   - "@typescript/typescript-win32-x64@7.1.0-dev.20261202.1"
   - typescript@7.1.0-dev.20261202.1
-  - "@voidzero-dev/vite-plus-core@8.4.0"
-  - "@voidzero-dev/vite-plus-darwin-arm64@1.9.0"
-  - "@voidzero-dev/vite-plus-darwin-x64@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@1.9.0"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
-  - vite-plus@1.9.0
   - "@anthropic-ai/claude-code-darwin-arm64@2.1.346"
   - "@anthropic-ai/claude-code-darwin-x64@2.1.346"
   - "@anthropic-ai/claude-code-linux-arm64-musl@2.1.346"
@@ -85,6 +75,20 @@ minimumReleaseAgeExclude:
   - "@anthropic-ai/claude-code-win32-arm64@2.1.346"
   - "@anthropic-ai/claude-code-win32-x64@2.1.346"
   - "@anthropic-ai/claude-code@2.1.346"
+  - vite-plus
+  - oxlint
+  - oxlint-tsgolint
+  - oxlint-plugin-eslint
+  - oxfmt
+  - tsrs
+  - vitest
+  - "@voidzero-dev/*"
+  - "@oxlint/*"
+  - "@oxlint-tsgolint/*"
+  - "@oxfmt/*"
+  - "@oxc-project/*"
+  - "@tsrs/*"
+  - "@vitest/*"
 patchedDependencies:
   "fallow-type-aware@3.54.0": patches/fallow-type-aware@3.54.0.patch # exit: npm:fallow-type-aware@>3.54.0
   "effect@4.2.1": patches/effect@4.2.1.patch # exit: npm:effect@>4.2.1
