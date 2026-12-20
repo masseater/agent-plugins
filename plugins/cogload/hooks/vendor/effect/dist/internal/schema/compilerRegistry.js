@@ -1,7 +1,7 @@
 import { die } from "../../Effect.js";
 import { compile, compileField } from "./interpreter.js";
 import { missing, sameExit, succeed } from "./parser.js";
-// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/internal/schema/compilerRegistry.js
+// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/internal/schema/compilerRegistry.js
 /** @internal */
 const invalid = /*#__PURE__*/ Symbol();
 const cache = /*#__PURE__*/ new WeakMap();

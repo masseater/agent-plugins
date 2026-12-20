@@ -5,7 +5,7 @@ import { none, some } from "./Option.js";
 import { String as String$1, make as make$1 } from "./Order.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/BigDecimal.js
+// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/BigDecimal.js
 /**
 * Decimal numbers and arithmetic for cases where JavaScript `number` rounding
 * is not precise enough. A `BigDecimal` stores digits as a `bigint` plus a

@@ -7,7 +7,7 @@ import { hasProperty } from "../Predicate.js";
 import { fail, succeed } from "../Result.js";
 import { isDomainName } from "./Host.js";
 import { NetAddressError, formatIp, isIpv4Address, isIpv6Address } from "./NetAddress.js";
-// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/net/Dns.js
+// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/net/Dns.js
 const RecordTypeId = "~effect/net/Dns/DnsRecord";
 const isUint8 = (u) => Number.isInteger(u) && u >= 0 && u <= 255;
 const isUint16 = (u) => Number.isInteger(u) && u >= 0 && u <= 65535;

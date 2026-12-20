@@ -2,7 +2,7 @@ import { die, fail as fail$1, suspend, tryPromise } from "../../Effect.js";
 import { hasProperty } from "../../Predicate.js";
 import { CryptoError, InvalidKey, NotExtractable, Unsupported } from "../CryptoError.js";
 import { WebCrypto } from "../WebCrypto.js";
-// ../../node_modules/.pnpm/effect@4.2.1/node_modules/effect/dist/crypto/internal/webCrypto.js
+// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/crypto/internal/webCrypto.js
 /** @internal */
 const subtleUnavailable = () => /* @__PURE__ */ new Error("crypto.subtle is unavailable; browsers expose it only in secure contexts");
 /** @internal */
