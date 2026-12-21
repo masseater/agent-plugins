@@ -5,6 +5,7 @@ import { hookBypassGuard, REASON_HEAD } from "./hook-bypass-guard.ts";
 
 type Output = ReturnType<typeof hookBypassGuard>;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.repository */
 const REPOSITORY = "/home/user/agent-plugins";
 
 const bash = (command: string): Output =>
