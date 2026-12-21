@@ -10,8 +10,8 @@ description: y8 で機械検査できるソース参照記法を確認すると�
 
 | 参照先                     | 書き方                                                    | 検査される内容                                                                              |
 | -------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| GitHub リポジトリ          | `[msch](github:masseater/ecosystems)`                     | リポジトリが存在し、改名・アーカイブされていないこと                                        |
-| リポジトリ内のパス         | `[msch](github:masseater/ecosystems/libs/msch)`           | 既定ブランチに該当ファイル・ディレクトリがあること                                          |
+| GitHub リポジトリ          | `[msch](github:masseater/msch)`                           | リポジトリが存在し、改名・アーカイブされていないこと                                        |
+| リポジトリ内のパス         | `[msch](github:masseater/msch/libs/msch)`                 | 既定ブランチに該当ファイル・ディレクトリがあること                                          |
 | ファイル内の宣言           | `[Config](github:owner/repo/src/config.ts#Config)`        | 該当ファイルにその宣言があること（`Config.validate` のように `.` で連結可）                 |
 | npm パッケージ             | `[effect](npm:effect)`                                    | 公開済みで最新バージョンが deprecated でないこと                                            |
 | npm パッケージのバージョン | `[effect](npm:effect@4.0.0)`、`[effect](npm:effect@beta)` | 指定のバージョンか dist-tag が存在し deprecated でないこと（`^4` などの範囲指定は使えない） |
