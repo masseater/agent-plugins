@@ -21,6 +21,7 @@ const built = await repositoryConfig({
       "textlint-rule-ux-writing-dead-cliche",
     ],
     ignorePatterns: ["plugins/*/skills/*/assets/**"],
+    typeAware: { apiEntryPoints: ["vite.config.ts"] },
   },
   markdown: {
     docs: {
