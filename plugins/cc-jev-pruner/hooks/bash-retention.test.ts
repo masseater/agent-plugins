@@ -28,7 +28,12 @@ const CASES = [
   ["unknown", "serial=SN-unique-release"],
   ["unknown", "alpha:beta:gamma"],
   ["unknown", "node_modules/serialize-error/error.js"],
+  ["unknown", "int8 values\ninterface notes\n12345 6789"],
+  ["unknown", "class\ndouble_char"],
 ] as const;
+
+/** @hime5 cc-jev-pruner.hooks-bash-retention-test.distinct-texts */
+const DISTINCT_TEXTS = 1500;
 
 test("content is classified by what it holds", () => {
   const found = pipe(
@@ -41,4 +46,21 @@ test("content is classified by what it holds", () => {
   );
 
   expect(found).toEqual(expected);
+});
+
+test("categories stay the same for repeated and evicted texts", () => {
+  const texts = Arr.makeBy(DISTINCT_TEXTS, (index) => `Tests: ${String(index)} passed\n`);
+  const first = pipe(
+    texts,
+    Arr.map((text) => classifyInformation(text)),
+  );
+  const again = pipe(
+    texts,
+    Arr.map((text) => classifyInformation(text)),
+  );
+
+  expect([first, again]).toEqual([
+    Arr.replicate("result", texts.length),
+    Arr.replicate("result", texts.length),
+  ]);
 });
