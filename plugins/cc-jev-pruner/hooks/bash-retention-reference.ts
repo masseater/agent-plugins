@@ -1,5 +1,12 @@
 import { isIdentChar } from "./output-classify-command.js";
-import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
+import {
+  Array as Arr,
+  Number as Num,
+  Option,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-retention-reference.zero */
 const ZERO = 0;
@@ -245,20 +252,28 @@ const isDisassembly = (line: string): boolean => {
   return Str.trimStart(operands).length < operands.length && hasMnemonic(wordsOf(operands));
 };
 
-const isSymbolHeader = (line: string): boolean => {
-  if (runEnd(line, ZERO, isHexDigit) < MIN_ADDRESS_DIGITS) {
+const isSymbolHeader = (line: string, digitsEnd: number): boolean => {
+  const rest = Str.slice(digitsEnd)(line);
+  const label = Str.trimStart(rest);
+  if (label.length === rest.length || !Str.startsWith("<")(label)) {
     return false;
   }
-  const [address = "", ...rest] = wordsOf(line);
-  const label = Arr.join(rest, " ");
-  const name = Str.slice(ONE, label.length - TWO)(label);
-  return (
-    isAll(address, isHexDigit) &&
-    Str.startsWith("<")(label) &&
-    Str.endsWith(">:")(label) &&
-    Str.isNonEmpty(name) &&
-    !Str.includes(">")(name)
-  );
+  const closed = Str.trimEnd(label);
+  const name = Str.slice(ONE, closed.length - TWO)(closed);
+  return Str.endsWith(">:")(closed) && Str.isNonEmpty(name) && !Str.includes(">")(name);
+};
+
+const isAddressLine = (line: string): boolean => {
+  const address = dropPrefix(line, "0x");
+  if (!isHexDigit(charAt(address, MIN_ADDRESS_DIGITS - ONE))) {
+    return false;
+  }
+  const digitsEnd = runEnd(address, ZERO, isHexDigit);
+  const after = charAt(address, digitsEnd);
+  if (after === ":") {
+    return isDisassembly(line);
+  }
+  return address === line && (after === " " || after === "\t") && isSymbolHeader(line, digitsEnd);
 };
 
 const isFrontMatter = (line: string, next: string): boolean => {
@@ -281,53 +296,68 @@ const isRuleLine = (text: string): boolean => {
 const isSetext = (line: string, next: string): boolean =>
   isRuleLine(next) && Str.isNonEmpty(Str.trim(charAt(line, ZERO)));
 
-/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.flush-checks */
-const FLUSH_CHECKS: ReadonlyMap<string, (line: string) => boolean> = new Map([
-  ["#", isMarkdownHeading],
-  ["`", isFence],
-  ["~", isFence],
-  ["H", isHelpHeading],
-]);
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.keyword-heads */
+const KEYWORD_HEADS: ReadonlyMap<string, readonly string[]> = new Map(
+  pipe(
+    [EXPORT, ASYNC, ...DECLARATION_KEYWORDS, ...BINDING_KEYWORDS, ...IMPORT_HEADS, ...C_HEADS],
+    Arr.groupBy((keyword) => charAt(keyword, ZERO)),
+    Rec.toEntries,
+  ),
+);
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.no-heads */
+const NO_HEADS: readonly string[] = [];
 
-/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.keyword-leads */
-const KEYWORD_LEADS: ReadonlySet<string> = new Set([
-  EXPORT,
-  ASYNC,
-  ...DECLARATION_KEYWORDS,
-  ...BINDING_KEYWORDS,
-  ...IMPORT_HEADS,
-  ...C_HEADS,
-]);
+const startsWithWord = (text: string, word: string): boolean =>
+  Str.startsWith(word)(text) && !isIdentChar(charAt(text, word.length));
+
+const startsKeyword = (bare: string): boolean => {
+  const heads = KEYWORD_HEADS.get(charAt(bare, ZERO)) ?? NO_HEADS;
+  return (
+    heads.length > ZERO &&
+    pipe(
+      heads,
+      Arr.some((head) => startsWithWord(bare, head)),
+    )
+  );
+};
 
 const isFlushReference = (head: string): boolean => {
   const initial = charAt(head, ZERO);
-  return pipe(
-    Option.fromUndefinedOr(FLUSH_CHECKS.get(initial)),
-    Option.exists((check) => check(head)),
-  );
+  if (initial === "#") {
+    return isMarkdownHeading(head);
+  }
+  if (initial === "`" || initial === "~") {
+    return isFence(head);
+  }
+  return initial === "H" && isHelpHeading(head);
 };
 
-const isKeywordReference = (bare: string): boolean => {
-  const lead = Str.slice(ZERO, runEnd(bare, ZERO, isIdentChar))(bare);
-  return (
-    (KEYWORD_LEADS.has(lead) &&
-      (isDeclaration(bare) || isBinding(bare) || isImport(bare) || isCDeclaration(bare))) ||
-    (DOC_HEADINGS.has(lead) && isDocHeading(bare))
-  );
-};
+const isKeywordReference = (bare: string): boolean =>
+  startsKeyword(bare) &&
+  (isDeclaration(bare) || isBinding(bare) || isImport(bare) || isCDeclaration(bare));
+
+const isDocInitial = (initial: string): boolean =>
+  initial === "|" || initial === "P" || initial === "R" || initial === "E";
 
 const isIndentedReference = (bare: string): boolean => {
   const initial = charAt(bare, ZERO);
   return (
-    (isLetter(initial) && isKeywordReference(bare)) ||
-    (initial === "|" && isDocHeading(bare)) ||
+    isKeywordReference(bare) ||
+    (isDocInitial(initial) && isDocHeading(bare)) ||
     (initial === "#" && isInclude(bare)) ||
-    (isHexDigit(initial) && (isDisassembly(bare) || isSymbolHeader(bare)))
+    (isHexDigit(initial) && isAddressLine(bare))
   );
 };
 
+const headOf = (line: string): string => {
+  if (line.length <= HEAD_CHARS) {
+    return line;
+  }
+  return Str.slice(ZERO, HEAD_CHARS)(line);
+};
+
 const isReferenceLine = (line: string, next: string): boolean => {
-  const head = Str.slice(ZERO, HEAD_CHARS)(line);
+  const head = headOf(line);
   return (
     isFlushReference(head) ||
     isIndentedReference(Str.trimStart(head)) ||

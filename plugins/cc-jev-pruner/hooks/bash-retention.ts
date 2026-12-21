@@ -1,5 +1,5 @@
 import { looksReference } from "./bash-retention-reference.js";
-import { Array as Arr, String as Str, pipe } from "./vendor/effect.js";
+import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-retention.information-category */
 export type InformationCategory = "reference" | "diagnostic" | "result" | "progress" | "unknown";
@@ -57,7 +57,7 @@ const allProgress = (text: string): boolean => {
   );
 };
 
-export const classifyInformation = (text: string): InformationCategory => {
+const classified = (text: string): InformationCategory => {
   if (looksReference(text)) {
     return "reference";
   }
@@ -71,6 +71,26 @@ export const classifyInformation = (text: string): InformationCategory => {
     return "progress";
   }
   return "unknown";
+};
+
+/** @hime5 cc-jev-pruner.hooks-bash-retention.category-cache */
+const CATEGORY_CACHE = new Map<string, InformationCategory>();
+/** @hime5 cc-jev-pruner.hooks-bash-retention.category-cache-limit */
+const CATEGORY_CACHE_LIMIT = 1024;
+
+const evictOldest = (): void => {
+  pipe(
+    Arr.fromIterable(CATEGORY_CACHE.keys()),
+    Arr.head,
+    Option.map((oldest) => CATEGORY_CACHE.delete(oldest)),
+  );
+};
+
+export const classifyInformation = (text: string): InformationCategory => {
+  if (!CATEGORY_CACHE.has(text) && CATEGORY_CACHE.size >= CATEGORY_CACHE_LIMIT) {
+    evictOldest();
+  }
+  return CATEGORY_CACHE.getOrInsertComputed(text, () => classified(text));
 };
 
 export const keepScore = (score: number, threshold: number): boolean =>
