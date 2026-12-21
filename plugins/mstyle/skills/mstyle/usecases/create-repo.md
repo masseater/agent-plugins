@@ -22,7 +22,7 @@ metadata:
    - `PUBLIC_PROFILES`（`infra/repositories/alchemy.github.ts`）に説明と公開先
    - `infra/repositories/src/credential/credential-grants.ts` の `CREDENTIAL_GRANTS`（Cloudflare の権限が要るとき）か `VERIFY_ONLY_REPOSITORIES`。足し忘れると `verify` と `cache` の `credentials` の段がブローカーの 401 で止まる
 5. 変更履歴を残す対象は履歴ごと移し、複数リポジトリで共有するコードは ecosystems の公開パッケージ（[リポジトリの役割](../references/repositories.md) の分け方に従う）に切り出して npm 経由で使う。
-6. 既存の分離済みリポジトリと同じ構成で、`AGENTS.md`、mstyle と原則プラグインを有効化した `.claude/settings.json`、Vite+ の `verify`・`ci` タスク、msch、pre-push フックを揃える。
+6. 既存の分離済みリポジトリと同じ構成で、`AGENTS.md`、mstyle と原則プラグインを有効化した `.claude/settings.json`、Vite+ の `verify`・`ci` タスク、msch、pre-push フックを揃える。ルートには ecosystems と同じ AGPL-3.0 の `LICENSE` を置く。
 7. 作成後のリポジトリの設定や公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で管理し、持ち主に手作業を頼まない。
 8. 空のコンテナに新しくクローンして `vp install` と `vp run verify` が通ることを確かめる。
 9. [リポジトリの役割](../references/repositories.md) の一覧に新しいリポジトリを追記する。
