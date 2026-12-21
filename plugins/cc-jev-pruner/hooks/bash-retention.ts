@@ -86,12 +86,20 @@ const evictOldest = (): void => {
   );
 };
 
-export const classifyInformation = (text: string): InformationCategory => {
-  if (!CATEGORY_CACHE.has(text) && CATEGORY_CACHE.size >= CATEGORY_CACHE_LIMIT) {
+const remember = (text: string): InformationCategory => {
+  if (CATEGORY_CACHE.size >= CATEGORY_CACHE_LIMIT) {
     evictOldest();
   }
-  return CATEGORY_CACHE.getOrInsertComputed(text, () => classified(text));
+  const category = classified(text);
+  CATEGORY_CACHE.set(text, category);
+  return category;
 };
+
+export const classifyInformation = (text: string): InformationCategory =>
+  pipe(
+    Option.fromNullishOr(CATEGORY_CACHE.get(text)),
+    Option.getOrElse(() => remember(text)),
+  );
 
 export const keepScore = (score: number, threshold: number): boolean =>
   score >= threshold || score > MAX_DISPOSABLE_KEEP_PROBABILITY;
