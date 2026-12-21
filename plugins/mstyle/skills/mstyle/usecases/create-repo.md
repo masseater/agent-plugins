@@ -23,6 +23,7 @@ metadata:
 7. リポジトリの設定変更やアーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で管理し、持ち主に手作業を頼まない。
 8. 空のコンテナに新しくクローンして `vp install` と `vp run verify` が通ることを確かめる。
 9. [リポジトリの役割](../references/repositories.md) の表に新しいリポジトリを追記する。
+10. 切り出したリポジトリは、main の CI とデプロイが通ったあと [切り出したリポジトリの点検](../references/check-split-repo.md) で点検する。
 
 ## 返事
 
