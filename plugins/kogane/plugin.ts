@@ -9,8 +9,8 @@ export const plugin = definePlugin({
   hooks: [promptHook],
   manifest: {
     author: { name: "masseater", url: "https://github.com/masseater" },
-    homepage: "https://github.com/masseater/skills#kogane",
-    repository: "https://github.com/masseater/skills",
+    homepage: "https://github.com/masseater/agent-plugins#kogane",
+    repository: "https://github.com/masseater/agent-plugins",
     license: "MIT",
   },
 });

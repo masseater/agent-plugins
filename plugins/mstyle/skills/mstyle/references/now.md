@@ -20,7 +20,7 @@ Effect、Cloudflare、VoidZero と運命を共にする。スタックの全レ�
 
 ### 人間の認知負荷を減らす
 
-人が読み、頭に留め、手で入力する量を減らす。<skill:cogload#cognitive-load> を軸に、報告・資料・図・判断の出し方を決めるスキル群を整える。[cogload フック](https://github.com/masseater/skills/tree/a5e24f6833df5d09c99802cf59bda7f8b8672f78/plugins/cogload/hooks)でそれらを強制する。cogload フックが受け持つのは、スキル優先と簡潔な報告と非公式ソースの裏取りである。[lap](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/tools/lap)、[lapse](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/libs/lapse)、[work-metrics](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/tools/work-metrics) で計測する。
+人が読み、頭に留め、手で入力する量を減らす。<skill:cogload#cognitive-load> を軸に、報告・資料・図・判断の出し方を決めるスキル群を整える。[cogload フック](https://github.com/masseater/agent-plugins/tree/a5e24f6833df5d09c99802cf59bda7f8b8672f78/plugins/cogload/hooks)でそれらを強制する。cogload フックが受け持つのは、スキル優先と簡潔な報告と非公式ソースの裏取りである。[lap](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/tools/lap)、[lapse](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/libs/lapse)、[work-metrics](https://github.com/masseater/masseater.dev/tree/5b0cd39d716e2de9819921928d5b6b84ac27addf/tools/work-metrics) で計測する。
 
 [タスクグラフ](https://web.archive.org/web/20261207002422/https://claude.ai/artifact/6TcZa8WS9sPpaxqHyyM9Ug)のアーティファクトで作業の状況を視覚的に示す。スケジュール済みタスクの一覧も図のアーティファクトで示す。長いチャットの文章の代わりに、GitBook 形式の提案ページと解説アーティファクトを使う。コーディネーターは、masseater の判断が要ることだけを短い投稿で伝える。masseater に判断を仰ぐ前にインフォグラフィックを描く。インフォグラフィック用のツール kata を開発中である。
 

@@ -9,16 +9,16 @@ const { claude } = skillsTest;
 
 type Ran = Readonly<Effect.Success<ReturnType<typeof claude>>>;
 
-/** @hime5 skills.distributed-mods-test.passed */
+/** @hime5 agent-plugins.distributed-mods-test.passed */
 const PASSED = 0;
-/** @hime5 skills.distributed-mods-test.cli-minutes */
+/** @hime5 agent-plugins.distributed-mods-test.cli-minutes */
 const CLI_MINUTES = 10;
-/** @hime5 skills.distributed-mods-test.cli-timeout */
+/** @hime5 agent-plugins.distributed-mods-test.cli-timeout */
 const CLI_TIMEOUT = Duration.toMillis(Duration.minutes(CLI_MINUTES));
-/** @hime5 skills.distributed-mods-test.mod-parts */
+/** @hime5 agent-plugins.distributed-mods-test.mod-parts */
 const MOD_PARTS = [".claude-plugin", "hooks", "types", "tsconfig.json", "package.json"];
 
-/** @hime5 skills.distributed-mods-test.failed */
+/** @hime5 agent-plugins.distributed-mods-test.failed */
 interface Failed {
   readonly mod: string;
   readonly output: string;

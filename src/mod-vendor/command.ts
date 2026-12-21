@@ -2,7 +2,7 @@ import { Array as Arr, Console, Effect, Path, Runtime, Schema } from "effect";
 
 import { checkModVendor } from "./mod-vendor.ts";
 
-/** @hime5 skills.mod-vendor-command.failed */
+/** @hime5 agent-plugins.mod-vendor-command.failed */
 const FAILED = 1;
 
 const taggedError = Schema.TaggedError;
@@ -16,7 +16,7 @@ class ModVendorChanged extends taggedError<ModVendorChanged, { readonly brand: u
 }
 
 /**
- * @hime5 skills.mod-vendor-command.mod-vendor-command
+ * @hime5 agent-plugins.mod-vendor-command.mod-vendor-command
  * @internal
  */
 export const modVendorCommand = Effect.gen(function* modVendorCommand() {

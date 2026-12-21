@@ -82,7 +82,7 @@ const candidatesOf = Effect.fn(function* candidatesOf(
   const cached = yield* cachedCopies(scope, listed.name);
   return [
     path.join(workspace, scope, ".claude", "skills", listed.name),
-    path.join(workspace, "skills", "plugins", scope, "skills", listed.name),
+    path.join(workspace, "agent-plugins", "plugins", scope, "skills", listed.name),
     ...cached,
   ];
 });

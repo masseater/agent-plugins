@@ -1,29 +1,8 @@
+import { looksReference } from "./bash-retention-reference.js";
 import { Array as Arr, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-retention.information-category */
 export type InformationCategory = "reference" | "diagnostic" | "result" | "progress" | "unknown";
-
-/** @hime5 cc-jev-pruner.hooks-bash-retention.reference-pattern */
-const REFERENCE_PATTERN = new RegExp(
-  pipe(
-    [
-      "^#{1,6} +\\S|^```|^~~~",
-      String.raw`^---\r?\n[\w-]+:`,
-      String.raw`^\S[^\n]*\n(?:={3,}|-{3,})\s*$`,
-      "^Help on (?:class|function|module)",
-      String.raw`^\s*\|?\s*(?:Parameters|Returns|Examples)\s*$`,
-      String.raw`^\s*(?:export\s+)?(?:async\s+)?(?:function|class|def)\s+\w`,
-      String.raw`^\s*(?:export\s+)?(?:const|let|var)\s+\w+\s*[=:]`,
-      String.raw`^\s*(?:from\s+[\w.]+\s+import|import\s+.+(?:from\s+|;|$))`,
-      String.raw`^\s*#include\s*[<"]`,
-      String.raw`^\s*(?:(?:static|inline|const)\s+)*(?:void|int|char|float|double|bool)\s+\w+\s*\(`,
-      String.raw`^\s*(?:0x)?[\da-fA-F]{4,}:\s+(?:(?:[\da-fA-F]{2}\s+)+)?[a-zA-Z][\w.]*\s+\S`,
-      String.raw`^\s*[\da-fA-F]{4,}\s+<[^>]+>:\s*$`,
-    ],
-    Arr.join("|"),
-  ),
-  "mu",
-);
 
 /** @hime5 cc-jev-pruner.hooks-bash-retention.diagnostic-pattern */
 const DIAGNOSTIC_PATTERN = new RegExp(
@@ -58,9 +37,6 @@ const PROGRESS_PATTERN =
 /** @hime5 cc-jev-pruner.hooks-bash-retention.max-disposable-keep-probability */
 const MAX_DISPOSABLE_KEEP_PROBABILITY = 0.1;
 
-/** @hime5 cc-jev-pruner.hooks-bash-retention.line-prefix */
-const LINE_PREFIX = /^(?:[^\n]*?:\d+(?::\d+)?:|\s*\d+\t)\s*/gmu;
-
 export const isProtectedLine = (text: string): boolean =>
   DIAGNOSTIC_PATTERN.test(text) || RESULT_PATTERN.test(text) || PYTEST_RESULT_PATTERN.test(text);
 
@@ -82,7 +58,7 @@ const allProgress = (text: string): boolean => {
 };
 
 export const classifyInformation = (text: string): InformationCategory => {
-  if (REFERENCE_PATTERN.test(Str.replaceAll(LINE_PREFIX, "")(text))) {
+  if (looksReference(text)) {
     return "reference";
   }
   if (DIAGNOSTIC_PATTERN.test(text)) {

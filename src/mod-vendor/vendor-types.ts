@@ -14,31 +14,31 @@ import { parseSync as parseAst } from "rolldown/utils";
 
 import { relativeSpecifier, resolvedFrom, vendorPathOf, vendoredName } from "./vendor-paths.ts";
 
-/** @hime5 skills.mod-vendor-vendor-types.declaration */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.declaration */
 const DECLARATION = ".d.ts";
-/** @hime5 skills.mod-vendor-vendor-types.start */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.start */
 const START = 0;
-/** @hime5 skills.mod-vendor-vendor-types.directive */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.directive */
 const DIRECTIVE = "/ <reference";
-/** @hime5 skills.mod-vendor-vendor-types.quote */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.quote */
 const QUOTE = 1;
-/** @hime5 skills.mod-vendor-vendor-types.sourced */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.sourced */
 const SOURCED: ReadonlySet<string> = new Set([
   "ImportDeclaration",
   "ExportNamedDeclaration",
   "ExportAllDeclaration",
   "TSImportType",
 ]);
-/** @hime5 skills.mod-vendor-vendor-types.external-reference */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.external-reference */
 const EXTERNAL_REFERENCE = "TSExternalModuleReference";
 
-/** @hime5 skills.mod-vendor-vendor-types.reference */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.reference */
 interface Reference {
   readonly literal: Literal;
   readonly target: string;
 }
 
-/** @hime5 skills.mod-vendor-vendor-types.declaration-file */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.declaration-file */
 interface DeclarationFile {
   readonly file: string;
   readonly text: string;
@@ -46,14 +46,14 @@ interface DeclarationFile {
   readonly comments: readonly Edit[];
 }
 
-/** @hime5 skills.mod-vendor-vendor-types.edit */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.edit */
 interface Edit {
   readonly start: number;
   readonly end: number;
   readonly text: string;
 }
 
-/** @hime5 skills.mod-vendor-vendor-types.entry-export */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.entry-export */
 interface EntryExport {
   readonly line: string;
   readonly target: string;
@@ -64,7 +64,7 @@ type AstStatement = ReturnType<typeof parseAst>["program"]["body"][number];
 type AstImport = Extract<AstStatement, { readonly type: "ImportDeclaration" }>;
 type Literal = Pick<AstImport["source"], "value" | "start" | "end">;
 
-/** @hime5 skills.mod-vendor-vendor-types.export-name */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.export-name */
 type ExportName =
   | { readonly type: "Identifier"; readonly name: string }
   | { readonly value: string };
@@ -166,7 +166,7 @@ const closureOf = Effect.fn(function* closureOf(start: readonly string[]) {
   return Arr.fromIterable(seen.values());
 });
 
-/** @hime5 skills.mod-vendor-vendor-types.by-start */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.by-start */
 const BY_START = Order.mapInput(Order.Number, ({ start }: Edit) => start);
 
 const specifierEdit = (from: string, { literal, target }: Reference): Edit => ({
@@ -231,7 +231,7 @@ const lineOf = (
   return `export { ${Arr.join(exported, ", ")} } from "${specifier}";\n`;
 };
 
-/** @hime5 skills.mod-vendor-vendor-types.entry */
+/** @hime5 agent-plugins.mod-vendor-vendor-types.entry */
 interface Entry {
   readonly declaration: DeclarationFile;
   readonly name: string;

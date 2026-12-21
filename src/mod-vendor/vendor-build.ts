@@ -19,27 +19,27 @@ import { entrySource } from "./vendor-imports.ts";
 import { vendoredName } from "./vendor-paths.ts";
 import { declarationFiles } from "./vendor-types.ts";
 
-/** @hime5 skills.mod-vendor-vendor-build.entry-prefix */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.entry-prefix */
 const ENTRY_PREFIX = "\0mod-vendor:";
-/** @hime5 skills.mod-vendor-vendor-build.extension */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.extension */
 const EXTENSION = ".js";
-/** @hime5 skills.mod-vendor-vendor-build.virtual-directory */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.virtual-directory */
 const VIRTUAL_DIRECTORY = "_virtual";
-/** @hime5 skills.mod-vendor-vendor-build.package-file */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.package-file */
 const PACKAGE_FILE = "package.json";
-/** @hime5 skills.mod-vendor-vendor-build.shown-errors */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.shown-errors */
 const SHOWN_ERRORS = 3;
-/** @hime5 skills.mod-vendor-vendor-build.header */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.header */
 const HEADER = "Build failed";
-/** @hime5 skills.mod-vendor-vendor-build.no-detail */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.no-detail */
 const NO_DETAIL = "Run the bundle to see the error.";
-/** @hime5 skills.mod-vendor-vendor-build.open-bracket */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.open-bracket */
 const OPEN_BRACKET = "[";
-/** @hime5 skills.mod-vendor-vendor-build.close-bracket */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.close-bracket */
 const CLOSE_BRACKET = "]";
 
 /**
- * @hime5 skills.mod-vendor-vendor-build.vendor-request
+ * @hime5 agent-plugins.mod-vendor-vendor-build.vendor-request
  * @internal
  */
 export interface VendorRequest {
@@ -115,7 +115,7 @@ const fileNameOf = ({ name }: PreRenderedChunk): string => `${vendoredName(name)
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>
   output.type === "chunk";
 
-/** @hime5 skills.mod-vendor-vendor-build.virtual-plugin */
+/** @hime5 agent-plugins.mod-vendor-vendor-build.virtual-plugin */
 interface VirtualPlugin {
   readonly name: string;
   readonly resolveId: (id: string) => string | null;

@@ -6,12 +6,12 @@ import { writeModTypes } from "./mod-types.ts";
 
 const { repositoryWithMod, TYPES, binaryWith } = skillsTest;
 
-/** @hime5 skills.mod-types-mod-types-test.written */
+/** @hime5 agent-plugins.mod-types-mod-types-test.written */
 const WRITTEN = `// Written by Claude Code 2.1.0.\n${TYPES}`;
-/** @hime5 skills.mod-types-mod-types-test.types-file */
+/** @hime5 agent-plugins.mod-types-mod-types-test.types-file */
 const TYPES_FILE = ".claude-plugin/types/claude-code/index.d.ts";
 
-/** @hime5 skills.mod-types-mod-types-test.with-claude-code */
+/** @hime5 agent-plugins.mod-types-mod-types-test.with-claude-code */
 const withClaudeCode = Effect.gen(function* withClaudeCode() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -24,7 +24,7 @@ const withClaudeCode = Effect.gen(function* withClaudeCode() {
   return root;
 });
 
-/** @hime5 skills.mod-types-mod-types-test.writes-types */
+/** @hime5 agent-plugins.mod-types-mod-types-test.writes-types */
 const writesTypes = Effect.gen(function* writesTypes() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

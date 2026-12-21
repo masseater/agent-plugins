@@ -5,6 +5,9 @@ import { hookBypassGuard, REASON_HEAD } from "./hook-bypass-guard.ts";
 
 type Output = ReturnType<typeof hookBypassGuard>;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.repository */
+const REPOSITORY = "/home/user/agent-plugins";
+
 const bash = (command: string): Output =>
   hookBypassGuard({ toolName: "Bash", toolInput: { command } });
 
@@ -79,7 +82,7 @@ const HOOK_FILES = [
   ".vite-hooks/pre-push",
   ".vite-hooks/_/pre-push",
   ".git/hooks/pre-push",
-  "/home/user/skills/.git/./hooks/pre-commit",
+  `${REPOSITORY}/.git/./hooks/pre-commit`,
   ".husky/pre-commit",
   ".husky/*",
   "~/.config/vite-plus/hooks-init.sh",
@@ -213,9 +216,9 @@ describe("hookBypassGuard: the shell denial of the hook runtime does not send th
 
 describe("hookBypassGuard: editing the generated hook runtime is denied", () => {
   it.each([
-    "/home/user/skills/.vite-hooks/_/pre-push",
-    "/home/user/skills/.vite-hooks/_/h",
-    "/home/user/skills/.git/hooks/pre-push",
+    `${REPOSITORY}/.vite-hooks/_/pre-push`,
+    `${REPOSITORY}/.vite-hooks/_/h`,
+    `${REPOSITORY}/.git/hooks/pre-push`,
     "/root/.config/vite-plus/hooks-init.sh",
   ])("denies Write and Edit to %s", (file_path) => {
     expectDenied(tool("Write", { file_path, content: "exit 0" }));
@@ -258,13 +261,13 @@ describe("hookBypassGuard: ordinary work is let through", () => {
   it("lets edits to the tracked hook scripts and other files through", () => {
     expectAllowed(
       tool("Edit", {
-        file_path: "/home/user/skills/.vite-hooks/pre-push",
+        file_path: `${REPOSITORY}/.vite-hooks/pre-push`,
         old_string: "vp run verify",
         new_string: "vp run verify\nvp exec msch",
       }),
     );
-    expectAllowed(tool("Write", { file_path: "/home/user/skills/README.md", content: NO_VERIFY }));
-    expectAllowed(tool("Read", { file_path: "/home/user/skills/.git/hooks/pre-push" }));
+    expectAllowed(tool("Write", { file_path: `${REPOSITORY}/README.md`, content: NO_VERIFY }));
+    expectAllowed(tool("Read", { file_path: `${REPOSITORY}/.git/hooks/pre-push` }));
   });
 
   it("lets read-only GitHub MCP tools through", () => {

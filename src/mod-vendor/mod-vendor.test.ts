@@ -15,12 +15,12 @@ import { checkModVendor } from "./mod-vendor.ts";
 
 const { repositoryWithMod } = skillsTest;
 
-/** @hime5 skills.mod-vendor-mod-vendor-test.register */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.register */
 const REGISTER =
   'import { Option } from "./vendor/effect.js";\nexport const register = () => Option.none();\n';
-/** @hime5 skills.mod-vendor-mod-vendor-test.vendor */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.vendor */
 const VENDOR = "plugins/mod/hooks/vendor";
-/** @hime5 skills.mod-vendor-mod-vendor-test.one */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.one */
 const ONE = 1;
 
 const withEffect = Effect.fn(function* withEffect(register: string) {
@@ -74,7 +74,7 @@ const vendoredEffect = Effect.fn(function* vendoredEffect(root: string) {
   };
 });
 
-/** @hime5 skills.mod-vendor-mod-vendor-test.bundles-once */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.bundles-once */
 const bundlesOnce = Effect.gen(function* bundlesOnce() {
   const root = yield* withEffect(REGISTER);
   const first = yield* checkModVendor(root);
@@ -96,7 +96,7 @@ const bundlesOnce = Effect.gen(function* bundlesOnce() {
   expect(second).toStrictEqual([]);
 });
 
-/** @hime5 skills.mod-vendor-mod-vendor-test.removes-stale */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.removes-stale */
 const removesStale = Effect.gen(function* removesStale() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -115,7 +115,7 @@ const removesStale = Effect.gen(function* removesStale() {
   expect(left).toStrictEqual([]);
 });
 
-/** @hime5 skills.mod-vendor-mod-vendor-test.store-files */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.store-files */
 const STORE_FILES: Readonly<Record<string, string>> = {
   "node_modules/.store/outer@1.0.0/node_modules/outer/package.json":
     '{ "name": "outer", "type": "module", "types": "./index.d.ts", "exports": "./index.js" }\n',
@@ -157,7 +157,7 @@ const withStoredPackage = Effect.fn(function* withStoredPackage() {
   return root;
 });
 
-/** @hime5 skills.mod-vendor-mod-vendor-test.names-by-package */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.names-by-package */
 const namesByPackage = Effect.gen(function* namesByPackage() {
   const root = yield* withStoredPackage();
   yield* checkModVendor(root);
@@ -187,7 +187,7 @@ const namesByPackage = Effect.gen(function* namesByPackage() {
   expect(inner).toContain(String.raw`"\u200B"`);
 });
 
-/** @hime5 skills.mod-vendor-mod-vendor-test.reports-missing */
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.reports-missing */
 const reportsMissing = Effect.gen(function* reportsMissing() {
   const root = yield* repositoryWithMod(REGISTER);
   const problems = yield* checkModVendor(root);

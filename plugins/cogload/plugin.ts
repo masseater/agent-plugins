@@ -14,8 +14,8 @@ export const plugin = definePlugin({
       name: "masseater",
       url: "https://github.com/masseater",
     },
-    homepage: "https://github.com/masseater/skills#cogload",
-    repository: "https://github.com/masseater/skills",
+    homepage: "https://github.com/masseater/agent-plugins#cogload",
+    repository: "https://github.com/masseater/agent-plugins",
     license: "AGPL-3.0-only",
     userConfig: {
       cloudflare_account_id: {

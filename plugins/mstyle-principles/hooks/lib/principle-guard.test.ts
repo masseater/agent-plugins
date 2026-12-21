@@ -4,7 +4,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { touchesPrinciple } from "./principle-guard.ts";
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.test.principle */
-const PRINCIPLE = "/home/user/skills/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
+const PRINCIPLE =
+  "/home/user/agent-plugins/plugins/mstyle-principles/skills/principle-measure/SKILL.md";
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.test.target */
 const TARGET = "TARGET";
@@ -23,7 +24,7 @@ describe("touchesPrinciple on file tools", () => {
   });
 
   it.each([
-    ["Write", "/home/user/skills/plugins/mstyle-principles/hooks/lib/principle-guard.ts"],
+    ["Write", "/home/user/agent-plugins/plugins/mstyle-principles/hooks/lib/principle-guard.ts"],
     ["Edit", "plugins/mstyle-principles/README.md"],
     ["Edit", "/r/libs/msch/PRINCIPLE.md.bak"],
     ["Edit", "/r/plugins/mstyle/skills/writing/SKILL.md"],

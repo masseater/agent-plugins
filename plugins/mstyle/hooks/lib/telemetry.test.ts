@@ -152,10 +152,14 @@ describe("targetOf", () => {
   });
 
   it("reads the owner and name out of a remote", () => {
-    expect(repositoryName("https://github.com/masseater/skills.git")).toBe("masseater/skills");
-    expect(repositoryName("git@github.com:masseater/skills.git")).toBe("masseater/skills");
-    expect(repositoryName("http://local_proxy@127.0.0.1:1/git/masseater/skills")).toBe(
-      "masseater/skills",
+    expect(repositoryName("https://github.com/masseater/agent-plugins.git")).toBe(
+      "masseater/agent-plugins",
+    );
+    expect(repositoryName("git@github.com:masseater/agent-plugins.git")).toBe(
+      "masseater/agent-plugins",
+    );
+    expect(repositoryName("http://local_proxy@127.0.0.1:1/git/masseater/agent-plugins")).toBe(
+      "masseater/agent-plugins",
     );
   });
 });

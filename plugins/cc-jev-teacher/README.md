@@ -5,7 +5,7 @@ Claude が作業を途中で投げ出さず最後まで仕上げるよう監督�
 ## 入れ方
 
 ```sh
-claude plugin marketplace add masseater/skills
+claude plugin marketplace add masseater/agent-plugins
 claude plugin install cc-jev-teacher@masseater --config openrouter_api_key=YOUR_OPENROUTER_API_KEY
 ```
 

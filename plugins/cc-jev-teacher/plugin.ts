@@ -30,7 +30,7 @@ export const plugin = definePlugin({
       name: "masseater",
       url: "https://github.com/masseater",
     },
-    repository: "https://github.com/masseater/skills",
+    repository: "https://github.com/masseater/agent-plugins",
     license: "MIT",
     keywords: ["hooks", "stop-hook", "guardrails", "jev", "openrouter"],
     userConfig: {

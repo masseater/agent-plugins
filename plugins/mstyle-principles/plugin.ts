@@ -9,8 +9,8 @@ export const plugin = definePlugin({
   hooks: [preToolGuard, principleLoader],
   manifest: {
     author: { name: "masseater", url: "https://github.com/masseater" },
-    homepage: "https://github.com/masseater/skills#mstyle-principles",
-    repository: "https://github.com/masseater/skills",
+    homepage: "https://github.com/masseater/agent-plugins#mstyle-principles",
+    repository: "https://github.com/masseater/agent-plugins",
     license: "AGPL-3.0-only",
   },
 });

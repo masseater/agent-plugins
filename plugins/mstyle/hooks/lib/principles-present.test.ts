@@ -107,13 +107,13 @@ const prefersClaudeProjectDir = Effect.fn(function* prefersClaudeProjectDir() {
 const detectsPluginsJsonEntries = Effect.fn(function* detectsPluginsJsonEntries() {
   const path = yield* Path.Path;
   const box = yield* makeSandbox();
-  const pluginDir = yield* makePluginsRepo(path.join(box.home, "skills", "plugins"));
+  const pluginDir = yield* makePluginsRepo(path.join(box.home, "agent-plugins", "plugins"));
   const manifestFile = path.join(box.geminiConfig, "plugins.json");
 
   yield* writeJson(manifestFile, { entries: [{ path: pluginDir }] });
   const direct = yield* withEnv(box.env, principlesPresent(box.project));
 
-  yield* writeJson(manifestFile, { entries: [{ path: "~/skills/plugins" }] });
+  yield* writeJson(manifestFile, { entries: [{ path: "~/agent-plugins/plugins" }] });
   const scanned = yield* withEnv(box.env, principlesPresent(box.project));
 
   expect([direct, scanned]).toStrictEqual([true, true]);

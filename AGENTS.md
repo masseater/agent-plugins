@@ -1,4 +1,4 @@
-# skills
+# agent-plugins
 
 This repository holds masseater's Claude Code plugins under `plugins/<plugin>/`. Follow `mstyle`, which routes each task to the relevant use case and underlying principles.
 

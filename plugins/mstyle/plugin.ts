@@ -26,8 +26,8 @@ export const plugin = definePlugin({
       name: "masseater",
       url: "https://github.com/masseater",
     },
-    homepage: "https://github.com/masseater/skills",
-    repository: "https://github.com/masseater/skills",
+    homepage: "https://github.com/masseater/agent-plugins",
+    repository: "https://github.com/masseater/agent-plugins",
     userConfig: {
       telemetry_url: {
         type: "string",
