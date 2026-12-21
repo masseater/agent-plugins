@@ -23,47 +23,47 @@ const { claude } = skillsTest;
 
 type Ran = Readonly<Effect.Success<ReturnType<typeof claude>>>;
 
-/** @hime5 skills.plugin-manifests-test.cli-minutes */
+/** @hime5 agent-plugins.plugin-manifests-test.cli-minutes */
 const CLI_MINUTES = 10;
-/** @hime5 skills.plugin-manifests-test.cli-timeout */
+/** @hime5 agent-plugins.plugin-manifests-test.cli-timeout */
 const CLI_TIMEOUT = Duration.toMillis(Duration.minutes(CLI_MINUTES));
-/** @hime5 skills.plugin-manifests-test.passed */
+/** @hime5 agent-plugins.plugin-manifests-test.passed */
 const PASSED = 0;
-/** @hime5 skills.plugin-manifests-test.md */
+/** @hime5 agent-plugins.plugin-manifests-test.md */
 const MD = ".md";
-/** @hime5 skills.plugin-manifests-test.skill-file */
+/** @hime5 agent-plugins.plugin-manifests-test.skill-file */
 const SKILL_FILE = "SKILL.md";
-/** @hime5 skills.plugin-manifests-test.no-version */
+/** @hime5 agent-plugins.plugin-manifests-test.no-version */
 const NO_VERSION = "No version specified";
-/** @hime5 skills.plugin-manifests-test.no-description */
+/** @hime5 agent-plugins.plugin-manifests-test.no-description */
 const NO_DESCRIPTION = "description: No marketplace description";
-/** @hime5 skills.plugin-manifests-test.listed */
+/** @hime5 agent-plugins.plugin-manifests-test.listed */
 const LISTED = /^\s*\S+ \(\d+\)\s*/u;
 
-/** @hime5 skills.plugin-manifests-test.marketplace-entry */
+/** @hime5 agent-plugins.plugin-manifests-test.marketplace-entry */
 const MarketplaceEntry = Schema.Struct({ name: Schema.String, source: Schema.Unknown });
-/** @hime5 skills.plugin-manifests-test.marketplace */
+/** @hime5 agent-plugins.plugin-manifests-test.marketplace */
 const Marketplace = Schema.fromJsonString(
   Schema.Struct({ name: Schema.String, plugins: Schema.Array(MarketplaceEntry) }),
 );
 
-/** @hime5 skills.plugin-manifests-test.warning */
+/** @hime5 agent-plugins.plugin-manifests-test.warning */
 const Warning = Schema.Struct({ path: Schema.String, message: Schema.String });
-/** @hime5 skills.plugin-manifests-test.finding */
+/** @hime5 agent-plugins.plugin-manifests-test.finding */
 const Finding = Schema.Struct({ warnings: Schema.Array(Warning) });
 
-/** @hime5 skills.plugin-manifests-test.report */
+/** @hime5 agent-plugins.plugin-manifests-test.report */
 const Report = Schema.fromJsonString(
   Schema.Struct({ manifest: Finding, contents: Schema.Array(Finding) }),
 );
 
-/** @hime5 skills.plugin-manifests-test.local-plugin */
+/** @hime5 agent-plugins.plugin-manifests-test.local-plugin */
 interface LocalPlugin {
   readonly name: string;
   readonly source: string;
 }
 
-/** @hime5 skills.plugin-manifests-test.sandbox-shape */
+/** @hime5 agent-plugins.plugin-manifests-test.sandbox-shape */
 interface SandboxShape {
   readonly root: string;
   readonly repo: string;
@@ -73,7 +73,7 @@ interface SandboxShape {
 }
 
 class Sandbox extends Context.Service<Sandbox, SandboxShape>()(
-  "skills/plugin-manifests.cli.test/Sandbox",
+  "agent-plugins/plugin-manifests.cli.test/Sandbox",
 ) {}
 
 const trackedFiles = Effect.fn(function* trackedFiles(root: string) {
@@ -139,7 +139,7 @@ const addMarketplace = Effect.fn(function* addMarketplace(
   expect(added.status, added.output).toBe(PASSED);
 });
 
-/** @hime5 skills.plugin-manifests-test.sandbox */
+/** @hime5 agent-plugins.plugin-manifests-test.sandbox */
 const sandbox = Effect.gen(function* sandbox() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -153,7 +153,7 @@ const sandbox = Effect.gen(function* sandbox() {
   return { root, repo, env, marketplace: marketplace.name, plugins: pluginsOf(marketplace) };
 });
 
-/** @hime5 skills.plugin-manifests-test.sandbox-live */
+/** @hime5 agent-plugins.plugin-manifests-test.sandbox-live */
 const SandboxLive = Layer.effect(Sandbox, sandbox).pipe(Layer.provideMerge(nodeServices));
 
 const inSandbox = Effect.fn(function* inSandbox(args: readonly string[]) {
@@ -187,7 +187,7 @@ const namesIn = Effect.fn(function* namesIn(directory: string) {
   return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
 });
 
-/** @hime5 skills.plugin-manifests-test.start */
+/** @hime5 agent-plugins.plugin-manifests-test.start */
 const START = 0;
 
 const markdownNames = Effect.fn(function* markdownNames(directory: string) {
@@ -254,7 +254,7 @@ const pluginWarnings = Effect.fn(function* pluginWarnings(plugin: LocalPlugin) {
   );
 });
 
-/** @hime5 skills.plugin-manifests-test.marketplace-validates */
+/** @hime5 agent-plugins.plugin-manifests-test.marketplace-validates */
 const marketplaceValidates = Effect.gen(function* marketplaceValidates() {
   const ran = yield* inSandbox(["plugin", "validate", ".", "--json"]);
   const warnings = yield* warningsOf(ran);
@@ -268,7 +268,7 @@ const marketplaceValidates = Effect.gen(function* marketplaceValidates() {
   expect(unexpected, ran.output).toStrictEqual([]);
 });
 
-/** @hime5 skills.plugin-manifests-test.plugins-validate */
+/** @hime5 agent-plugins.plugin-manifests-test.plugins-validate */
 const pluginsValidate = Effect.gen(function* pluginsValidate() {
   const { plugins } = yield* Sandbox;
   const warnings = yield* Effect.all(
@@ -282,7 +282,7 @@ const pluginsValidate = Effect.gen(function* pluginsValidate() {
   expect(Arr.flatten(warnings)).toStrictEqual([]);
 });
 
-/** @hime5 skills.plugin-manifests-test.plugins-install */
+/** @hime5 agent-plugins.plugin-manifests-test.plugins-install */
 const pluginsInstall = Effect.gen(function* pluginsInstall() {
   const { plugins } = yield* Sandbox;
   yield* Effect.all(

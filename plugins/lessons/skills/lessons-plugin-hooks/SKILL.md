@@ -13,7 +13,7 @@ description: このマーケットプレイスのプラグインの PreToolUse �
 | 原因           | 原則プラグインの `hooks/lib/principle-guard.ts` は `REDIRECTS`（`>` など）を含むコマンドを書き込みとみなし、原則のパスを含めば標準エラーの破棄でも止める。原則プラグインは持ち主のセッションでしか直せない。 |
 | 避け方         | 原則プラグインの中身は Read、Glob、Grep ツールで読む。Bash を使うなら同じコマンドにリダイレクトを書かない。                                                                                                  |
 | 同じ型の誤検知 | run のパスを含むだけで grep まで止めていた gateway-guard を #499 で直した。ガード用フックは、パスが文字列に含まれるかではなく、書き込み操作の対象がそのパスかで判定する。                                    |
-| 根拠           | https://github.com/masseater/skills/pull/499                                                                                                                                                                 |
+| 根拠           | https://github.com/masseater/agent-plugins/pull/499                                                                                                                                                          |
 
 ## 新しいクラウドセッションの最初のメッセージでは、依存を import するフックが落ちる
 

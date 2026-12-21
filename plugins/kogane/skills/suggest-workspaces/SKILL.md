@@ -29,7 +29,7 @@ A workspace or dependency without a description is never suggested.
 ## Install
 
 ```sh
-claude plugin marketplace add masseater/skills
+claude plugin marketplace add masseater/agent-plugins
 claude plugin install kogane@masseater
 ```
 

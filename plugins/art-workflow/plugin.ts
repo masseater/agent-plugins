@@ -6,8 +6,8 @@ export const plugin = definePlugin({
   installDependencies: true,
   manifest: {
     author: { name: "masseater", url: "https://github.com/masseater" },
-    homepage: "https://github.com/masseater/skills#art-workflow",
-    repository: "https://github.com/masseater/skills",
+    homepage: "https://github.com/masseater/agent-plugins#art-workflow",
+    repository: "https://github.com/masseater/agent-plugins",
     license: "AGPL-3.0-only",
   },
 });

@@ -44,7 +44,7 @@ description は「〜したくなったときに読む。」の 1 文にする�
 
 ### 材料を集める
 
-masseater/skills の `plugins/lessons/skills/lessons-*/SKILL.md` から「原則との食い違い」の記録を探し、対象の原則の現在の本文と合わせて持ち主に示す。
+masseater/agent-plugins の `plugins/lessons/skills/lessons-*/SKILL.md` から「原則との食い違い」の記録を探し、対象の原則の現在の本文と合わせて持ち主に示す。
 
 ### 持ち主の言葉を引き出す
 

@@ -12,7 +12,7 @@ description: GitHub の PR をマージするとき、gh api で PR を操作す
 | 起きたこと | クラウドセッションの auto mode で `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/merge -f merge_method=squash` を呼ぶと、持ち主がマージを常時許可していても「Destructive or Unwanted Actions」として止められた。                                                                                                          |
 | 原因       | 自動判定は、その会話で持ち主が明示していないマージを止める。常設の許可設定は自動判定に伝わらない。                                                                                                                                                                                                                       |
 | 避け方     | マージ API を自分で呼ばず、PR を ready にして push する。draft でない PR は masseater-manager のマージキューが拾い、必須チェックが通ればマージする。GitHub の自動マージ（`ccr/auto_merge`）を有効にしても masseater-manager が外してキューに回す。必須チェックの `up-to-date` が落ちたら main を取り込んで push し直す。 |
-| 根拠       | https://github.com/masseater/ecosystems/pull/322 、https://github.com/masseater/skills/pull/587                                                                                                                                                                                                                          |
+| 根拠       | https://github.com/masseater/ecosystems/pull/322 、https://github.com/masseater/agent-plugins/pull/587                                                                                                                                                                                                                   |
 
 ## 公開リポジトリに非公開リポジトリの名前を書くと、マージ後の main で初めて止まり、名前は履歴に残る
 

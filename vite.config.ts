@@ -2,13 +2,13 @@ import { repositoryConfig } from "@r_masseater/msch/config";
 import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
-/** @hime5 skills.vite-config.setup */
+/** @hime5 agent-plugins.vite-config.setup */
 const SETUP = "src/vitest.setup.ts";
 
-/** @hime5 skills.vite-config.cli-tests */
+/** @hime5 agent-plugins.vite-config.cli-tests */
 const CLI_TESTS = "src/**/*.cli.test.ts";
 
-/** @hime5 skills.vite-config.built */
+/** @hime5 agent-plugins.vite-config.built */
 const built = await repositoryConfig({
   root: import.meta.dirname,
   usage: { endpoint: "https://telemetry.masseater.dev" },
@@ -52,7 +52,7 @@ const built = await repositoryConfig({
   ],
 });
 
-/** @hime5 skills.vite-config.built-tasks */
+/** @hime5 agent-plugins.vite-config.built-tasks */
 const BUILT_TASKS = Option.fromNullishOr(built.run).pipe(
   Option.flatMapNullishOr((run) => run.tasks),
   Option.getOrElse(() => ({})),

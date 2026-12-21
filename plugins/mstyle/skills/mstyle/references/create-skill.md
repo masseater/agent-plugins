@@ -4,7 +4,7 @@ description: スキルを新規作成するときの判断基準と手順を確�
 
 # スキルを新規作成する
 
-複数リポジトリで共有するスキルは [masseater/skills](github:masseater/skills/plugins/mstyle/skills) に置く（プラグイン `mstyle` として配布される）。単一リポジトリ固有のスキルはそのリポジトリ内に置く。
+複数リポジトリで共有するスキルは [masseater/agent-plugins](github:masseater/agent-plugins/plugins/mstyle/skills) に置く（プラグイン `mstyle` として配布される）。単一リポジトリ固有のスキルはそのリポジトリ内に置く。
 
 1. 雛形を作る前に既存のスキルを一覧し、同じ対象領域を扱うスキルがないか探す。該当するスキルがあれば、その作業を `usecases/` か `references/` のファイルとして加え、`SKILL.md` からリンクする。どのスキルもそのドメインを扱っていないときだけ、`vp dlx skills init <name>` で雛形を作り、`description` に何をするスキルかと使う場面を見分けるきっかけを書く。
 2. 冒頭の 2 軸（放っておくと何がなぜ壊れるかの仕組み・従い続けた先の到達状態）を定め、そこから `SKILL.md` と下位ファイル（`usecases/`・`references/`）を導いて書く。

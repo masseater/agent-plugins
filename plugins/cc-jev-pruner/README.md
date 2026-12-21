@@ -5,7 +5,7 @@ Claude のコンテキストを小さく保つプラグインである。OpenRou
 ## 入れ方
 
 ```sh
-claude plugin marketplace add masseater/skills
+claude plugin marketplace add masseater/agent-plugins
 claude plugin install cc-jev-pruner@masseater --config openrouter_api_key=YOUR_OPENROUTER_API_KEY
 ```
 

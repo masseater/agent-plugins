@@ -1,20 +1,20 @@
 import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 import { parseSync as parseAst } from "rolldown/utils";
 
-/** @hime5 skills.mod-vendor-vendor-imports.vendor-extension */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.vendor-extension */
 const VENDOR_EXTENSION = ".js";
-/** @hime5 skills.mod-vendor-vendor-imports.separator */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.separator */
 const SEPARATOR = "/";
-/** @hime5 skills.mod-vendor-vendor-imports.scope */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.scope */
 const SCOPE = "@";
-/** @hime5 skills.mod-vendor-vendor-imports.scope-directory */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.scope-directory */
 const SCOPE_DIRECTORY = "_";
-/** @hime5 skills.mod-vendor-vendor-imports.virtual-file */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.virtual-file */
 const VIRTUAL_FILE = "mod-vendor-input.tsx";
-/** @hime5 skills.mod-vendor-vendor-imports.start */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.start */
 const START = 0;
 
-/** @hime5 skills.mod-vendor-vendor-imports.imported-names */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.imported-names */
 export interface ImportedNames {
   readonly specifier: string;
   readonly names: readonly string[];
@@ -28,7 +28,7 @@ type AstExportDeclaration = Extract<AstStatement, { readonly type: "ExportNamedD
 type AstExportSpecifier = AstExportDeclaration["specifiers"][number];
 type AstName = AstExportSpecifier["local"];
 
-/** @hime5 skills.mod-vendor-vendor-imports.named */
+/** @hime5 agent-plugins.mod-vendor-vendor-imports.named */
 interface Named {
   readonly name: string;
   readonly isType: boolean;
