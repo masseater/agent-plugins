@@ -10,7 +10,7 @@ description: 依存更新 PR や放置 PR を引き取ってリリースまで�
 
 ## 更新マージと新機能取り込みの規則
 
-このスキルは実際にコードを変更し、PR 作成・`verify`・マージキュー投入まで自分でやり切る（サブエージェントは使わずメインセッションだけで完結させる。override やパッチなど上流逸脱の撤去は日次監査の領分なのでここでは扱わない）。
+このスキルは実際にコードを変更し、PR 作成・`verify`・マージキュー投入まで自分でやり切る（サブエージェントは使わずメインセッションだけで完結させる。override やパッチなど上流逸脱の撤去は日次監査の領分）。ただし更新 PR が逸脱のせいで通らないときは、下の「更新でパッチが使われなくなった PR」に従ってここで外す。
 
 ### 全オープン PR の処理とリリース確認
 
@@ -35,6 +35,12 @@ description: 依存更新 PR や放置 PR を引き取ってリリースまで�
 ### Renovate の PR
 
 Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめ、待ち合わせが要る組（msch・fallow・`@effect/tsgo` と tsrs）だけを別の PR にする。設定は `masseater/ecosystems` の `libs/msch/renovate.json` のプリセットにある。Renovate 自身は自動マージせず、手元の `verify` も回さず、`verify-renovate` を通ったものをキューが入れる。壊れたら、バージョンを戻さずに main で直す。
+
+### 更新でパッチが使われなくなった PR
+
+`patchedDependencies` のキーは版を含むため、Renovate がその版より先へ上げるとパッチがどのパッケージにも当たらなくなる。pnpm はこれを `ERR_PNPM_UNUSED_PATCH` で止めるので、Renovate は lockfile を作り直せない。Renovate は「Artifact update problem」のコメントを付け、`pnpm-workspace.yaml` だけを変えた PR を残す。lockfile が古い版のままなので、msch の `# exit:` 判定も撤退条件に届かず、放っておくと誰も気づかない。oxlint 1.97.0 のパッチでは、ecosystems・vpa・fu4・y8・h56m の更新が 12-15 から 6 日止まった。
+
+このコメントを見たら、main から自分のブランチを作って Renovate の差分を当てる。コメントに名前が出たパッチについて、`patchedDependencies` の行とパッチファイルを消す。`vp install` で lockfile を作り直し、差し替え PR にする。上げた先の版でも直っていない不具合なら、パッチは消さず新しい版向けに作り直し、キーと `# exit:` もその版へ合わせる。
 
 ### バージョンを下げない
 
