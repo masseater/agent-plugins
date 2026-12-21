@@ -1,5 +1,5 @@
 ---
-description: Claude Code のメモリ機能の仕様を確認するときに読む。
+description: Claude Code のメモリ機能やスキルの変数展開の仕様を確認するときに読む。
 ---
 
 # Claude Code
@@ -23,3 +23,7 @@ description: Claude Code のメモリ機能の仕様を確認するときに読�
 ## 強制
 
 `CLAUDE.md` と自動メモリはコンテキストにすぎない。必ず守らせたいルールは、モデルの判断を介さず固定イベントで走るフックか、クライアント側で強制される `permissions.deny` などの設定ルールで強制する。
+
+## スキル
+
+`${CLAUDE_SKILL_DIR}` は `SKILL.md` の本文では絶対パスに置き換わるが、`SKILL.md` から読ませる usecases などの `.md` では文字どおり残る。環境変数にもならず、Bash は「A variable in braces … can't be checked」で実行を拒む。スクリプトを動かすコマンドは `SKILL.md` に書く（2026-12-15、Claude Code 2.1.347 の `claude -p --plugin-dir` で実測）。

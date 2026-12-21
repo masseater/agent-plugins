@@ -27,6 +27,14 @@ Cloudflare 上のアプリを設計するときは、構成を決める前に Cl
 
 既定で有効にする。サイトは Alchemy の `Rum.Site` でホストごとに宣言し、`siteToken` をトークンとして渡す。ホストを管理するスタックには `adopt(true)` と `RemovalPolicy.protect()` を付け、計測データを残したまま既存のサイトを引き継ぐ。同じホストを共有する別のスタックは `Rum.Site.lookup({ host })` で読むだけにする。SSR アプリは `start.ts` で `CF_BEACON_TOKEN` から、静的サイトはビルド時に `VITE_CF_BEACON_TOKEN` から `<head>` へ埋め込む（ゾーン自動挿入は Workers の応答に適用されないため）。作成と更新に要る `Account Settings Write` は broker が deploy 権限に含めて CI に渡す。トークンをコードに書かず、API で手作業のサイトを作らない。
 
+## 権限とトークン
+
+Cloudflare の権限やトークンの確認を持ち主に投げない（持ち主の決定）。masseater-mcp の portal にある `cloudflare` サーバーでアカウントの実状態を読み、直し方も自分で決める。権限を推測で断定して持ち主に追加を頼まない。
+
+- このサーバーではトークン一覧の API が 403 になる。トークンの名前（権限が名前に入っている）と、そのトークンが実際に通した操作は監査ログ `/accounts/{id}/logs/audit` で見る。
+- API の 10000 `Authentication error` はトークンの失効だけでなく、権限が足りないときにも返る。
+- GitHub の `bootstrap` 環境の `CLOUDFLARE_API_TOKEN` は持ち主が手で管理していて、権限はコードにない。
+
 ## 全リソースの日本リージョン配置
 
 Alchemy の静的な日本リージョン指定は `msch` が検査する。Durable Object の `get()` に渡す `locationHint: "apac-ne"` は初回作成時のみ有効で、他地域に作られた場合は別名で作り直す必要がある。
