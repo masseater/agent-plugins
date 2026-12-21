@@ -86,6 +86,6 @@ argument-hint: "[学んだこと、整理の指示、または移行するスト
 
 持ち主の決定は別の置き場所を持たず、ルールの隣に置く。原則には日付を入れない。
 
-ツールごとの事実は、skills リポジトリが対応する Claude Code と claude.ai のものだけを持つ。ほかのツールには `AGENTS.md` やスキル、git フックで届く。
+ツールごとの事実は、agent-plugins リポジトリが対応する Claude Code と claude.ai のものだけを持つ。ほかのツールには `AGENTS.md` やスキル、git フックで届く。
 
 claude.ai の Instructions を作る手順や週次の記録を残す手順のように、持ち主のサービスに依存する手順は公開のスキルに置かない。
