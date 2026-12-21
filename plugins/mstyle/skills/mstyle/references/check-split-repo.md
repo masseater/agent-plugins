@@ -100,7 +100,7 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
 ## 4. 依存が最新か
 
 1. `vp outdated -r --format json` で、入っている版と npm の最新版の差を全部出す。
-2. 差のある項目ごとに、最新版の公開日時を `curl -s https://registry.npmjs.org/<名前> | jq -r '.time["<最新版>"]'` で引く。`pnpm-workspace.yaml` の `minimumReleaseAge` より新しい版は、待機中として充足にする。`minimumReleaseAgeExclude` にある名前は、公開から 1 日以内だけを待機中とみなす。
+2. 差のある項目ごとに、最新版の公開日時を `curl -s https://registry.npmjs.org/<名前> | jq -r '.time["<最新版>"]'` で引く。待機の長さは、`renovate.json` が extends するプリセットの `minimumReleaseAge` と、`pnpm-workspace.yaml` の `minimumReleaseAge` から読む。待機より新しい版は、待機中として充足にする。待機の除外にある名前は、公開から 1 日以内だけを待機中とみなす。
 3. `renovate.json` の `packageRules` に `allowedVersions` と理由の `description` がある据え置きは充足にする。
 4. 上流の固定 peer で上げられないものは、上流の `peerDependencies` を `curl` で示せれば充足にする。例は、msch が `@r_masseater/node-repo` を固定の版で要求する場合である。
 5. 残りは不足にし、上げる先の版を修正案に書く。
