@@ -28,7 +28,6 @@ allowBuilds:
 allowUnusedPatches: true
 patchedDependencies:
   effect@4.2.1: patches/effect-4.2.1.patch
-  fallow-type-aware@3.54.0: patches/fallow-type-aware-3.54.0.patch
 registry: https://npm.flatt.tech/
 PNPM_WORKSPACE
 }
