@@ -7,7 +7,7 @@ description: 持ち主の仕組み全体（ホロン）のどこに何を置く�
 
 AI は個々の依頼を 1 件ずつこなすだけで、同種の改善を仕組み全体のどこで回すべきかを見ないまま、目の前の作業へ場当たり的な修正を埋め込みがちである。持ち主 1 人に対して入れ子のホロンが同じ構造で自律的に回り、人への負担を最小限に抑えつつ、外側のホロンが局所最適を俯瞰して正す状態を保つ。
 
-全体図は [masseater.dev の apps/holons](https://github.com/masseater/masseater.dev/blob/8574d1c51150f000c7265c002a01a5ce33b2b7d3/apps/holons/public/index.html) を参照する。
+全体図は [portfolio の apps/holons](github:masseater/portfolio/apps/holons/public/index.html) を参照する。
 
 ## 大原則
 
