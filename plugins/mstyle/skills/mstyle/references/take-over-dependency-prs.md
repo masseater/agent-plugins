@@ -34,7 +34,7 @@ description: 依存更新 PR や放置 PR を引き取ってリリースまで�
 
 ### Renovate の PR
 
-Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめ、待ち合わせが要る組（msch・fallow・`@effect/tsgo` と tsrs）だけを別の PR にする。設定は `masseater/ecosystems` の `libs/msch/renovate.json` のプリセットにある。Renovate 自身は自動マージせず、手元の `verify` も回さず、`verify-renovate` を通ったものをキューが入れる。壊れたら、バージョンを戻さずに main で直す。
+Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめ、待ち合わせが要る組（msch・fallow・`@effect/tsgo` と tsrs）だけを別の PR にする。設定は `masseater/msch` の `libs/msch/renovate.json` のプリセットにある。Renovate 自身は自動マージせず、手元の `verify` も回さず、`verify-renovate` を通ったものをキューが入れる。壊れたら、バージョンを戻さずに main で直す。
 
 ### 更新でパッチが使われなくなった PR
 

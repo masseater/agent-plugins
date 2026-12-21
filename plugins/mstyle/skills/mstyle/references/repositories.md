@@ -4,19 +4,62 @@ description: 各リポジトリの役割とコードの置き場所を確認す�
 
 # リポジトリの役割と置き場所
 
-公開している masseater のリポジトリについて、何をどこに置くかはこの表だけで決める。各リポジトリの `AGENTS.md` にはこの表を言い換えず、そのリポジトリ固有の決まりだけを書く。
+公開している masseater のリポジトリについて、何をどこに置くかはこの一覧だけで決める。各リポジトリの `AGENTS.md` にはこの一覧を言い換えず、そのリポジトリ固有の決まりだけを書く。
 
-| リポジトリ                    | 置くもの                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 置かないもの（置き先）                                                                                                                                                                                      |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `masseater.dev`               | 持ち主が動かすソフトウェアのすべて。サイト、Worker、切り出していないデスクトップアプリ、インフラと Cloudflare のスタック、それらだけが使うライブラリ。持ち主のサービスの CLI やクライアントで、サービスと一緒に変わるもの（Claude Code プラグインを含む。例 `watashi`）                                                                                                                                                                                                                                                                                                                 | ほかのリポジトリが npm で使う道具とライブラリ（ecosystems）。どのリポジトリでも使う Claude のスキルやフック（agent-plugins）                                                                                |
-| `ecosystems`                  | ほかのリポジトリが npm で使う `@r_masseater/*`。リポジトリ検査 `msch`、語彙検査 `hime5`、リンターのエンジンとプリセット、`.fumx` パーサー、プラグイン定義 `agent-effect-plugins`、共有ライブラリ（Node.js のリポジトリ道具 `node-repo`、Workers の OpenTelemetry `workers-otel`、React の UI `react-ui`、デスクトップアプリ `desktop-shell`）。全リポジトリが呼ぶ composite action と再利用ワークフロー                                                                                                                                                                                 | Cloudflare のリソースとデプロイ（masseater.dev）。Claude のフック、スキル、原則（agent-plugins）。masseater.dev への依存                                                                                    |
-| 切り出したリポジトリ          | 1 つのアプリ、サービス、公開先を、masseater.dev から独立させたもの（例 `mirucord`、`konomi`、`yogoto`、`shirushi`、`yohaku`、`yakusu`、`fushi`、`aredoko`、Slay the Spire 2 の Mod と MCP の `sts2`、音楽プラグインの `pod-rattle`、Zenn の記事を置く `zenn`）。デスクトップアプリの共通部品（crate を含む）は ecosystems の `@r_masseater/desktop-shell` から npm で受け取る。切り出すのは <skill:mstyle-principles#principle-split-on-facts> の「独立リポジトリへの分割」の事実を満たすときだけで、共有できる部分が残っておらず、実測でモノレポに置く負担になっていることの両方が要る | そのアプリ以外のもの。共有ライブラリ（ecosystems）。Claude のスキルやフック（agent-plugins）。ほかのリポジトリにも共通する検査（msch）                                                                      |
-| `agent-plugins`               | Claude Code のプラグインのすべて。スキル、フック、Mod、エージェント、原則（`mstyle-principles`）、落とし穴（`lessons`）。どのリポジトリ向けでもここに置く                                                                                                                                                                                                                                                                                                                                                                                                                               | プラグインが共有するコード（ecosystems の `@r_masseater/node-repo/plugin-kit`）。1 つのリポジトリ固有の検査（そのリポジトリ）。持ち主のサービスやアカウントに依存する手順（サービスと一緒に masseater.dev） |
-| `awesome-effect-ts-libraries` | Effect 4 のモジュールとパッケージを用途別にまとめた一覧（`catalog.json`）、その整合チェック、一覧から描き出す README とプラグイン、Claude が毎週一覧を直すワークフロー。スキルを一覧の隣に置くのは持ち主が選んだ例外である                                                                                                                                                                                                                                                                                                                                                              | 一覧と関係のない Claude のスキルやフック（agent-plugins）。共有ライブラリ（ecosystems）                                                                                                                     |
+## 基盤の 4 リポジトリ
+
+| リポジトリ                    | 置くもの                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 置かないもの（置き先）                                                                                                                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `masseater.dev`               | 持ち主の基盤と、切り出していないソフトウェア。Cloudflare のアカウントとゾーンのスタック（`infra/cloudflare-account`）、GitHub のリポジトリ設定・資格情報ブローカー・マージキュー（`infra/repositories`）、MCP とホロン、CI と費用の計測・日次の点検（`tools/`）、切り出していない Worker とサイト。持ち主のサービスの CLI やクライアントで、サービスと一緒に変わるもの（Claude Code プラグインを含む。例 `watashi`）。持ち主の issue                                                                                   | ほかのリポジトリが npm で使う道具とライブラリ（ecosystems と、切り出した各リポジトリ）。どのリポジトリでも使う Claude のスキルやフック（agent-plugins）。独立したリポジトリを持つアプリとサイト（切り出し先） |
+| `ecosystems`                  | ほかのリポジトリが npm で使う `@r_masseater/*` のうち、独立したリポジトリを持たない共有ライブラリ。Node.js のリポジトリ道具（`node-repo`、`repo-kit`、`quinvaro`）、Workers の OpenTelemetry（`workers-otel`、`workers-tracing`、`web-vitals-flow`）、React の UI（`react-ui`、`ui-gallery`）、デスクトップアプリの共通部品（`desktop-shell`）、プラグイン定義 `agent-effect-plugins`、スキルの文書化と Markdown 方言（`intent-book`、`mdlct`）、`tako` など。全リポジトリが呼ぶ composite action と再利用ワークフロー | Cloudflare のリソースとデプロイ（masseater.dev）。Claude のフック、スキル、原則（agent-plugins）。独立したリポジトリを持つ検査・リンター・アプリ（切り出し先）。masseater.dev への依存                        |
+| `agent-plugins`               | Claude Code のプラグインのすべて。スキル、フック、Mod、エージェント、原則（`mstyle-principles`）、落とし穴（`lessons`）。どのリポジトリ向けでもここに置く                                                                                                                                                                                                                                                                                                                                                              | プラグインが共有するコード（ecosystems の `@r_masseater/node-repo/plugin-kit`）。1 つのリポジトリ固有の検査（そのリポジトリ）。持ち主のサービスやアカウントに依存する手順（サービスと一緒に masseater.dev）   |
+| `awesome-effect-ts-libraries` | Effect 4 のモジュールとパッケージを用途別にまとめた一覧（`catalog.json`）、その整合チェック、一覧から描き出す README とプラグイン、Claude が毎週一覧を直すワークフロー。スキルを一覧の隣に置くのは持ち主が選んだ例外である                                                                                                                                                                                                                                                                                             | 一覧と関係のない Claude のスキルやフック（agent-plugins）。共有ライブラリ（ecosystems）                                                                                                                       |
+
+## 切り出したリポジトリ
+
+1 つのアプリ、サービス、ツール、公開先を、masseater.dev や ecosystems から独立させたものである。切り出すのは <skill:mstyle-principles#principle-split-on-facts> の「独立リポジトリへの分割」の事実を満たすときだけで、共有できる部分が残っておらず、実測でモノレポが負担になっていることの両方が要る。どのリポジトリも、共有ライブラリ（ecosystems）と検査（msch）を npm から受け取る。ディレクトリ名と npm の名前は一致させる（`libs/<名前>` が `@r_masseater/<名前>`）。
+
+```text
+検査とツールチェーン
+├─ msch                    リポジトリ検査。ほかの検査を有効にして、共有の Oxlint プリセットを配る
+├─ vpa                     vite.config.ts に commitlint・textlint・fallow・attw・git フック・スキルを入れる土台と、リンターが共有するフレーム
+├─ hime5                   TypeScript の定数と型の概念検査
+├─ y8                      Markdown のリンター
+├─ fu4                     GitHub Actions のリンター
+├─ wism                    ファイルの置き場所と依存の構造リンター
+├─ h56m                    秘密のスキャナー
+├─ oxlint-typed-rules      型情報を読む oxlint ルール（TanStack・React・Drizzle の ESLint ルールを含む）
+└─ oxlint-plugin-decision  平易な英語の問いに判断モデルが答える oxlint ルール
+
+基盤とアプリ
+├─ plover                  Effect UI のフルスタック基盤（Cloudflare Workers）と、それを使うアプリの共有ライブラリ（cloudflare-site・d1-test・like-pattern・og-card）、Worker のログ読み取り
+├─ portfolio               masseater.dev のサイト本体（blog・Slog・プロジェクト一覧）と、同じドメインの Nikogori・Holons
+├─ fumx                    .fumx の曲の形式。読み取り、MIDI と Ableton Live Set の変換、言語サーバー、音楽リンター
+├─ rpp-kit                 REAPER のプロジェクトファイルを TypeScript で読む
+├─ fushi                   曲のコード進行とミックスの癖を調べるデスクトップアプリ
+├─ aredoko                 見た目と自然言語でアセットを探す Unity エディタ拡張
+├─ mirucord                Discord を読み取り専用で検索する MCP サーバー
+├─ sts2                    Slay the Spire 2 の Mod と MCP サーバー
+├─ pod-rattle              VST3 と CLAP のシンセ
+└─ zenn                    Zenn の記事
+
+サイトと実験
+├─ sashi                   欲しいものの代わりに指し示す参考例の棚
+├─ labs                    React を使わない小さな実験ページ
+├─ mosaic                  動画のサムネイルで描くモザイクアート
+├─ decision-bench          日本語の判断モデルの比較
+├─ ocr-decide              請求書と領収書の OCR と判断モデルによる読み取り
+├─ med-db                  ニコニコのメドレーと合作の曲・動画の DB
+├─ seikin-dance            セイキンダンスの動画とポーズデータの作成ツール
+└─ ai-produced             ボカロ P の工程で AI が曲を作れるかの実験
+
+アーカイブ済み（本番とデータは消してあり、書き込まない）
+└─ konomi・yohaku・yogoto・yakusu・shirushi・kikite・ai-produced-site
+```
+
+切り出したリポジトリに置くのはそのアプリやツールだけである。共有ライブラリは ecosystems、Claude のスキルやフックは agent-plugins、ほかのリポジトリにも共通する検査は msch に置く。
 
 ## 迷いやすい境目
-
-切り出したリポジトリでも、下の境目は変わらない。Claude の拡張は agent-plugins、共有ライブラリは ecosystems、複数のリポジトリに共通する検査は msch に置き、切り出したリポジトリはそれらを npm とプラグインで使う。
 
 Claude のスキル、フック、Mod、エージェント、ルールは、特定のリポジトリのためのものでも agent-plugins のプラグインに置き、リポジトリでプラグインを有効にする。リポジトリの `.claude/` に置いてよいのは、プラグインを有効にする `settings.json` だけである。
 
@@ -30,11 +73,11 @@ Claude のスキル、フック、Mod、エージェント、ルールは、特�
 
 複数のリポジトリに共通する検査は msch に置く。1 つのリポジトリ固有の検査はそのリポジトリに置いて `verify` から回し、msch には入れない。どちらも Claude のフックには書かない。検査の理由が形式やツールの振る舞いなら、その形式のエンジン（fu4、y8、wism など）に置き、msch はそれを有効にする。
 
-新しいリポジトリは、作業中のクラウドセッションから `gh api user/repos -f name=<名前> -F private=true` で作る。その ID はすぐ masseater.dev の IaC の `PUBLISHES` に足して public にする。クラウドの GitHub 接続は private でしか作れず、GitHub App のトークンは個人アカウントにリポジトリを作れない。セッションが設定したリポジトリに縛られていて 403 になるときは、作れるセッション（コーディネーター）に空の private リポジトリを作って ID を渡してもらう。作ったあとの設定や公開、アーカイブは masseater.dev の `infra/repositories/alchemy.github.ts` で管理し、持ち主に手作業を頼まない。
+新しいリポジトリの作り方と、設定や公開、アーカイブの管理は [リポジトリを作る](../usecases/create-repo.md) に従う。
 
 公開リポジトリには、非公開リポジトリの名前（リポジトリ ID で指す）、持ち主のメールアドレス、歌や元映像のような他人の著作物を置かない。著作物は、他人の作品を引用するために存在すると自分の `AGENTS.md` に書いたワークスペースだけが例外である。
 
-依存の向きは `masseater.dev → ecosystems` の片方向である。masseater.dev のものを ecosystems から使いたくなったら、ecosystems へ移す。
+依存の向きは、masseater.dev と切り出したアプリから ecosystems と切り出したツールへの片方向である。ecosystems とツールのリポジトリは masseater.dev に依存しない。masseater.dev のものをそれらから使いたくなったら、ecosystems か使う側のツールへ移す。
 
 ## 名前を付ける
 

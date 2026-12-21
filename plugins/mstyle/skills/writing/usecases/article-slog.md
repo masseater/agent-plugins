@@ -4,7 +4,7 @@ description: Slog の記事を英語で書き、PLaMo で訳して公開する�
 
 # Slog の記事を英語で書き、PLaMo で訳して公開する
 
-Slog は持ち主の事前確認なしで公開されるため、AI が記憶で数値を埋めたり直接日本語を書いたりすると、誤情報や非公開の名称、AI 特有の不自然な日本語がそのまま表に出る。執筆当日の一次資料や実機ですべての事実を裏取りして非公開情報を除き、英語原文を PLaMo で訳した自然な日本語として `masseater.dev` の `content/slogs/<slug>.md` に公開する。書式は[ポートフォリオの AGENTS.md](github:masseater/masseater.dev/apps/portfolio/AGENTS.md) に従う。
+Slog は持ち主の事前確認なしで公開されるため、AI が記憶で数値を埋めたり直接日本語を書いたりすると、誤情報や非公開の名称、AI 特有の不自然な日本語がそのまま表に出る。執筆当日の一次資料や実機ですべての事実を裏取りして非公開情報を除く。英語原文は PLaMo で訳し、自然な日本語として masseater/portfolio の `apps/portfolio/content/slogs/<slug>.md` に公開する。書式は[ポートフォリオの AGENTS.md](github:masseater/portfolio/apps/portfolio/AGENTS.md) に従う。
 
 ## 3 コミット構成と公開までの決まり
 

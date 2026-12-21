@@ -4,7 +4,7 @@ description: masseater.dev に載せる記事の置き場所と書式を確認�
 
 # masseater.dev での置き場所と書式
 
-[`apps/portfolio/AGENTS.md`](github:masseater/masseater.dev/apps/portfolio/AGENTS.md) も読むこと。
+サイトの実体は [masseater/portfolio](github:masseater/portfolio) にあり、以下のパスはそのリポジトリのものである。[`apps/portfolio/AGENTS.md`](github:masseater/portfolio/apps/portfolio/AGENTS.md) も読むこと。
 
 | 対象                                                      | 置き場所                                                                                 | 文体・検査                      |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------- |

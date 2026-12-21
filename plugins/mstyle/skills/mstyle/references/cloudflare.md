@@ -4,7 +4,7 @@ description: Cloudflare にデプロイするリポジトリのオリジン配�
 
 # Cloudflare にデプロイするリポジトリ
 
-Workers Paid プランを前提に設計してよい。クラウド認証は Alchemy プロファイルで管理し、Bot Fight Mode は使わない。`masseater.dev` ゾーンの WAF カスタムルールと Logpush ジョブは `masseater/masseater.dev` だけが所有する。他のリポジトリでは上書きの競合を防ぐため `OWNED_ZONE` を `Option.none()` のままにする。`APP_NAME` やスタック名を変えるとリソースが作り直される。
+Workers Paid プランを前提に設計してよい。クラウド認証は Alchemy プロファイルで管理し、Bot Fight Mode は使わない。`masseater.dev` ゾーンの WAF カスタムルール・Logpush ジョブ・DNS は `masseater/masseater.dev` の `infra/cloudflare-account` だけが所有する。切り出したアプリのスタックはゾーン全体に及ぶ資源を持たない。`APP_NAME` やスタック名を変えるとリソースが作り直される。
 
 ## 設計の見直し
 
