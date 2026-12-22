@@ -11,29 +11,41 @@ AI は中身の Markdown と目次構成だけを書き、どの資料も共通�
 
 ## 原稿の構成
 
-資料ごとにスクラッチパッドか作業ディレクトリの下にディレクトリを作り、`SUMMARY.md` と各ページの `.md` を置く。
+資料ごとにスクラッチパッドか作業ディレクトリの下にディレクトリを作り、目次の `outline.ts` と各ページの `.md` を置く。
 
-```markdown
-# 資料の名前
+```ts
+import { outline } from "@r_masseater/calduren";
 
-## グループの名前
-
-- [概要](overview.md)
-  - [詳細](overview/detail.md)
-- [手順](steps.md)
+export default outline({
+  title: "資料の名前",
+  groups: [
+    {
+      title: "グループの名前",
+      pages: [
+        {
+          title: "概要",
+          file: "overview.md",
+          pages: [{ title: "詳細", file: "overview/detail.md" }],
+        },
+        { title: "手順", file: "steps.md" },
+      ],
+    },
+  ],
+});
 ```
 
 | 対象             | 仕様と間違いやすい点                                                                                                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 先頭のページ     | `SUMMARY.md` 最上段のページが `index.html`（Artifact 本体）になるため、最初に読むページを一番上に置く                                                                                               |
+| 目次             | 実行されず読み取られるだけなので、変数、展開、`outline` 以外の呼び出しは使えない。グループの `title` は省ける。書ける形は `bunx @r_masseater/calduren guide` で確かめる                             |
+| 先頭のページ     | 目次の最上段のページが `index.html`（Artifact 本体）になるため、最初に読むページを一番上に置く                                                                                                      |
 | 各ページの見出し | `# ページの名前` で始める。`##` と `###` が右側の目次「このページ」に並ぶため、見出しは目次として通る語句にする                                                                                     |
 | 使える記法       | GFM（表、箇条書き、番号付きリスト、コードブロック、リンク、画像）、`mermaid` コードブロック、`> [!NOTE\|TIP\|IMPORTANT\|WARNING\|CAUTION]` だけを使う。生の HTML は文字のまま表示されるため書かない |
-| ページ間リンク   | `.md` の相対パスで書く。公開後の HTML 名へ自動で変換され、`SUMMARY.md` に載っていないページへのリンクはビルドエラーになる                                                                           |
+| ページ間リンク   | `.md` の相対パスで書く。公開後の HTML 名へ自動で変換され、目次に載っていないページへのリンクはビルドエラーになる                                                                                    |
 
 ## ビルドと公開
 
 ```sh
-node ${CLAUDE_SKILL_DIR}/scripts/build.ts <資料のディレクトリ> <出力先>
+bunx @r_masseater/calduren pages <資料のディレクトリ>/outline.ts <出力先>
 ```
 
 出力された JSON の `file_path` と `files` をそのまま Artifact の publish に渡す。手直しするときは Markdown を編集して同じ `<出力先>` にビルドし直し、別 URL にならないよう同じ `file_path` で再度 publish する。
