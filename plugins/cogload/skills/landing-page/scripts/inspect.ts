@@ -1,13 +1,8 @@
 import { Effect } from "effect";
 
-import type {
-  BrowserPage,
-  EvalElement,
-  Viewport,
-} from "#/skills/gitbook-slides/scripts/browser.ts";
-import { browserCall } from "#/skills/gitbook-slides/scripts/browser.ts";
-
 import type { ViewportKind } from "./audit.ts";
+import type { BrowserPage, EvalElement, Viewport } from "./browser.ts";
+import { browserCall } from "./browser.ts";
 import type { RawDomNode } from "./dom-snapshot.ts";
 import { snapshotFromDom } from "./dom-snapshot.ts";
 

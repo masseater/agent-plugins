@@ -2,24 +2,19 @@ import { createRequire } from "node:module";
 
 import { Effect, Predicate, Schema } from "effect";
 
-/** @hime5 cogload.gitbook-slides.browser.viewport */
+/** @hime5 cogload.landing-page.browser.viewport */
 export interface Viewport {
   readonly width: number;
   readonly height: number;
 }
 
-/** @hime5 cogload.gitbook-slides.browser.shot */
-export interface Shot {
-  readonly screenshot: () => Promise<Uint8Array>;
-}
-
-/** @hime5 cogload.gitbook-slides.browser.eval-child-node */
+/** @hime5 cogload.landing-page.browser.eval-child-node */
 export interface EvalChildNode {
   readonly nodeType: number;
   readonly textContent: string | null;
 }
 
-/** @hime5 cogload.gitbook-slides.browser.eval-rect */
+/** @hime5 cogload.landing-page.browser.eval-rect */
 export interface EvalRect {
   readonly top: number;
   readonly bottom: number;
@@ -27,7 +22,7 @@ export interface EvalRect {
   readonly height: number;
 }
 
-/** @hime5 cogload.gitbook-slides.browser.eval-computed-style */
+/** @hime5 cogload.landing-page.browser.eval-computed-style */
 export interface EvalComputedStyle {
   readonly display: string;
   readonly visibility: string;
@@ -47,7 +42,7 @@ export interface EvalComputedStyle {
   readonly borderLeftColor: string;
 }
 
-/** @hime5 cogload.gitbook-slides.browser.eval-element */
+/** @hime5 cogload.landing-page.browser.eval-element */
 export interface EvalElement {
   readonly tagName: string;
   readonly id: string;
@@ -69,42 +64,32 @@ export interface EvalElement {
   };
 }
 
-/** @hime5 cogload.gitbook-slides.browser.browser-locator */
+/** @hime5 cogload.landing-page.browser.browser-locator */
 export interface BrowserLocator {
-  readonly all: () => Promise<readonly Shot[]>;
   readonly evaluate: <Result, Arg>(
     fn: (element: EvalElement, arg: Arg) => Result,
     arg: Arg,
   ) => Promise<Result>;
 }
 
-/** @hime5 cogload.gitbook-slides.browser.browser-page */
+/** @hime5 cogload.landing-page.browser.browser-page */
 export interface BrowserPage {
   readonly goto: (url: string, options: { readonly waitUntil: "networkidle" }) => Promise<unknown>;
-  readonly emulateMedia: (options: { readonly media: "print" | "screen" }) => Promise<void>;
   readonly locator: (selector: string) => BrowserLocator;
   readonly setViewportSize: (size: Viewport) => Promise<void>;
-  readonly setContent: (html: string) => Promise<void>;
   readonly screenshot: (options: {
     readonly path: string;
     readonly fullPage: boolean;
   }) => Promise<unknown>;
-  readonly pdf: (options: {
-    readonly path: string;
-    readonly width: string;
-    readonly height: string;
-    readonly printBackground: boolean;
-    readonly preferCSSPageSize: boolean;
-  }) => Promise<unknown>;
 }
 
-/** @hime5 cogload.gitbook-slides.browser.browser */
+/** @hime5 cogload.landing-page.browser.browser */
 interface Browser {
   readonly newPage: (options: { readonly viewport?: Viewport }) => Promise<BrowserPage>;
   readonly close: () => Promise<void>;
 }
 
-/** @hime5 cogload.gitbook-slides.browser.playwright */
+/** @hime5 cogload.landing-page.browser.playwright */
 interface Playwright {
   readonly chromium: { readonly launch: () => Promise<Browser> };
 }
@@ -145,14 +130,4 @@ export const pageScoped = Effect.fn(function* pageScoped(viewport: Viewport) {
     (opened) => browserCall(() => opened.close()).pipe(Effect.ignore()),
   );
   return yield* browserCall(() => browser.newPage({ viewport }));
-});
-
-/** @hime5 cogload.gitbook-slides.browser.slide */
-export const SLIDE = { width: 1920, height: 1080 } as const;
-
-export const printedDeck = Effect.fn(function* printedDeck(htmlPath: string) {
-  const page = yield* pageScoped(SLIDE);
-  yield* browserCall(() => page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" }));
-  yield* browserCall(() => page.emulateMedia({ media: "print" }));
-  return page;
 });

@@ -13,12 +13,11 @@ import {
 } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { requireFile } from "#/skills/gitbook-pages/scripts/links.ts";
-import type { BrowserPage, Viewport } from "#/skills/gitbook-slides/scripts/browser.ts";
-import { browserCall, pageScoped } from "#/skills/gitbook-slides/scripts/browser.ts";
-
 import { auditSnapshots } from "./audit.ts";
 import type { Finding, ViewportKind } from "./audit.ts";
+import type { BrowserPage, Viewport } from "./browser.ts";
+import { browserCall, pageScoped } from "./browser.ts";
+import { requireFile } from "./files.ts";
 import { DESKTOP, MOBILE, inspectViewport } from "./inspect.ts";
 
 /** @hime5 cogload.landing-page.check-lp.version */
@@ -55,11 +54,10 @@ const isUrlTarget = (target: string): boolean =>
   Str.startsWith("file://")(target);
 
 const targetUrlOf = Effect.fn(function* targetUrlOf(target: string) {
-  const path = yield* Path.Path;
   if (isUrlTarget(target)) {
     return target;
   }
-  const resolved = yield* requireFile(path.resolve(target), `${target} does not exist`);
+  const resolved = yield* requireFile(target);
   return pathToFileURL(resolved).href;
 });
 
@@ -67,10 +65,7 @@ const readDesign = Effect.fn(function* readDesign(designFlag: Option.Option<stri
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   if (Option.isSome(designFlag)) {
-    const file = yield* requireFile(
-      path.resolve(designFlag.value),
-      `${designFlag.value} does not exist`,
-    );
+    const file = yield* requireFile(designFlag.value);
     return yield* fs.readFileString(file);
   }
   const local = path.resolve("DESIGN.md");

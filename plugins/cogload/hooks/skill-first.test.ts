@@ -95,7 +95,7 @@ test("a skill loaded through the Skill tool counts when skill.prompt never reach
 });
 
 /** @hime5 cogload.hooks.skill-first.test.build */
-const BUILD = "node /plugins/cogload/skills/gitbook-slides/scripts/build.ts deck out --pdf";
+const BUILD = "bunx @r_masseater/calduren slides deck/outline.ts out --pdf";
 /** @hime5 cogload.hooks.skill-first.test.slide-skills */
 const SLIDE_SKILLS = pipe(
   COMMAND_RULES,

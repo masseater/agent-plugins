@@ -1,12 +1,12 @@
 <section>
-  <h2>build.ts が原稿を単一 HTML と PDF に束ね、preview.ts で描画崩れを検査する</h2>
+  <h2>calduren slides が原稿を単一 HTML と PDF に束ね、calduren preview で描画崩れを検査する</h2>
   <figure>
     <svg
       viewBox="0 0 1664 560"
       width="1664"
       height="560"
       role="img"
-      aria-label="原稿ファイル群から build.ts が単一 HTML と PDF と通し原稿を生成し、preview.ts で一覧画像を書き出して目視検査する流れ"
+      aria-label="原稿ファイル群から calduren slides が単一 HTML と PDF と通し原稿を生成し、calduren preview で一覧画像を書き出して目視検査する流れ"
     >
       <defs>
         <marker
@@ -54,7 +54,7 @@
           stroke="#cbd5e1"
           stroke-width="2"
         />
-        <text x="80" y="202" font-size="30" font-weight="600" fill="#0f172a">SUMMARY.md</text>
+        <text x="80" y="202" font-size="30" font-weight="600" fill="#0f172a">outline.ts</text>
         <rect
           x="52"
           y="254"
@@ -107,13 +107,15 @@
           stroke="#d97706"
           stroke-width="4"
         />
-        <text x="530" y="208" font-size="36" font-weight="800" fill="#92400e">build.ts --pdf</text>
+        <text x="530" y="208" font-size="36" font-weight="800" fill="#92400e">slides --pdf</text>
         <text x="530" y="262" font-size="26" font-weight="600" fill="#78350f">
           資産を単一ファイルへ埋め込む
         </text>
 
         <rect x="490" y="346" width="470" height="146" rx="20" fill="#0f172a" />
-        <text x="530" y="410" font-size="34" font-weight="800" fill="#fbbf24">preview.ts</text>
+        <text x="530" y="410" font-size="34" font-weight="800" fill="#fbbf24">
+          calduren preview
+        </text>
         <text x="530" y="458" font-size="26" font-weight="600" fill="#e2e8f0">
           全枚タイルで描画崩れを検査
         </text>
@@ -175,8 +177,8 @@
   </figure>
   <aside class="notes">
     <p>
-      build.ts に --pdf を渡すと、Artifact 用の単一 HTML と添付用の
-      PDF、さらにスピーカーノートの通し原稿が一度に出ます。公開前に preview.ts
+      calduren slides に --pdf を渡すと、Artifact 用の単一 HTML と添付用の
+      PDF、さらにスピーカーノートの通し原稿が一度に出ます。公開前に calduren preview
       で全枚の一覧画像を書き出し、文字の接触や折り返し崩れを目で確かめます。
     </p>
   </aside>

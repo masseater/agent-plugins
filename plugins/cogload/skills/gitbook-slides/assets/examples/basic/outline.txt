@@ -1,0 +1,16 @@
+import { outline } from "@r_masseater/calduren";
+
+export default outline({
+  title: "1 枚 1 ページのスライド",
+  groups: [
+    { pages: [{ title: "表紙", file: "cover.html" }] },
+    {
+      title: "仕組み",
+      pages: [
+        { title: "置くファイル", file: "files.html" },
+        { title: "ビルドの流れ", file: "build.html" },
+      ],
+    },
+    { title: "運用", pages: [{ title: "発表と配布", file: "present.html" }] },
+  ],
+});

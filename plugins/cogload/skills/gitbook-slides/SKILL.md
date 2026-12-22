@@ -11,16 +11,21 @@ description: スライドを 1 枚 1 ページの GitBook 風単一 HTML に組�
 
 ## 原稿の構成
 
-スクラッチパッドか作業ディレクトリの下にデッキのディレクトリを作り、`SUMMARY.md`、各スライドの `.html`、`deck.css` を置く。動く見本と一覧の `preview.png` は [assets/examples/](assets/examples/) に置いてある。
+スクラッチパッドか作業ディレクトリの下にデッキのディレクトリを作り、目次の `outline.ts`、各スライドの `.html`、`deck.css` を置く。動く見本と一覧の `preview.png` は [assets/examples/](assets/examples/) に置いてある。
 
-```markdown
-# デッキの名前
+```ts
+import { outline } from "@r_masseater/calduren";
 
-- [表紙](cover.html)
-
-## グループの名前
-
-- [目次に出す短い見出し](problem.html)
+export default outline({
+  title: "デッキの名前",
+  groups: [
+    { pages: [{ title: "表紙", file: "cover.html" }] },
+    {
+      title: "グループの名前",
+      pages: [{ title: "目次に出す短い見出し", file: "problem.html" }],
+    },
+  ],
+});
 ```
 
 ```html
@@ -45,10 +50,10 @@ description: スライドを 1 枚 1 ページの GitBook 風単一 HTML に組�
 ## ビルド・目視検査・受け渡し
 
 ```sh
-node ${CLAUDE_SKILL_DIR}/scripts/build.ts <デッキのディレクトリ> <出力先> --pdf
-node ${CLAUDE_SKILL_DIR}/scripts/preview.ts <デッキのディレクトリ> preview.png
+bunx @r_masseater/calduren slides <デッキのディレクトリ>/outline.ts <出力先> --pdf
+bunx @r_masseater/calduren preview <デッキのディレクトリ>/outline.ts preview.png
 ```
 
-ビルドが通っても描画の崩れまでは防げない。渡す前に必ず `preview.ts` で書き出した一覧画像を目で確かめ、SVG ラベルと枠線の接触、はみ出し、表セルの 1〜2 文字だけの折り返し、見出しの不自然な改行を直す。
+ビルドが通っても描画の崩れまでは防げない。渡す前に必ず `preview` で書き出した一覧画像を目で確かめ、SVG ラベルと枠線の接触、はみ出し、表セルの 1〜2 文字だけの折り返し、見出しの不自然な改行を直す。
 
 ビルドが出力する JSON の `file_path` を Artifact に publish し、更新時も同じ出力先と `file_path` を保つ。Artifact の画面からは印刷できないため、`--pdf` で出力した `slides.pdf` を直接添付する。JSON の `script` には全ノートの通し原稿が入るため、Artifact のリンク、PDF、読み上げ原稿の 3 点を揃えて渡す。
