@@ -1,4 +1,4 @@
-import { choose, onlyIf } from "./choose.js";
+import { choose, onlyIf } from "./index.js";
 import { chunkBoundary, joinPieces, linesOf, piecesIn, protectedLines } from "./output-chunks.js";
 import type { OutputChunk, Piece } from "./output-chunks.js";
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";

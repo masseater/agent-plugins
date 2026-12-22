@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import {
   Array as Arr,
   Console,
@@ -242,4 +242,4 @@ const command = Command.make(
   lint,
 );
 
-command.pipe(Command.run({ version: VERSION }), runMain("art-workflow"));
+start({ version: VERSION }, { command });

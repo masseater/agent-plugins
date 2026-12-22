@@ -1,14 +1,14 @@
-import { runMainWith } from "@r_masseater/node-repo/node-main";
-import { Console, Duration, Effect, Option, Runtime, Schema } from "effect";
+import { start } from "@r_masseater/node-repo/command";
+import { Console, Duration, Effect, Layer, Option, Runtime, Schema } from "effect";
 import { Command, Flag } from "effect/cli";
 import { Digest } from "effect/crypto";
 
-import { serverCommand, settingsIn } from "#/hooks/lib/config.ts";
-import { isActive, openStore } from "#/hooks/lib/hook.ts";
+import { serverCommand, serverUrl } from "#/hooks/lib/config.ts";
+import { isActive } from "#/hooks/lib/hook.ts";
 import { isServerUp } from "#/hooks/lib/plamo.ts";
 import { installRuntime } from "#/hooks/lib/runtime.ts";
 import { ensureServer } from "#/hooks/lib/server.ts";
-import { clearHistory, setOn } from "#/hooks/lib/store.ts";
+import { clearHistory, sessions, setOn } from "#/hooks/lib/store.ts";
 
 /** @hime5 plamo-ja.display-mode.plamo-ja.version */
 const VERSION = "0.0.0";
@@ -31,16 +31,11 @@ class Unsupported extends taggedError<Unsupported, { readonly brand: unique symb
 /** @hime5 plamo-ja.display-mode.plamo-ja.session-flags */
 const sessionFlags = {
   session: Flag.String("session").pipe(Flag.withDescription("The Claude Code session ID")),
-  data: Flag.Directory("data").pipe(
-    Flag.withDescription("The plamo-ja data directory"),
-    Flag.optional,
-  ),
 };
 
 /** @hime5 plamo-ja.display-mode.plamo-ja.session */
 interface Session {
   readonly session: string;
-  readonly data: Option.Option<string>;
 }
 
 const turnedOnMessage = (url: string, up: boolean): string => {
@@ -54,24 +49,21 @@ const turnedOnMessage = (url: string, up: boolean): string => {
   );
 };
 
-const turnOn = Effect.fn(function* turnOn({ session, data }: Session) {
-  const store = yield* openStore(data);
-  yield* setOn(store, session, true);
-  const settings = yield* settingsIn(store.dataDir);
+const turnOn = Effect.fn(function* turnOn({ session }: Session) {
+  yield* setOn(session, true);
+  const url = yield* serverUrl;
   const command = yield* serverCommand;
-  const up = yield* ensureServer(settings.url, command, SERVER_WAIT);
-  yield* Console.log(turnedOnMessage(settings.url, up));
+  const up = yield* ensureServer(url, command, SERVER_WAIT);
+  yield* Console.log(turnedOnMessage(url, up));
 });
 
-const turnOff = Effect.fn(function* turnOff({ session, data }: Session) {
-  const store = yield* openStore(data);
-  yield* setOn(store, session, false);
+const turnOff = Effect.fn(function* turnOff({ session }: Session) {
+  yield* setOn(session, false);
   yield* Console.log("Japanese display mode is off.");
 });
 
-const reset = Effect.fn(function* reset({ session, data }: Session) {
-  const store = yield* openStore(data);
-  yield* clearHistory(store, session);
+const reset = Effect.fn(function* reset({ session }: Session) {
+  yield* clearHistory(session);
   yield* Console.log("Translation history cleared.");
 });
 
@@ -89,12 +81,11 @@ const onOrOff = (on: boolean): string => {
   return "off";
 };
 
-const status = Effect.fn(function* status({ session, data }: Session) {
-  const store = yield* openStore(data);
-  const settings = yield* settingsIn(store.dataDir);
-  const up = yield* isServerUp(settings.url);
-  const active = yield* isActive(store, session);
-  yield* Console.log(`mode: ${onOrOff(active)}\nserver: ${settings.url} (${upOrDown(up)})`);
+const status = Effect.fn(function* status({ session }: Session) {
+  const url = yield* serverUrl;
+  const up = yield* isServerUp(url);
+  const active = yield* isActive(session);
+  yield* Console.log(`mode: ${onOrOff(active)}\nserver: ${url} (${upOrDown(up)})`);
 });
 
 const install = Effect.fn(function* install() {
@@ -119,9 +110,7 @@ const command = Command.make("plamo-ja").pipe(
     Command.make("status", sessionFlags, status),
     Command.make("install", {}, install),
   ]),
+  Command.provide(Layer.mergeAll(Digest.layerWebCrypto, sessions)),
 );
 
-command.pipe(
-  Command.run({ version: VERSION }),
-  runMainWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto }),
-);
+start({ version: VERSION }, { command });

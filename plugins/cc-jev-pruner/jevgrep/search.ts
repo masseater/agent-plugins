@@ -1,4 +1,4 @@
-import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
+import { localStore } from "@r_masseater/node-repo/local-state";
 import { Effect, Option, Path } from "effect";
 
 import { jsonText } from "#hooks/index.ts";
@@ -22,8 +22,7 @@ const evaluatorFor = Effect.fn(function* evaluatorFor(
   jev: Effect.Success<ReturnType<typeof backendFor>>,
   policyVersion: string,
 ) {
-  const cacheRoot = yield* cacheRootEffect([HOOK]);
-  const cache = yield* makeCache(cacheRoot);
+  const cache = yield* makeCache(localStore({ owner: HOOK, name: "cache" }));
   const send = yield* makeHttpSend();
   return yield* makeEvaluator({
     backend: jev,

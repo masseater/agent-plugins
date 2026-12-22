@@ -1,9 +1,6 @@
 import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
-import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
-import { Effect, FileSystem, Path } from "effect";
-import { ChildProcess } from "effect/process";
-
-import { CACHE_SEGMENTS } from "./lib/index.ts";
+import { leaveRunning } from "@r_masseater/node-repo/process";
+import { Effect } from "effect";
 
 /**
  * @hime5 cross-similar-code.hooks-session-start.session-start
@@ -12,25 +9,7 @@ import { CACHE_SEGMENTS } from "./lib/index.ts";
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },
-  run: () =>
-    Effect.gen(function* starting() {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const root = yield* cacheRootEffect(CACHE_SEGMENTS);
-      yield* fs.makeDirectory(root, { recursive: true });
-      const installer = yield* ChildProcess.make(
-        process.execPath,
-        [path.join(import.meta.dirname, "install.ts")],
-        {
-          detached: true,
-          stdin: "ignore",
-          stdout: "ignore",
-          stderr: "ignore",
-        },
-      );
-      yield* Effect.asVoid(installer.unref);
-      return {};
-    }).pipe(Effect.scoped),
+  run: () => leaveRunning(new URL("./install.ts", import.meta.url)).pipe(Effect.map(() => ({}))),
 });
 
 if (import.meta.main) {

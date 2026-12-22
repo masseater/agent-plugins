@@ -1,6 +1,6 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import { reasonOf } from "@r_masseater/quinvaro";
 import { Console, Effect, Stream } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
@@ -56,4 +56,4 @@ const command = Command.make(
   runPrompt,
 );
 
-command.pipe(Command.run({ version: VERSION }), runMain("oneshot-prompts"));
+start({ version: VERSION }, { command });

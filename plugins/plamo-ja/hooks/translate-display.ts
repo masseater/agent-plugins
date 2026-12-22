@@ -1,32 +1,32 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import type { HookInput } from "@r_masseater/agent-effect-plugins";
-import { Console, Effect, Option, Record as Rec } from "effect";
+import { Console, Effect, Layer, Option, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
   settingsIn,
   isActive,
-  openStore,
   readMessage,
   writeMessage,
   renderLines,
   splitLines,
   batchTranslator,
+  sessions,
 } from "./lib/index.ts";
-import type { MessageState, Store } from "./lib/index.ts";
+import type { MessageState } from "./lib/index.ts";
 
-/** @hime5 plamo-ja.hooks.translate-display.input */
-type Input = HookInput<"MessageDisplay">;
+type Input = Parameters<
+  ReturnType<typeof defineHook<{ MessageDisplay: Readonly<{ matcher?: string }> }>>["run"]
+>[0];
 
-const translated = Effect.fn(function* translated(store: Store, input: Input, state: MessageState) {
-  const settings = yield* settingsIn(store.dataDir);
-  const batch = batchTranslator({ store, sessionId: input.session_id, settings }, (failure) =>
+const translated = Effect.fn(function* translated(input: Input, state: MessageState) {
+  const settings = yield* settingsIn(Option.none());
+  const batch = batchTranslator({ sessionId: input.session_id, settings }, (failure) =>
     Console.error(
       `plamo-ja: translation failed; showing the original text: ${String(failure.cause)}`,
     ),
   );
   const rendered = yield* renderLines(splitLines(input.delta), state.fence, batch);
-  yield* writeMessage(store, input.message_id, {
+  yield* writeMessage(input.message_id, {
     fence: rendered.fence,
     done: { ...state.done, [String(input.index)]: rendered.text },
   });
@@ -42,13 +42,12 @@ export const translateDisplay = defineHook({
   on: { MessageDisplay: {} },
   run: (input) =>
     Effect.gen(function* displaying() {
-      const store = yield* openStore(Option.none());
-      if (!(yield* isActive(store, input.session_id))) {
+      if (!(yield* isActive(input.session_id))) {
         return {};
       }
-      const state = yield* readMessage(store, input.message_id);
+      const state = yield* readMessage(input.message_id);
       const shown = yield* Option.match(Rec.get(state.done, String(input.index)), {
-        onNone: () => translated(store, input, state),
+        onNone: () => translated(input, state),
         onSome: Effect.succeed,
       });
       return { hookSpecificOutput: { hookEventName: "MessageDisplay", displayContent: shown } };
@@ -58,6 +57,6 @@ export const translateDisplay = defineHook({
 if (import.meta.main) {
   runHookWithServices(translateDisplay, {
     serviceName: "plamo-ja",
-    services: Digest.layerWebCrypto,
+    services: Layer.mergeAll(Digest.layerWebCrypto, sessions),
   });
 }

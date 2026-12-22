@@ -1,11 +1,11 @@
 import { expect, test } from "claude-code/testing";
 
 import { applyDecisions } from "./compaction-apply.js";
-import { collectToolCalls } from "./compaction-calls.js";
 import { batchCalls, decideCall } from "./compaction-options.js";
 import type { CallAnswer, CallDecision } from "./compaction-options.js";
 import type { Message, ToolCall } from "./compaction-types.js";
 import { call, result, transcript } from "./compaction.test.kit.js";
+import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-decide-test.none */
@@ -186,7 +186,7 @@ const decideAt = (
   );
 
 const decisionsFor = (messages: readonly Message[]): Decided => {
-  const calls = collectToolCalls(messages, NONE);
+  const calls = finishedCalls(messages, NONE);
   const decisions = Arr.getSomes([
     decideAt(calls, NONE, { keepCall: LOWER, keepResult: LOWER }),
     decideAt(calls, ONE, { keepCall: HIGH, keepResult: LOWER }),
@@ -252,7 +252,7 @@ const note = (chars: number): string =>
 
 test("the truncation head follows truncateHeadChars, including zero", () => {
   const messages = transcript();
-  const calls = collectToolCalls(messages, NONE);
+  const calls = finishedCalls(messages, NONE);
   const decisions = Arr.getSomes([decideAt(calls, NONE, { keepCall: HIGH, keepResult: LOWER })]);
   const original = resultText(itemAt(messages, TWO));
   const total = Str.length(original);

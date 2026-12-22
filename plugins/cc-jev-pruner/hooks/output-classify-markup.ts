@@ -1,4 +1,4 @@
-import { jsonParsed } from "./backend.js";
+import { jsonParsed } from "./index.js";
 import { hasDocumentCommand, isIdentChar, isIdentStart } from "./output-classify-command.js";
 import { DIFF_HEADS, MARKUP_HEADS } from "./output-classify-tables.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";

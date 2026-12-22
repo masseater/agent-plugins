@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 
-import { installedPlugins } from "@r_masseater/node-repo/plugin-kit";
+import { installedPlugins } from "@r_masseater/agent-effect-plugins";
 import {
   Array as Arr,
   Effect,
@@ -138,15 +138,6 @@ const walk = (
     return Arr.flatten(found);
   });
 
-const pluginRoots = Effect.fn(function* pluginRoots(home: string) {
-  const path = yield* Path.Path;
-  const installed = yield* installedPlugins(home);
-  return pipe(
-    installed,
-    Arr.map((plugin) => path.join(plugin.installPath, "skills")),
-  );
-});
-
 const projectRoots = Effect.fn(function* projectRoots(dir: string) {
   const path = yield* Path.Path;
   const children = yield* childrenOf(dir, (entry) => !Str.startsWith(".")(entry));
@@ -157,16 +148,28 @@ const projectRoots = Effect.fn(function* projectRoots(dir: string) {
 });
 
 /** @internal */
-export const skillRoots = Effect.fn(function* skillRoots(cwd: string, home: string = homedir()) {
+export const rootsOf = Effect.fn(function* rootsOf(
+  cwd: string,
+  home: string,
+  plugins: readonly { readonly installPath: string }[],
+) {
   const path = yield* Path.Path;
   const projects = yield* projectRoots(cwd);
-  const plugins = yield* pluginRoots(home);
   return [
     ...projects,
     path.join(home, ".claude", "skills"),
     path.join(home, ".claude", "plugins", "synced"),
-    ...plugins,
+    ...pipe(
+      plugins,
+      Arr.map(({ installPath }) => path.join(installPath, "skills")),
+    ),
   ];
+});
+
+/** @internal */
+export const skillRoots = Effect.fn(function* skillRoots(cwd: string) {
+  const plugins = yield* installedPlugins;
+  return yield* rootsOf(cwd, homedir(), plugins);
 });
 
 /** @internal */

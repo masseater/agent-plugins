@@ -1,4 +1,4 @@
-import { allSimpleCommands } from "@r_masseater/node-repo/shell-commands";
+import { launchesIn } from "@r_masseater/dravonel";
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 import { STYLE_SKILL } from "./style-skill.ts";
@@ -62,8 +62,8 @@ const isUsecasePath = (filePath: string): boolean => {
 
 const bashReadsUsecase = (command: string): boolean =>
   pipe(
-    allSimpleCommands(command),
-    Arr.flatMap((simple) => [...simple.words, ...simple.redirectTargets]),
+    launchesIn(command),
+    Arr.flatMap(({ words, redirects }) => [...words, ...redirects]),
     Arr.some(isUsecasePath),
   );
 

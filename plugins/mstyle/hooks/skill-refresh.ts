@@ -1,5 +1,4 @@
 import { addContext, defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import type { HookInput } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, Predicate, String as Str } from "effect";
 import { Digest } from "effect/crypto";
 
@@ -15,8 +14,14 @@ import {
 } from "./lib/index.ts";
 import type { InvokedState, Step } from "./lib/index.ts";
 
-/** @hime5 mstyle.hooks.skill-refresh.input */
-type Input = HookInput<"PreToolUse"> | HookInput<"UserPromptSubmit">;
+type Input = Parameters<
+  ReturnType<
+    typeof defineHook<{
+      PreToolUse: Readonly<{ matcher?: string }>;
+      UserPromptSubmit: Readonly<{ matcher?: string }>;
+    }>
+  >["run"]
+>[0];
 
 const plan = Effect.fn(function* plan(state: InvokedState) {
   const stale = yield* staleSkills(state);

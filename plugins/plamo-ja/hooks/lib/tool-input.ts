@@ -1,4 +1,3 @@
-import { isRecord } from "@r_masseater/node-repo/plugin-kit";
 import { Array as Arr, Effect, Predicate, String as Str, pipe } from "effect";
 
 /** @hime5 plamo-ja.hooks.lib.tool-input.translated-fields */
@@ -46,7 +45,7 @@ const leafTexts = (node: Node, segment: string): readonly string[] => {
 };
 
 const textsAt = (node: unknown, segments: readonly string[]): readonly string[] => {
-  if (!isRecord(node)) {
+  if (!Predicate.isReadonlyObject(node)) {
     return [];
   }
   return Arr.match(segments, {
@@ -87,7 +86,7 @@ const replacedAt = (
   segments: readonly string[],
   supply: readonly string[],
 ): Replaced => {
-  if (!isRecord(node)) {
+  if (!Predicate.isReadonlyObject(node)) {
     return [node, supply];
   }
   const replacedItems = (segment: string, rest: readonly string[]): Replaced => {

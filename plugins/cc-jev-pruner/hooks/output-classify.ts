@@ -6,7 +6,7 @@ import {
   isSearchSegment,
 } from "./output-classify-command.js";
 import { looksStructured } from "./output-classify-markup.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.min-output-tokens */

@@ -15,7 +15,6 @@ import { KeyValueStore } from "effect/persistence";
 import { byScore } from "./bm25.ts";
 import type { Hit } from "./bm25.ts";
 import type { Skill } from "./catalog.ts";
-import { inState } from "./state.ts";
 import { firstOfEachName } from "./suggest.ts";
 
 /** @hime5 cogload.related-skills.lib.vectors.body-chars */
@@ -92,9 +91,9 @@ const vectorStore = Effect.gen(function* vectorStoreOf() {
 });
 
 /** @internal */
-export const readVectors = Effect.fn(function* readVectors(directory: string) {
-  const read = vectorStore.pipe(Effect.flatMap((store) => store.get(KEY)));
-  return yield* inState(directory, read).pipe(
+export const readVectors = Effect.fn(function* readVectors() {
+  const store = yield* vectorStore;
+  return yield* store.get(KEY).pipe(
     Effect.map(
       Option.match({
         onNone: (): Vectors => new Map(),
@@ -108,15 +107,15 @@ export const readVectors = Effect.fn(function* readVectors(directory: string) {
 const rounded = (value: number): number => Num.round(value, DIGITS);
 
 /** @internal */
-export const writeVectors = Effect.fn(function* writeVectors(directory: string, vectors: Vectors) {
+export const writeVectors = Effect.fn(function* writeVectors(vectors: Vectors) {
+  const store = yield* vectorStore;
   const stored = Rec.fromEntries(
     pipe(
       Arr.fromIterable(vectors),
       Arr.map(([key, vector]) => [key, pipe(vector, Arr.map(rounded))] as const),
     ),
   );
-  const write = vectorStore.pipe(Effect.flatMap((store) => store.set(KEY, stored)));
-  yield* inState(directory, write);
+  yield* store.set(KEY, stored);
 });
 
 export const missing = <Item extends Skill>(

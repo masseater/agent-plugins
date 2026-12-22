@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./choose.js";
 import type { Engine } from "./engine.js";
+import { choose } from "./index.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
 import type { TrimFailure } from "./output-trim.js";

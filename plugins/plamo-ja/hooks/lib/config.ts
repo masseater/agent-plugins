@@ -1,4 +1,3 @@
-import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
 import { Config, Duration, Effect, FileSystem, Option, Path, Schema, String as Str } from "effect";
 
 import { DEFAULT_CONTEXT } from "./plamo.ts";
@@ -14,8 +13,6 @@ const DEFAULT_HISTORY_BUDGET = 8000;
 const NONE = 0;
 /** @hime5 plamo-ja.hooks.lib.config.timeout-minutes */
 const TIMEOUT_MINUTES = 1;
-/** @hime5 plamo-ja.hooks.lib.config.cache-segments */
-const CACHE_SEGMENTS = ["plamo-ja"];
 
 /** @hime5 plamo-ja.hooks.lib.config.trailing-one */
 const TRAILING_ONE = -1;
@@ -42,8 +39,8 @@ export const autoOn = Config.String("PLAMO_JA_AUTO").pipe(
 /** @hime5 plamo-ja.hooks.lib.config.server-command */
 export const serverCommand = Config.option(Config.NonEmptyString("PLAMO_JA_SERVER_COMMAND"));
 
-/** @hime5 plamo-ja.hooks.lib.config.url */
-const url = Config.NonEmptyString("PLAMO_JA_URL").pipe(
+/** @hime5 plamo-ja.hooks.lib.config.server-url */
+export const serverUrl = Config.NonEmptyString("PLAMO_JA_URL").pipe(
   Config.map(trimTrailingSlashes),
   Config.orElse(() => Config.succeed(DEFAULT_URL)),
 );
@@ -62,21 +59,13 @@ const historyBudget = Config.Finite("PLAMO_JA_HISTORY_BUDGET").pipe(
 
 const decodeGlossary = Schema.decodeUnknownEffect(Schema.fromJsonString(Glossary));
 
-export const dataDirOf = Effect.fn(function* dataDirOf(explicit: Option.Option<string>) {
-  const given = yield* Config.option(Config.NonEmptyString("CLAUDE_PLUGIN_DATA"));
-  return yield* explicit.pipe(
-    Option.orElse(() => given),
-    Option.match({
-      onNone: () => cacheRootEffect(CACHE_SEGMENTS),
-      onSome: Effect.succeed,
-    }),
-  );
-});
+/** @hime5 plamo-ja.hooks.lib.config.plugin-data */
+const pluginData = Config.option(Config.NonEmptyString("CLAUDE_PLUGIN_DATA"));
 
-const glossaryIn = Effect.fn(function* glossaryIn(dataDir: string) {
+const glossaryIn = Effect.fn(function* glossaryIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const file = path.join(dataDir, "glossary.json");
+  const file = path.join(directory, "glossary.json");
   if (!(yield* fs.exists(file))) {
     return [];
   }
@@ -85,10 +74,14 @@ const glossaryIn = Effect.fn(function* glossaryIn(dataDir: string) {
 });
 
 /** @internal */
-export const settingsIn = Effect.fn(function* settingsIn(dataDir: string) {
-  const glossary = yield* glossaryIn(dataDir);
+export const settingsIn = Effect.fn(function* settingsIn(explicit: Option.Option<string>) {
+  const given = yield* pluginData;
+  const glossary = yield* explicit.pipe(
+    Option.orElse(() => given),
+    Option.match({ onNone: () => Effect.succeed([]), onSome: glossaryIn }),
+  );
   return {
-    url: yield* url,
+    url: yield* serverUrl,
     context: DEFAULT_CONTEXT,
     glossary,
     form: yield* form,

@@ -1,18 +1,18 @@
 import { addContext, defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import type { InputOf } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from "effect";
+import { leaveRunning } from "@r_masseater/node-repo/process";
+import { Array as Arr, Effect, Layer, Option, Schema, String as Str, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
+import { embeddingServer } from "./embeddings/index.ts";
 import type { Hit, Listed, Query, RelatedInput, SessionView, Keyed } from "./lib/index.ts";
 import {
   findSkills,
   listedName,
   matchListing,
   skillRoots,
-  startIndexing,
   readShown,
   recordShown,
-  stateDirectory,
+  relatedStore,
   RelatedInputSchema,
   contextOf,
   pick,
@@ -24,30 +24,18 @@ import {
   readVectors,
 } from "./lib/index.ts";
 
-/** @hime5 cogload.related-skills.related-skills.query-timeout-millis */
-const QUERY_TIMEOUT_MILLIS = 3000;
+/** @hime5 cogload.related-skills.related-skills.indexer */
+const INDEXER = new URL("./index-skills.ts", import.meta.url);
+/** @hime5 cogload.related-skills.related-skills.answer-limit */
+const ANSWER_LIMIT = "3 seconds";
 /** @hime5 cogload.related-skills.related-skills.none */
 const NONE = 0;
-
-const taggedError = Schema.TaggedError;
-
-class ModelServerFailed extends taggedError<ModelServerFailed, { readonly brand: unique symbol }>()(
-  "ModelServerFailed",
-  { reason: Schema.String },
-) {}
-
-const fromServer = <Value>(run: () => Promise<Value>): Effect.Effect<Value, ModelServerFailed> =>
-  Effect.tryPromise({
-    try: run,
-    catch: (cause) => ModelServerFailed.make({ reason: String(cause) }),
-  });
 
 /** @hime5 cogload.related-skills.related-skills.search */
 interface Search {
   readonly skills: readonly Listed[];
   readonly keyed: readonly Keyed<Listed>[];
   readonly query: Query;
-  readonly directory: string;
   readonly skip: (skill: Listed) => boolean;
 }
 
@@ -57,23 +45,15 @@ const readyFor = (search: Search, vectors: Vectors): boolean =>
   vectors.size > NONE && Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
 
 const semantic = Effect.fn(function* semantic(search: Search) {
-  const vectors = yield* readVectors(search.directory);
+  const vectors = yield* readVectors();
   if (!readyFor(search, vectors)) {
     return Option.none<readonly Hit<Listed>[]>();
   }
-  const server = yield* fromServer(() => import("@r_masseater/node-repo/model-server"));
-  const state = yield* fromServer(() => server.status({}));
-  if (!state.running) {
-    return Option.none<readonly Hit<Listed>[]>();
-  }
-  const embedded = yield* fromServer(() =>
-    server.embed({
-      texts: [server.asQuery(search.query.text)],
-      timeoutMillis: QUERY_TIMEOUT_MILLIS,
-    }),
+  const embedded = yield* embeddingServer.ask(
+    (client) => client.EmbedQuery({ query: search.query.text }),
+    { within: ANSWER_LIMIT },
   );
-  return pipe(
-    Arr.head(embedded),
+  return embedded.pipe(
     Option.map((vector) => pickSemantic(search.keyed, vectors, { vector, skip: search.skip })),
   );
 });
@@ -108,7 +88,6 @@ const orDefault = (value: string, fallback: string): string =>
 /** @hime5 cogload.related-skills.related-skills.session-state */
 interface SessionState {
   readonly cwd: string;
-  readonly directory: string;
   readonly session: string;
   readonly view: SessionView;
   readonly skills: readonly Listed[];
@@ -118,15 +97,13 @@ interface SessionState {
 
 const sessionOf = Effect.fn(function* sessionOf(input: RelatedInput) {
   const cwd = orDefault(input.cwd, process.cwd());
-  const directory = yield* stateDirectory();
   const session = orDefault(input.session_id, "unknown");
   const view = yield* readSessionFile(input.transcript_path);
   const skills = yield* listedSkills(cwd, view);
-  const shown = yield* readShown(directory, session);
+  const shown = yield* readShown(session);
   const keyedSkills = yield* keyed(skills);
   return {
     cwd,
-    directory,
     session,
     view,
     skills,
@@ -136,13 +113,10 @@ const sessionOf = Effect.fn(function* sessionOf(input: RelatedInput) {
 });
 
 const indexMissing = Effect.fn(function* indexMissing(state: SessionState) {
-  const vectors = yield* readVectors(state.directory);
-  const stale = Arr.isReadonlyArrayNonEmpty(missing(state.keyed, vectors));
-  if (!stale) {
-    return;
+  const vectors = yield* readVectors();
+  if (Arr.isReadonlyArrayNonEmpty(missing(state.keyed, vectors))) {
+    yield* leaveRunning(INDEXER, [state.cwd]);
   }
-  const now = yield* Clock.currentTimeMillis;
-  yield* startIndexing(state.directory, state.cwd, now);
 });
 
 const suggested = Effect.fn(function* suggested(input: RelatedInput, query: Query) {
@@ -156,7 +130,6 @@ const suggested = Effect.fn(function* suggested(input: RelatedInput, query: Quer
     skills: state.skills,
     keyed: state.keyed,
     query,
-    directory: state.directory,
     skip,
   });
   if (Arr.isReadonlyArrayEmpty(hits)) {
@@ -166,7 +139,7 @@ const suggested = Effect.fn(function* suggested(input: RelatedInput, query: Quer
     hits,
     Arr.map((hit) => hit.item.listed),
   );
-  yield* recordShown(state.directory, state.session, new Set([...state.shown, ...names]));
+  yield* recordShown(state.session, new Set([...state.shown, ...names]));
   return Option.some(contextOf(hits, state.view.described));
 });
 
@@ -176,14 +149,14 @@ const ON = {
   UserPromptSubmit: {},
 } as const;
 
+type Input = Parameters<ReturnType<typeof defineHook<typeof ON>>["run"]>[0];
+
 const decodeRelated = Schema.decodeUnknownEffect(RelatedInputSchema);
 
-const answer = Effect.fn(function* answer(hook: InputOf<typeof ON>) {
+const answer = Effect.fn(function* answer(hook: Input) {
   const input = yield* decodeRelated(hook);
   if (hook.hook_event_name === "SessionStart") {
-    const directory = yield* stateDirectory();
-    const now = yield* Clock.currentTimeMillis;
-    yield* startIndexing(directory, orDefault(input.cwd, process.cwd()), now);
+    yield* leaveRunning(INDEXER, [orDefault(input.cwd, process.cwd())]);
     return {};
   }
   const context = yield* Option.match(queryOf(input), {
@@ -209,6 +182,6 @@ export const relatedSkillsHook = defineHook({
 if (import.meta.main) {
   runHookWithServices(relatedSkillsHook, {
     serviceName: "cogload",
-    services: Digest.layerWebCrypto,
+    services: Layer.mergeAll(Digest.layerWebCrypto, relatedStore),
   });
 }

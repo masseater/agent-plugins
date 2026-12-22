@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
 
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import {
   Array as Arr,
   Console,
@@ -156,4 +156,4 @@ const command = Command.make(
   }),
 );
 
-command.pipe(Command.run({ version: VERSION }), runMain("check-lp"));
+start({ version: VERSION }, { command });

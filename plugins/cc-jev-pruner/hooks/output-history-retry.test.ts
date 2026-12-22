@@ -1,8 +1,8 @@
 import { expect, test } from "claude-code/testing";
 
 import type { ConversationMessage } from "./bash-history.js";
-import { choose } from "./choose.js";
 import { historyTextOf, message, OUTPUT } from "./history.test.kit.js";
+import { choose } from "./index.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
 import {

@@ -1,5 +1,4 @@
-import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
-import type { HookInput } from "@r_masseater/agent-effect-plugins";
+import { defineHook, deny, runHook } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, String as Str } from "effect";
 
 import {
@@ -12,12 +11,12 @@ import {
   readsUsecaseNow,
   usecaseRequirement,
   readTranscriptReads,
-  denial,
 } from "./lib/index.ts";
 import type { Reads, HookOutput } from "./lib/index.ts";
 
-/** @hime5 mstyle.hooks.require-style.input */
-type Input = HookInput<"PreToolUse">;
+type Input = Parameters<
+  ReturnType<typeof defineHook<{ PreToolUse: Readonly<{ matcher?: string }> }>>["run"]
+>[0];
 
 const requirement = (toolName: string, reads: Reads): Option.Option<string> =>
   Option.orElse(styleRequirement(toolName, reads.style), () =>
@@ -47,7 +46,7 @@ const readsAfter = Effect.fn(function* readsAfter(input: Input) {
 });
 
 const denied = (reason: Option.Option<string>): HookOutput =>
-  Option.match(reason, { onNone: (): HookOutput => ({}), onSome: denial });
+  Option.match(reason, { onNone: (): HookOutput => ({}), onSome: deny });
 
 /**
  * @hime5 mstyle.hooks.require-style.require-style

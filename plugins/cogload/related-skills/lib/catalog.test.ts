@@ -4,7 +4,7 @@ import { Array as Arr, Effect, FileSystem, Option, Order, Path, pipe } from "eff
 
 import { frontmatterOf } from "#frontmatter";
 
-import { findSkills, matchListing, skillRoots } from "./catalog.ts";
+import { findSkills, matchListing, rootsOf } from "./catalog.ts";
 
 const written = Effect.fn(function* written(file: string, text: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -36,9 +36,6 @@ describe("frontmatterOf", () => {
   });
 });
 
-const installed = (install: string): string =>
-  `{"plugins":{"cogload@m":[{"installPath":"${install}","version":"1","gitCommitSha":"a"}]}}`;
-
 /** @hime5 cogload.related-skills.lib.catalog.test.fixture */
 const fixture = Effect.gen(function* fixture() {
   const fs = yield* FileSystem.FileSystem;
@@ -58,18 +55,17 @@ const fixture = Effect.gen(function* fixture() {
       "---\ndescription: 構成を決めるとき\n---\n# 構成\n",
     ],
     [path.join(install, "skills/slides/references/plain.md"), "# 説明なし\n"],
-    [path.join(home, ".claude/plugins/installed_plugins.json"), installed(install)],
   ];
   yield* Effect.forEach(files, ([file, text]) => written(file, text), { concurrency: 1 });
-  return { home, cwd };
+  return { home, cwd, install };
 });
 
 layer(nodeServices)("findSkills and matchListing", (test) => {
   test.effect("finds project, user and plugin skills and maps listed names to them", () =>
     Effect.gen(function* finds() {
       const path = yield* Path.Path;
-      const { home, cwd } = yield* fixture;
-      const roots = yield* skillRoots(cwd, home);
+      const { home, cwd, install } = yield* fixture;
+      const roots = yield* rootsOf(cwd, home, [{ installPath: install }]);
       const skills = yield* findSkills(roots);
       const names = pipe(
         skills,

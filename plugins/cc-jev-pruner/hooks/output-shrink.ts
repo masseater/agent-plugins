@@ -1,7 +1,7 @@
 import type { OutputHistoryEntry } from "./bash-history.js";
 import { keepScore } from "./bash-retention.js";
-import { choose, onlyIf } from "./choose.js";
 import type { Engine } from "./engine.js";
+import { choose, onlyIf } from "./index.js";
 import { noulOf } from "./jev.js";
 import type { Ask } from "./jev.js";
 import { chunkOf, joinPieces, linesOf, piecesIn, protectedLines } from "./output-chunks.js";

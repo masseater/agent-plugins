@@ -35,7 +35,7 @@ const runAntigravity = Effect.fn(function* runAntigravity(dataDir: string, input
     Effect.provideService(Stdio.Stdio, stdio),
     Effect.provideService(
       ConfigProvider.ConfigProvider,
-      ConfigProvider.fromEnvRecord({ CLAUDE_PLUGIN_DATA: dataDir }),
+      ConfigProvider.fromEnvRecord({ XDG_CACHE_HOME: dataDir }),
     ),
   );
   const output = yield* Ref.get(chunks);

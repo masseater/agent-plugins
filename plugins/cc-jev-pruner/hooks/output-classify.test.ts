@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.js";
 import type { Engine } from "./engine.js";
+import { jsonText } from "./index.js";
 import { classifyOutput } from "./output-classify.js";
 import type { TrimFailure } from "./output-trim.js";
 import {
@@ -15,7 +15,7 @@ import {
   splitLines,
   trim,
 } from "./output.test.kit.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify-test.min-tokens */

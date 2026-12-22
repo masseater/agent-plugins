@@ -2,9 +2,9 @@ import { expect, test } from "claude-code/testing";
 
 import { historyEntries } from "./bash-history.js";
 import type { ConversationMessage } from "./bash-history.js";
-import { choose } from "./choose.js";
 import type { Engine } from "./engine.js";
 import { historyTextOf, message, OUTPUT } from "./history.test.kit.js";
+import { choose } from "./index.js";
 import type { Ask } from "./jev.js";
 import type { TrimFailure } from "./output-trim.js";
 import type { TrimResult } from "./output-types.js";

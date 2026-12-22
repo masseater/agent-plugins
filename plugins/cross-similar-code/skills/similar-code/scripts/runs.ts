@@ -1,3 +1,4 @@
+import { run } from "@r_masseater/node-repo/process";
 import {
   Array as Arr,
   Duration,
@@ -10,7 +11,6 @@ import {
   Schema,
   pipe,
 } from "effect";
-import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
 import { readCompletion, readPairs } from "./report.ts";
@@ -114,17 +114,7 @@ const runFallow = Effect.fn(function* runFallow(work: Work, files: readonly stri
       Arr.flatMap((file) => ["--file", file]),
     ),
   ];
-  yield* ChildProcess.make(work.bin, args, {
-    cwd: work.dir,
-    stdin: "ignore",
-    stdout: "ignore",
-    stderr: "ignore",
-  }).pipe(
-    Effect.flatMap((handle) => handle.exitCode),
-    Effect.scoped,
-    Effect.timeout(RUN_TIMEOUT),
-    Effect.ignore,
-  );
+  yield* run(work.bin, args, { cwd: work.dir }).pipe(Effect.timeout(RUN_TIMEOUT), Effect.ignore);
   const text = yield* fs.readFileString(out).pipe(Effect.option);
   const report = pipe(
     text,

@@ -1,5 +1,4 @@
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
-import type { FileSystem, Path, PlatformError } from "effect";
 import type { HttpClient } from "effect/http";
 
 import type { Settings } from "./config.ts";
@@ -8,7 +7,6 @@ import { looksBroken } from "./render.ts";
 import type { TranslateBatch } from "./render.ts";
 import type { TranslationPair } from "./schema.ts";
 import { appendHistory, history } from "./store.ts";
-import type { Store, StoreError } from "./store.ts";
 
 /** @hime5 plamo-ja.hooks.lib.translator.server-slots */
 export const SERVER_SLOTS = 4;
@@ -79,16 +77,14 @@ export const translateSources = (
 
 /** @hime5 plamo-ja.hooks.lib.translator.batch */
 export interface Batch {
-  readonly store: Store;
   readonly sessionId: string;
   readonly settings: Settings;
 }
 
-/**
- * @hime5 plamo-ja.hooks.lib.translator.batch-needs
- * @internal
- */
-export type BatchNeeds = HttpClient.HttpClient | FileSystem.FileSystem | Path.Path;
+type BatchFailure = Effect.Error<ReturnType<typeof history>>;
+
+/** @hime5 plamo-ja.hooks.lib.translator.batch-needs */
+type BatchNeeds = HttpClient.HttpClient | Effect.Services<ReturnType<typeof history>>;
 
 const pairsOf = (
   sources: readonly string[],
@@ -112,15 +108,12 @@ const shownOf = (
 
 /** @internal */
 export const batchTranslator =
-  (
-    batch: Batch,
-    onFailure: OnFailure,
-  ): TranslateBatch<PlatformError.PlatformError | Schema.SchemaError | StoreError, BatchNeeds> =>
+  (batch: Batch, onFailure: OnFailure): TranslateBatch<BatchFailure, BatchNeeds> =>
   (sources) =>
     Effect.gen(function* translateBatch() {
-      const previous = yield* history(batch.store, batch.sessionId, batch.settings.historyBudget);
+      const previous = yield* history(batch.sessionId, batch.settings.historyBudget);
       const translation = { settings: batch.settings, onFailure };
       const results = yield* translateSources(sources, previous, translation);
-      yield* appendHistory(batch.store, batch.sessionId, pairsOf(sources, results));
+      yield* appendHistory(batch.sessionId, pairsOf(sources, results));
       return shownOf(sources, results);
     });

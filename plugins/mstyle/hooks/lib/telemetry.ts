@@ -1,4 +1,4 @@
-import { allSimpleCommands } from "@r_masseater/node-repo/shell-commands";
+import { launchesIn } from "@r_masseater/dravonel";
 import {
   Array as Arr,
   Config,
@@ -157,8 +157,8 @@ const looksLikePath = (word: string): boolean =>
 export const commandPaths = Effect.fn(function* commandPaths(command: string, cwd: string) {
   const path = yield* Path.Path;
   const candidates = pipe(
-    allSimpleCommands(command),
-    Arr.flatMap((simple) => [...simple.words, ...simple.redirectTargets]),
+    launchesIn(command),
+    Arr.flatMap(({ words, redirects }) => [...words, ...redirects]),
     Arr.filter(looksLikePath),
     Arr.map((word) => path.resolve(cwd, word)),
   );

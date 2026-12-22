@@ -160,11 +160,9 @@ const expectationOf = ({ trace, firstAction, titles }: Observed, pattern: string
       Arr.some((hook) => matcher.test(hook.text)),
     ),
     readAt,
-    beforeAction: Option.match(readAt, {
-      onNone: () => false,
-      onSome: (read) =>
-        Option.match(firstAction, { onNone: () => true, onSome: (act) => read < act }),
-    }),
+    beforeAction: Option.exists(readAt, (read) =>
+      Option.match(firstAction, { onNone: () => true, onSome: (act) => read < act }),
+    ),
     named: Option.exists(stem, (found) =>
       Arr.some(namesOf(found, titles), (name) => Str.includes(name)(trace.reply)),
     ),

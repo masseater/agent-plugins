@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import { Effect } from "effect";
 import { Argument, Command } from "effect/cli";
 
@@ -74,4 +74,4 @@ const command = Command.make("npm-web").pipe(
   Command.withSubcommands([loginCommand, claimCommand, trustCommand, deprecateCommand]),
 );
 
-command.pipe(Command.run({ version: VERSION }), runMain("npm-web"));
+start({ version: VERSION }, { command });

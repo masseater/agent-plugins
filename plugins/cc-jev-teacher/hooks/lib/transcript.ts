@@ -1,4 +1,4 @@
-import type { Message, ToolResult, ToolUse } from "@r_masseater/node-repo/plugin-kit";
+import type { fitHistory } from "@r_masseater/agent-effect-plugins/history";
 import { Array as Arr, Effect, FileSystem, Option, Schema, String as Str, pipe } from "effect";
 
 import {
@@ -13,6 +13,10 @@ import {
   textOf,
 } from "./transcript-entry.ts";
 import type { Fields } from "./transcript-entry.ts";
+
+type Message = Parameters<typeof fitHistory>[0][number];
+type ToolUse = Message["toolUses"][number];
+type ToolResult = NonNullable<Message["toolResults"]>[number];
 
 /** @hime5 cc-jev-teacher.hooks-lib-transcript.call-input-chars */
 const CALL_INPUT_CHARS = 300;

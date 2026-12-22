@@ -1,10 +1,6 @@
-import { tmpdir } from "node:os";
-
-import { inSqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import { Config, Effect, Option, Path, Schema, String as Str, pipe } from "effect";
+import { localStore } from "@r_masseater/node-repo/local-state";
+import { Effect, Option, Schema } from "effect";
 import { KeyValueStore } from "effect/persistence";
-import type { SqlError } from "effect/sql";
 
 /** @hime5 mstyle.hooks.lib.reads.reads-schema */
 const ReadsSchema = Schema.Struct({ style: Schema.Boolean, usecase: Schema.Boolean });
@@ -21,46 +17,28 @@ export const mergeReads = (before: Reads, now: Reads): Reads => ({
 export const readsChanged = (before: Reads, after: Reads): boolean =>
   before.style !== after.style || before.usecase !== after.usecase;
 
-/** @hime5 mstyle.hooks.lib.reads.store-file */
-const STORE_FILE = "reads.db";
+/** @hime5 mstyle.hooks.lib.reads.stored */
+const stored = localStore({ owner: "mstyle", name: "reads" });
 
-const nonEmptyEnv = (name: string): Config.Config<Option.Option<string>> =>
-  Config.option(Config.String(name)).pipe(
-    Config.map((value) => pipe(value, Option.map(Str.trim), Option.filter(Str.isNonEmpty))),
-  );
-
-const inReads = <Value, Failure, Requirements>(
-  use: (
-    store: KeyValueStore.SchemaStore<typeof ReadsSchema>,
-  ) => Effect.Effect<Value, Failure, Requirements>,
-): Effect.Effect<
-  Value,
-  Failure | SqlError.SqlError | Config.ConfigError,
-  Exclude<Requirements, SqliteStore> | Path.Path
-> =>
-  Effect.gen(function* stored() {
-    const path = yield* Path.Path;
-    const claudeData = yield* nonEmptyEnv("CLAUDE_PLUGIN_DATA");
-    const pluginData = yield* nonEmptyEnv("PLUGIN_DATA");
-    const base = pipe(
-      claudeData,
-      Option.orElse(() => pluginData),
-      Option.getOrElse(() => tmpdir()),
-    );
-    return yield* inSqliteStore({ file: path.join(base, STORE_FILE) }, (kvs) =>
-      use(KeyValueStore.toSchemaStore(kvs, ReadsSchema)),
-    );
-  });
+/** @hime5 mstyle.hooks.lib.reads.of-sessions */
+const ofSessions = KeyValueStore.KeyValueStore.pipe(
+  Effect.map((store) => KeyValueStore.toSchemaStore(store, ReadsSchema)),
+);
 
 /** @internal */
-export const loadReads = Effect.fn(function* loadReads(session: string) {
-  return yield* inReads((store) => store.get(session)).pipe(
+export const loadReads = (session: string): Effect.Effect<Reads> =>
+  ofSessions.pipe(
+    Effect.flatMap((sessions) => sessions.get(session)),
+    Effect.provide([stored]),
     Effect.map(Option.getOrElse(() => NOTHING_READ)),
     Effect.orElseSucceed(() => NOTHING_READ),
   );
-});
 
 /** @internal */
-export const saveReads = Effect.fn(function* saveReads(session: string, reads: Reads) {
-  yield* inReads((store) => store.set(session, reads));
-});
+export const saveReads = Effect.fn(
+  function* saveReads(session: string, reads: Reads) {
+    const sessions = yield* ofSessions;
+    yield* sessions.set(session, reads);
+  },
+  Effect.provide([stored]),
+);

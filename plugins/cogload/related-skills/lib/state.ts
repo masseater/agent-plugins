@@ -1,50 +1,27 @@
-import { tmpdir } from "node:os";
-
-import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import { Array as Arr, Config, Effect, Option, Path, Schema } from "effect";
+import { localStore } from "@r_masseater/node-repo/local-state";
+import { Array as Arr, Effect, Option, Schema } from "effect";
 import { KeyValueStore } from "effect/persistence";
-import type { SqlError } from "effect/sql";
 
-/** @hime5 cogload.related-skills.lib.state.store-file */
-const STORE_FILE = "related-skills.db";
+/**
+ * @hime5 cogload.related-skills.lib.state.related-store
+ * @internal
+ */
+export const relatedStore = localStore({ owner: "cogload", name: "related-skills" });
 
 /** @hime5 cogload.related-skills.lib.state.shown */
 const Shown = Schema.Array(Schema.String);
 
-/** @internal */
-export const stateDirectory = Effect.fn(function* stateDirectory() {
-  const path = yield* Path.Path;
-  const fallback = path.join(tmpdir(), "cogload");
-  return yield* Config.NonEmptyString("CLAUDE_PLUGIN_DATA").pipe(Config.withDefault(fallback));
-});
-
-/** @internal */
-export const inState = <Value, Failure, Requirements>(
-  directory: string,
-  use: Effect.Effect<Value, Failure, Requirements>,
-): Effect.Effect<
-  Value,
-  Failure | SqlError.SqlError,
-  Exclude<Requirements, SqliteStore> | Path.Path
-> =>
-  Effect.gen(function* stored() {
-    const path = yield* Path.Path;
-    const file = path.join(directory, STORE_FILE);
-    return yield* use.pipe(withSqliteStore({ file }));
-  });
+/** @hime5 cogload.related-skills.lib.state.shown-store */
+const shownStore = KeyValueStore.KeyValueStore.pipe(
+  Effect.map((store) => KeyValueStore.toSchemaStore(store, Shown)),
+);
 
 const shownKey = (session: string): string => `shown\u0000${session}`;
 
 /** @internal */
-export const readShown = Effect.fn(function* readShown(directory: string, session: string) {
-  const names = yield* inState(
-    directory,
-    Effect.gen(function* read() {
-      const kvs = yield* KeyValueStore.KeyValueStore;
-      return yield* KeyValueStore.toSchemaStore(kvs, Shown).get(shownKey(session));
-    }),
-  ).pipe(
+export const readShown = Effect.fn(function* readShown(session: string) {
+  const store = yield* shownStore;
+  const names = yield* store.get(shownKey(session)).pipe(
     Effect.map(Option.getOrElse((): readonly string[] => [])),
     Effect.orElseSucceed((): readonly string[] => []),
   );
@@ -53,18 +30,9 @@ export const readShown = Effect.fn(function* readShown(directory: string, sessio
 
 /** @internal */
 export const recordShown = Effect.fn(function* recordShown(
-  directory: string,
   session: string,
   shown: ReadonlySet<string>,
 ) {
-  yield* inState(
-    directory,
-    Effect.gen(function* recorded() {
-      const kvs = yield* KeyValueStore.KeyValueStore;
-      yield* KeyValueStore.toSchemaStore(kvs, Shown).set(
-        shownKey(session),
-        Arr.fromIterable(shown),
-      );
-    }),
-  );
+  const store = yield* shownStore;
+  yield* store.set(shownKey(session), Arr.fromIterable(shown));
 }, Effect.ignore());

@@ -1,7 +1,7 @@
 import { baseName, extensionOf } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
-import { jsonText, choose } from "#hooks/index.ts";
+import { choose, jsonText } from "#hooks/index.ts";
 import type { DirectoryEntry } from "#jevgrep/filesystem.ts";
 import { joined } from "#jevgrep/paths.ts";
 import type { ContentSample, DirectoryPreview, NavigationItem } from "#jevgrep/requests.ts";

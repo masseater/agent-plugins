@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
 import { classifyInformation, isProtectedLine } from "./bash-retention.js";
-import { choose } from "./choose.js";
+import { choose } from "./index.js";
 import type { Ask } from "./jev.js";
 import {
   answersFor,

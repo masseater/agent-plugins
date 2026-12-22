@@ -1,10 +1,7 @@
-import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { zstdCompress } from "node:zlib";
 
-import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
-import type { HookInput } from "@r_masseater/agent-effect-plugins";
-import { installedPlugins } from "@r_masseater/node-repo/plugin-kit";
+import { defineHook, installedPlugins, runHook } from "@r_masseater/agent-effect-plugins";
 import {
   Array as Arr,
   Config,
@@ -42,8 +39,14 @@ const NEXT = 1;
 /** @hime5 mstyle.hooks.telemetry.batch-version */
 const BATCH_VERSION = 2;
 
-/** @hime5 mstyle.hooks.telemetry.input */
-type Input = HookInput<"Stop"> | HookInput<"SessionEnd">;
+type Input = Parameters<
+  ReturnType<
+    typeof defineHook<{
+      Stop: Readonly<{ matcher?: string }>;
+      SessionEnd: Readonly<{ matcher?: string }>;
+    }>
+  >["run"]
+>[0];
 
 const taggedError = Schema.TaggedError;
 
@@ -82,7 +85,7 @@ const bodyOf = Effect.fn(function* bodyOf(batch: Batch) {
   const target = yield* targetIn(batch.repositories, cwdOf(batch.input));
   const sentAt = yield* nowIso;
   const known = yield* Ref.get(batch.repositories);
-  const installed = yield* installedPlugins(homedir());
+  const installed = yield* installedPlugins;
   const plugins = pipe(
     installed,
     Arr.map(({ id, version, sha }) => ({ id, version, sha })),

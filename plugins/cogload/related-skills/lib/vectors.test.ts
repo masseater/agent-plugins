@@ -1,9 +1,10 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, FileSystem, Layer, Option, pipe } from "effect";
+import { Array as Arr, Effect, Layer, Option, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
 import type { Skill } from "./catalog.ts";
+import { temporaryStore } from "./store.test-helper.ts";
 import { keyed, missing, pickSemantic, readVectors, writeVectors } from "./vectors.ts";
 import type { Keyed, Vectors } from "./vectors.ts";
 
@@ -89,13 +90,11 @@ layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("vectors", (test) => 
 
   test.effect("round-trips vectors and lists the skills still missing", () =>
     Effect.gen(function* roundTrips() {
-      const fs = yield* FileSystem.FileSystem;
-      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "related-vectors-" });
-      const before = yield* readVectors(directory);
+      const before = yield* readVectors();
       const db = yield* keyOf(skillNamed("db"));
       const github = yield* keyOf(skillNamed("github"));
-      yield* writeVectors(directory, vectorsOf([[db, [PRECISE, ONE]]]));
-      const read = yield* readVectors(directory);
+      yield* writeVectors(vectorsOf([[db, [PRECISE, ONE]]]));
+      const read = yield* readVectors();
       const left = pipe(
         missing([db, github], read),
         Arr.map((item) => item.item.name),
@@ -106,7 +105,7 @@ layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("vectors", (test) => 
         [ROUNDED, ONE],
         ["github"],
       ]);
-    }),
+    }).pipe(Effect.provide([temporaryStore])),
   );
 });
 

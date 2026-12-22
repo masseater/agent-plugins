@@ -1,0 +1,63 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { ConfigProvider, Effect } from "effect";
+import type { Layer } from "effect";
+
+import { preToolTeacher, stopTeacher } from "./hook.ts";
+
+/** @hime5 cc-jev-teacher.test.hook.input */
+const INPUT = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };
+
+/** @hime5 cc-jev-teacher.test.hook.pre */
+const pre = preToolTeacher("pre", { entry: import.meta.url, matcher: "^Bash$" }, () =>
+  Effect.succeedSome("Use the file tools."),
+);
+
+/** @hime5 cc-jev-teacher.test.hook.stop */
+const stop = stopTeacher("stop", import.meta.url, () => Effect.succeedSome("Review the change."));
+
+/** @hime5 cc-jev-teacher.test.hook.denied */
+const denied = pre.run({
+  ...INPUT,
+  hook_event_name: "PreToolUse",
+  tool_name: "Bash",
+  tool_input: { command: "ls" },
+  tool_use_id: "t",
+});
+
+/** @hime5 cc-jev-teacher.test.hook.continued */
+const continued = stop.run({ ...INPUT, hook_event_name: "Stop", stop_hook_active: false });
+
+const withKey = (key: string): Layer.Layer<never> =>
+  ConfigProvider.layer(ConfigProvider.fromUnknown({ OPENROUTER_API_KEY: key }));
+
+layer(nodeServices)("a teacher", (it) => {
+  it.effect("denies the tool call with what the judge found", () =>
+    Effect.gen(function* denies() {
+      const answer = yield* denied;
+
+      expect(answer).toMatchObject({
+        hookSpecificOutput: {
+          permissionDecision: "deny",
+          permissionDecisionReason: "Use the file tools.",
+        },
+      });
+    }).pipe(Effect.provide([withKey("key")])),
+  );
+
+  it.effect("keeps the session going when it wants to stop", () =>
+    Effect.gen(function* continues() {
+      const answer = yield* continued;
+
+      expect(answer).toStrictEqual({ decision: "block", reason: "Review the change." });
+    }).pipe(Effect.provide([withKey("key")])),
+  );
+
+  it.effect("says nothing without an API key", () =>
+    Effect.gen(function* silent() {
+      const answer = yield* continued;
+
+      expect(answer).toStrictEqual({});
+    }).pipe(Effect.provide([withKey("")])),
+  );
+});

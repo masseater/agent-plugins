@@ -1,15 +1,15 @@
 import { addContext, defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Duration, Effect, Option, Record as Rec } from "effect";
+import { Array as Arr, Duration, Effect, Layer, Option, Record as Rec } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
   serverCommand,
   settingsIn,
   isActive,
-  openStore,
   pruneMessages,
   ensureServer,
   TRANSLATED_FIELDS,
+  sessions,
 } from "./lib/index.ts";
 
 /** @hime5 plamo-ja.hooks.session-start.reminder */
@@ -49,12 +49,11 @@ export const sessionStart = defineHook({
   on: { SessionStart: {} },
   run: (input) =>
     Effect.gen(function* starting() {
-      const store = yield* openStore(Option.none());
-      yield* pruneMessages(store);
-      if (!(yield* isActive(store, input.session_id))) {
+      yield* pruneMessages();
+      if (!(yield* isActive(input.session_id))) {
         return {};
       }
-      const settings = yield* settingsIn(store.dataDir);
+      const settings = yield* settingsIn(Option.none());
       const command = yield* serverCommand;
       const up = yield* ensureServer(settings.url, command, SERVER_WAIT);
       return addContext("SessionStart", contextOf(up));
@@ -62,5 +61,8 @@ export const sessionStart = defineHook({
 });
 
 if (import.meta.main) {
-  runHookWithServices(sessionStart, { serviceName: "plamo-ja", services: Digest.layerWebCrypto });
+  runHookWithServices(sessionStart, {
+    serviceName: "plamo-ja",
+    services: Layer.mergeAll(Digest.layerWebCrypto, sessions),
+  });
 }

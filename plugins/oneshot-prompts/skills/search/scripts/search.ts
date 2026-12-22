@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import type { Option } from "effect";
 import { Array as Arr, Console, Effect, Stdio, Stream } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
@@ -56,4 +56,4 @@ const search = Command.make(
   searchPrompts,
 ).pipe(Command.withSubcommands([show]));
 
-search.pipe(Command.run({ version: VERSION }), runMain("oneshot-prompts"));
+start({ version: VERSION }, { command: search });

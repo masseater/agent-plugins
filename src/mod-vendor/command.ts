@@ -1,4 +1,5 @@
 import { Array as Arr, Console, Effect, Path, Runtime, Schema } from "effect";
+import { Command } from "effect/cli";
 
 import { checkModVendor } from "./mod-vendor.ts";
 
@@ -15,11 +16,7 @@ class ModVendorChanged extends taggedError<ModVendorChanged, { readonly brand: u
   public override readonly [Runtime.errorReported] = false;
 }
 
-/**
- * @hime5 agent-plugins.mod-vendor-command.mod-vendor-command
- * @internal
- */
-export const modVendorCommand = Effect.gen(function* modVendorCommand() {
+const modVendor = Effect.fn(function* modVendor() {
   const path = yield* Path.Path;
   const root = path.resolve(".");
   const problems = yield* checkModVendor(root);
@@ -33,3 +30,9 @@ export const modVendorCommand = Effect.gen(function* modVendorCommand() {
     Effect.succeed(Arr.isReadonlyArrayNonEmpty(problems)),
   );
 });
+
+/**
+ * @hime5 agent-plugins.mod-vendor-command.mod-vendor-command
+ * @internal
+ */
+export const modVendorCommand = Command.make("mod-vendor", {}, modVendor);

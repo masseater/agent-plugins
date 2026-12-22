@@ -1,16 +1,10 @@
-import { tmpdir } from "node:os";
-
-import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import type { SqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import { Array as Arr, Effect, Option, Path, Schema, pipe } from "effect";
+import { localStore } from "@r_masseater/node-repo/local-state";
+import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import { SqlClient, SqlSchema } from "effect/sql";
-import type { SqlError } from "effect/sql";
 
 import type { Cursor } from "./telemetry.ts";
 
-/** @hime5 mstyle.hooks.lib.spool.store-file */
-const STORE_FILE = "mstyle-telemetry.db";
 /** @hime5 mstyle.hooks.lib.spool.nothing */
 const NOTHING = 0;
 
@@ -37,36 +31,36 @@ export interface Spooled {
 /** @hime5 mstyle.hooks.lib.spool.empty */
 const EMPTY: Spooled = { text: "", last: NOTHING };
 
-const inStore = <Value, Failure, Requirements>(
-  use: Effect.Effect<Value, Failure, Requirements>,
-): Effect.Effect<
-  Value,
-  Failure | SqlError.SqlError,
-  Exclude<Requirements, SqliteStore> | Path.Path
-> =>
-  Effect.gen(function* stored() {
-    const path = yield* Path.Path;
-    const file = path.join(tmpdir(), STORE_FILE);
-    const sql = Effect.gen(function* prepared() {
-      const client = yield* SqlClient.SqlClient;
-      yield* client`CREATE TABLE IF NOT EXISTS spool (id INTEGER PRIMARY KEY, session TEXT NOT NULL, line TEXT NOT NULL)`;
-      return yield* use;
-    });
-    return yield* sql.pipe(withSqliteStore({ file }));
-  });
+/** @hime5 mstyle.hooks.lib.spool.stored */
+const stored = localStore({ owner: "mstyle", name: "telemetry" });
+
+/** @hime5 mstyle.hooks.lib.spool.spool */
+const spool = SqlClient.SqlClient.pipe(
+  Effect.tap(
+    (sql) =>
+      sql`CREATE TABLE IF NOT EXISTS spool (id INTEGER PRIMARY KEY, session TEXT NOT NULL, line TEXT NOT NULL)`,
+  ),
+);
+
+/** @hime5 mstyle.hooks.lib.spool.cursors */
+const cursors = KeyValueStore.KeyValueStore.pipe(
+  Effect.map((store) => KeyValueStore.toSchemaStore(store, CursorSchema)),
+);
+
+/** @hime5 mstyle.hooks.lib.spool.start */
+const START: Cursor = { offset: NOTHING, sequence: NOTHING };
 
 const cursorKey = (session: string): string => `cursor\u0000${session}`;
 
 /** @internal */
-export const append = Effect.fn(function* append(session: string, line: unknown) {
-  const text = yield* encodeJson(line);
-  yield* inStore(
-    Effect.gen(function* inserted() {
-      const sql = yield* SqlClient.SqlClient;
-      yield* sql`INSERT INTO spool ${sql.insert({ session, line: text })}`;
-    }),
-  );
-});
+export const append = Effect.fn(
+  function* append(session: string, line: unknown) {
+    const text = yield* encodeJson(line);
+    const sql = yield* spool;
+    yield* sql`INSERT INTO spool ${sql.insert({ session, line: text })}`;
+  },
+  Effect.provide([stored]),
+);
 
 const spooledOf = (rows: readonly (typeof Row.Type)[]): Spooled => ({
   text: pipe(
@@ -82,53 +76,45 @@ const spooledOf = (rows: readonly (typeof Row.Type)[]): Spooled => ({
 });
 
 /** @internal */
-export const readSpool = Effect.fn(function* readSpool(session: string) {
-  return yield* inStore(
-    Effect.gen(function* spooled() {
-      const sql = yield* SqlClient.SqlClient;
-      const all = SqlSchema.findAll({
-        Request: SessionRequest,
-        Result: Row,
-        execute: (request) =>
-          sql`SELECT id, line FROM spool WHERE session = ${request.session} ORDER BY id`,
-      });
-      const rows = yield* all({ session });
-      return spooledOf(rows);
-    }),
-  ).pipe(Effect.orElseSucceed(() => EMPTY));
-});
+export const readSpool = Effect.fn(
+  function* readSpool(session: string) {
+    const sql = yield* spool;
+    const all = SqlSchema.findAll({
+      Request: SessionRequest,
+      Result: Row,
+      execute: (request) =>
+        sql`SELECT id, line FROM spool WHERE session = ${request.session} ORDER BY id`,
+    });
+    const rows = yield* all({ session });
+    return spooledOf(rows);
+  },
+  Effect.provide([stored]),
+  Effect.orElseSucceed(() => EMPTY),
+);
 
 /** @internal */
-export const dropSent = Effect.fn(function* dropSent(session: string, sent: Spooled) {
-  yield* inStore(
-    Effect.gen(function* dropped() {
-      const sql = yield* SqlClient.SqlClient;
-      yield* sql`DELETE FROM spool WHERE session = ${session} AND id <= ${sent.last}`;
-    }),
-  );
-});
+export const dropSent = Effect.fn(
+  function* dropSent(session: string, sent: Spooled) {
+    const sql = yield* spool;
+    yield* sql`DELETE FROM spool WHERE session = ${session} AND id <= ${sent.last}`;
+  },
+  Effect.provide([stored]),
+);
 
 /** @internal */
-export const readCursor = Effect.fn(function* readCursor(session: string) {
-  return yield* inStore(
-    Effect.gen(function* read() {
-      const kvs = yield* KeyValueStore.KeyValueStore;
-      const store = KeyValueStore.toSchemaStore(kvs, CursorSchema);
-      return yield* store.get(cursorKey(session));
-    }),
-  ).pipe(
-    Effect.map(Option.getOrElse((): Cursor => ({ offset: NOTHING, sequence: NOTHING }))),
-    Effect.orElseSucceed((): Cursor => ({ offset: NOTHING, sequence: NOTHING })),
+export const readCursor = (session: string): Effect.Effect<Cursor> =>
+  cursors.pipe(
+    Effect.flatMap((kept) => kept.get(cursorKey(session))),
+    Effect.provide([stored]),
+    Effect.map(Option.getOrElse(() => START)),
+    Effect.orElseSucceed(() => START),
   );
-});
 
 /** @internal */
-export const writeCursor = Effect.fn(function* writeCursor(session: string, cursor: Cursor) {
-  yield* inStore(
-    Effect.gen(function* written() {
-      const kvs = yield* KeyValueStore.KeyValueStore;
-      const store = KeyValueStore.toSchemaStore(kvs, CursorSchema);
-      yield* store.set(cursorKey(session), cursor);
-    }),
-  );
-});
+export const writeCursor = Effect.fn(
+  function* writeCursor(session: string, cursor: Cursor) {
+    const kept = yield* cursors;
+    yield* kept.set(cursorKey(session), cursor);
+  },
+  Effect.provide([stored]),
+);

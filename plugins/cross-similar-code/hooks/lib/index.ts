@@ -1,1 +1,1 @@
-export { CACHE_SEGMENTS, ensureRuntime, withInstallLock } from "./runtime.ts";
+export { ensureRuntime } from "./runtime.ts";

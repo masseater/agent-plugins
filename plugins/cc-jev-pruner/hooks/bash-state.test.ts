@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonParsed } from "./backend.js";
 import { answering, archiveWrites, hooked, MESSAGES, resultOf, runPlain } from "./bash.test.kit.js";
+import { jsonParsed } from "./index.js";
 import { Array as Arr, Effect, MutableRef, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-state-test.none */

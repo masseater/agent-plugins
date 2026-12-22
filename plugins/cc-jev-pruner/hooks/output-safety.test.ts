@@ -1,7 +1,6 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonParsed } from "./backend.js";
-import { choose } from "./choose.js";
+import { choose, jsonParsed } from "./index.js";
 import {
   contains,
   counted,
@@ -16,7 +15,7 @@ import {
   splitLines,
   trim,
 } from "./output.test.kit.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-safety-test.min-tokens */

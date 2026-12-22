@@ -1,5 +1,4 @@
 import { applyDecisions, messageChars } from "./compaction-apply.js";
-import { collectToolCalls } from "./compaction-calls.js";
 import { batchCalls, decideCall, questionsFor, resolveOptions } from "./compaction-options.js";
 import type {
   CallAnswer,
@@ -9,10 +8,12 @@ import type {
   ResolvedCompactOptions,
 } from "./compaction-options.js";
 import { fitState } from "./compaction-state.js";
-import type { CompactionState, Message, ToolCall } from "./compaction-types.js";
+import type { CompactionState } from "./compaction-state.js";
+import type { Message, ToolCall } from "./compaction-types.js";
 import { now } from "./engine.js";
 import { noulOf } from "./jev.js";
 import type { Answers, Ask, JevFailed, Questions } from "./jev.js";
+import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import {
   Array as Arr,
   Effect,
@@ -128,7 +129,7 @@ const scoreCalls = Effect.fn(function* scoreCalls(ask: Ask, scoring: Scoring) {
   if (Arr.isReadonlyArrayEmpty(candidates)) {
     return NOT_SCORED;
   }
-  const fitted = yield* fitState(messages, calls, resolved);
+  const fitted = yield* fitState(messages, resolved);
   const batches = yield* batchCalls(candidates, fitted.tokens, resolved.maxRequestTokens);
   const pending = pipe(
     batches,
@@ -175,7 +176,7 @@ export const compact = Effect.fn(function* compact(
 ) {
   const started = yield* now();
   const resolved = resolveOptions(options);
-  const calls = collectToolCalls(messages, resolved.preserveRecentMessages);
+  const calls = finishedCalls(messages, resolved.preserveRecentMessages);
   const scored = yield* scoreCalls(ask, { messages, calls, resolved });
   const decisions = pipe(
     calls,

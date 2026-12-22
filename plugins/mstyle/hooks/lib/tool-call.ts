@@ -1,5 +1,4 @@
-import { deny } from "@r_masseater/agent-effect-plugins";
-import type { HookOutput as Answer } from "@r_masseater/agent-effect-plugins";
+import type { deny } from "@r_masseater/agent-effect-plugins";
 import { Option, Schema } from "effect";
 
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
@@ -21,7 +20,4 @@ export const toolCallOf = (input: ToolUse): ToolCall => ({
   toolInput: fieldsOf(input.tool_input),
 });
 
-/** @hime5 mstyle.hooks.lib.tool-call.hook-output */
-export type HookOutput = Answer<"PreToolUse">;
-
-export const denial = (reason: string): HookOutput => deny(reason);
+export type HookOutput = ReturnType<typeof deny>;

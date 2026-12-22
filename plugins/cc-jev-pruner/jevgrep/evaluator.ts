@@ -1,7 +1,7 @@
 import { Effect, Option, Record as Rec, Ref, Semaphore, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
-import { jsonText, choose } from "#hooks/index.ts";
+import { choose, jsonText } from "#hooks/index.ts";
 import type { EvaluationFailed } from "#jevgrep/evaluation-failed.ts";
 import { MAX_CONCURRENT, attempts, guarded } from "#jevgrep/evaluator-attempts.ts";
 import type { EvaluatorConfig, State } from "#jevgrep/evaluator-attempts.ts";

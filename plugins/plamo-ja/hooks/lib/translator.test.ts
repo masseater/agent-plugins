@@ -1,5 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
+import { localStore } from "@r_masseater/node-repo/local-state";
 import {
   Array as Arr,
   Duration,
@@ -11,7 +12,6 @@ import {
   Schema,
   pipe,
 } from "effect";
-import type { PlatformError, Path } from "effect";
 import { Digest } from "effect/crypto";
 import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
 import type { HttpClientRequest } from "effect/http";
@@ -19,7 +19,6 @@ import type { HttpClientRequest } from "effect/http";
 import type { Settings } from "./config.ts";
 import { DEFAULT_CONTEXT } from "./plamo.ts";
 import { appendHistory, history } from "./store.ts";
-import type { Store, StoreError } from "./store.ts";
 import { SERVER_SLOTS, batchTranslator } from "./translator.ts";
 import type { OnFailure } from "./translator.ts";
 
@@ -132,6 +131,20 @@ const serving = Effect.fn(function* serving(answers: readonly Answer[], fallback
   return { server, client };
 });
 
+const freshStore = (): ReturnType<typeof localStore> =>
+  Layer.unwrap(
+    Effect.gen(function* inTemporaryDirectory() {
+      const fs = yield* FileSystem.FileSystem;
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "plamo-ja-" });
+      return localStore({ in: directory, name: "sessions" });
+    }).pipe(Effect.orDie),
+  ).pipe(Layer.provide(nodeServices));
+
+type Kept = ReturnType<typeof history>;
+
+/** @hime5 plamo-ja.hooks.lib.translator-test.translated */
+type Translated = Effect.Effect<readonly string[], Effect.Error<Kept>, Effect.Services<Kept>>;
+
 const ignored: OnFailure = () => Effect.void;
 
 const setup = Effect.fn(function* setup(
@@ -139,19 +152,11 @@ const setup = Effect.fn(function* setup(
   fallback: Answer,
   onFailure: OnFailure = ignored,
 ) {
-  const fs = yield* FileSystem.FileSystem;
-  const dir = yield* fs.makeTempDirectoryScoped({ prefix: "plamo-ja-" });
-  const store: Store = { dataDir: dir };
   const { server, client } = yield* serving(answers, fallback);
-  const batch = batchTranslator({ store, sessionId: "s", settings: SETTINGS }, onFailure);
-  const translate = (
-    sources: readonly string[],
-  ): Effect.Effect<
-    readonly string[],
-    PlatformError.PlatformError | Schema.SchemaError | StoreError,
-    FileSystem.FileSystem | Path.Path
-  > => batch(sources).pipe(Effect.provideService(HttpClient.HttpClient, client));
-  return { store, server, translate };
+  const batch = batchTranslator({ sessionId: "s", settings: SETTINGS }, onFailure);
+  const translate = (sources: readonly string[]): Translated =>
+    batch(sources).pipe(Effect.provideService(HttpClient.HttpClient, client));
+  return { server, translate };
 });
 
 const rolesAt = (sent: readonly Sent[], index: number): readonly string[] =>
@@ -178,9 +183,9 @@ const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 layer(TestServices)("batchTranslator の履歴", (it) => {
   it.effect("訳を返し、履歴に足す", () =>
     Effect.gen(function* returns() {
-      const { store, server, translate } = yield* setup([], Option.some("テストは通った。"));
+      const { server, translate } = yield* setup([], Option.some("テストは通った。"));
       const first = yield* translate(["The test passed."]);
-      const kept = yield* history(store, "s", SETTINGS.historyBudget);
+      const kept = yield* history("s", SETTINGS.historyBudget);
       yield* translate(["Next."]);
       const sent = yield* Ref.get(server.sent);
       const kwargs = pipe(
@@ -192,20 +197,20 @@ layer(TestServices)("batchTranslator の履歴", (it) => {
       expect(kept).toStrictEqual([{ en: "The test passed.", ja: "テストは通った。" }]);
       expect(rolesAt(sent, SECOND)).toStrictEqual(["user", "assistant", "user"]);
       expect(kwargs).toMatchObject(Option.some({ source_lang: "en", target_lang: "ja" }));
-    }),
+    }).pipe(Effect.provide([freshStore()])),
   );
 
   it.effect("壊れた訳は履歴なしで訳し直す", () =>
     Effect.gen(function* retries() {
       const fixed = "この文は日本語に訳す必要がある。";
-      const { store, server, translate } = yield* setup([Option.some(LONG_EN)], Option.some(fixed));
-      yield* appendHistory(store, "s", [{ en: "Old.", ja: "古い。" }]);
+      const { server, translate } = yield* setup([Option.some(LONG_EN)], Option.some(fixed));
+      yield* appendHistory("s", [{ en: "Old.", ja: "古い。" }]);
       const done = yield* translate([LONG_EN]);
       const roles = yield* secondRoles(server);
 
       expect(done).toStrictEqual([fixed]);
       expect(roles).toHaveLength(ONLY);
-    }),
+    }).pipe(Effect.provide([freshStore()])),
   );
 });
 
@@ -213,10 +218,10 @@ layer(TestServices)("batchTranslator の並列", (it) => {
   it.effect("同じバッチの本文は同じ履歴で並列に訳し、順に履歴へ足す", () =>
     Effect.gen(function* parallel() {
       const answers = [Option.some("一つ目。"), Option.some("二つ目。")];
-      const { store, server, translate } = yield* setup(answers, Option.none());
+      const { server, translate } = yield* setup(answers, Option.none());
       const done = yield* translate(["One.", "Two."]);
       const roles = yield* secondRoles(server);
-      const kept = yield* history(store, "s", SETTINGS.historyBudget);
+      const kept = yield* history("s", SETTINGS.historyBudget);
       const sources = pipe(
         kept,
         Arr.map((pair) => pair.en),
@@ -225,7 +230,7 @@ layer(TestServices)("batchTranslator の並列", (it) => {
       expect(done).toStrictEqual(["一つ目。", "二つ目。"]);
       expect(roles).toHaveLength(ONLY);
       expect(sources).toStrictEqual(["One.", "Two."]);
-    }),
+    }).pipe(Effect.provide([freshStore()])),
   );
 });
 
@@ -233,15 +238,15 @@ layer(TestServices)("batchTranslator の失敗", (it) => {
   it.effect("サーバーに届かなければ英文を返し、失敗を知らせる", () =>
     Effect.gen(function* unreachable() {
       const failed = yield* Ref.make<readonly string[]>([]);
-      const { store, translate } = yield* setup([], Option.none(), (failure) =>
+      const { translate } = yield* setup([], Option.none(), (failure) =>
         Ref.update(failed, Arr.append(failure.en)),
       );
       const done = yield* translate(["Hello."]);
       const reported = yield* Ref.get(failed);
-      const kept = yield* history(store, "s", SETTINGS.historyBudget);
+      const kept = yield* history("s", SETTINGS.historyBudget);
 
       expect([done, reported, kept]).toStrictEqual([["Hello."], ["Hello."], []]);
-    }),
+    }).pipe(Effect.provide([freshStore()])),
   );
 
   it.effect("サーバーの枠より多くは同時に送らない", () =>
@@ -253,18 +258,18 @@ layer(TestServices)("batchTranslator の失敗", (it) => {
 
       expect(done).toHaveLength(MANY);
       expect(peak).toBe(SERVER_SLOTS);
-    }),
+    }).pipe(Effect.provide([freshStore()])),
   );
 
   it.effect("失敗した本文は履歴なしでもう一度送る", () =>
     Effect.gen(function* resends() {
-      const { store, server, translate } = yield* setup([Option.none()], Option.some("やあ。"));
-      yield* appendHistory(store, "s", [{ en: "Old.", ja: "古い。" }]);
+      const { server, translate } = yield* setup([Option.none()], Option.some("やあ。"));
+      yield* appendHistory("s", [{ en: "Old.", ja: "古い。" }]);
       const done = yield* translate(["Hi."]);
       const roles = yield* secondRoles(server);
 
       expect(done).toStrictEqual(["やあ。"]);
       expect(roles).toHaveLength(ONLY);
-    }),
+    }).pipe(Effect.provide([freshStore()])),
   );
 });

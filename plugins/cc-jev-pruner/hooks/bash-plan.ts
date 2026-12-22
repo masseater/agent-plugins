@@ -1,14 +1,14 @@
 import type { SessionMessage } from "claude-code";
 
-import { backendOf } from "./backend.js";
-import type { JevBackend } from "./backend.js";
-import { goalFromMessages } from "./bash-config.js";
 import type { BashRecord } from "./bash-record.js";
 import type { Step } from "./bash-steps.js";
 import { skipWhen, traced } from "./bash-trace.js";
 import type { Skipped } from "./bash-trace.js";
 import { sessionMessages } from "./engine.js";
+import { goalFromMessages } from "./goal.js";
+import type { JevBackend } from "./index.js";
 import { recoveryFooter } from "./output-render.js";
+import { backendOf } from "./session-backend.js";
 import {
   Array as Arr,
   Effect,

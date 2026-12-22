@@ -1,6 +1,5 @@
 import type { SessionMessage } from "claude-code";
 
-import { backendOf } from "./backend.js";
 import type { HookConfig } from "./compaction-config.js";
 import { FALLBACK, TOAST_MS, logDecisions, outcomeOf } from "./compaction-session.js";
 import type { CompactOutcome } from "./compaction-session.js";
@@ -9,6 +8,7 @@ import { Engine, notify } from "./engine.js";
 import { askerOf } from "./jev.js";
 import type { Options } from "./options.js";
 import { makeRequestCount } from "./request-count.js";
+import { backendOf } from "./session-backend.js";
 import { Cause, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-hook.hook */

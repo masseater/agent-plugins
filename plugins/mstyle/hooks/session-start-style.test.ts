@@ -72,7 +72,7 @@ const started = Effect.fn(function* started(
   const env = {
     CLAUDE_CONFIG_DIR: dir,
     CLAUDE_PROJECT_DIR: dir,
-    CLAUDE_PLUGIN_DATA: path.join(dir, "data"),
+    XDG_CACHE_HOME: path.join(dir, "data"),
     CLAUDE_CODE_TERMINAL_MCP_TOOLS: terminalTools,
   };
   const entry = path.join(import.meta.dirname, "session-start-style.ts");

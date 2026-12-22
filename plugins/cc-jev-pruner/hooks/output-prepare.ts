@@ -1,4 +1,4 @@
-import { jsonText } from "./backend.js";
+import { jsonText } from "./index.js";
 import { chunkOutput, diagnosticsOf, MAX_CHUNKS, splitLongLines } from "./output-chunks.js";
 import type { OutputChunk } from "./output-chunks.js";
 import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.js";

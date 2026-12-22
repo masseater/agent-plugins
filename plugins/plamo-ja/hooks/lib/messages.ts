@@ -1,10 +1,8 @@
-import { Clock, Duration, Effect, Option, Schema, pipe } from "effect";
+import { Clock, Duration, Effect, Option, Schema } from "effect";
 import { SqlClient, SqlSchema } from "effect/sql";
 
 import { MessageStateSchema, emptyMessageState } from "./schema.ts";
 import type { MessageState } from "./schema.ts";
-import { readIn, writeIn } from "./store.ts";
-import type { Store } from "./store.ts";
 
 /** @hime5 plamo-ja.hooks.lib.messages.message-lifetime-days */
 const MESSAGE_LIFETIME_DAYS = 1;
@@ -29,50 +27,33 @@ const TABLE = Effect.gen(function* table() {
 });
 
 /** @internal */
-export const readMessage = Effect.fn(function* readMessage(store: Store, messageId: string) {
-  const read = Effect.gen(function* reading() {
-    const sql = yield* TABLE;
-    const one = SqlSchema.findOneOption({
-      Request: MessageRequest,
-      Result: MessageRow,
-      execute: (request) => sql`SELECT state FROM messages WHERE id = ${request.id}`,
-    });
-    const row = yield* one({ id: messageId });
-    return pipe(
-      row,
-      Option.map(({ state }) => state),
-    );
+export const readMessage = Effect.fn(function* readMessage(messageId: string) {
+  const sql = yield* TABLE;
+  const one = SqlSchema.findOneOption({
+    Request: MessageRequest,
+    Result: MessageRow,
+    execute: (request) => sql`SELECT state FROM messages WHERE id = ${request.id}`,
   });
-  const found = yield* readIn(store, read);
-  return pipe(
-    Option.flatten(found),
-    Option.getOrElse(() => emptyMessageState),
-  );
+  const row = yield* one({ id: messageId });
+  return Option.match(row, { onNone: () => emptyMessageState, onSome: ({ state }) => state });
 });
 
 /** @internal */
 export const writeMessage = Effect.fn(function* writeMessage(
-  store: Store,
   messageId: string,
   state: MessageState,
 ) {
   const text = yield* encodeMessage(state);
   const at = yield* Clock.currentTimeMillis;
-  const written = Effect.gen(function* writing() {
-    const sql = yield* TABLE;
-    yield* sql`INSERT INTO messages ${sql.insert({ id: messageId, at, state: text })}
-      ON CONFLICT (id) DO UPDATE SET at = excluded.at, state = excluded.state`;
-  });
-  yield* writeIn(store, written);
+  const sql = yield* TABLE;
+  yield* sql`INSERT INTO messages ${sql.insert({ id: messageId, at, state: text })}
+    ON CONFLICT (id) DO UPDATE SET at = excluded.at, state = excluded.state`;
 });
 
 /** @internal */
-export const pruneMessages = Effect.fn(function* pruneMessages(store: Store) {
+export const pruneMessages = Effect.fn(function* pruneMessages() {
   const now = yield* Clock.currentTimeMillis;
   const oldest = now - Duration.toMillis(MESSAGE_LIFETIME);
-  const pruned = Effect.gen(function* pruning() {
-    const sql = yield* TABLE;
-    yield* sql`DELETE FROM messages WHERE at < ${oldest}`;
-  });
-  yield* readIn(store, pruned);
+  const sql = yield* TABLE;
+  yield* sql`DELETE FROM messages WHERE at < ${oldest}`;
 });
