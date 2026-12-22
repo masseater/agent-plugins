@@ -8,10 +8,11 @@ description: Claude のクラウドセッション環境の仕様と制約を確
 
 ## 環境のセットアップスクリプト
 
-セットアップスクリプトはリポジトリの中身を読まず、Vite+、環境変数、otelcol といった固定の内容を入れ、clone された各リポジトリで `vp install` を走らせるだけにする。プラグインはスクリプトで入れず、claude.ai の設定で有効にする（[プラグインの同期](claude-ai.md#プラグインの同期)）。リポジトリ固有の準備は `vp install` の prepare（`vpa --prepare`）が受け持ち、`.github/linux-packages.txt` の apt パッケージと `tools`、スキル、git フックを入れる。リポジトリには SessionStart フックもセットアップ用のスクリプトも置かない。プロジェクトを作り直すと消えるため `/mnt/project-files` にはツールを置かず、スクリプトにはコメントを書かない。
+セットアップスクリプトはリポジトリに触れず、Vite+、環境変数、otelcol といった固定の内容だけを入れる。リポジトリは後から増えるため、各リポジトリの `vp install` は入れない。プラグインはスクリプトで入れず、claude.ai の設定で有効にする（[プラグインの同期](claude-ai.md#プラグインの同期)）。リポジトリ固有の準備は `vp install` の prepare（`vpa --prepare`）が受け持ち、`.github/linux-packages.txt` の apt パッケージと `tools`、スキル、git フックを入れる。リポジトリには SessionStart フックもセットアップ用のスクリプトも置かない。プロジェクトを作り直すと消えるため `/mnt/project-files` にはツールを置かず、スクリプトにはコメントを書かない。
 
 - クラウド環境の秘密情報は Claude から設定しない（ドキュメントで禁じられている）。スレッドが古いプラグインのスナップショットで動いているときはスレッドを立て直す。
-- 実行結果はコンテナのスナップショットになり、スクリプトを書き換えるまでキャッシュされる。`|| echo warn` で握りつぶした失敗は見えないので、失敗はそのまま落とす。
+- 実行結果はコンテナのスナップショットになり、スクリプトを書き換えるまでキャッシュされる。
+- スクリプトが失敗で終わるとセッションが始まらず、`|| echo warn` で握りつぶすと失敗に気づけない。失敗したコマンドを `~/.claude/setup-failed.log` に残して正常終了し、SessionStart フックで Claude に知らせる。
 - Claude が起動する Bash は `~/.bashrc` と `/etc/profile.d` を読まない。ツールを優先させるには `/opt/node22/bin` より前にある `~/.local/bin` へ symlink を置く。
 
 ## verify を回す
@@ -42,7 +43,6 @@ debug = 0
 
 ### ecosystems
 
-- 新しく clone したら、`vp install` を短いタイムアウトなしで最後まで走らせる（prepare がクレートを取り込む）。
 - typst（`tako`）はプロキシの CA を見ない。描画テストは `TYPST_CERT=/root/.ccr/ca-bundle.crt vp test run <ファイル>` で通す。または次のコマンドで先にパッケージを置く。
 
   ```sh
