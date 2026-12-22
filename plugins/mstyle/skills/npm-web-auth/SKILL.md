@@ -11,13 +11,13 @@ npm への書き込みには 5 分で失効する 2FA 承認リンクが要る�
 
 ## 操作別の承認回数とコマンド
 
-| 操作                | 承認回数                                                | コマンドと挙動                                                                                                                                                                                                                                                                                                      |
-| ------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `login`             | 1 回（約 2 時間有効）                                   | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts login`（`NPM_WEB_DIR` 既定 `$TMPDIR/npm-web` 配下の `npmrc` に mode 600 で保存。Git には入れない）                                                                                                                                                                     |
-| `claim`             | 1 名前につき 1 回                                       | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts claim <package-dir>...`（`0.0.0` の仮バージョンで未公開名を確保し、レジストリ反映の `VISIBLE` まで待機）                                                                                                                                                               |
-| `trust`             | 単一プロセスなら全件まとめて 1 回                       | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts trust <owner/repo> <workflow> <env> <pkg>...`（既存設定を消して再登録。bypass 2FA の granular token は [制限](https://web.archive.org/web/20261104212453/https://github.blog/changelog/2026-07-31-restricting-npm-bypass-2fa-granular-access-tokens/) により使用不可） |
-| `deprecate`         | 1 対象につき 1 回（2 件目以降は承認不要で通る場合あり） | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts deprecate "<message>" <pkg[@v1,v2]>...`（誰の作業も進めず承認負担だけが増えるため、持ち主から明示的に頼まれたときのみ実行）                                                                                                                                            |
-| `publish`（対象外） | 0 回（このスキルは使わない）                            | `publish.yml` の Trusted Publishing（OIDC）が承認なしで担うため、手動承認の手順に混ぜない                                                                                                                                                                                                                           |
+| 操作                | 承認回数                                                      | コマンドと挙動                                                                                                                                                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `login`             | 1 回（約 2 時間有効）                                         | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts login`（`NPM_WEB_DIR` 既定 `$TMPDIR/npm-web` 配下の `npmrc` に mode 600 で保存。Git には入れない）                                                                                                                                                                     |
+| `claim`             | 5 分チェックを付ければ全件で 1 回、なければ 1 名前につき 1 回 | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts claim <package-dir>...`（`0.0.0` の仮バージョンで未公開名を確保し、レジストリ反映の `VISIBLE` まで待機）                                                                                                                                                               |
+| `trust`             | 単一プロセスなら全件まとめて 1 回                             | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts trust <owner/repo> <workflow> <env> <pkg>...`（既存設定を消して再登録。bypass 2FA の granular token は [制限](https://web.archive.org/web/20261104212453/https://github.blog/changelog/2026-07-31-restricting-npm-bypass-2fa-granular-access-tokens/) により使用不可） |
+| `deprecate`         | 1 対象につき 1 回（2 件目以降は承認不要で通る場合あり）       | `node ${CLAUDE_SKILL_DIR}/scripts/npm-web.ts deprecate "<message>" <pkg[@v1,v2]>...`（誰の作業も進めず承認負担だけが増えるため、持ち主から明示的に頼まれたときのみ実行）                                                                                                                                            |
+| `publish`（対象外） | 0 回（このスキルは使わない）                                  | `publish.yml` の Trusted Publishing（OIDC）が承認なしで担うため、手動承認の手順に混ぜない                                                                                                                                                                                                                           |
 
 ## 操作の順序
 
@@ -35,9 +35,9 @@ npm への書き込みには 5 分で失効する 2FA 承認リンクが要る�
 
 接続が変わると `doneUrl` が応答しなくなるため、すべての書き込みを [`scripts/npm-web.ts`](scripts/npm-web.ts) の単一 Node プロセス内で完結させる。`npm` CLI・別プロセス・`curl` は使わない。
 
-### 存在しないチェックボックスを頼まない
+### 5 分チェックで承認をまとめる
 
-承認画面に出るのはセキュリティキーの承認だけで、「5 分間は確認しない」のチェックボックスは存在しないため押すよう頼まない。
+承認画面の「5 分間は確認しない」のチェックを、1 件目の承認で付けてもらう。付けると、残りの `claim` は承認なしで通る（4 件が 1 回の承認で通過）。`claim` の直後の `trust` には別の承認が要る。
 
 ### 不発時の切り分けと Settings フォームへの切り替え
 
