@@ -18,7 +18,7 @@ description: Claude のクラウドセッション環境の仕様と制約を確
 
 verify は Mac に頼らずクラウドで回す。
 
-- `vp` は npm ではなく `curl -fsSL https://vite.plus | VP_NODE_MANAGER=no bash` で入れる。続けて `vp env setup && vp env on` を一度動かす。`~/.local/share/vite-plus/bin` を PATH の先頭に置き、Node 26 と pnpm 12 を使う。システムの Node 22 と pnpm 10 では lockfile が書き換わる。
+- `vp`、Node 26、pnpm 12 は環境のセットアップスクリプトが入れ、`~/.local/bin` の symlink で優先させる。`vp` が無いか `node --version` が 22 なら、セッションの中で入れ直さずにセットアップスクリプトを直す。システムの Node 22 と pnpm 10 では lockfile が書き換わる。
 - `/opt/node22/bin/vp` は同梱の oxlint binding を読み、lint が `Unknown plugin: 'effecttsgo'` で落ちる。リポジトリの `node_modules/.bin/vp` を使う。
 - コンテナは 4 コア、メモリ約 14 GB（cgroup）、書き込み可能ディスク約 40 GB である。`vp check --deny-warnings` が 13 GB を超えると、コードの不備でなくても「lint failed, Error running tsgolint … SIGKILL」で落ちる。`GOMEMLIMIT=4GiB` を付けて `vp run --concurrency-limit 1 verify` で回す。oxlint の JS プラグインが 134 で落ちるときは `NODE_OPTIONS=--max-old-space-size=6144` を足す。
 - Rust の成果物は 12〜19 GB に膨らみ `No space left on device` で終わり、`vp` はタスクに `CARGO_*` を渡さない。リポジトリではなくコンテナの `~/.cargo/config.toml` に次を書くと `target/debug` が約 3 GB に収まる。空きが足りなければ `target/debug/incremental`、重複したテストバイナリ、`target/release`、`~/.cache/pnpm` を消す。

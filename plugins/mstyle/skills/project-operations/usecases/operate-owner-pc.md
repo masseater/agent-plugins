@@ -6,14 +6,13 @@ description: 持ち主の Windows PC をクラウドから操作するときに�
 
 持ち主は PC の作業を Claude に任せる前提で環境を整えている。手作業の依頼や前面ウィンドウの奪取、無断の経路切り替えは持ち主の作業を直接妨げるため禁止する。
 
-1. 接続は `ssh win` だけで行い、Remote Control は使わない。つなぎ方は <skill:mstyle#music> の `connect-to-luna` の手順 1 に従う。
+1. 接続は `ssh win` だけで行う。つなぎ方は <skill:mstyle#music> の `connect-to-luna` の手順 1 に従う。
 2. 設定の編集、アプリの操作、トークンの発行は Claude が自分でやり切る。「〜を足してください」と持ち主の作業にしない。
 3. 前面ウィンドウとフォーカスは、ゲーム中でも変えない。UI Automation・PostMessage・CDP か API で操作する。Chromium はボタンを押すとそのウィンドウを前面に出すため、URL は背面の既存タブのアドレスバーに入れ、新しいタブを開くボタンは押さない。PC 側のフックは、msedge の起動、URL 付きの `Start-Process`、デスクトップエージェントのフォーカスと起動の呼び出しを拒否する。
 4. 決めた経路が失敗したら、別の経路に切り替えず、失敗の原因を直す。持ち主が許可していない経路（フォルダアクセスの要求や `device_bash`・computer use・PC 上のファイル読み取り）は、使う前に持ち主へ確認する。
 5. 複数行の PowerShell は、UTF-16LE を base64 にして `pwsh -EncodedCommand` で渡す。標準入力は、エラーなしで何も実行されないことがある。
 6. クラウドから取得できない YouTube は、`ssh win` で yt-dlp を動かして `scp` で持ってくる。Windows の Claude Code は `winget upgrade --id Anthropic.ClaudeCode --silent` で更新する。
 7. 証明書が切れたあとも作業を続けるときは、切れる前に親の接続を開く。`ssh -M -S ~/.ssh/cm-win -fN -o ControlPersist=8h win` を実行し、`~/.ssh/config` の `Host win` に `ControlPath ~/.ssh/cm-win` を足す。こうすると `ssh win` と `scp` が同じ接続を使い続け、`join_tailnet` が失敗している間も止まらない。
-8. PC 側で Remote Control が毎回起動に失敗するときは、ホームに空の `%USERPROFILE%\.git` がないか確かめる。デスクトップアプリがそこを git の起点にして `git_startup_failed` になる。理由は `%LOCALAPPDATA%\Claude\logs\remote-control.log` と `main.log` に出る。
 
 ## App Sandbox の VM
 

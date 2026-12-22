@@ -49,7 +49,7 @@ AI に図を作らせると文書と同じように上から箱を積んで文�
 
 ## 実装と PNG の目視確認
 
-画像生成 AI は文字と数値が崩れるため使わず、Mermaid などの自動配置も使わない。HTML とインライン SVG で書き、Playwright の Chromium で明暗両方の PNG に書き出す。文字は `<text>` で書き、折り返しが要る長文は HTML 要素を重ねる。`role="img"` と 1 文の `aria-label` を付ける。一画面で見渡せない縦長は避け、比率を変えるときは並べ替えで済ませず構図から描き直す。
+画像生成 AI と、Mermaid などの自動配置は使わない。HTML とインライン SVG で書き、Playwright の Chromium で明暗両方の PNG に書き出す。文字は `<text>` で書き、折り返しが要る長文は HTML 要素を重ねる。`role="img"` と 1 文の `aria-label` を付ける。一画面で見渡せない縦長は避け、比率を変えるときは並べ替えで済ませず構図から描き直す。
 
 フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/9a065038e8f4e6f63f45883d71456fb61c411de9/libs/tako/typ/theme.typ) の値を使う。
 
