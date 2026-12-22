@@ -6,6 +6,12 @@ description: Cloudflare にデプロイするリポジトリのオリジン配�
 
 Workers Paid プランを前提に設計してよい。クラウド認証は Alchemy プロファイルで管理し、Bot Fight Mode は使わない。`masseater.dev` ゾーンの WAF カスタムルール・Logpush ジョブ・DNS は `masseater/masseater.dev` の `infra/cloudflare-account` だけが所有する。切り出したアプリのスタックはゾーン全体に及ぶ資源を持たない。`APP_NAME` やスタック名を変えるとリソースが作り直される。
 
+## スタックの廃止と改名
+
+コードを先に消すと `alchemy destroy` を回せなくなり、どのリポジトリからも更新されない Worker が本番で応答し続ける。スタックを消すときは、資源を消してからコードを消す。スタック名やステージ名を変えるときは、古い名前で残る資源も同じ変更の中で消す。
+
+コードが先に消えていたら、masseater.dev の `task` ワークフローで、資源を `retire-worker`、共有の状態ストアに残る記録を `alchemy-state-rm` で消す。実行ログは誰でも読めるため、非公開リポジトリのスタックには使わない。
+
 ## 設計の見直し
 
 Cloudflare 上のアプリを設計するときは、構成を決める前に Cloudflare 公式プラグイン `cloudflare@cloudflare` の次のスキルで見直す。

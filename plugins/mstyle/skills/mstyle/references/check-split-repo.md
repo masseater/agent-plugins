@@ -73,17 +73,18 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
    - `/accounts/<アカウント ID>/d1/database`
    - `/accounts/<アカウント ID>/r2/buckets`
    - `/accounts/<アカウント ID>/storage/kv/namespaces`
-7. 元のリポジトリに同じものが残っていないかを確かめる。`git -C <元> ls-tree -d --name-only FETCH_HEAD apps/ libs/ tools/` に切り出したワークスペースが残っていれば不足にする。
-8. 元のリポジトリが切り出したパッケージを使い続けるなら、npm の版を指していることを確かめる。`workspace:` で指していれば不足にする。
+7. どのリポジトリからも更新されなくなったスタックを探す。前の項目の Worker の一覧から、`tags` にある `alchemy:stack:<スタック名>` と `alchemy:stage:<ステージ名>` を集める。全リポジトリの main の `alchemy*.ts` が作らないものは不足にする。切り出した先で作り直されて名前ごと変わったアプリの残りは、アプリ名では見つからない。
+8. 元のリポジトリに同じものが残っていないかを確かめる。`git -C <元> ls-tree -d --name-only FETCH_HEAD apps/ libs/ tools/` に切り出したワークスペースが残っていれば不足にする。
+9. 元のリポジトリが切り出したパッケージを使い続けるなら、npm の版を指していることを確かめる。`workspace:` で指していれば不足にする。
 
    ```sh
    git -C <元> grep -n '"<パッケージ名>"' FETCH_HEAD -- '*package.json' pnpm-workspace.yaml
    ```
 
-9. masseater.dev の IaC に新しいリポジトリが載っているかを確かめる。見る先は次の 3 つである。
-   - `infra/repositories/alchemy.github.ts` の `PUBLIC_PROFILES` の description
-   - アーカイブするリポジトリなら同じファイルの `ARCHIVES`
-   - `libs/exposure-protocol` の `PUBLISHES` の ID
+10. masseater.dev の IaC に新しいリポジトリが載っているかを確かめる。見る先は次の 3 つである。
+    - `infra/repositories/alchemy.github.ts` の `PUBLIC_PROFILES` の description
+    - アーカイブするリポジトリなら同じファイルの `ARCHIVES`
+    - `libs/exposure-protocol` の `PUBLISHES` の ID
 
 ## 3. 依存の形
 
