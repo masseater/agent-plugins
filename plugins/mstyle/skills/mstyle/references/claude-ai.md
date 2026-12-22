@@ -24,6 +24,6 @@ description: claude.ai のメモリやプロジェクト機能、クラウドへ
 
 masseater/agent-plugins のプラグインは、claude.ai のアカウントのマーケットプレイス同期でクラウドのセッションに配られる（`/root/.claude/plugins/synced/<組織>/`）。クラウドのセッションは同期されたプラグインしか読まない。
 
-- 最上位に `bin/` を持つプラグインは同期で弾かれるため、プラグインの `bin/` は使えない（[org-sync](https://claude.com/docs/plugins/org-sync#keep-executables-out-of-the-top-level-bin-directory)）。
-- 同期されていないプラグインを依存に書くと、クラウドではそのプラグインが「unmet dependency」で丸ごと読み込まれない。2026-12-17 に `cloudflare@cloudflare` を mstyle-principles の依存にしたところ、mstyle と mstyle-principles が読み込まれなくなった（[#783](https://github.com/masseater/agent-plugins/pull/783) で依存を外した）。
+- 最上位に `bin/` を持つプラグインは同期で弾かれるため、プラグインの `bin/` は使えない（[org-sync](https://web.archive.org/web/20261030105229/https://claude.com/docs/plugins/org-sync#keep-executables-out-of-the-top-level-bin-directory)）。
+- 同期されていないプラグインを依存に書くと、クラウドではそのプラグインが「unmet dependency」で丸ごと読み込まれない。`cloudflare@cloudflare` を mstyle-principles の依存にしたところ、mstyle と mstyle-principles が読み込まれなくなった（[#783](https://github.com/masseater/agent-plugins/pull/783) で依存を外した）。
 - 持ち主の決定: Cloudflare 公式プラグインはコピーや取り込みをせず依存で使いたいが、claude.ai には入れない。依存にするのは同期の仕組みが変わってからにする。Effect-TS/skills はプラグインになっていないので依存にせず、外部リポジトリを指す項目をマーケットプレイスに足すこともしない。

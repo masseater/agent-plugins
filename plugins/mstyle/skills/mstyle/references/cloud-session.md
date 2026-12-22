@@ -43,7 +43,7 @@ debug = 0
 ### ecosystems
 
 - 新しく clone したら、`vp install` を短いタイムアウトなしで最後まで走らせる（prepare がクレートを取り込む）。
-- typst（`tako`）はプロキシの CA を見ない。描画テストを含む pre-push の `vp run verify` は、`TYPST_CERT=/root/.ccr/ca-bundle.crt git push` で通す。または次のコマンドで先にパッケージを置く。
+- typst（`tako`）はプロキシの CA を見ない。描画テストは `TYPST_CERT=/root/.ccr/ca-bundle.crt vp test run <ファイル>` で通す。または次のコマンドで先にパッケージを置く。
 
   ```sh
   curl https://packages.typst.org/preview/<名前>-<バージョン>.tar.gz | tar -xz -C ~/.cache/typst/packages/preview/<名前>/<バージョン>
