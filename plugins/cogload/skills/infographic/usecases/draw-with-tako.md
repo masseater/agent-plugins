@@ -8,23 +8,23 @@ description: tako に部品がある型の図を描くときに読む。
 
 ## 部品と型
 
-| 型                       | 部品                      |
-| ------------------------ | ------------------------- |
-| フロー（主役の数字つき） | `flow`                    |
-| 分岐つきのフロー         | `fork`                    |
-| サイクル                 | `cycle`                   |
-| 漏斗                     | `funnel`（`charts.typ`）  |
-| タイムライン             | `timeline`                |
-| 構成図                   | `sysmap`                  |
-| ツリー                   | `tree`                    |
-| 入れ子の箱               | `nested`                  |
-| 2 軸の位置づけ図         | `quadrant`                |
-| 注記付きの絵             | `annotated`               |
-| 折れ線                   | `trend`（`charts.typ`）   |
-| 棒グラフ、基準線つきの棒 | `bars`                    |
-| 積み上げ棒               | `stacked`（`charts.typ`） |
-| サンキー図               | `sankey`（`charts.typ`）  |
-| 同じ記号の列             | `isotype`                 |
+| 型                       | 部品        |
+| ------------------------ | ----------- |
+| フロー（主役の数字つき） | `flow`      |
+| 分岐つきのフロー         | `fork`      |
+| サイクル                 | `cycle`     |
+| 漏斗                     | `funnel`    |
+| タイムライン             | `timeline`  |
+| 構成図                   | `sysmap`    |
+| ツリー                   | `tree`      |
+| 入れ子の箱               | `nested`    |
+| 2 軸の位置づけ図         | `quadrant`  |
+| 注記付きの絵             | `annotated` |
+| 折れ線                   | `trend`     |
+| 棒グラフ、基準線つきの棒 | `bars`      |
+| 積み上げ棒               | `stacked`   |
+| サンキー図               | `sankey`    |
+| 同じ記号の列             | `isotype`   |
 
 16 種の型のうち絵そのものを描く図や既存部品の組み合わせにない構図は、[SKILL.md](../SKILL.md) の手順どおり HTML とインライン SVG で手書きし、tako 側に部品として追加できないかもあわせて検討する。
 
@@ -32,10 +32,12 @@ description: tako に部品がある型の図を描くときに読む。
 
 まず [SKILL.md](../SKILL.md) に従って、図の主役と場面を決める。
 
-次に作業ディレクトリに `figure.typ` を書く。先頭に `#import "/.tako/tako.typ": *` と `#show: figure` を置き、部品へ渡す要素に `kind`、`icon`、短い `body` を指定する。`kind` は `person`、`system`、`data`、`amount`、`condition`、`outside` のいずれかを選び、`icon` には Material Symbols の名前を入れる。`charts.typ` の部品を使う場合は `#import "/.tako/charts.typ": *` も足す。各部品の引数は [tako の README](https://github.com/masseater/ecosystems/tree/bc8ae1b7417549f0142fe34ba7c6a316aec01fc4/libs/tako#readme) を読むこと。
+次に `bunx @r_masseater/tako guide` を実行し、書ける形と各部品の引数を確かめる。
 
-`bunx @r_masseater/tako render figure.typ` を実行すると、`figure.light.svg` と `figure.dark.svg` ができる。生成された SVG をブラウザで開いて PNG に書き出し、[SKILL.md](../SKILL.md) と同じ観点で画像を目で見て確かめる。
+確かめたら、`@r_masseater/tako` から部品を 1 つ import し、それを `export default` するファイルを `figure.ts` に書く。部品へ渡す要素に `kind`、`icon`、短い `body` を指定する。`kind` は `person`、`system`、`data`、`amount`、`condition`、`outside` のいずれかを選び、`icon` には Material Symbols の名前を入れる。ファイルは実行されず読み取られるだけなので、変数、展開、部品以外の関数の呼び出しは使えない。部品ごとの見本は [tako のスキル](https://github.com/masseater/ecosystems/blob/bb8ce3683879f6a962e59e3e727c3c22c37f27cb/libs/tako/skills/draw-infographic/references/parts.md) にある。
+
+`bunx @r_masseater/tako render figure.ts` を実行すると、`figure.light.svg` と `figure.dark.svg` ができる。生成された SVG をブラウザで開いて PNG に書き出し、[SKILL.md](../SKILL.md) と同じ観点で画像を目で見て確かめる。
 
 ## 文字の扱い
 
-tako が出力する SVG では文字が `<text>` ではなく図形の輪郭になる。検索、翻訳、音声読み上げで文字を拾わせたい箇所には `--format pdf` で書き出した PDF を使うこと。日本語の描画には Noto Sans CJK JP を入れておく。また `charts.typ` は初回描画時に Typst の配布元から primaviz を取得するため、ネットワーク接続が要る。
+tako が出力する SVG では文字が `<text>` ではなく図形の輪郭になる。検索、翻訳、音声読み上げで文字を拾わせたい箇所には `--format pdf` で書き出した PDF を使うこと。日本語の描画には Noto Sans CJK JP を入れておく。また `trend`、`stacked`、`funnel`、`sankey` は初回描画時に Typst の配布元から primaviz を取得するため、ネットワーク接続が要る。
