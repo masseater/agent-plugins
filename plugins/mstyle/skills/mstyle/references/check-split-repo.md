@@ -28,13 +28,15 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
    gh api "repos/$R/commits/$SHA/check-runs?per_page=100" --jq '.check_runs[]|[.name,.conclusion]|@tsv'
    ```
 
-2. ワークフローごとの最新の実行を確かめる。`publish <ディレクトリ>` などの最新が `failure` のまま、後の成功で上書きされていなければ不足にする。
+2. ワークフローごとの最新の実行を確かめる。`publish <ディレクトリ>` などの最新が `failure` のまま、後の成功で上書きされていなければ不足にする。週に 1 回の定期実行は直近の一覧に入らないので、`event=schedule` でも引く。
 
    ```sh
-   gh api "repos/$R/actions/runs?branch=main&per_page=50" --jq '.workflow_runs[]|[.name,.event,.conclusion,.created_at]|@tsv'
+   for q in branch=main event=schedule; do
+     gh api "repos/$R/actions/runs?$q&per_page=50" --jq '.workflow_runs[]|[.name,.event,.conclusion,.created_at]|@tsv'
+   done
    ```
 
-3. デプロイするアプリは、`verify.yml` の `deploy` ジョブの成功と本番 URL の応答を確かめる。URL はアプリの `vite.config.ts` の `servesPage`・`pathSite`・`ownerSite` から拾う。`curl -sS -o /dev/null -w '%{http_code}\n' <URL>` が 200 でなければ不足にする。
+3. デプロイするアプリは、`verify.yml` の `deploy` ジョブの成功と本番 URL の応答を確かめる。URL はアプリの `vite.config.ts` の `servesPage`・`pathSite`・`ownerSite` から拾う。`curl -sS -o /dev/null -w '%{http_code}\n' <URL>` が 200 でなければ不足にする。画面の中と共有用の画像は、masseater.dev の `daily` ワークフローを `monkey-test` だけで動かして確かめる。そのサイトの名前が付いた `page-` の行が出れば不足にする。
 4. `private` でないワークスペースごとに npm の公開版を確かめる。最新版が `package.json` の版と違えば不足にする（release PR が開いている間の差は除く）。`repository.url` が元のリポジトリを指していても不足にする。
 
    ```sh
@@ -59,8 +61,9 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
    git grep -nE 'masseater/(masseater\.dev|ecosystems)|github:masseater/(masseater\.dev|ecosystems)'
    ```
 
-   許すのは次の 3 つだけで、ほかは不足にする。
+   許すのは次の 4 つだけで、ほかは不足にする。
    - ecosystems の composite action と再利用ワークフローの参照（`masseater/ecosystems/.github/...@<sha>`）
+   - issue の受付先（`https://github.com/masseater/masseater.dev/issues`）
    - `.claude/settings.json` の `masseater-dev` マーケットプレイス
    - 本番のドメインとしての `masseater.dev`
 
@@ -82,9 +85,33 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
    ```
 
 10. masseater.dev の IaC に新しいリポジトリが載っているかを確かめる。見る先は次の 3 つである。
-    - `infra/repositories/alchemy.github.ts` の `PUBLIC_PROFILES` の description
+    - `infra/repositories/alchemy.github.ts` の `PUBLIC_PROFILES` の description（公開ページがあれば homepage も）
     - アーカイブするリポジトリなら同じファイルの `ARCHIVES`
     - `libs/exposure-protocol` の `PUBLISHES` の ID
+
+11. 丸ごと写した設定から、何にも当たらない行を探す。次のどれかに当たれば不足にする。
+    - `tsconfig.json` の `allowedExperimentalApis`・`allowedUnstableApis` と `minimumReleaseAgeExclude` に、`pnpm-lock.yaml` に無いパッケージが並んでいる。
+    - `.gitattributes` と fallow の `entry`・`overrides` に、`git ls-files` のどのファイルにも当たらないパターンが並んでいる。
+    - `renovate.json` に、使っていないパッケージの規則か、`extends` するプリセットと同じ規則がある。
+    - `.claude/settings.json` の `enabledPlugins` に、マーケットプレイスの `marketplace.json` に無いプラグインが並んでいる。
+
+12. 説明が元のリポジトリのまま残っていないかを確かめる。`AGENTS.md`・`README.md`・各 `description`・公開パッケージの `skills/` が書く中身、使う側、公開のしかたを実物と照らし、違えば不足にする。公開ページがあるのに、`README.md` のリンクがサイトのトップを指しているものも不足にする。
+13. 切り出したアプリの CI だけが使っていた資格情報を、元のリポジトリが受け取り続けていないかを確かめる。masseater.dev の `infra/repositories/src/credential/credential-grants.ts` にある元のリポジトリの行に残っていれば不足にする。
+14. リポジトリの中身を外から読むサービスが、新しいリポジトリを見ているかを確かめる。元のリポジトリを見たままなら不足にする。
+    - Zenn の連携先は `https://zenn.dev/api/articles/<slug>` の `github_url` に出る。持ち主は記事の連携先を masseater.dev の `zenn` ブランチのままにすると決めたので、masseater/zenn を見ていなくても不足にしない。
+    - Cloudflare の Git 連携は、連携先のリポジトリの main のコミットに `Workers Builds` のチェックを付ける。
+
+15. 書き込めないリポジトリへのリンクを探す。issue を受け付けるのは masseater.dev だけなので、ほかのリポジトリの `issues` を指す `bugs.url` や画面の連絡先は不足にする。アーカイブ済みのリポジトリへのリンクも、中身の移った先があれば不足にする。コードが組み立てるリンクは URL の検索に掛からないので、リポジトリ名でも探す。
+
+    ```sh
+    git grep -nE 'github\.com/masseater/[a-z0-9.-]+/issues' -- . ':!*CHANGELOG.md' | grep -v 'masseater/masseater\.dev/issues'
+    ```
+
+16. 未完の issue が、切り出す前の置き場所を指していないかを確かめる。issue は masseater.dev に集めてあり、切り出しでは書き直されない。元のリポジトリの名前とパス、切り出しで変わったパッケージ名を本文に持つもの、対象を元のリポジトリだけに絞ったものを不足にする。直すときは本文を今の置き場所に書き直す。
+
+    ```sh
+    gh api 'repos/masseater/masseater.dev/issues?state=open&per_page=100' --jq '.[]|select(.pull_request|not)|[.number,.title,.body]|@json'
+    ```
 
 ## 3. 依存の形
 
@@ -105,10 +132,10 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
 3. `renovate.json` の `packageRules` に `allowedVersions` と理由の `description` がある据え置きは充足にする。
 4. 上流の固定 peer で上げられないものは、上流の `peerDependencies` を `curl` で示せれば充足にする。例は、msch が `@r_masseater/node-repo` を固定の版で要求する場合である。
 5. 残りは不足にし、上げる先の版を修正案に書く。
-6. Renovate が動いているかを確かめる。リポジトリを作ってから 1 日経っても次の出力が 0 件なら不足にする。開いたまま 1 日を過ぎた Renovate の PR も、落ちているチェックを添えて不足にする。
+6. Renovate が動いているかを確かめる。リポジトリを作ってから 1 日経っても、次の出力にマージされた PR が 1 本も無ければ不足にする。PR が出ない原因と出し方は <skill:lessons#lessons-renovate> にある。開いたまま 1 日を過ぎた Renovate の PR も、落ちているチェックを添えて不足にする。
 
    ```sh
-   gh api "repos/$R/pulls?state=all&per_page=100" --jq '.[]|select(.user.login|test("renovate"))|[.number,.state,.created_at,.title]|@tsv'
+   gh api "repos/$R/pulls?state=all&per_page=100" --jq '.[]|select(.user.login|test("renovate"))|[.number,.state,.created_at,.merged_at,.title]|@tsv'
    ```
 
 ## 5. 検査を元と同じだけ回しているか
