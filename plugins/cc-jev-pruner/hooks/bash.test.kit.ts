@@ -1,11 +1,11 @@
 import type { HttpResponse, SessionMessage, ToolCallResult } from "claude-code";
 
-import { jsonParsed, jsonText } from "./backend.js";
 import { resolveBashConfig } from "./bash-config.js";
 import { bashOutput } from "./bash-hook.js";
 import type { Trimmed } from "./bash-hook.js";
 import { Engine } from "./engine.js";
 import type { EngineShape } from "./engine.js";
+import { jsonParsed, jsonText } from "./index.js";
 import {
   Array as Arr,
   Effect,

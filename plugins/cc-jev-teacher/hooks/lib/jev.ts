@@ -1,5 +1,3 @@
-import { stateFor } from "@r_masseater/node-repo/plugin-kit";
-import type { JevBackend, JevState } from "@r_masseater/node-repo/plugin-kit";
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import type { NoulQuestion, Questions, SystemOneResult } from "@typesafe-ai/sdk";
 import {
@@ -14,7 +12,8 @@ import {
   pipe,
 } from "effect";
 
-import { configBackend } from "./backend.ts";
+import { configBackend, stateFor } from "./backend.ts";
+import type { JevBackend, JevState } from "./backend.ts";
 
 /** @hime5 cc-jev-teacher.hooks-lib-jev.threshold */
 export const THRESHOLD = 0.7;

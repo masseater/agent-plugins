@@ -1,9 +1,8 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.js";
 import type { ConversationMessage } from "./bash-history.js";
-import { choose } from "./choose.js";
 import type { Engine } from "./engine.js";
+import { choose, jsonText } from "./index.js";
 import type { Ask, Questions } from "./jev.js";
 import type { TrimFailure } from "./output-trim.js";
 import type { TrimOptions, TrimResult } from "./output-types.js";

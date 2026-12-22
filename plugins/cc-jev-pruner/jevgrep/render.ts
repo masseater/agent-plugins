@@ -1,6 +1,6 @@
 import { Array as Arr, Number as Num, Option, Order, String as Str, pipe } from "effect";
 
-import { jsonText, choose, onlyIf, foldLeft } from "#hooks/index.ts";
+import { choose, foldLeft, jsonText, onlyIf } from "#hooks/index.ts";
 import { byteLength, linesOf } from "#jevgrep/text.ts";
 import type { Excerpt, FileEvidence, RetrievalResult, Tally } from "#jevgrep/types.ts";
 

@@ -1,6 +1,6 @@
 import { reductionRatio } from "./compaction-apply.js";
 import type { CompactResult } from "./compaction.js";
-import { foldLeft } from "./fold.js";
+import { foldLeft } from "./index.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-report.chunk-margin */

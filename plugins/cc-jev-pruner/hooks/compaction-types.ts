@@ -1,16 +1,15 @@
-import type { Role, ToolResult } from "./vendor/_r_masseater/node-repo/plugin-kit.js";
+import type {
+  fitHistory,
+  finishedCalls,
+} from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Option } from "./vendor/effect.js";
+import type { Effect } from "./vendor/effect.js";
 
-export type {
-  CompactionState,
-  FitOptions,
-  FittedState,
-  HistoryEntry,
-  HistoryToolCall,
-  Role,
-  ToolCall,
-  ToolResult,
-} from "./vendor/_r_masseater/node-repo/plugin-kit.js";
+type HistoryMessage = Parameters<typeof finishedCalls>[0][number];
+export type Role = HistoryMessage["role"];
+export type ToolResult = NonNullable<HistoryMessage["toolResults"]>[number];
+export type ToolCall = ReturnType<typeof finishedCalls>[number];
+export type FittedHistory = Effect.Success<ReturnType<typeof fitHistory>>;
 
 /** @hime5 cc-jev-pruner.hooks-compaction-types.tool-use */
 export interface ToolUse {
@@ -22,12 +21,9 @@ export interface ToolUse {
 }
 
 /** @hime5 cc-jev-pruner.hooks-compaction-types.message */
-export interface Message {
-  readonly role: Role;
-  readonly text: string;
+export interface Message extends Omit<HistoryMessage, "toolUses"> {
   readonly toolUses: readonly ToolUse[];
-  readonly toolResults?: readonly ToolResult[];
 }
 
-export const resultsOf = (message: Message): readonly ToolResult[] =>
+export const resultsOf = (message: Pick<Message, "toolResults">): readonly ToolResult[] =>
   Option.getOrElse(Option.fromUndefinedOr(message.toolResults), () => []);

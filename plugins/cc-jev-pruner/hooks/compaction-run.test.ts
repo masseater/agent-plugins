@@ -1,12 +1,11 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.js";
 import { reductionRatio } from "./compaction-apply.js";
-import { collectToolCalls } from "./compaction-calls.js";
 import { fitState } from "./compaction-state.js";
 import { compact } from "./compaction.js";
 import { FIT, fakeJev, message, transcript } from "./compaction.test.kit.js";
 import type { Seen } from "./compaction.test.kit.js";
+import { jsonText } from "./index.js";
 import { answersOf } from "./jev.js";
 import { runTest } from "./output.test.kit.js";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
@@ -51,7 +50,7 @@ test("every batch carries the full state and the answers merge", () =>
     Effect.gen(function* batched() {
       const seen = yield* Ref.make<readonly Seen[]>([]);
       const messages = transcript();
-      const fitted = yield* fitState(messages, collectToolCalls(messages, ONE), {
+      const fitted = yield* fitState(messages, {
         ...FIT,
         goal: "",
         preserveRecentMessages: ONE,

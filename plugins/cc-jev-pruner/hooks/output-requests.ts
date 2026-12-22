@@ -1,8 +1,6 @@
-import { jsonText } from "./backend.js";
 import type { OutputHistoryEntry } from "./bash-history.js";
 import { classifyInformation } from "./bash-retention.js";
-import { onlyIf } from "./choose.js";
-import { foldLeft } from "./fold.js";
+import { foldLeft, jsonText, onlyIf } from "./index.js";
 import type { Questions } from "./jev.js";
 import type { OutputChunk } from "./output-chunks.js";
 import type { OutputCategory } from "./output-classify.js";

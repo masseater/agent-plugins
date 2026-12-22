@@ -13,7 +13,7 @@ import {
 } from "effect";
 import { Digest } from "effect/crypto";
 
-import { jsonText, choose } from "#hooks/index.ts";
+import { jsonText } from "#hooks/index.ts";
 
 import type { Evaluator } from "./evaluator.ts";
 import { makeReader } from "./filesystem.ts";
@@ -35,17 +35,21 @@ const POLICY = { hidden: false, noIgnore: false, includeDependencies: false, exc
 /** @hime5 cc-jev-pruner.jevgrep-retrieve-test.test-services */
 const TestServices = Layer.mergeAll(nodeServices, Digest.layerWebCrypto, ParsingLive);
 
+const scoreOf =
+  (touches: boolean) =>
+  (question: string): number => {
+    if (touches && !Str.includes("colors.ts")(question)) {
+      return STRONG;
+    }
+    return WEAK;
+  };
+
 const fakeEvaluator = Effect.fn(function* fakeEvaluator() {
   const requests = yield* Ref.make(NONE);
   const evaluator: Evaluator = {
     evaluate: (request) => {
       const touches = Str.includes("EVENTS")(jsonText(request.state));
-      const answers = pipe(
-        request.questions,
-        Rec.map((question) =>
-          choose(touches && !Str.includes("colors.ts")(question), STRONG, WEAK),
-        ),
-      );
+      const answers = pipe(request.questions, Rec.map(scoreOf(touches)));
       return Ref.update(requests, (count) => count + ONE).pipe(Effect.as(answers));
     },
     requests: Ref.get(requests),

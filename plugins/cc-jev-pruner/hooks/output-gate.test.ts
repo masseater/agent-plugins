@@ -1,8 +1,8 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.js";
 import { archiveWrites, hooked, runPlain } from "./bash.test.kit.js";
 import type { Engine } from "./engine.js";
+import { jsonText } from "./index.js";
 import type { Ask } from "./jev.js";
 import type { TrimFailure } from "./output-trim.js";
 import type { TrimOptions, TrimResult } from "./output-types.js";
@@ -18,7 +18,7 @@ import {
   scoringAll,
   trim,
 } from "./output.test.kit.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import {
   Array as Arr,
   Effect,

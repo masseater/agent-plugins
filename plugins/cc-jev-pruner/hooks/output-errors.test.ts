@@ -16,7 +16,7 @@ import {
   scoringAll,
   trim,
 } from "./output.test.kit.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-errors-test.min-tokens */

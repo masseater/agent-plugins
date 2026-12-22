@@ -9,7 +9,7 @@ import { skipWhen, traced } from "./bash-trace.js";
 import type { Skipped, TraceRef } from "./bash-trace.js";
 import { Engine } from "./engine.js";
 import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-steps.bash-call */

@@ -11,6 +11,7 @@ export { reportOf } from "./report.ts";
 export { repositoryOf } from "./repository.ts";
 export type { Repository } from "./repository.ts";
 export { isScratch } from "./scratch.ts";
+export { sessionHistory } from "./session-history.ts";
 export { stringOf } from "./transcript-entry.ts";
 export type { Fields } from "./transcript-entry.ts";
 export {

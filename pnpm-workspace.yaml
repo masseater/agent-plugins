@@ -4,31 +4,30 @@ packages:
 catalog:
   "@anthropic-ai/claude-code": 2.1.346
   "@commitlint/config-conventional": 21.3.0
-  "@r_masseater/msch": 0.191.3
-  "@r_masseater/node-repo": 0.17.0
+  "@r_masseater/msch": 0.199.1
+  "@r_masseater/node-repo": 0.20.0
   fallow: 3.59.1
   rolldown: 1.4.0
   oxc-resolver: 11.25.0
   pathe: 2.0.3
-  vite-plus: 1.9.0
-  "@effect/tsgo": 0.76.0
+  vite-plus: 1.11.1
+  "@effect/tsgo": 0.79.0
   "@effect/platform-node": 4.2.1
   "@effect/vitest": 4.2.1
   "@types/node": 26.6.11
   effect: 4.2.1
   fallow-type-aware: 3.59.1
-  oxlint-tsgolint: 7.0.2009
-  tsrs: 7.1.0-beta.tsrs9
+  oxlint-tsgolint: 7.1.2000
+  tsrs: 7.1.0
   typescript: 7.1.0-dev.20261129.1
 
 registry: https://npm.flatt.tech/
 
 overrides:
-  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.0 # exit: unused
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001 # exit: unused
   glob@>=9.0.0 <=14.0.1: ^14.0.2 # exit: unused
   minimatch@<11.0.1: ^11.0.1 # exit: unused
 allowBuilds:
-  "@r_masseater/vite-plus-adopt": true
   "@anthropic-ai/claude-code": true
   tree-sitter-go: false
   tree-sitter-python: false
@@ -42,6 +41,10 @@ permissions:
     skills: false
   "@r_masseater/msch":
     skills: false
+  "@r_masseater/dravonel":
+    skills: true
+  "@r_masseater/morvexa":
+    skills: true
   "@r_masseater/quinvaro":
     skills: true
   drizzle-kit:

@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./choose.js";
 import type { Engine } from "./engine.js";
+import { choose } from "./index.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
 import type { TrimFailure } from "./output-trim.js";
@@ -26,7 +26,7 @@ import {
   SURE_DROP,
   SURE_KEEP,
 } from "./progress.test.kit.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-native-test.min-tokens */

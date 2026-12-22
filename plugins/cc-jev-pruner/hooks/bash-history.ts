@@ -1,5 +1,5 @@
-import { jsonText } from "./backend.js";
-import type { HistoryToolCall, Role } from "./compaction-types.js";
+import type { Role } from "./compaction-types.js";
+import { jsonText } from "./index.js";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-history.conversation-message */
@@ -26,7 +26,12 @@ export interface ConversationMessage {
 export type PartField = "text" | "tool_calls.input" | "tool_calls.result" | "tool_results.result";
 
 /** @hime5 cc-jev-pruner.hooks-bash-history.output-history-call */
-export type OutputHistoryCall = HistoryToolCall;
+export interface OutputHistoryCall {
+  readonly id: string;
+  readonly tool: string;
+  readonly input: string;
+  readonly result: string;
+}
 
 /** @hime5 cc-jev-pruner.hooks-bash-history.output-history-entry */
 export interface OutputHistoryEntry {

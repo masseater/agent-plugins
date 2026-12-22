@@ -1,6 +1,6 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import type { HookOutput } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Console, Duration, Effect, Option, Ref, Schema, pipe } from "effect";
+import type { deny as denyHook } from "@r_masseater/agent-effect-plugins";
+import { Array as Arr, Console, Duration, Effect, Layer, Option, Ref, Schema, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
@@ -20,6 +20,7 @@ import {
   fieldTexts,
   translateToolInput,
   batchTranslator,
+  sessions,
 } from "./lib/index.ts";
 import type { Settings, ToolCall as Call, RewriteMode, OnFailure } from "./lib/index.ts";
 
@@ -44,8 +45,7 @@ const PROMPTLESS_TOOLS = new Set(["AskUserQuestion"]);
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const asObject = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 
-/** @hime5 plamo-ja.hooks.translate-tool-input.answer */
-type Answer = HookOutput<"PreToolUse">;
+type Answer = ReturnType<typeof denyHook>;
 
 const NOTHING: Answer = {};
 
@@ -106,8 +106,8 @@ const recordingFailures =
 
 const issued = Effect.fn(function* issued(call: Call, translated: Translated) {
   const sessionId = call.input.session_id;
-  yield* markIssued(call.store, sessionId, fieldTexts(translated.value, call.paths));
-  const mode = yield* rewriteMode(call.store, sessionId);
+  yield* markIssued(sessionId, fieldTexts(translated.value, call.paths));
+  const mode = yield* rewriteMode(sessionId);
   if (mode === Rewrite.enums.refused) {
     return yield* deny(
       "plamo-ja translated the user-facing text into Japanese. Hooks cannot change this " +
@@ -120,7 +120,7 @@ const issued = Effect.fn(function* issued(call: Call, translated: Translated) {
 const translatedCall = Effect.fn(function* translatedCall(call: Call, settings: Settings) {
   const failed = yield* Ref.make<readonly string[]>([]);
   const batch = batchTranslator(
-    { store: call.store, sessionId: call.input.session_id, settings },
+    { sessionId: call.input.session_id, settings },
     recordingFailures(failed),
   );
   const translation = yield* translateToolInput(call.input.tool_input, call.paths, (text) =>
@@ -139,11 +139,11 @@ const translatedCall = Effect.fn(function* translatedCall(call: Call, settings: 
 
 const alreadyIssued = Effect.fn(function* alreadyIssued(call: Call, texts: readonly string[]) {
   const sessionId = call.input.session_id;
-  if (!(yield* wasIssued(call.store, sessionId, texts))) {
+  if (!(yield* wasIssued(sessionId, texts))) {
     return false;
   }
-  if ((yield* rewriteMode(call.store, sessionId)) === Rewrite.enums.unknown) {
-    yield* setRewriteMode(call.store, sessionId, Rewrite.enums.refused);
+  if ((yield* rewriteMode(sessionId)) === Rewrite.enums.unknown) {
+    yield* setRewriteMode(sessionId, Rewrite.enums.refused);
   }
   return true;
 });
@@ -159,7 +159,7 @@ const translatedWhenNeeded = Effect.fn(function* translatedWhenNeeded(call: Call
   if ((yield* alreadyIssued(call, texts)) || !hasProse(texts)) {
     return NOTHING;
   }
-  const settings = yield* settingsIn(call.store.dataDir);
+  const settings = yield* settingsIn(Option.none());
   const command = yield* serverCommand;
   if (!(yield* ensureServer(settings.url, command, SERVER_WAIT))) {
     return yield* deny(UNREACHABLE);
@@ -185,11 +185,11 @@ export const translateToolInputHook = defineHook({
   },
   run: (input) =>
     Effect.gen(function* translating() {
-      const call = yield* toolCall(input);
+      const call = toolCall(input);
       if (Option.isNone(call)) {
         return NOTHING;
       }
-      if (!(yield* isActive(call.value.store, call.value.input.session_id))) {
+      if (!(yield* isActive(call.value.input.session_id))) {
         return NOTHING;
       }
       return yield* translatedWhenNeeded(call.value);
@@ -199,6 +199,6 @@ export const translateToolInputHook = defineHook({
 if (import.meta.main) {
   runHookWithServices(translateToolInputHook, {
     serviceName: "plamo-ja",
-    services: Digest.layerWebCrypto,
+    services: Layer.mergeAll(Digest.layerWebCrypto, sessions),
   });
 }

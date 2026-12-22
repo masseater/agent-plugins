@@ -1,5 +1,5 @@
-import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
-import { plainText } from "@r_masseater/node-repo/process";
+import { localDirectory } from "@r_masseater/node-repo/local-state";
+import { run } from "@r_masseater/node-repo/process";
 import { Effect, FileSystem, Option, Path, Record as Rec, Schema } from "effect";
 import { Digest } from "effect/crypto";
 import { ChildProcess } from "effect/process";
@@ -20,8 +20,6 @@ const MODEL_FILE = "plamo-3-translate-0.8b-Q4_K_M.gguf";
 const TEMPLATE_FILE = "chat_template.jinja";
 /** @hime5 plamo-ja.hooks.lib.runtime.context-size */
 const CONTEXT_SIZE = "16384";
-/** @hime5 plamo-ja.hooks.lib.runtime.success */
-const SUCCESS = 0;
 
 /** @hime5 plamo-ja.hooks.lib.runtime.pinned */
 export interface Pinned {
@@ -50,9 +48,6 @@ const MODEL_FILES: readonly Pinned[] = [
 
 /** @hime5 plamo-ja.hooks.lib.runtime.local-hosts */
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
-
-/** @hime5 plamo-ja.hooks.lib.runtime.runtime-segments */
-export const RUNTIME_SEGMENTS = ["plamo-ja", "runtime"];
 
 /** @hime5 plamo-ja.hooks.lib.runtime.runtime */
 export interface Runtime {
@@ -96,16 +91,6 @@ const sha256Of = Effect.fn(function* sha256Of(file: string) {
   const bytes = yield* fs.readFile(file);
   return yield* digest.digestHex(Digest.sha256, bytes);
 });
-
-const succeeded = Effect.fn(function* succeeded(command: string, args: readonly string[]) {
-  const handle = yield* ChildProcess.make(command, args, { stdin: "ignore", extendEnv: true });
-  const output = yield* plainText(handle.all);
-  const code = yield* handle.exitCode;
-  yield* Effect.when(
-    RuntimeFailed.make({ message: `${command} exited with ${code}: ${output}` }),
-    Effect.succeed(Number(code) !== SUCCESS),
-  );
-}, Effect.scoped);
 
 const isVerified = Effect.fn(function* isVerified(file: string, sha256: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -152,63 +137,51 @@ const fetchPinned = Effect.fn(function* fetchPinned(download: Download) {
   if (yield* isVerified(download.file, download.sha256)) {
     return;
   }
-  yield* succeeded("curl", [...CURL_ARGS, "--output", `${download.file}.part`, download.url]);
+  yield* run("curl", [...CURL_ARGS, "--output", `${download.file}.part`, download.url]);
   yield* verifiedPart(download.file, download.sha256);
 });
 
-const unpacked = Effect.fn(function* unpacked(root: string, archive: string, dir: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const staging = path.join(root, "staging");
-  yield* fs.remove(staging, { recursive: true, force: true });
-  yield* fs.makeDirectory(staging, { recursive: true });
-  yield* succeeded("tar", ["-xzf", archive, "-C", staging]);
-  yield* fs.rename(path.join(staging, `llama-${LLAMA_TAG}`), dir);
-  yield* fs.remove(staging, { recursive: true, force: true });
-  yield* fs.remove(archive, { force: true });
-});
-
 const installServer = Effect.fn(function* installServer(root: string, archive: Pinned) {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const dir = path.join(root, `llama-${LLAMA_TAG}`);
-  const server = path.join(dir, "llama-server");
-  if (yield* fs.exists(server)) {
-    return server;
-  }
-  const file = path.join(root, archive.name);
-  yield* fetchPinned({ url: `${LLAMA_RELEASES}/${archive.name}`, file, sha256: archive.sha256 });
-  yield* unpacked(root, file, dir);
-  return server;
+  const directory = yield* localDirectory({
+    in: root,
+    name: `llama-${LLAMA_TAG}`,
+    fill: (into) =>
+      Effect.gen(function* unpacking() {
+        const fs = yield* FileSystem.FileSystem;
+        const file = path.join(into, archive.name);
+        const url = `${LLAMA_RELEASES}/${archive.name}`;
+        yield* fetchPinned({ url, file, sha256: archive.sha256 });
+        yield* run("tar", ["-xzf", file, "-C", into, "--strip-components", "1"]);
+        yield* fs.remove(file);
+      }),
+  });
+  return path.join(directory, "llama-server");
 });
 
 const installModel = Effect.fn(function* installModel(root: string) {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const dir = path.join(root, `model-${MODEL_REVISION}`);
-  yield* fs.makeDirectory(dir, { recursive: true });
+  const directory = yield* localDirectory({ in: root, name: `model-${MODEL_REVISION}` });
   yield* Effect.forEach(
     MODEL_FILES,
     (pinned) =>
       fetchPinned({
         url: `${MODEL_BASE}/${pinned.name}`,
-        file: path.join(dir, pinned.name),
+        file: path.join(directory, pinned.name),
         sha256: pinned.sha256,
       }),
     { concurrency: "unbounded", discard: true },
   );
-  return dir;
+  return directory;
 });
 
 /** @internal */
 export const installRuntime = Effect.fn(function* installRuntime() {
-  const fs = yield* FileSystem.FileSystem;
   const archive = serverArchive(process.platform, process.arch);
   if (Option.isNone(archive)) {
     return Option.none<Runtime>();
   }
-  const root = yield* cacheRootEffect(RUNTIME_SEGMENTS);
-  yield* fs.makeDirectory(root, { recursive: true });
+  const root = yield* localDirectory({ owner: "plamo-ja", name: "runtime" });
   const [server, modelDir] = yield* Effect.all(
     [installServer(root, archive.value), installModel(root)],
     { concurrency: "unbounded" },

@@ -2,7 +2,6 @@ import type { SessionMessage } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
 import { applyDecisions } from "./compaction-apply.js";
-import { collectToolCalls } from "./compaction-calls.js";
 import { decideCall } from "./compaction-options.js";
 import { decisionLog, decisionLogLines, summarize } from "./compaction-report.js";
 import { toSessionMessages } from "./compaction-session.js";
@@ -18,6 +17,7 @@ import {
   secondKept,
 } from "./compaction-session.test.kit.js";
 import { runTest } from "./output.test.kit.js";
+import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-report-test.none */
@@ -92,7 +92,7 @@ const withTexts = (text: string): readonly SessionMessage[] =>
   pipe(TRANSCRIPT, Arr.map(replaced(text)));
 
 const decidedAt = (
-  calls: ReturnType<typeof collectToolCalls>,
+  calls: ReturnType<typeof finishedCalls>,
   index: number,
   keepResult: number,
 ): Option.Option<ReturnType<typeof decideCall>> =>
@@ -102,7 +102,7 @@ const decidedAt = (
   );
 
 const mapped = (messages: readonly SessionMessage[]): readonly SessionMessage[] => {
-  const calls = collectToolCalls(messages, NONE);
+  const calls = finishedCalls(messages, NONE);
   const decisions = Arr.getSomes([decidedAt(calls, NONE, LOW), decidedAt(calls, ONE, HIGH)]);
   const applied = applyDecisions(messages, { decisions, calls, headChars: HEAD });
   return toSessionMessages(messages, applied);

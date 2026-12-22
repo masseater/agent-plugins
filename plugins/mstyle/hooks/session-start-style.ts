@@ -1,5 +1,4 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import type { HookInput } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, Path, Record as Rec, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
@@ -18,8 +17,9 @@ import {
   withInvokedSkills,
 } from "./lib/index.ts";
 
-/** @hime5 mstyle.hooks.session-start-style.input */
-type Input = HookInput<"SessionStart">;
+type Input = Parameters<
+  ReturnType<typeof defineHook<{ SessionStart: Readonly<{ matcher?: string }> }>>["run"]
+>[0];
 
 /** @hime5 mstyle.hooks.session-start-style.called */
 interface Called {

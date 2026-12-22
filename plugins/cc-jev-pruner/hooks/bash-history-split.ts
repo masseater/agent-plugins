@@ -1,7 +1,6 @@
-import { jsonText } from "./backend.js";
 import { historyEntries } from "./bash-history.js";
 import type { ConversationMessage, OutputHistoryEntry, PartField } from "./bash-history.js";
-import { foldLeft } from "./fold.js";
+import { foldLeft, jsonText } from "./index.js";
 import { estimateStateTokens } from "./tokens.js";
 import {
   Array as Arr,

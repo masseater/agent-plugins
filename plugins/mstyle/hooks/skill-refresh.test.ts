@@ -136,7 +136,7 @@ const refreshed = Effect.fn(function* refreshed(place: Place, extra: object) {
   return yield* spawner.string(
     ChildProcess.make(process.execPath, [path.join(import.meta.dirname, "skill-refresh.ts")], {
       stdin: Stream.make(text).pipe(Stream.encodeText),
-      env: { CLAUDE_PLUGIN_DATA: place.data },
+      env: { XDG_CACHE_HOME: place.data },
       extendEnv: true,
     }),
   );

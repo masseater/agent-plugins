@@ -1,12 +1,11 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonText } from "./backend.js";
 import { splitHistory } from "./bash-history-split.js";
 import type { FragmentTooLarge } from "./bash-history-split.js";
 import { historyEntries } from "./bash-history.js";
 import type { ConversationMessage, OutputHistoryEntry, PartField } from "./bash-history.js";
-import { foldLeft } from "./fold.js";
 import { callInput, callResult, entryAt, message, resultOf, run, TWO } from "./history.test.kit.js";
+import { foldLeft, jsonText } from "./index.js";
 import { NONE, ONE } from "./output.test.kit.js";
 import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";

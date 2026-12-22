@@ -1,6 +1,6 @@
-import { jsonText } from "./backend.js";
 import { Engine } from "./engine.js";
 import type { EngineShape } from "./engine.js";
+import { jsonText } from "./index.js";
 import { JevFailed } from "./jev.js";
 import type { Answers, Ask, Questions } from "./jev.js";
 import { trimOutput } from "./output-trim.js";

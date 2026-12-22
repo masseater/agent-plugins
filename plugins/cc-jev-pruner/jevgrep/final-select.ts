@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Record as Rec, Ref, pipe } from "effect";
 
-import { jsonText, choose } from "#hooks/index.ts";
+import { choose, jsonText } from "#hooks/index.ts";
 import { selectSource } from "#jevgrep/probe.ts";
 import type { Evidence } from "#jevgrep/requests.ts";
 import { progressOf, snapshotAt } from "#jevgrep/retrieval-state.ts";

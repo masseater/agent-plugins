@@ -1,8 +1,5 @@
-import { enableCompileCache } from "node:module";
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
+const { modTypesCommand: command } = await import("#/mod-types/index.ts");
 
-const { runMain } = await import("@r_masseater/node-repo/node-main");
-const { modTypesCommand } = await import("#/mod-types/index.ts");
-
-modTypesCommand.pipe(runMain("mod-types"));
+start({ version: "0.0.0" }, { command });

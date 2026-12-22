@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import {
   Array as Arr,
   Console,
@@ -177,4 +177,4 @@ const command = Command.make(
   run,
 );
 
-command.pipe(Command.run({ version: VERSION }), runMain("skill-reach"));
+start({ version: VERSION }, { command });

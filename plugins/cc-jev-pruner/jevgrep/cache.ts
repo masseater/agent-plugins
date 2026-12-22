@@ -1,16 +1,5 @@
-import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import {
-  Array as Arr,
-  Clock,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Record as Rec,
-  Ref,
-  Schema,
-  pipe,
-} from "effect";
+import type { localStore } from "@r_masseater/node-repo/local-state";
+import { Array as Arr, Clock, Effect, Option, Record as Rec, Ref, Schema, pipe } from "effect";
 import { SqlClient, SqlSchema } from "effect/sql";
 
 import { choose } from "#hooks/index.ts";
@@ -27,8 +16,6 @@ const TTL_MS = DAY_MS * TTL_DAYS;
 const NONE = 0;
 /** @hime5 cc-jev-pruner.jevgrep-cache.one */
 const ONE = 1;
-/** @hime5 cc-jev-pruner.jevgrep-cache.store-file */
-const STORE_FILE = "cache.db";
 
 /** @hime5 cc-jev-pruner.jevgrep-cache.cache */
 export interface Cache {
@@ -56,12 +43,6 @@ const warned = (issues: Issues, kind: string): Effect.Effect<void> =>
     [kind]: Option.getOrElse(Rec.get(counts, kind), () => NONE) + ONE,
   }));
 
-/** @hime5 cc-jev-pruner.jevgrep-cache.store */
-interface Store {
-  readonly file: string;
-  readonly issues: Issues;
-}
-
 /** @hime5 cc-jev-pruner.jevgrep-cache.table */
 const table = Effect.gen(function* tableOf() {
   const sql = yield* SqlClient.SqlClient;
@@ -69,7 +50,7 @@ const table = Effect.gen(function* tableOf() {
   return sql;
 });
 
-const readEntry = Effect.fn(function* readEntry(store: Store, key: string) {
+const readEntry = Effect.fn(function* readEntry(issues: Issues, key: string) {
   const sql = yield* table;
   const one = SqlSchema.findOneOption({
     Request: EntryRequest,
@@ -79,7 +60,7 @@ const readEntry = Effect.fn(function* readEntry(store: Store, key: string) {
   const now = yield* Clock.currentTimeMillis;
   const entry = yield* one({ key }).pipe(
     Effect.catchTag("SchemaError", () =>
-      warned(store.issues, "cache_corrupt").pipe(Effect.as(Option.none<typeof EntryRow.Type>())),
+      warned(issues, "cache_corrupt").pipe(Effect.as(Option.none<typeof EntryRow.Type>())),
     ),
   );
   return pipe(
@@ -111,31 +92,23 @@ const tallies = (counts: Readonly<Record<string, number>>): readonly Tally[] =>
   );
 
 /** @internal */
-export const makeCache = Effect.fn(function* makeCache(directory: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
+export const makeCache = Effect.fn(function* makeCache(store: ReturnType<typeof localStore>) {
   const issues: Issues = yield* Ref.make<Readonly<Record<string, number>>>({});
-  const store: Store = { file: path.join(directory, STORE_FILE), issues };
-  const stored = withSqliteStore({ file: store.file });
-  const ready = yield* fs.makeDirectory(directory, { recursive: true }).pipe(
-    Effect.andThen(pruneExpired().pipe(stored)),
-    Effect.as(true),
-    Effect.orElseSucceed(() => false),
+  const ready = yield* pruneExpired().pipe(
+    Effect.provide([store]),
+    Effect.matchCause({ onFailure: () => false, onSuccess: () => true }),
   );
   yield* choose(ready, Effect.void, warned(issues, "cache_unavailable"));
   return {
     get: (key: string): Effect.Effect<Option.Option<Answers>> =>
-      readEntry(store, key).pipe(
-        stored,
-        Effect.orElseSucceed(() => Option.none<Answers>()),
+      readEntry(issues, key).pipe(
+        Effect.provide([store]),
+        Effect.catchCause(() => Effect.succeedNone),
       ),
     put: (key: string, answers: Answers): Effect.Effect<void> =>
       writeEntry(key, answers).pipe(
-        stored,
-        Effect.catchTags({
-          SqlError: () => warned(issues, "cache_unavailable"),
-          SchemaError: () => warned(issues, "cache_unavailable"),
-        }),
+        Effect.provide([store]),
+        Effect.catchCause(() => warned(issues, "cache_unavailable")),
       ),
     issues: issues.pipe(Ref.get, Effect.map(tallies)),
   } satisfies Cache;

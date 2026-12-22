@@ -23,5 +23,5 @@ export type { Destination, TelemetryEvent } from "./telemetry.ts";
 export { keyOf } from "./skill-body.ts";
 export { readTranscriptReads } from "./transcript-reads.ts";
 export { readFrom } from "./transcript-file.ts";
-export { denial, fieldsOf, toolCallOf } from "./tool-call.ts";
+export { fieldsOf, toolCallOf } from "./tool-call.ts";
 export type { HookOutput, ToolCall } from "./tool-call.ts";

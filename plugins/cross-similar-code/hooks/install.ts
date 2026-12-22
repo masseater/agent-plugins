@@ -1,21 +1,15 @@
-import { cacheRootEffect, runHook } from "@r_masseater/node-repo/plugin-kit";
-import { Cause, Effect, FileSystem, Path } from "effect";
+import { start } from "@r_masseater/node-repo/command";
+import { once } from "@r_masseater/node-repo/local-state";
+import { Command } from "effect/cli";
 
-import { CACHE_SEGMENTS, ensureRuntime, withInstallLock } from "./lib/index.ts";
+import { ensureRuntime } from "./lib/index.ts";
 
-const logFailure = Effect.fn(function* logFailure(root: string, cause: Cause.Cause<unknown>) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  yield* fs.writeFileString(path.join(root, "install.log"), `${Cause.pretty(cause)}\n`, {
-    flag: "a",
-  });
-});
+/** @hime5 cross-similar-code.hooks-install.version */
+const VERSION = "0.0.0";
 
-runHook("cross-similar-code")(
-  Effect.gen(function* install() {
-    const root = yield* cacheRootEffect(CACHE_SEGMENTS);
-    yield* withInstallLock(root, ensureRuntime()).pipe(
-      Effect.tapCause((cause) => logFailure(root, cause)),
-    );
-  }),
+/** @hime5 cross-similar-code.hooks-install.command */
+const command = Command.make("install", {}, () =>
+  once({ owner: "cross-similar-code", name: "install" }, ensureRuntime()),
 );
+
+start({ version: VERSION }, { command });

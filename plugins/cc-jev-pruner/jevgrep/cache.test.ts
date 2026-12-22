@@ -1,5 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
+import { localStore } from "@r_masseater/node-repo/local-state";
 import { Duration, Effect, FileSystem, Option } from "effect";
 import { TestClock } from "effect/testing";
 
@@ -15,7 +16,7 @@ layer(nodeServices)("cache", (test) => {
     Effect.gen(function* keeps() {
       const fs = yield* FileSystem.FileSystem;
       const directory = yield* fs.makeTempDirectoryScoped({ prefix: "jevgrep-cache-" });
-      const cache = yield* makeCache(directory);
+      const cache = yield* makeCache(localStore({ in: directory, name: "cache" }));
       yield* cache.put("query", ANSWERS);
       const kept = yield* cache.get("query");
       const other = yield* cache.get("other");

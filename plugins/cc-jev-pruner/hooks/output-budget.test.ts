@@ -1,7 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./choose.js";
 import type { Engine } from "./engine.js";
+import { choose } from "./index.js";
 import type { Ask } from "./jev.js";
 import type { TrimFailure } from "./output-trim.js";
 import {
@@ -19,7 +19,7 @@ import {
   scoringAll,
   trim,
 } from "./output.test.kit.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-budget-test.min-tokens */

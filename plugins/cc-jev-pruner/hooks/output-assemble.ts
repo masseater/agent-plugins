@@ -1,6 +1,6 @@
 import { isProtectedLine, keepScore } from "./bash-retention.js";
-import { choose, onlyIf } from "./choose.js";
 import type { Engine } from "./engine.js";
+import { choose, onlyIf } from "./index.js";
 import { chunkBoundary, linesOf } from "./output-chunks.js";
 import type { OutputChunk } from "./output-chunks.js";
 import { minimumRetainedChars, renderOutput } from "./output-render.js";

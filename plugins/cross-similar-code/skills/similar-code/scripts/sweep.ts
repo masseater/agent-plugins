@@ -1,5 +1,6 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
-import { cacheRootEffect } from "@r_masseater/node-repo/plugin-kit";
+import { start } from "@r_masseater/node-repo/command";
+import { localDirectory } from "@r_masseater/node-repo/local-state";
+import { run } from "@r_masseater/node-repo/process";
 import {
   Array as Arr,
   Clock,
@@ -10,14 +11,12 @@ import {
   Ref,
   Runtime,
   Schema,
-  Stream,
   String as Str,
   pipe,
 } from "effect";
 import { Command, Flag } from "effect/cli";
-import { ChildProcess } from "effect/process";
 
-import { CACHE_SEGMENTS, ensureRuntime } from "#/hooks/lib/runtime.ts";
+import { ensureRuntime } from "#/hooks/lib/runtime.ts";
 
 import { strongestFirst } from "./report.ts";
 import type { Pair } from "./report.ts";
@@ -65,12 +64,9 @@ interface State {
 }
 
 const listFiles = Effect.fn(function* listFiles(clone: string) {
-  const handle = yield* ChildProcess.make("git", ["-C", clone, "ls-files", "-z"], {
-    stdin: "ignore",
-  });
-  const listing = yield* handle.stdout.pipe(Stream.decodeText(), Stream.mkString);
+  const listing = yield* run("git", ["-C", clone, "ls-files", "-z"]);
   return sourceFiles(listing);
-}, Effect.scoped);
+});
 
 const clonesIn = Effect.fn(function* clonesIn(reposDir: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -114,14 +110,14 @@ interface Run {
   readonly state: Ref.Ref<State>;
 }
 
-const save = Effect.fn(function* save(run: Run) {
+const save = Effect.fn(function* save(sweeping: Run) {
   const fs = yield* FileSystem.FileSystem;
-  const state = yield* Ref.get(run.state);
+  const state = yield* Ref.get(sweeping.state);
   const now = yield* Clock.currentTimeMillis;
   const result = {
     complete: isComplete(state),
     finished: state.finished,
-    elapsedMinutes: Math.round(Duration.toMinutes(Duration.millis(now - run.startedAt))),
+    elapsedMinutes: Math.round(Duration.toMinutes(Duration.millis(now - sweeping.startedAt))),
     roots: pipe(
       state.roots,
       Arr.map((units) => namesOf(units)),
@@ -135,18 +131,22 @@ const save = Effect.fn(function* save(run: Run) {
     pairs: strongestFirst(state.pairs),
   };
   const text = yield* Effect.orDie(encodePretty(result));
-  yield* fs.writeFileString(run.out, text);
+  yield* fs.writeFileString(sweeping.out, text);
 });
 
-const overBudget = (run: Run): Effect.Effect<boolean> =>
-  Clock.currentTimeMillis.pipe(Effect.map((now) => now >= run.deadline));
+const overBudget = (sweeping: Run): Effect.Effect<boolean> =>
+  Clock.currentTimeMillis.pipe(Effect.map((now) => now >= sweeping.deadline));
 
-const record = Effect.fn(function* record(run: Run, change: (state: State) => State) {
-  yield* Ref.update(run.state, change);
-  yield* save(run);
+const record = Effect.fn(function* record(sweeping: Run, change: (state: State) => State) {
+  yield* Ref.update(sweeping.state, change);
+  yield* save(sweeping);
 });
 
-const warmAll = Effect.fn(function* warmAll(run: Run, counter: Counter, units: readonly Unit[]) {
+const warmAll = Effect.fn(function* warmAll(
+  sweeping: Run,
+  counter: Counter,
+  units: readonly Unit[],
+) {
   const targets = yield* Effect.all(
     pipe(
       units,
@@ -158,13 +158,16 @@ const warmAll = Effect.fn(function* warmAll(run: Run, counter: Counter, units: r
     pipe(
       Arr.flatten(targets),
       Arr.map((target) =>
-        Effect.flatMap(overBudget(run), (isOver) => {
+        Effect.flatMap(overBudget(sweeping), (isOver) => {
           if (isOver) {
             const skipped = `not embedded before the budget ended: ${unitName(target)}`;
-            return record(run, (state) => ({ ...state, skipped: [...state.skipped, skipped] }));
+            return record(sweeping, (state) => ({
+              ...state,
+              skipped: [...state.skipped, skipped],
+            }));
           }
           return Effect.flatMap(warm(counter.work, target), (failed) =>
-            record(run, (state) => ({ ...state, failed: [...state.failed, ...failed] })),
+            record(sweeping, (state) => ({ ...state, failed: [...state.failed, ...failed] })),
           );
         }),
       ),
@@ -182,7 +185,7 @@ const leftOver = (compared: boolean, units: readonly Unit[]): readonly (readonly
 };
 
 const sweepAll = Effect.fn(function* sweepAll(
-  run: Run,
+  sweeping: Run,
   work: Work,
   groups: readonly (readonly Unit[])[],
 ) {
@@ -190,13 +193,16 @@ const sweepAll = Effect.fn(function* sweepAll(
     pipe(
       groups,
       Arr.map((units) =>
-        Effect.flatMap(overBudget(run), (isOver) => {
+        Effect.flatMap(overBudget(sweeping), (isOver) => {
           if (isOver) {
             const skipped = `not compared before the budget ended: ${Arr.join(namesOf(units), " + ")}`;
-            return record(run, (state) => ({ ...state, skipped: [...state.skipped, skipped] }));
+            return record(sweeping, (state) => ({
+              ...state,
+              skipped: [...state.skipped, skipped],
+            }));
           }
           return Effect.flatMap(compareGroup(work, units), ({ compared, swept }) =>
-            record(run, (state) => ({
+            record(sweeping, (state) => ({
               ...state,
               roots: [...state.roots, units],
               unresolved: Arr.appendAll(state.unresolved, leftOver(compared, units)),
@@ -244,11 +250,10 @@ const startRun = Effect.fn(function* startRun({ out, budgetMinutes }: Options) {
 });
 
 const workFor = Effect.fn(function* workFor(clones: Clones) {
-  const path = yield* Path.Path;
-  const root = yield* cacheRootEffect(CACHE_SEGMENTS);
+  const dir = yield* localDirectory({ owner: "cross-similar-code", name: "work" });
   const bin = yield* ensureRuntime();
   const counter = yield* Ref.make(NONE);
-  return { dir: path.join(root, "work"), bin, counter, clones } satisfies Work;
+  return { dir, bin, counter, clones } satisfies Work;
 });
 
 const unitsOf = Effect.fn(function* unitsOf(clones: Clones) {
@@ -265,23 +270,23 @@ const unitsOf = Effect.fn(function* unitsOf(clones: Clones) {
 
 const prepare = Effect.fn(function* prepare(options: Options) {
   const path = yield* Path.Path;
-  const run = yield* startRun(options);
+  const sweeping = yield* startRun(options);
   const clones = yield* clonesIn(path.resolve(options.repos));
   const units = yield* unitsOf(clones);
   const work = yield* workFor(clones);
   const counts = yield* Ref.make<ReadonlyMap<string, number>>(new Map());
-  return { run, units, work, counter: { work, counts } satisfies Counter };
+  return { sweeping, units, work, counter: { work, counts } satisfies Counter };
 });
 
 const sweep = Effect.fn(function* sweep(options: Options) {
-  const { run, units, work, counter } = yield* prepare(options);
-  yield* save(run);
-  const targets = yield* warmAll(run, counter, units);
+  const { sweeping, units, work, counter } = yield* prepare(options);
+  yield* save(sweeping);
+  const targets = yield* warmAll(sweeping, counter, units);
   const counted = yield* countedAll(counter, targets);
-  yield* sweepAll(run, work, groupsOf(binsOf(counted, BIN_FUNCTIONS)));
-  yield* record(run, (state) => ({ ...state, finished: true }));
-  return yield* Ref.get(run.state).pipe(
-    Effect.filterOrFail(isComplete, () => SweepIncomplete.make({ out: run.out })),
+  yield* sweepAll(sweeping, work, groupsOf(binsOf(counted, BIN_FUNCTIONS)));
+  yield* record(sweeping, (state) => ({ ...state, finished: true }));
+  return yield* Ref.get(sweeping.state).pipe(
+    Effect.filterOrFail(isComplete, () => SweepIncomplete.make({ out: sweeping.out })),
   );
 });
 
@@ -299,4 +304,4 @@ const command = Command.make(
   sweep,
 );
 
-command.pipe(Command.run({ version: VERSION }), runMain("cross-similar-code"));
+start({ version: VERSION }, { command });

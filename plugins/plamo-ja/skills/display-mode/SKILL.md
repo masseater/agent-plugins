@@ -16,7 +16,7 @@ transcript と Claude のコンテキストを英語に保ったまま、利用�
 引数: `$ARGUMENTS`（空なら `on`）。次のコマンドを 1 回実行し、出力を利用者に伝える。
 
 ```bash
-node ${CLAUDE_SKILL_DIR}/scripts/plamo-ja.ts <on|off|reset|status> --session ${CLAUDE_SESSION_ID} --data ${CLAUDE_PLUGIN_DATA}
+node ${CLAUDE_SKILL_DIR}/scripts/plamo-ja.ts <on|off|reset|status> --session ${CLAUDE_SESSION_ID}
 ```
 
 | サブコマンド | 動作                                                                                         |

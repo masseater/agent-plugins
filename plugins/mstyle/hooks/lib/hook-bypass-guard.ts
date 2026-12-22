@@ -1,10 +1,11 @@
-import { allSimpleCommands, programOf } from "@r_masseater/node-repo/shell-commands";
-import type { Program, Simple } from "@r_masseater/node-repo/shell-commands";
+import { deny } from "@r_masseater/agent-effect-plugins";
+import { launchesIn } from "@r_masseater/dravonel";
 import { checkCommand } from "block-no-verify";
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
-import { denial } from "./tool-call.ts";
 import type { HookOutput, ToolCall } from "./tool-call.ts";
+
+type Launch = ReturnType<typeof launchesIn>[number];
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.reason-head */
 export const REASON_HEAD =
@@ -220,8 +221,8 @@ const isGithubMcpWrite = (toolName: string): boolean => {
 const anyMatches = (values: readonly string[], test: (value: string) => boolean): boolean =>
   pipe(values, Arr.some(test));
 
-const setsVitePlusSkip = (simple: Simple): boolean =>
-  anyMatches(simple.words, (word) => VITE_PLUS_SKIPS.has(word));
+const setsVitePlusSkip = ({ words }: Launch): boolean =>
+  anyMatches(words, (word) => VITE_PLUS_SKIPS.has(word));
 
 const valueOf = (arg: string): string =>
   pipe(
@@ -230,17 +231,14 @@ const valueOf = (arg: string): string =>
     Option.getOrElse(() => arg),
   );
 
-const mutates =
-  (isProtected: (file: string) => boolean) =>
-  (program: Program): boolean =>
-    FILE_MUTATORS.has(program.name) &&
-    anyMatches(program.args, (arg) => isProtected(arg) || isProtected(valueOf(arg)));
+const mutates = ({ program, args }: Launch, isProtected: (file: string) => boolean): boolean =>
+  FILE_MUTATORS.has(program) &&
+  anyMatches(args, (arg) => isProtected(arg) || isProtected(valueOf(arg)));
 
 const touches =
   (isProtected: (file: string) => boolean) =>
-  (simple: Simple): boolean =>
-    anyMatches(simple.redirectTargets, isProtected) ||
-    Option.exists(programOf(simple.words), mutates(isProtected));
+  (launch: Launch): boolean =>
+    anyMatches(launch.redirects, isProtected) || mutates(launch, isProtected);
 
 const separateMethod = (args: readonly string[]): Option.Option<string> =>
   pipe(
@@ -300,20 +298,14 @@ const curlWrites = (args: readonly string[]): boolean => {
   );
 };
 
-const programWrites = (program: Program): boolean => {
-  if (program.name === "gh" && Option.contains(Arr.head(program.args), "api")) {
-    return ghWrites(program.args);
+const writesGithubContents = ({ program, args }: Launch): boolean => {
+  if (program === "gh" && Option.contains(Arr.head(args), "api")) {
+    return ghWrites(args);
   }
-  if (program.name === "curl") {
-    return curlWrites(program.args);
-  }
-  return false;
+  return program === "curl" && curlWrites(args);
 };
 
-const writesGithubContents = (simple: Simple): boolean =>
-  Option.exists(programOf(simple.words), programWrites);
-
-const SHELL_RULES: readonly (readonly [(simple: Simple) => boolean, string])[] = [
+const SHELL_RULES: readonly (readonly [(launch: Launch) => boolean, string])[] = [
   [setsVitePlusSkip, "VP_GIT_HOOKS=0 と VITE_GIT_HOOKS=0 は Vite+ の git フックを止める。"],
   [touches(isHookRuntimeFile), RUNTIME_REASON],
   [
@@ -346,23 +338,19 @@ const bypassFlags: Rule = (call) =>
     ),
   );
 
-const brokenRule = (commands: readonly Simple[]): Option.Option<string> =>
+const brokenRule = (launches: readonly Launch[]): Option.Option<string> =>
   pipe(
     Arr.findFirst(SHELL_RULES, ([test]) =>
       pipe(
-        commands,
-        Arr.some((simple) => test(simple)),
+        launches,
+        Arr.some((launch) => test(launch)),
       ),
     ),
     Option.map(([, reason]) => reason),
   );
 
 const shellRules: Rule = (call) =>
-  pipe(
-    commandOf(call),
-    Option.map((command) => allSimpleCommands(command)),
-    Option.flatMap(brokenRule),
-  );
+  pipe(commandOf(call), Option.map(launchesIn), Option.flatMap(brokenRule));
 
 const filePathOf = (toolInput: ToolCall["toolInput"]): Option.Option<string> =>
   pipe(
@@ -394,5 +382,5 @@ export const findBypass = (call: ToolCall): Option.Option<string> =>
 export const hookBypassGuard = (call: ToolCall): Option.Option<HookOutput> =>
   pipe(
     findBypass(call),
-    Option.map((detail) => denial(`${REASON_HEAD}\n${detail}`)),
+    Option.map((detail) => deny(`${REASON_HEAD}\n${detail}`)),
   );

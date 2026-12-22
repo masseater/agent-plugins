@@ -1,7 +1,7 @@
-import { allSimpleCommands, programOf } from "@r_masseater/node-repo/shell-commands";
+import { deny } from "@r_masseater/agent-effect-plugins";
+import { launchesIn } from "@r_masseater/dravonel";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-import { denial } from "./tool-call.ts";
 import type { HookOutput, ToolCall } from "./tool-call.ts";
 
 /** @hime5 mstyle.hooks.lib.gateway-guard.ai-run */
@@ -84,8 +84,8 @@ const hasRestEndpoint = (command: string): boolean => {
     return false;
   }
   const words = pipe(
-    allSimpleCommands(command),
-    Arr.flatMap((simple) => simple.words),
+    launchesIn(command),
+    Arr.flatMap(({ words: launched }) => launched),
   );
   return pipe(
     words,
@@ -95,10 +95,8 @@ const hasRestEndpoint = (command: string): boolean => {
 
 const invokesShellClient = (command: string): boolean =>
   pipe(
-    allSimpleCommands(command),
-    Arr.some((simple) =>
-      Option.exists(programOf(simple.words), (program) => SHELL_CLIENTS.has(program.name)),
-    ),
+    launchesIn(command),
+    Arr.some(({ program }) => SHELL_CLIENTS.has(program)),
   );
 
 const invokesCodeClient = (command: string): boolean =>
@@ -117,4 +115,4 @@ const callsWithoutGateway = (call: ToolCall): boolean => {
 };
 
 export const gatewayGuard = (call: ToolCall): Option.Option<HookOutput> =>
-  Option.liftPredicate(denial(REASON), () => callsWithoutGateway(call));
+  Option.liftPredicate(deny(REASON), () => callsWithoutGateway(call));

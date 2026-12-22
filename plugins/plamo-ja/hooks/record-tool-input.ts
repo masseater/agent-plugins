@@ -1,5 +1,5 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import { Effect, Option } from "effect";
+import { Effect, Layer, Option } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
@@ -10,15 +10,15 @@ import {
   setRewriteMode,
   wasIssued,
   fieldTexts,
+  sessions,
 } from "./lib/index.ts";
-import type { Store } from "./lib/index.ts";
 
-const modeUnknown = Effect.fn(function* modeUnknown(store: Store, sessionId: string) {
-  const active = yield* isActive(store, sessionId);
+const modeUnknown = Effect.fn(function* modeUnknown(sessionId: string) {
+  const active = yield* isActive(sessionId);
   if (!active) {
     return false;
   }
-  const mode = yield* rewriteMode(store, sessionId);
+  const mode = yield* rewriteMode(sessionId);
   return mode === Rewrite.enums.unknown;
 });
 
@@ -40,19 +40,19 @@ export const recordToolInput = defineHook({
   },
   run: (hookInput) =>
     Effect.gen(function* recording() {
-      const call = yield* toolCall(hookInput);
+      const call = toolCall(hookInput);
       if (Option.isNone(call)) {
         return {};
       }
-      const { input, paths, store } = call.value;
+      const { input, paths } = call.value;
       const sessionId = input.session_id;
-      const unknown = yield* modeUnknown(store, sessionId);
+      const unknown = yield* modeUnknown(sessionId);
       const issued = yield* Effect.when(
-        wasIssued(store, sessionId, fieldTexts(input.tool_input, paths)),
+        wasIssued(sessionId, fieldTexts(input.tool_input, paths)),
         Effect.succeed(unknown),
       );
       yield* Effect.when(
-        setRewriteMode(store, sessionId, Rewrite.enums.ok),
+        setRewriteMode(sessionId, Rewrite.enums.ok),
         issued.pipe(Option.contains(true), Effect.succeed),
       );
       return {};
@@ -62,6 +62,6 @@ export const recordToolInput = defineHook({
 if (import.meta.main) {
   runHookWithServices(recordToolInput, {
     serviceName: "plamo-ja",
-    services: Digest.layerWebCrypto,
+    services: Layer.mergeAll(Digest.layerWebCrypto, sessions),
   });
 }

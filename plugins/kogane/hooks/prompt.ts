@@ -2,7 +2,6 @@ import { addContext, defineHook, runHook } from "@r_masseater/agent-effect-plugi
 import { Effect, Option } from "effect";
 
 import { ask } from "#hooks/ask-suggestions/index.ts";
-import { dataDirectory } from "#hooks/config/index.ts";
 
 /**
  * @hime5 kogane.hooks-prompt.prompt-hook
@@ -13,8 +12,7 @@ export const promptHook = defineHook({
   on: { UserPromptSubmit: {} },
   run: (input) =>
     Effect.gen(function* suggest() {
-      const directory = yield* dataDirectory;
-      const text = yield* ask(directory, { directory: input.cwd, prompt: input.prompt });
+      const text = yield* ask({ directory: input.cwd, prompt: input.prompt });
       return Option.match(text, {
         onNone: () => ({}),
         onSome: (found) => addContext("UserPromptSubmit", found),

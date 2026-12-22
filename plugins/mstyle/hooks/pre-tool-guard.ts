@@ -1,4 +1,4 @@
-import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
+import { defineHook, deny, runHook } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import {
@@ -7,7 +7,6 @@ import {
   MISSING,
   blocksWithoutPrinciples,
   principlesPresent,
-  denial,
   toolCallOf,
 } from "./lib/index.ts";
 import type { HookOutput, ToolCall } from "./lib/index.ts";
@@ -17,7 +16,7 @@ const principlesGuard = Effect.fn(function* principlesGuard(call: ToolCall, cwd:
     return Option.none<HookOutput>();
   }
   const present = yield* principlesPresent(cwd);
-  return Option.liftPredicate(denial(MISSING), () => !present);
+  return Option.liftPredicate(deny(MISSING), () => !present);
 });
 
 const decided = Effect.fn(function* decided(call: ToolCall, cwd: string) {

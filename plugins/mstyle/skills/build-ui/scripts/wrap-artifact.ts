@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import { Array as Arr, Effect, FileSystem, Option, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 import { parse, serialize, serializeOuter } from "parse5";
@@ -99,4 +99,4 @@ const command = Command.make(
   }),
 );
 
-command.pipe(Command.run({ version: VERSION }), runMain("wrap-artifact"));
+start({ version: VERSION }, { command });

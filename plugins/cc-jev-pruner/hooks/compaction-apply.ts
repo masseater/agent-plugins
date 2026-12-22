@@ -1,7 +1,7 @@
-import { jsonOf } from "./compaction-calls.js";
 import type { CallAction, CallDecision } from "./compaction-options.js";
 import { resultsOf } from "./compaction-types.js";
 import type { Message, ToolCall, ToolResult, ToolUse } from "./compaction-types.js";
+import { jsonText } from "./index.js";
 import {
   Array as Arr,
   Number as Num,
@@ -13,8 +13,6 @@ import {
 
 /** @hime5 cc-jev-pruner.hooks-compaction-apply.truncate-margin */
 const TRUNCATE_MARGIN = 120;
-/** @hime5 cc-jev-pruner.hooks-compaction-apply.unserializable-chars */
-const UNSERIALIZABLE_CHARS = 20;
 /** @hime5 cc-jev-pruner.hooks-compaction-apply.none */
 const NONE = 0;
 
@@ -182,19 +180,12 @@ export const applyDecisions = (
   );
 };
 
-const inputChars = (tool: ToolUse): number =>
-  pipe(
-    jsonOf(tool.input),
-    Option.map((value) => Str.length(value)),
-    Option.getOrElse(() => UNSERIALIZABLE_CHARS),
-  );
-
 export const messageChars = (message: Message): number =>
   Str.length(message.text) +
   Num.sumAll(
     pipe(
       message.toolUses,
-      Arr.map((value) => inputChars(value)),
+      Arr.map((tool) => Str.length(jsonText(tool.input))),
     ),
   ) +
   Num.sumAll(

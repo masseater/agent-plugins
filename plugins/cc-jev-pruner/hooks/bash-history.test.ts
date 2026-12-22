@@ -1,6 +1,5 @@
 import { expect, test } from "claude-code/testing";
 
-import { jsonParsed, jsonText } from "./backend.js";
 import { splitHistory } from "./bash-history-split.js";
 import type { ConversationMessage, OutputHistoryEntry } from "./bash-history.js";
 import {
@@ -13,6 +12,7 @@ import {
   THREE,
   TWO,
 } from "./history.test.kit.js";
+import { jsonParsed, jsonText } from "./index.js";
 import { NONE, ONE } from "./output.test.kit.js";
 import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";

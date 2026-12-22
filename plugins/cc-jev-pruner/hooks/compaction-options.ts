@@ -1,8 +1,7 @@
-import { jsonOf } from "./compaction-calls.js";
 import type { ToolCall } from "./compaction-types.js";
-import { foldLeft } from "./fold.js";
+import { foldLeft, jsonText } from "./index.js";
 import type { Questions } from "./jev.js";
-import { estimateTokens } from "./tokens.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
 import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-options.compact-options */
@@ -105,10 +104,7 @@ export const questionsFor = (call: ToolCall): Questions => ({
   },
 });
 
-const questionTokens = (call: ToolCall): number => {
-  const text = Option.getOrElse(jsonOf(questionsFor(call)), () => "");
-  return estimateTokens(text);
-};
+const questionTokens = (call: ToolCall): number => estimateTokens(jsonText(questionsFor(call)));
 
 /** @hime5 cc-jev-pruner.hooks-compaction-options.batching */
 interface Batching {

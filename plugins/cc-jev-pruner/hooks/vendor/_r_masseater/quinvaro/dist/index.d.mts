@@ -7,7 +7,7 @@ declare const GunzipFailed_base: Schema.Class<GunzipFailed, Schema.TaggedStruct<
 }>, import("../../../effect/dist/Cause.js").YieldableError & {
   readonly brand: unique symbol;
 }>;
-export declare class GunzipFailed extends GunzipFailed_base {}
+declare class GunzipFailed extends GunzipFailed_base {}
 
 type DigestInput = string | Uint8Array | readonly Uint8Array[];
 export declare const sha256Of: (input: DigestInput) => Effect.Effect<string>;
@@ -16,10 +16,6 @@ export declare const escapeAttribute: (value: string) => string;
 
 interface Attribute {
   readonly name: string;
-  readonly value: string;
-}
-
-interface TextNode {
   readonly value: string;
 }
 
@@ -51,14 +47,13 @@ export declare const okOr: <Failure>(toError: (status: number, body: string) => 
 export declare const isServing: <ProbeError, Requirements>(probe: Effect.Effect<StatusReply, ProbeError, Requirements>, { timeout, poll }: ServingOptions) => Effect.Effect<boolean, never, Requirements>;
 export declare const bearerToken: (request: Request) => Option.Option<string>;
 export declare const sseData: (text: string) => readonly string[];
+export declare const toJson: (value: unknown) => string;
 export declare const stringsIn: (value: unknown) => readonly string[];
+export declare const groupsOf: (pattern: RegExp) => (text: string) => Option.Option<Readonly<Partial<Record<string, string>>>>;
+export declare const groupOf: (name: string) => (match: RegExpMatchArray | null | undefined) => Option.Option<string>;
 export declare const finiteOrZero: (value: number) => number;
 export declare const mean: (values: readonly number[]) => Option.Option<number>;
 export declare const once: <Value>(make: () => Value) => (() => Value);
-
-export declare const SEPARATOR = "/";
-
-export declare const TEST_FILE_SUFFIXES: readonly string[];
 
 interface SlashSides {
   readonly leading?: boolean;
@@ -103,10 +98,14 @@ interface Span {
 export declare const overlap: (left: Span, right: Span) => Option.Option<Span>;
 export declare const overlapLength: (left: Span, right: Span) => number;
 
+type Row = Readonly<Record<string, string | number>>;
+export declare const markdownTable: (columns: readonly string[]) => (rows: readonly Row[]) => string;
+
 interface ExcerptOptions {
   readonly max: number;
   readonly firstLineOnly?: boolean;
 }
+export declare const lineStartAt: (text: string, offset: number) => number;
 export declare const withoutLeadingNewline: (text: string) => string;
 export declare const excerpt: ({ max, firstLineOnly }: ExcerptOptions) => (text: string) => string;
 export declare const textBlocksOf: (content: unknown) => string;
@@ -124,4 +123,4 @@ export declare const dot: {
   (left: readonly number[], right: readonly number[]): number;
 };
 export declare const normalize: (vector: readonly number[]) => readonly number[];
-export type { Answered, Attribute, DigestInput, Element, ExcerptOptions, ParentNode, ServingOptions, SlashSides, Span, TestFileOptions, TextNode, TreeShape };
+export {};

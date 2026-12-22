@@ -1,8 +1,7 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
-import { collectToolCalls, fitState } from "@r_masseater/node-repo/plugin-kit";
-import type { HistoryEntry, HistoryTooLarge, Message } from "@r_masseater/node-repo/plugin-kit";
+import { toJson } from "@r_masseater/quinvaro";
 import { noul } from "@typesafe-ai/sdk";
-import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import {
   stopTeacher,
@@ -11,6 +10,7 @@ import {
   reportOf,
   stringOf,
   entriesOf,
+  sessionHistory,
   messagesOf,
   stopFeedbackOf,
   toolUsesOf,
@@ -19,18 +19,9 @@ import type { Checks, Fields } from "./lib/index.ts";
 
 /** @hime5 cc-jev-teacher.hooks-stop-session-check.changing-tools */
 const CHANGING_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"]);
-/** @hime5 cc-jev-teacher.hooks-stop-session-check.recent */
-const RECENT = 6;
-/** @hime5 cc-jev-teacher.hooks-stop-session-check.parts */
-const PARTS = 10;
-/** @hime5 cc-jev-teacher.hooks-stop-session-check.first */
-const FIRST = 0;
-/** @hime5 cc-jev-teacher.hooks-stop-session-check.options */
-const OPTIONS = { maxStateTokens: 25_000, preserveRecentMessages: RECENT, goal: "" } as const;
 /** @hime5 cc-jev-teacher.hooks-stop-session-check.context */
 const CONTEXT =
   "`history` is a whole coding-assistant session, oldest first. Tool outputs are replaced by a short note and long texts may be abridged.";
-const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
 const checks: Checks = {
   localPatch: checkOf(
@@ -46,28 +37,6 @@ const checks: Checks = {
     "依存を追加・更新したのに、そのライブラリが最新かを調べていません。古いバージョンを持ち込まないよう、最新バージョンを確かめてから入れてください。",
   ),
 };
-
-const historyFrom = (
-  messages: readonly Message[],
-  start: number,
-  step: number,
-): Effect.Effect<readonly HistoryEntry[], HistoryTooLarge> => {
-  const recent = Arr.drop(messages, start);
-  return fitState(recent, collectToolCalls(recent, RECENT), OPTIONS).pipe(
-    Effect.map((fitted) => fitted.state.history),
-    Effect.catchTag("HistoryTooLarge", (tooLarge) => {
-      if (recent.length <= RECENT) {
-        return Effect.fail(tooLarge);
-      }
-      return Effect.suspend(() => historyFrom(messages, start + step, step));
-    }),
-  );
-};
-
-const historyOf = (messages: readonly Message[]): Effect.Effect<string, HistoryTooLarge> =>
-  historyFrom(messages, FIRST, Math.ceil(messages.length / PARTS)).pipe(
-    Effect.map((history) => Option.getOrElse(encodeJson(history), () => "")),
-  );
 
 const changedIn = (entries: readonly Fields[]): boolean =>
   pipe(
@@ -94,8 +63,9 @@ export const stopSessionCheck = stopTeacher(
         return Option.none<string>();
       }
       const messages = yield* messagesOf(input.transcript_path);
-      const history = yield* historyOf(messages);
-      const failed = yield* failedOf(jev, { context: CONTEXT, history }, pending);
+      const { history } = yield* sessionHistory(messages);
+      const state = { context: CONTEXT, history: toJson(history) };
+      const failed = yield* failedOf(jev, state, pending);
       return reportOf(failed, "セッション全体を見直してください。");
     }),
 );

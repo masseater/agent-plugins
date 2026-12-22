@@ -1,24 +1,8 @@
-import type { SessionMessage } from "claude-code";
-
-import { resultsOf } from "./compaction-types.js";
 import { numberOption } from "./options.js";
 import type { Options } from "./options.js";
 import { MIN_OUTPUT_TOKENS } from "./output-classify.js";
-import {
-  Array as Arr,
-  Option,
-  Predicate,
-  Record as Rec,
-  String as Str,
-  pipe,
-} from "./vendor/effect.js";
+import { Option, Predicate, Record as Rec, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-config.goal-messages */
-const GOAL_MESSAGES = 3;
-/** @hime5 cc-jev-pruner.hooks-bash-config.goal-message-chars */
-const GOAL_MESSAGE_CHARS = 500;
-/** @hime5 cc-jev-pruner.hooks-bash-config.first */
-const FIRST = 0;
 /** @hime5 cc-jev-pruner.hooks-bash-config.none */
 const NONE = 0;
 
@@ -68,17 +52,3 @@ export const resolveBashConfig = (options: Options): BashConfig => ({
   persistedOutputs: booleanOf(options, "persistedOutputs"),
   persistedMaxChars: numberOf(options, "persistedMaxChars"),
 });
-
-const isUserText = (message: SessionMessage): boolean =>
-  message.role === "user" &&
-  Str.isNonEmpty(Str.trim(message.text)) &&
-  Arr.isReadonlyArrayEmpty(resultsOf(message));
-
-export const goalFromMessages = (messages: readonly SessionMessage[]): string =>
-  pipe(
-    messages,
-    Arr.filter((message) => isUserText(message)),
-    Arr.takeRight(GOAL_MESSAGES),
-    Arr.map((message) => Str.slice(FIRST, GOAL_MESSAGE_CHARS)(message.text)),
-    Arr.join("\n"),
-  );

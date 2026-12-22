@@ -1,4 +1,4 @@
-import { runMainWith } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import {
   Array as Arr,
   Console,
@@ -14,7 +14,7 @@ import {
 import { Argument, Command, Flag } from "effect/cli";
 import { Digest } from "effect/crypto";
 
-import { dataDirOf, serverCommand, settingsIn } from "#/hooks/lib/config.ts";
+import { serverCommand, settingsIn } from "#/hooks/lib/config.ts";
 import type { Settings } from "#/hooks/lib/config.ts";
 import { renderLines, splitLines } from "#/hooks/lib/render.ts";
 import { ensureServer } from "#/hooks/lib/server.ts";
@@ -86,8 +86,7 @@ const written = Effect.fn(function* written(out: Option.Option<string>, text: st
 });
 
 const servedSettings = Effect.fn(function* servedSettings(data: Option.Option<string>) {
-  const dataDir = yield* dataDirOf(data);
-  const stored = yield* settingsIn(dataDir);
+  const stored = yield* settingsIn(data);
   const settings = documentSettings(stored);
   const command = yield* serverCommand;
   if (yield* ensureServer(settings.url, command, SERVER_WAIT)) {
@@ -129,14 +128,11 @@ const command = Command.make(
     ),
     out: Flag.File("out").pipe(Flag.withDescription("The translated file"), Flag.optional),
     data: Flag.Directory("data").pipe(
-      Flag.withDescription("The plamo-ja data directory"),
+      Flag.withDescription("The directory that holds glossary.json"),
       Flag.optional,
     ),
   },
   translateFile,
 );
 
-command.pipe(
-  Command.run({ version: VERSION }),
-  runMainWith({ serviceName: "plamo-ja", services: Digest.layerWebCrypto }),
-);
+start({ version: VERSION }, { command: command.pipe(Command.provide(Digest.layerWebCrypto)) });

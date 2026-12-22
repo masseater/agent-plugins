@@ -1,6 +1,7 @@
-import { allSimpleCommands, programOf } from "@r_masseater/node-repo/shell-commands";
-import type { Simple } from "@r_masseater/node-repo/shell-commands";
+import { launchesIn } from "@r_masseater/dravonel";
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
+
+type Launch = ReturnType<typeof launchesIn>[number];
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.entry-commands */
 export const ENTRY_COMMANDS: readonly string[] = [
@@ -159,7 +160,7 @@ const isSedInPlace = (args: readonly string[]): boolean =>
     ),
   );
 
-const matchesMutator = (program: string, args: readonly string[]): boolean => {
+const mutates = ({ program, args }: Launch): boolean => {
   if (SHELL_MUTATORS.has(program)) {
     return true;
   }
@@ -168,9 +169,6 @@ const matchesMutator = (program: string, args: readonly string[]): boolean => {
   }
   return program === "git" && Option.exists(Arr.head(args), (sub) => GIT_MUTATORS.has(sub));
 };
-
-const isMutatingSimple = ({ words }: Simple): boolean =>
-  Option.exists(programOf(words), (program) => matchesMutator(program.name, program.args));
 
 const tokenTouchesPrinciple = (token: string): boolean => {
   if (isPrinciplePath(token)) {
@@ -183,12 +181,12 @@ const tokenTouchesPrinciple = (token: string): boolean => {
   return false;
 };
 
-const simpleTouchesPrinciple = (simple: Simple): boolean =>
-  pipe(simple.redirectTargets, Arr.some(isPrinciplePath)) ||
-  (isMutatingSimple(simple) && pipe(simple.words, Arr.some(tokenTouchesPrinciple)));
+const launchTouchesPrinciple = (launch: Launch): boolean =>
+  pipe(launch.redirects, Arr.some(isPrinciplePath)) ||
+  (mutates(launch) && pipe(launch.words, Arr.some(tokenTouchesPrinciple)));
 
 const shellTouches = (command: string): boolean =>
-  Arr.some(allSimpleCommands(command), simpleTouchesPrinciple);
+  Arr.some(launchesIn(command), launchTouchesPrinciple);
 
 export const touchesPrinciple = (call: ToolCall): boolean => {
   if (FILE_TOOLS.has(call.toolName)) {
