@@ -30,7 +30,6 @@ overrides:
 allowBuilds:
   "@r_masseater/vite-plus-adopt": true
   "@anthropic-ai/claude-code": true
-  "@openrouter/sdk": false
   tree-sitter-go: false
   tree-sitter-python: false
   tree-sitter-rust: false

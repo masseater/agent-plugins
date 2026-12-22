@@ -18,7 +18,6 @@ workspace() {
   cat <<'PNPM_WORKSPACE'
 allowBuilds:
   '@anthropic-ai/claude-code': true
-  '@openrouter/sdk': false
   '@r_masseater/vite-plus-adopt': true
   onnxruntime-node: false
   protobufjs: false
