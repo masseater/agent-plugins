@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { make } from "./Combiner.js";
 import { asEquivalence } from "./Equal.js";
 import { make as make$1 } from "./Equivalence.js";
@@ -24,68 +23,6 @@ import { make as make$3 } from "./Reducer.js";
 * @stability stable
 * @since 2.0.0
 */
-var Option_exports = /* @__PURE__ */ __exportAll({
-	Do: () => Do,
-	all: () => all,
-	andThen: () => andThen,
-	as: () => as,
-	asVoid: () => asVoid,
-	bind: () => bind,
-	bindTo: () => bindTo,
-	composeK: () => composeK,
-	contains: () => contains,
-	containsWith: () => containsWith,
-	exists: () => exists,
-	filter: () => filter,
-	filterMap: () => filterMap,
-	firstSomeOf: () => firstSomeOf,
-	flatMap: () => flatMap,
-	flatMapNullishOr: () => flatMapNullishOr,
-	flatten: () => flatten,
-	fromIterable: () => fromIterable,
-	fromNullOr: () => fromNullOr,
-	fromNullishOr: () => fromNullishOr,
-	fromUndefinedOr: () => fromUndefinedOr,
-	gen: () => gen,
-	getFailure: () => getFailure,
-	getOrElse: () => getOrElse,
-	getOrNull: () => getOrNull,
-	getOrThrow: () => getOrThrow,
-	getOrThrowWith: () => getOrThrowWith,
-	getOrUndefined: () => getOrUndefined,
-	getSuccess: () => getSuccess,
-	isNone: () => isNone,
-	isOption: () => isOption,
-	isSome: () => isSome,
-	let: () => let_,
-	lift2: () => lift2,
-	liftNullishOr: () => liftNullishOr,
-	liftPredicate: () => liftPredicate,
-	liftThrowable: () => liftThrowable,
-	makeCombinerFailFast: () => makeCombinerFailFast,
-	makeEquivalence: () => makeEquivalence,
-	makeOrder: () => makeOrder,
-	makeReducer: () => makeReducer,
-	makeReducerFailFast: () => makeReducerFailFast,
-	map: () => map,
-	match: () => match,
-	none: () => none,
-	orElse: () => orElse,
-	orElseResult: () => orElseResult,
-	orElseSome: () => orElseSome,
-	partitionMap: () => partitionMap,
-	product: () => product,
-	productMany: () => productMany,
-	reduceCompact: () => reduceCompact,
-	some: () => some,
-	tap: () => tap,
-	toArray: () => toArray,
-	toRefinement: () => toRefinement,
-	void: () => void_,
-	zipLeft: () => zipLeft,
-	zipRight: () => zipRight,
-	zipWith: () => zipWith
-});
 /**
 * Creates an `Option` representing the absence of a value.
 *
@@ -2053,4 +1990,4 @@ function makeReducerFailFast(reducer) {
 		return out;
 	});
 }
-export { Do, Option_exports, all, andThen, as, asVoid, bind, bindTo, composeK, contains, containsWith, exists, filter, filterMap, firstSomeOf, flatMap, flatMapNullishOr, flatten, fromIterable, fromNullOr, fromNullishOr, fromUndefinedOr, gen, getFailure, getOrElse, getOrNull, getOrThrow, getOrThrowWith, getOrUndefined, getSuccess, isNone, isOption, isSome, let_ as let, lift2, liftNullishOr, liftPredicate, liftThrowable, makeCombinerFailFast, makeEquivalence, makeOrder, makeReducer, makeReducerFailFast, map, match, none, orElse, orElseResult, orElseSome, partitionMap, product, productMany, reduceCompact, some, tap, toArray, toRefinement, void_ as void, zipLeft, zipRight, zipWith };
+export { Do, all, andThen, as, asVoid, bind, bindTo, composeK, contains, containsWith, exists, filter, filterMap, firstSomeOf, flatMap, flatMapNullishOr, flatten, fromIterable, fromNullOr, fromNullishOr, fromUndefinedOr, gen, getFailure, getOrElse, getOrNull, getOrThrow, getOrThrowWith, getOrUndefined, getSuccess, isNone, isOption, isSome, let_ as let, lift2, liftNullishOr, liftPredicate, liftThrowable, makeCombinerFailFast, makeEquivalence, makeOrder, makeReducer, makeReducerFailFast, map, match, none, orElse, orElseResult, orElseSome, partitionMap, product, productMany, reduceCompact, some, tap, toArray, toRefinement, void_ as void, zipLeft, zipRight, zipWith };

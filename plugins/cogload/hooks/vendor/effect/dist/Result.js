@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { make } from "./Equivalence.js";
 import { constNull, constUndefined, dual, identity } from "./Function.js";
 import { bind as bind$1, bindTo as bindTo$1, let_ as let_$1 } from "./internal/doNotation.js";
@@ -19,48 +18,6 @@ import { isFunction } from "./Predicate.js";
 * @stability stable
 * @since 4.0.0
 */
-var Result_exports = /* @__PURE__ */ __exportAll({
-	Do: () => Do,
-	all: () => all,
-	andThen: () => andThen,
-	bind: () => bind,
-	bindTo: () => bindTo,
-	fail: () => fail,
-	failVoid: () => failVoid,
-	filterOrFail: () => filterOrFail,
-	flatMap: () => flatMap,
-	flip: () => flip,
-	fromNullishOr: () => fromNullishOr,
-	fromOption: () => fromOption,
-	gen: () => gen,
-	getFailure: () => getFailure,
-	getOrElse: () => getOrElse,
-	getOrNull: () => getOrNull,
-	getOrThrow: () => getOrThrow,
-	getOrThrowWith: () => getOrThrowWith,
-	getOrUndefined: () => getOrUndefined,
-	getSuccess: () => getSuccess,
-	isFailure: () => isFailure,
-	isResult: () => isResult,
-	isSuccess: () => isSuccess,
-	let: () => let_,
-	liftPredicate: () => liftPredicate,
-	makeEquivalence: () => makeEquivalence,
-	map: () => map,
-	mapBoth: () => mapBoth,
-	mapError: () => mapError,
-	match: () => match,
-	merge: () => merge,
-	orElse: () => orElse,
-	succeed: () => succeed,
-	succeedNone: () => succeedNone,
-	succeedSome: () => succeedSome,
-	tap: () => tap,
-	transposeMapOption: () => transposeMapOption,
-	transposeOption: () => transposeOption,
-	try: () => try_,
-	void: () => void_
-});
 /**
 * Creates a `Result` holding a `Success` value.
 *
@@ -1336,4 +1293,4 @@ const tap = /*#__PURE__*/ dual(2, (self, f) => {
 	if (isSuccess(self)) f(self.success);
 	return self;
 });
-export { Do, Result_exports, all, andThen, bind, bindTo, fail, failVoid, filterOrFail, flatMap, flip, fromNullishOr, fromOption, gen, getFailure, getOrElse, getOrNull, getOrThrow, getOrThrowWith, getOrUndefined, getSuccess, isFailure, isResult, isSuccess, let_ as let, liftPredicate, makeEquivalence, map, mapBoth, mapError, match, merge, orElse, succeed, succeedNone, succeedSome, tap, transposeMapOption, transposeOption, try_ as try, void_ as void };
+export { Do, all, andThen, bind, bindTo, fail, failVoid, filterOrFail, flatMap, flip, fromNullishOr, fromOption, gen, getFailure, getOrElse, getOrNull, getOrThrow, getOrThrowWith, getOrUndefined, getSuccess, isFailure, isResult, isSuccess, let_ as let, liftPredicate, makeEquivalence, map, mapBoth, mapError, match, merge, orElse, succeed, succeedNone, succeedSome, tap, transposeMapOption, transposeOption, try_ as try, void_ as void };

@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { equals } from "./Equal.js";
 import { dual } from "./Function.js";
 import { toJson } from "./Inspectable.js";
@@ -16,24 +15,6 @@ import { PipeInspectableProto } from "./internal/core.js";
 * @stability stable
 * @since 2.0.0
 */
-var MutableRef_exports = /* @__PURE__ */ __exportAll({
-	compareAndSet: () => compareAndSet,
-	decrement: () => decrement,
-	decrementAndGet: () => decrementAndGet,
-	get: () => get,
-	getAndDecrement: () => getAndDecrement,
-	getAndIncrement: () => getAndIncrement,
-	getAndSet: () => getAndSet,
-	getAndUpdate: () => getAndUpdate,
-	increment: () => increment,
-	incrementAndGet: () => incrementAndGet,
-	make: () => make,
-	set: () => set,
-	setAndGet: () => setAndGet,
-	toggle: () => toggle,
-	update: () => update,
-	updateAndGet: () => updateAndGet
-});
 const TypeId = "~effect/MutableRef";
 const MutableRefProto = {
 	[TypeId]: TypeId,
@@ -832,4 +813,4 @@ const updateAndGet = /*#__PURE__*/ dual(2, (self, f) => setAndGet(self, f(get(se
 * @since 2.0.0
 */
 const toggle = (self) => update(self, (_) => !_);
-export { MutableRef_exports, compareAndSet, decrement, decrementAndGet, get, getAndDecrement, getAndIncrement, getAndSet, getAndUpdate, increment, incrementAndGet, make, set, setAndGet, toggle, update, updateAndGet };
+export { compareAndSet, decrement, decrementAndGet, get, getAndDecrement, getAndIncrement, getAndSet, getAndUpdate, increment, incrementAndGet, make, set, setAndGet, toggle, update, updateAndGet };

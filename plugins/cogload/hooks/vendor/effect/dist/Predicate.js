@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { dual } from "./Function.js";
 import { hasProperty as hasProperty$1 } from "./internal/predicate.js";
 import { ownEnumerableKeys } from "./internal/record.js";
@@ -15,55 +14,6 @@ import { ownEnumerableKeys } from "./internal/record.js";
 * @stability stable
 * @since 2.0.0
 */
-var Predicate_exports = /* @__PURE__ */ __exportAll({
-	Struct: () => Struct,
-	Tuple: () => Tuple,
-	and: () => and,
-	compose: () => compose,
-	eqv: () => eqv,
-	every: () => every,
-	hasProperty: () => hasProperty,
-	implies: () => implies,
-	isBigInt: () => isBigInt,
-	isBoolean: () => isBoolean,
-	isDate: () => isDate,
-	isError: () => isError,
-	isFunction: () => isFunction,
-	isIterable: () => isIterable,
-	isMap: () => isMap,
-	isNever: () => isNever,
-	isNotNull: () => isNotNull,
-	isNotNullish: () => isNotNullish,
-	isNotUndefined: () => isNotUndefined,
-	isNull: () => isNull,
-	isNullish: () => isNullish,
-	isNumber: () => isNumber,
-	isObject: () => isObject,
-	isObjectKeyword: () => isObjectKeyword,
-	isObjectOrArray: () => isObjectOrArray,
-	isPromise: () => isPromise,
-	isPromiseLike: () => isPromiseLike,
-	isPropertyKey: () => isPropertyKey,
-	isReadonlyObject: () => isReadonlyObject,
-	isRegExp: () => isRegExp,
-	isSet: () => isSet,
-	isString: () => isString,
-	isSymbol: () => isSymbol,
-	isTagged: () => isTagged,
-	isTruthy: () => isTruthy,
-	isTupleOf: () => isTupleOf,
-	isTupleOfAtLeast: () => isTupleOfAtLeast,
-	isUint8Array: () => isUint8Array,
-	isUndefined: () => isUndefined,
-	isUnknown: () => isUnknown,
-	mapInput: () => mapInput,
-	nand: () => nand,
-	nor: () => nor,
-	not: () => not,
-	or: () => or,
-	some: () => some,
-	xor: () => xor
-});
 /**
 * Transforms the input of a predicate using a mapping function.
 *
@@ -1540,4 +1490,4 @@ function some(collection) {
 		return false;
 	};
 }
-export { Predicate_exports, Struct, Tuple, and, compose, eqv, every, hasProperty, implies, isBigInt, isBoolean, isDate, isError, isFunction, isIterable, isMap, isNever, isNotNull, isNotNullish, isNotUndefined, isNull, isNullish, isNumber, isObject, isObjectKeyword, isObjectOrArray, isPromise, isPromiseLike, isPropertyKey, isReadonlyObject, isRegExp, isSet, isString, isSymbol, isTagged, isTruthy, isTupleOf, isTupleOfAtLeast, isUint8Array, isUndefined, isUnknown, mapInput, nand, nor, not, or, some, xor };
+export { Struct, Tuple, and, compose, eqv, every, hasProperty, implies, isBigInt, isBoolean, isDate, isError, isFunction, isIterable, isMap, isNever, isNotNull, isNotNullish, isNotUndefined, isNull, isNullish, isNumber, isObject, isObjectKeyword, isObjectOrArray, isPromise, isPromiseLike, isPropertyKey, isReadonlyObject, isRegExp, isSet, isString, isSymbol, isTagged, isTruthy, isTupleOf, isTupleOfAtLeast, isUint8Array, isUndefined, isUnknown, mapInput, nand, nor, not, or, some, xor };

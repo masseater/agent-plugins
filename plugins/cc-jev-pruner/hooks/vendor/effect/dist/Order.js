@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { dual } from "./Function.js";
 import { ownEnumerableKeys } from "./internal/record.js";
 import { make as make$1 } from "./Reducer.js";
@@ -16,31 +15,6 @@ import { make as make$1 } from "./Reducer.js";
 * @stability stable
 * @since 2.0.0
 */
-var Order_exports = /* @__PURE__ */ __exportAll({
-	Array: () => Array_,
-	BigInt: () => BigInt,
-	Boolean: () => Boolean,
-	Date: () => Date,
-	Number: () => Number,
-	String: () => String,
-	Struct: () => Struct,
-	Tuple: () => Tuple,
-	alwaysEqual: () => alwaysEqual,
-	clamp: () => clamp,
-	combine: () => combine,
-	combineAll: () => combineAll,
-	flip: () => flip,
-	isBetween: () => isBetween,
-	isGreaterThan: () => isGreaterThan,
-	isGreaterThanOrEqualTo: () => isGreaterThanOrEqualTo,
-	isLessThan: () => isLessThan,
-	isLessThanOrEqualTo: () => isLessThanOrEqualTo,
-	make: () => make,
-	makeReducer: () => makeReducer,
-	mapInput: () => mapInput,
-	max: () => max,
-	min: () => min
-});
 /**
 * Creates a new `Order` instance from a comparison function.
 *
@@ -839,4 +813,4 @@ const isBetween = (O) => dual(2, (self, options) => !isLessThan(O)(self, options
 function makeReducer() {
 	return make$1(combine, () => 0, combineAll);
 }
-export { Array_ as Array, BigInt, Boolean, Date, Number, Order_exports, String, Struct, Tuple, alwaysEqual, clamp, combine, combineAll, flip, isBetween, isGreaterThan, isGreaterThanOrEqualTo, isLessThan, isLessThanOrEqualTo, make, makeReducer, mapInput, max, min };
+export { Array_ as Array, BigInt, Boolean, Date, Number, String, Struct, Tuple, alwaysEqual, clamp, combine, combineAll, flip, isBetween, isGreaterThan, isGreaterThanOrEqualTo, isLessThan, isLessThanOrEqualTo, make, makeReducer, mapInput, max, min };

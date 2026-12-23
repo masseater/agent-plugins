@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { Number as Number$1 } from "./Equivalence.js";
 import { dual } from "./Function.js";
 import { getOrThrowWith, none, some } from "./Option.js";
@@ -16,38 +15,6 @@ import { make } from "./Reducer.js";
 * @stability stable
 * @since 2.0.0
 */
-var Number_exports = /* @__PURE__ */ __exportAll({
-	Equivalence: () => Equivalence,
-	Number: () => Number,
-	Order: () => Order,
-	ReducerMax: () => ReducerMax,
-	ReducerMin: () => ReducerMin,
-	ReducerMultiply: () => ReducerMultiply,
-	ReducerSum: () => ReducerSum,
-	between: () => between,
-	clamp: () => clamp,
-	decrement: () => decrement,
-	divide: () => divide,
-	divideUnsafe: () => divideUnsafe,
-	increment: () => increment,
-	isGreaterThan: () => isGreaterThan,
-	isGreaterThanOrEqualTo: () => isGreaterThanOrEqualTo,
-	isLessThan: () => isLessThan,
-	isLessThanOrEqualTo: () => isLessThanOrEqualTo,
-	isNumber: () => isNumber,
-	max: () => max,
-	min: () => min,
-	multiply: () => multiply,
-	multiplyAll: () => multiplyAll,
-	nextPow2: () => nextPow2,
-	parse: () => parse,
-	remainder: () => remainder,
-	round: () => round,
-	sign: () => sign,
-	subtract: () => subtract,
-	sum: () => sum,
-	sumAll: () => sumAll
-});
 /**
 * Exposes the global number constructor.
 *
@@ -799,4 +766,4 @@ const ReducerMax = /*#__PURE__*/ make((a, b) => Math.max(a, b), -1e400);
 * @since 4.0.0
 */
 const ReducerMin = /*#__PURE__*/ make((a, b) => Math.min(a, b), 1e400);
-export { Equivalence, Number, Number_exports, Order, ReducerMax, ReducerMin, ReducerMultiply, ReducerSum, between, clamp, decrement, divide, divideUnsafe, increment, isGreaterThan, isGreaterThanOrEqualTo, isLessThan, isLessThanOrEqualTo, isNumber, max, min, multiply, multiplyAll, nextPow2, parse, remainder, round, sign, subtract, sum, sumAll };
+export { Equivalence, Number, Order, ReducerMax, ReducerMin, ReducerMultiply, ReducerSum, between, clamp, decrement, divide, divideUnsafe, increment, isGreaterThan, isGreaterThanOrEqualTo, isLessThan, isLessThanOrEqualTo, isNumber, max, min, multiply, multiplyAll, nextPow2, parse, remainder, round, sign, subtract, sum, sumAll };

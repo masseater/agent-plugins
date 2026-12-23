@@ -1,4 +1,3 @@
-import { __exportAll } from "../../../_virtual/_rolldown/runtime.js";
 import { Service } from "../Context.js";
 import { gen, map, sync } from "../Effect.js";
 import { effect } from "../Layer.js";
@@ -24,20 +23,6 @@ import { WebCrypto } from "./WebCrypto.js";
 * @stability unstable
 * @since 4.0.0
 */
-var Mac_exports = /* @__PURE__ */ __exportAll({
-	Mac: () => Mac,
-	fromCryptoKey: () => fromCryptoKey,
-	hmacSha1: () => hmacSha1,
-	hmacSha256: () => hmacSha256,
-	hmacSha384: () => hmacSha384,
-	hmacSha512: () => hmacSha512,
-	isKey: () => isKey,
-	key: () => key,
-	layerWebCrypto: () => layerWebCrypto,
-	layerWebCryptoWith: () => layerWebCryptoWith,
-	timingSafeEqual: () => timingSafeEqual,
-	toBytes: () => toBytes
-});
 const TypeId = "~effect/crypto/Mac/Key";
 /**
 * HMAC with SHA-1, with a 20-byte tag.
@@ -298,4 +283,4 @@ const timingSafeEqual = (a, b) => {
 	for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
 	return difference === 0;
 };
-export { Mac, Mac_exports, fromCryptoKey, hmacSha1, hmacSha256, hmacSha384, hmacSha512, isKey, key, layerWebCrypto, layerWebCryptoWith, timingSafeEqual, toBytes };
+export { Mac, fromCryptoKey, hmacSha1, hmacSha256, hmacSha384, hmacSha512, isKey, key, layerWebCrypto, layerWebCryptoWith, timingSafeEqual, toBytes };
