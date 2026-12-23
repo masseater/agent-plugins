@@ -117,49 +117,47 @@ const removesStale = Effect.gen(function* removesStale() {
 
 /** @hime5 agent-plugins.mod-vendor-mod-vendor-test.store-files */
 const STORE_FILES: Readonly<Record<string, string>> = {
-  "node_modules/.store/outer@1.0.0/node_modules/outer/package.json":
+  "outer/package.json":
     '{ "name": "outer", "type": "module", "types": "./index.d.ts", "exports": "./index.js" }\n',
-  "node_modules/.store/outer@1.0.0/node_modules/outer/index.d.ts":
+  "outer/index.d.ts":
     'import type { Inner } from "inner";\n/** Calls inner. */\nexport declare const outer: () => Inner;\n',
-  "node_modules/.store/outer@1.0.0/node_modules/outer/index.js":
-    'import { inner } from "inner";\nexport const outer = () => inner();\n',
-  "node_modules/.store/inner@1.0.0/node_modules/inner/package.json":
+  "outer/index.js": 'import { inner } from "inner";\nexport const outer = () => inner();\n',
+  "inner/package.json":
     '{ "name": "inner", "type": "module", "types": "./index.d.ts", "exports": "./index.js" }\n',
-  "node_modules/.store/inner@1.0.0/node_modules/inner/index.d.ts": "export type Inner = string;\n",
-  "node_modules/.store/inner@1.0.0/node_modules/inner/index.js":
-    'export const inner = () => "\u200B";\n',
+  "inner/index.d.ts": "export type Inner = string;\n",
+  "inner/index.js": 'export const inner = () => "\u200B";\n',
 };
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.version */
+const VERSION = "1.0.0";
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.next-version */
+const NEXT_VERSION = "1.0.1";
 
-const withStoredPackage = Effect.fn(function* withStoredPackage() {
+const withStoredPackage = Effect.fn(function* withStoredPackage(version: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* repositoryWithMod(
     'import { outer } from "./vendor/outer.js";\nexport const register = () => outer();\n',
   );
+  const storeOf = (name: string): string =>
+    path.join(root, `node_modules/.store/${name}@${version}/node_modules`);
   yield* Effect.forEach(
     Rec.toEntries(STORE_FILES),
     ([name, text]) => {
-      const file = path.join(root, name);
+      const file = path.join(storeOf(path.dirname(name)), name);
       return fs
         .makeDirectory(path.dirname(file), { recursive: true })
         .pipe(Effect.andThen(fs.writeFileString(file, text)));
     },
     { concurrency: 1, discard: true },
   );
-  yield* fs.symlink(
-    path.join(root, "node_modules/.store/inner@1.0.0/node_modules/inner"),
-    path.join(root, "node_modules/.store/outer@1.0.0/node_modules/inner"),
-  );
-  yield* fs.symlink(
-    path.join(root, "node_modules/.store/outer@1.0.0/node_modules/outer"),
-    path.join(root, "node_modules/outer"),
-  );
+  yield* fs.symlink(path.join(storeOf("inner"), "inner"), path.join(storeOf("outer"), "inner"));
+  yield* fs.symlink(path.join(storeOf("outer"), "outer"), path.join(root, "node_modules/outer"));
   return root;
 });
 
 /** @hime5 agent-plugins.mod-vendor-mod-vendor-test.names-by-package */
 const namesByPackage = Effect.gen(function* namesByPackage() {
-  const root = yield* withStoredPackage();
+  const root = yield* withStoredPackage(VERSION);
   yield* checkModVendor(root);
   const files = yield* vendoredFiles(root);
 
@@ -187,6 +185,26 @@ const namesByPackage = Effect.gen(function* namesByPackage() {
   expect(inner).toContain(String.raw`"\u200B"`);
 });
 
+const vendoredFrom = Effect.fn(function* vendoredFrom(version: string) {
+  const root = yield* withStoredPackage(version);
+  yield* checkModVendor(root);
+  const files = yield* vendoredFiles(root);
+  const texts = yield* Effect.forEach(
+    files,
+    (name) => vendoredText(root, name).pipe(Effect.map((text) => [name, text] as const)),
+    { concurrency: 1 },
+  );
+  return Rec.fromEntries(texts);
+});
+
+/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.keeps-same-code */
+const keepsSameCode = Effect.gen(function* keepsSameCode() {
+  const before = yield* vendoredFrom(VERSION);
+  const after = yield* vendoredFrom(NEXT_VERSION);
+
+  expect(after).toStrictEqual(before);
+});
+
 /** @hime5 agent-plugins.mod-vendor-mod-vendor-test.reports-missing */
 const reportsMissing = Effect.gen(function* reportsMissing() {
   const root = yield* repositoryWithMod(REGISTER);
@@ -206,6 +224,10 @@ layer(nodeServices)("checkModVendor", (it) => {
 
   it.effect("names a dependency installed outside the package by its own name, in ASCII", () =>
     Effect.scoped(namesByPackage),
+  );
+
+  it.effect("writes the same files for a new version with the same code", () =>
+    Effect.scoped(keepsSameCode),
   );
 
   it.effect("reports a package that is not installed", () => Effect.scoped(reportsMissing));

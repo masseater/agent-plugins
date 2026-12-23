@@ -3,7 +3,6 @@ import { format, formatPath } from "./Formatter.js";
 import { getExpected } from "./internal/schema/annotations.js";
 import { missing } from "./internal/schema/parser.js";
 import { hasProperty } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/SchemaIssue.js
 /**
 * Describes problems found while decoding, encoding, or checking data with
 * schemas.

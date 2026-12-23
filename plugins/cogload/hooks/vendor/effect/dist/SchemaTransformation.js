@@ -7,7 +7,6 @@ import { Class } from "./Pipeable.js";
 import { hasProperty, isError, isNotUndefined, isObject } from "./Predicate.js";
 import { BigInt as BigInt$1, Date, Number, String as String$1, decodeBase64, decodeBase64String, decodeBase64UrlString, decodeFormData, decodeHexString, decodeURLSearchParams, decodeUriComponent, encodeBase64, encodeBase64Url, encodeFormData, encodeHex, encodeURLSearchParams, encodeUriComponent, parseJson, passthrough as passthrough$1, stringifyJson, transform as transform$1, transformEffect as transformEffect$1, transformOptional as transformOptional$1, trim as trim$1 } from "./SchemaGetter.js";
 import { InvalidValue } from "./SchemaIssue.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/SchemaTransformation.js
 /**
 * Constructs schema middleware from its decode and encode functions.
 *

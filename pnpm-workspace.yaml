@@ -51,9 +51,6 @@ permissions:
     skills: false
   fallow:
     skills: false
-skills:
-  dirs:
-    - .claude/skills
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@r_masseater/*"

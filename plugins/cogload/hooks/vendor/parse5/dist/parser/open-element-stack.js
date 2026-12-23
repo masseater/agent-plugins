@@ -1,5 +1,4 @@
 import { NS, SPECIAL_ELEMENTS, TAG_ID, getTagID } from "../common/html.js";
-// ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/parser/open-element-stack.js
 const IMPLICIT_END_TAG_REQUIRED = /* @__PURE__ */ new Set([
 	TAG_ID.DD,
 	TAG_ID.DT,

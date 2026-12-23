@@ -1,7 +1,6 @@
 import { dual } from "./Function.js";
 import { addBackEdge, backEdges, byReferenceInstances, combine as combine$1, getAllObjectKeys, hashCache, isDomReference, mix, objectKind, toBytes } from "./internal/equal.js";
 import { hasProperty } from "./internal/predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/Hash.js
 /**
 * Computes Effect hash values and defines the interface for objects that want
 * to provide their own hash implementation. Hashes are small numeric

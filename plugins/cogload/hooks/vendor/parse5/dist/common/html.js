@@ -1,4 +1,3 @@
-// ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/common/html.js
 /** All valid namespaces in HTML. */
 var NS;
 (function(NS) {

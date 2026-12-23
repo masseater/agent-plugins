@@ -1,7 +1,6 @@
 import { replaceCodePoint } from "./decode-codepoint.js";
 import { htmlDecodeData } from "./generated/decode-data-html.js";
 import { BUCKET_HASH_1, BUCKET_HASH_2, CHAR_REMAP, initDecodeData, pairIndex } from "./internal/decode-data-format.js";
-// ../../node_modules/.pnpm/entities@9.0.0/node_modules/entities/dist/decode.js
 const CHAR_NUM = 35;
 const CHAR_SEMI = 59;
 const CHAR_EQUALS = 61;

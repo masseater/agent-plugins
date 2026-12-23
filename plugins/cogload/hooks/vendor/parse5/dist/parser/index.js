@@ -8,7 +8,6 @@ import { ERR } from "../common/error-codes.js";
 import { CODE_POINTS } from "../common/unicode.js";
 import { ATTRS, DOCUMENT_MODE, NS, NUMBERED_HEADERS, SPECIAL_ELEMENTS, TAG_ID, TAG_NAMES, getTagID } from "../common/html.js";
 import { TokenType, getTokenAttr } from "../common/token.js";
-// ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/parser/index.js
 const INSERTION_MODE_TAGS = [
 	TAG_ID.TR,
 	TAG_ID.TBODY,
