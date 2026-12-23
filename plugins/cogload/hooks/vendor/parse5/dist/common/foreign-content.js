@@ -1,5 +1,4 @@
 import { ATTRS, NS, TAG_ID, getTagID } from "./html.js";
-// ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/common/foreign-content.js
 const MIME_TYPES = {
 	TEXT_HTML: "text/html",
 	APPLICATION_XML: "application/xhtml+xml"

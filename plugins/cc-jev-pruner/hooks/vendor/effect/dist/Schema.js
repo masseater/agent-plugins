@@ -65,7 +65,6 @@ import { Middleware, Transformation, bigintFromString, byteSizeFromBigInt, byteS
 import { format as format$5, isSemVer, make as make$5, parse } from "./SemVer.js";
 import { format as format$6, isSemVerRange, parse as parse$1, parseUnsafe } from "./SemVerRange.js";
 import { assign, lambda, map as map$1, renameKeys } from "./Struct.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/Schema.js
 /**
 * Describes data shapes and how unknown input becomes trusted values.
 *

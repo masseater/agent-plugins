@@ -159,6 +159,7 @@ const runtimeFiles = Effect.fn(function* runtimeFiles(
         platform: "neutral",
         logLevel: "silent",
         plugins: [vendorPlugin(requests)],
+        experimental: { attachDebugInfo: "none" },
       }),
     catch: bundleErrorDetail,
   });

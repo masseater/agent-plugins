@@ -1,4 +1,3 @@
-// ../../node_modules/.pnpm/@r_masseater+glossary@0.2.1/node_modules/@r_masseater/glossary/dist/index.mjs
 const TEST_FILE_MARKER = ".test";
 const SCRIPT_EXTENSIONS = [
 	".ts",

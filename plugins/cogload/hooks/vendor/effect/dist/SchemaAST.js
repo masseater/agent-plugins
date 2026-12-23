@@ -17,7 +17,6 @@ import { fail as fail$2, succeed as succeed$2 } from "./Result.js";
 import { Number as Number$1, String as String$1, transform, transformEffect } from "./SchemaGetter.js";
 import { AnyOf, Composite, Filter as Filter$1, Forbidden, InvalidType, InvalidValue, MissingKey, OneOf, Pointer, UnexpectedKey, normalizeFilterOutput } from "./SchemaIssue.js";
 import { Transformation, bigintFromString, numberFromString, passthrough } from "./SchemaTransformation.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/SchemaAST.js
 /**
 * Represents Effect schemas as runtime trees.
 *

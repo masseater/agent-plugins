@@ -4,7 +4,6 @@ import { TokenType, getTokenAttr } from "../common/token.js";
 import { DecodingMode, HtmlEntityDecoder } from "../../../entities/dist/decode.js";
 import { ERR } from "../common/error-codes.js";
 import { TAG_ID, getTagID } from "../common/html.js";
-// ../../node_modules/.pnpm/parse5@8.1.1/node_modules/parse5/dist/tokenizer/index.js
 const ATTR_NAME_SET_THRESHOLD = 64;
 var State;
 (function(State) {

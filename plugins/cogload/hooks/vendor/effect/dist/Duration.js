@@ -5,7 +5,6 @@ import { NodeInspectSymbol } from "./Inspectable.js";
 import { liftThrowable, none, some } from "./Option.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty, isNumber } from "./Predicate.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/Duration.js
 const TypeId = "~effect/Duration";
 const bigint0 = /*#__PURE__*/ BigInt(0);
 const bigint1 = /*#__PURE__*/ BigInt(1);

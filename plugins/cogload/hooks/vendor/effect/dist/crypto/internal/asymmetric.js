@@ -1,7 +1,6 @@
 import { Unsupported } from "../CryptoError.js";
 import { toBytes as toBytes$1 } from "./key.js";
 import { Failure } from "./webCrypto.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/crypto/internal/asymmetric.js
 const seedPrefix = (oid) => Uint8Array.of(48, 46, 2, 1, 0, 48, 5, 6, 3, 43, 101, oid, 4, 34, 4, 32);
 /** @internal */
 const ed25519Prefix = /*#__PURE__*/ seedPrefix(112);

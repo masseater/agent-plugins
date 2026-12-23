@@ -1,5 +1,4 @@
 import { entries as entries$1, fromIterable as fromIterable$1, isHashMap as isHashMap$1, size as size$1 } from "./internal/hashMap.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/HashMap.js
 /**
 * Stores key/value entries in an immutable hash map.
 *

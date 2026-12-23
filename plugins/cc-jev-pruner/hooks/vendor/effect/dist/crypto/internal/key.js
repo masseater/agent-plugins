@@ -4,7 +4,6 @@ import { format } from "../../Formatter.js";
 import { NodeInspectSymbol } from "../../Inspectable.js";
 import { hasProperty } from "../../Predicate.js";
 import { invalidKey, notExtractable, runWithReference } from "./webCrypto.js";
-// ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/crypto/internal/key.js
 /**
 * The property holding a key's material. Only this package reads it: platform
 * layers pass primitives to a family's `layerWebCryptoWith` instead, and
