@@ -1,10 +1,10 @@
 import "./internal/core.js";
 import { die } from "./Cause.js";
-import { fail, flatMapEager, runSyncExit, succeed } from "./Effect.js";
+import { fail, flatMapEager, mapErrorEager, runSyncExit, succeed } from "./Effect.js";
 import { isFailure, isSuccess } from "./Exit.js";
 import { effectIsExit } from "./internal/effect.js";
 import { getSchemaIssueOrThrow } from "./internal/schema/cause.js";
-import { compilerAdaptersEnabled, invalid, resolve } from "./internal/schema/compilerRegistry.js";
+import { compilerAdaptersEnabled, hasCustomDecoders, invalid, resolve } from "./internal/schema/compilerRegistry.js";
 import { isSameExit, missing } from "./internal/schema/parser.js";
 import { none, some } from "./Option.js";
 import { fail as fail$1, succeed as succeed$1 } from "./Result.js";
@@ -125,18 +125,10 @@ function make(schema) {
 function is(schema) {
 	return _is(schema.ast);
 }
+/** @internal */
 function makeIs(ast) {
-	if (!compilerAdaptersEnabled) {
-		const parser = asExit(run(ast));
-		return (input) => {
-			const exit = parser(input, defaultParseOptions);
-			if (isSuccess(exit)) return true;
-			getSchemaIssueOrThrow(exit.cause, "Type guard adapter can only return false for schema issues");
-			return false;
-		};
-	}
-	const entry = resolve(ast);
-	const guard = entry.is;
+	const entry = compilerAdaptersEnabled ? resolve(ast) : void 0;
+	const guard = entry?.is;
 	if (guard !== void 0) return (input) => {
 		try {
 			return guard(input, defaultParseOptions);
@@ -145,9 +137,9 @@ function makeIs(ast) {
 			return false;
 		}
 	};
-	const parser = entry.parser;
+	const parse = run(ast, false, entry?.parser);
 	return (input) => {
-		const exit = runSyncExit(parserResult(parser(input, defaultParseOptions), input));
+		const exit = runSyncExit(parse(input));
 		if (isSuccess(exit)) return true;
 		getSchemaIssueOrThrow(exit.cause, "Type guard adapter can only return false for schema issues");
 		return false;
@@ -160,9 +152,7 @@ function _is(ast) {
 		guard = makeIs(typeAST);
 		return guard(input);
 	};
-	return (input) => {
-		return guard(input);
-	};
+	return (input) => guard(input);
 }
 /** @internal */
 function _issue(ast) {
@@ -289,11 +279,11 @@ const decodeEffect = decodeUnknownEffect;
 * @since 4.0.0
 */
 function decodeUnknownExit(schema, options) {
-	return asExit(decodeUnknownEffect(schema, options));
+	return makeExit(schema.ast, options);
 }
 /** @internal */
 function decodeUnknownOption(schema, options) {
-	return asOption(decodeUnknownEffect(schema, options));
+	return asOption(syncParser(schema.ast, options));
 }
 /** @internal */
 const decodeOption = decodeUnknownOption;
@@ -325,7 +315,7 @@ const decodeOption = decodeUnknownOption;
 * @since 4.0.0
 */
 function decodeUnknownResult(schema, options) {
-	return asResult(decodeUnknownEffect(schema, options));
+	return asResult(decodeUnknownExit(schema, options));
 }
 /**
 * Creates a synchronous decoder for `unknown` input.
@@ -358,7 +348,7 @@ function decodeUnknownResult(schema, options) {
 * @since 3.10.0
 */
 function decodeUnknownSync(schema, options) {
-	return compilerAdaptersEnabled ? makeSync(schema.ast, options) : asSync(decodeUnknownEffect(schema, options));
+	return compilerAdaptersEnabled ? makeSync(schema.ast, options) : asSync(syncParser(schema.ast, options));
 }
 /**
 * Creates a synchronous decoder for input already typed as the schema's `Encoded`
@@ -468,11 +458,11 @@ const encodeEffect = encodeUnknownEffect;
 * @since 4.0.0
 */
 function encodeUnknownExit(schema, options) {
-	return asExit(encodeUnknownEffect(schema, options));
+	return makeExit(flip(schema.ast), options);
 }
 /** @internal */
 function encodeUnknownOption(schema, options) {
-	return asOption(encodeUnknownEffect(schema, options));
+	return asOption(syncParser(flip(schema.ast), options));
 }
 /** @internal */
 const encodeOption = encodeUnknownOption;
@@ -506,7 +496,7 @@ const encodeOption = encodeUnknownOption;
 * @since 4.0.0
 */
 function encodeUnknownResult(schema, options) {
-	return asResult(encodeUnknownEffect(schema, options));
+	return asResult(encodeUnknownExit(schema, options));
 }
 /**
 * Creates a synchronous encoder for `unknown` input.
@@ -538,7 +528,7 @@ function encodeUnknownResult(schema, options) {
 * @since 3.10.0
 */
 function encodeUnknownSync(schema, options) {
-	return compilerAdaptersEnabled ? makeSync(flip(schema.ast), options) : asSync(encodeUnknownEffect(schema, options));
+	return compilerAdaptersEnabled ? makeSync(flip(schema.ast), options) : asSync(syncParser(flip(schema.ast), options));
 }
 /**
 * Creates a synchronous encoder for input already typed as the schema's decoded
@@ -583,32 +573,27 @@ const getValue = (value) => {
 	return succeed(value);
 };
 /** @internal */
-function run(ast) {
-	return runWithCompiler(normalCompiler, ast);
+function run(ast, mode, parser) {
+	return (input, options) => {
+		parser ??= resolve(ast).parser;
+		return parserResult(mode !== void 0 && options === void 0 && !hasCustomDecoders ? parser(input, defaultParseOptions, mode) : parser(input, options ?? defaultParseOptions), input);
+	};
 }
 function parserResult(result, input) {
 	if (isSameExit(result)) return succeed(input);
 	if (!effectIsExit(result)) return flatMapEager(result, getValue);
 	return result["~effect/Effect/args"] === missing ? getValue(missing) : result;
 }
-function runWithCompiler(compiler, ast) {
-	let parser;
-	return (input, options) => {
-		return parserResult((parser ??= compiler(ast))(input, options ?? defaultParseOptions), input);
-	};
+function syncParser(ast, options) {
+	return withParseOptions(run(ast, mapErrorEager), options);
 }
-function asExit(parser) {
-	return (input, options) => runSyncExit(parser(input, options));
+function makeExit(ast, options) {
+	const parser = syncParser(ast, options);
+	return (input, overrides) => runSyncExit(parser(input, overrides));
 }
 /** @internal */
 function asOption(parser) {
-	const parserExit = asExit(parser);
-	return (input, options) => {
-		const exit = parserExit(input, options);
-		if (isSuccess(exit)) return some(exit.value);
-		getSchemaIssueOrThrow(exit.cause, "Option adapter can only return none for schema issues");
-		return none();
-	};
+	return (input, options) => exitToOption(runSyncExit(parser(input, options)));
 }
 function exitToOption(exit) {
 	if (isSuccess(exit)) return some(exit.value);
@@ -616,9 +601,8 @@ function exitToOption(exit) {
 	return none();
 }
 function asResult(parser) {
-	const parserExit = asExit(parser);
 	return (input, options) => {
-		const exit = parserExit(input, options);
+		const exit = parser(input, options);
 		if (isSuccess(exit)) return succeed$1(exit.value);
 		return fail$1(getSchemaIssueOrThrow(exit.cause, "Result adapter can only return schema issues"));
 	};
@@ -630,7 +614,7 @@ function makeSync(ast, options) {
 function makeSyncEntry(entry, options) {
 	const decode = entry.decode;
 	let detailed;
-	return withParseOptions(decode === void 0 ? (input, parseOptions = defaultParseOptions) => (detailed ??= makeDetailedSync(entry))(input, parseOptions) : (input, parseOptions = defaultParseOptions) => {
+	return withParseOptions(decode === void 0 ? (input, parseOptions) => (detailed ??= makeDetailedSync(entry))(input, parseOptions) : (input, parseOptions = defaultParseOptions) => {
 		if (input === missing) return (detailed ??= makeDetailedSync(entry))(input, parseOptions);
 		let output;
 		try {
@@ -644,7 +628,7 @@ function makeSyncEntry(entry, options) {
 	}, options);
 }
 function makeDetailedSync(entry) {
-	return asSync(runWithCompiler(() => entry.decodeEffect, entry.ast));
+	return asSync(run(entry.ast, mapErrorEager, entry.decodeEffect));
 }
 function asSync(parser) {
 	return (input, options) => runSync(parser(input, options), "Sync adapter can only throw schema issues");
@@ -707,5 +691,4 @@ function makeClassSync(ast, input, options, construct) {
 		throwConstructorDefect(error);
 	}
 }
-const normalCompiler = (ast) => resolve(ast).parser;
-export { _is, _issue, asOption, asserts, decodeEffect, decodeOption, decodeSync, decodeUnknownEffect, decodeUnknownExit, decodeUnknownOption, decodeUnknownResult, decodeUnknownSync, encodeEffect, encodeOption, encodeSync, encodeUnknownEffect, encodeUnknownExit, encodeUnknownOption, encodeUnknownResult, encodeUnknownSync, is, make, makeClassSync, makeEffect, makeOption, run };
+export { _is, _issue, asOption, asserts, decodeEffect, decodeOption, decodeSync, decodeUnknownEffect, decodeUnknownExit, decodeUnknownOption, decodeUnknownResult, decodeUnknownSync, encodeEffect, encodeOption, encodeSync, encodeUnknownEffect, encodeUnknownExit, encodeUnknownOption, encodeUnknownResult, encodeUnknownSync, is, make, makeClassSync, makeEffect, makeIs, makeOption, run };

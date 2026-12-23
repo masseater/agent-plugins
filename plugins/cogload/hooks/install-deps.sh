@@ -25,7 +25,7 @@ allowBuilds:
   tree-sitter-rust: false
 allowUnusedPatches: true
 patchedDependencies:
-  effect@4.2.1: patches/effect-4.2.1.patch
+  effect@^4.2.2: patches/effect.patch
 registry: https://npm.flatt.tech/
 PNPM_WORKSPACE
 }

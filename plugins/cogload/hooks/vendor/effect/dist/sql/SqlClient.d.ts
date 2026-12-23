@@ -59,14 +59,15 @@ export declare namespace SqlClient {
         readonly prepareTransactionControls?: boolean | undefined;
         readonly beginTransaction?: string | undefined;
         
-        readonly begin?: ((conn: Connection.Connection, statement: string | undefined) => Effect.Effect<void, SqlError>) | undefined;
-        readonly rollback?: string | undefined;
+        readonly begin?: ((conn: Connection.Connection, statement: string | undefined, restore: <A, E, R>(effect: Effect.Effect<A, E, R>) => Effect.Effect<A, E, R>) => Effect.Effect<void, SqlError>) | undefined;
+        
+        readonly rollback?: string | ((conn: Connection.Connection) => Effect.Effect<void, SqlError>) | undefined;
         
         readonly commit?: string | ((conn: Connection.Connection) => Effect.Effect<void, SqlError>) | undefined;
         
         readonly onCommitFailure?: ((conn: Connection.Connection) => Effect.Effect<void, SqlError>) | undefined;
         
-        readonly isTransaction?: ((conn: Connection.Connection) => boolean) | undefined;
+        readonly isTransaction?: ((conn: Connection.Connection) => boolean | SqlError) | undefined;
         readonly savepoint?: ((name: string) => string) | undefined;
         
         readonly releaseSavepoint?: ((name: string) => string) | undefined;
@@ -98,7 +99,7 @@ export declare const makeWithTransaction: <I, S>(options: {
     
     readonly acquireConnection: (restore: <XA, XE, XR>(effect: Effect.Effect<XA, XE, XR>) => Effect.Effect<XA, XE, XR>) => Effect.Effect<S, SqlError, Scope.Scope>;
     
-    readonly begin: (conn: NoInfer<S>, statement: string | undefined) => Effect.Effect<void, SqlError>;
+    readonly begin: (conn: NoInfer<S>, statement: string | undefined, restore: <XA, XE, XR>(effect: Effect.Effect<XA, XE, XR>) => Effect.Effect<XA, XE, XR>) => Effect.Effect<void, SqlError>;
     readonly savepoint: (conn: NoInfer<S>, id: number) => Effect.Effect<void, SqlError>;
     
     readonly releaseSavepoint?: ((conn: NoInfer<S>, id: number) => Effect.Effect<void, SqlError>) | undefined;

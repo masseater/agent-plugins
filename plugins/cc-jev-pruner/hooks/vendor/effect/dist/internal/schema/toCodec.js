@@ -3,12 +3,12 @@ import { none } from "../../Option.js";
 import { isFunction } from "../../Predicate.js";
 import { Arrays, Context, Link, Literal, Union, applyToSelfOrLastLinkEncoding, applyToSelfOrLastLinkEncodingIdempotent, decodeTo, getContextOwner, getLastEncoding, isArrays, isObjects, isOptional, isSuspend, isUnion, mapLink, never, null as null_, objectKeywordToJson, optionalKey, parameterFromString, record, replaceChecks, replaceContext, replaceContextLastLink, replaceEncoding, string, toEncoded, toType, unknown, unknownToJson, unknownToStringTree } from "../../SchemaAST.js";
 import { String, forbidden, passthrough, transform, transformOptional } from "../../SchemaGetter.js";
-import { is } from "../../SchemaParser.js";
+import { _is } from "../../SchemaParser.js";
 import { Transformation } from "../../SchemaTransformation.js";
-import { make } from "./make.js";
+import { makeSchema, makeWrapper } from "./make.js";
 /** @internal */
 function toCodecJson(schema) {
-	return make(toCodecJsonAST(schema.ast), { schema });
+	return makeWrapper(toCodecJsonAST(schema.ast), schema);
 }
 /** @internal */
 const toCodecJsonAST = /*#__PURE__*/ makeCodecDerivation(toCodecJsonASTStep);
@@ -52,7 +52,7 @@ function toCodecJsonASTStep(ast, recur) {
 		case "Declaration": {
 			const getLink = ast.annotations?.toCodecJson ?? ast.annotations?.toCodec;
 			if (!isFunction(getLink)) return replaceEncoding(ast, [unknownToJson]);
-			const link = getLink(ast.typeParameters.map((tp) => make(toEncoded(tp))));
+			const link = getLink(ast.typeParameters.map((tp) => makeSchema(toEncoded(tp))));
 			return link === void 0 ? ast : replaceEncoding(ast, [mapLink(link, recur)]);
 		}
 		case "Unknown": return replaceEncoding(ast, [unknownToJson]);
@@ -79,7 +79,7 @@ function toCodecJsonASTStep(ast, recur) {
 }
 /** @internal */
 function toCodecIso(schema) {
-	return make(toCodecIsoAST(toType(schema.ast)));
+	return makeSchema(toCodecIsoAST(toType(schema.ast)));
 }
 const toCodecIsoAST = /*#__PURE__*/ memoize((ast) => {
 	const out = toCodecIsoASTStep(ast, toCodecIsoAST);
@@ -90,7 +90,7 @@ function toCodecIsoASTStep(ast, recur) {
 		case "Declaration": {
 			const getLink = ast.annotations?.toCodecIso ?? ast.annotations?.toCodec;
 			if (isFunction(getLink)) {
-				const link = getLink(ast.typeParameters.map((tp) => make(tp)));
+				const link = getLink(ast.typeParameters.map((tp) => makeSchema(tp)));
 				return replaceEncoding(ast, [mapLink(link, recur)]);
 			}
 			return ast;
@@ -104,11 +104,11 @@ function toCodecIsoASTStep(ast, recur) {
 }
 /** @internal */
 function toCodecStringTree(schema) {
-	return make(toCodecStringTreeAST(schema.ast), { schema });
+	return makeWrapper(toCodecStringTreeAST(schema.ast), schema);
 }
 /** @internal */
 function toCodecArrayFromSingle(schema) {
-	return make(toCodecArrayFromSingleAST(schema.ast));
+	return makeSchema(toCodecArrayFromSingleAST(schema.ast));
 }
 const toStringTreeReorder = /*#__PURE__*/ makeReorder((ast) => {
 	switch (ast._tag) {
@@ -124,7 +124,7 @@ const toStringTreeReorder = /*#__PURE__*/ makeReorder((ast) => {
 function toCodecStringTreeASTStep(ast, recur, onMissingAnnotation) {
 	switch (ast._tag) {
 		case "Declaration": {
-			const typeParameters = ast.typeParameters.map((tp) => make(recur(toEncoded(tp))));
+			const typeParameters = ast.typeParameters.map((tp) => makeSchema(recur(toEncoded(tp))));
 			const getStringTreeLink = ast.annotations?.toCodecStringTree;
 			if (isFunction(getStringTreeLink)) {
 				const link = getStringTreeLink(typeParameters);
@@ -178,7 +178,7 @@ const toCodecArrayFromSingleAST = /*#__PURE__*/ applyToSelfOrLastLinkEncodingIde
 }, { stopAt: isCodecArrayFromSingleLink });
 /** @internal */
 function toCodecGoJson(schema) {
-	return make(toCodecGoJsonAST(schema.ast), { schema });
+	return makeWrapper(toCodecGoJsonAST(schema.ast), schema);
 }
 const toCodecGoJsonAST = /*#__PURE__*/ memoizeIdempotent((ast) => nilAsEmptyAtEncoded(goNilAST(toCodecJsonAST(ast))));
 const goNilAST = /*#__PURE__*/ applyToSelfOrLastLinkEncodingIdempotent((ast) => {
@@ -210,7 +210,7 @@ function acceptsNull(ast) {
 		case "Null":
 		case "Unknown":
 		case "Any":
-		case "Declaration": return is(make(replaceContext(encoded, void 0)))(null);
+		case "Declaration": return _is(replaceContext(encoded, void 0))(null);
 	}
 	return false;
 }

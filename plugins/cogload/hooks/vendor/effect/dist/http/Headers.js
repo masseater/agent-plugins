@@ -500,8 +500,9 @@ const formatLinkParam = (name, value) => {
 *
 * **Gotchas**
 *
-* `target` and parameter names are written as given. They must not contain
-* `>`, line breaks or other characters that are invalid in a header value.
+* `target` (or a `URL` target's `href`) and parameter names are written as
+* given. They must not contain `>`, line breaks or other characters that are
+* invalid in a header value.
 *
 * **Example** (Writing canonical and alternate links)
 *
@@ -521,7 +522,8 @@ const formatLinkParam = (name, value) => {
 * @since 4.1.6
 */
 const formatLink = (links) => Array.from(links, (link) => {
-	let out = `<${link.target}>`;
+	const target = link.target;
+	let out = `<${typeof target === "string" ? target : target.href}>`;
 	if (link.rel.length > 0) out += `; rel="${link.rel.map(formatRelationType).join(" ")}"`;
 	for (const [name, value] of Object.entries(link.params ?? {})) if (name.toLowerCase() !== "rel") out += `; ${formatLinkParam(name, value)}`;
 	return out;

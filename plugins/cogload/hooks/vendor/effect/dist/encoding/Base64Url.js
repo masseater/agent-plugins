@@ -1,4 +1,4 @@
-import { decodeNative, encodeBuffer, stripCrlf } from "../internal/base64.js";
+import { decodeNative, encodeBuffer, encodeJs, stripCrlf } from "../internal/base64.js";
 import { fail, map, succeed } from "../Result.js";
 import { EncodingError } from "./EncodingError.js";
 /**
@@ -153,71 +153,22 @@ const encodeBytes = (bytes, pad) => {
 		const encoded = encodeBuffer(bytes, "base64url");
 		if (encoded !== void 0) return pad ? encoded + padding[encoded.length & 3] : encoded;
 	}
-	return length < 128 ? encodeShort(bytes, pad) : encodeLong(bytes, pad);
-};
-const encodeShort = (bytes, pad) => {
-	const length = bytes.length;
-	let result = "";
-	let i = 2;
-	for (; i < length; i += 3) {
-		result += alphabet[bytes[i - 2] >> 2];
-		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result += alphabet[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
-		result += alphabet[bytes[i] & 63];
-	}
-	if (i === length + 1) {
-		result += alphabet[bytes[i - 2] >> 2];
-		result += alphabet[(bytes[i - 2] & 3) << 4];
-		if (pad) result += "==";
-	}
-	if (i === length) {
-		result += alphabet[bytes[i - 2] >> 2];
-		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result += alphabet[(bytes[i - 1] & 15) << 2];
-		if (pad) result += "=";
-	}
-	return result;
-};
-const encodeLong = (bytes, pad) => {
-	const length = bytes.length;
-	const rest = length % 3;
-	const result = new Uint8Array((length - rest) / 3 * 4 + (rest === 0 ? 0 : pad ? 4 : rest + 1));
-	let i;
-	let j = 0;
-	for (i = 2; i < length; i += 3, j += 4) {
-		result[j] = alphabetCodes[bytes[i - 2] >> 2];
-		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
-		result[j + 3] = alphabetCodes[bytes[i] & 63];
-	}
-	if (i === length + 1) {
-		result[j] = alphabetCodes[bytes[i - 2] >> 2];
-		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4];
-		if (pad) {
-			result[j + 2] = paddingCode;
-			result[j + 3] = paddingCode;
-		}
-	}
-	if (i === length) {
-		result[j] = alphabetCodes[bytes[i - 2] >> 2];
-		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2];
-		if (pad) result[j + 3] = paddingCode;
-	}
-	return decoder.decode(result);
+	return encodeJs(bytes, alphabet, alphabetCodes, pad);
 };
 const nativeDecodeOptions = { alphabet: "base64url" };
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const alphabetCodes = /*#__PURE__*/ encoder.encode(alphabet);
-const paddingCode = /*#__PURE__*/ "=".charCodeAt(0);
 const padding = [
 	"",
 	"",
 	"==",
 	"="
 ];
-const codes = /*#__PURE__*/ new Uint8Array(128);
-for (let i = 0; i < 64; i++) codes[/*#__PURE__*/ alphabet.charCodeAt(i)] = i;
+const codes = /* @__PURE__ */ (() => {
+	const codes = /*#__PURE__*/ new Uint8Array(128);
+	for (let i = 0; i < 64; i++) codes[/*#__PURE__*/ alphabet.charCodeAt(i)] = i;
+	return codes;
+})();
 /**
 * Decodes a padded or unpadded URL-safe Base64 string into UTF-8 text safely.
 *

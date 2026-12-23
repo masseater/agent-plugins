@@ -1,7 +1,7 @@
 import { Service } from "../Context.js";
 /**
-* Cryptographically secure randomness: random bytes, uniform integers,
-* shuffles, UUIDv4, UUIDv7, and ULIDs.
+* Cryptographically secure randomness: random bytes, hexadecimal strings,
+* uniform integers, shuffles, UUIDv4, UUIDv7, and ULIDs.
 *
 * The {@link SecureRandom} service is built from one `randomBytes` primitive
 * with {@link make}. {@link layerWebCrypto} draws from `getRandomValues` on

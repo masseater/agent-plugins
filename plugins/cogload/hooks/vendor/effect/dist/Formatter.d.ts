@@ -8,6 +8,12 @@ export declare function format(input: unknown, options?: {
     readonly ignoreToString?: boolean | undefined;
 }): string;
 
+export declare function formatDiagnostic(input: unknown, options?: {
+    readonly maxDepth?: number | undefined;
+    readonly maxValues?: number | undefined;
+    readonly maxLength?: number | undefined;
+}): string;
+
 export declare function formatJson(input: unknown, options?: {
     readonly space?: number | string | undefined;
 }): string;

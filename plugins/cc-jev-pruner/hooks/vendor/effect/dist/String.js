@@ -929,7 +929,7 @@ const linesIterator = (self) => linesSeparated(self, true);
 const linesWithSeparators = (s) => linesSeparated(s, false);
 /**
 * Strips a leading margin prefix from every line using the supplied margin
-* character.
+* marker.
 *
 * **Example** (Stripping custom margins)
 *
@@ -944,11 +944,12 @@ const linesWithSeparators = (s) => linesSeparated(s, false);
 * @since 2.0.0
 */
 const stripMarginWith = /*#__PURE__*/ dual(2, (self, marginChar) => {
+	if (marginChar.length === 0) return self;
 	let out = "";
 	for (const line of linesWithSeparators(self)) {
 		let index = 0;
 		while (index < line.length && line.charAt(index) <= " ") index = index + 1;
-		const stripped = index < line.length && line.charAt(index) === marginChar ? line.substring(index + 1) : line;
+		const stripped = line.startsWith(marginChar, index) ? line.substring(index + marginChar.length) : line;
 		out = out + stripped;
 	}
 	return out;
@@ -1194,8 +1195,8 @@ const SPLIT_REGEXP = [
 const CONFIG_SPLIT_REGEXP = [SPLIT_LOWER_UPPER_REGEXP, SPLIT_UPPER_UPPER_REGEXP];
 const STRIP_REGEXP = /[^\p{L}\p{M}\p{N}]+/gu;
 const pascalCaseTransform = (input) => {
-	const firstChar = input.charAt(0);
-	const lowerChars = input.substring(1).toLowerCase();
+	const [firstChar = ""] = input;
+	const lowerChars = input.slice(firstChar.length).toLowerCase();
 	return `${firstChar.toUpperCase()}${lowerChars}`;
 };
 /**

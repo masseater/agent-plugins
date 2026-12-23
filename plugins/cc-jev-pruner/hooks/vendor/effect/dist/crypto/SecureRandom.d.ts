@@ -37,6 +37,8 @@ export declare const layerWebCrypto: Layer.Layer<SecureRandom>;
 
 export declare const randomBytesUnsafe: (size: number) => Uint8Array;
 
+export declare const randomHexUnsafe: (byteLength: number) => string;
+
 export declare const uuidV4Unsafe: {
     
     (options?: {

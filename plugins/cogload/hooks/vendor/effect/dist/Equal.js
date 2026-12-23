@@ -1,5 +1,5 @@
 import { hash, isHash } from "./Hash.js";
-import { addBackEdge, backEdges, byReferenceInstances, getAllObjectKeys, hashCache, isDomReference, objectKind, toBytes } from "./internal/equal.js";
+import { addBackEdge, backEdges, byReferenceInstances, getAllObjectKeys, hashCache, objectKind, opaqueKey, toBytes } from "./internal/equal.js";
 import { hasProperty } from "./internal/predicate.js";
 /**
 * Defines the unique string identifier for the `Equal` interface.
@@ -125,11 +125,12 @@ function compareStructure(self, that) {
 	else if (kind === 6) return self.byteLength === that.byteLength && compareTypedArrays(self, that);
 	else if (kind === 3) return self.size === that.size && compareHashed(self, that, entryHash, equalEntries);
 	else if (kind === 4) return self.size === that.size && compareHashed(self, that, hash, compareBoth);
-	return !isDomReference(self) && !isDomReference(that) && compareRecords(self, that);
+	const key = opaqueKey(self);
+	return key === opaqueKey(that) && (key !== void 0 || compareRecords(self, that));
 }
 function compareArrays(self, that) {
 	if (self.length !== that.length) return false;
-	for (let i = 0; i < self.length; i++) if (!compareBoth(self[i], that[i])) return false;
+	for (let i = 0; i < self.length; i++) if (i in self !== i in that || !compareBoth(self[i], that[i])) return false;
 	return true;
 }
 function compareTypedArrays(self, that) {

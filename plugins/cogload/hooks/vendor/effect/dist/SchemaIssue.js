@@ -326,9 +326,13 @@ function makeFilterIssue(entry, input, options) {
 	return new Pointer(entry.path, inner);
 }
 /** @internal */
+function fromBoolean(out, input, options) {
+	return out ? void 0 : new InvalidValue(void 0, input, options);
+}
+/** @internal */
 function makeSingle(out, input, options) {
 	if (out === void 0) return;
-	if (typeof out === "boolean") return out ? void 0 : new InvalidValue(void 0, input, options);
+	if (typeof out === "boolean") return fromBoolean(out, input, options);
 	return makeFilterIssue(out, input, options);
 }
 /** @internal */
@@ -581,4 +585,4 @@ function findMessage(issue) {
 	const message = (issue._tag === "Filter" ? issue.filter.annotations : "annotations" in issue ? issue.annotations : issue.ast.annotations)?.[issue._tag === "MissingKey" ? "messageMissingKey" : issue._tag === "UnexpectedKey" ? "messageUnexpectedKey" : "message"];
 	if (typeof message === "string") return message;
 }
-export { AnyOf, Composite, Encoding, Filter, Forbidden, InvalidType, InvalidValue, MissingKey, OneOf, Pointer, UnexpectedKey, defaultCheckHook, defaultFormatter, defaultLeafHook, hasInput, isIssue, makeCompositeAtKey, makeFormatterDefault, makeFormatterStandardSchemaV1, makeSingle, normalizeFilterOutput };
+export { AnyOf, Composite, Encoding, Filter, Forbidden, InvalidType, InvalidValue, MissingKey, OneOf, Pointer, UnexpectedKey, defaultCheckHook, defaultFormatter, defaultLeafHook, fromBoolean, hasInput, isIssue, makeCompositeAtKey, makeFormatterDefault, makeFormatterStandardSchemaV1, makeSingle, normalizeFilterOutput };

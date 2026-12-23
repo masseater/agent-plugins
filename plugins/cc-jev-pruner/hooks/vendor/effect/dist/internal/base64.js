@@ -31,10 +31,10 @@ const decodeNative = (str, decodedLength, options) => {
 		return null;
 	}
 };
-const typedArrayPrototype = /*#__PURE__*/ Object.getPrototypeOf(Uint8Array.prototype);
-const typedArrayBuffer = (/*#__PURE__*/ Object.getOwnPropertyDescriptor(typedArrayPrototype, "buffer")).get;
-const typedArrayByteOffset = (/*#__PURE__*/ Object.getOwnPropertyDescriptor(typedArrayPrototype, "byteOffset")).get;
-const typedArrayByteLength = (/*#__PURE__*/ Object.getOwnPropertyDescriptor(typedArrayPrototype, "byteLength")).get;
+const typedArrayGetter = (name) => Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), name).get;
+const typedArrayBuffer = /* @__PURE__ */ typedArrayGetter("buffer");
+const typedArrayByteOffset = /* @__PURE__ */ typedArrayGetter("byteOffset");
+const typedArrayByteLength = /* @__PURE__ */ typedArrayGetter("byteLength");
 const getBuffer = () => {
 	const global = globalThis;
 	return typeof global.process?.versions?.node === "string" && typeof global.Buffer === "function" ? global.Buffer : void 0;
@@ -51,6 +51,71 @@ const encodeBuffer = (bytes, encoding) => {
 	if (byteLength < 32) return void 0;
 	return Buffer.from(typedArrayBuffer.call(bytes), typedArrayByteOffset.call(bytes), byteLength).toString(encoding);
 };
+/**
+* Encodes `bytes` in JavaScript with a 64-character `alphabet` and its UTF-8
+* `alphabetCodes`, appending `=` padding when `pad` is set.
+*
+* Taking the tables as parameters lets `Base64` and `Base64Url` share one
+* implementation. From 128 bytes this is about 10% slower on V8 than a
+* module-level table, but only runtimes without native `toBase64` or Node's
+* `Buffer` encode inputs that large here.
+*
+* @internal
+*/
+const encodeJs = (bytes, alphabet, alphabetCodes, pad) => bytes.length < 128 ? encodeShort(bytes, alphabet, pad) : encodeLong(bytes, alphabetCodes, pad);
+const encodeShort = (bytes, alphabet, pad) => {
+	const length = bytes.length;
+	let result = "";
+	let i = 2;
+	for (; i < length; i += 3) {
+		result += alphabet[bytes[i - 2] >> 2];
+		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result += alphabet[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
+		result += alphabet[bytes[i] & 63];
+	}
+	if (i === length + 1) {
+		result += alphabet[bytes[i - 2] >> 2];
+		result += alphabet[(bytes[i - 2] & 3) << 4];
+		if (pad) result += "==";
+	}
+	if (i === length) {
+		result += alphabet[bytes[i - 2] >> 2];
+		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result += alphabet[(bytes[i - 1] & 15) << 2];
+		if (pad) result += "=";
+	}
+	return result;
+};
+const encodeLong = (bytes, alphabetCodes, pad) => {
+	const length = bytes.length;
+	const rest = length % 3;
+	const result = new Uint8Array((length - rest) / 3 * 4 + (rest === 0 ? 0 : pad ? 4 : rest + 1));
+	let i;
+	let j = 0;
+	for (i = 2; i < length; i += 3, j += 4) {
+		result[j] = alphabetCodes[bytes[i - 2] >> 2];
+		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
+		result[j + 3] = alphabetCodes[bytes[i] & 63];
+	}
+	if (i === length + 1) {
+		result[j] = alphabetCodes[bytes[i - 2] >> 2];
+		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4];
+		if (pad) {
+			result[j + 2] = paddingCode;
+			result[j + 3] = paddingCode;
+		}
+	}
+	if (i === length) {
+		result[j] = alphabetCodes[bytes[i - 2] >> 2];
+		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
+		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2];
+		if (pad) result[j + 3] = paddingCode;
+	}
+	return decoder.decode(result);
+};
+const paddingCode = 61;
+const decoder = /*#__PURE__*/ new TextDecoder();
 /** @internal */
 const stripCrlf = (str) => str.indexOf("\n") === -1 && str.indexOf("\r") === -1 ? str : str.replace(/[\n\r]/g, "");
-export { decodeNative, encodeBuffer, stripCrlf };
+export { decodeNative, encodeBuffer, encodeJs, stripCrlf };

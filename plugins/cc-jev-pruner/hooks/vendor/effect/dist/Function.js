@@ -1,4 +1,3 @@
-import { pipeArguments } from "./Pipeable.js";
 /**
 * Creates a function that can be called in data-first style or data-last
 * (`pipe`-friendly) style.
@@ -232,7 +231,9 @@ const constUndefined = /*#__PURE__*/ constant(void 0);
 */
 const constVoid = constUndefined;
 function pipe(a, ...args) {
-	return pipeArguments(a, args);
+	let ret = a;
+	for (let i = 0; i < args.length; i++) ret = args[i](ret);
+	return ret;
 }
 /**
 * Creates a memoized function whose input is an object, caching results by

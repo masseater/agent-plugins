@@ -6,6 +6,8 @@ const invalid = /*#__PURE__*/ Symbol();
 const cache = /*#__PURE__*/ new WeakMap();
 /** @internal */
 let compilerAdaptersEnabled = false;
+/** @internal */
+let hasCustomDecoders = false;
 const decodeChild = (ast) => resolve(ast).parser;
 const makeChild = (ast) => resolve(ast).makeEffect;
 const makeField = (ast) => compileField(ast, makeChild);
@@ -42,7 +44,7 @@ function lazyParser(resolve, ast, operation) {
 	const entry = resolve(ast);
 	if (entry.compiled === void 0 || Object.hasOwn(entry, operation)) return entry[operation];
 	let parser;
-	return (input, options) => (parser ??= entry[operation])(input, options);
+	return (input, options, mode, output, index) => (parser ??= entry[operation])(input, options, mode, output, index);
 }
 /** @internal */
 function resolve(ast) {
@@ -52,4 +54,4 @@ function resolve(ast) {
 	cache.set(ast, entry);
 	return entry;
 }
-export { compilerAdaptersEnabled, invalid, lazyParser, resolve, withDecode };
+export { compilerAdaptersEnabled, hasCustomDecoders, invalid, lazyParser, resolve, withDecode };

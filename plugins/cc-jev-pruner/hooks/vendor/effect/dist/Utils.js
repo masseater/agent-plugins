@@ -73,9 +73,13 @@ const pickInternalCall = () => {
 	} };
 	const limit = getStackTraceLimit();
 	if (limit === 0) return forced[InternalTypeId];
+	let error;
 	setStackTraceLimit(2);
-	const error = standard[InternalTypeId](() => /* @__PURE__ */ new Error());
-	setStackTraceLimit(limit);
+	try {
+		error = standard[InternalTypeId](() => /* @__PURE__ */ new Error());
+	} finally {
+		setStackTraceLimit(limit);
+	}
 	return error.stack?.includes(InternalTypeId) === true ? standard[InternalTypeId] : forced[InternalTypeId];
 };
 /** @internal */
