@@ -31,7 +31,9 @@ Cloudflare 上のアプリを設計するときは、構成を決める前に Cl
 
 ### Web Analytics
 
-既定で有効にする。サイトは Alchemy の `Rum.Site` でホストごとに宣言し、`siteToken` をトークンとして渡す。ホストを管理するスタックには `adopt(true)` と `RemovalPolicy.protect()` を付け、計測データを残したまま既存のサイトを引き継ぐ。同じホストを共有する別のスタックは `Rum.Site.lookup({ host })` で読むだけにする。SSR アプリは `start.ts` で `CF_BEACON_TOKEN` から、静的サイトはビルド時に `VITE_CF_BEACON_TOKEN` から `<head>` へ埋め込む（ゾーン自動挿入は Workers の応答に適用されないため）。作成と更新に要る `Account Settings Write` は broker が deploy 権限に含めて CI に渡す。トークンをコードに書かず、API で手作業のサイトを作らない。
+`masseater.dev` とそのサブドメインのページは、ゾーンに 1 つだけ置いた `Rum.Site`（`autoInstall: true`）がまとめて記録する。宣言は `masseater/masseater.dev` の `infra/cloudflare-account` にある。Worker が返す HTML にも Cloudflare がタグを挿すため、アプリ側にタグ、トークン、解析サイトを置かない。アプリが自分のタグを入れると、Cloudflare のスクリプトは先に動いた 1 つしか送らず、ゾーンの解析からそのアプリの記録が消える。
+
+Content Security Policy を付けるページは、`script-src` で `https://static.cloudflareinsights.com` を許す。`@r_masseater/workers-otel/security-headers` の既定値には入っている。タグは `Accept: text/html` の付いた要求への応答にだけ入るので、`curl` で有無を確かめるときはこのヘッダーを付ける。
 
 ## 権限とトークン
 
