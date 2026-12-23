@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { dual, identity } from "./Function.js";
 import { exitDie, exitFail, exitFailCause, exitSucceed, withFiber } from "./internal/core.js";
 import { callbackNoSignal, causeInterrupt, exit, flatMap, succeed as succeed$1, suspend, sync as sync$1, uninterruptibleMask } from "./internal/effect.js";
@@ -6,30 +5,6 @@ import { fromUndefinedOr } from "./Option.js";
 import { pipeArguments } from "./Pipeable.js";
 import { hasProperty } from "./Predicate.js";
 // ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/Deferred.js
-var Deferred_exports = /* @__PURE__ */ __exportAll({
-	await: () => _await,
-	complete: () => complete,
-	completeWith: () => completeWith,
-	die: () => die,
-	dieSync: () => dieSync,
-	done: () => done,
-	doneUnsafe: () => doneUnsafe,
-	fail: () => fail,
-	failCause: () => failCause,
-	failCauseSync: () => failCauseSync,
-	failSync: () => failSync,
-	interrupt: () => interrupt,
-	interruptWith: () => interruptWith,
-	into: () => into,
-	isDeferred: () => isDeferred,
-	isDone: () => isDone,
-	isDoneUnsafe: () => isDoneUnsafe,
-	make: () => make,
-	makeUnsafe: () => makeUnsafe,
-	poll: () => poll,
-	succeed: () => succeed,
-	sync: () => sync
-});
 const TypeId = "~effect/Deferred";
 /**
 * Checks whether a value is a `Deferred`.
@@ -728,4 +703,4 @@ const doneUnsafe = (self, effect) => {
 * @since 4.0.0
 */
 const into = /*#__PURE__*/ dual(2, (self, deferred) => uninterruptibleMask((restore) => flatMap(exit(restore(self)), (exit) => done(deferred, exit))));
-export { Deferred_exports, _await as await, complete, completeWith, die, dieSync, done, doneUnsafe, fail, failCause, failCauseSync, failSync, interrupt, interruptWith, into, isDeferred, isDone, isDoneUnsafe, make, makeUnsafe, poll, succeed, sync };
+export { _await as await, complete, completeWith, die, dieSync, done, doneUnsafe, fail, failCause, failCauseSync, failSync, interrupt, interruptWith, into, isDeferred, isDone, isDoneUnsafe, make, makeUnsafe, poll, succeed, sync };

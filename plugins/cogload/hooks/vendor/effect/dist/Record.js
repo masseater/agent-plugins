@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { asEquivalence } from "./Equal.js";
 import { dual, identity } from "./Function.js";
 import { assignProperty as assignProperty$1 } from "./internal/record.js";
@@ -18,50 +17,6 @@ import { isFailure, isSuccess } from "./Result.js";
 * @stability stable
 * @since 2.0.0
 */
-var Record_exports = /* @__PURE__ */ __exportAll({
-	assignProperty: () => assignProperty,
-	collect: () => collect,
-	difference: () => difference,
-	empty: () => empty,
-	every: () => every,
-	filter: () => filter,
-	filterMap: () => filterMap,
-	findFirst: () => findFirst,
-	fromEntries: () => fromEntries,
-	fromIterableBy: () => fromIterableBy,
-	fromIterableWith: () => fromIterableWith,
-	get: () => get,
-	getFailures: () => getFailures,
-	getSomes: () => getSomes,
-	getSuccesses: () => getSuccesses,
-	has: () => has,
-	intersection: () => intersection,
-	isEmptyReadonlyRecord: () => isEmptyReadonlyRecord,
-	isEmptyRecord: () => isEmptyRecord,
-	isSubrecord: () => isSubrecord,
-	isSubrecordBy: () => isSubrecordBy,
-	keys: () => keys,
-	makeEquivalence: () => makeEquivalence,
-	makeReducerIntersection: () => makeReducerIntersection,
-	makeReducerUnion: () => makeReducerUnion,
-	map: () => map,
-	mapEntries: () => mapEntries,
-	mapKeys: () => mapKeys,
-	modify: () => modify,
-	partition: () => partition,
-	pop: () => pop,
-	reduce: () => reduce,
-	remove: () => remove,
-	replace: () => replace,
-	separate: () => separate,
-	set: () => set,
-	singleton: () => singleton,
-	size: () => size,
-	some: () => some,
-	toEntries: () => toEntries,
-	union: () => union,
-	values: () => values
-});
 /**
 * Creates a new, empty record.
 *
@@ -1042,4 +997,4 @@ const findFirst = /*#__PURE__*/ dual(2, (self, f) => {
 	}
 	return none();
 });
-export { Record_exports, assignProperty, collect, difference, empty, every, filter, filterMap, findFirst, fromEntries, fromIterableBy, fromIterableWith, get, getFailures, getSomes, getSuccesses, has, intersection, isEmptyReadonlyRecord, isEmptyRecord, isSubrecord, isSubrecordBy, keys, makeEquivalence, makeReducerIntersection, makeReducerUnion, map, mapEntries, mapKeys, modify, partition, pop, reduce, remove, replace, separate, set, singleton, size, some, toEntries, union, values };
+export { assignProperty, collect, difference, empty, every, filter, filterMap, findFirst, fromEntries, fromIterableBy, fromIterableWith, get, getFailures, getSomes, getSuccesses, has, intersection, isEmptyReadonlyRecord, isEmptyRecord, isSubrecord, isSubrecordBy, keys, makeEquivalence, makeReducerIntersection, makeReducerUnion, map, mapEntries, mapKeys, modify, partition, pop, reduce, remove, replace, separate, set, singleton, size, some, toEntries, union, values };

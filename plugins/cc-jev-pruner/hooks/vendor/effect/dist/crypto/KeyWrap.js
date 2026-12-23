@@ -1,10 +1,10 @@
 import { hasProperty } from "../Predicate.js";
-import { Aead_exports } from "./Aead.js";
-import { Cipher_exports } from "./Cipher.js";
+import * as Aead_exports from "./Aead.js";
+import * as Cipher_exports from "./Cipher.js";
 import { nameSuffix } from "./Digest.js";
 import { checkHash, toBytes as toBytes$1 } from "./internal/asymmetric.js";
 import { checkKeyLength, exportRaw, fromBytes, redactedProto, toBytes as toBytes$2 } from "./internal/key.js";
-import { Mac_exports } from "./Mac.js";
+import * as Mac_exports from "./Mac.js";
 // ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/crypto/KeyWrap.js
 const KeyTypeId = "~effect/crypto/KeyWrap/Key";
 const PrivateKeyTypeId = "~effect/crypto/KeyWrap/PrivateKey";

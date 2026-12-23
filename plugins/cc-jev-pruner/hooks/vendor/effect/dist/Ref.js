@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { sync } from "./Effect.js";
 import { dual, identity } from "./Function.js";
 import { PipeInspectableProto } from "./internal/core.js";
@@ -17,23 +16,6 @@ import { make as make$1, set as set$1 } from "./MutableRef.js";
 * @stability stable
 * @since 2.0.0
 */
-var Ref_exports = /* @__PURE__ */ __exportAll({
-	get: () => get,
-	getAndSet: () => getAndSet,
-	getAndUpdate: () => getAndUpdate,
-	getAndUpdateSome: () => getAndUpdateSome,
-	getUnsafe: () => getUnsafe,
-	make: () => make,
-	makeUnsafe: () => makeUnsafe,
-	modify: () => modify,
-	modifySome: () => modifySome,
-	set: () => set,
-	setAndGet: () => setAndGet,
-	update: () => update,
-	updateAndGet: () => updateAndGet,
-	updateSome: () => updateSome,
-	updateSomeAndGet: () => updateSomeAndGet
-});
 const RefProto = {
 	["~effect/Ref"]: { _A: identity },
 	...PipeInspectableProto,
@@ -620,4 +602,4 @@ const updateSomeAndGet = /*#__PURE__*/ dual(2, (self, pf) => sync(() => {
 * @since 4.0.0
 */
 const getUnsafe = (self) => self.ref.current;
-export { Ref_exports, get, getAndSet, getAndUpdate, getAndUpdateSome, getUnsafe, make, makeUnsafe, modify, modifySome, set, setAndGet, update, updateAndGet, updateSome, updateSomeAndGet };
+export { get, getAndSet, getAndUpdate, getAndUpdateSome, getUnsafe, make, makeUnsafe, modify, modifySome, set, setAndGet, update, updateAndGet, updateSome, updateSomeAndGet };

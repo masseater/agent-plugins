@@ -1,0 +1,8 @@
+# pnpm
+/generate-plugin-files
+/read-path-strings
+/read-shell-commands
+/reuse-portable-helpers
+/run-local-server
+/write-plugin-hooks
+# pnpm end

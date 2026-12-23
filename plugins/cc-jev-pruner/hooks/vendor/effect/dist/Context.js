@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { Prototype } from "./Effectable.js";
 import { equals, symbol } from "./Equal.js";
 import { dual, identity } from "./Function.js";
@@ -8,34 +7,6 @@ import { fiberCachedKeys } from "./internal/fiberCachedKeys.js";
 import { hasProperty } from "./internal/predicate.js";
 import { none, some } from "./Option.js";
 // ../../node_modules/.pnpm/effect@4.2.1_patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1/node_modules/effect/dist/Context.js
-var Context_exports = /* @__PURE__ */ __exportAll({
-	Reference: () => Reference,
-	Service: () => Service,
-	ServiceTypeId: () => ServiceTypeId,
-	add: () => add,
-	addOrOmit: () => addOrOmit,
-	addUnsafe: () => addUnsafe,
-	empty: () => empty,
-	get: () => get,
-	getOption: () => getOption,
-	getOrElse: () => getOrElse,
-	getOrUndefined: () => getOrUndefined,
-	getOrUndefinedUnsafe: () => getOrUndefinedUnsafe,
-	getReferenceUnsafe: () => getReferenceUnsafe,
-	getUnsafe: () => getUnsafe,
-	hasSameCache: () => hasSameCache,
-	isContext: () => isContext,
-	isKey: () => isKey,
-	isReference: () => isReference,
-	isServiceNotFoundError: () => isServiceNotFoundError,
-	make: () => make,
-	makeUnsafe: () => makeUnsafe,
-	merge: () => merge,
-	mergeAll: () => mergeAll,
-	omit: () => omit,
-	pick: () => pick,
-	shareDefaultValue: () => shareDefaultValue
-});
 /**
 * Runtime type identifier attached to `Context` service keys and used by
 * `isKey` to recognize them.
@@ -1018,4 +989,4 @@ const omit = (...keys) => (self) => withFlat(self, (map) => {
 * @since 3.11.0
 */
 const Reference = Service;
-export { Context_exports, Reference, Service, ServiceTypeId, add, addOrOmit, addUnsafe, empty, get, getOption, getOrElse, getOrUndefined, getOrUndefinedUnsafe, getReferenceUnsafe, getUnsafe, hasSameCache, isContext, isKey, isReference, isServiceNotFoundError, make, makeUnsafe, merge, mergeAll, omit, pick, shareDefaultValue };
+export { Reference, Service, ServiceTypeId, add, addOrOmit, addUnsafe, empty, get, getOption, getOrElse, getOrUndefined, getOrUndefinedUnsafe, getReferenceUnsafe, getUnsafe, hasSameCache, isContext, isKey, isReference, isServiceNotFoundError, make, makeUnsafe, merge, mergeAll, omit, pick, shareDefaultValue };

@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { Service } from "./Context.js";
 import { CauseReasonTypeId, CauseTypeId, Die, Done as Done$1, DoneTypeId as DoneTypeId$1, Fail, NoSuchElementError as NoSuchElementError$1, NoSuchElementErrorTypeId as NoSuchElementErrorTypeId$1, causeAnnotate, causeCombine, causeDie, causeEmpty, causeFail, causeFromReasons, done as done$1, isCause as isCause$1, isCauseReason, isDieReason as isDieReason$1, isDone as isDone$1, isFailReason as isFailReason$1, isInterruptReason as isInterruptReason$1, isNoSuchElementError as isNoSuchElementError$1 } from "./internal/core.js";
 import { AsyncFiberError as AsyncFiberError$1, AsyncFiberErrorTypeId as AsyncFiberErrorTypeId$1, ExceededCapacityError as ExceededCapacityError$1, ExceededCapacityErrorTypeId as ExceededCapacityErrorTypeId$1, IllegalArgumentError as IllegalArgumentError$1, IllegalArgumentErrorTypeId as IllegalArgumentErrorTypeId$1, TimeoutError as TimeoutError$1, TimeoutErrorTypeId as TimeoutErrorTypeId$1, UnknownError as UnknownError$1, UnknownErrorTypeId as UnknownErrorTypeId$1, causeAnnotations, causeFilterInterruptors, causeInterrupt, causeInterruptors, causeMap, causePretty, causePrettyErrors, causeSquash, findDefect as findDefect$1, findDie as findDie$1, findError as findError$1, findErrorOption as findErrorOption$1, findFail as findFail$1, findInterrupt as findInterrupt$1, hasDies as hasDies$1, hasFails as hasFails$1, hasInterrupts as hasInterrupts$1, hasInterruptsOnly as hasInterruptsOnly$1, isAsyncFiberError as isAsyncFiberError$1, isExceededCapacityError as isExceededCapacityError$1, isIllegalArgumentError as isIllegalArgumentError$1, isTimeoutError as isTimeoutError$1, isUnknownError as isUnknownError$1, makeInterruptReason as makeInterruptReason$1, reasonAnnotations as reasonAnnotations$1 } from "./internal/effect.js";
@@ -15,67 +14,6 @@ import { AsyncFiberError as AsyncFiberError$1, AsyncFiberErrorTypeId as AsyncFib
 * @stability stable
 * @since 2.0.0
 */
-var Cause_exports = /* @__PURE__ */ __exportAll({
-	AsyncFiberError: () => AsyncFiberError,
-	AsyncFiberErrorTypeId: () => AsyncFiberErrorTypeId,
-	Done: () => Done,
-	DoneTypeId: () => DoneTypeId,
-	ExceededCapacityError: () => ExceededCapacityError,
-	ExceededCapacityErrorTypeId: () => ExceededCapacityErrorTypeId,
-	IllegalArgumentError: () => IllegalArgumentError,
-	IllegalArgumentErrorTypeId: () => IllegalArgumentErrorTypeId,
-	InterruptorStackTrace: () => InterruptorStackTrace,
-	NoSuchElementError: () => NoSuchElementError,
-	NoSuchElementErrorTypeId: () => NoSuchElementErrorTypeId,
-	ReasonTypeId: () => ReasonTypeId,
-	StackTrace: () => StackTrace,
-	TimeoutError: () => TimeoutError,
-	TimeoutErrorTypeId: () => TimeoutErrorTypeId,
-	TypeId: () => TypeId,
-	UnknownError: () => UnknownError,
-	UnknownErrorTypeId: () => UnknownErrorTypeId,
-	annotate: () => annotate,
-	annotations: () => annotations,
-	combine: () => combine,
-	die: () => die,
-	done: () => done,
-	empty: () => empty,
-	fail: () => fail,
-	filterInterruptors: () => filterInterruptors,
-	findDefect: () => findDefect,
-	findDie: () => findDie,
-	findError: () => findError,
-	findErrorOption: () => findErrorOption,
-	findFail: () => findFail,
-	findInterrupt: () => findInterrupt,
-	fromReasons: () => fromReasons,
-	hasDies: () => hasDies,
-	hasFails: () => hasFails,
-	hasInterrupts: () => hasInterrupts,
-	hasInterruptsOnly: () => hasInterruptsOnly,
-	interrupt: () => interrupt,
-	interruptors: () => interruptors,
-	isAsyncFiberError: () => isAsyncFiberError,
-	isCause: () => isCause,
-	isDieReason: () => isDieReason,
-	isDone: () => isDone,
-	isExceededCapacityError: () => isExceededCapacityError,
-	isFailReason: () => isFailReason,
-	isIllegalArgumentError: () => isIllegalArgumentError,
-	isInterruptReason: () => isInterruptReason,
-	isNoSuchElementError: () => isNoSuchElementError,
-	isReason: () => isReason,
-	isTimeoutError: () => isTimeoutError,
-	isUnknownError: () => isUnknownError,
-	makeDieReason: () => makeDieReason,
-	makeFailReason: () => makeFailReason,
-	makeInterruptReason: () => makeInterruptReason,
-	map: () => map,
-	pretty: () => pretty,
-	prettyErrors: () => prettyErrors,
-	reasonAnnotations: () => reasonAnnotations,
-	squash: () => squash
-});
 /**
 * Unique brand for `Cause` values, used for runtime type checks via {@link isCause}.
 *
@@ -1401,4 +1339,4 @@ var StackTrace = class extends (/*#__PURE__*/ Service()("effect/Cause/StackTrace
 * @since 4.0.0
 */
 var InterruptorStackTrace = class extends (/*#__PURE__*/ Service()("effect/Cause/InterruptorStackTrace")) {};
-export { AsyncFiberError, AsyncFiberErrorTypeId, Cause_exports, Done, DoneTypeId, ExceededCapacityError, ExceededCapacityErrorTypeId, IllegalArgumentError, IllegalArgumentErrorTypeId, InterruptorStackTrace, NoSuchElementError, NoSuchElementErrorTypeId, ReasonTypeId, StackTrace, TimeoutError, TimeoutErrorTypeId, TypeId, UnknownError, UnknownErrorTypeId, annotate, annotations, combine, die, done, empty, fail, filterInterruptors, findDefect, findDie, findError, findErrorOption, findFail, findInterrupt, fromReasons, hasDies, hasFails, hasInterrupts, hasInterruptsOnly, interrupt, interruptors, isAsyncFiberError, isCause, isDieReason, isDone, isExceededCapacityError, isFailReason, isIllegalArgumentError, isInterruptReason, isNoSuchElementError, isReason, isTimeoutError, isUnknownError, makeDieReason, makeFailReason, makeInterruptReason, map, pretty, prettyErrors, reasonAnnotations, squash };
+export { AsyncFiberError, AsyncFiberErrorTypeId, Done, DoneTypeId, ExceededCapacityError, ExceededCapacityErrorTypeId, IllegalArgumentError, IllegalArgumentErrorTypeId, InterruptorStackTrace, NoSuchElementError, NoSuchElementErrorTypeId, ReasonTypeId, StackTrace, TimeoutError, TimeoutErrorTypeId, TypeId, UnknownError, UnknownErrorTypeId, annotate, annotations, combine, die, done, empty, fail, filterInterruptors, findDefect, findDie, findError, findErrorOption, findFail, findInterrupt, fromReasons, hasDies, hasFails, hasInterrupts, hasInterruptsOnly, interrupt, interruptors, isAsyncFiberError, isCause, isDieReason, isDone, isExceededCapacityError, isFailReason, isIllegalArgumentError, isInterruptReason, isNoSuchElementError, isReason, isTimeoutError, isUnknownError, makeDieReason, makeFailReason, makeInterruptReason, map, pretty, prettyErrors, reasonAnnotations, squash };

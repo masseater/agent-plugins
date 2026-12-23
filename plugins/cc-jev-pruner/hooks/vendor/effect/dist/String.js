@@ -1,4 +1,3 @@
-import { __exportAll } from "../../_virtual/_rolldown/runtime.js";
 import { String as String$1 } from "./Equivalence.js";
 import { dual } from "./Function.js";
 import { isArrayNonEmpty } from "./internal/array.js";
@@ -20,71 +19,6 @@ import { make } from "./Reducer.js";
 * @stability stable
 * @since 2.0.0
 */
-var String_exports = /* @__PURE__ */ __exportAll({
-	Equivalence: () => Equivalence,
-	Order: () => Order,
-	ReducerConcat: () => ReducerConcat,
-	String: () => String,
-	at: () => at,
-	camelCase: () => camelCase,
-	camelToSnake: () => camelToSnake,
-	capitalize: () => capitalize,
-	charAt: () => charAt,
-	charCodeAt: () => charCodeAt,
-	codePointAt: () => codePointAt,
-	concat: () => concat,
-	configCase: () => configCase,
-	constantCase: () => constantCase,
-	empty: () => "",
-	endsWith: () => endsWith,
-	hasNonWhitespace: () => hasNonWhitespace,
-	includes: () => includes,
-	indexOf: () => indexOf,
-	isEmpty: () => isEmpty,
-	isNonEmpty: () => isNonEmpty,
-	isString: () => isString,
-	isWellFormed: () => isWellFormed,
-	kebabCase: () => kebabCase,
-	kebabToSnake: () => kebabToSnake,
-	lastIndexOf: () => lastIndexOf,
-	length: () => length,
-	linesIterator: () => linesIterator,
-	linesWithSeparators: () => linesWithSeparators,
-	localeCompare: () => localeCompare,
-	match: () => match,
-	matchAll: () => matchAll,
-	noCase: () => noCase,
-	normalize: () => normalize,
-	padEnd: () => padEnd,
-	padStart: () => padStart,
-	pascalCase: () => pascalCase,
-	pascalToSnake: () => pascalToSnake,
-	repeat: () => repeat,
-	replace: () => replace,
-	replaceAll: () => replaceAll,
-	search: () => search,
-	slice: () => slice,
-	snakeCase: () => snakeCase,
-	snakeToCamel: () => snakeToCamel,
-	snakeToKebab: () => snakeToKebab,
-	snakeToPascal: () => snakeToPascal,
-	split: () => split,
-	startsWith: () => startsWith,
-	stripMargin: () => stripMargin,
-	stripMarginWith: () => stripMarginWith,
-	substring: () => substring,
-	takeLeft: () => takeLeft,
-	takeRight: () => takeRight,
-	toLocaleLowerCase: () => toLocaleLowerCase,
-	toLocaleUpperCase: () => toLocaleUpperCase,
-	toLowerCase: () => toLowerCase,
-	toUpperCase: () => toUpperCase,
-	toWellFormed: () => toWellFormed,
-	trim: () => trim,
-	trimEnd: () => trimEnd,
-	trimStart: () => trimStart,
-	uncapitalize: () => uncapitalize
-});
 /**
 * Exposes the global string constructor.
 *
@@ -158,6 +92,27 @@ const Order = String$2;
 * @since 2.0.0
 */
 const Equivalence = String$1;
+/**
+* Provides the empty string `""`.
+*
+* **When to use**
+*
+* Use when you need the canonical empty string value from the `String` module.
+*
+* **Example** (Referencing the empty string)
+*
+* ```ts import.meta.vitest
+* import { String } from "effect"
+*
+* String.empty // => ""
+* String.isEmpty(String.empty) // => true
+* ```
+*
+* @stability stable
+* @category constants
+* @since 2.0.0
+*/
+const empty = "";
 /**
 * Concatenates two strings at runtime.
 *
@@ -1387,4 +1342,4 @@ const snakeCase = /*#__PURE__*/ noCase({ delimiter: "_" });
 * @since 4.0.0
 */
 const ReducerConcat = /*#__PURE__*/ make((a, b) => a + b, "");
-export { Equivalence, Order, ReducerConcat, String, String_exports, at, camelCase, camelToSnake, capitalize, charAt, charCodeAt, codePointAt, concat, configCase, constantCase, endsWith, hasNonWhitespace, includes, indexOf, isEmpty, isNonEmpty, isString, isWellFormed, kebabCase, kebabToSnake, lastIndexOf, length, linesIterator, linesWithSeparators, localeCompare, match, matchAll, noCase, normalize, padEnd, padStart, pascalCase, pascalToSnake, repeat, replace, replaceAll, search, slice, snakeCase, snakeToCamel, snakeToKebab, snakeToPascal, split, startsWith, stripMargin, stripMarginWith, substring, takeLeft, takeRight, toLocaleLowerCase, toLocaleUpperCase, toLowerCase, toUpperCase, toWellFormed, trim, trimEnd, trimStart, uncapitalize };
+export { Equivalence, Order, ReducerConcat, String, at, camelCase, camelToSnake, capitalize, charAt, charCodeAt, codePointAt, concat, configCase, constantCase, empty, endsWith, hasNonWhitespace, includes, indexOf, isEmpty, isNonEmpty, isString, isWellFormed, kebabCase, kebabToSnake, lastIndexOf, length, linesIterator, linesWithSeparators, localeCompare, match, matchAll, noCase, normalize, padEnd, padStart, pascalCase, pascalToSnake, repeat, replace, replaceAll, search, slice, snakeCase, snakeToCamel, snakeToKebab, snakeToPascal, split, startsWith, stripMargin, stripMarginWith, substring, takeLeft, takeRight, toLocaleLowerCase, toLocaleUpperCase, toLowerCase, toUpperCase, toWellFormed, trim, trimEnd, trimStart, uncapitalize };

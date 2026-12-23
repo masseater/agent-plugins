@@ -2,24 +2,24 @@ packages:
   - plugins/*
 
 catalog:
-  "@anthropic-ai/claude-code": 2.1.346
+  "@anthropic-ai/claude-code": 2.1.353
   "@commitlint/config-conventional": 21.3.0
   "@r_masseater/msch": 0.200.0
   "@r_masseater/node-repo": 0.20.0
   fallow: 3.59.1
-  rolldown: 1.4.0
+  rolldown: 1.5.1
   oxc-resolver: 11.25.0
   pathe: 2.0.3
   vite-plus: 1.11.1
   "@effect/tsgo": 0.79.0
   "@effect/platform-node": 4.2.1
   "@effect/vitest": 4.2.1
-  "@types/node": 26.6.11
+  "@types/node": 26.6.12
   effect: 4.2.1
   fallow-type-aware: 3.59.1
   oxlint-tsgolint: 7.1.2000
   tsrs: 7.1.0
-  typescript: 7.1.0-dev.20261129.1
+  typescript: 7.1.2
 
 registry: https://npm.flatt.tech/
 
@@ -59,23 +59,6 @@ minimumReleaseAgeExclude:
   - "@r_masseater/*"
   - effect
   - "@effect/*"
-  - "@typescript/typescript-darwin-arm64@7.1.0-dev.20261202.1"
-  - "@typescript/typescript-darwin-x64@7.1.0-dev.20261202.1"
-  - "@typescript/typescript-linux-arm64@7.1.0-dev.20261202.1"
-  - "@typescript/typescript-linux-arm@7.1.0-dev.20261202.1"
-  - "@typescript/typescript-linux-x64@7.1.0-dev.20261202.1"
-  - "@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1"
-  - "@typescript/typescript-win32-x64@7.1.0-dev.20261202.1"
-  - typescript@7.1.0-dev.20261202.1
-  - "@anthropic-ai/claude-code-darwin-arm64@2.1.346"
-  - "@anthropic-ai/claude-code-darwin-x64@2.1.346"
-  - "@anthropic-ai/claude-code-linux-arm64-musl@2.1.346"
-  - "@anthropic-ai/claude-code-linux-arm64@2.1.346"
-  - "@anthropic-ai/claude-code-linux-x64-musl@2.1.346"
-  - "@anthropic-ai/claude-code-linux-x64@2.1.346"
-  - "@anthropic-ai/claude-code-win32-arm64@2.1.346"
-  - "@anthropic-ai/claude-code-win32-x64@2.1.346"
-  - "@anthropic-ai/claude-code@2.1.346"
   - vite-plus
   - oxlint
   - oxlint-tsgolint
