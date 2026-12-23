@@ -27,7 +27,7 @@ metadata:
    - [`cloudflare`](../references/cloudflare.md) に従い、データの正本（1 か所）と日本リージョン指定、`APP_NAME`・スタック名、復旧手段を決める。
    - [`cloudflare-caution`](../references/cloudflare-caution.md) に従い、公開配信での従量課金ゼロ、`limits.cpuMs`、レート制限、AI Gateway 経由と支出上限、最悪頻度での費用見積もりを固める。
    - [`auth-paths`](../references/auth-paths.md) に従って AI が持ち主と同じ経路で入る認証を組み、最初に作る完成前提 LP（<skill:cogload#landing-page>）の主役にする実物 UI または入出力デモと Sashi の参照例・`DESIGN.md` のトークン方針を決める。
-4. issue の `## 設計` に従い、[技術スタック](../references/tech-stack.md)・[モジュール構成](../references/module-layout.md)・[設定とツールの作り方](../references/tooling.md) に沿ってルートの `vite.config.ts` と pnpm `catalogs`、`module-tree` を結線する。OpenTelemetry、Web Analytics（公開画面がある場合）、`plover`（画面がある場合）を最初から組み込み、空の骨格で `vp run verify` が通ることを確かめる。
+4. issue の `## 設計` に従い、[技術スタック](../references/tech-stack.md)・[モジュール構成](../references/module-layout.md)・[設定とツールの作り方](../references/tooling.md) に沿ってルートの `vite.config.ts` と pnpm `catalogs`、`module-tree` を結線する。OpenTelemetry と `plover`（画面がある場合）を最初から組み込み、空の骨格で `vp run verify` が通ることを確かめる。
 5. 内部の本実装より先に、<skill:cogload#landing-page> を読んで完成前提の LP を作る。経緯や内部用語を知らない人向けの実物 HTML で組み、トークンはルートの `DESIGN.md` へ記録したうえで決定論的検査を通す。
 6. [機能、画面、アプリを作る](build-feature.md) に従って `## 完成状態` を満たす実装を本番まで通し、持ち主と同じ認証経路で動かして確かめる。
 7. [設計項目の点検](../references/check-project.md) で「不足」が 0 件であることを実物で確かめ、PR を出して main へ入れる。
