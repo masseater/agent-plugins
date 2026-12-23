@@ -9,14 +9,6 @@ const CLI_TESTS = "src/**/*.cli.test.ts";
 export default defineConfig({
   msch: { usage: { endpoint: "https://telemetry.masseater.dev" } },
   fallow: {
-    framework: [
-      {
-        name: "plugin-tests",
-        enablers: ["@r_masseater/msch"],
-        entryPointRole: "test",
-        entryPoints: ["plugins/**/*.test.ts"],
-      },
-    ],
     entry: ["plugins/*/related-skills/*.ts"],
     ignoreDependencies: [
       "claude-code",
