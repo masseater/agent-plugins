@@ -3,7 +3,7 @@ import { equals, symbol } from "../Equal.js";
 import { make as make$1 } from "../Equivalence.js";
 import { combine, hash, number, string, symbol as symbol$1 } from "../Hash.js";
 import { NodeInspectSymbol } from "../Inspectable.js";
-import { isNone, liftThrowable, none, some } from "../Option.js";
+import { isNone, liftThrowable, map, none, some } from "../Option.js";
 import { pipeArguments } from "../Pipeable.js";
 import { hasProperty } from "../Predicate.js";
 /** @internal */
@@ -244,7 +244,28 @@ const makeZonedFromString = (input) => {
 		return offset !== null ? makeZoned(input, { timeZone: offset }) : none();
 	}
 	const [, isoString, timeZone] = match;
-	return makeZoned(isoString, { timeZone });
+	return map(makeZoned(isoString, { timeZone }), (self) => matchNamedZoneOffset(self, isoString));
+};
+const secondsOffsetCutoff = 946944e5;
+const matchNamedZoneOffset = (self, isoString) => {
+	const literal = self.epochMilliseconds;
+	if (self.zone._tag !== "Named" || literal >= secondsOffsetCutoff) return self;
+	const written = parseOffset(isoString);
+	if (written === null) return self;
+	const literalOffset = zonedOffset(self);
+	if (literalOffset === written) return self;
+	const writtenIso = offsetToString(written);
+	for (const delta of [
+		0,
+		-3e4,
+		3e4
+	]) {
+		const offset = delta === 0 ? literalOffset : zonedOffset(makeZonedProto(literal + delta, self.zone));
+		if (offsetToString(offset) !== writtenIso) continue;
+		const candidate = makeZonedProto(literal + written - offset, self.zone);
+		if (zonedOffset(candidate) === offset) return candidate;
+	}
+	return self;
 };
 /** @internal */
 const toUtc = (self) => makeUtc(self.epochMilliseconds);

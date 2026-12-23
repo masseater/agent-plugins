@@ -384,7 +384,7 @@ const emptyContext = /*#__PURE__*/ makeUnsafe(/*#__PURE__*/ new Map());
 * @category constructors
 * @since 2.0.0
 */
-const make = (key, service) => makeUnsafe(/* @__PURE__ */ new Map([[key.key, service]]));
+const make = (key, service) => makeUnsafe((/* @__PURE__ */ new Map()).set(key.key, service));
 /**
 * Adds a service to a given `Context`.
 *
@@ -754,8 +754,8 @@ const getOption = /*#__PURE__*/ dual(2, (self, service) => {
 *
 * The result shares the map underlying `self` when the overlays of `self` and
 * the services of `that` together have at most `maxDepth` distinct keys (see
-* {@link makeUnsafe}) and none of those keys is in that map. Otherwise `self`
-* is copied, so a replaced service is not kept alive.
+* {@link makeUnsafe}) and none of `that`'s keys is in that map. Otherwise
+* `self` is copied, so a replaced service is not kept alive.
 *
 * **Example** (Merging two contexts)
 *
@@ -786,29 +786,36 @@ const merge = /*#__PURE__*/ dual(2, (self, that) => {
 	const right = that.mapUnsafe;
 	if (right.size === 0) return self;
 	let cacheRoot = isContext(impl.cacheRoot) ? void 0 : impl.cacheRoot;
-	right.forEach((_, key) => {
-		if (fiberCachedKeys.has(key)) cacheRoot = void 0;
-	});
 	if (right.size <= impl.maxDepth) {
-		const entries = /* @__PURE__ */ new Map();
-		applyOverlays(entries, impl.overlay);
-		right.forEach((value, key) => entries.set(key, value));
-		let overlay;
-		for (const [key, value] of entries) {
-			if (entries.size > impl.maxDepth || impl.base.has(key)) {
+		let overlay = impl.overlay;
+		let depth = impl.depth;
+		for (const [key, value] of right) {
+			if (fiberCachedKeys.has(key)) cacheRoot = void 0;
+			if (impl.base.has(key)) {
 				overlay = void 0;
 				break;
 			}
-			overlay = {
-				key,
-				value,
-				parent: overlay
-			};
+			const replaced = replaceOverlay(overlay, key, value);
+			if (replaced) overlay = replaced;
+			else if (depth < impl.maxDepth) {
+				overlay = {
+					key,
+					value,
+					parent: overlay
+				};
+				depth++;
+			} else {
+				overlay = void 0;
+				break;
+			}
 		}
-		if (overlay) return makeOverlay(cacheRoot, impl.base, overlay, entries.size, impl.maxDepth);
+		if (overlay) return makeOverlay(cacheRoot, impl.base, overlay, depth, impl.maxDepth);
 	}
 	const map = copyMap(impl);
-	right.forEach((value, key) => map.set(key, value));
+	right.forEach((value, key) => {
+		if (fiberCachedKeys.has(key)) cacheRoot = void 0;
+		map.set(key, value);
+	});
 	return makeFlat(cacheRoot, map, impl.maxDepth);
 });
 /**

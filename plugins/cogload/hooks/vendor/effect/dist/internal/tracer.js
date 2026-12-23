@@ -8,13 +8,22 @@ const addSpanStackTrace = (options) => {
 		...options,
 		captureStackTrace: false
 	};
+	let traceError;
 	setStackTraceLimit(3);
-	const traceError = /* @__PURE__ */ new Error();
-	setStackTraceLimit(limit);
+	try {
+		traceError = /* @__PURE__ */ new Error();
+	} finally {
+		setStackTraceLimit(limit);
+	}
 	return {
 		...options,
 		captureStackTrace: spanCleaner(() => traceError.stack)
 	};
+};
+const errorHeader = /^Error(?:: )?(?:\r?\n|$)/;
+/** Select a one-based frame from a message-free Error, preserving indentation for Atom labels. @internal */
+const stackLine = (stack, line) => {
+	return stack.split(/\r?\n/, line + 1)[errorHeader.test(stack) ? line : line - 1];
 };
 /** @internal */
 const makeStackCleaner = (line) => (stack) => {
@@ -23,12 +32,9 @@ const makeStackCleaner = (line) => (stack) => {
 		if (cache !== void 0) return cache;
 		const trace = stack();
 		if (!trace) return void 0;
-		const lines = trace.split("\n");
-		if (lines[line] !== void 0) {
-			cache = lines[line].trim();
-			return cache;
-		}
+		cache = stackLine(trace, line)?.trim();
+		return cache;
 	};
 };
 const spanCleaner = /*#__PURE__*/ makeStackCleaner(3);
-export { addSpanStackTrace, makeStackCleaner };
+export { addSpanStackTrace, makeStackCleaner, stackLine };

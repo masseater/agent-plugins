@@ -913,9 +913,10 @@ const collectFormDataEntries = /*#__PURE__*/ collectBracketPathEntries((value) =
 *
 * **Details**
 *
-* The getter is pure and never fails. It flattens nested objects or arrays into
-* bracket-path keys such as `user[name]` and `items[0]`. Non-object inputs
-* produce an empty `FormData`.
+* Flattens nested objects or arrays into bracket-path keys such as `user[name]`
+* and `items[0]`. Non-object inputs produce an empty `FormData`. Encoding
+* exceptions fail with `SchemaIssue.InvalidValue`; circular-reference errors
+* include the bracket path in their message.
 *
 * **Example** (Encoding to FormData)
 *
@@ -936,13 +937,14 @@ const collectFormDataEntries = /*#__PURE__*/ collectBracketPathEntries((value) =
 * @since 4.0.0
 */
 function encodeFormData() {
-	return transform((input) => {
-		const out = new FormData();
-		if (typeof input === "object" && input !== null) collectFormDataEntries(input).forEach(([key, value]) => {
-			out.append(key, value);
-		});
-		return out;
-	});
+	return transformEffect((input, options) => try_({
+		try: () => {
+			const out = new FormData();
+			if (typeof input === "object" && input !== null) for (const [key, value] of collectFormDataEntries(input)) out.append(key, value);
+			return out;
+		},
+		catch: (error) => new InvalidValue({ message: globalThis.String(error) }, input, options)
+	}));
 }
 /**
 * Decodes a `URLSearchParams` object into a nested tree structure using bracket-path notation.
@@ -991,8 +993,10 @@ const collectURLSearchParamsEntries = /*#__PURE__*/ collectBracketPathEntries(is
 *
 * **Details**
 *
-* The getter is pure and never fails. It flattens nested objects or arrays into
-* bracket-path keys. Non-object inputs produce an empty `URLSearchParams`.
+* Flattens nested objects or arrays into bracket-path keys. Non-object inputs
+* produce an empty `URLSearchParams`. Encoding exceptions fail with
+* `SchemaIssue.InvalidValue`; circular-reference errors include the bracket
+* path in their message.
 *
 * **Example** (Encoding to URLSearchParams)
 *
@@ -1013,10 +1017,10 @@ const collectURLSearchParamsEntries = /*#__PURE__*/ collectBracketPathEntries(is
 * @since 4.0.0
 */
 function encodeURLSearchParams() {
-	return transform((input) => {
-		if (typeof input === "object" && input !== null) return new URLSearchParams(collectURLSearchParamsEntries(input));
-		return new URLSearchParams();
-	});
+	return transformEffect((input, options) => try_({
+		try: () => new URLSearchParams(typeof input === "object" && input !== null ? collectURLSearchParamsEntries(input) : void 0),
+		catch: (error) => new InvalidValue({ message: globalThis.String(error) }, input, options)
+	}));
 }
 function bracketPathToTokens(bracketPath) {
 	if (bracketPath === "") return [""];
@@ -1143,6 +1147,8 @@ function makeTreeRecord(bracketPathEntries) {
 * - Non-leaf values that aren't objects or arrays are silently skipped.
 * - Empty arrays and objects produce no entries, and path delimiters in property
 *   names are not escaped. The resulting format is therefore lossy.
+* - Throws a `TypeError` with the bracket path when traversal encounters a
+*   circular reference. Shared references across separate branches are allowed.
 *
 * **Example** (Flattening an object to bracket paths)
 *
@@ -1166,16 +1172,23 @@ function makeTreeRecord(bracketPathEntries) {
 function collectBracketPathEntries(isLeaf) {
 	return (input) => {
 		const bracketPathEntries = [];
+		const ancestors = /* @__PURE__ */ new Set([input]);
 		function append(key, value) {
-			if (isLeaf(value)) bracketPathEntries.push([key, value]);
-			else if (Array.isArray(value)) {
-				if (value.every(isLeaf)) value.forEach((v) => {
-					bracketPathEntries.push([key, v]);
+			if (isLeaf(value)) {
+				bracketPathEntries.push([key, value]);
+				return;
+			}
+			if (typeof value !== "object" || value === null) return;
+			if (ancestors.has(value)) throw new TypeError(`Circular reference at ${key}`);
+			ancestors.add(value);
+			if (Array.isArray(value)) {
+				const allLeaves = value.every(isLeaf);
+				value.forEach((v, i) => {
+					if (allLeaves) bracketPathEntries.push([key, v]);
+					else append(`${key}[${i}]`, v);
 				});
-				else value.forEach((v, i) => {
-					append(`${key}[${i}]`, v);
-				});
-			} else if (typeof value === "object" && value !== null) for (const [k, v] of Object.entries(value)) append(`${key}[${k}]`, v);
+			} else for (const [k, v] of Object.entries(value)) append(`${key}[${k}]`, v);
+			ancestors.delete(value);
 		}
 		for (const [key, value] of Object.entries(input)) append(key, value);
 		return bracketPathEntries;

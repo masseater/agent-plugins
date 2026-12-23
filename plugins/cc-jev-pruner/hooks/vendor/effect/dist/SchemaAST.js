@@ -1,6 +1,6 @@
-import { empty, isArrayNonEmpty } from "./Array.js";
+import { isArrayNonEmpty } from "./Array.js";
 import { map } from "./Cause.js";
-import { catchCause, die, exit, fail, flatMap, flatMapEager, fnUntracedEager, mapEager, mapErrorEager, succeed, suspend } from "./Effect.js";
+import { catchCause, die, exit, fail, flatMap, flatMapEager, mapEager, mapErrorEager, succeed, suspend } from "./Effect.js";
 import { fail as fail$1, failCause, void as void_$1 } from "./Exit.js";
 import { format, formatPropertyKey } from "./Formatter.js";
 import { args } from "./internal/core.js";
@@ -12,10 +12,10 @@ import { getSchemaIssue } from "./internal/schema/cause.js";
 import { isSameExit, missing, missingExit, sameExit, succeed as succeed$1 } from "./internal/schema/parser.js";
 import { makeSteps, segment } from "./internal/schema/templateLiteral.js";
 import { Class } from "./Pipeable.js";
-import { isBigInt, isBoolean, isFunction, isNever as isNever$1, isNotNullish, isNumber, isObjectKeyword, isPropertyKey, isString, isSymbol, isUnknown } from "./Predicate.js";
+import { isBigInt, isBoolean, isFunction, isNever as isNever$1, isNotNullish, isNumber, isObject, isObjectKeyword, isPropertyKey, isString, isSymbol, isUnknown } from "./Predicate.js";
 import { fail as fail$2, succeed as succeed$2 } from "./Result.js";
 import { Number as Number$1, String as String$1, transform, transformEffect } from "./SchemaGetter.js";
-import { AnyOf, Composite, Filter as Filter$1, Forbidden, InvalidType, InvalidValue, MissingKey, OneOf, Pointer, UnexpectedKey, normalizeFilterOutput } from "./SchemaIssue.js";
+import { AnyOf, Composite, Filter as Filter$1, Forbidden, InvalidType, InvalidValue, MissingKey, OneOf, Pointer, UnexpectedKey, fromBoolean, normalizeFilterOutput } from "./SchemaIssue.js";
 import { Transformation, bigintFromString, numberFromString, passthrough } from "./SchemaTransformation.js";
 /**
 * Represents Effect schemas as runtime trees.
@@ -164,20 +164,23 @@ const Context = class {
 	}
 };
 const TypeId = "~effect/Schema";
-var ASTNodeImpl = class {
+var BaseNode = class {
+	toString() {
+		return `<${this._tag}>`;
+	}
+};
+var ASTNodeImpl = class extends BaseNode {
 	[TypeId] = TypeId;
 	annotations;
 	checks;
 	encoding;
 	context;
-	constructor(annotations = void 0, checks = void 0, encoding = void 0, context = void 0) {
+	constructor(annotations, checks, encoding, context) {
+		super();
 		this.annotations = annotations;
 		this.checks = checks;
 		this.encoding = encoding;
 		this.context = context;
-	}
-	toString() {
-		return `<${this._tag}>`;
 	}
 };
 function flipChecks(ast) {
@@ -615,10 +618,19 @@ const UniqueSymbol = class extends ASTNodeImpl {
 * @category constructors
 * @since 4.0.0
 */
-const Literal = class extends ASTNodeImpl {
+const Literal = class extends BaseNode {
+	[TypeId] = TypeId;
+	annotations;
+	checks;
+	encoding;
+	context;
 	_tag = "Literal";
 	constructor(literal, annotations, checks, encoding, context) {
-		super(annotations, checks, encoding, context);
+		super();
+		this.annotations = annotations;
+		this.checks = checks;
+		this.encoding = encoding;
+		this.context = context;
 		if (typeof literal === "number" && !globalThis.Number.isFinite(literal)) throw new Error(`A numeric literal must be finite, got ${format(literal)}`);
 		this.literal = literal;
 	}
@@ -920,13 +932,13 @@ const Arrays = class extends ASTNodeImpl {
 			const { input, len, options } = state;
 			if (ast.rest.length === 0 && len > elementLen) for (let i = elementLen; i < len; i++) {
 				const unexpected = new UnexpectedKey(ast, input[i], options);
-				const failure = addIssue(state, ast, new Pointer([i], unexpected));
+				const failure = addIssue(state, i, unexpected);
 				if (failure) return failure;
 			}
 			if (state.issues) return fail(new Composite(ast, state.issues, input, options));
-			return succeed$1(state.output);
+			return state.mode === false ? void_$1 : succeed$1(state.output);
 		};
-		const parse = (input, options) => {
+		const parse = (input, options, mode) => {
 			const len = input.length;
 			const concurrency = options.concurrency === void 0 ? 1 : resolveConcurrency(options.concurrency);
 			const output = [];
@@ -934,8 +946,11 @@ const Arrays = class extends ASTNodeImpl {
 			let start = 0;
 			let item;
 			if (refinement !== void 0) {
-				while (start < len && refinement(item = input[start])) output[start++] = item;
-				if (start === len) return succeed$1(output);
+				while (start < len && refinement(item = input[start])) {
+					if (mode !== false) output[start] = item;
+					start++;
+				}
+				if (start === len) return mode === false ? void_$1 : succeed$1(output);
 			}
 			const state = {
 				ast,
@@ -944,6 +959,7 @@ const Arrays = class extends ASTNodeImpl {
 				len,
 				tailThreshold: Math.max(elementLen, len - tailLen),
 				output,
+				mode,
 				issues: void 0,
 				options
 			};
@@ -957,16 +973,10 @@ const Arrays = class extends ASTNodeImpl {
 				concurrency,
 				end
 			});
-			if (!eff) return finish(state);
-			if (effectIsExit(eff)) return flatMapEager(eff, () => finish(state));
-			let first = true;
-			return suspend(() => {
-				if (!first) return parse(input, options);
-				first = false;
-				return flatMap(eff, () => finish(state));
-			});
+			if (!eff || effectIsExit(eff)) return eff?._tag === "Failure" ? eff : finish(state);
+			return resumeTraversal(state, eff, finish, parse);
 		};
-		return (input, options) => {
+		return (input, options, mode) => {
 			if (input === missing) return missingExit;
 			try {
 				if (!Array.isArray(input)) return fail(new InvalidType(ast, input, options));
@@ -981,7 +991,7 @@ const Arrays = class extends ASTNodeImpl {
 					}));
 					if (elementLen === 0 && rest.length === 1) itemRefinement = refinements.get(rest[0].parser);
 				}
-				return parse(input, options);
+				return parse(input, options, mode);
 			} catch (error) {
 				return die(error);
 			}
@@ -1004,33 +1014,49 @@ const Arrays = class extends ASTNodeImpl {
 };
 /** @internal */
 function stepArray(s, item, exit, i) {
-	if (exit._tag === "Failure") return wrapPropertyKeyIssue(s, s.ast, i, exit);
+	if (exit._tag === "Failure") return wrapPropertyKeyIssue(s, i, exit);
 	const value = isSameExit(exit) ? item : exit[args];
-	if (value !== missing) s.output[i] = value;
-	else {
+	if (value !== missing) {
+		if (s.mode !== false) s.output[i] = value;
+	} else {
 		const p = s.getParser(s.tailThreshold, i);
 		if (isOptional(p.ast)) return;
-		return addIssue(s, s.ast, new Pointer([i], new MissingKey(p.ast.context?.annotations)));
+		return addIssue(s, i, new MissingKey(p.ast.context?.annotations));
 	}
 }
 const parseArrayOptions = {
 	onItem(s, item, i) {
 		const value = i < s.len ? item : missing;
-		return s.getParser(s.tailThreshold, i).parser(value, s.options);
+		return s.getParser(s.tailThreshold, i).parser(value, s.options, s.mode);
 	},
 	step: stepArray
 };
 /** @internal */
 const parseArray = /*#__PURE__*/ iterateEager()(parseArrayOptions);
 const parseArrayConcurrent = /*#__PURE__*/ iterateConcurrent()(parseArrayOptions);
-const wrapPropertyKeyIssue = (s, ast, key, exit) => {
+function completeTraversal(state, pending, finish, restart) {
+	if (!pending) return finish(state);
+	if (effectIsExit(pending)) return pending._tag === "Failure" ? pending : finish(state);
+	return resumeTraversal(state, pending, finish, restart);
+}
+function resumeTraversal(state, pending, finish, restart) {
+	let first = true;
+	return suspend(() => {
+		if (!first) return restart(state.input, state.options);
+		first = false;
+		return flatMap(pending, () => finish(state));
+	});
+}
+const wrapPropertyKeyIssue = (s, key, exit) => {
 	if (exit.cause.reasons.length === 0) return exit;
 	const issue = getSchemaIssue(exit.cause);
-	if (issue === void 0) return failCause(map(exit.cause, (issue) => new Composite(ast, [new Pointer([key], issue)], s.input, s.options)));
-	return addIssue(s, ast, new Pointer([key], issue));
+	if (issue === void 0) return failCause(map(exit.cause, (issue) => new Composite(s.ast, [new Pointer([key], issue)], s.input, s.options)));
+	return s.mode === false ? exit : addIssue(s, key, issue);
 };
-const addIssue = (s, ast, issue) => {
-	if (s.options.errors !== "all") return fail$1(new Composite(ast, [issue], s.input, s.options));
+const addIssue = (s, key, cause) => {
+	if (s.mode === false) return fail$1(cause);
+	const issue = new Pointer([key], cause);
+	if (s.options.errors !== "all") return fail$1(new Composite(s.ast, [issue], s.input, s.options));
 	if (s.issues) s.issues.push(issue);
 	else s.issues = [issue];
 };
@@ -1047,6 +1073,7 @@ const FINITE_PATTERN = "[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?";
 * @internal
 */
 function getIndexSignatureKeys(input, parameter, options = defaultParseOptions) {
+	if (parameter === string) return Object.keys(input);
 	let stringKeys;
 	let symbolKeys;
 	function go(parameter) {
@@ -1076,29 +1103,19 @@ const PropertySignature = class {
 		this.type = type;
 	}
 };
-function isIndexSignatureParameterSide(ast) {
-	switch (ast._tag) {
+function isIndexSignatureParameterSide(ast, encoded) {
+	const side = encoded ? getLastEncoding(ast) : ast;
+	switch (side._tag) {
 		case "String":
 		case "Number":
 		case "Symbol":
 		case "TemplateLiteral": return true;
-		case "Union": return ast.types.every(isIndexSignatureParameterSide);
-		default: return false;
-	}
-}
-function isIndexSignatureParameterEncodedSide(ast) {
-	const encoded = getLastEncoding(ast);
-	switch (encoded._tag) {
-		case "String":
-		case "Number":
-		case "Symbol":
-		case "TemplateLiteral": return true;
-		case "Union": return encoded.types.every(isIndexSignatureParameterEncodedSide);
+		case "Union": return side.types.every((member) => isIndexSignatureParameterSide(member, encoded));
 		default: return false;
 	}
 }
 function isIndexSignatureParameter(ast) {
-	return isIndexSignatureParameterSide(ast) && isIndexSignatureParameterEncodedSide(ast);
+	return isIndexSignatureParameterSide(ast, false) && isIndexSignatureParameterSide(ast, true);
 }
 /**
 * Constructs a {@link IndexSignature}.
@@ -1124,13 +1141,22 @@ const IndexSignature = class {
 * @category constructors
 * @since 4.0.0
 */
-const Objects = class extends ASTNodeImpl {
+const Objects = class extends BaseNode {
+	[TypeId] = TypeId;
+	annotations;
+	checks;
+	encoding;
+	context;
 	_tag = "Objects";
 	propertySignatures;
 	indexSignatures;
 	encodingChecks;
 	constructor(propertySignatures, indexSignatures, annotations, checks, encoding, context, encodingChecks) {
-		super(annotations, checks, encoding, context);
+		super();
+		this.annotations = annotations;
+		this.checks = checks;
+		this.encoding = encoding;
+		this.context = context;
 		this.propertySignatures = propertySignatures;
 		this.indexSignatures = indexSignatures;
 		this.encodingChecks = encodingChecks;
@@ -1141,114 +1167,143 @@ const Objects = class extends ASTNodeImpl {
 		const hasProperties = ast.propertySignatures.length;
 		const indexCount = ast.indexSignatures.length;
 		if (!hasProperties && !indexCount) return fromRefinement(ast, isNotNullish);
+		const stringRecord = !hasProperties && indexCount === 1 && ast.indexSignatures[0].parameter === string;
+		let recordRefinement;
 		let properties;
 		let indexes;
 		const compileMembers = () => {
 			if (!properties) {
-				properties = ast.propertySignatures.map((ps) => ({
-					parser: compileField(ps.type),
-					name: ps.name,
-					type: ps.type,
-					ownOnly: requiresOwnProperty(ps.name)
-				}));
+				const props = ast.propertySignatures.map((ps) => {
+					const parser = compileField(ps.type);
+					return {
+						parser,
+						refinement: refinements.get(parser),
+						name: ps.name,
+						type: ps.type,
+						ownOnly: requiresOwnProperty(ps.name)
+					};
+				});
 				indexes = indexCount ? ast.indexSignatures.map((is) => ({
 					is,
 					parserKey: compile(parameterFromPropertyKey(is.parameter)),
 					parserValue: compileField(is.type)
 				})) : void 0;
+				if (stringRecord) recordRefinement = refinements.get(indexes[0].parserValue);
+				properties = props;
 			}
 			return properties;
 		};
-		const makeFallback = () => {
-			const expectedKeys = new Set(ast.propertySignatures.map((ps) => typeof ps.name === "number" ? globalThis.String(ps.name) : ps.name));
-			const finishIndex = (s, key, k2, inputValue, exitValue) => {
-				if (exitValue._tag === "Failure") return wrapPropertyKeyIssue(s, ast, key, exitValue) ?? void_$1;
+		const makeState = (input, options, mode, out = {}) => ({
+			ast,
+			input,
+			out,
+			mode,
+			issues: void 0,
+			options,
+			value: void 0
+		});
+		const makeObjectParser = () => {
+			const expectedKeys = new Set(ast.propertySignatures.map((ps) => normalizeKey(ps.name)));
+			const finishIndex = (s, key, outputKey, inputValue, exitValue) => {
+				if (exitValue._tag === "Failure") return wrapPropertyKeyIssue(s, key, exitValue);
 				const value = isSameExit(exitValue) ? inputValue : exitValue[args];
-				if (k2 !== missing && value !== missing) {
-					if (hasProperties && (expectedKeys.has(key) || expectedKeys.has(typeof k2 === "number" ? globalThis.String(k2) : k2))) return void_$1;
-					assignProperty(s.out, k2, value);
+				if (s.mode !== false && outputKey !== missing && value !== missing) {
+					if (hasProperties && (expectedKeys.has(key) || expectedKeys.has(normalizeKey(outputKey)))) return;
+					assignProperty(s.out, outputKey, value);
 				}
-				return void_$1;
 			};
-			const parseIndex = (s, key, index, exitKey) => {
-				if (!exitKey) {
-					const eff = index.parserKey(key, s.options);
-					if (!effectIsExit(eff)) return flatMap(exit(eff), (exit) => parseIndex(s, key, index, exit));
-					exitKey = eff;
+			const resumeValue = (s, key, outputKey, inputValue, result) => flatMap(exit(result), (exit) => finishIndex(s, key, outputKey, inputValue, exit) ?? void_$1);
+			const parseIndex = (s, key, index, parsedKey) => {
+				let outputKey = key;
+				if (index.is.parameter !== string) {
+					parsedKey ??= index.parserKey(key, s.options);
+					if (!effectIsExit(parsedKey)) return flatMap(exit(parsedKey), parseIndex.bind(null, s, key, index));
+					if (parsedKey._tag === "Failure") return wrapPropertyKeyIssue(s, key, parsedKey) ?? void_$1;
+					if (!isSameExit(parsedKey)) outputKey = parsedKey[args];
 				}
-				if (exitKey._tag === "Failure") return wrapPropertyKeyIssue(s, ast, key, exitKey) ?? void_$1;
-				const k2 = isSameExit(exitKey) ? key : exitKey[args];
 				const inputValue = s.input[key];
-				const result = index.parserValue(inputValue, s.options);
-				return effectIsExit(result) ? finishIndex(s, key, k2, inputValue, result) : flatMap(exit(result), (exit) => finishIndex(s, key, k2, inputValue, exit));
+				const result = index.parserValue(inputValue, s.options, s.mode);
+				return effectIsExit(result) ? finishIndex(s, key, outputKey, inputValue, result) ?? void_$1 : resumeValue(s, key, outputKey, inputValue, result);
 			};
-			const parseStringIndex = (s, key, index) => {
-				const inputValue = s.input[key];
-				const result = index.parserValue(inputValue, s.options);
-				return effectIsExit(result) ? finishIndex(s, key, key, inputValue, result) : flatMap(exit(result), (exit) => finishIndex(s, key, key, inputValue, exit));
-			};
-			const parseIndexes = indexCount ? iterateConcurrent()({
-				onItem: (s, [key, index]) => index.is.parameter === string ? parseStringIndex(s, key, index) : parseIndex(s, key, index),
-				step: (_s, _item, exit) => exit._tag === "Failure" ? exit : void 0
-			}) : void 0;
-			return fnUntracedEager(function* (input, options) {
-				if (input === missing) return missing;
-				if (!(typeof input === "object" && input !== null && !Array.isArray(input))) return yield* fail(new InvalidType(ast, input, options));
-				compileMembers();
-				const record = input;
-				const out = {};
-				const state = {
-					ast,
-					input: record,
-					out,
-					issues: void 0,
-					options
-				};
-				const onExcessPropertyError = options.onExcessProperty === "error";
-				const concurrency = options.concurrency === void 0 ? 1 : resolveConcurrency(options.concurrency);
-				const indexKeys = indexCount && onExcessPropertyError ? ast.indexSignatures.map((index) => getIndexSignatureKeys(record, index.parameter, options)) : void 0;
-				if (onExcessPropertyError) {
-					const coveredKeys = indexKeys ? new Set(expectedKeys) : expectedKeys;
-					if (indexKeys) for (const keys of indexKeys) for (const key of keys) coveredKeys.add(key);
-					const inputKeys = ownEnumerableKeys(record);
-					for (let i = 0; i < inputKeys.length; i++) {
-						const key = inputKeys[i];
-						if (!coveredKeys.has(key)) {
-							const unexpected = new UnexpectedKey(ast, record[key], options);
-							const failure = addIssue(state, ast, new Pointer([key], unexpected));
-							if (failure) return yield* failure;
-						}
-					}
-				}
-				if (hasProperties) {
-					const eff = concurrency === 1 ? parseProperties(state, properties) : parsePropertiesConcurrent(state, properties, { concurrency });
-					if (eff) yield* eff;
-				}
-				if (indexCount && concurrency === 1) for (let i = 0; i < indexCount; i++) {
-					const index = indexes[i];
-					const parse = index.is.parameter === string ? parseStringIndex : parseIndex;
-					const keys = indexKeys?.[i] ?? (index.is.parameter === string ? Object.keys(record) : getIndexSignatureKeys(record, index.is.parameter, options));
-					for (let j = 0; j < keys.length; j++) {
-						const eff = parse(state, keys[j], index);
-						if (!effectIsExit(eff)) yield* eff;
-						else if (eff._tag === "Failure") return yield* eff;
-					}
-				}
-				else if (parseIndexes) {
-					const keyPairs = empty();
-					for (let i = 0; i < indexCount; i++) {
-						const index = indexes[i];
-						const keys = indexKeys?.[i] ?? (index.is.parameter === string ? Object.keys(record) : getIndexSignatureKeys(record, index.is.parameter, options));
-						for (let j = 0; j < keys.length; j++) keyPairs.push([keys[j], index]);
-					}
-					const eff = parseIndexes(state, keyPairs, { concurrency });
-					if (eff) yield* eff;
-				}
-				if (state.issues) return yield* fail(new Composite(ast, state.issues, input, options));
-				return out;
+			const parseValues = iterateEager()({
+				onItem(s, key) {
+					s.value = s.input[key];
+					return indexes[0].parserValue(s.value, s.options, s.mode);
+				},
+				step: (s, key, exit) => finishIndex(s, key, key, s.value, exit)
 			});
+			const keysFor = (s, index, i) => s.indexKeys?.[i] ?? getIndexSignatureKeys(s.input, index.is.parameter, s.options);
+			const concurrent = iterateConcurrent()({
+				onItem: (s, [key, index]) => parseIndex(s, key, index),
+				step: (_s, _item, exit) => exit._tag === "Failure" ? exit : void 0
+			});
+			const parseIndexes = (s, concurrency, i = 0, keys, j = 0) => {
+				if (!indexes) return;
+				if (concurrency === 1) {
+					if (stringRecord) return parseValues(s, keysFor(s, indexes[0], 0));
+					for (; i < indexCount; i++) {
+						const index = indexes[i];
+						keys ??= keysFor(s, index, i);
+						for (; j < keys.length; j++) {
+							const result = parseIndex(s, keys[j], index);
+							if (result !== void_$1) return flatMapEager(result, () => parseIndexes(s, 1, i, keys, j + 1) ?? void_$1);
+						}
+						keys = void 0;
+						j = 0;
+					}
+					return;
+				}
+				const pairs = [];
+				for (let i = 0; i < indexCount; i++) {
+					const index = indexes[i];
+					for (const key of keysFor(s, index, i)) pairs.push([key, index]);
+				}
+				return concurrent(s, pairs, { concurrency });
+			};
+			const finish = (s) => s.issues ? fail(new Composite(ast, s.issues, s.input, s.options)) : s.mode === false ? void_$1 : succeed$1(s.out);
+			const parse = (input, options, mode) => {
+				if (input === missing) return missingExit;
+				try {
+					if (!isObject(input)) return fail(new InvalidType(ast, input, options));
+					const props = compileMembers();
+					const state = makeState(input, options, mode);
+					if (options.onExcessProperty === "error") {
+						const coveredKeys = indexCount ? new Set(expectedKeys) : expectedKeys;
+						if (indexCount) state.indexKeys = ast.indexSignatures.map((index) => {
+							const keys = getIndexSignatureKeys(input, index.parameter, options);
+							for (const key of keys) coveredKeys.add(key);
+							return keys;
+						});
+						for (const key of ownEnumerableKeys(input)) if (!coveredKeys.has(key)) {
+							const unexpected = new UnexpectedKey(ast, input[key], options);
+							const failure = addIssue(state, key, unexpected);
+							if (failure) return failure;
+						}
+					} else if (recordRefinement) {
+						const keys = Object.keys(input);
+						for (let i = 0; i < keys.length; i++) {
+							const key = keys[i];
+							const value = input[key];
+							if (value === missing) continue;
+							if (recordRefinement(value)) {
+								if (mode !== false) assignProperty(state.out, key, value);
+							} else {
+								const failure = invalidProperty(state, key, value, indexes[0].is.type);
+								if (failure) return failure;
+							}
+						}
+						return finish(state);
+					}
+					const concurrency = resolveConcurrency(options.concurrency);
+					const fields = hasProperties ? concurrency === 1 ? parseProperties(state, props) : parsePropertiesConcurrent(state, props, { concurrency }) : void 0;
+					return completeTraversal(state, fields && indexCount ? flatMapEager(fields, () => parseIndexes(state, concurrency) ?? void_$1) : fields ?? parseIndexes(state, concurrency), finish, parse);
+				} catch (error) {
+					return die(error);
+				}
+			};
+			return parse;
 		};
-		if (indexCount) return makeFallback();
+		if (indexCount) return makeObjectParser();
 		let fallback;
 		const resume = (snapshot, index, pending) => {
 			const property = properties[index];
@@ -1260,43 +1315,44 @@ const Objects = class extends ASTNodeImpl {
 				const terminal = stepProperty(state, property, exit);
 				if (terminal) return terminal;
 				const done = () => succeed$1(state.out);
-				const eff = parseProperties(state, properties.slice(index + 1));
+				const eff = parseProperties(state, properties, index + 1);
 				return eff ? flatMapEager(eff, done) : done();
 			});
 		};
-		return (input, options) => {
+		return (input, options, mode) => {
 			if (input === missing) return missingExit;
-			if (options.errors === "all" || options.onExcessProperty !== void 0 || options.concurrency !== void 0 && resolveConcurrency(options.concurrency) !== 1) return (fallback ??= makeFallback())(input, options);
-			if (!(typeof input === "object" && input !== null && !Array.isArray(input))) return fail(new InvalidType(ast, input, options));
+			if (options.errors === "all" || options.onExcessProperty !== void 0 || isConcurrent(options)) return (fallback ??= makeObjectParser())(input, options);
+			if (!isObject(input)) return fail(new InvalidType(ast, input, options));
 			const props = compileMembers();
 			const record = input;
-			const out = {};
-			const state = {
-				ast,
-				input: record,
-				out,
-				issues: void 0,
-				options
-			};
+			const out = mode === false ? void 0 : {};
 			try {
 				for (let index = 0; index < props.length; index++) {
 					const property = props[index];
 					const name = property.name;
 					const hasKey = property.ownOnly ? Object.hasOwn(record, name) : name in record;
-					const value = hasKey ? record[name] : missing;
-					const exit = property.parser(value, options);
-					if (!effectIsExit(exit)) return resume(state, index, exit);
-					if (isSameExit(exit)) {
-						if (hasKey) assignProperty(out, name, value);
-						continue;
+					if (!hasKey && mode !== void 0 && isOptional(property.type) && !property.type.encoding && !isSuspend(property.type) && (!out || !(name in out))) continue;
+					let value = hasKey ? record[name] : missing;
+					if (property.refinement && value !== missing) {
+						if (!property.refinement(value)) return invalidProperty(makeState(record, options, mode, out), name, value, property.type);
+					} else {
+						const exit = property.parser(value, options, mode);
+						if (!effectIsExit(exit)) return resume(makeState(record, options, mode, out), index, exit);
+						if (!isSameExit(exit)) {
+							if (exit._tag === "Success") value = exit[args];
+							if (exit._tag === "Failure" || value === missing) {
+								const terminal = stepProperty(makeState(record, options, mode, out), property, exit);
+								if (terminal) return terminal;
+								continue;
+							}
+						} else if (!hasKey) continue;
 					}
-					const terminal = stepProperty(state, property, exit);
-					if (terminal) return terminal;
+					if (out) assignProperty(out, name, value);
 				}
+				return out ? succeed$1(out) : void_$1;
 			} catch (error) {
 				return die(error);
 			}
-			return succeed$1(out);
 		};
 	}
 	/** @internal */
@@ -1326,9 +1382,18 @@ const Objects = class extends ASTNodeImpl {
 		return "object";
 	}
 };
+function normalizeKey(key) {
+	return typeof key === "number" ? globalThis.String(key) : key;
+}
+function isConcurrent(options) {
+	return options.concurrency !== void 0 && resolveConcurrency(options.concurrency) !== 1;
+}
+function invalidProperty(s, key, value, type) {
+	return addIssue(s, key, new InvalidType(type, value, s.options));
+}
 /** @internal */
 function stepProperty(s, p, exit) {
-	if (exit._tag === "Failure") return wrapPropertyKeyIssue(s, s.ast, p.name, exit);
+	if (exit._tag === "Failure") return wrapPropertyKeyIssue(s, p.name, exit);
 	if (isSameExit(exit)) return;
 	const value = exit[args];
 	if (value !== missing) {
@@ -1336,7 +1401,7 @@ function stepProperty(s, p, exit) {
 		return;
 	}
 	delete s.out[p.name];
-	if (!isOptional(p.type)) return addIssue(s, s.ast, new Pointer([p.name], new MissingKey(p.type.context?.annotations)));
+	if (!isOptional(p.type)) return addIssue(s, p.name, new MissingKey(p.type.context?.annotations));
 }
 const parsePropertiesOptions = {
 	onItem(s, p) {
@@ -1355,23 +1420,34 @@ function combineChecks(a, b) {
 	if (!b) return a;
 	return [...a, ...b];
 }
+const emptyChildren = [];
 /** @internal */
 function struct(fields, checks, annotations) {
 	return new Objects(ownEnumerableKeys(fields).map((key) => {
 		return new PropertySignature(key, fields[key].ast);
-	}), [], annotations, checks);
+	}), emptyChildren, annotations, checks);
 }
 /** @internal */
 function getAST(self) {
 	return self.ast;
 }
 /** @internal */
-function tuple(elements, checks = void 0) {
-	return new Arrays(false, elements.map((e) => e.ast), [], void 0, checks);
+function tuple(elements, checks) {
+	return new Arrays(false, elements.map(getAST), emptyChildren, void 0, checks);
 }
 /** @internal */
 function union(members, options, checks) {
 	return new Union(members.map(getAST), options, void 0, checks);
+}
+function checkDuplicatePropertyNames(properties) {
+	const seen = /* @__PURE__ */ new Set();
+	for (const property of properties) {
+		const name = property.name;
+		const key = typeof name === "symbol" ? name : globalThis.String(name);
+		if (seen.has(key)) throw new Error(`Duplicate identifier: ${formatPropertyKey(name)}. ts(2300)`);
+		seen.add(key);
+	}
+	return properties;
 }
 /** @internal */
 function structWithRest(ast, records) {
@@ -1380,12 +1456,11 @@ function structWithRest(ast, records) {
 	let indexSignatures = ast.indexSignatures;
 	let checks = ast.checks;
 	for (const record of records) {
-		for (const propertySignature of record.propertySignatures) if (propertySignatures.some((ps) => ps.name === propertySignature.name)) throw new Error(`Duplicate identifier: ${JSON.stringify(propertySignature.name)}. ts(2300)`);
 		propertySignatures = propertySignatures.concat(record.propertySignatures);
 		indexSignatures = indexSignatures.concat(record.indexSignatures);
 		checks = combineChecks(checks, record.checks);
 	}
-	return new Objects(propertySignatures, indexSignatures, void 0, checks);
+	return new Objects(checkDuplicatePropertyNames(propertySignatures), indexSignatures, void 0, checks);
 }
 /** @internal */
 function tupleWithRest(ast, rest) {
@@ -1451,6 +1526,17 @@ function getCandidateTypes(ast) {
 		];
 	}
 }
+function appendSentinel(out, key, type) {
+	if (isOptional(type)) return;
+	if (isLiteral(type)) out.push({
+		key,
+		literal: type.literal
+	});
+	else if (isUniqueSymbol(type)) out.push({
+		key,
+		literal: type.symbol
+	});
+}
 /** @internal */
 function collectSentinels(ast) {
 	switch (ast._tag) {
@@ -1459,33 +1545,16 @@ function collectSentinels(ast) {
 			const s = ast.annotations?.[SENTINELS_ANNOTATION_KEY];
 			return Array.isArray(s) ? s : [];
 		}
-		case "Objects": return ast.propertySignatures.flatMap((ps) => {
-			const type = ps.type;
-			if (!isOptional(type)) {
-				if (isLiteral(type)) return [{
-					key: ps.name,
-					literal: type.literal
-				}];
-				if (isUniqueSymbol(type)) return [{
-					key: ps.name,
-					literal: type.symbol
-				}];
-			}
-			return [];
-		});
-		case "Arrays": return ast.elements.flatMap((e, i) => {
-			if (!isOptional(e)) {
-				if (isLiteral(e)) return [{
-					key: i,
-					literal: e.literal
-				}];
-				if (isUniqueSymbol(e)) return [{
-					key: i,
-					literal: e.symbol
-				}];
-			}
-			return [];
-		});
+		case "Objects": {
+			const out = [];
+			ast.propertySignatures.forEach((ps) => appendSentinel(out, ps.name, ps.type));
+			return out;
+		}
+		case "Arrays": {
+			const out = [];
+			ast.elements.forEach((element, i) => appendSentinel(out, i, element));
+			return out;
+		}
 		case "Union": {
 			if (ast.types.length === 0) return [];
 			const members = ast.types.map((type) => collectSentinels(toCandidate(type)));
@@ -1496,6 +1565,16 @@ function collectSentinels(ast) {
 }
 const candidateIndexCache = /*#__PURE__*/ new WeakMap();
 const emptyCandidates = /*#__PURE__*/ Object.freeze([]);
+function mergeCandidates(matches, fallback) {
+	const out = [];
+	let j = 0;
+	for (const i of matches) {
+		while (j < fallback.length && fallback[j] < i) out.push(fallback[j++]);
+		out.push(i);
+	}
+	while (j < fallback.length) out.push(fallback[j++]);
+	return out;
+}
 const getRuntimeType = (input) => input === null ? "null" : Array.isArray(input) ? "array" : typeof input;
 const objectPrototypeKeys = /*#__PURE__*/ new Set(Reflect.ownKeys(Object.prototype)).add("__proto__");
 /**
@@ -1503,8 +1582,13 @@ const objectPrototypeKeys = /*#__PURE__*/ new Set(Reflect.ownKeys(Object.prototy
 *
 * @internal
 */
-const requiresOwnProperty = (key) => objectPrototypeKeys.has(typeof key === "number" ? globalThis.String(key) : key);
+const requiresOwnProperty = (key) => objectPrototypeKeys.has(normalizeKey(key));
 const hasPropertySignature = (input, key) => Object.hasOwn(input, key) || key in input && !requiresOwnProperty(key);
+function matchSentinel(input, key, byValue, isConstructor) {
+	if (!hasPropertySignature(input, key)) return;
+	const value = input[key];
+	if (!isConstructor || value !== void 0) return byValue.get(value) ?? null;
+}
 /** @internal */
 function getCandidateIndex(types) {
 	let index = candidateIndexCache.get(types);
@@ -1556,12 +1640,9 @@ function getCandidateIndex(types) {
 		for (const [literal, indexes] of byValue) candidates.set(literal, Object.freeze(Array.from(indexes)));
 		const all = Object.freeze(types.map((_, i) => i));
 		index = (input, isConstructor) => {
-			if (isObjectKeyword(input)) {
-				const value = hasPropertySignature(input, key) ? input[key] : void 0;
-				if (value !== void 0) return candidates.get(value) ?? emptyCandidates;
-				if (isConstructor) return all;
-			}
-			return emptyCandidates;
+			if (!isObjectKeyword(input)) return emptyCandidates;
+			const match = matchSentinel(input, key, candidates, isConstructor);
+			return match === void 0 && isConstructor ? all : match ?? emptyCandidates;
 		};
 	} else if (bySentinel) {
 		let commonSentinel;
@@ -1569,42 +1650,42 @@ function getCandidateIndex(types) {
 		index = (input, isConstructor) => {
 			const runtimeType = getRuntimeType(input);
 			if (!isObjectKeyword(input)) return getFallback(runtimeType);
-			const selected = new Set(otherwise?.[runtimeType]);
+			let direct;
 			let directKey;
 			if (commonSentinel) {
 				const [key, [byValue]] = commonSentinel;
-				const hasKey = hasPropertySignature(input, key);
-				const value = hasKey ? input[key] : void 0;
-				if (hasKey && (!isConstructor || value !== void 0)) {
-					const match = byValue.get(value);
-					if (!match) return getFallback(runtimeType);
-					for (const i of match) selected.add(i);
+				const match = matchSentinel(input, key, byValue, isConstructor);
+				if (match === null) return getFallback(runtimeType);
+				if (match) {
+					if (bySentinel.size === 1) return mergeCandidates(match, otherwise?.[runtimeType] ?? emptyCandidates);
+					direct = match;
 					directKey = key;
 				}
 			}
-			if (directKey === void 0) for (const [key, [byValue, all]] of bySentinel) {
-				const hasKey = hasPropertySignature(input, key);
-				const value = hasKey ? input[key] : void 0;
-				if (hasKey && (!isConstructor || value !== void 0)) {
-					const match = byValue.get(value);
-					if (match) for (const i of match) selected.add(i);
-				} else if (isConstructor) for (const i of all) selected.add(i);
+			const selected = new Set(direct ?? otherwise?.[runtimeType]);
+			if (!direct) for (const [key, [byValue, all]] of bySentinel) {
+				const match = matchSentinel(input, key, byValue, isConstructor);
+				if (match) for (const i of match) selected.add(i);
+				else if (match === void 0 && isConstructor) for (const i of all) selected.add(i);
 			}
 			for (const [key, [byValue, all]] of bySentinel) {
 				if (key === directKey) continue;
-				const hasKey = hasPropertySignature(input, key);
-				const value = hasKey ? input[key] : void 0;
-				if (hasKey && (!isConstructor || value !== void 0)) {
-					const match = byValue.get(value);
+				const match = matchSentinel(input, key, byValue, isConstructor);
+				if (match !== void 0) {
 					for (const i of selected) if (all.has(i) && !match?.has(i)) selected.delete(i);
 				}
 			}
+			if (direct) return mergeCandidates(selected, otherwise?.[runtimeType] ?? emptyCandidates);
 			return Array.from(selected).sort((a, b) => a - b);
 		};
-	} else index = (input) => {
-		const fallback = getFallback(getRuntimeType(input));
-		return literalCandidates ? fallback.filter((i) => literalOf[i] === void 0 || literalOf[i] === input) : fallback;
-	};
+	} else {
+		if (literalCandidates && otherwise) for (const type of Object.keys(otherwise)) otherwise[type] = otherwise[type].filter((i) => literalOf[i] === void 0);
+		index = (input) => {
+			const fallback = getFallback(getRuntimeType(input));
+			const matches = literalCandidates?.get(input);
+			return matches ? mergeCandidates(matches, fallback) : fallback;
+		};
+	}
 	candidateIndexCache.set(types, index);
 	return index;
 }
@@ -1615,13 +1696,22 @@ function getCandidateIndex(types) {
 * @category constructors
 * @since 4.0.0
 */
-const Union = class extends ASTNodeImpl {
+const Union = class extends BaseNode {
+	[TypeId] = TypeId;
+	annotations;
+	checks;
+	encoding;
+	context;
 	_tag = "Union";
 	types;
 	options;
 	encodingChecks;
 	constructor(types, options, annotations, checks, encoding, context, encodingChecks) {
-		super(annotations, checks, encoding, context);
+		super();
+		this.annotations = annotations;
+		this.checks = checks;
+		this.encoding = encoding;
+		this.context = context;
 		this.types = types;
 		this.options = options;
 		this.encodingChecks = encodingChecks;
@@ -1707,23 +1797,12 @@ function parseUnionCandidates(ast, parser, candidates, input, options) {
 		options
 	};
 	const eff = parseUnion(state, candidates);
-	if (!eff) {
-		if (state.out) return state.out;
-		return fail(new AnyOf(ast, state.issues ?? [], input, options));
-	}
-	if (effectIsExit(eff)) return resumeUnion(eff, state);
-	let first = true;
-	return suspend(() => {
-		if (!first) return parseUnionCandidates(ast, parser, candidates, input, options);
-		first = false;
-		return resumeUnion(eff, state);
-	});
+	if (!eff) return state.out ?? finishUnion(state);
+	return completeTraversal(state, eff, finishUnion, parseUnionCandidates.bind(null, ast, parser, candidates));
 }
-function resumeUnion(eff, state) {
-	return flatMapEager(eff, (_) => {
-		if (state.out) return isSameExit(state.out) ? succeed(state.input) : state.out;
-		return fail(new AnyOf(state.ast, state.issues ?? [], state.input, state.options));
-	});
+function finishUnion(state) {
+	if (state.out) return isSameExit(state.out) ? succeed(state.input) : state.out;
+	return fail(new AnyOf(state.ast, state.issues ?? [], state.input, state.options));
 }
 const parseUnion = /*#__PURE__*/ iterateEager()({
 	onItem(s, i) {
@@ -1775,7 +1854,7 @@ const Suspend = class extends ASTNodeImpl {
 	/** @internal */
 	getParser(compile) {
 		let parser;
-		return (input, options) => (parser ??= compile(this.thunk()))(input, options);
+		return (input, options, mode) => (parser ??= compile(this.thunk()))(input, options, mode);
 	}
 	/** @internal */
 	recur(recur) {
@@ -1856,11 +1935,11 @@ function makeFilter(filter, annotations, aborted = false) {
 }
 /** @internal */
 function makeFilterByGuard(is, annotations) {
-	return new Filter((input, _ast, options) => is(input) ? void 0 : new InvalidValue(void 0, input, options), annotations, true);
+	return new Filter((input, _ast, options) => fromBoolean(is(input), input, options), annotations, true);
 }
 /** @internal */
 function isFinite(annotations) {
-	return makeFilter((n) => globalThis.Number.isFinite(n), {
+	return new Filter((n, _, options) => fromBoolean(globalThis.Number.isFinite(n), n, options), {
 		expected: "a finite number",
 		representation: {
 			id: "effect/schema/isFinite",
@@ -1921,9 +2000,9 @@ function isPattern(regExp, annotations) {
 		source: copy.source,
 		flags: copy.flags
 	};
-	return makeFilter((s) => {
+	return new Filter((s, _, options) => {
 		copy.lastIndex = 0;
-		return copy.test(s);
+		return fromBoolean(copy.test(s), s, options);
 	}, {
 		expected: `a string matching the RegExp ${payload.source}`,
 		representation: {
@@ -2054,14 +2133,18 @@ function mapOrSame(as, f) {
 	}
 	return out ?? as;
 }
-function updateContext(ast, optional = isOptional(ast), mutable = isMutable(ast), constructorDefault = ast.context?.constructorDefault, annotations = ast.context?.annotations) {
-	return replaceContext(ast, new Context(optional, mutable, constructorDefault, annotations));
+function updateContext(ast, flag, encoding = ast.encoding, constructorDefault = ast.context?.constructorDefault, annotations = ast.context?.annotations) {
+	const previous = ast.context;
+	return copyBody(ast, {
+		context: new Context(flag === "isOptional" || !!previous?.isOptional, flag === "isMutable" || !!previous?.isMutable, constructorDefault, annotations),
+		encoding
+	});
 }
 function setContextFlag(key) {
-	const optional = key === "isOptional" ? true : void 0;
-	const mutable = key === "isMutable" ? true : void 0;
-	const set = memoizeIdempotent((ast) => last(ast.context?.[key] ? ast : updateContext(ast, optional, mutable)));
-	const last = applyToLastLink(set);
+	const set = memoize((ast) => {
+		const encoding = ast.encoding && updateLastLink(ast.encoding, set);
+		return ast.context?.[key] ? replaceEncoding(ast, encoding) : updateContext(ast, key, encoding);
+	});
 	return set;
 }
 /** @internal */
@@ -2075,6 +2158,13 @@ function annotateKey(ast, annotations) {
 const optionalKey = /*#__PURE__*/ setContextFlag("isOptional");
 /** @internal */
 const optional = /*#__PURE__*/ memoize((ast) => optionalKey(new Union([ast, undefined_])));
+/** @internal */
+function tag(inner) {
+	const context = new Context(false, false, succeed(inner.literal));
+	const out = new Literal(inner.literal, void 0, void 0, void 0, context);
+	bodyOwners.set(out, inner);
+	return out;
+}
 /** @internal */
 const mutableKey = /*#__PURE__*/ setContextFlag("isMutable");
 /** @internal */
@@ -2102,7 +2192,9 @@ function withConstructorDefault(ast, defaultValue) {
 function decodeTo(from, to, transformation) {
 	return appendTransformation(from, transformation, to);
 }
-function parseParameter(ast) {
+/** @internal */
+function record(key, value) {
+	if (key._tag !== "Union" && isIndexSignatureParameterSide(key, false)) return new Objects([], [new IndexSignature(key, value)]);
 	const literals = [];
 	const parameters = [];
 	function addLiteral(literal) {
@@ -2126,16 +2218,8 @@ function parseParameter(ast) {
 			default: parameters.push(ast);
 		}
 	}
-	go(ast);
-	return {
-		literals,
-		parameters
-	};
-}
-/** @internal */
-function record(key, value) {
-	const { literals, parameters: indexSignatures } = parseParameter(key);
-	return new Objects(literals.map((literal) => new PropertySignature(literal, value)), indexSignatures.map((parameter) => new IndexSignature(parameter, value)));
+	go(key);
+	return new Objects(checkDuplicatePropertyNames(literals.map((literal) => new PropertySignature(literal, value))), parameters.map((parameter) => new IndexSignature(parameter, value)));
 }
 /**
 * Returns `true` if the AST node represents an optional property.
@@ -2362,7 +2446,7 @@ function reverseBody(body, edge) {
 	return out;
 }
 function fromConst(ast, value) {
-	const succeed = value === 0 ? sameExit : succeed$1(value);
+	const succeed = succeed$1(value);
 	return (input, options) => {
 		if (input === missing) return missingExit;
 		if (input === value) return succeed;
@@ -2652,4 +2736,4 @@ const unknownToStringTree = /*#__PURE__*/ new Link(/* @__PURE__ */ new Declarati
 	expected: "StringTree",
 	toCodecStringTree: () => void 0
 }), /*#__PURE__*/ passthrough());
-export { Any, Arrays, BigInt, Boolean, Context, Declaration, Enum, FINITE_PATTERN, Filter, FilterGroup, IndexSignature, Json, Link, Literal, MutableJson, Never, Null, Number, ObjectKeyword, Objects, PropertySignature, STRING_PATTERN, String, Suspend, Symbol, TemplateLiteral, Undefined, Union, UniqueSymbol, Unknown, Void, annotate, annotateKey, any, appendChecks, applyToLastLink, applyToSelfOrLastLinkEncoding, applyToSelfOrLastLinkEncodingIdempotent, bigInt, bigIntString, boolean, collectIssues, collectSentinels, decodeTo, defaultParseOptions, finite, flip, getAST, getCandidateIndex, getConstructorDescriptor, getContextOwner, getIndexSignatureKeys, getLastEncoding, isArrays, isDeclaration, isFinite, isJson, isLiteral, isMutable, isNever, isObjects, isOptional, isPattern, isStringBigInt, isStringFinite, isStringSymbol, isStringTree, isSuspend, isUnion, isUniqueSymbol, makeFilter, makeFilterByGuard, mapLink, mapOrSame, middlewareDecoding, middlewareEncoding, mutable, mutableKey, never, null_ as null, number, objectKeyword, objectKeywordToJson, optional, optionalKey, parameterFromPropertyKey, parameterFromString, parseArray, parseProperties, record, replaceChecks, replaceContext, replaceContextLastLink, replaceEncoding, requiresOwnProperty, runChecks, stepArray, stepProperty, string, struct, structWithRest, symbol, symbolString, templateLiteralParser, toCandidate, toEncoded, toType, tuple, tupleWithRest, undefined_ as undefined, union, unknown, unknownToJson, unknownToStringTree, void_ as void, withConstructorDefault };
+export { Any, Arrays, BigInt, Boolean, Context, Declaration, Enum, FINITE_PATTERN, Filter, FilterGroup, IndexSignature, Json, Link, Literal, MutableJson, Never, Null, Number, ObjectKeyword, Objects, PropertySignature, STRING_PATTERN, String, Suspend, Symbol, TemplateLiteral, Undefined, Union, UniqueSymbol, Unknown, Void, annotate, annotateKey, any, appendChecks, applyToLastLink, applyToSelfOrLastLinkEncoding, applyToSelfOrLastLinkEncodingIdempotent, bigInt, bigIntString, boolean, collectIssues, collectSentinels, decodeTo, defaultParseOptions, finite, flip, getAST, getCandidateIndex, getConstructorDescriptor, getContextOwner, getIndexSignatureKeys, getLastEncoding, isArrays, isDeclaration, isFinite, isJson, isLiteral, isMutable, isNever, isObjects, isOptional, isPattern, isStringBigInt, isStringFinite, isStringSymbol, isStringTree, isSuspend, isUnion, isUniqueSymbol, makeFilter, makeFilterByGuard, mapLink, mapOrSame, middlewareDecoding, middlewareEncoding, mutable, mutableKey, never, null_ as null, number, objectKeyword, objectKeywordToJson, optional, optionalKey, parameterFromPropertyKey, parameterFromString, parseArray, parseProperties, record, replaceChecks, replaceContext, replaceContextLastLink, replaceEncoding, requiresOwnProperty, runChecks, stepArray, stepProperty, string, struct, structWithRest, symbol, symbolString, tag, templateLiteralParser, toCandidate, toEncoded, toType, tuple, tupleWithRest, undefined_ as undefined, union, unknown, unknownToJson, unknownToStringTree, void_ as void, withConstructorDefault };

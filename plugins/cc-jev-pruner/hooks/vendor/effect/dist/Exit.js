@@ -1,5 +1,5 @@
 import { exitFail, exitFailCause, exitSucceed, isExit as isExit$1 } from "./internal/core.js";
-import { exitIsFailure, exitIsSuccess, exitVoid } from "./internal/effect.js";
+import { exitIsFailure, exitIsSuccess, exitMapError, exitVoid } from "./internal/effect.js";
 /**
 * Checks whether an unknown value is an Exit.
 *
@@ -176,4 +176,40 @@ const isSuccess = exitIsSuccess;
 * @since 2.0.0
 */
 const isFailure = exitIsFailure;
-export { fail, failCause, isExit, isFailure, isSuccess, succeed, void_ as void };
+/**
+* Transforms the typed error of a failed Exit using the given function.
+*
+* **When to use**
+*
+* Use to remap typed errors while preserving the Exit structure
+*
+* **Details**
+*
+* Successes pass through unchanged.
+*
+* Allocates a new Exit if the error is transformed.
+*
+* **Gotchas**
+*
+* Maps every typed error in the cause, preserving defects, interrupts and
+* reason order. Unlike typed recovery, mapping does not convert errors to defects.
+*
+* If the Cause contains only defects or interruptions, no mapper is called.
+*
+* **Example** (Mapping over an error)
+*
+* ```ts import.meta.vitest
+* import { Exit } from "effect"
+*
+* Exit.mapError(Exit.fail("bad input"), (error) => error.toUpperCase()) // => Exit.fail("BAD INPUT")
+* ```
+*
+* @see {@link map} to transform the success value
+* @see {@link mapBoth} to transform both success and error
+*
+* @stability stable
+* @category combinators
+* @since 2.0.0
+*/
+const mapError = exitMapError;
+export { fail, failCause, isExit, isFailure, isSuccess, mapError, succeed, void_ as void };

@@ -13,10 +13,10 @@ import { isPrivateKey as isPrivateKey$2, isPublicKey as isPublicKey$2, privateKe
 import { Class as Class$1, TaggedError as TaggedError$1 } from "./Data.js";
 import { Equivalence, formatIso, formatIsoZoned, isDateTime, isTimeZone, isTimeZoneNamed, isTimeZoneOffset, isUtc, isZoned, make as make$1, makeUnsafe, makeZonedFromString, makeZonedUnsafe, toDateUtc, toEpochMillis, toUtc, zoneFromString, zoneMakeNamed, zoneMakeNamedUnsafe, zoneMakeOffset, zoneToString } from "./DateTime.js";
 import { formatIso as formatIso$1, fromInput, fromIso, infinity, isDuration, isFinite as isFinite$1, isNegative, millis, nanos, negativeInfinity, seconds, toMillis, toNanos, toSeconds } from "./Duration.js";
-import { catchCause, catchEager, fail, failCauseSync, flatMap, flatMapEager, fromResult, mapBothEager, mapEager, mapError, mapErrorEager, promise, runPromiseExit, runSyncExit, succeed, succeedNone, try as try_, tryPromise, void as void_ } from "./Effect.js";
+import { catchCause, catchEager, fail, failCauseSync, flatMap, flatMapEager, fromResult, mapBothEager, mapEager, mapError, mapErrorEager, promise, runPromiseExit, succeed, succeedNone, try as try_, tryPromise, void as void_ } from "./Effect.js";
 import { decode as decode$1, encode as encode$2 } from "./encoding/Base64.js";
 import { makeCompareMap, makeCompareSet } from "./Equal.js";
-import { failCause, isExit, isSuccess, succeed as succeed$1 } from "./Exit.js";
+import { failCause, isExit, isSuccess, mapError as mapError$1, succeed as succeed$1 } from "./Exit.js";
 import { format as format$1, formatPropertyKey } from "./Formatter.js";
 import { identity } from "./Function.js";
 import { fromIterable as fromIterable$1, isHashMap, toEntries } from "./HashMap.js";
@@ -31,7 +31,7 @@ import { effectIsExit } from "./internal/effect.js";
 import { hydrate, isGraph, snapshot } from "./internal/graph.js";
 import { assignProperty, ownEnumerableKeys } from "./internal/record.js";
 import { CONSTRUCTOR_ANNOTATION_KEY, SENTINELS_ANNOTATION_KEY, STRUCTURAL_ANNOTATION_KEY, resolve } from "./internal/schema/annotations.js";
-import { TypeId as TypeId$1, make as make$3 } from "./internal/schema/make.js";
+import { TypeId as TypeId$1, make as make$3, makeArray, makeDecodeTo, makeLazyTo, makeLazyWrapper, makeLiteral as makeLiteral$1, makeSchema, makeStruct, makeTuple, makeUnion, makeWrapper } from "./internal/schema/make.js";
 import { toStandardJSONSchemaV1 as toStandardJSONSchemaV1$1, toStandardSchemaV1 as toStandardSchemaV1$1 } from "./internal/schema/standardSchema.js";
 import { toCodecArrayFromSingle as toCodecArrayFromSingle$1, toCodecGoJson as toCodecGoJson$1, toCodecIso as toCodecIso$1, toCodecJson as toCodecJson$1, toCodecJsonAST, toCodecStringTree as toCodecStringTree$1 } from "./internal/schema/toCodec.js";
 import { toDifferJsonPatch as toDifferJsonPatch$1 } from "./internal/schema/toDifferJsonPatch.js";
@@ -56,12 +56,12 @@ import { hasProperty, isNotNullish, isPropertyKey } from "./Predicate.js";
 import { format as format$4, fromString as fromString$3, isRational, makeUnsafe as makeUnsafe$1 } from "./Rational.js";
 import { isRedacted, make as make$4, makeEquivalence as makeEquivalence$1, value } from "./Redacted.js";
 import { escape } from "./RegExp.js";
-import { fail as fail$1, isFailure, isResult, isSuccess as isSuccess$1, mapError as mapError$1, match as match$1, succeed as succeed$2 } from "./Result.js";
-import { Arrays, Declaration, Enum as Enum$1, FilterGroup, Json as Json$1, Link, Literal as Literal$1, MutableJson as MutableJson$1, Suspend, TemplateLiteral as TemplateLiteral$1, UniqueSymbol as UniqueSymbol$1, annotate as annotate$1, annotateKey as annotateKey$1, any, appendChecks, bigInt, bigIntString, boolean, collectSentinels, decodeTo as decodeTo$1, finite, flip as flip$1, getAST, isFinite as isFinite$2, isPattern as isPattern$1, isStringBigInt as isStringBigInt$1, isStringFinite as isStringFinite$1, isStringSymbol as isStringSymbol$1, isUnion, makeFilter as makeFilter$1, makeFilterByGuard, middlewareDecoding as middlewareDecoding$1, middlewareEncoding as middlewareEncoding$1, mutable as mutable$1, mutableKey as mutableKey$1, never, null as null_, number, objectKeyword, optional as optional$1, optionalKey as optionalKey$1, record, string, struct, structWithRest, symbol, templateLiteralParser, toEncoded as toEncoded$1, toType as toType$1, tuple, tupleWithRest, undefined as undefined_, union, unknown, void as void_$1, withConstructorDefault as withConstructorDefault$1 } from "./SchemaAST.js";
+import { fail as fail$1, isFailure, isResult, isSuccess as isSuccess$1, mapError as mapError$2, match as match$1, succeed as succeed$2 } from "./Result.js";
+import { Arrays, Declaration, Enum as Enum$1, Filter, FilterGroup, Json as Json$1, Link, Literal as Literal$1, MutableJson as MutableJson$1, Suspend, TemplateLiteral as TemplateLiteral$1, Union as Union$1, UniqueSymbol as UniqueSymbol$1, annotate as annotate$1, annotateKey as annotateKey$1, any, appendChecks, bigInt, bigIntString, boolean, collectSentinels, decodeTo as decodeTo$1, finite, flip as flip$1, getAST, getContextOwner, isFinite as isFinite$2, isPattern as isPattern$1, isStringBigInt as isStringBigInt$1, isStringFinite as isStringFinite$1, isStringSymbol as isStringSymbol$1, isUnion, makeFilter as makeFilter$1, makeFilterByGuard, middlewareDecoding as middlewareDecoding$1, middlewareEncoding as middlewareEncoding$1, mutable as mutable$1, mutableKey as mutableKey$1, never, null as null_, number, objectKeyword, optional as optional$1, optionalKey as optionalKey$1, record, replaceContext, string, struct, structWithRest, symbol, tag as tag$1, templateLiteralParser, toEncoded as toEncoded$1, toType as toType$1, tuple, tupleWithRest, undefined as undefined_, union, unknown, void as void_$1, withConstructorDefault as withConstructorDefault$1 } from "./SchemaAST.js";
 import { decodeBase64Url, decodeHex, encodeBase64Url, encodeHex, forbidden, forbiddenEncoding, omit, passthrough, transform, transformEffect, transformOptionalEffect, withDefault } from "./SchemaGetter.js";
-import { Composite, Forbidden, InvalidType, InvalidValue, MissingKey, Pointer, defaultFormatter, makeCompositeAtKey } from "./SchemaIssue.js";
-import { _issue, asserts as asserts$1, decodeEffect as decodeEffect$1, decodeOption as decodeOption$1, decodeUnknownEffect as decodeUnknownEffect$1, decodeUnknownExit as decodeUnknownExit$1, decodeUnknownOption as decodeUnknownOption$1, decodeUnknownResult as decodeUnknownResult$1, encodeOption as encodeOption$1, encodeUnknownEffect as encodeUnknownEffect$1, encodeUnknownExit as encodeUnknownExit$1, encodeUnknownOption as encodeUnknownOption$1, encodeUnknownResult as encodeUnknownResult$1, is as is$1, makeClassSync, makeOption } from "./SchemaParser.js";
-import { Middleware, Transformation, bigintFromString, byteSizeFromBigInt, byteSizeFromNumber, byteSizeFromString, dateFromMillis, dateFromString, defectFromJson, errorFromJsonError, fromFormData as fromFormData$1, fromJsonString as fromJsonString$1, fromURLSearchParams as fromURLSearchParams$1, makeTransformation, numberFromString, optionFromNullOr, optionFromNullishOr, optionFromOptional, optionFromOptionalKey, optionFromUndefinedOr, passthrough as passthrough$1, stringFromBase64String, stringFromBase64UrlString, stringFromHexString, stringFromUriComponent, transform as transform$1, transformEffect as transformEffect$1, transformOptional, trim, uint8ArrayFromBase64String, urlFromString } from "./SchemaTransformation.js";
+import { Composite, Forbidden, InvalidType, InvalidValue, MissingKey, Pointer, defaultFormatter, fromBoolean, makeCompositeAtKey } from "./SchemaIssue.js";
+import { _issue, asserts as asserts$1, decodeEffect as decodeEffect$1, decodeOption as decodeOption$1, decodeUnknownEffect as decodeUnknownEffect$1, decodeUnknownExit as decodeUnknownExit$1, decodeUnknownOption as decodeUnknownOption$1, decodeUnknownResult as decodeUnknownResult$1, encodeOption as encodeOption$1, encodeUnknownEffect as encodeUnknownEffect$1, encodeUnknownExit as encodeUnknownExit$1, encodeUnknownOption as encodeUnknownOption$1, encodeUnknownResult as encodeUnknownResult$1, is as is$1, makeClassSync, makeIs, makeOption, run } from "./SchemaParser.js";
+import { Middleware, Transformation, bigintFromString, byteSizeFromBigInt, byteSizeFromNumber, byteSizeFromString, dateFromMillis, dateFromString, defectFromJson, errorFromJsonError, fromFormData as fromFormData$1, fromJsonString as fromJsonString$1, fromURLSearchParams as fromURLSearchParams$1, makeTransformation, numberFromString, optionFromNullOr as optionFromNullOr$1, optionFromNullishOr, optionFromOptional as optionFromOptional$1, optionFromOptionalKey as optionFromOptionalKey$1, optionFromUndefinedOr as optionFromUndefinedOr$1, passthrough as passthrough$1, stringFromBase64String, stringFromBase64UrlString, stringFromHexString, stringFromUriComponent, transform as transform$1, transformEffect as transformEffect$1, transformOptional, trim, uint8ArrayFromBase64String, urlFromString } from "./SchemaTransformation.js";
 import { format as format$5, isSemVer, make as make$5, parse } from "./SemVer.js";
 import { format as format$6, isSemVerRange, parse as parse$1, parseUnsafe } from "./SemVerRange.js";
 import { assign, lambda, map as map$1, renameKeys } from "./Struct.js";
@@ -138,8 +138,11 @@ const TypeId = TypeId$1;
 */
 function declareConstructor() {
 	return (typeParameters, run, annotations) => {
-		return make(new Declaration(typeParameters.map(getAST), (typeParameters) => run(typeParameters.map((ast) => make(ast))), annotations));
+		return makeDeclaration(typeParameters, run, annotations);
 	};
+}
+function makeDeclaration(typeParameters, run, annotations, fields) {
+	return makeSchema(new Declaration(typeParameters.map(getAST), (typeParameters) => run(typeParameters.map((ast) => makeSchema(ast))), annotations), fields);
 }
 /**
 * Creates a schema for a **non-parametric** opaque type using a type-guard
@@ -175,7 +178,7 @@ function declareConstructor() {
 * @since 3.10.0
 */
 function declare(is, annotations) {
-	return declareConstructor()([], () => (input, ast, options) => is(input) ? succeed(input) : fail(new InvalidType(ast, input, options)), annotations);
+	return makeDeclaration([], () => (input, ast, options) => is(input) ? succeed(input) : fail(new InvalidType(ast, input, options)), annotations);
 }
 /**
 * Returns a schema widened to the fully-parameterized {@link Bottom} interface,
@@ -374,12 +377,14 @@ function revealCodec(codec) {
 * @since 4.0.0
 */
 var SchemaError = class extends (/*#__PURE__*/ TaggedError$1("SchemaError")) {
+	issue;
 	[SchemaErrorTypeId] = SchemaErrorTypeId;
 	constructor(issue) {
 		const stackTraceLimit = getStackTraceLimit();
 		setStackTraceLimit(0);
 		try {
-			super({ issue });
+			super();
+			this.issue = issue;
 		} finally {
 			setStackTraceLimit(stackTraceLimit);
 		}
@@ -424,12 +429,8 @@ var SchemaError = class extends (/*#__PURE__*/ TaggedError$1("SchemaError")) {
 function isSchemaError(u) {
 	return isSchemaError$1(u);
 }
-function fromIssueEffect(self) {
-	if (effectIsExit(self)) return fromIssueExit(self);
-	return catchCause(self, (cause) => failCauseSync(() => map(cause, (issue) => new SchemaError(issue))));
-}
-function fromIssueExit(exit) {
-	return isSuccess(exit) ? exit : failCause(map(exit.cause, (issue) => new SchemaError(issue)));
+function makeSchemaError(issue) {
+	return new SchemaError(issue);
 }
 function getSchemaErrorOrThrow(cause, message) {
 	let schemaError;
@@ -446,8 +447,7 @@ function runSchemaErrorPromise(self) {
 		throw getSchemaErrorOrThrow(exit.cause, "Promise adapter can only reject schema errors");
 	});
 }
-function runSchemaErrorSync(self) {
-	const exit = runSyncExit(self);
+function runSchemaErrorSync(exit) {
 	if (isSuccess(exit)) return exit.value;
 	throw getSchemaErrorOrThrow(exit.cause, "Sync adapter can only throw schema errors");
 }
@@ -651,7 +651,7 @@ const asserts = asserts$1;
 function decodeUnknownEffect(schema, options) {
 	const parser = decodeUnknownEffect$1(schema, options);
 	return (input, options) => {
-		return fromIssueEffect(parser(input, options));
+		return mapErrorEager(parser(input, options), makeSchemaError);
 	};
 }
 /**
@@ -711,7 +711,7 @@ const decodeEffect = decodeUnknownEffect;
 function decodeUnknownExit(schema, options) {
 	const parser = decodeUnknownExit$1(schema, options);
 	return (input, options) => {
-		return fromIssueExit(parser(input, options));
+		return mapError$1(parser(input, options), makeSchemaError);
 	};
 }
 /**
@@ -834,7 +834,7 @@ const decodeOption = decodeOption$1;
 function decodeUnknownResult(schema, options) {
 	const parser = decodeUnknownResult$1(schema, options);
 	return (input, options) => {
-		return mapError$1(parser(input, options), (issue) => new SchemaError(issue));
+		return mapError$2(parser(input, options), makeSchemaError);
 	};
 }
 /**
@@ -969,7 +969,7 @@ const decodePromise = decodeUnknownPromise;
 * @since 4.0.0
 */
 function decodeUnknownSync(schema, options) {
-	const parser = decodeUnknownEffect(schema, options);
+	const parser = decodeUnknownExit(schema, options);
 	return (input, options) => {
 		return runSchemaErrorSync(parser(input, options));
 	};
@@ -1037,7 +1037,7 @@ const decodeSync = decodeUnknownSync;
 function encodeUnknownEffect(schema, options) {
 	const parser = encodeUnknownEffect$1(schema, options);
 	return (input, options) => {
-		return fromIssueEffect(parser(input, options));
+		return mapErrorEager(parser(input, options), makeSchemaError);
 	};
 }
 /**
@@ -1096,7 +1096,7 @@ const encodeEffect = encodeUnknownEffect;
 function encodeUnknownExit(schema, options) {
 	const parser = encodeUnknownExit$1(schema, options);
 	return (input, options) => {
-		return fromIssueExit(parser(input, options));
+		return mapError$1(parser(input, options), makeSchemaError);
 	};
 }
 /**
@@ -1218,7 +1218,7 @@ const encodeOption = encodeOption$1;
 function encodeUnknownResult(schema, options) {
 	const parser = encodeUnknownResult$1(schema, options);
 	return (input, options) => {
-		return mapError$1(parser(input, options), (issue) => new SchemaError(issue));
+		return mapError$2(parser(input, options), makeSchemaError);
 	};
 }
 /**
@@ -1341,7 +1341,7 @@ const encodePromise = encodeUnknownPromise;
 * @since 4.0.0
 */
 function encodeUnknownSync(schema, options) {
-	const parser = encodeUnknownEffect(schema, options);
+	const parser = encodeUnknownExit(schema, options);
 	return (input, options) => {
 		return runSchemaErrorSync(parser(input, options));
 	};
@@ -1377,14 +1377,9 @@ const encodeSync = encodeUnknownSync;
 *
 * **Details**
 *
-* This is the fundamental constructor for all schemas in the Effect Schema
-* library. It takes an AST node and wraps it in a fully-typed schema that
-* preserves all type information and provides the complete schema API.
-*
-* The `make` function is used internally to create all primitive schemas like
-* `String`, `Number`, `Boolean`, etc., as well as more complex schemas. It's
-* the bridge between the untyped AST representation and the strongly-typed
-* schema.
+* Wraps the node with the same schema methods as built-in schemas like
+* `String`, `Number` and `Boolean`. The optional object supplies additional
+* fields that are preserved when the schema is rebuilt.
 *
 * @stability stable
 * @category constructors
@@ -1424,7 +1419,7 @@ function isSchema(u) {
 * @category combinators
 * @since 4.0.0
 */
-const optionalKey = /*#__PURE__*/ lambda((schema) => make(optionalKey$1(schema.ast), { schema }));
+const optionalKey = /*#__PURE__*/ lambda((schema) => makeWrapper(optionalKey$1(schema.ast), schema));
 /**
 * Reverses `optionalKey` and returns the inner required schema.
 *
@@ -1469,9 +1464,17 @@ const requiredKey = /*#__PURE__*/ lambda((self) => self.schema);
 * @since 3.10.0
 */
 const optional = /*#__PURE__*/ lambda((self) => {
-	const schema = UndefinedOr(self);
-	return make(optional$1(self.ast), { schema });
+	const ast = optional$1(self.ast);
+	return makeLazyWrapper(ast, {
+		ast,
+		input: self,
+		make: makeOptionalUnion,
+		value: void 0
+	});
 });
+function makeOptionalUnion(ast, self) {
+	return makeUnion(replaceContext(ast, void 0), [self, Undefined]);
+}
 /**
 * Reverses `optional` and returns the inner schema.
 *
@@ -1497,7 +1500,7 @@ const required = /*#__PURE__*/ lambda((self) => self.schema.members[0]);
 * @category combinators
 * @since 4.0.0
 */
-const mutableKey = /*#__PURE__*/ lambda((schema) => make(mutableKey$1(schema.ast), { schema }));
+const mutableKey = /*#__PURE__*/ lambda((schema) => makeWrapper(mutableKey$1(schema.ast), schema));
 /**
 * Reverses `mutableKey` and returns the inner readonly schema.
 *
@@ -1519,7 +1522,7 @@ const readonlyKey = /*#__PURE__*/ lambda((self) => self.schema);
 * @category transforming
 * @since 4.0.0
 */
-const toType = /*#__PURE__*/ lambda((schema) => make(toType$1(schema.ast), { schema }));
+const toType = /*#__PURE__*/ lambda((schema) => makeWrapper(toType$1(schema.ast), schema));
 /**
 * Extracts the encoded-side schema: sets `Type` to equal the `Encoded`,
 * discarding the decoding transformation path.
@@ -1528,14 +1531,14 @@ const toType = /*#__PURE__*/ lambda((schema) => make(toType$1(schema.ast), { sch
 * @category transforming
 * @since 4.0.0
 */
-const toEncoded = /*#__PURE__*/ lambda((schema) => make(toEncoded$1(schema.ast), { schema }));
+const toEncoded = /*#__PURE__*/ lambda((schema) => makeWrapper(toEncoded$1(schema.ast), schema));
 const FlipTypeId = "~effect/Schema/flip";
 function isFlip$(schema) {
 	return hasProperty(schema, FlipTypeId) && schema[FlipTypeId] === FlipTypeId;
 }
 function flip(schema) {
 	if (isFlip$(schema)) return schema.schema.rebuild(flip$1(schema.ast));
-	return make(flip$1(schema.ast), {
+	return makeSchema(flip$1(schema.ast), {
 		[FlipTypeId]: FlipTypeId,
 		schema
 	});
@@ -1561,7 +1564,10 @@ function flip(schema) {
 * @since 3.10.0
 */
 function Literal(literal) {
-	const out = make(new Literal$1(literal), {
+	return makeLiteral(new Literal$1(literal), literal);
+}
+function makeLiteral(ast, literal) {
+	const out = makeLiteral$1(ast, {
 		literal,
 		transform(to) {
 			return out.pipe(decodeTo(Literal(to), {
@@ -1615,7 +1621,7 @@ function templateLiteralParts(parts) {
 * @since 3.10.0
 */
 function TemplateLiteral(parts) {
-	return make(new TemplateLiteral$1(templateLiteralParts(parts)), { parts });
+	return makeSchema(new TemplateLiteral$1(templateLiteralParts(parts)), { parts });
 }
 /**
 * Parses strings into typed tuples using a fixed-length tuple of template
@@ -1658,7 +1664,7 @@ function TemplateLiteral(parts) {
 * @since 3.10.0
 */
 function TemplateLiteralParser(parts) {
-	return make(templateLiteralParser(templateLiteralParts(parts)), { parts });
+	return makeSchema(templateLiteralParser(templateLiteralParts(parts)), { parts });
 }
 /**
 * Creates a schema from a TypeScript enum or an object mapping names to string or number values.
@@ -1687,7 +1693,7 @@ function TemplateLiteralParser(parts) {
 * @since 4.0.0
 */
 function Enum(enums) {
-	return make(new Enum$1(Object.keys(enums).filter((key) => typeof enums[enums[key]] !== "number").map((key) => [key, enums[key]])), { enums });
+	return makeSchema(new Enum$1(Object.keys(enums).filter((key) => typeof enums[enums[key]] !== "number").map((key) => [key, enums[key]])), { enums });
 }
 /**
 * Schema for the `never` type. Always fails validation — no value satisfies it.
@@ -1696,7 +1702,7 @@ function Enum(enums) {
 * @category schemas
 * @since 3.10.0
 */
-const Never = /*#__PURE__*/ make(never);
+const Never = /*#__PURE__*/ makeSchema(never);
 /**
 * Schema for the `any` type. Accepts any value without validation.
 *
@@ -1705,7 +1711,7 @@ const Never = /*#__PURE__*/ make(never);
 * @category schemas
 * @since 3.10.0
 */
-const Any = /*#__PURE__*/ make(any);
+const Any = /*#__PURE__*/ makeSchema(any);
 /**
 * Schema for the `unknown` type. Accepts any value without validation.
 *
@@ -1719,7 +1725,7 @@ const Any = /*#__PURE__*/ make(any);
 * @category schemas
 * @since 3.10.0
 */
-const Unknown = /*#__PURE__*/ make(unknown);
+const Unknown = /*#__PURE__*/ makeSchema(unknown);
 /**
 * Schema for the `null` literal. Validates that the input is strictly `null`.
 *
@@ -1728,7 +1734,7 @@ const Unknown = /*#__PURE__*/ make(unknown);
 * @category schemas
 * @since 3.10.0
 */
-const Null = /*#__PURE__*/ make(null_);
+const Null = /*#__PURE__*/ makeSchema(null_);
 /**
 * Schema for the `undefined` literal. Validates that the input is strictly `undefined`.
 *
@@ -1737,7 +1743,7 @@ const Null = /*#__PURE__*/ make(null_);
 * @category schemas
 * @since 3.10.0
 */
-const Undefined = /*#__PURE__*/ make(undefined_);
+const Undefined = /*#__PURE__*/ makeSchema(undefined_);
 /**
 * Schema for `string` values. Validates that the input is `typeof` `"string"`.
 *
@@ -1745,7 +1751,7 @@ const Undefined = /*#__PURE__*/ make(undefined_);
 * @category schemas
 * @since 4.0.0
 */
-const String = /*#__PURE__*/ make(string);
+const String = /*#__PURE__*/ makeSchema(string);
 /**
 * Schema for `string & {}`. Validates that the input is `typeof` `"string"`.
 *
@@ -1792,12 +1798,19 @@ const StringForLiteralAutocomplete = String;
 * - Finite numbers are serialized as numbers.
 * - Non-finite values are serialized as strings (`"NaN"`, `"Infinity"`, `"-Infinity"`).
 *
+* **Gotchas**
+*
+* JSON Schema generation describes the serialized form, so checks such as
+* `isBetween` or `isMultipleOf` on this schema are enforced when decoding but
+* do not appear in the generated JSON Schema. Add them to {@link Finite} instead
+* to include them.
+*
 * @see {@link Finite} for a schema that excludes non-finite values.
 * @stability stable
 * @category schemas
 * @since 4.0.0
 */
-const Number = /*#__PURE__*/ make(number);
+const Number = /*#__PURE__*/ makeSchema(number);
 /**
 * Schema for `boolean` values. Validates that the input is `typeof` `"boolean"`.
 *
@@ -1811,7 +1824,7 @@ const Number = /*#__PURE__*/ make(number);
 * @category schemas
 * @since 4.0.0
 */
-const Boolean = /*#__PURE__*/ make(boolean);
+const Boolean = /*#__PURE__*/ makeSchema(boolean);
 /**
 * Schema for `symbol` values. Validates that the input is `typeof` `"symbol"`.
 *
@@ -1820,7 +1833,7 @@ const Boolean = /*#__PURE__*/ make(boolean);
 * @category schemas
 * @since 4.0.0
 */
-const Symbol = /*#__PURE__*/ make(symbol);
+const Symbol = /*#__PURE__*/ makeSchema(symbol);
 /**
 * Schema for `bigint` values. Validates that the input is `typeof` `"bigint"`.
 *
@@ -1835,7 +1848,7 @@ const Symbol = /*#__PURE__*/ make(symbol);
 * @category schemas
 * @since 4.0.0
 */
-const BigInt = /*#__PURE__*/ make(bigInt);
+const BigInt = /*#__PURE__*/ makeSchema(bigInt);
 /**
 * Schema for a TypeScript `void` return value.
 *
@@ -1856,7 +1869,7 @@ const BigInt = /*#__PURE__*/ make(bigInt);
 * @category schemas
 * @since 3.10.0
 */
-const Void = /*#__PURE__*/ make(void_$1);
+const Void = /*#__PURE__*/ makeSchema(void_$1);
 /**
 * Schema for the `object` type. Validates that the input is a non-null object or function
 * (i.e. `typeof value === "object" && value !== null || typeof value === "function"`).
@@ -1865,7 +1878,7 @@ const Void = /*#__PURE__*/ make(void_$1);
 * @category schemas
 * @since 4.0.0
 */
-const ObjectKeyword = /*#__PURE__*/ make(objectKeyword);
+const ObjectKeyword = /*#__PURE__*/ makeSchema(objectKeyword);
 /**
 * Creates a schema for a specific symbol. Only that exact symbol satisfies the schema.
 *
@@ -1891,16 +1904,7 @@ const ObjectKeyword = /*#__PURE__*/ make(objectKeyword);
 * @since 4.0.0
 */
 function UniqueSymbol(symbol) {
-	return make(new UniqueSymbol$1(symbol));
-}
-function makeStruct(ast, fields) {
-	return make(ast, {
-		fields,
-		mapFields(f, options) {
-			const fields = f(this.fields);
-			return makeStruct(struct(fields, options?.unsafePreserveChecks ? this.ast.checks : void 0), fields);
-		}
-	});
+	return makeSchema(new UniqueSymbol$1(symbol));
 }
 /**
 * Defines a struct schema from a map of field schemas.
@@ -1941,7 +1945,7 @@ function makeStruct(ast, fields) {
 * @since 3.10.0
 */
 function Struct(fields) {
-	return makeStruct(struct(fields, void 0), fields);
+	return makeStruct(struct(fields), fields);
 }
 /**
 * Adds fields to a struct schema through a struct-mapping lambda.
@@ -1975,7 +1979,6 @@ function Struct(fields) {
 function fieldsAssign(fields) {
 	return lambda((struct) => struct.mapFields(assign(fields)));
 }
-const canonicalPropertyKey = (key) => typeof key === "symbol" ? key : globalThis.String(key);
 /**
 * Renames struct keys in the encoded form without changing the decoded type.
 *
@@ -2012,14 +2015,11 @@ function encodeKeys(mapping) {
 		const fields = {};
 		const appliedMapping = Object.create(null);
 		const reverseMapping = Object.create(null);
-		const seenEncodedKeys = /* @__PURE__ */ new Set();
 		for (const k of ownEnumerableKeys(self.fields)) {
 			const encoded = toEncoded(self.fields[k]);
 			const hasMapping = Object.hasOwn(mapping, k);
 			const encodedKey = hasMapping ? mapping[k] : k;
-			const canonical = canonicalPropertyKey(encodedKey);
-			if (seenEncodedKeys.has(canonical)) throw new globalThis.Error(`Duplicate encoded keys: ${formatPropertyKey(encodedKey)}`);
-			seenEncodedKeys.add(canonical);
+			if (Object.hasOwn(fields, encodedKey)) throw new globalThis.Error(`Duplicate encoded keys: ${formatPropertyKey(encodedKey)}`);
 			assignProperty(fields, encodedKey, encoded);
 			if (hasMapping) {
 				appliedMapping[k] = encodedKey;
@@ -2138,7 +2138,7 @@ function extendTo(fields, derive) {
 * @since 3.10.0
 */
 function Record(key, value) {
-	return make(record(key.ast, value.ast), {
+	return makeSchema(record(key.ast, value.ast), {
 		key,
 		value
 	});
@@ -2183,18 +2183,9 @@ function Record(key, value) {
 * @since 4.0.0
 */
 function StructWithRest(schema, records) {
-	return make(structWithRest(schema.ast, records.map(getAST)), {
+	return makeSchema(structWithRest(schema.ast, records.map(getAST)), {
 		schema,
 		records
-	});
-}
-function makeTuple(ast, elements) {
-	return make(ast, {
-		elements,
-		mapElements(f, options) {
-			const elements = f(this.elements);
-			return makeTuple(tuple(elements, options?.unsafePreserveChecks ? this.ast.checks : void 0), elements);
-		}
 	});
 }
 /**
@@ -2254,16 +2245,17 @@ function Tuple(elements) {
 * @since 4.0.0
 */
 function TupleWithRest(schema, rest) {
-	return make(tupleWithRest(schema.ast, rest.map(getAST)), {
+	return makeSchema(tupleWithRest(schema.ast, rest.map(getAST)), {
 		schema,
 		rest
 	});
 }
+const noElements = [];
 /**
 * @category constructors
 * @since 4.0.0
 */
-const ArraySchema = /*#__PURE__*/ lambda((schema) => make(new Arrays(false, [], [schema.ast]), { value: schema }));
+const ArraySchema = /*#__PURE__*/ lambda((schema) => makeArray(new Arrays(false, noElements, [schema.ast]), schema));
 /** @internal */
 function withArrayLengthConstraints(self, minimum, maximum) {
 	if (minimum !== void 0 && maximum !== void 0) return self.check(isBetweenLength(minimum, maximum));
@@ -2289,7 +2281,7 @@ function withArrayLengthConstraints(self, minimum, maximum) {
 * @category constructors
 * @since 3.10.0
 */
-const NonEmptyArray = /*#__PURE__*/ lambda((schema) => make(new Arrays(false, [schema.ast], [schema.ast]), { value: schema }));
+const NonEmptyArray = /*#__PURE__*/ lambda((schema) => makeSchema(new Arrays(false, [schema.ast], [schema.ast]), { value: schema }));
 /**
 * Creates a schema that accepts either a value decoded by `schema` or an array
 * decoded by `Schema.Array(schema)`, then returns an array.
@@ -2320,11 +2312,12 @@ const NonEmptyArray = /*#__PURE__*/ lambda((schema) => make(new Arrays(false, [s
 function ArrayEnsure(schema) {
 	const many = ArraySchema(schema);
 	const to = ArraySchema(toType(schema));
-	const one = decodeTo(Tuple([Unknown]), transform$1({
+	const one = decodeTo$1(schema.ast, tuple([Unknown]), transform$1({
 		decode: (value) => [value],
 		encode: ([value]) => value
-	}))(schema);
-	return make(Union([one, many]).pipe(decodeTo(to)).ast, {
+	}));
+	const ast = decodeTo$1(new Union$1([one, many.ast]), to.ast, passthrough$1());
+	return makeSchema(ast, {
 		from: Union([schema, many]),
 		to
 	});
@@ -2371,16 +2364,7 @@ function UniqueArray(item) {
 * @category transforming
 * @since 3.10.0
 */
-const mutable = /*#__PURE__*/ lambda((schema) => make(mutable$1(schema.ast), { schema }));
-function makeUnion(ast, members) {
-	return make(ast, {
-		members,
-		mapMembers(f, options) {
-			const members = f(this.members);
-			return makeUnion(union(members, this.ast.options, options?.unsafePreserveChecks ? this.ast.checks : void 0), members);
-		}
-	});
-}
+const mutable = /*#__PURE__*/ lambda((schema) => makeWrapper(mutable$1(schema.ast), schema));
 /**
 * Creates a union schema from a fixed-length tuple of member schemas. Members
 * are tested in order; the first match is returned.
@@ -2413,7 +2397,7 @@ function makeUnion(ast, members) {
 * @since 3.10.0
 */
 function Union(members, options) {
-	return makeUnion(union(members, options, void 0), members);
+	return makeUnion(union(members, options), members);
 }
 /**
 * Creates a union schema from a fixed-length tuple of literal values.
@@ -2439,19 +2423,18 @@ function Union(members, options) {
 */
 function Literals(literals) {
 	const members = literals.map(Literal);
-	return make(union(members, void 0, void 0), {
+	return makeSchema(union(members), {
 		literals,
 		members,
-		mapMembers(f) {
-			return Union(f(this.members));
-		},
-		pick(literals) {
-			return Literals(literals);
-		},
+		mapMembers: mapLiterals,
+		pick: Literals,
 		transform(to) {
 			return Union(members.map((member, index) => member.transform(to[index])));
 		}
 	});
+}
+function mapLiterals(f) {
+	return Union(f(this.members));
 }
 /**
 * Creates a union schema of `S | null`.
@@ -2508,7 +2491,7 @@ const NullishOr = /*#__PURE__*/ lambda((self) => Union([
 * @since 3.10.0
 */
 function suspend(f) {
-	return make(new Suspend(() => f().ast));
+	return makeSchema(new Suspend(() => f().ast));
 }
 /**
 * Attaches one or more filter checks to a schema without changing the
@@ -2550,7 +2533,7 @@ function check(...checks) {
 * @since 3.10.0
 */
 function refine(refinement, annotations) {
-	return (schema) => make(appendChecks(schema.ast, [makeFilterByGuard(refinement, annotations)]), { schema });
+	return (schema) => makeWrapper(appendChecks(schema.ast, [makeFilterByGuard(refinement, annotations)]), schema);
 }
 /**
 * Intersects a schema's output type with `Brand.Brand<B>` to prevent accidental
@@ -2578,7 +2561,7 @@ function refine(refinement, annotations) {
 * @since 3.10.0
 */
 function brand(identifier) {
-	return (schema) => make(schema.ast, {
+	return (schema) => makeSchema(schema.ast, {
 		schema,
 		identifier
 	});
@@ -2636,7 +2619,7 @@ function fromBrand(identifier, ctor) {
 * @since 4.0.0
 */
 function middlewareDecoding(decode) {
-	return (schema) => make(middlewareDecoding$1(schema.ast, new Middleware(decode, identity)), { schema });
+	return (schema) => makeWrapper(middlewareDecoding$1(schema.ast, new Middleware(decode, identity)), schema);
 }
 /**
 * Intercepts the encoding pipeline of a schema.
@@ -2668,7 +2651,7 @@ function middlewareDecoding(decode) {
 * @since 4.0.0
 */
 function middlewareEncoding(encode) {
-	return (schema) => make(middlewareEncoding$1(schema.ast, new Middleware(identity, encode)), { schema });
+	return (schema) => makeWrapper(middlewareEncoding$1(schema.ast, new Middleware(identity, encode)), schema);
 }
 /**
 * Recovers from a decoding error by providing a fallback value.
@@ -2763,7 +2746,7 @@ function catchEncodingWithContext(f) {
 }
 function decodeTo(to, transformation) {
 	return (from) => {
-		return make(decodeTo$1(from.ast, to.ast, transformation ? makeTransformation(transformation) : passthrough$1()), {
+		return makeDecodeTo(decodeTo$1(from.ast, to.ast, transformation ? makeTransformation(transformation) : passthrough$1()), {
 			from,
 			to
 		});
@@ -2914,7 +2897,7 @@ function encode(transformation) {
 * @since 3.10.0
 */
 function withConstructorDefault(defaultValue) {
-	return (schema) => make(withConstructorDefault$1(schema.ast, defaultValue), { schema });
+	return (schema) => makeWrapper(withConstructorDefault$1(schema.ast, defaultValue), schema);
 }
 function toIssueEffect(self) {
 	if (effectIsExit(self) && self._tag === "Success") return self;
@@ -2959,10 +2942,10 @@ function withDecodingDefaultKey(defaultValue, options) {
 	const fallback = mapEager(toIssueEffect(defaultValue), some);
 	const decode = transformOptionalEffect((input) => isSome(input) ? succeed(input) : fallback);
 	const encode = options?.encodingStrategy === "omit" ? omit() : passthrough();
-	return (self) => optionalKey(toEncoded(self)).pipe(decodeTo(self, {
+	return (self) => decodeTo(self, {
 		decode,
 		encode
-	}));
+	})(optionalKey(toEncoded(self)));
 }
 /**
 * Makes a struct key optional on the `Encoded` side and provides a default
@@ -2993,7 +2976,7 @@ function withDecodingDefaultKey(defaultValue, options) {
 */
 function withDecodingDefaultTypeKey(defaultValue, options) {
 	return (self) => {
-		return toType(self).pipe(withDecodingDefaultKey(defaultValue, options), encodeTo(optionalKey(self)));
+		return decodeTo(withDecodingDefaultKey(defaultValue, options)(toType(self)))(optionalKey(self));
 	};
 }
 /**
@@ -3038,10 +3021,10 @@ function withDecodingDefaultTypeKey(defaultValue, options) {
 function withDecodingDefault(defaultValue, options) {
 	const encode = options?.encodingStrategy === "omit" ? omit() : passthrough();
 	return (self) => {
-		return optional(toEncoded(self)).pipe(decodeTo(self, {
+		return decodeTo(self, {
 			decode: withDefault(toIssueEffect(defaultValue)),
 			encode
-		}));
+		})(optional(toEncoded(self)));
 	};
 }
 /**
@@ -3074,7 +3057,7 @@ function withDecodingDefault(defaultValue, options) {
 */
 function withDecodingDefaultType(defaultValue, options) {
 	return (self) => {
-		return toType(self).pipe(withDecodingDefault(defaultValue, options), encodeTo(optional(self)));
+		return decodeTo(withDecodingDefault(defaultValue, options)(toType(self)))(optional(self));
 	};
 }
 /**
@@ -3101,7 +3084,13 @@ function withDecodingDefaultType(defaultValue, options) {
 * @since 3.10.0
 */
 function tag(literal) {
-	return Literal(literal).pipe(withConstructorDefault(succeed(literal)));
+	const inner = new Literal$1(literal);
+	return makeLazyWrapper(tag$1(inner), {
+		ast: inner,
+		input: literal,
+		make: makeLiteral,
+		value: void 0
+	});
 }
 /**
 * Creates a literal `_tag` schema that is omitted from encoded output.
@@ -3230,68 +3219,64 @@ function TaggedStruct(value, fields) {
 */
 function toTaggedUnion(tag) {
 	return (self) => {
-		const cases = {};
-		const discriminants = [];
-		const discriminantKeys = /* @__PURE__ */ new Set();
-		const guards = {};
-		const isAnyOf = (keys) => (value) => keys.includes(value[tag]);
-		walk(self);
-		return Object.assign(self, {
-			tag,
-			cases,
-			discriminants,
-			isAnyOf,
-			guards,
-			match,
-			matchOrElse
-		});
-		function walk(schema) {
-			const ast = schema.ast;
-			if (isUnion(ast) && "members" in schema && globalThis.Array.isArray(schema.members) && schema.members.every(isSchema)) return schema.members.forEach(walk);
-			const sentinels = collectSentinels(ast);
-			if (sentinels.length > 0) {
-				const literal = sentinels.find((s) => s.key === tag)?.literal;
-				if (isPropertyKey(literal)) {
-					const key = typeof literal === "number" ? globalThis.String(literal) : literal;
-					if (discriminantKeys.has(key)) throw new globalThis.Error(`Duplicate discriminant: ${globalThis.String(literal)}`);
-					discriminantKeys.add(key);
-					discriminants.push(literal);
-					assignProperty(cases, literal, schema);
-					assignProperty(guards, literal, is$1(toType(schema)));
-					return;
-				}
-			}
-			throw new globalThis.Error("No literal or unique symbol found");
-		}
-		function match() {
-			if (arguments.length === 1) {
-				const cases = arguments[0];
-				return function(value) {
-					const key = value[tag];
-					return (Object.hasOwn(cases, key) ? cases[key] : void 0)(value);
-				};
-			}
-			const value = arguments[0];
-			const cases = arguments[1];
-			const key = value[tag];
-			return (Object.hasOwn(cases, key) ? cases[key] : void 0)(value);
-		}
-		function matchOrElse() {
-			if (arguments.length === 2) {
-				const cases = arguments[0];
-				const orElse = arguments[1];
-				return function(value) {
-					const key = value[tag];
-					return (Object.hasOwn(cases, key) ? cases[key] ?? orElse : orElse)(value);
-				};
-			}
-			const value = arguments[0];
-			const cases = arguments[1];
-			const orElse = arguments[2];
-			const key = value[tag];
-			return (Object.hasOwn(cases, key) ? cases[key] ?? orElse : orElse)(value);
-		}
+		return Object.assign(self, taggedUnionInfo(tag, self.members, {}, []));
 	};
+}
+function taggedUnionInfo(tag, members, cases, discriminants) {
+	const guards = {};
+	const isAnyOf = (keys) => (value) => keys.includes(value[tag]);
+	members.forEach(walk);
+	return discriminants ? {
+		tag,
+		cases,
+		discriminants,
+		isAnyOf,
+		guards,
+		match,
+		matchOrElse
+	} : {
+		tag,
+		cases,
+		isAnyOf,
+		guards,
+		match,
+		matchOrElse
+	};
+	function walk(schema) {
+		const ast = schema.ast;
+		if (isUnion(ast) && "members" in schema && globalThis.Array.isArray(schema.members) && schema.members.every(isSchema)) return schema.members.forEach(walk);
+		const literal = collectSentinels(ast).find((s) => s.key === tag)?.literal;
+		if (!isPropertyKey(literal)) throw new globalThis.Error("No literal or unique symbol found");
+		if (Object.hasOwn(guards, literal)) throw new globalThis.Error(`Duplicate discriminant: ${globalThis.String(literal)}`);
+		if (discriminants) {
+			discriminants.push(literal);
+			assignProperty(cases, literal, schema);
+		}
+		let guard;
+		assignProperty(guards, literal, (input) => {
+			guard ??= makeIs(toType$1(ast));
+			return guard(input);
+		});
+	}
+	function match() {
+		if (arguments.length === 1) {
+			const cases = arguments[0];
+			return (value) => matchTag(value, tag, cases);
+		}
+		return matchTag(arguments[0], tag, arguments[1]);
+	}
+	function matchOrElse() {
+		if (arguments.length === 2) {
+			const cases = arguments[0];
+			const orElse = arguments[1];
+			return (value) => matchTag(value, tag, cases, orElse);
+		}
+		return matchTag(arguments[0], tag, arguments[1], arguments[2]);
+	}
+}
+function matchTag(value, tag, cases, orElse) {
+	const key = value[tag];
+	return (Object.hasOwn(cases, key) ? cases[key] ?? orElse : orElse)(value);
 }
 /**
 * Builds a discriminated union from a record of field sets, one per variant.
@@ -3329,16 +3314,8 @@ function TaggedUnion(casesByTag) {
 		assignProperty(cases, key, member);
 		members.push(member);
 	}
-	const union = Union(members);
-	const { tag, guards, isAnyOf, match, matchOrElse } = toTaggedUnion("_tag")(union);
-	return make(union.ast, {
-		tag,
-		cases,
-		isAnyOf,
-		guards,
-		match,
-		matchOrElse
-	});
+	const ast = union(members);
+	return makeSchema(ast, taggedUnionInfo("_tag", members, cases));
 }
 /**
 * Wraps a struct schema so that its decoded `Type` becomes a nominally distinct type `Self`.
@@ -3461,6 +3438,9 @@ function link() {
 * @since 4.0.0
 */
 const makeFilter = makeFilter$1;
+function makeFilterByPredicate(predicate, annotations) {
+	return new Filter((input, _, options) => fromBoolean(predicate(input), input, options), annotations);
+}
 /**
 * Groups multiple checks into a single {@link SchemaAST.FilterGroup}, applying
 * optional shared annotations to the group as a whole.
@@ -3494,7 +3474,7 @@ const TRIMMED_PATTERN = "^\\S[\\s\\S]*\\S$|^\\S$|^$";
 */
 function isTrimmed(annotations) {
 	const regExp = new globalThis.RegExp(TRIMMED_PATTERN);
-	return makeFilter((s) => s.trim() === s, {
+	return makeFilterByPredicate((s) => s.trim() === s, {
 		expected: "a string with no leading or trailing whitespace",
 		representation: {
 			id: "effect/schema/isTrimmed",
@@ -3776,7 +3756,7 @@ function isAscii(annotations) {
 function isBase64(annotations) {
 	const pattern = "^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$";
 	const regExp = /^[0-9a-zA-Z+/]*={0,2}$/;
-	return makeFilter((s) => s.length % 4 === 0 && regExp.test(s), {
+	return makeFilterByPredicate((s) => s.length % 4 === 0 && regExp.test(s), {
 		expected: "a base64 encoded string",
 		representation: {
 			id: "effect/schema/isBase64",
@@ -3813,7 +3793,7 @@ function isBase64(annotations) {
 function isBase64Url(annotations) {
 	const pattern = "^([0-9a-zA-Z-_]{4})*(([0-9a-zA-Z-_]{2}(==)?)|([0-9a-zA-Z-_]{3}(=)?))?$";
 	const regExp = /^[0-9a-zA-Z-_]*={0,2}$/;
-	return makeFilter((s) => regExp.test(s) && (s.endsWith("=") ? s.length % 4 === 0 : s.length % 4 !== 1), {
+	return makeFilterByPredicate((s) => regExp.test(s) && (s.endsWith("=") ? s.length % 4 === 0 : s.length % 4 !== 1), {
 		expected: "a base64url encoded string",
 		representation: {
 			id: "effect/schema/isBase64Url",
@@ -3849,7 +3829,7 @@ function isStartingWith(startsWith, annotations) {
 	const formatted = JSON.stringify(startsWith);
 	const regExp = new globalThis.RegExp(`^${escape(startsWith)}`);
 	const jsonSchemaLiteral = startsWith.replace(/[\uD800-\uDBFF]$/, "");
-	return makeFilter((s) => s.startsWith(startsWith), {
+	return makeFilterByPredicate((s) => s.startsWith(startsWith), {
 		expected: `a string starting with ${formatted}`,
 		representation: {
 			id: "effect/schema/isStartingWith",
@@ -3880,7 +3860,7 @@ function isEndingWith(endsWith, annotations) {
 	const formatted = JSON.stringify(endsWith);
 	const regExp = new globalThis.RegExp(`${escape(endsWith)}$`);
 	const jsonSchemaLiteral = endsWith.replace(/^[\uDC00-\uDFFF]/, "");
-	return makeFilter((s) => s.endsWith(endsWith), {
+	return makeFilterByPredicate((s) => s.endsWith(endsWith), {
 		expected: `a string ending with ${formatted}`,
 		representation: {
 			id: "effect/schema/isEndingWith",
@@ -3912,7 +3892,7 @@ function isIncluding(includes, annotations) {
 	const formatted = JSON.stringify(includes);
 	const regExp = new globalThis.RegExp(escape(includes));
 	const jsonSchemaLiteral = includes.replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g, "");
-	return makeFilter((s) => s.includes(includes), {
+	return makeFilterByPredicate((s) => s.includes(includes), {
 		expected: `a string including ${formatted}`,
 		representation: {
 			id: "effect/schema/isIncluding",
@@ -3942,7 +3922,7 @@ const UPPERCASED_PATTERN = "^[^a-z]*$";
 */
 function isUppercased(annotations) {
 	const regExp = new globalThis.RegExp(UPPERCASED_PATTERN);
-	return makeFilter((s) => s.toUpperCase() === s, {
+	return makeFilterByPredicate((s) => s.toUpperCase() === s, {
 		expected: "a string with all characters in uppercase",
 		representation: {
 			id: "effect/schema/isUppercased",
@@ -3972,7 +3952,7 @@ const LOWERCASED_PATTERN = "^[^A-Z]*$";
 */
 function isLowercased(annotations) {
 	const regExp = new globalThis.RegExp(LOWERCASED_PATTERN);
-	return makeFilter((s) => s.toLowerCase() === s, {
+	return makeFilterByPredicate((s) => s.toLowerCase() === s, {
 		expected: "a string with all characters in lowercase",
 		representation: {
 			id: "effect/schema/isLowercased",
@@ -4001,7 +3981,7 @@ const CAPITALIZED_PATTERN = "^(?:[^a-z][\\s\\S]*)?$";
 * @since 4.0.0
 */
 function isCapitalized(annotations) {
-	return makeFilter((s) => {
+	return makeFilterByPredicate((s) => {
 		const [first = ""] = s;
 		return first.toUpperCase() === first;
 	}, {
@@ -4033,7 +4013,7 @@ const UNCAPITALIZED_PATTERN = "^(?:[^A-Z][\\s\\S]*)?$";
 * @since 4.0.0
 */
 function isUncapitalized(annotations) {
-	return makeFilter((s) => {
+	return makeFilterByPredicate((s) => {
 		const [first = ""] = s;
 		return first.toLowerCase() === first;
 	}, {
@@ -4057,7 +4037,7 @@ function isUncapitalized(annotations) {
 * @category schemas
 * @since 3.10.0
 */
-const Finite = /*#__PURE__*/ make(finite);
+const Finite = /*#__PURE__*/ makeSchema(finite);
 /**
 * Validates that a number is finite (not `Infinity`, `-Infinity`, or `NaN`).
 *
@@ -4089,7 +4069,7 @@ function makeIsGreaterThan(options) {
 	const gt = isGreaterThan$1(options.order);
 	const formatter = options.formatter ?? format$1;
 	return (exclusiveMinimum, annotations) => {
-		return makeFilter((input) => gt(input, exclusiveMinimum), {
+		return makeFilterByPredicate((input) => gt(input, exclusiveMinimum), {
 			expected: `a value greater than ${formatter(exclusiveMinimum)}`,
 			arbitraryConstraint: {
 				order: options.order,
@@ -4113,7 +4093,7 @@ function makeIsGreaterThanOrEqualTo(options) {
 	const gte = isGreaterThanOrEqualTo$1(options.order);
 	const formatter = options.formatter ?? format$1;
 	return (minimum, annotations) => {
-		return makeFilter((input) => gte(input, minimum), {
+		return makeFilterByPredicate((input) => gte(input, minimum), {
 			expected: `a value greater than or equal to ${formatter(minimum)}`,
 			arbitraryConstraint: {
 				order: options.order,
@@ -4136,7 +4116,7 @@ function makeIsLessThan(options) {
 	const lt = isLessThan$1(options.order);
 	const formatter = options.formatter ?? format$1;
 	return (exclusiveMaximum, annotations) => {
-		return makeFilter((input) => lt(input, exclusiveMaximum), {
+		return makeFilterByPredicate((input) => lt(input, exclusiveMaximum), {
 			expected: `a value less than ${formatter(exclusiveMaximum)}`,
 			arbitraryConstraint: {
 				order: options.order,
@@ -4160,7 +4140,7 @@ function makeIsLessThanOrEqualTo(options) {
 	const lte = isLessThanOrEqualTo$1(options.order);
 	const formatter = options.formatter ?? format$1;
 	return (maximum, annotations) => {
-		return makeFilter((input) => lte(input, maximum), {
+		return makeFilterByPredicate((input) => lte(input, maximum), {
 			expected: `a value less than or equal to ${formatter(maximum)}`,
 			arbitraryConstraint: {
 				order: options.order,
@@ -4188,7 +4168,7 @@ function makeIsBetween(deriveOptions) {
 	return (options, annotations) => {
 		const gte = options.exclusiveMinimum ? greaterThan : greaterThanOrEqualTo;
 		const lte = options.exclusiveMaximum ? lessThan : lessThanOrEqualTo;
-		return makeFilter((input) => gte(input, options.minimum) && lte(input, options.maximum), {
+		return makeFilterByPredicate((input) => gte(input, options.minimum) && lte(input, options.maximum), {
 			expected: `a value between ${formatter(options.minimum)}${options.exclusiveMinimum ? " (excluded)" : ""} and ${formatter(options.maximum)}${options.exclusiveMaximum ? " (excluded)" : ""}`,
 			arbitraryConstraint: {
 				order: deriveOptions.order,
@@ -4212,9 +4192,8 @@ function makeIsBetween(deriveOptions) {
 */
 function makeIsMultipleOf(options) {
 	return (divisor, annotations) => {
-		const formatter = options.formatter ?? format$1;
-		return makeFilter((input) => options.remainder(input, divisor) === options.zero, {
-			expected: `a value that is a multiple of ${formatter(divisor)}`,
+		return makeFilterByPredicate((input) => options.remainder(input, divisor) === options.zero, {
+			expected: `a value that is a multiple of ${(options.formatter ?? format$1)(divisor)}`,
 			...options.annotate?.(divisor),
 			...annotations
 		});
@@ -4243,15 +4222,19 @@ function encodeNumberPayload(number) {
 * @category validation
 * @since 4.0.0
 */
-const isGreaterThan = /*#__PURE__*/ makeIsGreaterThan({
-	order: Number$1,
-	annotate: (exclusiveMinimum) => ({
-		representation: {
-			id: "effect/schema/isGreaterThan",
-			payload: { exclusiveMinimum: encodeNumberPayload(exclusiveMinimum) }
-		},
-		toJsonSchema: () => ({ exclusiveMinimum })
-	})
+const isGreaterThan = (exclusiveMinimum, annotations) => new Filter((input, _, options) => fromBoolean(Number$1(input, exclusiveMinimum) === 1, input, options), {
+	expected: `a value greater than ${exclusiveMinimum}`,
+	arbitraryConstraint: {
+		order: Number$1,
+		minimum: exclusiveMinimum,
+		exclusiveMinimum: true
+	},
+	representation: {
+		id: "effect/schema/isGreaterThan",
+		payload: { exclusiveMinimum: encodeNumberPayload(exclusiveMinimum) }
+	},
+	toJsonSchema: () => ({ exclusiveMinimum }),
+	...annotations
 });
 /**
 * Validates that a number is greater than or equal to the specified value
@@ -4272,15 +4255,18 @@ const isGreaterThan = /*#__PURE__*/ makeIsGreaterThan({
 * @category validation
 * @since 4.0.0
 */
-const isGreaterThanOrEqualTo = /*#__PURE__*/ makeIsGreaterThanOrEqualTo({
-	order: Number$1,
-	annotate: (minimum) => ({
-		representation: {
-			id: "effect/schema/isGreaterThanOrEqualTo",
-			payload: { minimum: encodeNumberPayload(minimum) }
-		},
-		toJsonSchema: () => ({ minimum })
-	})
+const isGreaterThanOrEqualTo = (minimum, annotations) => new Filter((input, _, options) => fromBoolean(Number$1(input, minimum) !== -1, input, options), {
+	expected: `a value greater than or equal to ${minimum}`,
+	arbitraryConstraint: {
+		order: Number$1,
+		minimum
+	},
+	representation: {
+		id: "effect/schema/isGreaterThanOrEqualTo",
+		payload: { minimum: encodeNumberPayload(minimum) }
+	},
+	toJsonSchema: () => ({ minimum }),
+	...annotations
 });
 /**
 * Validates that a number is less than the specified value (exclusive).
@@ -4301,15 +4287,19 @@ const isGreaterThanOrEqualTo = /*#__PURE__*/ makeIsGreaterThanOrEqualTo({
 * @category validation
 * @since 4.0.0
 */
-const isLessThan = /*#__PURE__*/ makeIsLessThan({
-	order: Number$1,
-	annotate: (exclusiveMaximum) => ({
-		representation: {
-			id: "effect/schema/isLessThan",
-			payload: { exclusiveMaximum: encodeNumberPayload(exclusiveMaximum) }
-		},
-		toJsonSchema: () => ({ exclusiveMaximum })
-	})
+const isLessThan = (exclusiveMaximum, annotations) => new Filter((input, _, options) => fromBoolean(Number$1(input, exclusiveMaximum) === -1, input, options), {
+	expected: `a value less than ${exclusiveMaximum}`,
+	arbitraryConstraint: {
+		order: Number$1,
+		maximum: exclusiveMaximum,
+		exclusiveMaximum: true
+	},
+	representation: {
+		id: "effect/schema/isLessThan",
+		payload: { exclusiveMaximum: encodeNumberPayload(exclusiveMaximum) }
+	},
+	toJsonSchema: () => ({ exclusiveMaximum }),
+	...annotations
 });
 /**
 * Validates that a number is less than or equal to the specified value
@@ -4330,15 +4320,18 @@ const isLessThan = /*#__PURE__*/ makeIsLessThan({
 * @category validation
 * @since 4.0.0
 */
-const isLessThanOrEqualTo = /*#__PURE__*/ makeIsLessThanOrEqualTo({
-	order: Number$1,
-	annotate: (maximum) => ({
-		representation: {
-			id: "effect/schema/isLessThanOrEqualTo",
-			payload: { maximum: encodeNumberPayload(maximum) }
-		},
-		toJsonSchema: () => ({ maximum })
-	})
+const isLessThanOrEqualTo = (maximum, annotations) => new Filter((input, _, options) => fromBoolean(Number$1(input, maximum) !== 1, input, options), {
+	expected: `a value less than or equal to ${maximum}`,
+	arbitraryConstraint: {
+		order: Number$1,
+		maximum
+	},
+	representation: {
+		id: "effect/schema/isLessThanOrEqualTo",
+		payload: { maximum: encodeNumberPayload(maximum) }
+	},
+	toJsonSchema: () => ({ maximum }),
+	...annotations
 });
 /**
 * Validates that a number is within a specified range. The range boundaries can
@@ -4364,6 +4357,7 @@ const isLessThanOrEqualTo = /*#__PURE__*/ makeIsLessThanOrEqualTo({
 */
 const isBetween = /*#__PURE__*/ makeIsBetween({
 	order: Number$1,
+	formatter: globalThis.String,
 	annotate: (options) => {
 		const exclusiveMinimum = options.exclusiveMinimum ? true : void 0;
 		const exclusiveMaximum = options.exclusiveMaximum ? true : void 0;
@@ -4406,7 +4400,7 @@ const isBetween = /*#__PURE__*/ makeIsBetween({
 function isMultipleOf(divisor, annotations) {
 	if (!globalThis.Number.isFinite(divisor) || divisor === 0) throw new globalThis.RangeError(`Expected a finite non-zero number, got ${globalThis.String(divisor)}`);
 	divisor = globalThis.Math.abs(divisor);
-	return makeFilter((input) => remainder(input, divisor) === 0, {
+	return makeFilterByPredicate((input) => remainder(input, divisor) === 0, {
 		expected: `a value that is a multiple of ${divisor}`,
 		representation: {
 			id: "effect/schema/isMultipleOf",
@@ -4436,7 +4430,7 @@ function isMultipleOf(divisor, annotations) {
 * @since 4.0.0
 */
 function isInt(annotations) {
-	return makeFilter((n) => globalThis.Number.isSafeInteger(n), {
+	return makeFilterByPredicate(globalThis.Number.isSafeInteger, {
 		expected: "an integer",
 		representation: {
 			id: "effect/schema/isInt",
@@ -4860,7 +4854,7 @@ function isMinLength(minLength, annotations) {
 	return makeIsMinLength(minLength, Math.ceil(minLength / 2), annotations);
 }
 function makeIsMinLength(minLength, minCodePoints, annotations) {
-	return makeFilter((input) => input.length >= minLength, {
+	return new Filter((input, _, options) => fromBoolean(input.length >= minLength, input, options), {
 		expected: `a value with a length of at least ${minLength}`,
 		representation: {
 			id: "effect/schema/isMinLength",
@@ -4923,7 +4917,7 @@ function isNonEmpty(annotations) {
 */
 function isMaxLength(maxLength, annotations) {
 	maxLength = normalizeCardinality(maxLength);
-	return makeFilter((input) => input.length <= maxLength, {
+	return new Filter((input, _, options) => fromBoolean(input.length <= maxLength, input, options), {
 		expected: `a value with a length of at most ${maxLength}`,
 		representation: {
 			id: "effect/schema/isMaxLength",
@@ -4965,7 +4959,7 @@ function isMaxLength(maxLength, annotations) {
 function isBetweenLength(minimum, maximum, annotations) {
 	minimum = normalizeCardinality(minimum);
 	maximum = normalizeCardinality(maximum);
-	return makeFilter((input) => input.length >= minimum && input.length <= maximum, {
+	return makeFilterByPredicate((input) => input.length >= minimum && input.length <= maximum, {
 		expected: minimum === maximum ? `a value with a length of ${minimum}` : `a value with a length between ${minimum} and ${maximum}`,
 		representation: {
 			id: "effect/schema/isBetweenLength",
@@ -5021,7 +5015,7 @@ function isBetweenLength(minimum, maximum, annotations) {
 */
 function isMinCodePoints(minCodePoints, annotations) {
 	minCodePoints = normalizeCardinality(minCodePoints);
-	return makeFilter((input) => countCodePointsUpTo(input, minCodePoints) >= minCodePoints, {
+	return makeFilterByPredicate((input) => countCodePointsUpTo(input, minCodePoints) >= minCodePoints, {
 		expected: `a string with at least ${minCodePoints} code points`,
 		representation: {
 			id: "effect/schema/isMinCodePoints",
@@ -5056,7 +5050,7 @@ function isMinCodePoints(minCodePoints, annotations) {
 */
 function isMaxCodePoints(maxCodePoints, annotations) {
 	maxCodePoints = normalizeCardinality(maxCodePoints);
-	return makeFilter((input) => countCodePointsUpTo(input, maxCodePoints + 1) <= maxCodePoints, {
+	return makeFilterByPredicate((input) => countCodePointsUpTo(input, maxCodePoints + 1) <= maxCodePoints, {
 		expected: `a string with at most ${maxCodePoints} code points`,
 		representation: {
 			id: "effect/schema/isMaxCodePoints",
@@ -5092,7 +5086,7 @@ function isMaxCodePoints(maxCodePoints, annotations) {
 function isBetweenCodePoints(minimum, maximum, annotations) {
 	minimum = normalizeCardinality(minimum);
 	maximum = normalizeCardinality(maximum);
-	return makeFilter((input) => {
+	return makeFilterByPredicate((input) => {
 		const count = countCodePointsUpTo(input, maximum + 1);
 		return count >= minimum && count <= maximum;
 	}, {
@@ -5145,7 +5139,7 @@ function normalizeCardinality(value) {
 */
 function isMinSize(minSize, annotations) {
 	minSize = normalizeCardinality(minSize);
-	return makeFilter((input) => input.size >= minSize, {
+	return makeFilterByPredicate((input) => input.size >= minSize, {
 		expected: `a value with a size of at least ${minSize}`,
 		representation: {
 			id: "effect/schema/isMinSize",
@@ -5180,7 +5174,7 @@ function isMinSize(minSize, annotations) {
 */
 function isMaxSize(maxSize, annotations) {
 	maxSize = normalizeCardinality(maxSize);
-	return makeFilter((input) => input.size <= maxSize, {
+	return makeFilterByPredicate((input) => input.size <= maxSize, {
 		expected: `a value with a size of at most ${maxSize}`,
 		representation: {
 			id: "effect/schema/isMaxSize",
@@ -5216,7 +5210,7 @@ function isMaxSize(maxSize, annotations) {
 function isBetweenSize(minimum, maximum, annotations) {
 	minimum = normalizeCardinality(minimum);
 	maximum = normalizeCardinality(maximum);
-	return makeFilter((input) => input.size >= minimum && input.size <= maximum, {
+	return makeFilterByPredicate((input) => input.size >= minimum && input.size <= maximum, {
 		expected: minimum === maximum ? `a value with a size of ${minimum}` : `a value with a size between ${minimum} and ${maximum}`,
 		representation: {
 			id: "effect/schema/isBetweenSize",
@@ -5259,7 +5253,7 @@ function isBetweenSize(minimum, maximum, annotations) {
 */
 function isMinProperties(minProperties, annotations) {
 	minProperties = normalizeCardinality(minProperties);
-	return makeFilter((input) => ownEnumerableKeys(input).length >= minProperties, {
+	return makeFilterByPredicate((input) => ownEnumerableKeys(input).length >= minProperties, {
 		expected: `a value with at least ${minProperties === 1 ? "1 entry" : `${minProperties} entries`}`,
 		representation: {
 			id: "effect/schema/isMinProperties",
@@ -5296,7 +5290,7 @@ function isMinProperties(minProperties, annotations) {
 */
 function isMaxProperties(maxProperties, annotations) {
 	maxProperties = normalizeCardinality(maxProperties);
-	return makeFilter((input) => ownEnumerableKeys(input).length <= maxProperties, {
+	return makeFilterByPredicate((input) => ownEnumerableKeys(input).length <= maxProperties, {
 		expected: `a value with at most ${maxProperties === 1 ? "1 entry" : `${maxProperties} entries`}`,
 		representation: {
 			id: "effect/schema/isMaxProperties",
@@ -5334,7 +5328,7 @@ function isMaxProperties(maxProperties, annotations) {
 function isBetweenProperties(minimum, maximum, annotations) {
 	minimum = normalizeCardinality(minimum);
 	maximum = normalizeCardinality(maximum);
-	return makeFilter((input) => {
+	return makeFilterByPredicate((input) => {
 		const size = ownEnumerableKeys(input).length;
 		return size >= minimum && size <= maximum;
 	}, {
@@ -5381,9 +5375,9 @@ function isBetweenProperties(minimum, maximum, annotations) {
 * @since 4.0.0
 */
 function isPropertyNames(keySchema, annotations) {
-	const propertyNames = toEncoded(keySchema);
-	const parser = _issue(propertyNames.ast);
-	return makeFilter((input, ast, options) => {
+	const propertyNames = toEncoded$1(keySchema.ast);
+	const parser = _issue(propertyNames);
+	return new Filter((input, ast, options) => {
 		const keys = ownEnumerableKeys(input);
 		const issues = [];
 		for (const key of keys) {
@@ -5393,14 +5387,13 @@ function isPropertyNames(keySchema, annotations) {
 				if (options.errors === "first") break;
 			}
 		}
-		if (isArrayNonEmpty(issues)) return new Composite(ast, issues, input, options);
-		return true;
+		return isArrayNonEmpty(issues) ? new Composite(ast, issues, input, options) : void 0;
 	}, {
 		expected: "an object with property names matching the schema",
 		representation: {
 			id: "effect/schema/isPropertyNames",
 			payload: null,
-			schemas: [propertyNames.ast]
+			schemas: [propertyNames]
 		},
 		toJsonSchema: ({ schemas, type }) => type === "object" ? { propertyNames: schemas[0] } : [{ propertyNames: schemas[0] }, true],
 		[STRUCTURAL_ANNOTATION_KEY]: true,
@@ -5424,7 +5417,7 @@ function isPropertyNames(keySchema, annotations) {
 * @since 4.0.0
 */
 function isUnique(annotations) {
-	return makeFilter((input) => dedupe(input).length === input.length, {
+	return makeFilterByPredicate((input) => dedupe(input).length === input.length, {
 		expected: "an array with unique items",
 		representation: {
 			id: "effect/schema/isUnique",
@@ -5452,7 +5445,7 @@ function isUnique(annotations) {
 * @since 4.0.0
 */
 function isUniqueKey(annotations) {
-	return makeFilter((input) => dedupe(input.map(([key]) => key)).length === input.length, {
+	return makeFilterByPredicate((input) => dedupe(input.map(([key]) => key)).length === input.length, {
 		expected: "an array with unique keys",
 		representation: {
 			id: "effect/schema/isUniqueKey",
@@ -5597,7 +5590,7 @@ function Defect(options) {
 * @since 3.10.0
 */
 function ReadonlyMap(key, value) {
-	const schema = declareConstructor()([key, value], ([key, value]) => {
+	return makeDeclaration([key, value], ([key, value]) => {
 		const array = ArraySchema(Tuple([key, value]));
 		return (input, ast, options) => {
 			if (input instanceof globalThis.Map) return mapBothEager(decodeUnknownEffect$1(array)([...input], options), {
@@ -5616,8 +5609,7 @@ function ReadonlyMap(key, value) {
 			decode: (entries) => new globalThis.Map(entries),
 			encode: (map) => [...map.entries()]
 		}))
-	});
-	return make(schema.ast, {
+	}, {
 		key,
 		value
 	});
@@ -5630,7 +5622,7 @@ function ReadonlyMap(key, value) {
 * @since 3.10.0
 */
 function ReadonlySet(value) {
-	const schema = declareConstructor()([value], ([value]) => {
+	return makeDeclaration([value], ([value]) => {
 		const array = ArraySchema(value);
 		return (input, ast, options) => {
 			if (input instanceof globalThis.Set) return mapBothEager(decodeUnknownEffect$1(array)([...input], options), {
@@ -5649,8 +5641,7 @@ function ReadonlySet(value) {
 			decode: (values) => new globalThis.Set(values),
 			encode: (set) => [...set.values()]
 		}))
-	});
-	return make(schema.ast, { value });
+	}, { value });
 }
 /**
 * Schema for JavaScript `RegExp` objects.
@@ -5663,7 +5654,7 @@ function ReadonlySet(value) {
 * @category schemas
 * @since 4.0.0
 */
-const RegExp = /*#__PURE__*/ instanceOf(globalThis.RegExp, {
+const RegExp = /*#__PURE__*/ declare((u) => u instanceof globalThis.RegExp, {
 	representation: {
 		id: "effect/schema/RegExp",
 		payload: null
@@ -5697,7 +5688,7 @@ const URLString = /*#__PURE__*/ String.annotate({ expected: "a string that will 
 * @category schemas
 * @since 4.0.0
 */
-const URL = /*#__PURE__*/ instanceOf(globalThis.URL, {
+const URL = /*#__PURE__*/ declare((u) => u instanceof globalThis.URL, {
 	representation: {
 		id: "effect/schema/URL",
 		payload: null
@@ -5864,7 +5855,7 @@ const UnknownFromJsonString = /*#__PURE__*/ fromJsonString(Unknown);
 * @category schemas
 * @since 4.0.0
 */
-const File = /*#__PURE__*/ instanceOf(globalThis.File, {
+const File = /*#__PURE__*/ declare((u) => u instanceof globalThis.File, {
 	representation: {
 		id: "effect/schema/File",
 		payload: null
@@ -6041,7 +6032,7 @@ function fromFormData(schema) {
 * @category schemas
 * @since 4.0.0
 */
-const URLSearchParams = /*#__PURE__*/ instanceOf(globalThis.URLSearchParams, {
+const URLSearchParams = /*#__PURE__*/ declare((u) => u instanceof globalThis.URLSearchParams, {
 	representation: {
 		id: "effect/schema/URLSearchParams",
 		payload: null
@@ -6198,7 +6189,7 @@ const FiniteFromString = /*#__PURE__*/ String.annotate({ expected: "a string tha
 * @category schemas
 * @since 4.0.0
 */
-const BigIntFromString = /*#__PURE__*/ make(bigIntString).pipe(/*#__PURE__*/ decodeTo(BigInt, bigintFromString));
+const BigIntFromString = /*#__PURE__*/ makeSchema(bigIntString).pipe(/*#__PURE__*/ decodeTo(BigInt, bigintFromString));
 /**
 * Schema for strings that contains no leading or trailing whitespaces.
 *
@@ -6380,7 +6371,7 @@ const Base64String = /*#__PURE__*/ String.annotate({
 * @category schemas
 * @since 4.0.0
 */
-const Uint8Array = /*#__PURE__*/ instanceOf(globalThis.Uint8Array, {
+const Uint8Array = /*#__PURE__*/ declare((u) => u instanceof globalThis.Uint8Array, {
 	representation: {
 		id: "effect/schema/Uint8Array",
 		payload: null
@@ -6727,7 +6718,7 @@ const ByteSizeFromNumber = /*#__PURE__*/ Number.pipe(/*#__PURE__*/ decodeTo(Byte
 * @since 4.0.0
 */
 function CauseReason(error, defect) {
-	const schema = declareConstructor()([error, defect], ([error, defect]) => (input, ast, options) => {
+	return makeDeclaration([error, defect], ([error, defect]) => (input, ast, options) => {
 		if (!isReason(input)) return fail(new InvalidType(ast, input, options));
 		switch (input._tag) {
 			case "Fail": return mapBothEager(decodeUnknownEffect$1(error)(input.error, options), {
@@ -6784,8 +6775,7 @@ function CauseReason(error, defect) {
 				}
 			}
 		}))
-	});
-	return make(schema.ast, {
+	}, {
 		error,
 		defect
 	});
@@ -6813,7 +6803,7 @@ function CauseReason(error, defect) {
 * @since 3.10.0
 */
 function Cause(error, defect) {
-	const schema = declareConstructor()([error, defect], ([error, defect]) => {
+	return makeDeclaration([error, defect], ([error, defect]) => {
 		const failures = ArraySchema(CauseReason(error, defect));
 		return (input, ast, options) => {
 			if (!isCause(input)) return fail(new InvalidType(ast, input, options));
@@ -6832,8 +6822,7 @@ function Cause(error, defect) {
 			decode: fromReasons,
 			encode: ({ reasons: failures }) => failures
 		}))
-	});
-	return make(schema.ast, {
+	}, {
 		error,
 		defect
 	});
@@ -6852,7 +6841,7 @@ function chunkLink(values) {
 * @since 3.10.0
 */
 function Chunk(value) {
-	const schema = declareConstructor()([value], ([value]) => {
+	return makeDeclaration([value], ([value]) => {
 		const values = ArraySchema(value);
 		return (input, ast, options) => {
 			if (isChunk(input)) return mapBothEager(decodeUnknownEffect$1(values)(fromIterable(input), options), {
@@ -6870,8 +6859,7 @@ function Chunk(value) {
 		toCodec: ([value]) => chunkLink(ArraySchema(value)),
 		toCodecArbitrary: ({ constraint, typeParameters: [value] }) => chunkLink(withArrayLengthConstraints(ArraySchema(value), constraint?.minLength, constraint?.maxLength)),
 		toEquivalence: ([value]) => makeEquivalence(value)
-	});
-	return make(schema.ast, { value });
+	}, { value });
 }
 function dateTimeUtcFromInput() {
 	return transformEffect((input, options) => {
@@ -7703,7 +7691,7 @@ const SocketAddress = /*#__PURE__*/ declare(isSocketAddress, { identifier: "Sock
 * @category schemas
 * @since 4.0.0
 */
-const DomainName = /*#__PURE__*/ String.check(makeFilter(isDomainName, { expected: "a normalized domain name" })).pipe(brand("~effect/net/Host/DomainName")).annotate({ identifier: "DomainName" });
+const DomainName = /*#__PURE__*/ String.check(makeFilterByPredicate(isDomainName, { expected: "a normalized domain name" })).pipe(brand("~effect/net/Host/DomainName")).annotate({ identifier: "DomainName" });
 /**
 * Schema for DNS domain names decoded from strings, normalizing case and
 * converting internationalized names to their ASCII form.
@@ -7720,7 +7708,7 @@ const DomainNameFromString = /*#__PURE__*/ netAddressFromString(DomainName, doma
 * @category schemas
 * @since 4.0.0
 */
-const ScopedIpv6Literal = /*#__PURE__*/ String.check(makeFilter(isScopedIpv6Literal, { expected: "a canonical scoped IPv6 literal" })).pipe(brand("~effect/net/NetAddress/ScopedIpv6Literal")).annotate({ identifier: "ScopedIpv6Literal" });
+const ScopedIpv6Literal = /*#__PURE__*/ String.check(makeFilterByPredicate(isScopedIpv6Literal, { expected: "a canonical scoped IPv6 literal" })).pipe(brand("~effect/net/NetAddress/ScopedIpv6Literal")).annotate({ identifier: "ScopedIpv6Literal" });
 /**
 * Schema for scoped IPv6 literals decoded from strings, normalizing the address
 * and numeric zones.
@@ -8719,7 +8707,7 @@ const KeyWrapPrivateKeyFromFormat = (format, algorithm, options) => cryptoKeyFro
 * @since 3.10.0
 */
 function Exit(value, error, defect) {
-	const schema = declareConstructor()([
+	return makeDeclaration([
 		value,
 		error,
 		defect
@@ -8760,8 +8748,7 @@ function Exit(value, error, defect) {
 				cause: exit.cause
 			}
 		}))
-	});
-	return make(schema.ast, {
+	}, {
 		value,
 		error,
 		defect
@@ -8867,7 +8854,7 @@ function graphToArbitrary(type, node, edge) {
 	}));
 }
 function Graph(type, node, edge) {
-	const schema = declareConstructor()([node, edge], ([node, edge]) => {
+	return makeDeclaration([node, edge], ([node, edge]) => {
 		const encoded = graphEncodedSchema(type, node, edge);
 		return (input, ast, options) => {
 			if (!isGraph(input) || input.mutable || input.type !== type) return fail(new InvalidType(ast, input, options));
@@ -8885,8 +8872,7 @@ function Graph(type, node, edge) {
 		})),
 		toCodecArbitrary: ({ typeParameters: [node, edge] }) => graphToArbitrary(type, node, edge),
 		toEquivalence: ([node, edge]) => graphToEquivalence(node, edge)
-	});
-	return make(schema.ast, {
+	}, {
 		type,
 		node,
 		edge
@@ -8906,7 +8892,7 @@ function hashMapLink(entries) {
 * @since 3.10.0
 */
 function HashMap(key, value) {
-	const schema = declareConstructor()([key, value], ([key, value]) => {
+	return makeDeclaration([key, value], ([key, value]) => {
 		const entries = ArraySchema(Tuple([key, value]));
 		return (input, ast, options) => {
 			if (isHashMap(input)) return mapBothEager(decodeUnknownEffect$1(entries)(toEntries(input), options), {
@@ -8924,8 +8910,7 @@ function HashMap(key, value) {
 		toCodec: ([key, value]) => hashMapLink(ArraySchema(Tuple([key, value]))),
 		toCodecArbitrary: ({ constraint, typeParameters: [key, value] }) => hashMapLink(withArrayLengthConstraints(ArraySchema(Tuple([key, value])).check(isUniqueKey()), constraint?.minSize, constraint?.maxSize)),
 		toEquivalence: ([key, value]) => makeCompareMap(key, value)
-	});
-	return make(schema.ast, {
+	}, {
 		key,
 		value
 	});
@@ -8944,7 +8929,7 @@ function hashSetLink(values) {
 * @since 3.10.0
 */
 function HashSet(value) {
-	const schema = declareConstructor()([value], ([value]) => {
+	return makeDeclaration([value], ([value]) => {
 		const values = ArraySchema(value);
 		return (input, ast, options) => {
 			if (isHashSet(input)) return mapBothEager(decodeUnknownEffect$1(values)(fromIterable(input), options), {
@@ -8962,8 +8947,7 @@ function HashSet(value) {
 		toCodec: ([value]) => hashSetLink(ArraySchema(value)),
 		toCodecArbitrary: ({ constraint, typeParameters: [value] }) => hashSetLink(withArrayLengthConstraints(ArraySchema(value).check(isUnique()), constraint?.minSize, constraint?.maxSize)),
 		toEquivalence: ([value]) => makeCompareSet(value)
-	});
-	return make(schema.ast, { value });
+	}, { value });
 }
 /**
 * Schema for `Option<A>` values.
@@ -8973,15 +8957,21 @@ function HashSet(value) {
 * @since 3.10.0
 */
 function Option(value) {
-	const schema = declareConstructor()([value], ([value]) => (input, ast, options) => {
-		if (isOption(input)) {
-			if (isNone(input)) return succeedNone;
-			return mapBothEager(decodeUnknownEffect$1(value)(input.value, options), {
-				onSuccess: some,
-				onFailure: (issue) => makeCompositeAtKey(ast, "value", issue, input, options)
-			});
-		}
-		return fail(new InvalidType(ast, input, options));
+	return makeSchema(makeOptionAST(value.ast), { value });
+}
+function makeOptionAST(child, encoding) {
+	return new Declaration([child], ([field]) => {
+		const value = makeSchema(field);
+		return (input, ast, options) => {
+			if (isOption(input)) {
+				if (isNone(input)) return succeedNone;
+				return mapBothEager(decodeUnknownEffect$1(value)(input.value, options), {
+					onSuccess: some,
+					onFailure: (issue) => makeCompositeAtKey(ast, "value", issue, input, options)
+				});
+			}
+			return fail(new InvalidType(ast, input, options));
+		};
 	}, {
 		representation: {
 			id: "effect/schema/Option",
@@ -8998,9 +8988,25 @@ function Option(value) {
 				value: o.value
 			} : { _tag: "None" }
 		}))
-	});
-	return make(schema.ast, { value });
+	}, void 0, encoding);
 }
+function optionFrom(schema, from, transformation) {
+	const ast = makeOptionAST(toType$1(schema.ast), [new Link(from.ast, transformation)]);
+	return makeLazyTo(ast, {
+		from,
+		ast,
+		input: schema,
+		make: makeValueTarget,
+		value: void 0
+	});
+}
+function makeValueTarget(ast, schema) {
+	return makeSchema(getContextOwner(ast), { value: makeWrapper(ast.typeParameters[0], schema) });
+}
+let optionFromNullOr;
+let optionFromUndefinedOr;
+let optionFromOptionalKey;
+let optionFromOptional;
 /**
 * Decodes a nullable, required value `T` to a required `Option<T>` value.
 *
@@ -9014,7 +9020,7 @@ function Option(value) {
 * @since 3.10.0
 */
 function OptionFromNullOr(schema) {
-	return NullOr(schema).pipe(decodeTo(Option(toType(schema)), optionFromNullOr()));
+	return optionFrom(schema, NullOr(schema), optionFromNullOr ??= optionFromNullOr$1());
 }
 /**
 * Decodes a required value that may be `undefined` to a required `Option<T>`
@@ -9030,7 +9036,7 @@ function OptionFromNullOr(schema) {
 * @since 3.10.0
 */
 function OptionFromUndefinedOr(schema) {
-	return UndefinedOr(schema).pipe(decodeTo(Option(toType(schema)), optionFromUndefinedOr()));
+	return optionFrom(schema, UndefinedOr(schema), optionFromUndefinedOr ??= optionFromUndefinedOr$1());
 }
 /**
 * Decodes a nullish value `T` to a required `Option<T>` value.
@@ -9047,7 +9053,7 @@ function OptionFromUndefinedOr(schema) {
 * @since 3.10.0
 */
 function OptionFromNullishOr(schema, options) {
-	return NullishOr(schema).pipe(decodeTo(Option(toType(schema)), optionFromNullishOr(options)));
+	return optionFrom(schema, NullishOr(schema), optionFromNullishOr(options));
 }
 /**
 * Schema for HTTP cookie values.
@@ -9140,7 +9146,7 @@ const Headers = /*#__PURE__*/ declare(isHeaders, {
 */
 const RetryAfter = /*#__PURE__*/ Union([/*#__PURE__*/ Struct({
 	_tag: /*#__PURE__*/ tag("Duration"),
-	duration: /*#__PURE__*/ Duration.check(/*#__PURE__*/ makeFilter((d) => isFinite$1(d) && !isNegative(d), { expected: "a finite, non-negative duration" }))
+	duration: /*#__PURE__*/ Duration.check(/*#__PURE__*/ makeFilterByPredicate((d) => isFinite$1(d) && !isNegative(d), { expected: "a finite, non-negative duration" }))
 }), /*#__PURE__*/ Struct({
 	_tag: /*#__PURE__*/ tag("DateTime"),
 	dateTime: DateTimeUtc
@@ -9318,7 +9324,7 @@ const RecordFromUrlParams = /*#__PURE__*/ UrlParams.pipe(/*#__PURE__*/ decodeTo(
 * @since 4.0.0
 */
 function OptionFromOptionalKey(schema) {
-	return optionalKey(schema).pipe(decodeTo(Option(toType(schema)), optionFromOptionalKey()));
+	return optionFrom(schema, optionalKey(schema), optionFromOptionalKey ??= optionFromOptionalKey$1());
 }
 /**
 * Decodes an optional or `undefined` value `A` to a required `Option<A>`
@@ -9335,7 +9341,7 @@ function OptionFromOptionalKey(schema) {
 * @since 4.0.0
 */
 function OptionFromOptional(schema) {
-	return optional(schema).pipe(decodeTo(Option(toType(schema)), optionFromOptional()));
+	return optionFrom(schema, optional(schema), optionFromOptional ??= optionFromOptional$1());
 }
 /**
 * Decodes an optional or `null` or `undefined` value `A` to a required `Option<A>`
@@ -9355,10 +9361,10 @@ function OptionFromOptional(schema) {
 function OptionFromOptionalNullOr(schema, options) {
 	const onNoneEncoding = options === void 0 ? "omit" : options.onNoneEncoding;
 	const noneValue = onNoneEncoding === null ? null : void 0;
-	return optional(NullOr(schema)).pipe(decodeTo(Option(toType(schema)), transformOptional({
+	return optionFrom(schema, optional(NullOr(schema)), transformOptional({
 		decode: (oe) => oe.pipe(filter(isNotNullish), some),
 		encode: onNoneEncoding === "omit" ? flatten : (ot) => some(getOrElse(flatten(ot), () => noneValue))
-	})));
+	}));
 }
 /**
 * Schema for `Redacted` values, which hide their contents from inspection.
@@ -9381,38 +9387,42 @@ function OptionFromOptionalNullOr(schema, options) {
 * @category schemas
 * @since 3.10.0
 */
-function Redacted(value$3, options) {
+function Redacted(value, options) {
+	return makeSchema(makeRedactedAST(value.ast, options), { value });
+}
+function makeRedactedAST(child, options, encoding) {
 	const label = typeof options?.label === "string" ? options.label : void 0;
 	const disallowJsonEncode = options?.disallowJsonEncode === true;
-	const normalizedOptions = label !== void 0 ? disallowJsonEncode ? {
-		label,
-		disallowJsonEncode: true
-	} : { label } : disallowJsonEncode ? { disallowJsonEncode: true } : void 0;
-	const decodeLabel = label !== void 0 ? decodeUnknownEffect$1(Literal(label)) : void 0;
-	const schema = declareConstructor()([value$3], ([value$2]) => (input, ast, poptions) => {
-		if (isRedacted(input)) {
-			const label = decodeLabel !== void 0 ? mapErrorEager(decodeLabel(input.label, poptions), (issue) => new Pointer(["label"], issue)) : void_;
-			return flatMapEager(label, () => mapBothEager(decodeUnknownEffect$1(value$2)(value(input), poptions), {
-				onSuccess: (value) => make$4(value, { label: input.label }),
-				onFailure: () => {
-					return new Composite(ast, [new Pointer(["value"], new InvalidValue(void 0, input, poptions))], input, poptions);
-				}
-			}));
-		}
-		return fail(new InvalidType(ast, input, poptions));
+	return new Declaration([child], ([field]) => {
+		const decodeValue = run(field);
+		const decodeLabel = label !== void 0 ? run(new Literal$1(label)) : void 0;
+		return (input, ast, poptions) => {
+			if (isRedacted(input)) {
+				const checkLabel = decodeLabel !== void 0 ? mapErrorEager(decodeLabel(input.label, poptions), (issue) => new Pointer(["label"], issue)) : void_;
+				return flatMapEager(checkLabel, () => mapBothEager(decodeValue(value(input), poptions), {
+					onSuccess: (value) => make$4(value, { label: input.label }),
+					onFailure: () => {
+						return new Composite(ast, [new Pointer(["value"], new InvalidValue(void 0, input, poptions))], input, poptions);
+					}
+				}));
+			}
+			return fail(new InvalidType(ast, input, poptions));
+		};
 	}, {
 		representation: {
 			id: "effect/schema/Redacted",
-			payload: normalizedOptions ?? null
+			payload: (label !== void 0 ? disallowJsonEncode ? {
+				label,
+				disallowJsonEncode: true
+			} : { label } : disallowJsonEncode ? { disallowJsonEncode: true } : void 0) ?? null
 		},
 		expected: "Redacted",
-		toCodecJson: ([value$4]) => link()(value$4, {
+		toCodecJson: ([value$2]) => link()(value$2, {
 			decode: transform((e) => make$4(e, { label })),
 			encode: disallowJsonEncode ? forbidden((oe) => "Cannot serialize Redacted" + (isSome(oe) && typeof oe.value.label === "string" ? ` with label: "${oe.value.label}"` : "")) : transform(value)
 		}),
 		toEquivalence: ([value]) => makeEquivalence$1(value)
-	});
-	return make(schema.ast, { value: value$3 });
+	}, void 0, encoding);
 }
 /**
 * Decodes a value and wraps it in `Redacted<A>`. Unlike {@link Redacted} which
@@ -9425,13 +9435,21 @@ function Redacted(value$3, options) {
 * @since 4.0.0
 */
 function RedactedFromValue(value$1, options) {
-	return decodeTo(Redacted(toType(value$1), {
-		label: options?.label,
-		disallowJsonEncode: options?.disallowEncode
-	}), {
+	const transformation = makeTransformation({
 		decode: transform((t) => make$4(t, { label: options?.label })),
 		encode: options?.disallowEncode ? forbidden((oe) => "Cannot encode Redacted" + (isSome(oe) && typeof oe.value.label === "string" ? ` with label: "${oe.value.label}"` : "")) : transform(value)
-	})(value$1);
+	});
+	const ast = makeRedactedAST(toType$1(value$1.ast), {
+		label: options?.label,
+		disallowJsonEncode: options?.disallowEncode
+	}, [new Link(value$1.ast, transformation)]);
+	return makeLazyTo(ast, {
+		from: value$1,
+		ast,
+		input: value$1,
+		make: makeValueTarget,
+		value: void 0
+	});
 }
 /**
 * Schema for `Result<A, E>` values.
@@ -9441,7 +9459,7 @@ function RedactedFromValue(value$1, options) {
 * @since 4.0.0
 */
 function Result(success, failure) {
-	const schema = declareConstructor()([success, failure], ([success, failure]) => (input, ast, options) => {
+	return makeDeclaration([success, failure], ([success, failure]) => (input, ast, options) => {
 		if (!isResult(input)) return fail(new InvalidType(ast, input, options));
 		switch (input._tag) {
 			case "Success": return mapBothEager(decodeEffect$1(success)(input.success, options), {
@@ -9475,8 +9493,7 @@ function Result(success, failure) {
 				failure: r.failure
 			}
 		}))
-	});
-	return make(schema.ast, {
+	}, {
 		success,
 		failure
 	});
@@ -9587,8 +9604,19 @@ const SemVerRangeFromString = /*#__PURE__*/ SemVerRangeString.pipe(/*#__PURE__*/
 const immerable = /*#__PURE__*/ globalThis.Symbol.for("immer-draftable");
 const payloadToken = {};
 function makeClass(Inherited, identifier, struct$1, annotations, proto) {
-	const getClassSchema = getClassSchemaFactory(struct$1, identifier, annotations);
-	const ClassTypeId = getClassTypeId(identifier);
+	const ClassTypeId = `~effect/Schema/Class/${identifier}`;
+	let node;
+	let schema;
+	function getClassAST(self) {
+		return node ??= makeClassAST(self, struct$1, identifier, ClassTypeId, annotations);
+	}
+	function getClassSchema(self) {
+		const ast = getClassAST(self);
+		return schema ??= makeDecodeTo(ast, {
+			from: struct$1,
+			to: makeSchema(getContextOwner(ast))
+		});
+	}
 	const out = class extends Inherited {
 		constructor(...[input, options]) {
 			const payload = options?.["~payload"];
@@ -9610,7 +9638,7 @@ function makeClass(Inherited, identifier, struct$1, annotations, proto) {
 		static identifier = identifier;
 		static fields = struct$1.fields;
 		static get ast() {
-			return getClassSchema(this).ast;
+			return getClassAST(this);
 		}
 		static pipe() {
 			return pipeArguments(this, arguments);
@@ -9619,7 +9647,7 @@ function makeClass(Inherited, identifier, struct$1, annotations, proto) {
 			return getClassSchema(this).rebuild(ast);
 		}
 		static make(input, options) {
-			return makeClassSync(toType$1(getClassSchema(this).ast), input ?? {}, options, (fields) => makeClassTrusted(this, fields));
+			return makeClassSync(toType$1(getClassAST(this)), input ?? {}, options, (fields) => makeClassTrusted(this, fields));
 		}
 		static makeOption(input, options) {
 			return makeOption(getClassSchema(this))(input ?? {}, options);
@@ -9638,20 +9666,20 @@ function makeClass(Inherited, identifier, struct$1, annotations, proto) {
 		}
 		static extend(identifier) {
 			return (schema, annotations) => {
-				const extension = isStruct(schema) ? schema : Struct(schema);
+				const isStructExtension = isStruct(schema);
 				const fields = {
 					...struct$1.fields,
-					...extension.fields
+					...isStructExtension ? schema.fields : schema
 				};
 				const ast = struct(fields, struct$1.ast.checks, { identifier });
-				return makeClass(this, identifier, makeStruct(appendChecks(ast, extension.ast.checks), fields), annotations, proto);
+				return makeClass(this, identifier, makeStruct(isStructExtension ? appendChecks(ast, schema.ast.checks) : ast, fields), annotations, proto);
 			};
 		}
 		static mapFields(f, options) {
 			return struct$1.mapFields(f, options);
 		}
 	};
-	if (proto !== void 0) Object.assign(out.prototype, proto(identifier));
+	Object.defineProperties(out.prototype, proto(identifier));
 	return out;
 }
 /**
@@ -9669,31 +9697,23 @@ function makeClassTrusted(self, fields) {
 function getClassTransformation(self) {
 	return new Transformation(transform((input) => makeClassTrusted(self, input)), passthrough());
 }
-function getClassTypeId(identifier) {
-	return `~effect/Schema/Class/${identifier}`;
-}
-function getClassSchemaFactory(from, identifier, annotations) {
-	let memo;
-	return (self) => {
-		if (memo !== void 0) return memo;
-		const ClassTypeId = getClassTypeId(identifier);
-		const isClassValue = (input) => input instanceof self || hasProperty(input, ClassTypeId);
-		const transformation = getClassTransformation(self);
-		return memo = decodeTo(make(new Declaration([from.ast], () => (input, ast, options) => {
-			return isClassValue(input) ? succeed(input) : fail(new InvalidType(ast, input, options));
-		}, {
-			identifier,
-			[CONSTRUCTOR_ANNOTATION_KEY]: ([from]) => ({
-				isConstructed: isClassValue,
-				link: new Link(from, transformation)
-			}),
-			toCodec: ([from]) => new Link(from.ast, transformation),
-			toEquivalence: ([from]) => from,
-			toFormatter: ([from]) => (t) => `${self.identifier}(${from(t)})`,
-			[SENTINELS_ANNOTATION_KEY]: collectSentinels(from.ast),
-			...annotations
-		})), transformation)(from);
-	};
+function makeClassAST(self, from, identifier, ClassTypeId, annotations) {
+	const isClassValue = (input) => input instanceof self || hasProperty(input, ClassTypeId);
+	const transformation = getClassTransformation(self);
+	return new Declaration([from.ast], () => (input, ast, options) => {
+		return isClassValue(input) ? succeed(input) : fail(new InvalidType(ast, input, options));
+	}, {
+		identifier,
+		[CONSTRUCTOR_ANNOTATION_KEY]: ([from]) => ({
+			isConstructed: isClassValue,
+			link: new Link(from, transformation)
+		}),
+		toCodec: ([from]) => new Link(from.ast, transformation),
+		toEquivalence: ([from]) => from,
+		toFormatter: ([from]) => (t) => `${self.identifier}(${from(t)})`,
+		[SENTINELS_ANNOTATION_KEY]: collectSentinels(from.ast),
+		...annotations
+	}, void 0, [new Link(from.ast, transformation)]);
 }
 function isStruct(schema) {
 	return isSchema(schema);
@@ -9776,8 +9796,12 @@ function isStruct(schema) {
 */
 const Class = (identifier) => (schema, annotations) => {
 	const struct = isStruct(schema) ? schema : Struct(schema);
-	return makeClass(Class$1, identifier, struct, annotations, (identifier) => ({ toString() {
-		return `${identifier}(${format$1({ ...this })})`;
+	return makeClass(Class$1, identifier, struct, annotations, (identifier) => ({ toString: {
+		value() {
+			return `${identifier}(${format$1({ ...this })})`;
+		},
+		writable: true,
+		configurable: true
 	} }));
 };
 /**
@@ -9848,7 +9872,11 @@ const TaggedClass = (identifier) => {
 */
 const Error = (identifier) => (schema, annotations) => {
 	const struct = isStruct(schema) ? schema : Struct(schema);
-	return makeClass(Error$1, identifier, struct, annotations, (identifier) => ({ name: identifier }));
+	return makeClass(Error$1, identifier, struct, annotations, (identifier) => ({ name: {
+		value: identifier,
+		writable: true,
+		configurable: true
+	} }));
 };
 /**
 * Defines a schema-backed yieldable error class with an automatically populated
@@ -10306,7 +10334,7 @@ function toIsoFocus(schema) {
 */
 function overrideToCodecIso(to, transformation) {
 	return (schema) => {
-		return make(annotate$1(schema.ast, { toCodecIso: () => new Link(to.ast, makeTransformation(transformation)) }), { schema });
+		return makeWrapper(annotate$1(schema.ast, { toCodecIso: () => new Link(to.ast, makeTransformation(transformation)) }), schema);
 	};
 }
 /**
@@ -10367,7 +10395,7 @@ function Tree(node) {
 * @category schemas
 * @since 4.0.0
 */
-const Json = /*#__PURE__*/ make(Json$1);
+const Json = /*#__PURE__*/ makeSchema(Json$1);
 /**
 * Schema for readonly string-keyed records whose values are JSON-compatible.
 *
@@ -10404,7 +10432,7 @@ const JsonError = /*#__PURE__*/ Struct({
 * @category schemas
 * @since 4.0.0
 */
-const MutableJson = /*#__PURE__*/ make(MutableJson$1);
+const MutableJson = /*#__PURE__*/ makeSchema(MutableJson$1);
 /**
 * Resolves the typed annotations from a schema. The term "resolve" (rather
 * than "get") reflects the lookup strategy: if the schema has checks, the

@@ -132,7 +132,12 @@ export interface SchemaStore<S extends Schema.Constraint> {
     readonly isEmpty: Effect.Effect<boolean, KeyValueStoreError>;
 }
 
-export declare const toSchemaStore: <S extends Schema.Constraint>(self: KeyValueStore, schema: S) => SchemaStore<S>;
+export declare const toSchemaStore: {
+    
+    <S extends Schema.Constraint>(schema: S): (self: KeyValueStore) => SchemaStore<S>;
+    
+    <S extends Schema.Constraint>(self: KeyValueStore, schema: S): SchemaStore<S>;
+};
 
 export declare const layerStorage: (evaluate: LazyArg<Storage>) => Layer.Layer<KeyValueStore>;
 export {};

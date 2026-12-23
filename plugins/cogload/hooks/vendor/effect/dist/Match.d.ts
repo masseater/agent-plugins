@@ -261,12 +261,17 @@ export declare namespace Types {
         readonly _tag: "Only";
         readonly _X: X;
     }
+    type ExcludeMatched<I, X> = I extends X ? I extends Required<I> ? never : [OmitOptional<I>] extends [X] ? never : [ExtendsMember<I, X>] extends [never] ? I : never : I;
+    type OmitOptional<A> = {
+        [K in keyof A as {} extends Pick<A, K> ? never : K]: A[K];
+    };
+    type ExtendsMember<A, X> = X extends unknown ? [A] extends [X] ? true : never : never;
     
-    type AddWithout<A, X> = [A] extends [Without<infer WX>] ? Without<X | WX> : [A] extends [Only<infer OX>] ? Only<Exclude<OX, X>> : never;
+    type AddWithout<A, X> = [A] extends [Without<infer WX>] ? Without<X | WX> : [A] extends [Only<infer OX>] ? Only<ExcludeMatched<OX, X>> : never;
     
-    type AddOnly<A, X> = [A] extends [Without<infer WX>] ? [X] extends [WX] ? never : Only<X> : [A] extends [Only<infer OX>] ? [X] extends [OX] ? Only<X> : never : never;
+    type AddOnly<A, X> = [A] extends [Without<infer WX>] ? [ExcludeMatched<X, WX>] extends [never] ? never : Only<X> : [A] extends [Only<infer OX>] ? [X] extends [OX] ? Only<X> : never : never;
     
-    type ApplyFilters<I, A> = A extends Only<infer X> ? X : A extends Without<infer X> ? Exclude<I, X> : never;
+    type ApplyFilters<I, A> = A extends Only<infer X> ? X : A extends Without<infer X> ? ExcludeMatched<I, X> : never;
     
     type Tags<D extends string, P> = P extends Record<D, infer X> ? X : never;
     

@@ -83,9 +83,9 @@ const Prototype = { pipe() {
 * @category constructors
 * @since 3.15.0
 */
-const Class = /*#__PURE__*/ function() {
-	function PipeableBase() {}
-	PipeableBase.prototype = Prototype;
-	return PipeableBase;
-}();
+const Class = class {
+	pipe() {
+		return pipeArguments(this, arguments);
+	}
+};
 export { Class, Prototype, pipeArguments };

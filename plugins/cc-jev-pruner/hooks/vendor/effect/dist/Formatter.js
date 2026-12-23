@@ -45,6 +45,13 @@ import { getRedacted, redact, symbolRedactable } from "./Redactable.js";
 *   `"\t"`). Defaults to `0` (compact).
 * - `ignoreToString` — skip calling `toString()`. Defaults to `false`.
 *
+* **Gotchas**
+*
+* When called synchronously from a `toString` method that
+* {@link formatDiagnostic} is rendering, `format` continues that traversal
+* instead of starting its own: the output follows the diagnostic rules and
+* limits, `ignoreToString` is honored, and `space` is ignored.
+*
 * **Example** (Formatting compact output)
 *
 * ```ts import.meta.vitest
@@ -72,6 +79,7 @@ import { getRedacted, redact, symbolRedactable } from "./Redactable.js";
 * Formatter.format(obj) // => "{\"name\":\"loop\",\"self\":[Circular]}"
 * ```
 *
+* @see {@link formatDiagnostic}
 * @see {@link formatJson}
 * @see {@link Formatter}
 * @stability stable
@@ -79,6 +87,7 @@ import { getRedacted, redact, symbolRedactable } from "./Redactable.js";
 * @since 2.0.0
 */
 function format(input, options) {
+	if (activeDiagnostic) return activeDiagnostic(input, options?.ignoreToString === true);
 	const space = options?.space ?? 0;
 	const ancestors = /* @__PURE__ */ new WeakSet();
 	const gap = !space ? "" : typeof space === "number" ? " ".repeat(space) : space;
@@ -104,7 +113,7 @@ function format(input, options) {
 	}
 	function recurUnsafe(v, d = 0) {
 		if (typeof v === "string") return JSON.stringify(v);
-		if (typeof v === "number" || v == null || typeof v === "boolean" || typeof v === "symbol") return String(v);
+		if (typeof v === "number" || v == null || typeof v === "boolean" || typeof v === "symbol") return Object.is(v, -0) ? "-0" : String(v);
 		if (typeof v === "bigint") return String(v) + "n";
 		if (typeof v === "object" || typeof v === "function") {
 			if (ancestors.has(v)) return CIRCULAR;
@@ -134,6 +143,7 @@ function format(input, options) {
 	}
 	return recur(input, 0);
 }
+let activeDiagnostic;
 const CIRCULAR = "[Circular]";
 /**
 * @internal

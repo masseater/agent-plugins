@@ -97,22 +97,8 @@ const findFirst = /*#__PURE__*/ dual(2, (self, f) => {
 * @category filtering
 * @since 2.0.0
 */
-const filter = /*#__PURE__*/ dual(2, (self, predicate) => ({ [Symbol.iterator]() {
-	const iterator = self[Symbol.iterator]();
+const filter = /*#__PURE__*/ dual(2, (self, predicate) => ({ *[Symbol.iterator]() {
 	let i = 0;
-	return { next() {
-		let result = iterator.next();
-		while (!result.done) {
-			if (predicate(result.value, i++)) return {
-				done: false,
-				value: result.value
-			};
-			result = iterator.next();
-		}
-		return {
-			done: true,
-			value: void 0
-		};
-	} };
+	for (const a of self) if (predicate(a, i++)) yield a;
 } }));
 export { filter, findFirst };

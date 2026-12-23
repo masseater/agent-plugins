@@ -225,9 +225,8 @@ declare const SchemaError_base: new <A extends Record<string, any> = {}>(args: i
     readonly _tag: "SchemaError";
 } & Readonly<A>;
 
-export declare class SchemaError extends SchemaError_base<{
+export declare class SchemaError extends SchemaError_base {
     readonly issue: SchemaIssue.Issue;
-}> {
     readonly [SchemaErrorTypeId]: typeof SchemaErrorTypeId;
     constructor(issue: SchemaIssue.Issue);
     get message(): string;
@@ -3135,6 +3134,7 @@ export declare namespace Annotations {
     }
     
     interface Filter extends Augment, FilterCodeGenerationAnnotations {
+        
         readonly representation?: SchemaRepresentation.CheckRepresentationAnnotation<SchemaAST.AST> | undefined;
         
         readonly toJsonSchema?: SchemaRepresentation.ToJsonSchema.Check | undefined;

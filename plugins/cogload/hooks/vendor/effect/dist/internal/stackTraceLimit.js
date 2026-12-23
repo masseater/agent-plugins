@@ -9,7 +9,7 @@ const isStackTraceLimitWritable = () => {
 	if (desc === void 0) return Object.isExtensible(Error);
 	return Object.hasOwn(desc, "writable") ? desc.writable === true : desc.set !== void 0;
 };
-const canWriteStackTraceLimit = /*#__PURE__*/ isStackTraceLimitWritable();
+let canWriteStackTraceLimit = /*#__PURE__*/ isStackTraceLimitWritable();
 /**
 * Get the current `Error.stackTraceLimit` value.
 * Returns `undefined` if the property doesn't exist.
@@ -26,6 +26,10 @@ const getStackTraceLimit = () => Error.stackTraceLimit;
 * @internal
 */
 const setStackTraceLimit = (value) => {
-	if (canWriteStackTraceLimit) Error.stackTraceLimit = value;
+	if (canWriteStackTraceLimit) try {
+		Error.stackTraceLimit = value;
+	} catch {
+		canWriteStackTraceLimit = false;
+	}
 };
 export { getStackTraceLimit, isStackTraceLimitWritable, setStackTraceLimit };

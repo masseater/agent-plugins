@@ -83,7 +83,7 @@ export declare const unjoinedDefects: {
     }): Effect.Effect<ReadonlyArray<UnjoinedDefect>>;
 };
 
-export declare const settle: (self: FiberDiagnostics) => Effect.Effect<void>;
+export declare const settle: (self: FiberDiagnostics) => Effect.Effect<boolean>;
 
 export declare const watch: {
     

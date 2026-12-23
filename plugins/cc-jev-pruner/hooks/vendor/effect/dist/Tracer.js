@@ -91,8 +91,10 @@ const make = (options) => options;
 * **Details**
 *
 * When enabled on fiber or span annotations, new spans are created as
-* non-propagating no-op spans and disabled spans are skipped when deriving a
-* parent span.
+* non-propagating no-op spans. Disabled spans are skipped when deriving a parent
+* span, including when passed as an explicit `parent`: the new span attaches to
+* the nearest propagating ancestor. If there is none, the tracer receives no
+* parent for the new span.
 *
 * **Example** (Disabling span propagation)
 *

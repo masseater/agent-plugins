@@ -21,7 +21,7 @@ const getAllObjectKeys = (obj) => {
 		for (const key of errorSiteKeys) if (!Object.prototype.propertyIsEnumerable.call(obj, key)) keys.delete(key);
 	}
 	let current = proto;
-	while (current !== null && current !== Object.prototype) {
+	while (current !== null && current !== Object.prototype && !(typeof current === "function" && Object.getOwnPropertyDescriptor(current, "caller")?.get)) {
 		for (const key of ownKeys(current)) keys.add(key);
 		current = Object.getPrototypeOf(current);
 	}
@@ -30,19 +30,32 @@ const getAllObjectKeys = (obj) => {
 };
 /** @internal */
 const byReferenceInstances = /*#__PURE__*/ new WeakSet();
+const iteratorPrototype = /*#__PURE__*/ Object.getPrototypeOf(/*#__PURE__*/ Object.getPrototypeOf(/*#__PURE__*/ [][Symbol.iterator]()));
+const asyncIteratorPrototype = /*#__PURE__*/ Object.getPrototypeOf(/*#__PURE__*/ Object.getPrototypeOf(async function* () {}.prototype));
 /**
-* DOM nodes and ranges compare and hash by reference: walking their properties
-* traverses the document and can throw. `Node.prototype` owns `DOCUMENT_NODE`
-* and `nodeType` in every realm. Browsers tag `AbstractRange.prototype` (the
-* base of `Range` and `StaticRange`); happy-dom's `Range.prototype` instead owns
-* `compareBoundaryPoints` and `startOffset`. Only own descriptors are read, so
-* no getter runs.
+* Returns the key an object compares and hashes by when a property walk can't
+* see its state, or `undefined` to walk its properties:
+*
+* - the object itself for DOM nodes and ranges (walking them traverses the
+*   document and can throw), `Headers`, `FormData`, and iterators that
+*   inherit from `Iterator.prototype` or `AsyncIterator.prototype` (single-use
+*   cursors whose position usually lives in internal slots or closures);
+* - the serialized string for `URLSearchParams`.
+*
+* Only own prototype descriptors are read, so no getter runs and no web global
+* is needed. `Node.prototype` owns `DOCUMENT_NODE` and `nodeType` in every
+* realm. Browsers tag `AbstractRange.prototype`; happy-dom's
+* `Range.prototype` instead owns `compareBoundaryPoints` and `startOffset`.
 *
 * @internal
 */
-const isDomReference = (u) => {
-	for (let p = Object.getPrototypeOf(u); p !== null; p = Object.getPrototypeOf(p)) if (Object.hasOwn(p, "DOCUMENT_NODE") && Object.hasOwn(p, "nodeType") || Object.getOwnPropertyDescriptor(p, Symbol.toStringTag)?.value === "AbstractRange" || Object.hasOwn(p, "compareBoundaryPoints") && Object.hasOwn(p, "startOffset")) return true;
-	return false;
+const opaqueKey = (u) => {
+	for (let p = Object.getPrototypeOf(u); p !== null; p = Object.getPrototypeOf(p)) {
+		const tag = Object.getOwnPropertyDescriptor(p, Symbol.toStringTag)?.value;
+		const serialize = tag === "URLSearchParams" && Object.getOwnPropertyDescriptor(p, "toString")?.value;
+		if (typeof serialize === "function") return "" + serialize.call(u);
+		if (p === iteratorPrototype || p === asyncIteratorPrototype || tag === "AbstractRange" || tag === "Headers" || tag === "FormData" || Object.hasOwn(p, "DOCUMENT_NODE") && Object.hasOwn(p, "nodeType") || Object.hasOwn(p, "compareBoundaryPoints") && Object.hasOwn(p, "startOffset")) return u;
+	}
 };
 /** @internal */
 const objectKind = (u) => Array.isArray(u) ? 5 : ArrayBuffer.isView(u) ? u instanceof DataView ? 7 : 6 : Object.getPrototypeOf(u) === Object.prototype ? 0 : u instanceof Date ? 1 : u instanceof RegExp ? 2 : u instanceof Map ? 3 : u instanceof Set ? 4 : u instanceof ArrayBuffer ? 8 : typeof SharedArrayBuffer !== "undefined" && u instanceof SharedArrayBuffer ? 9 : 0;
@@ -86,4 +99,4 @@ const mix = (h) => {
 * @internal
 */
 const combine = (self, b) => mix(Math.imul(self, 0x9e3779b1) + Math.imul(b, 0x85ebca6b));
-export { addBackEdge, backEdges, byReferenceInstances, combine, getAllObjectKeys, hashCache, isDomReference, mix, objectKind, toBytes };
+export { addBackEdge, backEdges, byReferenceInstances, combine, getAllObjectKeys, hashCache, mix, objectKind, opaqueKey, toBytes };

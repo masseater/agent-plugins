@@ -1,4 +1,4 @@
-import { decodeNative, encodeBuffer, stripCrlf } from "../internal/base64.js";
+import { decodeNative, encodeBuffer, encodeJs, stripCrlf } from "../internal/base64.js";
 import { fail, map, succeed } from "../Result.js";
 import { EncodingError } from "./EncodingError.js";
 /**
@@ -149,65 +149,19 @@ const encodeBytes = (bytes) => {
 		const encoded = encodeBuffer(bytes, "base64");
 		if (encoded !== void 0) return encoded;
 	}
-	return length < 128 ? encodeShort(bytes) : encodeLong(bytes);
-};
-const encodeShort = (bytes) => {
-	const length = bytes.length;
-	let result = "";
-	let i = 2;
-	for (; i < length; i += 3) {
-		result += alphabet[bytes[i - 2] >> 2];
-		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result += alphabet[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
-		result += alphabet[bytes[i] & 63];
-	}
-	if (i === length + 1) {
-		result += alphabet[bytes[i - 2] >> 2];
-		result += alphabet[(bytes[i - 2] & 3) << 4];
-		result += "==";
-	}
-	if (i === length) {
-		result += alphabet[bytes[i - 2] >> 2];
-		result += alphabet[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result += alphabet[(bytes[i - 1] & 15) << 2];
-		result += "=";
-	}
-	return result;
-};
-const encodeLong = (bytes) => {
-	const length = bytes.length;
-	const result = new Uint8Array(Math.ceil(length / 3) * 4);
-	let i;
-	let j = 0;
-	for (i = 2; i < length; i += 3, j += 4) {
-		result[j] = alphabetCodes[bytes[i - 2] >> 2];
-		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2 | bytes[i] >> 6];
-		result[j + 3] = alphabetCodes[bytes[i] & 63];
-	}
-	if (i === length + 1) {
-		result[j] = alphabetCodes[bytes[i - 2] >> 2];
-		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4];
-		result[j + 2] = paddingCode;
-		result[j + 3] = paddingCode;
-	}
-	if (i === length) {
-		result[j] = alphabetCodes[bytes[i - 2] >> 2];
-		result[j + 1] = alphabetCodes[(bytes[i - 2] & 3) << 4 | bytes[i - 1] >> 4];
-		result[j + 2] = alphabetCodes[(bytes[i - 1] & 15) << 2];
-		result[j + 3] = paddingCode;
-	}
-	return decoder.decode(result);
+	return encodeJs(bytes, alphabet, alphabetCodes, true);
 };
 const encoder = /*#__PURE__*/ new TextEncoder();
 const decoder = /*#__PURE__*/ new TextDecoder("utf-8", { ignoreBOM: true });
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const alphabetCodes = /*#__PURE__*/ encoder.encode(alphabet);
-const paddingCode = /*#__PURE__*/ "=".charCodeAt(0);
 const invalidCharacter = /[^A-Za-z0-9+/=]/;
-const codes = /*#__PURE__*/ (/* @__PURE__ */ new Uint8Array(123)).fill(255);
-for (let i = 0; i < 64; i++) codes[/*#__PURE__*/ alphabet.charCodeAt(i)] = i;
-codes[/*#__PURE__*/ "=".charCodeAt(0)] = 0;
+const codes = /* @__PURE__ */ (() => {
+	const codes = /*#__PURE__*/ (/* @__PURE__ */ new Uint8Array(123)).fill(255);
+	for (let i = 0; i < 64; i++) codes[/*#__PURE__*/ alphabet.charCodeAt(i)] = i;
+	codes[/*#__PURE__*/ "=".charCodeAt(0)] = 0;
+	return codes;
+})();
 const getCode = (charCode) => {
 	if (charCode >= codes.length || codes[charCode] === 255) throw new TypeError(`Invalid character ${String.fromCharCode(charCode)}`);
 	return codes[charCode];

@@ -157,13 +157,15 @@ export interface Link {
     };
 }
 
-export declare const parseLink: (input: string) => Array<Link>;
-
-export declare const formatLink: (links: Iterable<{
-    readonly target: string;
+export interface LinkInput {
+    readonly target: string | URL;
     readonly rel: ReadonlyArray<string>;
     readonly params?: {
         readonly [name: string]: string;
     } | undefined;
-}>) => string;
+}
+
+export declare const parseLink: (input: string) => Array<Link>;
+
+export declare const formatLink: (links: Iterable<LinkInput>) => string;
 export {};

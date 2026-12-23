@@ -5,7 +5,7 @@ import { symbol } from "../Equal.js";
 import { toOption } from "../Filter.js";
 import { formatJson } from "../Formatter.js";
 import { constFalse, constTrue, constUndefined, constVoid, constant, dual, identity } from "../Function.js";
-import { string, symbol as symbol$1 } from "../Hash.js";
+import { number, string, symbol as symbol$1 } from "../Hash.js";
 import { toStringUnknown } from "../Inspectable.js";
 import { filter as filter$1 } from "../Iterable.js";
 import { getOrUndefined, isNone, isOption, isSome, none, some } from "../Option.js";
@@ -17,7 +17,7 @@ import { fail as fail$1, isFailure as isFailure$1, isSuccess as isSuccess$1, mat
 import { MixedScheduler, getDefaultScheduler } from "../Scheduler.js";
 import { CurrentTraceLevel, DisablePropagation, MinimumTraceLevel, ParentSpan, Tracer, nativeTracer } from "../Tracer.js";
 import { internalCall } from "../Utils.js";
-import { CauseImpl, Die, ExitTypeId, Fail, InterruptorStackTrace, NoSuchElementError, ReasonBase, StackTraceKey, TaggedError, Yield, args, causeAddInterrupts, causeAnnotateMap, causeCombine, causeEmpty, causeFromReasons, constEmptyAnnotations, contA, contAll, contE, evaluate, exitDie, exitFail, exitFailCause, exitSucceed, isCause, isDieReason, isDone, isEffect, isFailReason, isInterruptReason, isNoSuchElementError, makePrimitive, makePrimitiveProto, withFiber, withFiberSucceed } from "./core.js";
+import { CauseImpl, Die, ExitTypeId, Fail, InterruptorStackTrace, NoSuchElementError, ReasonBase, StackTraceKey, TaggedError, Yield, args, causeAddInterrupts, causeAnnotateMap, causeCombine, causeDie, causeEmpty, causeFromReasons, constEmptyAnnotations, contA, contAll, contE, evaluate, exitDie, exitFail, exitFailCause, exitSucceed, isCause, isDieReason, isDone, isEffect, isFailReason, isInterruptReason, isNoSuchElementError, makePrimitive, makePrimitiveProto, withFiber, withFiberSucceed } from "./core.js";
 import { bind as bind$1, bindTo as bindTo$1, let_ as let_$1 } from "./doNotation.js";
 import { CurrentStackFrameKey, FiberRuntimeMetricsKey, ParentSpanKey, SchedulerKey, SupervisorKey, TracerKey } from "./fiberCachedKeys.js";
 import { hasProperty } from "./predicate.js";
@@ -214,11 +214,25 @@ const causePrettyMessage = (u) => {
 const locationRegExp = /\((.*)\)/g;
 const cleanErrorStack = (stack, error, annotations) => {
 	const message = `${error.name}: ${error.message}`;
-	const lines = (stack.startsWith(message) ? stack.slice(message.length) : stack).split("\n");
-	const out = [message];
-	for (let i = 1; i < lines.length; i++) {
-		if (/Generator\.next|~effect\/(?:Effect|Utils)/.test(lines[i])) break;
-		out.push(lines[i]);
+	const flat = message.replace(/[\r\n]+/g, " ");
+	let title = message;
+	for (const header of [
+		message,
+		error.toString(),
+		flat
+	]) {
+		if (!stack.startsWith(header)) continue;
+		const end = header.length;
+		if (stack.length === end || stack[end] === "\n" || stack.startsWith("\r\n", end)) {
+			if (header === flat) title = flat;
+			stack = stack.slice(end + (stack[end] === "\r" ? 2 : 1));
+			break;
+		}
+	}
+	const out = [title];
+	for (const line of stack ? stack.split("\n") : []) {
+		if (/Generator\.next|~effect\/(?:Effect|Utils)/.test(line)) break;
+		out.push(line);
 	}
 	return annotations ? addStackAnnotations(out.join("\n"), annotations) : out.join("\n");
 };
@@ -286,6 +300,9 @@ const captureAsyncContext = () => AsyncResource === void 0 ? void 0 : new AsyncR
 const getCurrentFiber = () => globalThis[currentFiberTypeId];
 /** @internal */
 var FiberImpl = class {
+	toString() {
+		return `Fiber(${this.id})`;
+	}
 	constructor(context, interruptible = true, parent) {
 		this.setContext(context);
 		this.id = ++nextFiberId;
@@ -308,6 +325,12 @@ var FiberImpl = class {
 	}
 	get [FiberTypeId]() {
 		return fiberVariance;
+	}
+	[symbol](that) {
+		return this === that;
+	}
+	[symbol$1]() {
+		return number(this.id);
 	}
 	get currentDispatcher() {
 		return this._dispatcher ??= this.cache.scheduler.makeDispatcher();
@@ -490,12 +513,12 @@ var FiberImpl = class {
 	pipe() {
 		return pipeArguments(this, arguments);
 	}
-	setContext(context) {
+	setContext(context, knownCache) {
 		const previous = this.context;
 		this.context = context;
 		if (previous !== void 0 && hasSameCache(previous, context)) return;
 		const root = context.cacheRoot;
-		const cache = root._fiberCache ??= deriveFiberContextCache(previous, context) ?? makeFiberContextCache(context);
+		const cache = root._fiberCache ??= knownCache ?? deriveFiberContextCache(previous, context) ?? makeFiberContextCache(context);
 		if (this.cache?.scheduler !== cache.scheduler) this._dispatcher = void 0;
 		this.cache = cache;
 	}
@@ -892,8 +915,11 @@ const fn = function() {
 	let defError;
 	if (prevLimit !== 0) {
 		setStackTraceLimit(2);
-		defError = new globalThis.Error();
-		setStackTraceLimit(prevLimit);
+		try {
+			defError = new globalThis.Error();
+		} finally {
+			setStackTraceLimit(prevLimit);
+		}
 	}
 	if (curried) return (body, ...pipeables) => makeFn(name, body, defError, pipeables, nameFirst, options);
 	return makeFn(name, arguments[0], defError, Array.prototype.slice.call(arguments, 1), nameFirst, options);
@@ -929,8 +955,11 @@ const makeFn = (explicitName, bodyOrOptions, defError, pipeables, explicitSpan, 
 			let callError;
 			if (prevLimit !== 0) {
 				setStackTraceLimit(2);
-				callError = new globalThis.Error();
-				setStackTraceLimit(prevLimit);
+				try {
+					callError = new globalThis.Error();
+				} finally {
+					setStackTraceLimit(prevLimit);
+				}
 			}
 			frame = makeCallFrame(callError);
 		}
@@ -1027,19 +1056,20 @@ const succeedPayload = function(_value, fiber) {
 const continuationMarksStack = /*#__PURE__*/ (() => {
 	const limit = /*#__PURE__*/ getStackTraceLimit();
 	if (limit === 0) return false;
-	const marker = "~effect/Effect/stackProbe";
-	const probe = { [marker]: function stackProbe() {
-		return /* @__PURE__ */ new Error();
+	const probe = { [contA]() {
+		return (/* @__PURE__ */ new Error()).stack;
 	} };
 	setStackTraceLimit(1);
-	const error = /*#__PURE__*/ probe[marker]();
-	setStackTraceLimit(limit);
-	return error.stack?.includes("[as " + marker + "]") === true;
+	try {
+		return probe[contA]()?.includes(contA) === true;
+	} finally {
+		setStackTraceLimit(limit);
+	}
 })();
-const mapCont = function(value, fiber) {
+const mapCont = { [contA](value, fiber) {
 	const f = this.payload;
 	return fiber.succeedWith(continuationMarksStack ? f(value) : internalCall(() => f(value)));
-};
+} }[contA];
 const andThenCont = function(value) {
 	return (0, this.payload)(value);
 };
@@ -1064,7 +1094,7 @@ const tap = /*#__PURE__*/ dual(2, (self, f) => new ContImpl(self, isEffect(f) ? 
 /** @internal */
 const asVoid = (self) => new ContImpl(self, returnPayload, exitVoid);
 /** @internal */
-const sandbox = (self) => catchCauseUnary(self, fail);
+const sandbox = (self) => new OnFailureImpl(self, fail);
 /** @internal */
 const raceAll = (all, options) => withFiber((parent) => {
 	const fibers = /* @__PURE__ */ new Set();
@@ -1295,24 +1325,24 @@ const forever = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, options) 
 	step: constVoid
 }));
 /** @internal */
-const catchCause = /*#__PURE__*/ dual(2, (self, f) => catchCauseUnary(self, f.length !== 1 ? (cause) => f(cause) : f));
-const catchCauseUnary = (self, f) => new OnFailureImpl(self, f);
+const catchCause = /*#__PURE__*/ dual(2, (self, f) => new OnFailureImpl(self, f));
 const OnFailureProto = /*#__PURE__*/ makePrimitiveProto({
 	op: "OnFailure",
-	[evaluate]: evaluateCont
+	[evaluate]: evaluateCont,
+	[contE]: andThenCont
 });
 const OnFailureImpl = function(self, f) {
 	this[args] = self;
-	this[contE] = f;
+	this.payload = f;
 };
 OnFailureImpl.prototype = OnFailureProto;
 /** @internal */
-const catchCauseIf = /*#__PURE__*/ dual(3, (self, predicate, f) => catchCauseUnary(self, (cause) => {
+const catchCauseIf = /*#__PURE__*/ dual(3, (self, predicate, f) => new OnFailureImpl(self, (cause) => {
 	if (!predicate(cause)) return failCause(cause);
 	return f(cause);
 }));
 /** @internal */
-const catchCauseFilter = /*#__PURE__*/ dual(3, (self, filter, f) => catchCauseUnary(self, (cause) => {
+const catchCauseFilter = /*#__PURE__*/ dual(3, (self, filter, f) => new OnFailureImpl(self, (cause) => {
 	const eb = filter(cause);
 	return isFailure$1(eb) ? failCause(eb.failure) : f(eb.success, cause);
 }));
@@ -1326,11 +1356,11 @@ const catchNoSuchElement = (self) => matchEffect(self, {
 /** @internal */
 const catchDefect = /*#__PURE__*/ dual(2, (self, f) => catchCauseFilter(self, findDefect, f));
 /** @internal */
-const tapCause = /*#__PURE__*/ dual(2, (self, f) => catchCauseUnary(self, (cause) => andThen(f(cause), failCause(cause))));
+const tapCause = /*#__PURE__*/ dual(2, (self, f) => new OnFailureImpl(self, (cause) => andThen(f(cause), failCause(cause))));
 /** @internal */
 const tapCauseIf = /*#__PURE__*/ dual(3, (self, predicate, f) => catchCauseIf(self, predicate, (cause) => andThen(f(cause), failCause(cause))));
 /** @internal */
-const tapCauseFilter = /*#__PURE__*/ dual(3, (self, filter, f) => catchCauseUnary(self, (cause) => {
+const tapCauseFilter = /*#__PURE__*/ dual(3, (self, filter, f) => new OnFailureImpl(self, (cause) => {
 	const result = filter(cause);
 	if (isFailure$1(result)) return failCause(cause);
 	return andThen(f(result.success, cause), failCause(cause));
@@ -1345,14 +1375,14 @@ const tapErrorTag = /*#__PURE__*/ dual(3, (self, k, f) => {
 /** @internal */
 const tapDefect = /*#__PURE__*/ dual(2, (self, f) => tapCauseFilter(self, findDefect, (_) => f(_)));
 /** @internal */
-const catchIf = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, predicate, f, orElse) => catchCauseUnary(self, (cause) => {
+const catchIf = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, predicate, f, orElse) => new OnFailureImpl(self, (cause) => {
 	const error = findRecoverableError(cause);
 	if (isFailure$1(error)) return failCause(error.failure);
 	if (!predicate(error.success)) return orElse ? orElse(error.success) : failCause(cause);
 	return f(error.success);
 }));
 /** @internal */
-const catchFilter = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, filter, f, orElse) => catchCauseUnary(self, (cause) => {
+const catchFilter = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, filter, f, orElse) => new OnFailureImpl(self, (cause) => {
 	const error = findRecoverableError(cause);
 	if (isFailure$1(error)) return failCause(error.failure);
 	const result = filter(error.success);
@@ -1394,7 +1424,7 @@ const unwrapReason = /*#__PURE__*/ dual(2, (self, errorTag) => catchFilter(self,
 	return fail$1(e);
 }, fail));
 /** @internal */
-const mapError = /*#__PURE__*/ dual(2, (self, f) => catchCauseUnary(self, (cause) => failCause(causeMap(cause, f))));
+const mapError = /*#__PURE__*/ dual(2, (self, f) => new OnFailureImpl(self, (cause) => failCause(causeMap(cause, f))));
 /** @internal */
 const mapBoth = /*#__PURE__*/ dual(2, (self, options) => matchCauseEffect(self, {
 	onFailure: (cause) => failCause(causeMap(cause, options.onFailure)),
@@ -1461,27 +1491,31 @@ const result = (self) => matchEager(self, {
 	onSuccess: succeed$1
 });
 /** @internal */
-const matchCauseEffect = /*#__PURE__*/ dual(2, (self, options) => new OnSuccessAndFailureImpl(self, options.onSuccess.length !== 1 ? (a) => options.onSuccess(a) : options.onSuccess, options.onFailure.length !== 1 ? (cause) => options.onFailure(cause) : options.onFailure));
+const matchCauseEffect = /*#__PURE__*/ dual(2, (self, options) => new OnSuccessAndFailureImpl(self, options.onSuccess, options.onFailure));
 const OnSuccessAndFailureProto = /*#__PURE__*/ makePrimitiveProto({
 	op: "OnSuccessAndFailure",
-	[evaluate]: evaluateCont
+	[evaluate]: evaluateCont,
+	[contA]: andThenCont,
+	[contE](cause) {
+		return (0, this.onFailure)(cause);
+	}
 });
 const OnSuccessAndFailureImpl = function(self, onSuccess, onFailure) {
 	this[args] = self;
-	this[contA] = onSuccess;
-	this[contE] = onFailure;
+	this.payload = onSuccess;
+	this.onFailure = onFailure;
 };
 OnSuccessAndFailureImpl.prototype = OnSuccessAndFailureProto;
-const matchSuccess = function(value, fiber) {
+const matchSuccess = { [contA](value, fiber) {
 	const handlers = this.payload;
 	return fiber.succeedWith(continuationMarksStack ? handlers.onSuccess(value) : internalCall(() => handlers.onSuccess(value)));
-};
-const makeMatch = (op, onFailure) => {
+} }[contA];
+const makeMatch = (op, cont) => {
 	const Proto = makePrimitiveProto({
 		op,
 		[evaluate]: evaluateCont,
 		[contA]: matchSuccess,
-		[contE]: onFailure
+		[contE]: cont[contE]
 	});
 	const MatchImpl = function(self, handlers) {
 		this[args] = self;
@@ -1490,16 +1524,16 @@ const makeMatch = (op, onFailure) => {
 	MatchImpl.prototype = Proto;
 	return MatchImpl;
 };
-const MatchImpl = /*#__PURE__*/ makeMatch("Match", function(cause, fiber) {
+const MatchImpl = /*#__PURE__*/ makeMatch("Match", { [contE](cause, fiber) {
 	const error = findRecoverableError(cause);
 	if (isFailure$1(error)) return failCause(error.failure);
 	const handlers = this.payload;
 	return fiber.succeedWith(continuationMarksStack ? handlers.onFailure(error.success) : internalCall(() => handlers.onFailure(error.success)));
-});
-const MatchCauseImpl = /*#__PURE__*/ makeMatch("MatchCause", function(cause, fiber) {
+} });
+const MatchCauseImpl = /*#__PURE__*/ makeMatch("MatchCause", { [contE](cause, fiber) {
 	const handlers = this.payload;
 	return fiber.succeedWith(continuationMarksStack ? handlers.onFailure(cause) : internalCall(() => handlers.onFailure(cause)));
-});
+} });
 /** @internal */
 const matchCause = /*#__PURE__*/ dual(2, (self, options) => new MatchCauseImpl(self, options));
 /** @internal */
@@ -1609,18 +1643,32 @@ const runFinalizer = (finalizer, exit_) => {
 		return exitDie(defect);
 	}
 };
-const combineFinalizerCause = (exit_, finalizer) => exitIsSuccess(exit_) ? finalizer : catchCauseUnary(finalizer, (cause) => failCause(causeElectDefects(causeCombine(exit_.cause, cause))));
+const combineFinalizerCause = (exit_, finalizer) => exitIsSuccess(exit_) ? finalizer : new OnFailureImpl(finalizer, (cause) => failCause(causeElectDefects(causeCombine(exit_.cause, cause))));
 const scopeCloseFinalizers = /*#__PURE__*/ fnUntraced(function* (self, finalizers, exit_) {
-	let exits = [];
+	const exits = [];
 	const fibers = [];
 	const arr = Array.from(finalizers);
 	const parent = getCurrentFiber();
 	for (let i = arr.length - 1; i >= 0; i--) {
 		const [key, finalizer] = arr[i];
 		if (self.strategy === "sequential") exits.push(yield* exit(runFinalizer(finalizer, exit_)));
-		else if (key !== parent) fibers.push(forkUnsafe(parent, runFinalizer(finalizer, exit_), true, true, "inherit"));
+		else if (key !== parent) {
+			const eff = runFinalizer(finalizer, exit_);
+			if (eff != null && effectIsExit(eff)) exits.push(eff);
+			else {
+				const fiber = forkUnsafe(parent, eff, true, true, "inherit");
+				fibers.push(fiber);
+				exits.push(fiber);
+			}
+		}
 	}
-	if (fibers.length > 0) exits = yield* fiberAwaitAll(fibers);
+	if (fibers.length > 0) {
+		yield* fiberAwaitAll(fibers);
+		for (let i = 0; i < exits.length; i++) {
+			const slot = exits[i];
+			if (slot instanceof FiberImpl) exits[i] = slot._exit;
+		}
+	}
 	return yield* exitAsVoidAll(exits);
 });
 /** @internal */
@@ -1630,7 +1678,7 @@ const scopeForkUnsafe = (scope, finalizerStrategy) => {
 		child.state = scope.state;
 		return child;
 	}
-	scopeAddFinalizerUnsafe(scope, child, (exit) => scopeClose(child, exit));
+	scopeAddFinalizerUnsafe(scope, child, (exit) => child.state._tag === "Open" ? scopeClose(child, exit) : scopeCloseUnsafe(child, exit) ?? void_);
 	return child;
 };
 /** @internal */
@@ -2059,104 +2107,83 @@ const iterateEager = () => (options) => {
 const iterateConcurrentImpl = (options) => {
 	const onItem = options.onItem;
 	const step = options.step;
-	return (state, items, opts) => {
-		let index = 0;
-		const end = opts.end ?? items.length;
-		const concurrency = opts.concurrency;
-		let done = false;
-		let parentFiber;
-		let fibers;
-		let resume;
-		let terminal;
-		let effect;
-		const failDefect = (error) => {
-			const defect = exitDie(error);
-			terminal = defect;
-			done = true;
-			return fibers && fibers.size > 0 ? flatMap(uninterruptible(fiberInterruptAll(Array.from(fibers))), () => terminal ?? defect) : defect;
-		};
-		const go = () => {
-			let paused = false;
-			for (; !terminal && index < end; index++) {
-				const item = items[index];
-				const eff = effect ?? onItem(state, item, index);
-				if (effectIsExit(eff)) {
-					terminal = step(state, item, eff, index);
-					if (terminal) break;
-				} else if (!parentFiber) {
-					fibers = /* @__PURE__ */ new Set();
-					return callbackNoSignal((cb) => {
-						parentFiber = getCurrentFiber();
-						effect = eff;
-						resume = cb;
-						let result;
-						try {
-							result = go();
-						} catch (error) {
-							return cb(failDefect(error));
-						}
-						if (result) return cb(result);
-						return suspend(() => {
-							terminal ??= exitVoid;
-							return flatMap(fibers ? fiberInterruptAll(fibers) : void_, () => terminal?._tag === "Failure" ? terminal : void_);
-						});
-					}, fibers);
-				} else {
-					effect = void 0;
-					const fiber = forkUnsafe(parentFiber, eff, true, true, "inherit");
-					if (fiber._exit) {
-						terminal = step(state, item, fiber._exit, index);
-						if (terminal) break;
-						continue;
+	const runConcurrent = (state, items, index, end, concurrency, first) => {
+		const fibers = /* @__PURE__ */ new Set();
+		return callbackNoSignal((resume) => {
+			const parent = getCurrentFiber();
+			let effect = first;
+			let terminal;
+			let pumping = false;
+			let interrupting = false;
+			const failCause = (cause) => {
+				terminal = exitFailCause(terminal?._tag === "Failure" ? causeElectDefects(causeCombine(terminal.cause, cause)) : cause);
+			};
+			const record = (item, exit, i) => {
+				try {
+					if (!terminal) terminal = step(state, item, exit, i) ?? void 0;
+					else if (exit._tag === "Failure") {
+						const reasons = exit.cause.reasons.filter((reason) => reason._tag !== "Interrupt");
+						if (reasons.length > 0) failCause(causeFromReasons(reasons));
 					}
-					fibers.add(fiber);
-					const currentIndex = index;
-					fiber.addObserver((exit) => {
-						fibers.delete(fiber);
-						try {
-							if (terminal) {
-								if (exit._tag === "Failure") {
-									const reasons = exit.cause.reasons.filter((reason) => reason._tag !== "Interrupt");
-									if (reasons.length > 0) {
-										const cause = causeFromReasons(reasons);
-										terminal = exitFailCause(terminal._tag === "Failure" ? causeElectDefects(causeCombine(terminal.cause, cause)) : cause);
-									}
-								}
-							} else {
-								const result = step(state, item, exit, currentIndex);
-								if (result) {
-									terminal = result;
-									go();
-								}
-							}
-							if (paused) {
-								const eff = go();
-								if (eff) resume(eff);
-							} else if (done && fibers.size === 0) resume(terminal ?? void_);
-						} catch (error) {
-							resume(failDefect(error));
+				} catch (error) {
+					failCause(causeDie(error));
+				}
+			};
+			const pump = () => {
+				if (pumping) return;
+				pumping = true;
+				try {
+					while (index < end && fibers.size < concurrency) {
+						if (terminal) break;
+						const i = index++;
+						const item = items[i];
+						const eff = effect ?? onItem(state, item, i);
+						effect = void 0;
+						if (effectIsExit(eff)) {
+							record(item, eff, i);
+							continue;
 						}
-					});
-					if (fibers.size < concurrency) continue;
-					paused = true;
-					index++;
-					return;
+						if (terminal) break;
+						const fiber = forkUnsafe(parent, eff, true, true, "inherit");
+						if (fiber._exit) {
+							record(item, fiber._exit, i);
+							continue;
+						}
+						fibers.add(fiber);
+						fiber.addObserver((exit) => {
+							fibers.delete(fiber);
+							record(item, exit, i);
+							pump();
+						});
+					}
+				} catch (error) {
+					failCause(causeDie(error));
 				}
-			}
-			done = true;
-			if (terminal) {
-				if (fibers && fibers.size > 0) {
-					const annotations = fiberStackAnnotations(parentFiber);
-					fibers.forEach((f) => f.interruptUnsafe(parentFiber.id, annotations));
-					return;
+				pumping = false;
+				if (fibers.size === 0) resume(terminal ?? exitVoid);
+				else if (terminal && !interrupting) {
+					interrupting = true;
+					const annotations = fiberStackAnnotations(parent);
+					fibers.forEach((fiber) => fiber.interruptUnsafe(parent.id, annotations));
 				}
-				if (resume || terminal._tag === "Failure") return terminal;
-			} else if (resume) {
-				if (!fibers) return exitVoid;
-				else if (fibers.size === 0) resume(void_);
-			}
-		};
-		return go();
+			};
+			pump();
+			return callbackNoSignal((onInterrupted) => {
+				terminal ??= exitVoid;
+				resume = onInterrupted;
+				pump();
+			}, fibers);
+		}, fibers);
+	};
+	return (state, items, opts) => {
+		const end = opts.end ?? items.length;
+		for (let index = 0; index < end; index++) {
+			const item = items[index];
+			const effect = onItem(state, item, index);
+			if (!effectIsExit(effect)) return runConcurrent(state, items, index, end, opts.concurrency || 1, effect);
+			const terminal = step(state, item, effect, index);
+			if (terminal) return terminal._tag === "Failure" ? terminal : void 0;
+		}
 	};
 };
 /** @internal */
@@ -2391,7 +2418,7 @@ const filterDisablePropagation = (span) => {
 /** @internal */
 const makeSpanUnsafe = (fiber, name, options) => {
 	const disablePropagation = !fiber.cache.tracerEnabled || options?.annotations && get(options.annotations, DisablePropagation);
-	const parent = options?.parent !== void 0 ? some(options.parent) : options?.root ? none() : filterDisablePropagation(fiber.cache.span);
+	const parent = filterDisablePropagation(options?.parent ?? (options?.root ? void 0 : fiber.cache.span));
 	let span;
 	if (disablePropagation) span = noopSpan({
 		name,
@@ -2499,7 +2526,9 @@ const withParentSpan = function() {
 const withSpan = function() {
 	const dataFirst = typeof arguments[0] !== "string";
 	const name = dataFirst ? arguments[1] : arguments[0];
-	const captured = addSpanStackTrace(arguments[2]).captureStackTrace;
+	const fnArg = !dataFirst && typeof arguments[1] === "function" ? arguments[1] : void 0;
+	const options = dataFirst || fnArg ? void 0 : arguments[1];
+	const captured = addSpanStackTrace({ captureStackTrace: arguments[2]?.captureStackTrace ?? options?.captureStackTrace }).captureStackTrace;
 	const stack = typeof captured === "function" ? captured : constUndefined;
 	const frame = (parent, span) => ({
 		name: span.name,
@@ -2507,8 +2536,6 @@ const withSpan = function() {
 		parent
 	});
 	if (dataFirst) return withSpanAndFrame(arguments[0], name, arguments[2], frame);
-	const fnArg = typeof arguments[1] === "function" ? arguments[1] : void 0;
-	const options = fnArg ? void 0 : arguments[1];
 	return (self, ...args) => withSpanAndFrame(self, name, fnArg ? fnArg(...args) : options, frame);
 };
 const withSpanAndFrame = (self, name, options, frame) => withFiber((fiber) => {
@@ -2521,7 +2548,13 @@ const withSpanAndFrame = (self, name, options, frame) => withFiber((fiber) => {
 		if (fiber.cache.tracerContext) return endSpan(span, exit, clock, timingEnabled);
 		endSpanUnsafe(span, exit, clock, timingEnabled);
 	});
-	fiber.setContext(add(add(context, ParentSpan, span), CurrentStackFrame, frame(fiber.cache.stackFrame, span)));
+	const cache = fiber.cache;
+	const stackFrame = frame(cache.stackFrame, span);
+	fiber.setContext(add(add(context, ParentSpan, span), CurrentStackFrame, stackFrame), {
+		...cache,
+		span,
+		stackFrame
+	});
 	return self;
 });
 /** @internal */

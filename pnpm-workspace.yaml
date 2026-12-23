@@ -12,10 +12,10 @@ catalog:
   pathe: 2.0.3
   vite-plus: 1.11.1
   "@effect/tsgo": 0.79.0
-  "@effect/platform-node": 4.2.1
-  "@effect/vitest": 4.2.1
+  "@effect/platform-node": 4.2.2
+  "@effect/vitest": 4.2.2
   "@types/node": 26.6.12
-  effect: 4.2.1
+  effect: 4.2.2
   fallow-type-aware: 3.59.1
   oxlint-tsgolint: 7.1.2000
   tsrs: 7.1.0
@@ -71,4 +71,4 @@ minimumReleaseAgeExclude:
   - "@tsrs/*"
   - "@vitest/*"
 patchedDependencies:
-  "effect@4.2.1": patches/effect@4.2.1.patch # exit: npm:effect@>4.2.1
+  "effect@^4.2.2": patches/effect.patch # exit: npm:effect@>=4.3.0
