@@ -1,0 +1,162 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { Array as Arr, Effect, FileSystem, Path, Record as Rec, Schema, Stream } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
+
+import { checkHookBundle } from "./hook-bundle.ts";
+
+const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.plugin */
+const PLUGIN = `const hook = { entry: new URL("hooks/hello.ts", import.meta.url).href };
+export const plugin = { hooks: [{ ...hook, command: ["hooks/generated/hello.js"] }, hook] };
+`;
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.bundled */
+const BUNDLED = "plugins/one/hooks/generated/hello.js";
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.files */
+const FILES: Readonly<Record<string, string>> = {
+  "plugins/one/package.json": '{ "type": "module" }\n',
+  "plugins/one/plugin.ts": PLUGIN,
+  "plugins/one/hooks/hello.ts": 'import { greeting } from "words";\nconsole.log(greeting);\n',
+  "plugins/plain/package.json": "{}\n",
+};
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.words */
+const WORDS: Readonly<Record<string, string>> = {
+  "node_modules/words/package.json": '{ "type": "module", "exports": "./index.js" }\n',
+  "node_modules/words/index.js": 'export const greeting = "hello";\n',
+};
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.shipped */
+const SHIPPED = ["plugins/mstyle", "plugins/cogload"];
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.settings */
+const SETTINGS = '{"enabledPlugins":{"mstyle-principles@masseater":true}}';
+
+const repositoryWith = Effect.fn(function* repositoryWith(files: Readonly<Record<string, string>>) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "hook-bundle-" });
+  yield* Effect.forEach(
+    Rec.toEntries(files),
+    ([name, text]) => {
+      const file = path.join(root, name);
+      return fs
+        .makeDirectory(path.dirname(file), { recursive: true })
+        .pipe(Effect.andThen(fs.writeFileString(file, text)));
+    },
+    { concurrency: 1, discard: true },
+  );
+  return root;
+});
+
+const messagesOf = (root: string) =>
+  checkHookBundle(root).pipe(Effect.map(Arr.map(({ message }) => message)));
+
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.bundles-once */
+const bundlesOnce = Effect.gen(function* bundlesOnce() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const root = yield* repositoryWith({ ...FILES, ...WORDS });
+  const first = yield* messagesOf(root);
+  const second = yield* messagesOf(root);
+  yield* fs.remove(path.join(root, "node_modules"), { recursive: true });
+  const said = yield* spawner.string(
+    ChildProcess.make(process.execPath, [path.join(root, BUNDLED)]),
+  );
+
+  expect({ first, second, said }).toStrictEqual({
+    first: [expect.stringContaining("rewrote the directory")],
+    second: [],
+    said: "hello\n",
+  });
+});
+
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.reports-missing */
+const reportsMissing = Effect.gen(function* reportsMissing() {
+  const root = yield* repositoryWith(FILES);
+  const messages = yield* messagesOf(root);
+
+  expect(messages).toStrictEqual([expect.stringContaining("words")]);
+});
+
+const withoutPackages = Effect.fn(function* withoutPackages() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* repositoryWith({
+    "home/settings.json": SETTINGS,
+    "home/.claude/settings.json": SETTINGS,
+  });
+  yield* Effect.forEach(
+    SHIPPED,
+    (plugin) =>
+      Effect.forEach(
+        ["hooks/generated", "package.json", "skills"],
+        (name) => {
+          const to = path.join(root, plugin, name);
+          return fs
+            .makeDirectory(path.dirname(to), { recursive: true })
+            .pipe(Effect.andThen(fs.copy(path.resolve(plugin, name), to)));
+        },
+        { concurrency: 1, discard: true },
+      ),
+    { concurrency: 1, discard: true },
+  );
+  yield* fs.symlink(
+    path.join(root, "plugins/mstyle/skills"),
+    path.join(root, "home/.claude/skills"),
+  );
+  return root;
+});
+
+const answered = Effect.fn(function* answered(root: string, hook: string, input: object) {
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const home = path.join(root, "home");
+  const text = yield* encodeJson({
+    session_id: "session",
+    transcript_path: path.join(root, "none.jsonl"),
+    cwd: home,
+    ...input,
+  });
+  return yield* spawner.string(
+    ChildProcess.make(process.execPath, [path.join(root, hook)], {
+      stdin: Stream.make(text).pipe(Stream.encodeText),
+      env: { HOME: home, CLAUDE_CONFIG_DIR: home, CLAUDE_PROJECT_DIR: home, XDG_CACHE_HOME: home },
+      extendEnv: true,
+    }),
+  );
+});
+
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.runs-without-packages */
+const runsWithoutPackages = Effect.gen(function* runsWithoutPackages() {
+  const root = yield* withoutPackages();
+  const started = yield* answered(root, "plugins/mstyle/hooks/generated/session-start-style.js", {
+    hook_event_name: "SessionStart",
+    source: "startup",
+  });
+  const required = yield* answered(root, "plugins/mstyle/hooks/generated/require-style.js", {
+    hook_event_name: "PreToolUse",
+    tool_name: "Bash",
+    tool_input: { command: "ls" },
+    tool_use_id: "call",
+  });
+  const suggested = yield* answered(root, "plugins/cogload/hooks/generated/related-skills.js", {
+    hook_event_name: "UserPromptSubmit",
+    prompt: "曲やパートを作って分析して確かめたい。music",
+  });
+
+  expect({ started, required, suggested }).toStrictEqual({
+    started: expect.stringContaining("mstyle スキルを読むこと。"),
+    required: expect.stringContaining('"permissionDecision":"deny"'),
+    suggested: expect.stringContaining("music"),
+  });
+});
+
+layer(nodeServices)("checkHookBundle", (it) => {
+  it.effect("bundles a hook with its packages, once", () => Effect.scoped(bundlesOnce));
+
+  it.effect("reports a package that is not installed", () => Effect.scoped(reportsMissing));
+});
+
+layer(nodeServices)("the bundled hooks of mstyle and cogload", (it) => {
+  it.effect("answer where no package is installed", () => Effect.scoped(runsWithoutPackages));
+});

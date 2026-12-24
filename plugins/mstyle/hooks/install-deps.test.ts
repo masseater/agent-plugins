@@ -17,6 +17,8 @@ import { parse } from "rolldown/utils";
 const DOLLAR = "$";
 /** @hime5 mstyle.hooks.install-deps.test.launcher */
 const LAUNCHER = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`;
+/** @hime5 mstyle.hooks.install-deps.test.generated */
+const GENERATED = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/generated/`;
 /** @hime5 mstyle.hooks.install-deps.test.launcher-file */
 const LAUNCHER_FILE = "hooks/install-deps.sh";
 /** @hime5 mstyle.hooks.install-deps.test.default-hooks */
@@ -155,6 +157,10 @@ const commandHooks = Effect.gen(function* commandHooks() {
   return Arr.flatten(hooks);
 });
 
+const isBundled = (hook: Hook): boolean =>
+  hook.command.command === "node" &&
+  pipe(hook.command.args ?? [], Arr.some(Str.startsWith(GENERATED)));
+
 const isLaunched = (hook: Hook): boolean =>
   hook.command.command === SHELL &&
   pipe(
@@ -164,7 +170,8 @@ const isLaunched = (hook: Hook): boolean =>
 
 const entryOf = (hook: Hook): Option.Option<string> =>
   pipe(
-    Arr.get(hook.command.args ?? [], ENTRY_ARGUMENT),
+    Option.liftPredicate(hook.command.args ?? [], () => isLaunched(hook)),
+    Option.flatMap(Arr.get(ENTRY_ARGUMENT)),
     Option.filter((argument) => !Str.startsWith("-")(argument)),
   );
 
@@ -273,7 +280,7 @@ const findings = Effect.gen(function* findingsOf() {
   const hooks = yield* commandHooks;
   const direct = pipe(
     hooks,
-    Arr.filter((hook) => !isLaunched(hook)),
+    Arr.filter((hook) => !isLaunched(hook) && !isBundled(hook)),
     Arr.map((hook) => `${hook.file}: ${hook.command.command ?? ""}`),
   );
   const differing = yield* differingLaunchers;
@@ -293,7 +300,7 @@ const NONE = 0;
 
 layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {
   describe("in a session where the plugin has no node_modules and Node.js is 22", () => {
-    it.effect("start through hooks/install-deps.sh", () =>
+    it.effect("start through hooks/install-deps.sh or from a bundled file", () =>
       Effect.gen(function* launched() {
         const found = yield* findings;
 

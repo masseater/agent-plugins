@@ -4,6 +4,7 @@ import { Array as Arr, Effect, Layer, Option, Schema, String as Str, pipe } from
 import { Digest } from "effect/crypto";
 
 import { embeddingServer } from "./embeddings/index.ts";
+import { INDEXER } from "./indexer/index.ts";
 import type { Hit, Listed, Query, RelatedInput, SessionView, Keyed } from "./lib/index.ts";
 import {
   findSkills,
@@ -24,8 +25,6 @@ import {
   readVectors,
 } from "./lib/index.ts";
 
-/** @hime5 cogload.related-skills.related-skills.indexer */
-const INDEXER = new URL("./index-skills.ts", import.meta.url);
 /** @hime5 cogload.related-skills.related-skills.answer-limit */
 const ANSWER_LIMIT = "3 seconds";
 /** @hime5 cogload.related-skills.related-skills.none */
@@ -175,6 +174,7 @@ const answer = Effect.fn(function* answer(hook: Input) {
  */
 export const relatedSkillsHook = defineHook({
   entry: import.meta.url,
+  command: ["hooks/generated/related-skills.js"],
   on: ON,
   run: (input) => answer(input).pipe(Effect.orElseSucceed(() => ({}))),
 });

@@ -1,16 +1,24 @@
 {
-  "related-skills/related-skills": {
+  "hooks/install-deps": {
     "SessionStart": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts",
+        "command": "sh ./hooks/install-deps.sh",
         "timeout": 120
+      }
+    ]
+  },
+  "hooks/generated/related-skills": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/generated/related-skills.js"
       }
     ],
     "PreInvocation": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh ../related-skills/related-skills.ts"
+        "command": "node ./hooks/generated/related-skills.js"
       }
     ]
   }

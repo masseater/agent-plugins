@@ -3,15 +3,14 @@ import {
   Effect,
   FileSystem,
   Option,
-  Order,
   Path,
   Schema,
   String as Str,
   pipe,
 } from "effect";
 
-/** @hime5 agent-plugins.mods.plugins */
-const PLUGINS = "plugins";
+import { pluginsWith } from "./plugin-directories.ts";
+
 /** @hime5 agent-plugins.mods.plugin-file */
 const PLUGIN_FILE = ".claude-plugin/plugin.json";
 /** @hime5 agent-plugins.mods.hooks-file-2 */
@@ -57,13 +56,9 @@ export const modDirectoriesOf = (hooks: string): readonly string[] =>
 const modsOfPlugin = Effect.fn(function* modsOfPlugin(plugin: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const isPlugin = yield* fs
-    .exists(path.join(plugin, PLUGIN_FILE))
-    .pipe(Effect.orElseSucceed(() => false));
   const hooks = yield* fs.readFileString(path.join(plugin, HOOKS_FILE)).pipe(Effect.option);
   return pipe(
     hooks,
-    Option.filter(() => isPlugin),
     Option.match({ onNone: (): readonly string[] => [], onSome: modDirectoriesOf }),
     Arr.map((directory): Mod => ({ plugin, directory: path.join(plugin, directory) })),
   );
@@ -71,16 +66,7 @@ const modsOfPlugin = Effect.fn(function* modsOfPlugin(plugin: string) {
 
 /** @internal */
 export const modsIn = Effect.fn(function* modsIn(root: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const plugins = path.join(root, PLUGINS);
-  const names = yield* fs
-    .readDirectory(plugins)
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
-  const found = yield* Effect.forEach(
-    Arr.sort(names, Order.String),
-    (name) => modsOfPlugin(path.join(plugins, name)),
-    { concurrency: CONCURRENCY },
-  );
+  const plugins = yield* pluginsWith(root, PLUGIN_FILE);
+  const found = yield* Effect.forEach(plugins, modsOfPlugin, { concurrency: CONCURRENCY });
   return Arr.flatten(found);
 });

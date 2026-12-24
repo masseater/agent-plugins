@@ -67,6 +67,7 @@ const refreshed = Effect.fn(function* refreshed(input: Input) {
  */
 export const skillRefresh = defineHook({
   entry: import.meta.url,
+  command: ["hooks/generated/skill-refresh.js"],
   on: { PreToolUse: {}, UserPromptSubmit: {} },
   run: (input) =>
     refreshed(input).pipe(

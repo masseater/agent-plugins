@@ -77,6 +77,7 @@ const plannedLines = Effect.fn(function* plannedLines(input: Input, file: string
  */
 export const sessionStartStyle = defineHook({
   entry: import.meta.url,
+  command: ["hooks/generated/session-start-style.js"],
   on: { SessionStart: {} },
   run: (input) =>
     Effect.gen(function* starting() {

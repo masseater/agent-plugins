@@ -54,6 +54,7 @@ const denied = (reason: Option.Option<string>): HookOutput =>
  */
 export const requireStyle = defineHook({
   entry: import.meta.url,
+  command: ["hooks/generated/require-style.js"],
   on: { PreToolUse: {} },
   run: (input) =>
     Effect.gen(function* requiring() {
