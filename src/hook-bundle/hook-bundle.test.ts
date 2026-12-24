@@ -1,6 +1,15 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, FileSystem, Path, Record as Rec, Schema, Stream } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Path,
+  Record as Rec,
+  Schema,
+  Stream,
+  pipe,
+} from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { checkHookBundle } from "./hook-bundle.ts";
@@ -47,8 +56,13 @@ const repositoryWith = Effect.fn(function* repositoryWith(files: Readonly<Record
   return root;
 });
 
-const messagesOf = (root: string) =>
-  checkHookBundle(root).pipe(Effect.map(Arr.map(({ message }) => message)));
+const messagesOf = Effect.fn(function* messagesOf(root: string) {
+  const problems = yield* checkHookBundle(root);
+  return pipe(
+    problems,
+    Arr.map(({ message }) => message),
+  );
+});
 
 /** @hime5 agent-plugins.hook-bundle-hook-bundle-test.bundles-once */
 const bundlesOnce = Effect.gen(function* bundlesOnce() {
@@ -92,9 +106,10 @@ const withoutPackages = Effect.fn(function* withoutPackages() {
         ["hooks/generated", "package.json", "skills"],
         (name) => {
           const to = path.join(root, plugin, name);
+          const copied = fs.copy(path.resolve(plugin, name), to);
           return fs
             .makeDirectory(path.dirname(to), { recursive: true })
-            .pipe(Effect.andThen(fs.copy(path.resolve(plugin, name), to)));
+            .pipe(Effect.andThen(copied));
         },
         { concurrency: 1, discard: true },
       ),
@@ -144,11 +159,9 @@ const runsWithoutPackages = Effect.gen(function* runsWithoutPackages() {
     prompt: "曲やパートを作って分析して確かめたい。music",
   });
 
-  expect({ started, required, suggested }).toStrictEqual({
-    started: expect.stringContaining("mstyle スキルを読むこと。"),
-    required: expect.stringContaining('"permissionDecision":"deny"'),
-    suggested: expect.stringContaining("music"),
-  });
+  expect(started).toContain("mstyle スキルを読むこと。");
+  expect(required).toContain('"permissionDecision":"deny"');
+  expect(suggested).toContain("music");
 });
 
 layer(nodeServices)("checkHookBundle", (it) => {

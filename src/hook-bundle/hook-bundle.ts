@@ -1,4 +1,4 @@
-import { Array as Arr, Effect } from "effect";
+import { Array as Arr, Effect, pipe } from "effect";
 
 import { syncDirectory } from "#/generated-directory.ts";
 
@@ -26,9 +26,12 @@ const checkPlugin = Effect.fn(function* checkPlugin(bundled: BundledPlugin) {
   const rewritten = yield* hookFiles(bundled).pipe(
     Effect.flatMap((files) => syncDirectory(directory, files)),
     Effect.map((changed): readonly string[] => Arr.filter([REWRITTEN], () => changed)),
-    Effect.catch((detail) => Effect.succeed([`The hooks could not be bundled. ${detail}`])),
+    Effect.catch((error) => Effect.succeed([`The hooks could not be bundled. ${error}`])),
   );
-  return Arr.map(rewritten, (message): BundleProblem => ({ directory, message }));
+  return pipe(
+    rewritten,
+    Arr.map((message): BundleProblem => ({ directory, message })),
+  );
 });
 
 /** @internal */

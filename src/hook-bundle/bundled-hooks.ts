@@ -11,7 +11,7 @@ import {
   pipe,
 } from "effect";
 
-import { pluginsWith } from "../plugin-directories.ts";
+import { pluginsWith } from "#/plugin-directories.ts";
 
 /** @hime5 agent-plugins.hook-bundle-bundled-hooks.plugin-module */
 const PLUGIN_MODULE = "plugin.ts";

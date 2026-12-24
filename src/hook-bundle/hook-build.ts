@@ -1,9 +1,8 @@
 import { isBuiltin } from "node:module";
 
-import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 import { rolldown } from "rolldown";
 import type { OutputAsset, OutputChunk } from "rolldown";
-import { parseSync } from "rolldown/utils";
 
 import { bundleErrorDetail } from "#/bundle-error.ts";
 
@@ -12,13 +11,17 @@ import type { BundledPlugin } from "./bundled-hooks.ts";
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>
   output.type === "chunk";
 
-const missingFrom = (chunks: readonly OutputChunk[]): Option.Option<string> =>
-  pipe(
+const missingFrom = (chunks: readonly OutputChunk[]): Option.Option<string> => {
+  const written = pipe(
     chunks,
-    Arr.flatMap(({ fileName, code }) => parseSync(fileName, code).module.staticImports),
-    Arr.map(({ moduleRequest }) => moduleRequest.value),
-    Arr.findFirst((specifier) => !Str.startsWith(".")(specifier) && !isBuiltin(specifier)),
+    Arr.map(({ fileName }) => fileName),
   );
+  return pipe(
+    chunks,
+    Arr.flatMap(({ imports }) => imports),
+    Arr.findFirst((name) => !Arr.contains(written, name) && !isBuiltin(name)),
+  );
+};
 
 /** @internal */
 export const hookFiles = Effect.fn(function* hookFiles({ plugin, entries }: BundledPlugin) {
@@ -47,7 +50,7 @@ export const hookFiles = Effect.fn(function* hookFiles({ plugin, entries }: Bund
       }),
     catch: bundleErrorDetail,
   }).pipe(Effect.ensuring(Effect.promise(() => built.close())));
-  const chunks = Arr.filter(output, isChunk);
+  const chunks = pipe(output, Arr.filter(isChunk));
   yield* pipe(
     missingFrom(chunks),
     Option.match({
