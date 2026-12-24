@@ -7,6 +7,6 @@
     "#/*": "./*"
   },
   "devDependencies": {
-    "@r_masseater/agent-effect-plugins": "0.22.1"
+    "@r_masseater/agent-effect-plugins": "0.23.0"
   }
 }
