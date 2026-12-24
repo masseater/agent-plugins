@@ -35,7 +35,7 @@ const WORDS: Readonly<Record<string, string>> = {
   "node_modules/words/index.js": 'export const greeting = "hello";\n',
 };
 /** @hime5 agent-plugins.hook-bundle-hook-bundle-test.shipped */
-const SHIPPED = ["plugins/mstyle", "plugins/cogload"];
+const SHIPPED = ["plugins/mstyle", "plugins/mstyle-principles", "plugins/cogload"];
 /** @hime5 agent-plugins.hook-bundle-hook-bundle-test.settings */
 const SETTINGS = '{"enabledPlugins":{"mstyle-principles@masseater":true}}';
 
@@ -164,12 +164,36 @@ const runsWithoutPackages = Effect.gen(function* runsWithoutPackages() {
   expect(suggested).toContain("music");
 });
 
+/** @hime5 agent-plugins.hook-bundle-hook-bundle-test.guards-without-packages */
+const guardsWithoutPackages = Effect.gen(function* guardsWithoutPackages() {
+  const root = yield* withoutPackages();
+  const guarded = yield* answered(
+    root,
+    "plugins/mstyle-principles/hooks/generated/pre-tool-guard.js",
+    {
+      hook_event_name: "PreToolUse",
+      tool_name: "Write",
+      tool_input: {
+        file_path: "plugins/mstyle-principles/skills/principle-naming/SKILL.md",
+        content: "",
+      },
+      tool_use_id: "call",
+    },
+  );
+
+  expect(guarded).toContain('"permissionDecision":"deny"');
+});
+
 layer(nodeServices)("checkHookBundle", (it) => {
   it.effect("bundles a hook with its packages, once", () => Effect.scoped(bundlesOnce));
 
   it.effect("reports a package that is not installed", () => Effect.scoped(reportsMissing));
 });
 
-layer(nodeServices)("the bundled hooks of mstyle and cogload", (it) => {
+layer(nodeServices)("the bundled hooks of the plugins", (it) => {
   it.effect("answer where no package is installed", () => Effect.scoped(runsWithoutPackages));
+
+  it.effect("guard the principles where no package is installed", () =>
+    Effect.scoped(guardsWithoutPackages),
+  );
 });
