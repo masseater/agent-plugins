@@ -199,8 +199,8 @@ catalogs:
       specifier: 4.2.2
       version: 4.2.2
     '@r_masseater/msch':
-      specifier: 0.201.3
-      version: 0.201.3
+      specifier: 0.201.4
+      version: 0.201.4
     '@r_masseater/node-repo':
       specifier: 0.20.0
       version: 0.20.0
@@ -283,7 +283,7 @@ importers:
         version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.201.3(130aa880291902c3a315bc18ca7f1b84)
+        version: 0.201.4(130aa880291902c3a315bc18ca7f1b84)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -2387,8 +2387,8 @@ packages:
       srvx:
         optional: true
 
-  '@r_masseater/msch@0.201.3':
-    resolution: {integrity: sha512-l8g2L3KpWtT4xyZzSBSoHYSI8TKFKLv3zO54CLCqeSZvGvUKVyBIp3uuO8Qqd7smeQEjbUKWmQuslx6/k+ZuOw==}
+  '@r_masseater/msch@0.201.4':
+    resolution: {integrity: sha512-SIIfVQEHDD0G7R6YJ/AFMZYetVDlmui3GJ9Es7/9UCIRrAKZCGViElbvUzRo9Q5JugJF8cyZVrdCihgdi9hxvQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -8006,7 +8006,7 @@ snapshots:
       '@effect/sql-sqlite-node': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@r_masseater/node-repo': 0.20.0(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/quinvaro@0.5.0(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.21))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
 
-  '@r_masseater/msch@0.201.3(130aa880291902c3a315bc18ca7f1b84)':
+  '@r_masseater/msch@0.201.4(130aa880291902c3a315bc18ca7f1b84)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
