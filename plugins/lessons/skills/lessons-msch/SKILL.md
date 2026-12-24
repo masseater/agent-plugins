@@ -1,6 +1,6 @@
 ---
 name: lessons-msch
-description: msch や vp run verify で push が止められたとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすときに読む。
+description: msch や vp run verify で push が止められたとき、検査がまとめて「Bus error」や「Linting could not start」で落ちたとき、msch の指摘で Effect.fn の名前を消すとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすときに読む。
 ---
 
 # lessons-msch
@@ -49,3 +49,21 @@ description: msch や vp run verify で push が止められたとき、公開�
 | 原因       | クラウドセッションの GitHub 接続は GraphQL を通さず、`gh repo view` は GraphQL を使う。 |
 | 避け方     | `GITHUB_REPOSITORY=<owner>/<repo>` を付けて走らせる。                                   |
 | 根拠       | クラウドセッションで確認した。                                                          |
+
+## msch の指摘で `Effect.fn` の名前を消すと、effect にパッチの無いリポジトリではスパンが消える
+
+| 項目       | 内容                                                                                                                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | mirucord の本番で、関数ごとのスパンが 2 日間 1 本も記録されていなかった。検査もテストも通っていた。                                                                                                                                     |
+| 原因       | msch の `effect-fn-unnamed` は、スパンには関数の名前が付くという理由で、`Effect.fn` に名前を渡すことを禁じる。関数の名前を付けているのは effect へのパッチで、パッチの無い effect は、名前を渡さない `Effect.fn` のスパンを記録しない。 |
+| 避け方     | 名前を消す前に、リポジトリの `pnpm-workspace.yaml` に effect のパッチがあるかを確かめる。無ければ masseater/masseater.dev の `patches/effect.patch` を写し、スパンの名前を確かめるテストを足す。                                        |
+| 根拠       | https://github.com/masseater/mirucord/pull/1076 、https://github.com/masseater/masseater.dev/issues/2678                                                                                                                                |
+
+## ディスクの空きが足りないと、`vp run verify` の検査がまとめて「Bus error」で落ちる
+
+| 項目       | 内容                                                                                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | クラウドセッションの plover で、`attw` と 10 個を超える `check` が「Linting could not start」と「Bus error」で落ち、push が止まった。同じ `check` を 1 つだけ流すと通った。                                                     |
+| 原因       | ディスクの空きが無くなっていた。`compat` の検査は、公開パッケージごとに仮のプロジェクトを `/tmp` に作る。plover では 4 つ同時に作られ、合わせて約 7 GB になる。途中で落ちた検査の分は消えずに残り、次に流すときの空きも減らす。 |
+| 避け方     | 「Bus error」が出たら、コードを疑う前に `df -h /` で空きを見る。落ちた検査が残した `/tmp/??????/consumer` のあるディレクトリと、作り直せる `target` と `node_modules/.vite` を消し、10 GB 空けてから流し直す。                  |
+| 根拠       | クラウドセッションで確認した。                                                                                                                                                                                                  |

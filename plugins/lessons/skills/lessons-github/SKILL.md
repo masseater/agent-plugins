@@ -1,6 +1,6 @@
 ---
 name: lessons-github
-description: GitHub の PR をマージするとき、gh api で PR を操作するとき、クラウドセッションの自動判定で GitHub の操作が止められたとき、公開リポジトリのコードやコミット、PR で非公開リポジトリに触れるときに読む。
+description: GitHub の PR をマージするとき、gh api で PR を操作するとき、クラウドセッションの自動判定で GitHub の操作が止められたとき、main に入れる前の変更を GitHub Actions で確かめたいとき、公開リポジトリのコードやコミット、PR で非公開リポジトリに触れるときに読む。
 ---
 
 # lessons-github
@@ -13,6 +13,15 @@ description: GitHub の PR をマージするとき、gh api で PR を操作す
 | 原因       | 自動判定は、その会話で持ち主が明示していないマージを止める。常設の許可設定は自動判定に伝わらない。                                                                                                                                                                                                                       |
 | 避け方     | マージ API を自分で呼ばず、PR を ready にして push する。draft でない PR は masseater-manager のマージキューが拾い、必須チェックが通ればマージする。GitHub の自動マージ（`ccr/auto_merge`）を有効にしても masseater-manager が外してキューに回す。必須チェックの `up-to-date` が落ちたら main を取り込んで push し直す。 |
 | 根拠       | https://github.com/masseater/ecosystems/pull/322 、https://github.com/masseater/agent-plugins/pull/587                                                                                                                                                                                                                   |
+
+## 作業ブランチで verify を dispatch すると、資格情報の段で 401 になり、テストが 1 件も走らない
+
+| 項目       | 内容                                                                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 起きたこと | クラウドセッションに無いブラウザのテストを main に入れる前に流そうとして、plover の `verify` を作業ブランチで dispatch した。共有の `verify` アクションの最初の段が「POST / returned 401」で落ち、検査もテストも走らなかった。 |
+| 原因       | 資格情報を配る broker は、`refs/heads/main` で動くワークフローにだけ資格情報を渡す。                                                                                                                                           |
+| 避け方     | 手元で `vp run ci` を流す。クラウドセッションにあるブラウザは Chromium だけなので、Firefox と WebKit のテストは main の verify で初めて走る。マージで手を離さず、main の verify が終わるまで見届ける。                         |
+| 根拠       | https://github.com/masseater/plover/actions/runs/51471742745 、https://github.com/masseater/masseater.dev/blob/main/infra/repositories/src/credential/github-oidc.ts の `TRUSTED_CLAIMS`                                       |
 
 ## 公開リポジトリに非公開リポジトリの名前を書くと、マージ後の main で初めて止まり、名前は履歴に残る
 
