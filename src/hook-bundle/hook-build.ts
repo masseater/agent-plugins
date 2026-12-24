@@ -1,27 +1,33 @@
 import { isBuiltin } from "node:module";
 
-import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 import { rolldown } from "rolldown";
 import type { OutputAsset, OutputChunk } from "rolldown";
+import { parse } from "rolldown/utils";
 
 import { bundleErrorDetail } from "#/bundle-error.ts";
 
 import type { BundledPlugin } from "./bundled-hooks.ts";
 
+/** @hime5 agent-plugins.hook-bundle-hook-build.concurrency */
+const CONCURRENCY = 4;
+
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>
   output.type === "chunk";
 
-const missingFrom = (chunks: readonly OutputChunk[]): Option.Option<string> => {
-  const written = pipe(
-    chunks,
-    Arr.map(({ fileName }) => fileName),
+const importsOf = ({ fileName, code }: OutputChunk): Effect.Effect<readonly string[], string> =>
+  Effect.tryPromise({ try: () => parse(fileName, code), catch: bundleErrorDetail }).pipe(
+    Effect.map(({ module }) => module.staticImports),
+    Effect.map(Arr.map(({ moduleRequest }) => moduleRequest.value)),
   );
+
+const missingFrom = Effect.fn(function* missingFrom(chunks: readonly OutputChunk[]) {
+  const imports = yield* Effect.forEach(chunks, importsOf, { concurrency: CONCURRENCY });
   return pipe(
-    chunks,
-    Arr.flatMap(({ imports }) => imports),
-    Arr.findFirst((name) => !Arr.contains(written, name) && !isBuiltin(name)),
+    Arr.flatten(imports),
+    Arr.findFirst((name) => !Str.startsWith(".")(name) && !isBuiltin(name)),
   );
-};
+});
 
 /** @internal */
 export const hookFiles = Effect.fn(function* hookFiles({ plugin, entries }: BundledPlugin) {
@@ -51,8 +57,9 @@ export const hookFiles = Effect.fn(function* hookFiles({ plugin, entries }: Bund
     catch: bundleErrorDetail,
   }).pipe(Effect.ensuring(Effect.promise(() => built.close())));
   const chunks = pipe(output, Arr.filter(isChunk));
+  const missing = yield* missingFrom(chunks);
   yield* pipe(
-    missingFrom(chunks),
+    missing,
     Option.match({
       onNone: () => Effect.void,
       onSome: (name) => Effect.fail(`${name} is not installed, so it cannot be bundled.`),
