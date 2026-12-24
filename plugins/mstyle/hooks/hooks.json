@@ -6,7 +6,16 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "session-start-style.ts"]
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh"]
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/session-start-style.js"]
           }
         ]
       }
@@ -16,8 +25,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "skill-refresh.ts"]
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/skill-refresh.js"]
           }
         ]
       },
@@ -25,8 +34,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "require-style.ts"]
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/require-style.js"]
           }
         ]
       },
@@ -35,8 +44,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "pre-tool-guard.ts"]
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"]
           }
         ]
       }
@@ -46,8 +55,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "skill-refresh.ts"]
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/skill-refresh.js"]
           }
         ]
       }
@@ -57,12 +66,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "telemetry.ts",
-              "--use-env-proxy"
-            ]
+            "command": "node",
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/generated/telemetry.js"]
           }
         ]
       }
@@ -72,12 +77,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh",
-              "telemetry.ts",
-              "--use-env-proxy"
-            ]
+            "command": "node",
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/generated/telemetry.js"]
           }
         ]
       }
@@ -88,8 +89,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "telemetry-tool.ts"]
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/telemetry-tool.js"]
           }
         ]
       }

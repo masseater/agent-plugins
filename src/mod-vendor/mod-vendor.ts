@@ -10,6 +10,8 @@ import {
   pipe,
 } from "effect";
 
+import { syncDirectory } from "#/generated-directory.ts";
+import type { Files } from "#/generated-directory.ts";
 import { modsIn } from "#/mods.ts";
 import type { Mod } from "#/mods.ts";
 
@@ -57,8 +59,6 @@ export interface VendorProblem {
   readonly message: string;
 }
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.files */
-type Files = Readonly<Record<string, string>>;
 /** @hime5 agent-plugins.mod-vendor-mod-vendor.wanted-names */
 interface WantedNames {
   readonly names: readonly string[];
@@ -153,28 +153,6 @@ const expectedOf = Effect.fn(function* expectedOf(mod: VendoredMod, wanted: Want
   )) satisfies Files;
 });
 
-const currentOf = Effect.fn(function* currentOf(mod: VendoredMod) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const entries = yield* fs
-    .readDirectory(mod.vendor, { recursive: true })
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
-  const read = yield* Effect.forEach(
-    entries,
-    (name) =>
-      fs
-        .readFileString(path.join(mod.vendor, name))
-        .pipe(
-          Effect.option,
-          Effect.map(
-            Option.map((text) => [Str.replaceAll(path.sep, SEPARATOR)(name), text] as const),
-          ),
-        ),
-    { concurrency: CONCURRENCY },
-  );
-  return Rec.fromEntries(Arr.getSomes(read));
-});
-
 const byteLength = (text: string): number => new TextEncoder().encode(text).length;
 
 const fileProblems = (
@@ -212,36 +190,6 @@ const sizeProblems = (mod: VendoredMod, expected: Files): readonly VendorProblem
   return [...fileProblems(mod, sizes), ...totalProblems(mod, sizes)];
 };
 
-const sameFiles = (current: Files, expected: Files): boolean =>
-  Rec.size(current) === Rec.size(expected) &&
-  pipe(
-    Rec.toEntries(expected),
-    Arr.every(([name, text]) => Option.contains(Rec.get(current, name), text)),
-  );
-
-const rewrite = Effect.fn(function* rewrite(mod: VendoredMod, current: Files, expected: Files) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const stale = pipe(
-    Rec.keys(current),
-    Arr.filter((name) => !Rec.has(expected, name)),
-  );
-  yield* Effect.forEach(stale, (name) => fs.remove(path.join(mod.vendor, name)), {
-    concurrency: CONCURRENCY,
-    discard: true,
-  });
-  yield* Effect.forEach(
-    Rec.toEntries(expected),
-    ([name, text]) => {
-      const file = path.join(mod.vendor, name);
-      return fs
-        .makeDirectory(path.dirname(file), { recursive: true })
-        .pipe(Effect.andThen(fs.writeFileString(file, text)));
-    },
-    { concurrency: CONCURRENCY, discard: true },
-  );
-});
-
 /** @hime5 agent-plugins.mod-vendor-mod-vendor.rewritten */
 const REWRITTEN =
   "A mod imports packages only as files of its own, so this check bundles the names the mod imports from vendor/<package>.js out of the installed package, unminified. It rewrote the vendor directory; commit the result.";
@@ -249,12 +197,11 @@ const REWRITTEN =
 const syncMod = Effect.fn(function* syncMod(mod: VendoredMod) {
   const wanted = yield* wantedOf(mod);
   const expected = yield* expectedOf(mod, wanted);
-  const current = yield* currentOf(mod);
   const sized = sizeProblems(mod, expected);
-  if (sameFiles(current, expected)) {
+  const rewritten = yield* syncDirectory(mod.vendor, expected);
+  if (!rewritten) {
     return sized;
   }
-  yield* rewrite(mod, current, expected).pipe(Effect.mapError(({ message }) => message));
   return [{ vendor: mod.vendor, message: REWRITTEN }, ...sized];
 });
 

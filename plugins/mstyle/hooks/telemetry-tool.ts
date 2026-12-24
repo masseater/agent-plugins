@@ -9,6 +9,7 @@ import { nowIso, quietly, append, destination, toolEvent, fieldsOf } from "./lib
  */
 export const telemetryTool = defineHook({
   entry: import.meta.url,
+  command: ["hooks/generated/telemetry-tool.js"],
   on: {
     PostToolUse: { matcher: "^(Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Glob|Grep|Skill)$" },
   },

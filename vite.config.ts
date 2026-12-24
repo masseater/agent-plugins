@@ -9,14 +9,14 @@ const CLI_TESTS = "src/**/*.cli.test.ts";
 export default defineConfig({
   msch: { usage: { endpoint: "https://telemetry.masseater.dev" } },
   fallow: {
-    entry: ["plugins/*/related-skills/*.ts"],
+    entry: ["plugins/*/related-skills/*.ts", "plugins/*/related-skills/embeddings/main.ts"],
     ignoreDependencies: [
       "claude-code",
       "fallow-similar-code",
       "shell-quote",
       "textlint-rule-ux-writing-dead-cliche",
     ],
-    ignorePatterns: ["plugins/*/skills/*/assets/**"],
+    ignorePatterns: ["plugins/*/skills/*/assets/**", "plugins/*/hooks/generated/**"],
   },
   y8: {
     overrides: [
@@ -33,6 +33,7 @@ export default defineConfig({
   run: {
     cache: { remote: { url: "https://task-cache.masseater.dev/projects" } },
     tasks: {
+      "hook-bundle": { command: "node bin/hook-bundle.ts" },
       "mod-vendor": { command: "node bin/mod-vendor.ts" },
       "mod-types": { command: "node bin/mod-types.ts", cache: false },
     },

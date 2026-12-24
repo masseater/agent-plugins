@@ -1,19 +1,10 @@
 import { findPackageJSON } from "node:module";
-import { stripVTControlCharacters } from "node:util";
 
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Predicate,
-  Record as Rec,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, FileSystem, Option, Path, Record as Rec, pipe } from "effect";
 import { rolldown } from "rolldown";
 import type { OutputAsset, OutputChunk, PreRenderedChunk } from "rolldown";
+
+import { bundleErrorDetail } from "#/bundle-error.ts";
 
 import { entrySource } from "./vendor-imports.ts";
 import { vendoredName } from "./vendor-paths.ts";
@@ -27,16 +18,6 @@ const EXTENSION = ".js";
 const VIRTUAL_DIRECTORY = "_virtual";
 /** @hime5 agent-plugins.mod-vendor-vendor-build.package-file */
 const PACKAGE_FILE = "package.json";
-/** @hime5 agent-plugins.mod-vendor-vendor-build.shown-errors */
-const SHOWN_ERRORS = 3;
-/** @hime5 agent-plugins.mod-vendor-vendor-build.header */
-const HEADER = "Build failed";
-/** @hime5 agent-plugins.mod-vendor-vendor-build.no-detail */
-const NO_DETAIL = "Run the bundle to see the error.";
-/** @hime5 agent-plugins.mod-vendor-vendor-build.open-bracket */
-const OPEN_BRACKET = "[";
-/** @hime5 agent-plugins.mod-vendor-vendor-build.close-bracket */
-const CLOSE_BRACKET = "]";
 
 /**
  * @hime5 agent-plugins.mod-vendor-vendor-build.vendor-request
@@ -48,52 +29,6 @@ export interface VendorRequest {
   readonly types: readonly string[];
   readonly from: string;
 }
-
-const isCodeChar = (char: string): boolean => (char >= "A" && char <= "Z") || char === "_";
-
-const isErrorLine = (line: string): boolean =>
-  pipe(
-    Str.indexOf(OPEN_BRACKET)(line),
-    Option.map((start) => Str.slice(start + OPEN_BRACKET.length)(line)),
-    Option.flatMap((rest) =>
-      pipe(
-        Str.indexOf(CLOSE_BRACKET)(rest),
-        Option.map((end) => Str.takeLeft(end)(rest)),
-      ),
-    ),
-    Option.exists(
-      (code) => Str.isNonEmpty(code) && pipe(Str.split(code, ""), Arr.every(isCodeChar)),
-    ),
-  );
-
-const linesOf = (error: unknown): readonly string[] =>
-  pipe(
-    Option.liftPredicate(error, Predicate.isError),
-    Option.map(({ message }) => message),
-    Option.getOrElse(() => String(error)),
-    stripVTControlCharacters,
-    Str.split("\n"),
-    Arr.map(Str.trim),
-    Arr.filter(Str.isNonEmpty),
-  );
-
-const bundleErrorDetail = (error: unknown): string => {
-  const lines = linesOf(error);
-  return pipe(
-    lines,
-    Arr.filter(isErrorLine),
-    Arr.take(SHOWN_ERRORS),
-    Arr.match({
-      onEmpty: () =>
-        pipe(
-          lines,
-          Arr.findFirst((line) => !Str.startsWith(HEADER)(line)),
-          Option.getOrElse(() => NO_DETAIL),
-        ),
-      onNonEmpty: Arr.join(" "),
-    }),
-  );
-};
 
 const packageDirectory = Effect.fn(function* packageDirectory(request: VendorRequest) {
   const fs = yield* FileSystem.FileSystem;

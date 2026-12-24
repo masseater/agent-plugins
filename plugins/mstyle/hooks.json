@@ -1,20 +1,28 @@
 {
-  "hooks/session-start-style": {
+  "hooks/install-deps": {
     "SessionStart": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh session-start-style.ts",
+        "command": "sh ./hooks/install-deps.sh",
         "timeout": 120
       }
     ]
   },
-  "hooks/skill-refresh": {
+  "hooks/generated/session-start-style": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/generated/session-start-style.js"
+      }
+    ]
+  },
+  "hooks/generated/skill-refresh": {
     "PreToolUse": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh skill-refresh.ts"
+            "command": "node ./hooks/generated/skill-refresh.js"
           }
         ]
       }
@@ -22,51 +30,51 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh skill-refresh.ts"
+        "command": "node ./hooks/generated/skill-refresh.js"
       }
     ]
   },
-  "hooks/telemetry": {
+  "hooks/generated/telemetry": {
     "Stop": [
       {
         "type": "command",
-        "command": "sh ./hooks/install-deps.sh telemetry.ts --use-env-proxy"
+        "command": "node --use-env-proxy ./hooks/generated/telemetry.js"
       }
     ]
   },
-  "hooks/require-style": {
+  "hooks/generated/require-style": {
     "PreToolUse": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh require-style.ts"
+            "command": "node ./hooks/generated/require-style.js"
           }
         ]
       }
     ]
   },
-  "hooks/pre-tool-guard": {
+  "hooks/generated/pre-tool-guard": {
     "PreToolUse": [
       {
         "matcher": "^(\\x72un_command|\\x77rite_file|\\x65dit_file|call_mcp_tool|mcp_.*)$",
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh pre-tool-guard.ts"
+            "command": "node ./hooks/generated/pre-tool-guard.js"
           }
         ]
       }
     ]
   },
-  "hooks/telemetry-tool": {
+  "hooks/generated/telemetry-tool": {
     "PostToolUse": [
       {
         "matcher": "^(\\x72un_command|\\x72ead_file|\\x77rite_file|\\x65dit_file|\\x6cookup_skill|\\x6cookup_skills)$",
         "hooks": [
           {
             "type": "command",
-            "command": "sh ./hooks/install-deps.sh telemetry-tool.ts"
+            "command": "node ./hooks/generated/telemetry-tool.js"
           }
         ]
       }
