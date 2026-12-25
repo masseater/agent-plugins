@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - id: setup
-        uses: masseater/ecosystems/.github/shared-actions/setup@f4dc20c9a64a289e133890ed8e3e758ee0cd47a5
+        uses: masseater/ecosystems/.github/shared-actions/setup@a5f525a9943befdf2ecef2ee8a4cc12998369a51
         with:
           cache: "true"
           toolchain: tools
@@ -36,7 +36,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - if: always()
-        uses: masseater/ecosystems/.github/shared-actions/telemetry-files@f4dc20c9a64a289e133890ed8e3e758ee0cd47a5
+        uses: masseater/ecosystems/.github/shared-actions/telemetry-files@a5f525a9943befdf2ecef2ee8a4cc12998369a51
         with:
           suffix: ""
 
@@ -46,4 +46,4 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: masseater/ecosystems/.github/workflows/finished.yml@f4dc20c9a64a289e133890ed8e3e758ee0cd47a5
+    uses: masseater/ecosystems/.github/workflows/finished.yml@a5f525a9943befdf2ecef2ee8a4cc12998369a51
