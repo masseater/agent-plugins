@@ -2,10 +2,10 @@ packages:
   - plugins/*
 
 catalog:
-  "@anthropic-ai/claude-code": 2.1.353
+  "@anthropic-ai/claude-code": 2.1.354
   "@commitlint/config-conventional": 21.3.0
   "@r_masseater/msch": 0.202.3
-  "@r_masseater/node-repo": 0.20.0
+  "@r_masseater/node-repo": 0.20.1
   fallow: 3.59.1
   rolldown: 1.5.1
   oxc-resolver: 11.25.0

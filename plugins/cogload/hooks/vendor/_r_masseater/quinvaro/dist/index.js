@@ -1,4 +1,4 @@
-import { filter, last, map, zipWith } from "../../../effect/dist/Array.js";
+import { contains, filter, last, map, zipWith } from "../../../effect/dist/Array.js";
 import { dual, pipe } from "../../../effect/dist/Function.js";
 import { multiply, sumAll } from "../../../effect/dist/Number.js";
 import { exists, filter as filter$1, getOrElse, map as map$1 } from "../../../effect/dist/Option.js";
@@ -9,14 +9,15 @@ TaggedError()("GunzipFailed", { message: String$1 });
 encodeUnknownOption(fromJsonString(Unknown));
 const EXTENSION = ".";
 const BACKSLASH = "\\";
-const NONE$2 = 0;
+const NONE$3 = 0;
 pipe(SCRIPT_EXTENSIONS, map((extension) => `${TEST_FILE_MARKER}${extension}`));
+const RELATIVE_NAMES = [".", ".."];
 const toPosix = replaceAll(BACKSLASH, "/");
 const segments = (path) => split(path, "/");
 const baseName = (path) => pipe(segments(path), filter(isNonEmpty), last, getOrElse(() => ""));
 const extensionOf = (path) => {
 	const name = baseName(path);
-	return pipe(name, lastIndexOf(EXTENSION), filter$1((dot) => dot > NONE$2), map$1((dot) => slice(dot)(name)));
+	return pipe(name, lastIndexOf(EXTENSION), filter$1((dot) => dot > NONE$3 && !contains(RELATIVE_NAMES, name)), map$1((dot) => slice(dot)(name)));
 };
 const hasExtension = (extensions) => (path) => {
 	const wanted = new Set(extensions);

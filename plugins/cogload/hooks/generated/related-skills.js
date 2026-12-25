@@ -1,10 +1,10 @@
 import { i as __toESM, n as __exportAll, t as __commonJSMin } from "./rolldown-runtime.js";
-import { enableCompileCache, setSourceMapsSupport, createRequire as __createRequire } from "node:module";
-import { c as textOf, l as withoutLeadingNewline, n as localStore$1, o as layer$1, s as dot } from "./local-state-dda0a95d.js";
-import { $ as isEffect, $a as take, $i as fromInputUnsafe, $n as _await, $o as toArray, $s as isNullish, A as exit$1, Aa as getSomes, Ac as constUndefined, An as effectDiscard, Ao as omit, Ar as hasInterrupts, At as retryOrElse, B as fnUntraced, Ba as last, Bi as ParentSpan, Bn as addFinalizer, Bt as sleep, Ca as findFirst, Cn as catchDone, Co as get$2, Ct as provideContext, D as die, Da as flatten, Di as reportCauseUnsafe, Dn as build, Do as make$6, Dt as repeat, E as contextWith, Ea as flatMap$2, Eo as getUnsafe, Er as findError, Et as raceFirst, F as filter$2, Fc as identity, Fn as provideMerge, Fo as firstSomeOf, G as forkScoped, Gn as make$7, Go as isSome, Gs as isBoolean, Ha as map$2, Hi as externalSpan, Hn as close$1, Ho as getOrElse, Ht as succeedNone, I as filterOrFail, In as succeed$2, Io as flatMap, It as scope, J as gen, Jo as map$1, Jt as timeout, K as fromOption, Ki as encode, Kn as makeUnsafe$3, Ko as liftPredicate, Kt as tapCause, L as flatMap$1, La as isReadonlyArrayEmpty, Ln as sync$1, Lo as flatMapNullishOr, Lt as scoped, M as failCause$1, Ma as head, Mc as constant, Mn as mergeAll, Mo as contains$1, Mr as interruptors, Mt as runForkWith, Na as headNonEmpty, Nc as dual, Nn as orDie$1, No as exists, Oa as fromIterable, On as effect, Oo as makeUnsafe$2, Pa as isArray, Pc as flow$2, Pn as provide$1, Po as filter, Q as interruptible, Qa as tailNonEmpty, Qo as some, Qt as transposeOption, Ra as isReadonlyArrayNonEmpty, Rc as pipe, Rn as unwrap, Ro as flatten$1, Sa as filter$1, So as empty, St as provide, T as context$1, To as getOrUndefinedUnsafe, U as forkChild, Un as closeUnsafe, Us as hasProperty, Ut as suspend, V as forEach, Vn as addFinalizerExit, Vo as fromUndefinedOr, Vt as succeed, W as forkIn, Wa as matchLeft, Wn as forkUnsafe, Wo as isNone, Wt as sync, X as ignoreCause, Xo as none, Xt as timeoutOrElse, Y as ignore, Ya as some$1, Yo as match, Yt as timeoutOption, Z as interrupt$1, Za as sortBy, Zi as TaggedError, Zo as orElse$2, Zs as isNotUndefined, _ as catchDefect, _a as dedupeWith, _r as void_$1, _s as PipeInspectableProto, _t as onInterrupt, ac as isTagged, an as useSpan, ar as makeUnsafe$1, at as map, b as catchIf, bo as Service, br as StackTrace, bt as orElseSucceed, c as andThen, cn as whileLoop, cr as fail$2, ct as mapError, d as asSome, da as toMillis, dc as assignProperty, dn as withSpan, dr as isExit, dt as matchCauseEffect, ec as isNumber$1, eo as zip, et as logDebug, f as asVoid, fr as isFailure, ft as matchEffect, g as catchCauseIf, ga as dedupe, h as catchCause, ha as contains, hc as pipeArguments, hn as exponential, ho as try_, ht as onExit, i as acquireRelease, ic as isString, in as updateContext, io as fail, ir as isDoneUnsafe, is as flip, it as makeSpanScoped, j as fail$1, ja as groupBy, jc as constVoid, jn as launch$1, jo as all$1, jr as hasInterruptsOnly, k as ensuring, ka as get$1, kc as constTrue, kn as effectContext, ko as merge, kr as hasDies, l as annotateLogs, lc as not, ln as withFiber, lo as isResult, lr as failCause, m as callback, mo as succeed$1, mt as onError, nn as uninterruptible, ns as Number$1, nt as logFatal, o as addFinalizer$1, oa as min$1, oc as isTruthy, on as void_, or as succeed$3, pr as isSuccess$1, pt as never, q as fromResult, qn as provide$2, qo as liftThrowable, qr as squash, qt as tapError, rn as uninterruptibleMask, rr as isDeferred, sc as isUndefined, sn as when$1, so as getSuccess, sr as die$1, tc as isObject, tt as logError, u as as, un as withParentSpan, uo as isSuccess, ur as interrupt, us as mapInput, va as drop, vt as option, w as catch_, wa as findFirstIndex, wo as getOrUndefined, wt as provideService, x as catchReason, xa as every, xn as spaced, xo as add, xt as promise, yn as min, yo as Reference, yt as orDie, z as fn, za as join, zi as DisablePropagation, zn as Scope, zt as serviceOption } from "./PlatformError.js";
-import { $ as shutdownUnsafe, B as set$1, C as run, E as runForEachArray, H as makeUnsafe$4, J as make$10, K as failCause$2, N as unwrap$1, U as bounded, W as end, X as offerAll, Y as offer, ct as getCurrent, d as fromQueue, dt as runIn, h as make$9, i as decodeText$2, lt as interrupt$2, m as isStream, nt as takeAll, r as FileSystem, t as layer$2, tt as take$1, x as provideContext$1, y as mkString, z as make$8 } from "./NodeFileSystem.js";
-import { $ as Union, $t as make$12, An as map$3, B as Never, Cn as currentTimeMillis, Ct as withDecodingDefaultKey, D as Any, Dn as get$3, Dt as defaultFormatter, En as fromEntries, Et as defaultParseOptions, G as String$2, H as NullOr, Ht as merge$1, I as Finite, J as TaggedError$1, L as Int, Lt as empty$1, M as Defect, Mn as toEntries, N as Error$1, Nn as values, O as ArraySchema, On as isEmptyRecord, P as Exit, R as Literal, Rt as fromInput, Sn as Clock, Tn as filter$3, Tt as unixPathAddress, V as NonEmptyArray, W as Record, Xt as value$1, Yt as make$13, _ as NonEmptyString, _n as trimStart, _t as makeFilter, a as SqlClient, an as isNonEmpty, at as decodeSync, bn as round, bt as tag$2, cn as match$1, ct as encodeEffect, dn as split, en as makeUnsafe$5, et as Unknown, fn as startsWith, ft as fromJsonString, gn as trim, gt as make$11, hn as toLowerCase, ht as isSchema, in as isEmpty, it as decodeEffect, j as Class, jn as mapKeys, k as Boolean$1, kn as keys, ln as replaceAll, lt as encodeSync, mn as takeRight, n as layerSql, nn as includes, nt as check, on as lastIndexOf, ot as decodeUnknownEffect, pn as takeLeft, pt as is, q as Struct, r as toSchemaStore, rn as indexOf$1, rt as declare, sn as length, st as decodeUnknownOption, t as KeyValueStore, tn as endsWith, tt as Void, un as slice, ut as encodeUnknownEffect, vn as max, vt as optional, wt as inetAddressFromIpString, xn as sumAll, xt as toCodecJson, yt as optionalKey, z as Literals } from "./KeyValueStore.js";
-import { i as Path, t as layer$3 } from "./NodePath.js";
+import { enableCompileCache, findPackageJSON, setSourceMapsSupport, createRequire as __createRequire } from "node:module";
+import { c as withoutLeadingNewline, i as placeOf, n as localStore, o as dot, r as once, s as textOf, t as localDirectory } from "./local-state-dda0a95d.js";
+import { $ as interruptible, $a as sortBy, $o as orElse$2, $s as isNotUndefined, $t as transposeOption, A as exit$1, Aa as fromIterable, An as effectContext, Ao as makeUnsafe$2, Ar as hasDies, B as fnUntraced, Ba as isReadonlyArrayNonEmpty, Bc as pipe, Bi as DisablePropagation, Bn as Scope, Bo as flatten$1, Bt as serviceOption, Ca as every, Co as add, Ct as provide, D as die, Do as getOrUndefinedUnsafe, Dr as findError, Dt as raceFirst, E as contextWith, Ea as findFirstIndex, Ec as string$2, Eo as getOrUndefined, F as filter$2, Fa as headNonEmpty, Fc as dual, Fn as provide$2, Fo as exists, G as forkScoped, Gn as forkUnsafe, Gs as hasProperty, Gt as sync, Ha as last, Hn as addFinalizerExit, Ht as succeed, I as filterOrFail, Ia as isArray, Ic as flow$2, Io as filter, J as fromResult, Jn as provide$1, Jo as liftPredicate, Jr as squash, Jt as tapError, K as fromNullishOr, Ka as matchLeft, Kn as make$7, Ko as isNone, L as flatMap$1, Lc as identity, Ln as succeed$2, Lo as firstSomeOf, Lt as scope, M as failCause$1, Ma as getSomes, Mc as constUndefined, Mn as launch$1, Mo as omit, Mr as hasInterruptsOnly, Na as groupBy, Nc as constVoid, Nn as mergeAll, No as all$1, Nr as interruptors, Nt as runForkWith, Oa as flatMap$2, Oi as reportCauseUnsafe, On as build, Oo as getUnsafe, Ot as repeat, Pa as head, Pc as constant, Pn as orDie$1, Po as contains$1, Q as interrupt$1, Qi as TaggedError, Qo as none, Rn as sync$1, Ro as flatMap, Rt as scoped, Sn as spaced, So as Service, St as promise, T as context$1, Ta as findFirst, To as get$2, Tt as provideService, U as forkChild, Ui as externalSpan, Un as close$1, Uo as fromUndefinedOr, Ut as succeedNone, V as forEach, Va as join, Vi as ParentSpan, Vn as addFinalizer, Vt as sleep, W as forkIn, Wa as map$2, Wn as closeUnsafe, Wo as getOrElse, Wt as suspend, X as ignore, Xo as map$1, Xt as timeoutOption, Y as gen, Yo as liftThrowable, Yt as timeout, Z as ignoreCause, Za as some$1, Zo as match, Zt as timeoutOrElse, _ as catchDefect, _a as contains, _c as pipeArguments, _o as try_, an as updateContext, ar as isDoneUnsafe, at as makeSpanScoped, b as catchIf, ba as drop, bn as min, bt as orDie, c as andThen, ca as min$1, cc as isTruthy, cn as when$1, cr as die$1, d as asSome, dc as not, dn as withParentSpan, do as isResult, dr as interrupt, ea as divideUnsafe, eo as tailNonEmpty, er as _await, es as some, et as isEffect, f as asVoid, fn as withSpan, fo as isSuccess, fr as isExit, fs as mapInput, ft as matchCauseEffect, g as catchCauseIf, gn as exponential, go as succeed$1, gt as onExit, h as catchCause, ht as onError, i as acquireRelease, in as uninterruptibleMask, ir as isDeferred, is as Number$1, j as fail$1, ja as get$1, jc as constTrue, jn as effectDiscard, jo as merge, jr as hasInterrupts, jt as retryOrElse, k as ensuring, ka as flatten, kn as effect, ko as make$6, l as annotateLogs, ln as whileLoop, lo as getSuccess, lr as fail$2, lt as mapError, m as callback, mr as isSuccess$1, mt as never, nc as isNumber$1, no as zip, nt as logError, o as addFinalizer$1, oc as isString, on as useSpan, oo as fail, or as makeUnsafe$1, os as flip, ot as map, pa as toMillis, pc as assignProperty, pr as isFailure, pt as matchEffect, q as fromOption, qi as encode, qn as makeUnsafe$3, qo as isSome, qs as isBoolean, qt as tapCause, rc as isObject, rn as uninterruptible, rt as logFatal, sc as isTagged, sn as void_, sr as succeed$3, ta as fromInputUnsafe, tc as isNullish, to as take, ts as toArray, tt as logDebug, u as as, un as withFiber, ur as failCause, va as dedupe, vr as void_$1, vt as onInterrupt, w as catch_, wa as filter$1, wn as catchDone, wo as empty, wt as provideContext, x as catchReason, xo as Reference, xr as StackTrace, xt as orElseSucceed, ya as dedupeWith, ys as PipeInspectableProto, yt as option, z as fn, za as isReadonlyArrayEmpty, zn as unwrap, zo as flatMapNullishOr } from "./PlatformError.js";
+import { B as set$1, C as run, E as runForEachArray, G as bounded, H as makeUnsafe$4, J as failCause$2, K as end, N as unwrap$1, Q as offerAll, U as fromInputUnsafe$1, W as isGreaterThan, X as make$10, Z as offer, d as fromQueue, dt as interrupt$2, h as make$9, i as decodeText$2, it as takeAll, m as isStream, pt as runIn, r as FileSystem, rt as take$1, tt as shutdownUnsafe, ut as getCurrent, x as provideContext$1, y as mkString, z as make$8 } from "./NodeFileSystem.js";
+import { $ as Union, An as keys, B as Never, Cn as Clock, Ct as toJsonSchemaDocument, D as Any, Dn as fromEntries, Dt as defaultParseOptions, En as filter$3, Et as unixPathAddress, G as String$2, H as NullOr, I as Finite, J as TaggedError$1, L as Int, M as Defect, Mn as mapKeys, N as Error$1, Nn as toEntries, O as ArraySchema, On as get$3, Ot as defaultFormatter, P as Exit, Pn as values, R as Literal, Rt as empty$1, Sn as sumAll, Tt as inetAddressFromIpString, Ut as merge$1, V as NonEmptyArray, W as Record, Xt as make$13, Zt as value$1, _n as trim, _t as makeFilter, a as SqlClient, an as isEmpty, at as decodeSync, bt as tag$2, cn as length, ct as encodeEffect, dn as slice, en as make$12, et as Unknown, fn as split, ft as fromJsonString, gn as toLowerCase, gt as make$11, ht as isSchema, in as indexOf$1, it as decodeEffect, j as Class, jn as map$3, k as Boolean$1, kn as isEmptyRecord, ln as match$1, lt as encodeSync, mn as takeLeft, nn as endsWith, nt as check, on as isNonEmpty, ot as decodeUnknownEffect, pn as startsWith, pt as is, q as Struct, r as toSchemaStore, rn as includes, rt as declare, sn as lastIndexOf, st as decodeUnknownOption, t as KeyValueStore, tn as makeUnsafe$5, tt as Void, un as replaceAll, ut as encodeUnknownEffect, vn as trimStart, vt as optional, wn as currentTimeMillis, wt as withDecodingDefaultKey, xn as round, xt as toCodecJson, yn as max, yt as optionalKey, z as Literals, zt as fromInput } from "./KeyValueStore.js";
+import { i as Path } from "./NodePath.js";
 import { A as argumentKind, D as provide$3, E as make$14, I as Stdio, M as variadic$1, _ as make$15, a as HttpClientErrorSchema, j as isParam, k as String$3 } from "./HttpClientError.js";
 import { constants, homedir } from "node:os";
 function __require() {
@@ -982,7 +982,7 @@ const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap(({ hook_ev
 }));
 const decodeAntigravity = decodeUnknownEffect(AntigravityInputSchema);
 const encodeAntigravity = encodeEffect(fromJsonString(AntigravityOutputSchema));
-const prompts = localStore$1({
+const prompts = localStore({
 	owner: "agent-effect-plugins",
 	name: "pre-invocation"
 });
@@ -1646,7 +1646,7 @@ const hooksFileOf = fn(function* hooksFileOf(plugin) {
 });
 const encodeManifest = encodeEffect(fromJsonString(PluginManifestSchema, { space: INDENT }));
 const encodeHooks = encodeEffect(fromJsonString(HooksFileSchema, { space: INDENT }));
-const manifestOf = (plugin, { name, description, version }, named) => ({
+const manifestOf$2 = (plugin, { name, description, version }, named) => ({
 	name,
 	...pipe({
 		description,
@@ -1663,7 +1663,7 @@ const claudeFiles = fn(function* claudeFiles(plugin, fields) {
 	const writesHooks = hasHooksFile(plugin);
 	const hooksPath = plugin.hooksFile ?? "hooks/hooks.json";
 	const named = pipe(liftPredicate(hooksPath, () => writesHooks), filter((path) => path !== DEFAULT_HOOKS_FILE));
-	const manifest = yield* encodeManifest(manifestOf(plugin, fields, named)).pipe(orDie);
+	const manifest = yield* encodeManifest(manifestOf$2(plugin, fields, named)).pipe(orDie);
 	const hooksText = yield* pipe(liftPredicate(plugin, () => writesHooks), map$1((data) => hooksFileOf(data).pipe(flatMap$1((file) => encodeHooks(file).pipe(orDie)))), transposeOption);
 	return [{
 		path: MANIFEST_FILE,
@@ -1746,94 +1746,29 @@ const installedPlugins = suspend(() => installedPluginsIn(homedir()));
 const Modules = String$2.pipe(ArraySchema, optional);
 const HooksFile = fromJsonString(Struct({ modules: Modules }));
 decodeUnknownOption(HooksFile);
-const databaseAt = (file, options = {}) => unwrap(gen(function* database() {
-	const fs = yield* FileSystem;
-	const path = yield* Path;
-	yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(orDie);
-	return layer$1({
-		...options,
-		filename: file
-	});
-}));
-const CACHE_DIRECTORY = ".cache";
-const UNSAFE_CHARACTERS = /[^\w.@+-]+/gu;
-const REPLACEMENT = "-";
-const segmentOf = (name) => pipe(name, split(UNSAFE_CHARACTERS), filter$1(isNonEmpty), join(REPLACEMENT));
-const cacheRoot = gen(function* cacheRoot() {
-	const path = yield* Path;
-	return yield* NonEmptyString("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
-});
-const placeOf = (place) => gen(function* placed() {
-	const path = yield* Path;
-	if ("in" in place) return path.join(place.in, segmentOf(place.name));
-	const root = yield* cacheRoot;
-	return path.join(root, segmentOf(place.owner), segmentOf(place.name));
-});
-const LOCK_EXTENSION = ".lock";
-const NO_WAIT = "0 millis";
-const claimed = SqlClient.pipe(flatMap$1((sql) => sql`BEGIN IMMEDIATE`), as(true), orElseSucceed(() => false));
-const lockOf = (place) => gen(function* lock() {
-	const file = yield* placeOf({
-		...place,
-		name: `${place.name}${LOCK_EXTENSION}`
-	});
-	return yield* databaseAt(file, {
-		disableWAL: true,
-		busyTimeout: NO_WAIT
-	}).pipe(build, orDie, map((database) => provideContext(claimed, database)));
-});
-const UNTIL_HELD = {
-	schedule: spaced("200 millis"),
-	until: (held) => held
-};
-const claimedBy = (place) => lockOf(place).pipe(flatMap$1(repeat(UNTIL_HELD)), asVoid);
-const filledOnce = (place, target, fill) => gen(function* fillOnce() {
-	const fs = yield* FileSystem;
-	yield* claimedBy(place);
-	if (yield* fs.exists(target)) return;
-	const path = yield* Path;
-	const staging = yield* fs.makeTempDirectoryScoped({
-		directory: path.dirname(target),
-		prefix: `${path.basename(target)}-`
-	});
-	const content = path.join(staging, path.basename(target));
-	yield* fs.makeDirectory(content);
-	yield* fill(content);
-	yield* fs.rename(content, target);
-}).pipe(scoped);
-const localDirectory = ({ fill, ...place }) => gen(function* directory() {
-	const fs = yield* FileSystem;
-	const target = yield* placeOf(place);
-	if (isUndefined(fill)) yield* fs.makeDirectory(target, { recursive: true });
-	else if (!(yield* fs.exists(target))) yield* filledOnce(place, target, fill);
-	return target;
-});
-const once = (place, work) => gen(function* locked() {
-	const claimed = yield* lockOf(place);
-	return yield* when$1(work, claimed);
-}).pipe(scoped);
-const STORE_EXTENSION = ".db";
-const storeAt = (file) => layerSql().pipe(provideMerge(databaseAt(file)), provide$1([layer$2, layer$3]));
-const localStore = (place) => unwrap(placeOf({
-	...place,
-	name: `${place.name}${STORE_EXTENSION}`
-}).pipe(map(storeAt), provide([layer$3])));
 const OWNER = "node-repo";
 const LOG_EXTENSION = ".log";
-const LOG_NAME_LENGTH = 200;
+const LONGEST_LOG = fromInputUnsafe$1("1 MiB");
+const OLDER_LOG_EXTENSION = ".1";
 const logOf = (file) => placeOf({
 	owner: OWNER,
-	name: `${takeRight(LOG_NAME_LENGTH)(file)}${LOG_EXTENSION}`
+	name: `${file}${LOG_EXTENSION}`
 });
+const isFull = (log) => FileSystem.pipe(flatMap$1((fs) => fs.stat(log)), map(({ size }) => isGreaterThan(size, LONGEST_LOG)), orElseSucceed(() => false));
 const descriptorOf = decodeUnknownEffect(Struct({ fd: Int }));
-const leaveRunning = (entry, args = []) => gen(function* leave() {
+const openedLog = (log) => gen(function* openLog() {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
-	const file = yield* path.fromFileUrl(entry).pipe(orDie);
-	const log = yield* logOf(file);
 	yield* fs.makeDirectory(path.dirname(log), { recursive: true });
-	const opened = yield* fs.open(log, { flag: "w" });
+	if (yield* isFull(log)) yield* fs.rename(log, `${log}${OLDER_LOG_EXTENSION}`);
+	const opened = yield* fs.open(log, { flag: "a" });
 	const { fd } = yield* descriptorOf(opened).pipe(orDie);
+	return fd;
+});
+const leaveRunning = (entry, args = []) => gen(function* leave() {
+	const file = yield* (yield* Path).fromFileUrl(entry).pipe(orDie);
+	const log = yield* logOf(file);
+	const fd = yield* openedLog(log);
 	const handle = yield* make$15(process.execPath, [file, ...args], {
 		detached: true,
 		extendEnv: true,
@@ -2143,7 +2078,7 @@ const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 	} : () => latch.closeUnsafe();
 	const connect = gen(function* () {
 		const scope$5 = yield* scope;
-		const ws = yield* provide$2(acquire, scope$5);
+		const ws = yield* provide$1(acquire, scope$5);
 		if ("binaryType" in ws) ws.binaryType = "arraybuffer";
 		const pausable = isPausable(ws);
 		const highWaterMark = options?.highWaterMark ?? (pausable ? defaultHighWaterMark : void 0);
@@ -3738,7 +3673,7 @@ const make = fnUntraced(function* (group, options) {
 					return end(response.clientId);
 			}
 		}
-	}).pipe(provide$2(scope));
+	}).pipe(provide$1(scope));
 	const onDisconnect = options?.onDisconnect;
 	const handleDisconnect = onDisconnect ? (clientId) => andThen(server.disconnect(clientId), ignoreCause(suspend(() => onDisconnect(clientId)), {
 		log: "Unhandled",
@@ -4007,9 +3942,12 @@ const decodeEndpoint = decodeUnknownEffect(fromJsonString(ServerEndpoint));
 const urlOf = ({ port, token }) => `ws://${HOST}:${port.toString()}/?${TOKEN_PARAMETER}=${encodeURIComponent(token)}`;
 const urlIn = (text) => decodeEndpoint(text).pipe(map(urlOf));
 fromInputUnsafe("1 second");
-const protocolLayer = (url, retryTransientErrors) => layerProtocolSocket({ retryTransientErrors }).pipe(provide$1(layerJsonRpc()), provide$1(layerWebSocket$1(url)), provide$1(layerWebSocketConstructorGlobal));
+const protocolLayer = (url, { retryTransientErrors, ...open }) => layerProtocolSocket({ retryTransientErrors }).pipe(provide$2(layerJsonRpc()), provide$2(layerWebSocket$1(url, open)), provide$2(layerWebSocketConstructorGlobal));
 const clientOf = (rpcs, protocol) => build(protocol).pipe(flatMap$1((context) => make$2(rpcs).pipe(provideContext(context))));
-const connectOnce = (rpcs, url) => clientOf(rpcs, protocolLayer(url, false));
+const connectOnce = (rpcs, url, openTimeout) => clientOf(rpcs, protocolLayer(url, {
+	retryTransientErrors: false,
+	openTimeout
+}));
 var require_constants = __commonJSMin(((exports, module) => {
 	const BINARY_TYPES = [
 		"nodebuffer",
@@ -6632,7 +6570,8 @@ const endpointFileLayer = (directory) => effectDiscard(gen(function* endpointFil
 	const remove = fs.remove(file).pipe(ignore);
 	yield* fs.makeDirectory(directory, { recursive: true });
 	yield* remove;
-	yield* acquireRelease(fs.writeFileString(file, text, { mode: OWNER_ONLY }), () => remove);
+	const removeOwn = fs.readFileString(file).pipe(flatMap$1((found) => when$1(remove, succeed(found === text))), ignore);
+	yield* acquireRelease(fs.writeFileString(file, text, { mode: OWNER_ONLY }), () => removeOwn);
 }).pipe(orDie));
 const ANY_PORT = 0;
 const socketServerLayer = unwrap(gen(function* socketServer() {
@@ -6643,11 +6582,11 @@ const socketServerLayer = unwrap(gen(function* socketServer() {
 		verifyClient: presentedBy
 	});
 })).pipe(orDie$1);
-const transportLayer = (directory) => mergeAll(layerProtocolSocketServer, endpointFileLayer(directory)).pipe(provide$1(layerJsonRpc()), provide$1(socketServerLayer), provide$1(serverTokenLayer));
+const transportLayer = (directory) => mergeAll(layerProtocolSocketServer, endpointFileLayer(directory)).pipe(provide$2(layerJsonRpc()), provide$2(socketServerLayer), provide$2(serverTokenLayer));
 const serveIn = ({ directory, rpcs, handlers, until }) => gen(function* serving() {
 	const transport = yield* build(transportLayer(directory));
 	const [protocol, stopped] = yield* until(get$2(transport, Protocol));
-	const server = layer(rpcs).pipe(provide$1(handlers), provide$1(succeed$2(Protocol, protocol)));
+	const server = layer(rpcs).pipe(provide$2(handlers), provide$2(succeed$2(Protocol, protocol)));
 	yield* launch$1(server).pipe(raceFirst(stopped));
 }).pipe(scoped);
 const LONGEST_CHECK = fromInputUnsafe("1 minute");
@@ -6677,8 +6616,46 @@ const untilIdle = (stopAfter) => ({ protocol, lastAsked }) => {
 		until: (idle) => idle
 	}), asVoid);
 };
+const NO_PACKAGE = "";
+const encodeIdentity = encodeEffect(fromJsonString(Unknown));
+const isDescribed = (rpc) => "payloadSchema" in rpc;
+const shapesOf = (schema) => {
+	if (isStreamSchema(schema)) return [...shapesOf(schema.success), ...shapesOf(schema.error)];
+	return [toJsonSchemaDocument(schema)];
+};
+const contractOf = (rpcs) => {
+	const requests = [...rpcs.requests.values()];
+	return pipe(requests, filter$1((rpc) => isDescribed(rpc)), map$2(({ _tag, payloadSchema, successSchema, errorSchema }) => [_tag, pipe([
+		payloadSchema,
+		successSchema,
+		errorSchema
+	], flatMap$2((schema) => shapesOf(schema)))]));
+};
+const manifestOf = (main) => gen(function* manifest() {
+	const fs = yield* FileSystem;
+	const file = yield* fromNullishOr(findPackageJSON(main));
+	return yield* fs.readFileString(file);
+}).pipe(orElseSucceed(() => NO_PACKAGE));
+const nameOf = (main, rpcs) => gen(function* name() {
+	const fs = yield* FileSystem;
+	const file = yield* (yield* Path).fromFileUrl(main);
+	const { mtime } = yield* fs.stat(file);
+	const version = yield* encodeIdentity({
+		contract: contractOf(rpcs),
+		manifest: yield* manifestOf(main),
+		written: pipe(mtime, map$1(Number), toArray)
+	});
+	return `${string$2(version).toString()} ${file}`;
+}).pipe(orDie);
 const RETRY_INTERVAL = fromInputUnsafe("200 millis");
-const NAME_LENGTH = 200;
+const TRIES_PER_START = 10;
+const LONGEST_OPENING = fromInputUnsafe("1 second");
+const OPENING_SHARE = 2;
+const RETRIES = {
+	schedule: spaced(RETRY_INTERVAL),
+	times: TRIES_PER_START,
+	until: (answer) => isSome(answer)
+};
 const isUnreachable = (failure) => isTagged(failure, "RpcClientError");
 const addressIn = fn(function* addressIn(directory) {
 	const fs = yield* FileSystem;
@@ -6686,38 +6663,44 @@ const addressIn = fn(function* addressIn(directory) {
 	const text = yield* fs.readFileString(path.join(directory, ENDPOINT_FILE));
 	return yield* urlIn(text);
 });
-const askedIn = (directory, rpcs, question) => addressIn(directory).pipe(option, flatMap$1(match({
+const openingWithin = (within) => fromInputUnsafe(within).pipe(divideUnsafe(OPENING_SHARE), min$1(LONGEST_OPENING));
+const askedIn = (directory, rpcs, { question, within }) => addressIn(directory).pipe(option, flatMap$1(match({
 	onNone: () => succeedNone,
 	onSome: (address) => {
-		const reached = connectOnce(rpcs, address).pipe(flatMap$1(question), asSome, catchIf(isUnreachable, () => succeedNone));
+		const reached = connectOnce(rpcs, address, openingWithin(within)).pipe(flatMap$1(question), asSome, catchIf(isUnreachable, () => succeedNone));
 		return scoped(reached);
 	}
 })));
 const localServer = ({ owner, rpcs, main, stopAfter }) => {
-	const place = {
+	const placed = nameOf(main, rpcs).pipe(map((name) => ({
 		owner,
-		name: takeRight(NAME_LENGTH)(main.pathname)
-	};
-	const directory = localDirectory(place).pipe(orDie);
+		name
+	})));
+	const directory = placed.pipe(flatMap$1(localDirectory), orDie);
 	const until = (protocol) => watchedProtocol(protocol).pipe(map((watched) => [watched.protocol, untilIdle(stopAfter)(watched)]));
 	return {
-		serve: (handlers) => directory.pipe(flatMap$1((served) => serveIn({
-			directory: served,
-			rpcs,
-			handlers,
-			until
-		})), (serving) => once(place, serving), asVoid),
+		serve: (handlers) => gen(function* serve() {
+			const place = yield* placed;
+			const served = yield* localDirectory(place).pipe(orDie);
+			yield* once(place, serveIn({
+				directory: served,
+				rpcs,
+				handlers,
+				until
+			}));
+		}),
 		ask: (question, { within, whenStopped = "skip" }) => gen(function* ask() {
 			const kept = yield* directory;
-			const asked = askedIn(kept, rpcs, question);
+			const asked = askedIn(kept, rpcs, {
+				question,
+				within
+			});
 			const answer = yield* asked;
 			if (isSome(answer)) return answer;
-			yield* leaveRunning(main).pipe(orDie);
-			if (whenStopped === "skip") return answer;
-			return yield* asked.pipe(repeat({
-				schedule: spaced(RETRY_INTERVAL),
-				until: isSome
-			}));
+			const askedAgain = asked.pipe(repeat(RETRIES));
+			const start = leaveRunning(main).pipe(orDie);
+			if (whenStopped === "skip") return yield* start.pipe(as(answer));
+			return yield* start.pipe(andThen(askedAgain), repeat({ until: isSome }));
 		}).pipe(timeoutOption(within), map(flatten$1))
 	};
 };

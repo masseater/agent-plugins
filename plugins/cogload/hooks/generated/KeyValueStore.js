@@ -1,5 +1,5 @@
-import { $r as asSome, A as exit, Ac as constUndefined, Ai as scopeAddFinalizer, Ao as omit$1, As as setStackTraceLimit, B as fnUntraced, Bi as ParentSpan, Bn as addFinalizer, Br as makeDieReason, Cc as optimize, Ci as makeSpanUnsafe, Co as get$2, Cr as die$1, Ct as provideContext, D as die, Dc as symbol, Dr as findErrorOption, E as contextWith, Ei as onExitUnsafe, Eo as getUnsafe, Fa as isArrayNonEmpty$1, Fc as identity, Fi as uninterruptibleMask, Fs as format$1, Ft as runSyncExit, Go as isSome, Gs as isBoolean, Gt as tap, Ha as map$2, Hn as close, Hr as makeInterruptReason, Hs as symbolRedactable, Ht as succeedNone$1, Ia as isCanonicalArrayIndex, Ic as memoize, Ir as isFailReason, J as gen, Ji as EncodingError, Jo as map$3, Jr as ClockRef, Js as isNever$1, Kn as makeUnsafe$4, Kr as reasonAnnotations, Ks as isError, Kt as tapCause, L as flatMap$1, Lc as memoizeIdempotent, Li as void_$1, Ls as formatJson, Lt as scoped, M as failCause$1, Mi as succeedNone, Mt as runForkWith, N as failCauseSync, Nc as dual, Ni as suspend, Nr as isCause, Ns as NodeInspectSymbol, Oa as fromIterable$1, Oi as resolveConcurrency, On as effect, Or as fromReasons, Os as withFiber, Pc as flow, Pi as sync, Pr as isDieReason, Qn as TracerTimingEnabled$1, Qo as some, R as flatMapEager, Ra as isReadonlyArrayNonEmpty, Ri as TracerTimingEnabled, Rr as isReason, Rs as formatPath, Sc as number$1, So as empty$4, Sr as combine$1, T as context, Tc as structure, Ti as onExitPrimitive, Ur as map$4, Us as hasProperty, Ut as suspend$1, V as forEach, Va as makeEquivalence$1, Vo as fromUndefinedOr, Vr as makeFailReason, Vs as redact$2, Vt as succeed$4, Wo as isNone, Wt as sync$1, X as ignoreCause, Xi as Error$2, Xo as none, Xs as isNotNullish, Yi as Class$2, Yo as match$2, Zi as TaggedError$1, Zs as isNotUndefined, _c as equals, _i as getCurrentFiber, _r as void_$2, _s as PipeInspectableProto, _t as onInterrupt, aa as millis, ac as isTagged, ai as endSpanUnsafe, an as useSpan, ao as flatMap$2, as as isGreaterThan, at as map$6, b as catchIf, bc as combine, bo as Service, c as andThen, ca as nanos, cc as isUnknown, ci as exitVoid, co as isFailure, cr as fail$3, cs as isLessThanOrEqualTo, ct as mapError, d as asSome$1, dc as assignProperty, do as map$5, dr as isExit, ds as max$1, dt as matchCauseEffect, ec as isNumber, ei as callbackNoSignal, en as try_, f as asVoid, fc as ownEnumerableKeys, fs as make$18, gc as asEquivalence, go as normalize$1, gr as succeed$3, gs as Error$3, gt as onExitPrimitive$1, h as catchCause, hc as pipeArguments, hi as flatMap, ht as onExit, ic as isString$1, ii as endSpan, in as updateContext$1, io as fail$1, it as makeSpanScoped, j as fail$2, ji as succeed$1, js as BaseProto, ki as scope, ko as merge$1, ks as getStackTraceLimit, ln as withFiber$1, lr as failCause, lt as mapErrorEager, mc as Prototype, mo as succeed$2, mr as mapError$1, ms as Prototype$1, nc as isObjectKeyword, ni as currentTimeMillis$1, nn as uninterruptible, no as makeEquivalence$2, ns as Number$5, on as void_$3, os as isGreaterThanOrEqualTo$1, ot as mapBothEager, pc as Class$1, pr as isSuccess, ps as strictEqual, q as fromResult, qn as provide, qs as isFunction, rc as isPropertyKey, ri as effectIsExit, rn as uninterruptibleMask$1, ro as all$2, rs as String$6, s as all$1, ss as isLessThan, st as mapEager, tc as isObject, tn as undefined_$1, u as as, ua as seconds, v as catchEager, vc as symbol$1, vi as iterateConcurrent, vo as isArrayNonEmpty, vs as args, wc as string$1, wi as monotonicTimeNanos$1, wo as getOrUndefined, wt as provideService, xc as hash, xo as add, yc as array, yi as iterateEager, yo as Reference, yr as IllegalArgumentError, yt as orDie, zn as Scope, zo as fromNullOr, zs as formatPropertyKey, zt as serviceOption } from "./PlatformError.js";
-import { J as make$19, N as unwrap$1, S as provideService$1, Z as offerUnsafe, d as fromQueue, dt as runIn, q as failCauseUnsafe } from "./NodeFileSystem.js";
+import { $n as TracerTimingEnabled$1, $s as isNotUndefined, A as exit, Aa as fromIterable$1, Ai as scope, As as withFiber, B as fnUntraced, Ba as isReadonlyArrayNonEmpty, Bn as Scope, Bs as formatPath, Bt as serviceOption, Cc as hash, Co as add, Cr as combine$1, D as die, Dc as structure, Di as onExitUnsafe, E as contextWith, Ec as string$1, Ei as onExitPrimitive, Eo as getOrUndefined, Fc as dual, Fi as sync, Fr as isDieReason, Fs as NodeInspectSymbol, Gs as hasProperty, Gt as sync$1, Hr as makeFailReason, Ht as succeed$4, Ic as flow, Ii as uninterruptibleMask, It as runSyncExit, J as fromResult, Jn as provide, Js as isError, Ko as isNone, Kt as tap, L as flatMap$1, La as isArrayNonEmpty$1, Lc as identity, Lr as isFailReason, Ls as format$1, M as failCause$1, Mc as constUndefined, Mi as succeed$1, Mo as omit$1, Ms as setStackTraceLimit, N as failCauseSync, Ni as succeedNone, Ns as BaseProto, Nt as runForkWith, Oo as getUnsafe, Or as findErrorOption, Pi as suspend, Pr as isCause, Qi as TaggedError$1, Qo as none, Qs as isNotNullish, R as flatMapEager, Ra as isCanonicalArrayIndex, Rc as memoize, Ri as void_$1, Rt as scoped, Sc as combine, So as Service, T as context, Tc as optimize, Ti as monotonicTimeNanos$1, To as get$2, Tt as provideService, Ua as makeEquivalence$1, Un as close, Uo as fromUndefinedOr, Ur as makeInterruptReason, Us as redact$2, Ut as succeedNone$1, V as forEach, Vi as ParentSpan, Vn as addFinalizer, Vo as fromNullOr, Vr as makeDieReason, Vs as formatPropertyKey, Wa as map$2, Wr as map$4, Ws as symbolRedactable, Wt as suspend$1, Xi as Class$2, Xo as map$3, Xs as isNever$1, Y as gen, Yi as EncodingError, Yr as ClockRef, Ys as isFunction, Z as ignoreCause, Zi as Error$2, Zo as match$2, _c as pipeArguments, _r as succeed$3, _t as onExitPrimitive$1, ac as isPropertyKey, ai as endSpan, an as updateContext$1, ao as all$2, as as String$6, at as makeSpanScoped, b as catchIf, bc as symbol$1, bi as iterateEager, bo as isArrayNonEmpty, br as IllegalArgumentError, bs as args, bt as orDie, c as andThen, cs as isGreaterThanOrEqualTo$1, ct as mapEager, d as asSome$1, ei as asSome, es as some, f as asVoid, fa as seconds, fr as isExit, ft as matchCauseEffect, gc as Prototype, gi as flatMap, go as succeed$2, gs as Prototype$1, gt as onExit, h as catchCause, hc as Class$1, hr as mapError$1, hs as strictEqual, ic as isObjectKeyword, ii as effectIsExit, in as uninterruptibleMask$1, io as makeEquivalence$2, is as Number$5, j as fail$2, ji as scopeAddFinalizer, jo as merge$1, js as getStackTraceLimit, kc as symbol, ki as resolveConcurrency, kn as effect, kr as fromReasons, li as exitVoid, lr as fail$3, ls as isLessThan, lt as mapError, mc as ownEnumerableKeys, mr as isSuccess, ms as make$18, nc as isNumber, nn as undefined_$1, oc as isString$1, oi as endSpanUnsafe, on as useSpan, oo as fail$1, ot as map$6, pc as assignProperty, po as map$5, ps as max$1, qn as makeUnsafe$4, qo as isSome, qr as reasonAnnotations, qs as isBoolean, qt as tapCause, rc as isObject, ri as currentTimeMillis$1, rn as uninterruptible, s as all$1, sa as millis, sc as isTagged, sn as void_$3, so as flatMap$2, ss as isGreaterThan, st as mapBothEager, ti as callbackNoSignal, tn as try_, u as as, ua as nanos, uc as isUnknown, un as withFiber$1, uo as isFailure, ur as failCause, us as isLessThanOrEqualTo, ut as mapErrorEager, v as catchEager, vc as asEquivalence, vi as getCurrentFiber, vo as normalize$1, vr as void_$2, vs as Error$3, vt as onInterrupt, wc as number$1, wi as makeSpanUnsafe, wo as empty$4, wr as die$1, wt as provideContext, xc as array, xo as Reference, yc as equals, yi as iterateConcurrent, ys as PipeInspectableProto, zc as memoizeIdempotent, zi as TracerTimingEnabled, zr as isReason, zs as formatJson } from "./PlatformError.js";
+import { $ as offerUnsafe, N as unwrap$1, S as provideService$1, X as make$19, Y as failCauseUnsafe, d as fromQueue, pt as runIn } from "./NodeFileSystem.js";
 const empty$3 = () => ({});
 const isEmptyRecord = (self) => Object.keys(self).length === 0;
 const fromEntries = Object.fromEntries;
@@ -1136,14 +1136,47 @@ const CurrentRedactedNames = Reference("effect/http/UrlParams/CurrentRedactedNam
 function resolve$1(ast) {
 	return ast.checks ? ast.checks[ast.checks.length - 1].annotations : ast.annotations;
 }
+function resolveAt(key) {
+	return (ast) => resolve$1(ast)?.[key];
+}
 const STRUCTURAL_ANNOTATION_KEY = "~structural";
+const IDENTIFIER_FALLBACK_KEY = "~identifier";
 const SENTINELS_ANNOTATION_KEY = "~sentinels";
 const CONSTRUCTOR_ANNOTATION_KEY = "~constructor";
+const jsonSchemaAnnotationKeys = [
+	"title",
+	"description",
+	"default",
+	"examples",
+	"readOnly",
+	"writeOnly",
+	"format",
+	"contentEncoding",
+	"contentMediaType",
+	"contentSchema"
+];
+const resolveIdentifier = resolveAt("identifier");
+const resolveIdentifierFallback = resolveAt(IDENTIFIER_FALLBACK_KEY);
 const getExpected = memoize((ast) => {
 	const identifier = resolve$1(ast)?.identifier;
 	if (typeof identifier === "string") return identifier;
 	return ast.getExpected(getExpected);
 });
+const annotationExcludedKeys = new Set([
+	SENTINELS_ANNOTATION_KEY,
+	STRUCTURAL_ANNOTATION_KEY,
+	"representation",
+	"arbitraryConstraint",
+	"toJsonSchema",
+	"toCode",
+	"toEquivalence",
+	"toFormatter",
+	"toCodec",
+	"toCodecJson",
+	"toCodecStringTree",
+	"toCodecIso",
+	"toCodecArbitrary"
+]);
 const missing = Symbol.for("effect/schema/parser/missing");
 const succeed = succeed$3;
 const missingExit = succeed(missing);
@@ -1516,6 +1549,9 @@ const ContentTypeId = Symbol.for("~effect/Schema/content");
 function setContent(operation, content) {
 	Object.defineProperty(operation, ContentTypeId, { value: content });
 	return operation;
+}
+function getContent(operation) {
+	return operation[ContentTypeId];
 }
 const Middleware = class extends Class$1 {
 	_tag = "Middleware";
@@ -2984,6 +3020,9 @@ function record(key, value) {
 function isOptional(ast) {
 	return ast.context?.isOptional ?? false;
 }
+function isMutable(ast) {
+	return ast.context?.isMutable ?? false;
+}
 function isStructuralCheck(check) {
 	return check.annotations?.["~structural"] === true || check._tag === "FilterGroup" && check.checks.every(isStructuralCheck);
 }
@@ -3150,6 +3189,7 @@ const parameterFromString = applyToSelfOrLastLinkEncodingIdempotent((ast) => {
 		case "Union": return ast.recur(parameterFromString);
 	}
 });
+const STRING_PATTERN = "[\\s\\S]*?";
 const isStringFiniteRegExp = new globalThis.RegExp(`^${FINITE_PATTERN}$`);
 const isStringNumberRegExp = new globalThis.RegExp(`^(?:${FINITE_PATTERN}|Infinity|-Infinity|NaN)$`);
 function isStringFinite(annotations) {
@@ -3650,6 +3690,109 @@ const make$7 = makeBuilder((self, options) => {
 	else Object.assign(self, options);
 	return options;
 });
+function getSubschemaKind(keyword) {
+	switch (keyword) {
+		case "$defs":
+		case "properties":
+		case "patternProperties":
+		case "dependentSchemas": return "map";
+		case "allOf":
+		case "anyOf":
+		case "oneOf":
+		case "prefixItems": return "array";
+		case "not":
+		case "additionalProperties":
+		case "propertyNames":
+		case "unevaluatedProperties":
+		case "items":
+		case "contains":
+		case "unevaluatedItems":
+		case "if":
+		case "then":
+		case "else":
+		case "contentSchema": return "schema";
+	}
+}
+function escapeToken(token) {
+	return token.replace(/~/g, "~0").replace(/\//g, "~1");
+}
+function unescapeToken(token) {
+	return token.replace(/~1/g, "/").replace(/~0/g, "~");
+}
+function formatUriFragmentToken(token) {
+	return encodeURI(escapeToken(token)).replace(/#/g, "%23");
+}
+function decodeUriFragment(fragment) {
+	if (fragment.length === 0 || fragment === "#") return "";
+	if (!fragment.startsWith("#")) return void 0;
+	const encoded = fragment.slice(1);
+	try {
+		if (encodeURI(encoded).replace(/%25/g, "%").replace(/#/g, "%23") !== encoded) return void 0;
+		const pointer = decodeURIComponent(encoded);
+		return pointer.startsWith("/") && !/~(?:[^01]|$)/.test(pointer) ? pointer : void 0;
+	} catch {
+		return;
+	}
+}
+function transformSchema(node, transform) {
+	return walk(node, false, true);
+	function walk(node, inheritedResource, isRoot = false) {
+		if (!isObject(node)) return node;
+		const inEmbeddedResource = inheritedResource || !isRoot && createsResource(node.$id);
+		const out = {};
+		for (const key of Object.keys(node)) {
+			const value = node[key];
+			let transformed = value;
+			switch (getSubschemaKind(key)) {
+				case "map":
+					transformed = mapObject(value, (value) => walk(value, inEmbeddedResource)) ?? value;
+					break;
+				case "array":
+					transformed = Array.isArray(value) ? value.map((value) => walk(value, inEmbeddedResource)) : value;
+					break;
+				case "schema": transformed = walk(value, inEmbeddedResource);
+			}
+			assignProperty(out, key, transformed);
+		}
+		transform(out, inEmbeddedResource);
+		return out;
+	}
+}
+function rewriteRefs(schema, rewrite) {
+	return transformSchema(schema, (schema) => {
+		rewriteSchemaRef(schema, rewrite);
+	});
+}
+function rewriteSchemaRef(schema, rewrite) {
+	if (typeof schema.$ref === "string") assignProperty(schema, "$ref", rewrite(schema.$ref, "$ref"));
+	if (typeof schema.$dynamicRef === "string") assignProperty(schema, "$dynamicRef", rewrite(schema.$dynamicRef, "$dynamicRef"));
+}
+function mapObject(value, f) {
+	if (!isObject(value)) return void 0;
+	const out = {};
+	for (const key of Object.keys(value)) assignProperty(out, key, f(value[key], key));
+	return out;
+}
+function createsResource(id) {
+	return typeof id === "string" && id.length > 0 && id[0] !== "#";
+}
+const PRE_2020_TO_2020_COLLISIONS = [
+	"$anchor",
+	"$defs",
+	"$dynamicAnchor",
+	"$dynamicRef",
+	"$vocabulary",
+	"contentSchema",
+	"dependentRequired",
+	"dependentSchemas",
+	"maxContains",
+	"minContains",
+	"prefixItems",
+	"unevaluatedItems",
+	"unevaluatedProperties"
+];
+[...PRE_2020_TO_2020_COLLISIONS];
+[...PRE_2020_TO_2020_COLLISIONS];
 function toCodecJson$1(schema) {
 	return makeWrapper(toCodecJsonAST(schema.ast), schema);
 }
@@ -3779,6 +3922,870 @@ const isCodecArrayFromSingleLink = (link) => link.transformation === arrayFromSi
 const toCodecStringTreeAST = makeCodecDerivation((ast, recur) => toCodecStringTreeASTStep(ast, recur, (ast) => {
 	throw new globalThis.Error("Missing structural codec for StringTree", { cause: ast });
 }), { stopAt: isCodecArrayFromSingleLink });
+globalThis.RegExp;
+const escape = (string) => string.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&");
+function errorWithPath(message, path) {
+	if (path.length > 0) message += `\n  at ${formatPath(path)}`;
+	return new Error(message);
+}
+function formatDefinitionReference(key) {
+	return `#/$defs/${formatUriFragmentToken(key)}`;
+}
+const jsonSchemaAnnotationExcludedKeys = new Set([
+	...annotationExcludedKeys,
+	IDENTIFIER_FALLBACK_KEY,
+	...jsonSchemaAnnotationKeys
+]);
+function collectJsonSchemaAnnotations(annotations, options) {
+	if (annotations === void 0) return void 0;
+	const out = {};
+	for (const key of [
+		"title",
+		"description",
+		"format",
+		"contentEncoding",
+		"contentMediaType"
+	]) {
+		const value = annotations[key];
+		if (typeof value === "string") out[key] = value;
+	}
+	for (const key of ["readOnly", "writeOnly"]) {
+		const value = annotations[key];
+		if (typeof value === "boolean") out[key] = value;
+	}
+	const expected = annotations.expected;
+	if (out.description === void 0 && options?.generateDescriptions === true && typeof expected === "string") out.description = expected;
+	const defaultValue = annotations.default;
+	if (isJson(defaultValue)) out.default = defaultValue;
+	const examples = annotations.examples;
+	if (Array.isArray(examples) && isJson(examples)) out.examples = examples;
+	const contentSchema = annotations.contentSchema;
+	if (isJson(contentSchema)) out.contentSchema = contentSchema;
+	if (options?.includeAnnotationKey !== void 0) for (const [key, value] of Object.entries(annotations)) {
+		if (jsonSchemaAnnotationExcludedKeys.has(key) || !options.includeAnnotationKey(key)) continue;
+		if (isJson(value)) assignProperty(out, key, value);
+	}
+	return Object.keys(out).length === 0 ? void 0 : out;
+}
+function extractJsonSchemaNumberType(schema) {
+	let type = schema.type === "number" || schema.type === "integer" ? schema.type : void 0;
+	let out = schema;
+	if (type !== void 0) {
+		out = { ...schema };
+		delete out.type;
+	}
+	if (Array.isArray(out.allOf)) {
+		const members = [];
+		let changed = false;
+		for (const member of out.allOf) {
+			const extracted = extractJsonSchemaNumberType(member);
+			if (extracted.type !== void 0) {
+				changed = true;
+				if (type === void 0 || extracted.type === "integer") type = extracted.type;
+			}
+			if (Object.keys(extracted.schema).length > 0) members.push(extracted.schema);
+		}
+		if (changed) {
+			const { allOf: _, ...rest } = out;
+			out = members.length === 0 ? rest : {
+				...rest,
+				allOf: members
+			};
+		}
+	}
+	return {
+		type,
+		schema: out
+	};
+}
+function isJsonSchemaNumberEncoding(schema) {
+	if (!Array.isArray(schema.anyOf) || schema.anyOf.length !== 2 || schema.anyOf[0]?.type !== "number") return false;
+	const special = schema.anyOf[1];
+	return special?.type === "string" && Array.isArray(special.enum) && special.enum.length === 3 && special.enum.includes("NaN") && special.enum.includes("Infinity") && special.enum.includes("-Infinity");
+}
+const inlineableCheckKeywords = "|type|format|pattern|multipleOf|minimum|maximum|exclusiveMinimum|exclusiveMaximum|minLength|maxLength|minItems|maxItems|uniqueItems|minProperties|maxProperties|propertyNames|";
+function hasOnlyKeywords(schema, allowed) {
+	return Object.keys(schema).every((key) => allowed.includes(`|${key}|`));
+}
+function hasNoCollisions(left, rightKeys) {
+	return typeof left.$ref !== "string" && rightKeys.every((key) => !Object.hasOwn(left, key));
+}
+const lowerBoundKeywords = "|minimum|exclusiveMinimum|minLength|minItems|minProperties|";
+const upperBoundKeywords = "|maximum|exclusiveMaximum|maxLength|maxItems|maxProperties|";
+function mergeInlineCheck(left, right, rightKeys) {
+	if (typeof left.$ref === "string") return void 0;
+	const out = {
+		...left,
+		...right
+	};
+	for (const key of rightKeys) {
+		if (!Object.hasOwn(left, key)) continue;
+		const a = left[key];
+		const b = right[key];
+		if (typeof a !== "number" || typeof b !== "number") return void 0;
+		if (lowerBoundKeywords.includes(`|${key}|`)) out[key] = Math.max(a, b);
+		else if (upperBoundKeywords.includes(`|${key}|`)) out[key] = Math.min(a, b);
+		else return void 0;
+	}
+	if (typeof out.minimum === "number" && typeof out.exclusiveMinimum === "number") delete out[out.exclusiveMinimum >= out.minimum ? "minimum" : "exclusiveMinimum"];
+	if (typeof out.maximum === "number" && typeof out.exclusiveMaximum === "number") delete out[out.exclusiveMaximum <= out.maximum ? "maximum" : "exclusiveMaximum"];
+	return out;
+}
+const promotableAnnotationKeywords = "|title|description|default|examples|readOnly|writeOnly|";
+const inlineableAnnotatedCheckKeywords = inlineableCheckKeywords + promotableAnnotationKeywords;
+function appendJsonSchema(left, right, inlineCheck) {
+	if (Object.keys(left).length === 0) return right;
+	const rightKeys = Object.keys(right);
+	if (rightKeys.length === 0) return left;
+	const leftType = left.type === "number" || left.type === "integer" ? left.type : void 0;
+	const isNumberEncoding = isJsonSchemaNumberEncoding(left);
+	if (leftType !== void 0 || isNumberEncoding) {
+		const extracted = extractJsonSchemaNumberType(right);
+		if (extracted.type !== void 0) {
+			const type = leftType === "integer" || extracted.type === "integer" ? "integer" : "number";
+			const base = {
+				...left,
+				type
+			};
+			if (isNumberEncoding) delete base.anyOf;
+			const extractedKeys = Object.keys(extracted.schema);
+			if (extractedKeys.length === 0) return base;
+			return hasOnlyKeywords(extracted.schema, promotableAnnotationKeywords) && hasNoCollisions(base, extractedKeys) ? {
+				...base,
+				...extracted.schema
+			} : appendJsonSchema(base, extracted.schema, inlineCheck);
+		}
+	}
+	if (inlineCheck) {
+		const merged = mergeInlineCheck(left, right, rightKeys);
+		if (merged !== void 0) return merged;
+	}
+	const members = Array.isArray(right.allOf) && rightKeys.length === 1 ? right.allOf : [right];
+	if (Array.isArray(left.allOf)) return {
+		...left,
+		allOf: [...left.allOf, ...members]
+	};
+	if (typeof left.$ref === "string") return { allOf: [left, ...members] };
+	return {
+		...left,
+		allOf: members
+	};
+}
+function isExact(exactness, seen = new Set()) {
+	if (typeof exactness === "boolean") return exactness;
+	if (seen.has(exactness)) return true;
+	seen.add(exactness);
+	return exactness.every((dependency) => isExact(dependency, seen));
+}
+function isApproximateCheckOutput(output) {
+	return Array.isArray(output);
+}
+function compileJsonSchema(representations, rootPaths, references, options) {
+	const numberKeyPattern = `^(?:${FINITE_PATTERN}|Infinity|-Infinity|NaN)$`;
+	const compiledDefinitions = new Map();
+	const definitionAliases = new Map();
+	const compiledRepresentations = new WeakMap();
+	const pendingOneOf = new Map();
+	const fallbackDefinitions = new Map();
+	const referenceKeys = Object.keys(references);
+	for (const key of referenceKeys) compileDefinition(key, ["references", key]);
+	const compiledSchemas = map$2(representations, (representation, index) => recur(representation, rootPaths[index], []));
+	for (const { branches, schemas } of pendingOneOf.values()) if (!isExact(branches)) {
+		for (const schema of schemas) if (Array.isArray(schema.oneOf)) {
+			schema.anyOf = schema.oneOf;
+			delete schema.oneOf;
+		}
+	}
+	for (const key of referenceKeys) {
+		const fallback = getIdentifierFallback(references[key]);
+		if (fallback === void 0) continue;
+		const schema = compiledDefinitions.get(key).schema;
+		const candidates = fallbackDefinitions.get(fallback);
+		const match = candidates?.find((candidate) => equals(compiledDefinitions.get(candidate).schema, schema));
+		if (match === void 0) {
+			if (candidates === void 0) fallbackDefinitions.set(fallback, [key]);
+			else candidates.push(key);
+		} else definitionAliases.set(key, match);
+	}
+	const schemas = map$2(compiledSchemas, finalizeJsonSchema);
+	const definitions = {};
+	for (const key of referenceKeys) if (!definitionAliases.has(key)) assignProperty(definitions, key, finalizeJsonSchema(compiledDefinitions.get(key).schema));
+	return {
+		dialect: "draft-2020-12",
+		schemas,
+		definitions
+	};
+	function registerPendingOneOf(schema) {
+		if (Array.isArray(schema.oneOf)) pendingOneOf.get(schema.oneOf)?.schemas.push(schema);
+		return schema;
+	}
+	function compileAnnotatedMember(member, path, dependencies) {
+		const schema = recur(member.type, [...path, "type"], dependencies);
+		const annotations = collectJsonSchemaAnnotations(member.annotations, options);
+		return annotations === void 0 ? schema : registerPendingOneOf(appendJsonSchema(schema, annotations));
+	}
+	function compileDefinition(key, path) {
+		if (!Object.hasOwn(references, key)) throw errorWithPath(`Invalid reference ${key}`, [...path, "$ref"]);
+		const cached = compiledDefinitions.get(key);
+		if (cached !== void 0) return cached;
+		const result = {
+			schema: {},
+			dependencies: []
+		};
+		compiledDefinitions.set(key, result);
+		result.schema = recur(references[key], ["references", key], result.dependencies);
+		return result;
+	}
+	function finalizeJsonSchema(schema) {
+		return rewriteRefs(schema, ($ref) => {
+			const pointer = decodeUriFragment($ref);
+			if (pointer === void 0) {
+				if (/^#(?:\/|%2f)/i.test($ref)) throw new Error(`Invalid JSON Pointer URI fragment ${JSON.stringify($ref)}`);
+				return $ref;
+			}
+			if (!pointer.startsWith("/$defs/")) return $ref;
+			const separator = pointer.indexOf("/", 7);
+			const canonical = definitionAliases.get(unescapeToken(pointer.slice(7, separator < 0 ? void 0 : separator)));
+			if (canonical === void 0) return $ref;
+			return $ref.replace(/^#(?:\/|%2f).*?(?:\/|%2f).*?(?=\/|%2f|$)/i, formatDefinitionReference(canonical));
+		});
+	}
+	function getIdentifierFallback(representation) {
+		if (representation._tag === "Reference") return void 0;
+		const annotations = representation.checks.length === 0 ? representation.annotations : representation.checks[representation.checks.length - 1].annotations;
+		return typeof annotations?.identifier !== "string" && typeof annotations?.["~identifier"] === "string" ? annotations[IDENTIFIER_FALLBACK_KEY] : void 0;
+	}
+	function compileCheck(check, type, path, dependencies) {
+		const annotations = check.annotations;
+		const callback = annotations?.toJsonSchema;
+		if (callback !== void 0) {
+			const result = callback({
+				type,
+				schemas: check.representation?.schemas?.map((schema, index) => recur(schema, [
+					...path,
+					"representation",
+					"schemas",
+					index
+				], dependencies)) ?? []
+			});
+			const approximate = isApproximateCheckOutput(result);
+			if (approximate) dependencies.push(false);
+			const fragment = approximate ? result[0] : result;
+			const ordinary = collectJsonSchemaAnnotations(annotations, options);
+			const schema = ordinary === void 0 ? fragment : {
+				...fragment,
+				...ordinary
+			};
+			const allowed = ordinary === void 0 ? inlineableCheckKeywords : inlineableAnnotatedCheckKeywords;
+			return [schema, check._tag === "Filter" && hasOnlyKeywords(schema, allowed) && (ordinary === void 0 || hasOnlyKeywords(ordinary, promotableAnnotationKeywords)) ? true : void 0];
+		}
+		if (check._tag === "Filter") {
+			dependencies.push(false);
+			return;
+		}
+		const schemas = check.checks.flatMap((child, index) => {
+			const result = compileCheck(child, type, [
+				...path,
+				"checks",
+				index
+			], dependencies);
+			return result === void 0 ? [] : [result[0]];
+		});
+		if (schemas.length === 0) return void 0;
+		const ordinary = collectJsonSchemaAnnotations(annotations, options);
+		const schema = { allOf: schemas };
+		return [ordinary === void 0 ? schema : {
+			...schema,
+			...ordinary
+		}];
+	}
+	function recur(representation, path, dependencies) {
+		if (representation._tag === "Reference") {
+			dependencies.push(compileDefinition(representation.$ref, path).dependencies);
+			return { $ref: formatDefinitionReference(representation.$ref) };
+		}
+		const cached = compiledRepresentations.get(representation);
+		if (cached !== void 0) {
+			dependencies.push(cached.dependencies);
+			return cached.schema;
+		}
+		const local = [];
+		dependencies.push(local);
+		let output = {
+			...on(representation, path, local),
+			...collectJsonSchemaAnnotations(representation.annotations, options)
+		};
+		if (representation._tag === "String" && representation.content !== void 0) {
+			const content = representation.content;
+			output.contentMediaType = content.mediaType;
+			delete output.contentSchema;
+			if (content.schema !== void 0) output.contentSchema = recur(content.schema, [
+				...path,
+				"content",
+				"schema"
+			], []);
+		}
+		for (let index = 0; index < representation.checks.length; index++) {
+			const type = typeof output.type === "string" && isJsonSchemaType(output.type) ? output.type : void 0;
+			const check = compileCheck(representation.checks[index], type, [
+				...path,
+				"checks",
+				index
+			], local);
+			if (check !== void 0) output = appendJsonSchema(output, ...check);
+		}
+		compiledRepresentations.set(representation, {
+			schema: output,
+			dependencies: local
+		});
+		return registerPendingOneOf(output);
+	}
+	function on(representation, path, dependencies) {
+		switch (representation._tag) {
+			case "Any":
+			case "Unknown": return {};
+			case "ObjectKeyword": return { anyOf: [{ type: "object" }, { type: "array" }] };
+			case "Void":
+			case "Undefined":
+			case "Null": return { type: "null" };
+			case "BigInt": return {
+				type: "string",
+				allOf: [{ pattern: "^-?\\d+$" }]
+			};
+			case "Symbol": return {
+				type: "string",
+				allOf: [{ pattern: "^Symbol\\(([\\s\\S]*)\\)$" }]
+			};
+			case "UniqueSymbol": return globalThis.Symbol.keyFor(representation.symbol) === void 0 ? { not: {} } : {
+				type: "string",
+				enum: [globalThis.String(representation.symbol)]
+			};
+			case "Declaration":
+				dependencies.push(false);
+				return {};
+			case "Suspend": return recur(representation.thunk, [...path, "thunk"], dependencies);
+			case "Never": return { not: {} };
+			case "String": return { type: "string" };
+			case "Number": return { anyOf: [{ type: "number" }, {
+				type: "string",
+				enum: [
+					"NaN",
+					"Infinity",
+					"-Infinity"
+				]
+			}] };
+			case "Boolean": return { type: "boolean" };
+			case "Literal": {
+				const literal = representation.literal;
+				return typeof literal === "bigint" ? {
+					type: "string",
+					enum: [globalThis.String(literal)]
+				} : {
+					type: typeof literal,
+					enum: [literal]
+				};
+			}
+			case "Enum": {
+				const types = representation.enums.map(([title, literal]) => ({
+					type: typeof literal,
+					enum: [literal],
+					title
+				}));
+				return types.length === 0 ? { not: {} } : { anyOf: types };
+			}
+			case "TemplateLiteral": {
+				const { exact, pattern } = getTemplateLiteralPattern(representation.parts);
+				if (!exact) dependencies.push(false);
+				return {
+					type: "string",
+					pattern
+				};
+			}
+			case "Arrays": {
+				const out = { type: "array" };
+				let minItems = representation.elements.length;
+				const prefixItems = representation.elements.map((element, index) => {
+					if (element.isOptional) minItems--;
+					return compileAnnotatedMember(element, [
+						...path,
+						"elements",
+						index
+					], dependencies);
+				});
+				if (prefixItems.length > 0) {
+					out.prefixItems = prefixItems;
+					out.maxItems = representation.elements.length;
+					if (minItems > 0) out.minItems = minItems;
+				} else out.items = false;
+				if (representation.rest.length === 1) {
+					delete out.maxItems;
+					const rest = recur(representation.rest[0], [
+						...path,
+						"rest",
+						0
+					], dependencies);
+					if (Object.keys(rest).length > 0) out.items = rest;
+					else delete out.items;
+				} else if (representation.rest.length > 1) {
+					delete out.maxItems;
+					delete out.items;
+					out.minItems = minItems + representation.rest.length - 1;
+					dependencies.push(false);
+				}
+				return out;
+			}
+			case "Objects": return compileObjects(representation, path, dependencies);
+			case "Union": {
+				const branches = [];
+				const types = representation.types.map((type, index) => recur(type, [
+					...path,
+					"types",
+					index
+				], branches));
+				dependencies.push(branches);
+				if (types.length === 0) return { not: {} };
+				if (representation.options?.mode === "oneOf") {
+					pendingOneOf.set(types, {
+						branches,
+						schemas: []
+					});
+					return { oneOf: types };
+				}
+				if (types.length > 1) {
+					const compacted = compactEnums(types);
+					if (compacted !== void 0) return compacted;
+				}
+				return { anyOf: types.flatMap((type) => Array.isArray(type.anyOf) && Object.keys(type).length === 1 ? type.anyOf : [type]) };
+			}
+		}
+	}
+	function compileObjects(representation, path, dependencies) {
+		const { indexSignatures, propertySignatures } = representation;
+		if (propertySignatures.length === 0 && indexSignatures.length === 0) return { not: { type: "null" } };
+		const out = { type: "object" };
+		const properties = {};
+		const required = [];
+		for (const [index, property] of propertySignatures.entries()) {
+			const propertyPath = [
+				...path,
+				"propertySignatures",
+				index
+			];
+			if (typeof property.name !== "string") throw errorWithPath("Objects property names must be strings", [...propertyPath, "name"]);
+			assignProperty(properties, property.name, compileAnnotatedMember(property, propertyPath, dependencies));
+			if (!property.isOptional) required.push(property.name);
+		}
+		if (propertySignatures.length > 0) out.properties = properties;
+		if (required.length > 0) out.required = required;
+		const indexes = indexSignatures.map((signature, index) => {
+			const indexPath = [
+				...path,
+				"indexSignatures",
+				index
+			];
+			const schema = recur(signature.type, [...indexPath, "type"], dependencies);
+			const type = equals(schema, { not: {} }) ? false : schema;
+			const patterns = getParameterPatterns(signature.parameter, [...indexPath, "parameter"], new Set());
+			if (patterns === void 0) dependencies.push(false);
+			return {
+				type,
+				patterns
+			};
+		});
+		const patternProperties = {};
+		for (const { patterns, type } of indexes) for (const pattern of patterns ?? []) {
+			const previous = patternProperties[pattern];
+			assignProperty(patternProperties, pattern, previous === void 0 ? type : previous === false || type === false ? false : registerPendingOneOf(appendJsonSchema(previous, type)));
+		}
+		const hasPatternProperties = Object.keys(patternProperties).length > 0;
+		if (hasPatternProperties) out.patternProperties = patternProperties;
+		const additionalPropertySchemas = indexes.filter(({ patterns }) => patterns?.length === 0).map(({ type }) => type);
+		const hasUnrepresentableIndexPattern = indexes.some(({ patterns }) => patterns === void 0);
+		if (hasUnrepresentableIndexPattern && options?.onExcessProperty === "error") {
+			const propertyNames = [];
+			if (propertySignatures.length > 0) propertyNames.push({ enum: Object.keys(properties) });
+			for (const [index, signature] of indexSignatures.entries()) propertyNames.push(getPropertyNameSchema(signature.parameter, [
+				...path,
+				"indexSignatures",
+				index,
+				"parameter"
+			], dependencies, new Set()));
+			out.propertyNames = propertyNames.length === 1 ? propertyNames[0] : { anyOf: propertyNames };
+			const values = indexes.map(({ type }) => type);
+			out.additionalProperties = values.length === 1 ? values[0] : { anyOf: values };
+			if (additionalPropertySchemas.length > 0) out.allOf = additionalPropertySchemas.map((type) => ({
+				type: "object",
+				additionalProperties: type
+			}));
+		} else if (additionalPropertySchemas.length === 0) out.additionalProperties = hasUnrepresentableIndexPattern || options?.onExcessProperty !== "error";
+		else if (additionalPropertySchemas.length === 1 && propertySignatures.length === 0 && !hasPatternProperties) out.additionalProperties = additionalPropertySchemas[0];
+		else out.allOf = additionalPropertySchemas.map((type) => ({
+			type: "object",
+			additionalProperties: type
+		}));
+		if (typeof out.additionalProperties === "object" && out.additionalProperties !== null && Object.keys(out.additionalProperties).length === 0) delete out.additionalProperties;
+		return out;
+	}
+	function getPropertyNameSchema(parameter, path, dependencies, seenReferences) {
+		switch (parameter._tag) {
+			case "Number": return {
+				type: "string",
+				pattern: numberKeyPattern
+			};
+			case "Reference":
+				if (seenReferences.has(parameter.$ref)) return { type: "string" };
+				return getPropertyNameSchema(references[parameter.$ref], ["references", parameter.$ref], dependencies, new Set(seenReferences).add(parameter.$ref));
+			case "Union": return { anyOf: parameter.types.map((type) => getPropertyNameSchema(type, path, dependencies, seenReferences)) };
+			default: return recur(parameter, path, dependencies);
+		}
+	}
+	function getParameterPatterns(parameter, path, seenReferences) {
+		switch (parameter._tag) {
+			case "Reference": {
+				compileDefinition(parameter.$ref, path);
+				if (seenReferences.has(parameter.$ref)) return void 0;
+				const next = new Set(seenReferences).add(parameter.$ref);
+				return getParameterPatterns(references[parameter.$ref], ["references", parameter.$ref], next);
+			}
+			case "String": {
+				if (parameter.checks.length === 0) return [];
+				if (parameter.checks.length !== 1 || parameter.checks[0]._tag !== "Filter" || parameter.checks[0].annotations?.toJsonSchema === void 0) return;
+				const dependencies = [];
+				const schema = recur(parameter, path, dependencies);
+				if (!isExact(dependencies)) return void 0;
+				return schema.type === "string" && typeof schema.pattern === "string" && hasOnlyKeywords(schema, "|type|pattern|title|description|default|examples|readOnly|writeOnly|") ? [schema.pattern] : void 0;
+			}
+			case "TemplateLiteral": {
+				if (parameter.checks.length > 0) return void 0;
+				const { exact, pattern } = getTemplateLiteralPattern(parameter.parts);
+				return exact ? [pattern] : void 0;
+			}
+			case "Union": {
+				if (parameter.types.length === 0 || parameter.checks.length > 0 || parameter.options?.mode === "oneOf") return;
+				const patterns = [];
+				for (let index = 0; index < parameter.types.length; index++) {
+					const memberPatterns = getParameterPatterns(parameter.types[index], [
+						...path,
+						"types",
+						index
+					], seenReferences);
+					if (memberPatterns === void 0) return void 0;
+					if (memberPatterns.length === 0) return [];
+					patterns.push(...memberPatterns);
+				}
+				return patterns;
+			}
+			case "Number": return parameter.checks.length === 0 ? [numberKeyPattern] : void 0;
+			default: throw errorWithPath(`Invalid index signature parameter ${parameter._tag}`, path);
+		}
+	}
+	function getTemplateLiteralPattern(parts) {
+		const activeReferences = new Set();
+		let exact = true;
+		return {
+			pattern: `^${parts.map(getPartPattern).join("")}$`,
+			exact
+		};
+		function getPartPattern(part) {
+			if (part._tag !== "Reference" && part.checks.length > 0) exact = false;
+			switch (part._tag) {
+				case "Reference": {
+					if (!Object.hasOwn(references, part.$ref)) throw errorWithPath(`Invalid reference ${part.$ref}`, []);
+					if (activeReferences.has(part.$ref)) throw errorWithPath(`Invalid recursive TemplateLiteral part ${part.$ref}`, []);
+					activeReferences.add(part.$ref);
+					const pattern = getPartPattern(references[part.$ref]);
+					activeReferences.delete(part.$ref);
+					return pattern;
+				}
+				case "Literal": return getLiteralPattern(part.literal);
+				case "Enum": return getAlternationPattern(part.enums.map(([_, value]) => getLiteralPattern(value)));
+				case "String": return STRING_PATTERN;
+				case "Number": return FINITE_PATTERN;
+				case "BigInt": return "-?\\d+";
+				case "TemplateLiteral": return part.parts.map(getPartPattern).join("");
+				case "Union":
+					if (part.types.length > 0 && part.options?.mode === "oneOf") exact = false;
+					return getAlternationPattern(part.types.map(getPartPattern));
+				default: throw errorWithPath(`Invalid TemplateLiteral part ${part._tag}`, []);
+			}
+		}
+	}
+}
+function getLiteralPattern(value) {
+	return escape(globalThis.String(value));
+}
+function getAlternationPattern(patterns) {
+	return patterns.length === 0 ? "(?!)" : `(?:${patterns.join("|")})`;
+}
+function isJsonSchemaType(input) {
+	return input === "string" || input === "number" || input === "boolean" || input === "array" || input === "object" || input === "null" || input === "integer";
+}
+function compactEnums(schemas) {
+	let sharedType = void 0;
+	const values = [];
+	for (const schema of schemas) {
+		if (Object.keys(schema).length !== 2 || schema.type === void 0 || !Array.isArray(schema.enum) || schema.enum.length === 0) return;
+		if (sharedType === void 0) sharedType = schema.type;
+		else if (schema.type !== sharedType) return void 0;
+		for (const value of schema.enum) {
+			if (values.includes(value)) return void 0;
+			values.push(value);
+		}
+	}
+	return {
+		type: sharedType,
+		enum: values
+	};
+}
+function toJsonSchemaDocument$1(document, options) {
+	const output = compileJsonSchema([document.representation], [["representation"]], document.references, options);
+	return {
+		dialect: output.dialect,
+		schema: output.schemas[0],
+		definitions: output.definitions
+	};
+}
+const defaultReferencePolicy = ({ identifier }) => identifier;
+function annotationsField(annotations) {
+	return annotations === void 0 ? void 0 : { annotations };
+}
+function toRepresentation(ast, options) {
+	const { references, representations } = toRepresentations([ast], options);
+	return {
+		representation: representations[0],
+		references
+	};
+}
+function toRepresentations(asts, options) {
+	const references = {};
+	const usedReferences = new Set();
+	const candidates = new Map();
+	for (const ast of asts) visit(ast);
+	const referencePolicy = options?.referencePolicy ?? defaultReferencePolicy;
+	for (const variants of candidates.values()) for (const candidate of variants) {
+		const requestedReference = referencePolicy({
+			ast: candidate.ast,
+			occurrences: candidate.occurrences,
+			identifier: candidate.identifier
+		});
+		if (requestedReference !== void 0) candidate.reference = getReference(requestedReference, requestedReference === candidate.identifier || !requestedReference.endsWith("_") ? "_" : "");
+		else if (candidate.isRecursive) candidate.reference = getReference(`${candidate.ast._tag}_`, "");
+	}
+	return {
+		representations: map$2(asts, recur),
+		references
+	};
+	function getReference(prefix, separator) {
+		let candidate = prefix;
+		let suffix = 0;
+		while (usedReferences.has(candidate)) candidate = `${prefix}${separator}${++suffix}`;
+		usedReferences.add(candidate);
+		return candidate;
+	}
+	function annotateReference(ast, candidate, reference) {
+		const fallback = candidate.fallback;
+		if (fallback !== void 0) return resolveIdentifierFallback(ast) === fallback ? ast : annotate(ast, { [IDENTIFIER_FALLBACK_KEY]: fallback });
+		return reference === candidate.identifier ? ast : annotate(ast, { identifier: reference });
+	}
+	function getCandidate(input, encodingLength = input.encoding?.length ?? 0) {
+		let ast = input;
+		let content;
+		while (ast.encoding !== void 0 && encodingLength > 0) {
+			const last = ast.encoding[encodingLength - 1];
+			if (last.to.encoding === void 0 && last.to._tag === "String") {
+				const metadata = getContent(last.transformation.encode);
+				if (metadata !== void 0) content = {
+					mediaType: metadata.mediaType,
+					schema: metadata.preserveSchema ? getCandidate(ast, encodingLength - 1) : void 0
+				};
+			}
+			ast = last.to;
+			encodingLength = ast.encoding?.length ?? 0;
+		}
+		const owner = getContextOwner(ast);
+		let identifier = resolveIdentifier(ast);
+		const fallback = identifier === void 0 ? (ast !== input ? resolveIdentifier(input) : void 0) ?? resolveIdentifierFallback(ast) : void 0;
+		if (fallback !== void 0) identifier = `${fallback}Encoded`;
+		let variants = candidates.get(owner);
+		if (variants === void 0) {
+			variants = [];
+			candidates.set(owner, variants);
+		}
+		let candidate = variants.find((candidate) => candidate.identifier === identifier && candidate.content?.mediaType === content?.mediaType && candidate.content?.schema === content?.schema);
+		if (candidate === void 0) {
+			candidate = {
+				ast: owner,
+				identifier,
+				fallback,
+				content,
+				occurrences: 0
+			};
+			variants.push(candidate);
+		}
+		return candidate;
+	}
+	function visit(input) {
+		visitCandidate(getCandidate(input));
+		return input;
+	}
+	function visitCandidate(candidate) {
+		const ast = candidate.ast;
+		candidate.occurrences++;
+		if (candidate.visiting) {
+			candidate.isRecursive = true;
+			return;
+		}
+		if (candidate.occurrences > 1) return;
+		candidate.visiting = true;
+		if (candidate.content?.schema !== void 0) visitCandidate(candidate.content.schema);
+		visitChecks(ast.checks);
+		switch (ast._tag) {
+			default:
+				if ("recur" in ast) ast.recur(visit);
+				break;
+			case "TemplateLiteral":
+				ast.parts.forEach(visit);
+				break;
+			case "Suspend": visit(ast.thunk());
+		}
+		candidate.visiting = false;
+	}
+	function visitChecks(checks) {
+		checks?.forEach((check) => {
+			check.annotations?.representation?.schemas?.forEach((schema) => visit(toType(schema)));
+			if (check._tag === "FilterGroup") visitChecks(check.checks);
+		});
+	}
+	function recur(input) {
+		return recurCandidate(getCandidate(input));
+	}
+	function recurCandidate(candidate) {
+		const ast = candidate.ast;
+		const reference = candidate.reference;
+		if (reference !== void 0) {
+			if (!candidate.emitted) {
+				candidate.emitted = true;
+				const representation = on(candidate.identifier === void 0 ? ast : annotateReference(ast, candidate, reference), candidate.content);
+				assignProperty(references, reference, representation);
+			}
+			return {
+				_tag: "Reference",
+				$ref: reference
+			};
+		}
+		return on(ast, candidate.content);
+	}
+	function on(ast, content) {
+		const common = {
+			checks: ast.checks?.map(fromCheck) ?? [],
+			...ast._tag === "Declaration" ? fromAnnotations(ast.annotations) : annotationsField(ast.annotations)
+		};
+		switch (ast._tag) {
+			case "Declaration": return {
+				_tag: ast._tag,
+				typeParameters: ast.typeParameters.map(recur),
+				...common
+			};
+			default: return {
+				_tag: ast._tag,
+				...content === void 0 ? void 0 : { content: {
+					mediaType: content.mediaType,
+					...content.schema === void 0 ? void 0 : { schema: recurCandidate(content.schema) }
+				} },
+				...common
+			};
+			case "Literal": return {
+				_tag: ast._tag,
+				literal: ast.literal,
+				...common
+			};
+			case "UniqueSymbol": return {
+				_tag: ast._tag,
+				symbol: ast.symbol,
+				...common
+			};
+			case "Enum": return {
+				_tag: ast._tag,
+				enums: ast.enums,
+				...common
+			};
+			case "TemplateLiteral": return {
+				_tag: ast._tag,
+				parts: ast.parts.map(recur),
+				...common
+			};
+			case "Arrays": return {
+				_tag: ast._tag,
+				elements: ast.elements.map((element) => {
+					const projected = getLastEncoding(element);
+					const annotations = projected.context?.annotations;
+					return {
+						isOptional: isOptional(projected),
+						type: recur(element),
+						...annotationsField(annotations)
+					};
+				}),
+				rest: ast.rest.map(recur),
+				...common
+			};
+			case "Objects": return {
+				_tag: ast._tag,
+				propertySignatures: ast.propertySignatures.map((property) => {
+					const projected = getLastEncoding(property.type);
+					const annotations = projected.context?.annotations;
+					return {
+						name: property.name,
+						type: recur(property.type),
+						isOptional: isOptional(projected),
+						isMutable: isMutable(projected),
+						...annotationsField(annotations)
+					};
+				}),
+				indexSignatures: ast.indexSignatures.map((index) => ({
+					parameter: recur(index.parameter),
+					type: recur(index.type)
+				})),
+				...common
+			};
+			case "Union": return {
+				_tag: ast._tag,
+				types: ast.types.map(recur),
+				...ast.options === void 0 ? {} : { options: ast.options },
+				...common
+			};
+			case "Suspend": return {
+				_tag: ast._tag,
+				...common,
+				checks: [],
+				thunk: recur(ast.thunk())
+			};
+		}
+	}
+	function fromCheck(check) {
+		return {
+			...check._tag === "Filter" ? {
+				_tag: check._tag,
+				aborted: check.aborted
+			} : {
+				_tag: check._tag,
+				checks: map$2(check.checks, fromCheck)
+			},
+			...fromAnnotations(check.annotations, true)
+		};
+	}
+	function fromAnnotations(annotations, projectSchemas = false) {
+		if (annotations === void 0) return void 0;
+		const { representation, ...ordinary } = annotations;
+		const projected = projectSchemas && representation?.schemas !== void 0 ? {
+			...representation,
+			schemas: representation.schemas.map((schema) => recur(toType(schema)))
+		} : representation;
+		return {
+			...projected === void 0 ? void 0 : { representation: projected },
+			...Object.keys(ordinary).length === 0 ? void 0 : { annotations: ordinary }
+		};
+	}
+}
 const lambda = (f) => f;
 const SchemaErrorTypeId = "~effect/Schema/SchemaError";
 function isSchemaError$1(u) {
@@ -4702,6 +5709,9 @@ const TaggedError = (identifier) => {
 		return Error$1(identifier ?? tagValue)(struct, annotations);
 	};
 };
+function toJsonSchemaDocument(schema, options) {
+	return toJsonSchemaDocument$1(toRepresentation(toCodecJsonAST(schema.ast), options), options);
+}
 const toCodecJson = toCodecJson$1;
 const toCodecStringTree = toCodecStringTree$1;
 const Json = makeSchema(Json$1);
@@ -6226,4 +7236,4 @@ const toSchemaStore = dual(2, (self, schema) => {
 		isEmpty: self.isEmpty
 	};
 });
-export { Union as $, make$15 as $t, BooleanLiterals as A, map$1 as An, fromInput as At, Never as B, get as Bt, option as C, currentTimeMillis as Cn, withDecodingDefaultKey as Ct, Any as D, get$1 as Dn, defaultFormatter as Dt, withDefault as E, fromEntries as En, defaultParseOptions as Et, FalseLiterals as F, unwrap as Ft, String$2 as G, retryAfterDelay as Gt, NullOr as H, merge as Ht, Finite as I, CurrentRedactedNames$1 as It, TaggedError as J, isRedacted as Jt, StringFromUriComponent as K, set as Kt, Int$1 as L, empty$1 as Lt, Defect as M, toEntries as Mn, setAll as Mt, Error$1 as N, values as Nn, fromBody as Nt, ArraySchema as O, isEmptyRecord as On, CurrentRedactedNames as Ot, Exit as P, stripSearchAndHash as Pt, UndefinedOr as Q, encode as Qt, Literal as R, fromInput$1 as Rt, map as S, Clock as Sn, toCodecStringTree as St, schema as T, filter as Tn, unixPathAddress as Tt, Number$1 as U, parseRetryAfter as Ut, NonEmptyArray as V, isRedactedName$1 as Vt, Record$1 as W, remove as Wt, Tuple as X, value as Xt, TrueLiterals as Y, make$11 as Yt, Uint8Array$1 as Z, fromSetCookie as Zt, NonEmptyString as _, trimStart as _n, makeFilter as _t, SqlClient as a, isNonEmpty$1 as an, decodeSync as at, URL$1 as b, round as bn, tag as bt, defaultTransforms as c, match$1 as cn, encodeEffect as ct, classifySqliteError as d, split$1 as dn, encodeUnknownOption as dt, makeUnsafe$2 as en, Unknown as et, layer as f, startsWith as fn, fromJsonString as ft, Literals as g, trim as gn, make$6 as gt, Int as h, toLowerCase as hn, isSchema as ht, SafeIntegers as i, isEmpty as in, decodeEffect as it, Class as j, mapKeys as jn, redactUrl as jt, Boolean$1 as k, keys as kn, empty as kt, makeCompilerSqlite as l, replaceAll as ln, encodeSync as lt, Boolean as m, takeRight as mn, isBetween as mt, layerSql as n, includes as nn, check as nt, make$1 as o, lastIndexOf as on, decodeUnknownEffect as ot, Array$1 as p, takeLeft as pn, is as pt, Struct as q, setAll$1 as qt, toSchemaStore as r, indexOf as rn, declare as rt, makeSqliteAcquirers as s, length as sn, decodeUnknownOption as st, KeyValueStore as t, endsWith as tn, Void as tt, SqlError as u, slice as un, encodeUnknownEffect as ut, Record as v, max as vn, optional as vt, orElse as w, monotonicTimeNanos as wn, inetAddressFromIpString as wt, all as x, sumAll as xn, toCodecJson as xt, String$1 as y, multiply as yn, optionalKey as yt, Literals$1 as z, fromRecordUnsafe as zt };
+export { Union as $, encode as $t, BooleanLiterals as A, keys as An, empty as At, Never as B, fromRecordUnsafe as Bt, option as C, Clock as Cn, toJsonSchemaDocument as Ct, Any as D, fromEntries as Dn, defaultParseOptions as Dt, withDefault as E, filter as En, unixPathAddress as Et, FalseLiterals as F, stripSearchAndHash as Ft, String$2 as G, remove as Gt, NullOr as H, isRedactedName$1 as Ht, Finite as I, unwrap as It, TaggedError as J, setAll$1 as Jt, StringFromUriComponent as K, retryAfterDelay as Kt, Int$1 as L, CurrentRedactedNames$1 as Lt, Defect as M, mapKeys as Mn, redactUrl as Mt, Error$1 as N, toEntries as Nn, setAll as Nt, ArraySchema as O, get$1 as On, defaultFormatter as Ot, Exit as P, values as Pn, fromBody as Pt, UndefinedOr as Q, fromSetCookie as Qt, Literal as R, empty$1 as Rt, map as S, sumAll as Sn, toCodecStringTree as St, schema as T, monotonicTimeNanos as Tn, inetAddressFromIpString as Tt, Number$1 as U, merge as Ut, NonEmptyArray as V, get as Vt, Record$1 as W, parseRetryAfter as Wt, Tuple as X, make$11 as Xt, TrueLiterals as Y, isRedacted as Yt, Uint8Array$1 as Z, value as Zt, NonEmptyString as _, trim as _n, makeFilter as _t, SqlClient as a, isEmpty as an, decodeSync as at, URL$1 as b, multiply as bn, tag as bt, defaultTransforms as c, length as cn, encodeEffect as ct, classifySqliteError as d, slice as dn, encodeUnknownOption as dt, make$15 as en, Unknown as et, layer as f, split$1 as fn, fromJsonString as ft, Literals as g, toLowerCase as gn, make$6 as gt, Int as h, takeRight as hn, isSchema as ht, SafeIntegers as i, indexOf as in, decodeEffect as it, Class as j, map$1 as jn, fromInput as jt, Boolean$1 as k, isEmptyRecord as kn, CurrentRedactedNames as kt, makeCompilerSqlite as l, match$1 as ln, encodeSync as lt, Boolean as m, takeLeft as mn, isBetween as mt, layerSql as n, endsWith as nn, check as nt, make$1 as o, isNonEmpty$1 as on, decodeUnknownEffect as ot, Array$1 as p, startsWith as pn, is as pt, Struct as q, set as qt, toSchemaStore as r, includes as rn, declare as rt, makeSqliteAcquirers as s, lastIndexOf as sn, decodeUnknownOption as st, KeyValueStore as t, makeUnsafe$2 as tn, Void as tt, SqlError as u, replaceAll as un, encodeUnknownEffect as ut, Record as v, trimStart as vn, optional as vt, orElse as w, currentTimeMillis as wn, withDecodingDefaultKey as wt, all as x, round as xn, toCodecJson as xt, String$1 as y, max as yn, optionalKey as yt, Literals$1 as z, fromInput$1 as zt };
