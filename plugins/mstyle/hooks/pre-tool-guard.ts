@@ -37,6 +37,7 @@ const decided = Effect.fn(function* decided(call: ToolCall, cwd: string) {
 export const preToolGuard = defineHook({
   entry: import.meta.url,
   command: ["hooks/generated/pre-tool-guard.js"],
+  onFailure: "block",
   on: {
     PreToolUse: {
       matcher: String.raw`^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$`,

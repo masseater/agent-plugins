@@ -1,19 +1,6 @@
-import { $a as fromUndefinedOr, Ba as empty$1, Bo as withFiber, C as contextWith, Ca as fail$1, Cs as ownEnumerableKeys, E as ensuring, Eo as Prototype, Es as pipeArguments, F as fnUntraced, Ft as sync$1, Gi as findLast, Gn as isSuccess, Gs as identity, Ha as getOrUndefined, Hs as constVoid, J as isEffect, Js as pipe, K as interrupt, La as Reference, Lt as tapCause, M as flatMap$1, Ma as succeed$2, Mt as succeed$1, Nn as MinimumLogLevel, O as fail, Ot as scoped, Pt as suspend, Q as map$2, Qt as withFiber$1, Ra as Service, S as context, So as max$1, Ss as assignProperty, St as runFork, U as gen, Ui as findFirst, Us as dual, Va as get, Wa as make$3, Wi as findFirstIndex, Y as logError, Yt as void_, _r as reasonAnnotations, ar as hasInterruptsOnly, b as catchTags, br as ConsoleRef, c as andThen, ca as map$3, co as none, cs as isNotUndefined, dt as orDie, eo as getOrElse, et as mapError, f as cached, g as catchFilter, gt as provideService, ht as provideContext, ia as isReadonlyArrayNonEmpty, ma as reduce, mo as Number$3, no as isNone, nt as match$2, ps as isObjectKeyword, qa as exists, qo as format, ri as sync, ro as isSome, so as match$1, to as getOrUndefined$1, ts as hasProperty, ua as match, uo as some, vr as squash, vt as raceFirst, y as catchTag, yi as taggedEnum, zi as empty } from "./PlatformError.js";
-import { A as Error$1, E as ArraySchema, Et as value, H as TrueLiterals, N as Literal, O as BooleanLiterals, Q as is, R as String$4, Tt as make$4, V as TaggedError, W as Union, et as optional$2, j as FalseLiterals, k as Defect, nt as tag, q as decodeUnknownEffect, rt as toCodecStringTree, tt as optionalKey } from "./KeyValueStore.js";
+import { $o as format, C as contextWith, E as ensuring, F as fnUntraced, Ft as sync$1, Gi as findFirst, Gn as isSuccess, J as isEffect, Ja as getOrUndefined, Js as constVoid, K as interrupt, Ka as empty$1, Ki as findFirstIndex, Ko as withFiber, Lt as tapCause, M as flatMap$1, Mo as Prototype, Ms as pipeArguments, Mt as succeed$1, Nn as MinimumLogLevel, O as fail, Oa as fail$1, Os as assignProperty, Ot as scoped, Pt as suspend, Q as map$2, Qt as withFiber$1, Ra as succeed$2, S as context, St as runFork, U as gen, Ua as Reference, Vi as empty, Wa as Service, Xa as make$3, Y as logError, Ys as dual, Yt as void_, Zs as identity, _a as reduce, _o as some, _r as reasonAnnotations, ar as hasInterruptsOnly, b as catchTags, br as ConsoleRef, c as andThen, co as getOrUndefined$1, dt as orDie, ec as pipe, eo as exists, et as mapError, f as cached, fa as match, g as catchFilter, gt as provideService, ho as none, ht as provideContext, ks as ownEnumerableKeys, lo as isNone, mo as match$1, ms as isNotUndefined, nt as match$2, oa as isReadonlyArrayNonEmpty, oo as fromUndefinedOr, qa as get, qi as findLast, ri as sync, so as getOrElse, ss as hasProperty, ua as map$3, uo as isSome, vr as squash, vt as raceFirst, y as catchTag, yi as taggedEnum, ys as isObjectKeyword } from "./PlatformError.js";
+import { $ as is, A as Error$1, Dt as make$4, E as ArraySchema, H as TrueLiterals, J as decodeUnknownEffect, N as Literal, O as BooleanLiterals, Ot as value, R as String$4, V as TaggedError, W as Union, at as toCodecStringTree, en as round, it as tag, j as FalseLiterals, k as Defect, nt as optional$2, rt as optionalKey } from "./KeyValueStore.js";
 import { K as take } from "./NodeFileSystem.js";
-const Number$2 = globalThis.Number;
-const multiply = dual(2, (self, that) => self * that);
-const max = max$1(Number$3);
-const sumAll = (collection) => {
-	let out = 0;
-	for (const n of collection) out += n;
-	return out;
-};
-const round = dual(2, (self, precision) => {
-	if (precision > 0 && Number$2.isInteger(precision) && Number$2.isInteger(self)) return self;
-	const factor = Math.pow(10, precision);
-	return Math.round(self * factor) / factor;
-});
 const Console = ConsoleRef;
 const consoleWith = (f) => withFiber((fiber) => f(fiber.getRef(Console)));
 const error = (...args) => consoleWith((console) => sync(() => {
@@ -4403,4 +4390,4 @@ const runWith = (command, config) => {
 		});
 	}, ({ error, userMessage }) => andThen(showUserError(error, userMessage), fail(error))), catchFilter((e) => isQuitError(e) ? succeed$2(e) : fail$1(e), (_) => interrupt));
 };
-export { sumAll as _, isParam as a, Terminal as c, make$2 as d, getErrorReported as f, multiply as g, max as h, argumentKind as i, make$1 as l, error as m, run as n, variadic as o, makeRunMain as p, String$1 as r, QuitError as s, make as t, Stdio as u };
+export { isParam as a, Terminal as c, make$2 as d, getErrorReported as f, argumentKind as i, make$1 as l, error as m, run as n, variadic as o, makeRunMain as p, String$1 as r, QuitError as s, make as t, Stdio as u };

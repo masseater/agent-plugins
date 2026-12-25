@@ -18,7 +18,8 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"]
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"],
+            "onFailure": "block"
           }
         ]
       }

@@ -1,4 +1,4 @@
-// Written by Claude Code 2.1.353.
+// Written by Claude Code 2.1.354.
 // Claude Code function hooks: the plugin API's TypeScript declarations.
 //
 // The engine writes this file each time it loads a mod from a folder the
@@ -2287,7 +2287,7 @@ declare module 'claude-code' {
        * Whether the viewer asked for less motion; false where the surface does
        * not report it. A change calls the function once more.
        *
-       * The terminal's reduce-motion setting or, where it's unset, a Mac's own;
+       * The terminal's reduce-motion setting or, where it's unset, the computer's;
        * on Desktop the app's motion or animation setting, or the system's
        * preference. Timers run on.
        *
@@ -13229,7 +13229,7 @@ declare module 'claude-code' {
   export type PromptCacheChange = 'system_prompt_changed' | 'tools_changed' | 'model_changed' | 'fast_mode_changed' | 'cache_scope_or_ttl_changed' | 'betas_changed' | 'effort_changed' | 'thinking_mode_changed' | 'thinking_display_changed' | 'auto_mode_changed' | 'overage_changed' | 'extra_body_changed' | 'defer_loading_changed' | 'messages_rewritten';
 
   /**
-   * The likely cause of a prompt cache miss: what the client changed, else
+   * The likely cause of a prompt cache miss: what the client changed or
    * that the cache had expired, else a guess at the server, else none.
    */
   export type PromptCacheMissCause = PromptCacheChange | 'ttl_expired_5m' | 'ttl_expired_1h' | 'likely_server_side' | 'unknown';
@@ -19324,7 +19324,7 @@ declare module 'claude-code' {
       hook_event_name: 'Stop';
       stop_hook_active: boolean;
       /**
-       * Text content of the last assistant message before stopping. Avoids the need to read and parse the transcript file.
+       * Text content of the last assistant message before stopping. Avoids the need to read and parse the transcript file. With an output schema and a main agent whose `tools` list omits StructuredOutput, its first line can be the JSON answer.
        */
       last_assistant_message?: string;
       /**
@@ -19530,7 +19530,7 @@ declare module 'claude-code' {
       agent_transcript_path: string;
       agent_type: string;
       /**
-       * Text content of the last assistant message before stopping. If the subagent ended by reporting through a tool, this is that report instead, as a JSON string for structured output. Avoids the need to read and parse the transcript file.
+       * Text content of the last assistant message before stopping. If the subagent ended by reporting through the SubagentHandback tool, this is that report instead. Avoids the need to read and parse the transcript file.
        */
       last_assistant_message?: string;
       /**

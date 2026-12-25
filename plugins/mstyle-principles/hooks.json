@@ -15,7 +15,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ./hooks/generated/pre-tool-guard.js"
+            "command": "node --process-timeout=27000ms ./hooks/generated/pre-tool-guard.js || node -p \"JSON.stringify({'decision':'deny','reason':'A hook that guards this failed or did not finish in time, so it was stopped.'})\" || echo '{\"decision\":\"deny\",\"reason\":\"A hook that guards this failed or did not finish in time, so it was stopped.\"}'",
+            "timeout": 30
           }
         ]
       }
