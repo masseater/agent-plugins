@@ -42,6 +42,7 @@ Claude Code の持ち主が読む量、覚えておく量、手で打つ量を�
 | `/cogload:landing-page`       | 新規プロダクトや機能の完成前提ランディングページ（LP）を実物 HTML で設計・実装・検査する。                                                    |              |
 | `/cogload:skill-reach`        | スキルやルールを書き換える前後に、持ち主の指摘がスキル一覧からモデルへ届く割合を測り、変更後の振る舞いを promptfoo の実セッションで確かめる。 |              |
 | `/cogload:slide-content`      | スライドの構成、各スライドの中身、スピーカーノートを聞き手の問いに答える順で書く。                                                            |              |
+| `/cogload:tuning-page`        | ゲームの数値を、持ち主が本物の動きを見ながらつまみで決められる調整画面にして Artifact で渡す。                                                |              |
 | `/cogload:work-proposal-deck` | 業務の提案、見積もり、契約条件をすり合わせる資料を作る。                                                                                      |              |
 
 <!-- /skills:generated -->

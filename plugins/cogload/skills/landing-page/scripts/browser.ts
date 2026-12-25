@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 
-import { Effect, Predicate, Schema } from "effect";
+import { Config, Effect, FileSystem, Option, Path, Predicate, Schema } from "effect";
 
 /** @hime5 cogload.landing-page.browser.viewport */
 export interface Viewport {
@@ -75,6 +75,7 @@ export interface BrowserLocator {
 /** @hime5 cogload.landing-page.browser.browser-page */
 export interface BrowserPage {
   readonly goto: (url: string, options: { readonly waitUntil: "networkidle" }) => Promise<unknown>;
+  readonly evaluate: (expression: string) => Promise<unknown>;
   readonly locator: (selector: string) => BrowserLocator;
   readonly setViewportSize: (size: Viewport) => Promise<void>;
   readonly screenshot: (options: {
@@ -89,10 +90,18 @@ interface Browser {
   readonly close: () => Promise<void>;
 }
 
+/** @hime5 cogload.landing-page.browser.launch-options */
+interface LaunchOptions {
+  readonly executablePath?: string;
+}
+
 /** @hime5 cogload.landing-page.browser.playwright */
 interface Playwright {
-  readonly chromium: { readonly launch: () => Promise<Browser> };
+  readonly chromium: { readonly launch: (options: LaunchOptions) => Promise<Browser> };
 }
+
+/** @hime5 cogload.landing-page.browser.browsers-path */
+const browsersPath = Config.option(Config.String("PLAYWRIGHT_BROWSERS_PATH"));
 
 const taggedError = Schema.TaggedError;
 
@@ -123,10 +132,27 @@ const playwright = Effect.fn(function* playwright() {
   return loaded;
 });
 
+const launchOptions = Effect.fn(function* launchOptions() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const folder = yield* browsersPath;
+  if (Option.isNone(folder)) {
+    return {} satisfies LaunchOptions;
+  }
+  const executablePath = path.join(folder.value, "chromium");
+  const installed = yield* fs.exists(executablePath);
+  if (installed) {
+    return { executablePath } satisfies LaunchOptions;
+  }
+  return {} satisfies LaunchOptions;
+});
+
+/** @internal */
 export const pageScoped = Effect.fn(function* pageScoped(viewport: Viewport) {
   const { chromium } = yield* playwright();
+  const options = yield* launchOptions();
   const browser = yield* Effect.acquireRelease(
-    browserCall(() => chromium.launch()),
+    browserCall(() => chromium.launch(options)),
     (opened) => browserCall(() => opened.close()).pipe(Effect.ignore()),
   );
   return yield* browserCall(() => browser.newPage({ viewport }));
