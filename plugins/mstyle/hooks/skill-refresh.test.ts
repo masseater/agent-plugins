@@ -20,6 +20,9 @@ const SKILL = "demo:rule";
 const BODY = `# rule\n\nScripts are in \${CLAUDE_SKILL_DIR}/scripts.\nEnd every answer with PLUM-7.`;
 /** @hime5 mstyle.hooks.skill-refresh.test.new-body */
 const NEW_BODY = "# rule\n\nEnd every answer with KIWI-3.";
+/** @hime5 mstyle.hooks.skill-refresh.test.tagged-body */
+const TAGGED_BODY =
+  "# rule\n\nRead <skill:demo#other>, then bump @<version> & <p>.\nEnd every answer with PEAR-9.";
 /** @hime5 mstyle.hooks.skill-refresh.test.long-line */
 const LONG_LINE = "長い規則。";
 /** @hime5 mstyle.hooks.skill-refresh.test.long-repeat */
@@ -74,6 +77,14 @@ const release = Effect.fn(function* release(place: Place, generation: number, bo
   yield* fs.writeFileString(path.join(place.account, "manifest.json"), manifest);
 });
 
+const releasedOther = Effect.fn(function* releasedOther(place: Place, body: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const dir = `${place.account}/demo/skills/other`;
+  yield* fs.makeDirectory(dir, { recursive: true });
+  yield* fs.writeFileString(`${dir}/SKILL.md`, frontmatter(body));
+  return dir;
+});
+
 const called = (id: string): object => ({
   type: "assistant",
   message: { content: [{ type: "tool_use", id, name: "Skill", input: { skill: SKILL } }] },
@@ -110,6 +121,12 @@ const reattached = (dir: string, body: string): object => ({
       },
     ],
   },
+});
+
+const injected = (context: string): object => ({
+  type: "attachment",
+  uuid: "injected",
+  attachment: { type: "hook_additional_context", content: [context] },
 });
 
 const write = Effect.fn(function* write(place: Place, lines: readonly object[]) {
@@ -176,6 +193,50 @@ layer(nodeServices)("skill-refresh.ts: the hook command Claude Code runs", (test
       expect(delivers(first, BODY)).toBe(true);
       expect(Str.includes(`${dir}/scripts`)(contextOf(first))).toBe(true);
       expect(delivers(second, BODY)).toBe(false);
+    }),
+  );
+});
+
+layer(nodeServices)("skill-refresh.ts: a skill whose text holds tags", (test) => {
+  test.effect("puts it back once when the transcript shows the text it injected", () =>
+    Effect.gen(function* taggedText() {
+      const place = yield* placed();
+      yield* release(place, FIRST, TAGGED_BODY);
+      const dir = skillDir(place, FIRST);
+      yield* write(place, [called("a"), loaded("a", dir, TAGGED_BODY), boundary([])]);
+
+      const first = yield* refreshed(place, {});
+      yield* write(place, [injected(contextOf(first))]);
+      const second = yield* refreshed(place, {});
+
+      expect(delivers(first, TAGGED_BODY)).toBe(true);
+      expect(contextOf(second)).toBe("");
+    }),
+  );
+
+  test.effect("reads every skill of one injection when a new store rereads the transcript", () =>
+    Effect.gen(function* rereadTranscript() {
+      const place = yield* placed();
+      yield* release(place, FIRST, TAGGED_BODY);
+      const dir = skillDir(place, FIRST);
+      const other = yield* releasedOther(place, TAGGED_BODY);
+      yield* write(place, [
+        called("a"),
+        loaded("a", dir, TAGGED_BODY),
+        called("b"),
+        loaded("b", other, TAGGED_BODY),
+        boundary([]),
+      ]);
+
+      const first = yield* refreshed(place, {});
+      yield* write(place, [injected(contextOf(first))]);
+      const second = yield* refreshed({ ...place, data: `${place.data}-new` }, {});
+
+      expect([
+        Str.includes(`${other}\n`)(contextOf(first)),
+        Str.includes(`${dir}\n`)(contextOf(first)),
+        contextOf(second),
+      ]).toStrictEqual([true, true, ""]);
     }),
   );
 });
