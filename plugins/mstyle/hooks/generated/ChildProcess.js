@@ -1,21 +1,6 @@
-import { $o as BaseProto, $s as dual, Aa as fail$1, C as context, Cr as squash, Cs as isObjectKeyword, D as ensuring, Ei as taggedEnum, Et as runFork, F as flatMap$1, Ga as Service, Gi as empty, Io as Prototype, Is as pipeArguments, It as succeed$2, Ja as get, K as gen, Ma as getOrThrow, Mo as max$1, Ms as assignProperty, Mt as scoped, Ns as ownEnumerableKeys, Q as logError, Qs as constVoid, R as fnUntraced, Rn as MinimumLogLevel, Rt as suspend, So as Number$3, Sr as reasonAnnotations, Ti as TaggedError, Tr as ConsoleRef, Vt as tapCause, Wa as Reference, Xa as getUnsafe, Xi as findFirstIndex, Xn as isSuccess, Xo as withFiber, Y as interrupt, Ya as getOrUndefined, Yi as findFirst, Z as isEffect, Za as make$5, Zi as findLast, _ as catchFilter, _t as provide$1, at as match$2, b as catchTag, ba as reduce, c as andThen, co as getOrElse, ct as never, do as isSome, ds as hasProperty, en as void_, ga as match, go as none, ho as match$1, ic as pipe, k as fail, lo as getOrUndefined$1, ma as map$3, mt as orDie, p as cached, qa as empty$1, rn as withFiber$1, rs as format, rt as mapError, so as fromUndefinedOr, tc as identity, to as exists, tt as map$2, ua as isReadonlyArrayNonEmpty, ui as sync, uo as isNone, ur as hasInterruptsOnly, vo as some, vs as isNotUndefined, vt as provideContext, w as contextWith, wo as clamp$1, x as catchTags, xt as raceFirst, yt as provideService, za as succeed$1, zt as sync$1 } from "./PlatformError.js";
-import { $ as is, A as Defect, D as ArraySchema, Dt as isRedacted, G as Union, H as TaggedError$1, J as decodeUnknownEffect, M as FalseLiterals, Ot as make$6, P as Literal, U as TrueLiterals, at as toCodecStringTree, it as tag, j as Error$1, k as BooleanLiterals, kt as value, nt as optional$2, rt as optionalKey, z as String$4 } from "./KeyValueStore.js";
+import { $s as constVoid, Aa as fail$1, C as context, Cr as squash, D as ensuring, Ei as taggedEnum, Et as runFork, F as flatMap$1, Ga as Service, Gi as empty, It as succeed$2, Ja as get, K as gen, Lo as Prototype, Ls as pipeArguments, Ma as getOrThrow, Mt as scoped, Ns as assignProperty, Ps as ownEnumerableKeys, Q as logError, R as fnUntraced, Rn as MinimumLogLevel, Rt as suspend, Sr as reasonAnnotations, Ti as TaggedError, Tr as ConsoleRef, Vt as tapCause, Wa as Reference, Xa as getUnsafe, Xi as findFirstIndex, Xn as isSuccess, Y as interrupt, Ya as getOrUndefined, Yi as findFirst, Z as isEffect, Za as make$5, Zi as findLast, Zo as withFiber, _ as catchFilter, _o as none, _t as provide$1, ac as pipe, at as match$2, b as catchTag, ba as reduce, c as andThen, co as fromUndefinedOr, ct as never, do as isNone, ec as dual, en as void_, es as BaseProto, fo as isSome, fs as hasProperty, ga as match, go as match$1, is as format, k as fail, lo as getOrElse, ma as map$3, mt as orDie, nc as identity, no as exists, p as cached, qa as empty$1, rn as withFiber$1, rt as mapError, tt as map$2, ua as isReadonlyArrayNonEmpty, ui as sync, uo as getOrUndefined$1, ur as hasInterruptsOnly, vt as provideContext, w as contextWith, ws as isObjectKeyword, x as catchTags, xt as raceFirst, yo as some, ys as isNotUndefined, yt as provideService, za as succeed$1, zt as sync$1 } from "./PlatformError.js";
+import { A as Defect, At as make$6, D as ArraySchema, G as Union, H as TaggedError$1, M as FalseLiterals, P as Literal, U as TrueLiterals, Y as decodeUnknownEffect, at as optionalKey, et as is, in as round, it as optional$2, j as Error$1, jt as value, k as BooleanLiterals, kt as isRedacted, ot as tag, st as toCodecStringTree, z as String$4 } from "./KeyValueStore.js";
 import { C as runCollect, K as take, T as splitLines, i as decodeText, j as unwrap$1, o as drainFork, w as runDrain, y as mkString } from "./NodeFileSystem.js";
-const Number$2 = globalThis.Number;
-const multiply = dual(2, (self, that) => self * that);
-const Order = Number$3;
-const clamp = clamp$1(Order);
-const max = max$1(Order);
-const sumAll = (collection) => {
-	let out = 0;
-	for (const n of collection) out += n;
-	return out;
-};
-const round = dual(2, (self, precision) => {
-	if (precision > 0 && Number$2.isInteger(precision) && Number$2.isInteger(self)) return self;
-	const factor = Math.pow(10, precision);
-	return Math.round(self * factor) / factor;
-});
 function nominal() {
 	return Object.assign((input) => input, {
 		option: (input) => some(input),
@@ -4697,4 +4682,4 @@ const shellScript = (templates, expressions) => {
 	});
 	return script;
 };
-export { sumAll as A, make$4 as C, clamp as D, error as E, max as O, Stdio as S, makeRunMain as T, isParam as _, pipeTo as a, Terminal as b, ExitCode as c, makeHandle as d, make$2 as f, argumentKind as g, String$1 as h, parseFdName as i, multiply as k, ProcessId as l, run as m, isPipedCommand as n, display as o, provide as p, make as r, ChildProcessSpawner as s, fdName as t, make$1 as u, variadic as v, getErrorReported as w, make$3 as x, QuitError as y };
+export { make$4 as C, error as E, Stdio as S, makeRunMain as T, isParam as _, pipeTo as a, Terminal as b, ExitCode as c, makeHandle as d, make$2 as f, argumentKind as g, String$1 as h, parseFdName as i, ProcessId as l, run as m, isPipedCommand as n, display as o, provide as p, make as r, ChildProcessSpawner as s, fdName as t, make$1 as u, variadic as v, getErrorReported as w, make$3 as x, QuitError as y };
