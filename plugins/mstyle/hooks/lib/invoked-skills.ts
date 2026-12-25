@@ -73,9 +73,14 @@ export const shaOf = Effect.fn(function* shaOf(text: string) {
 /** @hime5 mstyle.hooks.lib.invoked-skills.delivery */
 interface Delivery {
   readonly name: string;
-  readonly delivered: Delivered;
+  readonly dir: string;
+  readonly sha: string;
   readonly uuid: string;
 }
+
+const shaOfDelivered = Effect.fn(function* shaOfDelivered({ dir, body }: Delivered) {
+  return yield* shaOf(portable(body, dir));
+});
 
 const askedBefore = (state: InvokedState, key: string): Partial<Pick<Invoked, "asked">> =>
   pipe(
@@ -84,9 +89,8 @@ const askedBefore = (state: InvokedState, key: string): Partial<Pick<Invoked, "a
     Option.match({ onNone: () => ({}), onSome: (asked) => ({ asked }) }),
   );
 
-const deliver = Effect.fn(function* deliver(state: InvokedState, delivery: Delivery) {
-  const { dir, body } = delivery.delivered;
-  const sha = yield* shaOf(portable(body, dir));
+const deliver = (state: InvokedState, delivery: Delivery): InvokedState => {
+  const { dir, sha } = delivery;
   const key = keyOf(dir);
   const order = state.order + NEXT;
   const entry: Invoked = {
@@ -97,19 +101,11 @@ const deliver = Effect.fn(function* deliver(state: InvokedState, delivery: Deliv
     uuid: delivery.uuid,
     order,
   };
-  return { ...state, order, skills: Rec.set(state.skills, key, entry) } satisfies InvokedState;
-});
+  return { ...state, order, skills: Rec.set(state.skills, key, entry) };
+};
 
-const deliverAll = Effect.fn(function* deliverAll(
-  state: InvokedState,
-  deliveries: readonly Delivery[],
-) {
-  return yield* Effect.reduce(
-    deliveries,
-    () => state,
-    (before, delivery) => deliver(before, delivery),
-  );
-});
+const deliverAll = (state: InvokedState, deliveries: readonly Delivery[]): InvokedState =>
+  Arr.reduce(deliveries, state, deliver);
 
 const textOfContent = (content: string | readonly unknown[]): string => {
   if (Predicate.isString(content)) {
@@ -146,7 +142,8 @@ const loaded = Effect.fn(function* loaded(state: InvokedState, line: MetaLine) {
     Option.getOrElse(() => baseName(delivered.value.dir)),
   );
   const rest = { ...state, pending: Rec.remove(state.pending, line.sourceToolUseID) };
-  return yield* deliver(rest, { name, delivered: delivered.value, uuid: line.uuid });
+  const sha = yield* shaOfDelivered(delivered.value);
+  return deliver(rest, { name, dir: delivered.value.dir, sha, uuid: line.uuid });
 });
 
 const preservedOf = (line: BoundaryLine): ReadonlySet<string> =>
@@ -178,17 +175,30 @@ const compacted = (state: InvokedState, line: BoundaryLine): InvokedState => {
   return { ...state, skills };
 };
 
-const reattachedDeliveries = (uuid: string, attachment: ReattachedSkills): readonly Delivery[] =>
-  pipe(
+const reattachedDelivery = Effect.fn(function* reattachedDelivery(
+  uuid: string,
+  skill: ReattachedSkills["skills"][number],
+) {
+  const delivered = deliveredOf(skill.content);
+  if (Option.isNone(delivered)) {
+    return Option.none<Delivery>();
+  }
+  const sha = yield* shaOfDelivered(delivered.value);
+  return Option.some<Delivery>({ name: skill.name, dir: delivered.value.dir, sha, uuid });
+});
+
+const reattached = Effect.fn(function* reattached(
+  state: InvokedState,
+  uuid: string,
+  attachment: ReattachedSkills,
+) {
+  const found = yield* Effect.forEach(
     attachment.skills,
-    Arr.flatMap((skill) =>
-      pipe(
-        deliveredOf(skill.content),
-        Option.map((delivered) => ({ name: skill.name, delivered, uuid })),
-        Option.toArray,
-      ),
-    ),
+    (skill) => reattachedDelivery(uuid, skill),
+    { concurrency: 1 },
   );
+  return deliverAll(state, Arr.getSomes(found));
+});
 
 const isElement = (
   node: DefaultTreeAdapterTypes.ChildNode,
@@ -202,7 +212,7 @@ const deliveryFromRefresh = (
   const sha = attributeOf("sha")(element);
   const delivered = deliveredOf(Str.trimStart(textOf(element)));
   if (Option.isSome(name) && Option.isSome(sha) && Option.isSome(delivered)) {
-    return Option.some({ name: name.value, delivered: delivered.value, uuid });
+    return Option.some({ name: name.value, dir: delivered.value.dir, sha: sha.value, uuid });
   }
   return Option.none();
 };
@@ -221,9 +231,8 @@ const markersIn = (text: string, uuid: string): readonly Delivery[] => {
           if (Option.isSome(delivery)) {
             deliveries.push(delivery.value);
           }
-        } else {
-          visit(child);
         }
+        visit(child);
       }
     }
   };
@@ -249,9 +258,9 @@ const applyLine = Effect.fn(function* applyLine(state: InvokedState, line: Line)
   }
   const { attachment } = line;
   if (attachment.type === "invoked_skills") {
-    return yield* deliverAll(state, reattachedDeliveries(line.uuid, attachment));
+    return yield* reattached(state, line.uuid, attachment);
   }
-  return yield* deliverAll(state, markerDeliveries(line.uuid, attachment));
+  return deliverAll(state, markerDeliveries(line.uuid, attachment));
 });
 
 const worthDecoding = (line: string): boolean =>

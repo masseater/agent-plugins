@@ -23749,13 +23749,15 @@ const shaOf = fn(function* shaOf(text) {
 	const hex = yield* digest.digestHex(sha256, bytes);
 	return takeLeft(hex, SHA_LENGTH$1);
 });
+const shaOfDelivered = fn(function* shaOfDelivered({ dir, body }) {
+	return yield* shaOf(portable(body, dir));
+});
 const askedBefore = (state, key) => pipe(get$2(state.skills, key), flatMap$1((before) => fromUndefinedOr(before.asked)), match({
 	onNone: () => ({}),
 	onSome: (asked) => ({ asked })
 }));
-const deliver = fn(function* deliver(state, delivery) {
-	const { dir, body } = delivery.delivered;
-	const sha = yield* shaOf(portable(body, dir));
+const deliver = (state, delivery) => {
+	const { dir, sha } = delivery;
 	const key = keyOf(dir);
 	const order = state.order + NEXT$2;
 	const entry = {
@@ -23771,10 +23773,8 @@ const deliver = fn(function* deliver(state, delivery) {
 		order,
 		skills: set(state.skills, key, entry)
 	};
-});
-const deliverAll = fn(function* deliverAll(state, deliveries) {
-	return yield* reduce$1(deliveries, () => state, (before, delivery) => deliver(before, delivery));
-});
+};
+const deliverAll = (state, deliveries) => reduce(deliveries, state, deliver);
 const textOfContent = (content) => {
 	if (isString(content)) return content;
 	return pipe(content, map$2((block) => decodeTextBlock(block)), getSomes, map$2((block) => block.text), join("\n"));
@@ -23795,9 +23795,11 @@ const loaded = fn(function* loaded(state, line) {
 		...state,
 		pending: remove(state.pending, line.sourceToolUseID)
 	};
-	return yield* deliver(rest, {
+	const sha = yield* shaOfDelivered(delivered.value);
+	return deliver(rest, {
 		name,
-		delivered: delivered.value,
+		dir: delivered.value.dir,
+		sha,
 		uuid: line.uuid
 	});
 });
@@ -23820,11 +23822,21 @@ const compacted = (state, line) => {
 		skills
 	};
 };
-const reattachedDeliveries = (uuid, attachment) => pipe(attachment.skills, flatMap$2((skill) => pipe(deliveredOf(skill.content), map$1((delivered) => ({
-	name: skill.name,
-	delivered,
-	uuid
-})), toArray)));
+const reattachedDelivery = fn(function* reattachedDelivery(uuid, skill) {
+	const delivered = deliveredOf(skill.content);
+	if (isNone(delivered)) return none();
+	const sha = yield* shaOfDelivered(delivered.value);
+	return some({
+		name: skill.name,
+		dir: delivered.value.dir,
+		sha,
+		uuid
+	});
+});
+const reattached = fn(function* reattached(state, uuid, attachment) {
+	const found = yield* forEach(attachment.skills, (skill) => reattachedDelivery(uuid, skill), { concurrency: 1 });
+	return deliverAll(state, getSomes(found));
+});
 const isElement = (node) => "tagName" in node && "childNodes" in node;
 const deliveryFromRefresh = (element, uuid) => {
 	const name = attributeOf("name")(element);
@@ -23832,7 +23844,8 @@ const deliveryFromRefresh = (element, uuid) => {
 	const delivered = deliveredOf(trimStart(textOf$2(element)));
 	if (isSome(name) && isSome(sha) && isSome(delivered)) return some({
 		name: name.value,
-		delivered: delivered.value,
+		dir: delivered.value.dir,
+		sha: sha.value,
 		uuid
 	});
 	return none();
@@ -23846,7 +23859,8 @@ const markersIn = (text, uuid) => {
 			if (child.tagName === "skill-refresh") {
 				const delivery = deliveryFromRefresh(child, uuid);
 				if (isSome(delivery)) deliveries.push(delivery.value);
-			} else visit(child);
+			}
+			visit(child);
 		}
 	};
 	visit(fragment);
@@ -23858,8 +23872,8 @@ const applyLine = fn(function* applyLine(state, line) {
 	if (line.type === "user") return yield* loaded(state, line);
 	if (line.type === "system") return compacted(state, line);
 	const { attachment } = line;
-	if (attachment.type === "invoked_skills") return yield* deliverAll(state, reattachedDeliveries(line.uuid, attachment));
-	return yield* deliverAll(state, markerDeliveries(line.uuid, attachment));
+	if (attachment.type === "invoked_skills") return yield* reattached(state, line.uuid, attachment);
+	return deliverAll(state, markerDeliveries(line.uuid, attachment));
 });
 const worthDecoding = (line) => pipe(WORTH_DECODING_MARKERS, some$1((marker) => includes(marker)(line)));
 const scanLines = fn(function* scanLines(state, text) {
