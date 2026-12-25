@@ -13,6 +13,6 @@ jobs:
     permissions:
       actions: write
       contents: read
-    uses: masseater/ecosystems/.github/workflows/maintain-caches.yml@f4dc20c9a64a289e133890ed8e3e758ee0cd47a5
+    uses: masseater/ecosystems/.github/workflows/maintain-caches.yml@a5f525a9943befdf2ecef2ee8a4cc12998369a51
     secrets:
       TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
