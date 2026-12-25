@@ -1,6 +1,8 @@
 # mstyle-principles
 
-masseater の原則を収めたプラグインである。`/plugin install mstyle-principles@masseater` で導入する。mstyle はこのプラグインが有効でないと作業を止めるため、両方あわせて入れる。
+masseater の原則を収めたプラグインである。
+
+`/plugin install mstyle-principles@masseater` で導入する。mstyle はこのプラグインが有効でないと作業を止めるため、両方あわせて入れる。
 
 どのリポジトリでも、Claude がファイルを読んだり書き換えたりする前に、対象ディレクトリに適用される `PRINCIPLE.md` を読ませる。原則（`principle-` で始まるスキルと `PRINCIPLE.md`）を変更できるのは、持ち主が `/do-principle enable` で始めたセッションに限られる。
 
