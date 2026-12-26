@@ -8,9 +8,9 @@
   },
   "dependencies": {
     "@effect/sql-sqlite-node": "4.2.2",
-    "@r_masseater/agent-effect-plugins": "0.23.1",
-    "@r_masseater/node-repo": "0.20.1",
-    "@r_masseater/quinvaro": "0.5.1",
+    "@r_masseater/agent-effect-plugins": "0.23.4",
+    "@r_masseater/node-repo": "0.20.4",
+    "@r_masseater/quinvaro": "0.5.3",
     "effect": "4.2.2",
     "fallow": "3.59.1",
     "fallow-similar-code": "3.59.1"
