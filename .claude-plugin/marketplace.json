@@ -59,6 +59,11 @@
       "name": "plamo-ja",
       "source": "./plugins/plamo-ja",
       "description": "日本語表示モード。Claude に英語で書かせ、ローカルの PLaMo 3 Translate で訳した日本語を画面に出す"
+    },
+    {
+      "name": "sarashina-equipment",
+      "source": "./plugins/sarashina-equipment",
+      "description": "Sarashina API（無償ベータ）単体で翻訳・検索リランク・関連コード自動注入・図表読解・公開前検査・音声文字起こしを行うプラグイン"
     }
   ]
 }

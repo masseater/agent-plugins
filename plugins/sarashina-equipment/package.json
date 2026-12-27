@@ -1,0 +1,24 @@
+{
+  "name": "sarashina-equipment",
+  "private": true,
+  "description": "Sarashina API（無償ベータ）単体で翻訳・検索リランク・関連コード自動注入・図表読解・公開前検査・音声文字起こしを行うプラグイン",
+  "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.2",
+    "@effect/sql-sqlite-node": "4.2.2",
+    "@pnpm/workspace.projects-reader": "1101.1.9",
+    "@pnpm/workspace.workspace-manifest-reader": "1100.3.4",
+    "@r_masseater/agent-effect-plugins": "0.23.1",
+    "@r_masseater/dravonel": "0.1.1",
+    "@r_masseater/node-repo": "0.20.1",
+    "@r_masseater/quinvaro": "0.5.1",
+    "@types/mdast": "4.0.4",
+    "effect": "4.2.2",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm-autolink-literal": "2.1.2",
+    "micromark-extension-gfm-autolink-literal": "2.1.0"
+  }
+}

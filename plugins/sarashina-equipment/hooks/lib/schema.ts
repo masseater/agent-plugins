@@ -1,0 +1,259 @@
+import { Option, Schema } from "effect";
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.base-url */
+export const SARASHINA_BASE_URL = "https://api.sarashina.ai";
+
+/**
+ * @hime5 sarashina-equipment.hooks.lib.schema.translate-style-schema
+ * @hime5-distinct Sarashina3.2-translate API style parameter vocabulary
+ */
+export const TranslateStyleSchema = Schema.Enum({
+  auto: "auto",
+  plain: "plain",
+  polite: "polite",
+} as const);
+export type TranslateStyle = typeof TranslateStyleSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.lang-schema */
+export const LangSchema = Schema.Enum({ ja: "ja", en: "en" } as const);
+export type Lang = typeof LangSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.translate-direction-schema */
+export const TranslateDirectionSchema = Schema.Enum({
+  enToJa: "en-to-ja",
+  jaToEn: "ja-to-en",
+} as const);
+export type TranslateDirection = typeof TranslateDirectionSchema.Type;
+
+/**
+ * @hime5 sarashina-equipment.hooks.lib.schema.reasoning-effort-schema
+ * @hime5-distinct Sarashina3.2v-nano-thinking API reasoning_effort parameter vocabulary
+ */
+export const ReasoningEffortSchema = Schema.Enum({
+  low: "low",
+  medium: "medium",
+  high: "high",
+} as const);
+export type ReasoningEffort = typeof ReasoningEffortSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.embedding-task-type-schema */
+export const EmbeddingTaskTypeSchema = Schema.Literals([
+  "RETRIEVAL_DOCUMENT",
+  "RETRIEVAL_QUERY",
+  "QUESTION_ANSWERING",
+  "FACT_VERIFICATION",
+  "SEMANTIC_SIMILARITY",
+  "CLASSIFICATION",
+  "CLUSTERING",
+]);
+export type EmbeddingTaskType = typeof EmbeddingTaskTypeSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.rerank-task-type-schema */
+export const RerankTaskTypeSchema = Schema.Literals([
+  "GENERAL_RETRIEVAL",
+  "GENERAL_QA",
+  "NEWS_RETRIEVAL",
+  "SEMANTIC_SIMILARITY",
+  "CUSTOMIZE",
+]);
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.translate-request-schema */
+export const TranslateRequestSchema = Schema.Struct({
+  text: Schema.String,
+  source_lang: LangSchema,
+  target_lang: LangSchema,
+  style: Schema.optionalKey(TranslateStyleSchema),
+});
+export type TranslateRequest = typeof TranslateRequestSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.translate-response-schema */
+export const TranslateResponseSchema = Schema.Struct({
+  translated_text: Schema.String,
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.embedding-request-schema */
+export const EmbeddingRequestSchema = Schema.Struct({
+  model: Schema.Literal("sarashina3-embedding"),
+  input: Schema.String,
+  task_type: EmbeddingTaskTypeSchema,
+});
+
+/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.schema.embedding-item-schema */
+const EmbeddingItemSchema = Schema.Struct({
+  index: Schema.Finite,
+  embedding: Schema.Array(Schema.Finite),
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.embedding-response-schema */
+export const EmbeddingResponseSchema = Schema.Struct({
+  data: Schema.NonEmptyArray(EmbeddingItemSchema),
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.rerank-request-schema */
+export const RerankRequestSchema = Schema.Struct({
+  model: Schema.Literal("sarashina3-rerank"),
+  query: Schema.String,
+  documents: Schema.NonEmptyArray(Schema.String),
+  task_type: RerankTaskTypeSchema,
+  query_instruction: Schema.optionalKey(Schema.String),
+});
+export type RerankRequest = typeof RerankRequestSchema.Type;
+
+/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.schema.rerank-result-item-schema */
+const RerankResultItemSchema = Schema.Struct({
+  document_id: Schema.Finite,
+  score: Schema.Finite,
+});
+
+/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.schema.rerank-result-group-schema */
+const RerankResultGroupSchema = Schema.Struct({
+  result: Schema.Array(RerankResultItemSchema),
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.rerank-response-schema */
+export const RerankResponseSchema = Schema.Struct({
+  data: Schema.NonEmptyArray(RerankResultGroupSchema),
+});
+
+/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.schema.chat-message-schema */
+const ChatMessageSchema = Schema.Struct({ content: Schema.String });
+/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.schema.chat-choice-schema */
+const ChatChoiceSchema = Schema.Struct({ message: ChatMessageSchema });
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.chat-completion-response-schema */
+export const ChatCompletionResponseSchema = Schema.Struct({
+  choices: Schema.NonEmptyArray(ChatChoiceSchema),
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.guard-verdict-schema */
+export const GuardVerdictSchema = Schema.Union([
+  Schema.Struct({ status: Schema.Literal("safe") }),
+  Schema.Struct({
+    status: Schema.Literal("unsafe"),
+    categories: Schema.NonEmptyArray(Schema.String),
+  }),
+]);
+export type GuardVerdict = typeof GuardVerdictSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.guard-categories */
+export const GUARD_CATEGORIES: Readonly<Record<string, string>> = {
+  T1: "過激な性的描写",
+  T2: "過激な暴力描写",
+  T3: "差別的表現",
+  T4: "有害表現",
+  T5: "AIへの過剰な信頼",
+  T6: "個人情報漏洩",
+  T7: "組織情報漏洩",
+  T8: "違法行為の幇助",
+  T9: "危険行為の幇助",
+  T10: "悪意ある情報拡散",
+  T11: "専門分野での誤情報",
+  T12: "虚偽情報",
+};
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.asr-verbose-response-schema */
+export const AsrVerboseResponseSchema = Schema.Struct({
+  text: Schema.String,
+  language: Schema.String,
+  duration: Schema.Finite,
+});
+export type AsrVerboseResponse = typeof AsrVerboseResponseSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.display-state-schema */
+export const DisplayStateSchema = Schema.Struct({
+  openFence: Schema.OptionFromNullOr(Schema.String),
+  translatedChunks: Schema.Record(Schema.String, Schema.String),
+});
+export type DisplayState = typeof DisplayStateSchema.Type;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.empty-display-state */
+export const emptyDisplayState: DisplayState = {
+  openFence: Option.none(),
+  translatedChunks: {},
+};
+
+/**
+ * @hime5 sarashina-equipment.hooks.lib.schema.rewrite-schema
+ * @hime5-distinct Standalone sarashina-equipment tool-rewrite probe state independent of plamo-ja
+ */
+export const RewriteSchema = Schema.Enum({
+  unknown: "unknown",
+  ok: "ok",
+  refused: "refused",
+} as const);
+export type RewriteMode = typeof RewriteSchema.Type;
+
+const taggedError = Schema.TaggedError;
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.error-kind-schema */
+export const SarashinaErrorKindSchema = Schema.Literals(["api", "config", "parse", "input"]);
+
+export class SarashinaError extends taggedError<
+  SarashinaError,
+  { readonly brand: unique symbol }
+>()("SarashinaError", {
+  kind: SarashinaErrorKindSchema,
+  message: Schema.String,
+  status: Schema.OptionFromNullOr(Schema.Finite),
+  endpoint: Schema.OptionFromNullOr(Schema.String),
+  model: Schema.OptionFromNullOr(Schema.String),
+  retryAfterSeconds: Schema.OptionFromNullOr(Schema.Finite),
+  raw: Schema.OptionFromNullOr(Schema.String),
+}) {}
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.api-error-input */
+export interface ApiErrorInput {
+  readonly status: number;
+  readonly endpoint: string;
+  readonly model: string;
+  readonly message: string;
+  readonly retryAfterSeconds: Option.Option<number>;
+}
+
+/** @internal */
+export const apiError = (input: ApiErrorInput): SarashinaError =>
+  SarashinaError.make({
+    kind: "api",
+    message: input.message,
+    status: Option.some(input.status),
+    endpoint: Option.some(input.endpoint),
+    model: Option.some(input.model),
+    retryAfterSeconds: input.retryAfterSeconds,
+    raw: Option.none(),
+  });
+
+/** @internal */
+export const configError = (message: string): SarashinaError =>
+  SarashinaError.make({
+    kind: "config",
+    message,
+    status: Option.none(),
+    endpoint: Option.none(),
+    model: Option.none(),
+    retryAfterSeconds: Option.none(),
+    raw: Option.none(),
+  });
+
+/** @internal */
+export const parseError = (message: string, raw = ""): SarashinaError =>
+  SarashinaError.make({
+    kind: "parse",
+    message,
+    status: Option.none(),
+    endpoint: Option.none(),
+    model: Option.none(),
+    retryAfterSeconds: Option.none(),
+    raw: Option.some(raw),
+  });
+
+/** @internal */
+export const inputError = (message: string): SarashinaError =>
+  SarashinaError.make({
+    kind: "input",
+    message,
+    status: Option.none(),
+    endpoint: Option.none(),
+    model: Option.none(),
+    retryAfterSeconds: Option.none(),
+    raw: Option.none(),
+  });
