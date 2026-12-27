@@ -1,0 +1,91 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "session-start.ts"]
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "index-warmup.ts"],
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "prompt-context.ts"]
+          }
+        ]
+      }
+    ],
+    "MessageDisplay": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "translate-display.ts"]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion|mcp__hearthbot__post_message|mcp__hearthbot__edit_message|mcp__hearthbot__update_progress_checklist",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "translate-tool-input.ts"]
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|mcp__hearthbot__post_message|mcp__hearthbot__edit_message)$|^mcp__.*github.*__(create_pull_request|create_issue|create_release)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "guard-publish.ts"]
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "AskUserQuestion|mcp__hearthbot__post_message|mcp__hearthbot__edit_message|mcp__hearthbot__update_progress_checklist",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "record-tool-input.ts"]
+          }
+        ]
+      },
+      {
+        "matcher": "^(Grep|Glob|WebSearch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "rerank-search.ts"]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "hooks/session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh session-start.ts",
+        "timeout": 120
+      }
+    ]
+  },
+  "hooks/index-warmup": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh index-warmup.ts",
+        "timeout": 120
+      }
+    ]
+  },
+  "hooks/prompt-context": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh prompt-context.ts"
+      }
+    ]
+  },
+  "hooks/translate-tool-input": {
+    "PreToolUse": [
+      {
+        "matcher": "^(\\x61sk_question|call_mcp_tool|\\x6dcp_hearthbot_post_message|\\x6dcp_hearthbot_edit_message|\\x6dcp_hearthbot_update_progress_checklist)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh translate-tool-input.ts"
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/record-tool-input": {
+    "PostToolUse": [
+      {
+        "matcher": "^(\\x61sk_question|call_mcp_tool|\\x6dcp_hearthbot_post_message|\\x6dcp_hearthbot_edit_message|\\x6dcp_hearthbot_update_progress_checklist)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh record-tool-input.ts"
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/rerank-search": {
+    "PostToolUse": [
+      {
+        "matcher": "^(\\x73earch_web)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh rerank-search.ts"
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/guard-publish": {
+    "PreToolUse": [
+      {
+        "matcher": "^(\\x72un_command|call_mcp_tool|mcp_.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/install-deps.sh guard-publish.ts"
+          }
+        ]
+      }
+    ]
+  }
+}
