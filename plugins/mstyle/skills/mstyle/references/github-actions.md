@@ -12,7 +12,7 @@ description: GitHub Actions ワークフローの規則を確認するときに�
 
 ### クレデンシャルブローカー
 
-Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credentials.masseater.dev` から `credentials` アクションで受け取る。`GITHUB_TOKEN` で push すると `pull_request` の `up-to-date` が `action_required` で止まる。そのため、ボットがブランチへ push するワークフローでもブローカー発行の GitHub App トークンを使う。新しく足すときは、`masseater.dev` の `credential-grants.ts` にある `WORKFLOW_GITHUB_GRANTS` にもファイル名を登録する。
+Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credentials.masseater.dev` から `credentials` アクションで受け取る。`GITHUB_TOKEN` で push すると `pull_request` の必須チェックが `action_required` で止まる。そのため、ボットがブランチへ push するワークフローでもブローカー発行の GitHub App トークンを使う。新しく足すときは、`masseater.dev` の `credential-grants.ts` にある `WORKFLOW_GITHUB_GRANTS` にもファイル名を登録する。
 
 リポジトリごとに Actions secret を手で登録しない。CI に権限が足りないときは、ブローカーの `credential-grants.ts` のプロファイルを直してマージする。持ち主はトークンを作らず、渡さない。
 
@@ -24,7 +24,7 @@ GitHub 公式のマージキューは Organization 所有リポジトリでし�
 
 ### Renovate PR の verify
 
-人と AI は pre-push で verify を通してから push するので、PR の必須チェックは `up-to-date` だけにする。Renovate の更新は誰も手元で verify しないため、共有の `verify-renovate.yml` が作成者が `renovate[bot]` の PR に限って `vp run verify` を回す。ほかの PR ではジョブが skipped になり、GitHub は skipped の必須チェックを通過と扱うので、必須にしても人の PR は止まらない。呼び出しは `msch ci` が書き、`masseater.dev` の IaC はそのワークフローを登録したリポジトリにだけ必須チェックを足す。`pull_request` にはブローカーが資格情報を出さないので、この verify は資格情報なしで動く。
+人と AI は pre-push で verify を通してから push するので、PR の必須チェックは競合を見る `up-to-date` と題名を見る `pr-title` だけにする。Renovate の更新は誰も手元で verify しないため、共有の `verify-renovate.yml` が作成者が `renovate[bot]` の PR に限って `vp run verify` を回す。ほかの PR ではジョブが skipped になり、GitHub は skipped の必須チェックを通過と扱うので、必須にしても人の PR は止まらない。呼び出しは `msch ci` が書き、`masseater.dev` の IaC はそのワークフローを登録したリポジトリにだけ必須チェックを足す。`pull_request` にはブローカーが資格情報を出さないので、この verify は資格情報なしで動く。
 
 ### 対象と準備完了条件
 
