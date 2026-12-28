@@ -18,7 +18,7 @@ jobs:
       actions: write
       contents: write
       id-token: write
-    uses: masseater/ecosystems/.github/workflows/publish.yml@c5575a651f42958103a80f01b224b2ae95cadcbf
+    uses: masseater/ecosystems/.github/workflows/publish.yml@c4ec1f0c338663c2d5926bd6443a740c4426ca78
     with:
       workspace: ${{ inputs.workspace }}
     secrets:
