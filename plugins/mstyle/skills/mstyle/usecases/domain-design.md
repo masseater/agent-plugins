@@ -32,7 +32,7 @@ Claude が上記の作業を受けたとき、対象 issue に `## 設計` 節�
 3. 新しい規約の導入や旧手段の置き換えを伴う場合は、[やらかしを防ぐ手段の一覧](../references/means.md) を第 1 層から順に当てはめる。文章の注意書きに頼らず、型・`oxlint`・`wism`・`msch`・`fallow` のどこで旧手段や違反を機械的に封じるかを設計に含める。
 4. 実装を担う Claude に迷う余地を残さない粒度まで、最終完成状態の構造だけを書く。PR の分け方や段階的な移行手順といった作業の段取りは書かない。変更対象のワークスペースとモジュール配置（[`module-layout`](../references/module-layout.md)）、公開入口の型・Effect `Schema`、削除・置換する旧実装、検証手法（[`choose-test-technique`](../references/choose-test-technique.md)）を言い切る。コードを読めば分かる既存構造の写しや経緯は省き、データフローや権限境界など文章だけでは誤読しやすい構造には図を添える。
 5. 空のコンテキストの別視点から、作業の段取りではなく「最終完成状態の過不足」と「実物コード・既存原則・過去依頼との整合」だけを照合する。ずれを潰してから確定させ、持ち主へ設計確認を回さず推奨案で決める。
-6. [issue を立てる](issue.md) に従い、`masseater/masseater.dev` の issue に `## 目的`・`## 完成状態`・`## 設計` を集約する（既存 issue があれば本文全体を今の姿に書き直す）。そのまま実装へ流すときは [引き渡す](handoff.md) に従い、holon の `send_to_claude` で issue の URL を Claude Projects へ送る。持ち主が先に設計を見る場面では issue のリンクを返して止まる。
+6. [issue を立てる](issue.md) に従い、`masseater/masseater.dev` の issue に `## 目的`・`## 完成状態`・`## 設計` を集約する（既存 issue があれば本文全体を今の姿に書き直す）。そのまま実装へ流すときは [引き渡す](handoff.md) に従い、holon の `send_request` で issue の URL を Claude Projects へ送る。持ち主が先に設計を見る場面では issue のリンクを返して止まる。
 
 ## 返事
 
