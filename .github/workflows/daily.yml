@@ -32,7 +32,7 @@ jobs:
         uses: masseater/ecosystems/.github/shared-actions/setup@99d67c0aca1c07fee654cbff1ed014ba87c1f5f8
         with:
           cache: "true"
-          toolchain: tools
+          toolchain: native
       - run: vp run daily
         working-directory: ${{ steps.setup.outputs.root }}
         env:
