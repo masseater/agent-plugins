@@ -76,7 +76,7 @@ catalog:
   "@r_masseater/plover": 0.7.1
   "@r_masseater/tarnivel": 0.1.0
   "@r_masseater/workers-otel": 0.20.2
-  acorn: 8.19.0
+  acorn: 8.19.2
   alchemy: 2.0.0-beta.88
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6

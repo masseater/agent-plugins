@@ -1,5 +1,5 @@
 import { layer as fileSystem } from "@effect/platform-node/NodeFileSystem";
-import { Effect, FileSystem } from "effect";
+import { Effect, FileSystem, Redacted } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 
 import { ORIGIN, SIGN_IN_SOLUTIONS, coveredPages, plan } from "./fixture/index.ts";
@@ -15,7 +15,7 @@ test("puts the sign-in in front of the login page only and serves versions on th
     expect(worker).toMatchObject({
       domain: "pages.example.com",
       routes: [{ pattern: "*.content.example.net/*" }],
-      env: { APP_URL: ORIGIN, OWNER_EMAILS: "owner@example.com,second@example.com" },
+      env: { APP_URL: ORIGIN, OWNER_EMAILS: Redacted.make("owner@example.com,second@example.com") },
     });
   }).pipe(Effect.runPromise));
 

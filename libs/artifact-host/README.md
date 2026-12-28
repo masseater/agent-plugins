@@ -51,7 +51,7 @@ It creates one Worker, two D1 databases, an R2 bucket, an Artifacts namespace an
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `name`             | Name of the Worker and prefix of the other resources, 2 to 50 characters                                                                         |
 | `domain`           | Host of the viewer, MCP and git, in a zone of the account                                                                                        |
-| `owners`           | Email addresses of the owners, who see and manage everything                                                                                     |
+| `owners`           | Email addresses of the owners, who see and manage everything. The Worker gets them as a secret                                                   |
 | `signIn`           | `teamDomain` of Cloudflare Zero Trust. `identityProviders` limits how people sign in, and `audience` uses an Access application you already have |
 | `contentDomain`    | `{ name, zoneId }` of a second zone, which gives each version its own host                                                                       |
 | `webhook`          | `{ url, secret }` that receives a signed request when a person answers                                                                           |

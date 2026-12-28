@@ -6,7 +6,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 
 公式ドキュメントにない挙動が多く、変わりやすい。設計の前提にする項目は、作る前に実物で確かめ直す。
 
-「実測」は実験用のプロジェクトで確かめたことで、Claude Code の版はスレッドが 2.1.358、コーディネーターが 2.1.359-ccs である。使った設計は [masseater.dev #2570](https://github.com/masseater/masseater.dev/issues/2570) にある。「公式」は [Projects のドキュメント](https://web.archive.org/web/20261228010433/https://code.claude.com/docs/en/claude-projects) に書かれていることを指す。
+「実測」は実験用のプロジェクトで確かめたことで、Claude Code の版はスレッドが 2.1.358、コーディネーターが 2.1.359-ccs である。使った設計は [masseater.dev #2570](https://github.com/masseater/masseater.dev/issues/2570) にある。「公式」は [Projects のドキュメント](https://web.archive.org/web/20261228010433/https://code.claude.com/docs/en/projects) に書かれていることを指す。
 
 ## フックが動く順番と読めるもの
 
