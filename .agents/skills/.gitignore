@@ -1,5 +1,6 @@
 # pnpm
 /configure-msch-workspace
+/define-language
 /fix-msch-findings
 /generate-plugin-files
 /read-path-strings

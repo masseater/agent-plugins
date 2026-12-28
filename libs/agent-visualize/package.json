@@ -1,0 +1,108 @@
+{
+  "name": "@r_masseater/agent-visualize",
+  "version": "0.0.0",
+  "description": "Turns short files that an AI agent writes into pages people read: documentation sites from Markdown or from the skills of npm packages, slide decks with speaker notes, infographics as SVG or PDF, and cards to judge by swiping.",
+  "keywords": [
+    "agent-skills",
+    "documentation",
+    "infographic",
+    "slides",
+    "static-site-generator",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/agent-plugins/tree/main/libs/agent-visualize#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/masseater.dev/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/agent-plugins.git",
+    "directory": "libs/agent-visualize"
+  },
+  "bin": {
+    "agent-visualize": "./bin/agent-visualize.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills/build-document",
+    "skills/build-skill-docs-site",
+    "skills/draw-infographic",
+    "typ"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./cards": "./src/cards.ts",
+    "./figure": "./src/figure.ts",
+    "./package.json": "./package.json",
+    "./site": "./src/site.ts",
+    "./typ/*": "./typ/*"
+  },
+  "publishConfig": {
+    "bin": {
+      "agent-visualize": "./dist/agent-visualize.mjs"
+    },
+    "exports": {
+      "./cards": "./dist/cards.mjs",
+      "./figure": "./dist/figure.mjs",
+      "./package.json": "./package.json",
+      "./site": "./dist/site.mjs",
+      "./typ/*": "./typ/*"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@csstools/css-tokenizer": "catalog:",
+    "@material-symbols/svg-400": "catalog:",
+    "@myriaddreamin/typst-ts-node-compiler": "catalog:",
+    "@npmcli/package-json": "catalog:",
+    "@r_masseater/glossary": "catalog:",
+    "@r_masseater/kestrion": "catalog:",
+    "@r_masseater/node-repo": "catalog:",
+    "@r_masseater/schema-dsl": "workspace:*",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-gfm": "catalog:",
+    "micromark-extension-gfm": "catalog:",
+    "parse5": "catalog:",
+    "shiki": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@r_masseater/quinvaro": "catalog:",
+    "@tanstack/oracles": "catalog:",
+    "@types/hast": "catalog:",
+    "@types/mdast": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "hast-util-from-html": "catalog:",
+    "hast-util-select": "catalog:",
+    "mdast-util-to-string": "catalog:",
+    "playwright": "catalog:",
+    "publint": "catalog:",
+    "string-width": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@effect/platform-node-shared": "^4.2.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
+    "effect": "^4.2.0",
+    "playwright": ">=1.65.1"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

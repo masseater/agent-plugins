@@ -49,6 +49,18 @@ catalog:
   validate-npm-package-name: 8.0.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   yaml: 2.9.1
+  "@csstools/css-tokenizer": 4.0.3
+  "@npmcli/package-json": 8.0.1
+  "@material-symbols/svg-400": 0.51.0
+  "@myriaddreamin/typst-ts-node-compiler": 0.7.0
+  "@types/hast": 3.0.5
+  hast-util-from-html: 2.1.0
+  hast-util-select: 7.0.0
+  mdast-util-gfm: 3.1.0
+  micromark-extension-gfm: 3.0.0
+  parse5: 8.1.1
+  playwright: 1.66.1
+  shiki: 4.8.2
 
 registry: https://npm.flatt.tech/
 
@@ -64,6 +76,8 @@ allowBuilds:
   onnxruntime-node: false
   protobufjs: false
 permissions:
+  "@r_masseater/agent-visualize":
+    skills: true
   "@r_masseater/agent-md-rules":
     skills: true
   "@r_masseater/glossary":
