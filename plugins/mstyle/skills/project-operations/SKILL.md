@@ -70,7 +70,7 @@ argument-hint: "[運用の種類と追加の指示]"
 | ユースケース                                                             | 使う場面                                                                                                                               |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | [`push-idle-threads`](usecases/push-idle-threads.md)                     | 未解決のまま止まっている全スレッドを洗い出し、続行か自己解決を促す                                                                     |
-| [`take-external-requests`](usecases/take-external-requests.md)           | プロジェクトの外から send_to_claude でキューに積まれた持ち主の依頼を、コーディネーターへ一字一句変えずに渡す                           |
+| [`take-external-requests`](usecases/take-external-requests.md)           | プロジェクトの外から holon に届いた持ち主の依頼を、コーディネーターへ一字一句変えずに渡し、結果を holon に返す                         |
 | [`integrated-audit`](usecases/integrated-audit.md)                       | 全スレッド・持ち主の発言・赤い main や日次監査の報告と直近 PR を横断して、誤った結論、片手落ちの修正、スレッド間の競合、再発を見つける |
 | [`operate-owner-pc`](usecases/operate-owner-pc.md)                       | 持ち主の Windows PC をクラウドから `ssh win` で前面ウィンドウを奪わずに操作する                                                        |
 | [`write-scheduled-task-prompt`](usecases/write-scheduled-task-prompt.md) | 定期タスクが毎回の実行で Claude に渡す指示文を作成・改訂する                                                                           |
