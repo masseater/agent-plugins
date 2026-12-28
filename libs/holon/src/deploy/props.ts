@@ -28,4 +28,5 @@ export type HolonProps = Readonly<{
   location?: NonNullable<DatabaseProps["primaryLocationHint"]>;
   placement?: WorkerPlacement;
   cpuMs?: number;
+  logpush?: boolean;
 }>;

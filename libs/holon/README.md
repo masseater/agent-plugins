@@ -83,6 +83,7 @@ It creates one Worker and one D1 database. The database is protected: `alchemy d
 | `location`  | Where the database is placed, `apac` by default                                                                                 |
 | `placement` | Placement of the Worker                                                                                                         |
 | `cpuMs`     | CPU limit of one request, 1000 by default                                                                                       |
+| `logpush`   | Whether the logs of the Worker go to the Logpush jobs of the account, `false` by default                                        |
 
 Add the MCP server `https://<domain>/mcp` to each agent. The Worker answers only requests that passed the Access application. `allowedUris` holds the sign-in callback of each hosted service that connects.
 

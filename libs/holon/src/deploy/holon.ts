@@ -28,7 +28,16 @@ const ownDatabase = Effect.fn(function* ownDatabase({ name, location = "apac" }:
  * @stability experimental
  */
 export const holon = Effect.fn(function* holon(props: HolonProps) {
-  const { name, domain, signIn, wake, database, placement, cpuMs = CPU_MS } = props;
+  const {
+    name,
+    domain,
+    signIn,
+    wake,
+    database,
+    placement,
+    cpuMs = CPU_MS,
+    logpush = false,
+  } = props;
   const { Worker } = yield* Effect.promise(() => import("@alchemy.run/cloudflare/Workers"));
   const target = Option.fromUndefinedOr(wake);
   const wakeUrl = pipe(
@@ -47,6 +56,7 @@ export const holon = Effect.fn(function* holon(props: HolonProps) {
     domain,
     workersDev: false,
     limits: { cpuMs },
+    logpush,
     observability: OBSERVABILITY,
     ...Rec.getSomes({ placement: Option.fromUndefinedOr(placement) }),
     env: {
