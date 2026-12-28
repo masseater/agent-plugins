@@ -16,7 +16,7 @@ metadata:
 ## 手順
 
 1. 持ち主が繰り返した指示や止めたい振る舞いを実際の履歴から書き出す。
-2. Claude Code と claude.ai の最新ドキュメントを読み、公式機能だけで済まないか確かめる。
+2. Claude Code と claude.ai の最新ドキュメントを読み、公式機能だけで済まないか確かめる。コーディネーターやスレッドで動かすものは、先に [Claude Projects の挙動](../references/claude-projects.md) を読む。
 3. 実装は `agent-plugins` リポジトリのプラグインに置き、プラグインとフックは `@r_masseater/agent-effect-plugins` の `definePlugin` と `defineHook` で書く。複数のプラグインから使う処理は [`repositories`](../references/repositories.md) に従って ecosystems のライブラリへ移す。フックとスクリプトが次の起動まで覚えておくものは `@r_masseater/node-repo/local-state` の `localStore` に置く。入力やトランスクリプトの一致判定・抽出を書くときは [一致・抽出を書く](match-input.md) に従う。
 4. 先にテストを書く。フックの入力を固定し、止めるべき場面で止まることと通すべき場面で通ることの両方を検証する。片方だけではフックが空振りしてもテストが通ってしまう。
 5. 起動と出力を計測に残す。フックが動いた事実と返した内容を、mstyle のテレメトリ（`hook` や `suggested` イベント）か OpenTelemetry に記録する。

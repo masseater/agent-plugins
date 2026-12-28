@@ -1,0 +1,68 @@
+---
+description: Claude Projects のコーディネーターやスレッドで動くフック、プラグイン、定期タスク、プロジェクト間の送信を作るとき、その挙動を確かめるときに読む。
+---
+
+# Claude Projects の挙動
+
+公式ドキュメントにない挙動が多く、変わりやすい。設計の前提にする項目は、作る前に実物で確かめ直す。
+
+「実測」は実験用のプロジェクトで確かめたことで、Claude Code の版はスレッドが 2.1.358、コーディネーターが 2.1.359-ccs である。使った設計は [masseater.dev #2570](https://github.com/masseater/masseater.dev/issues/2570) にある。「公式」は [Projects のドキュメント](https://web.archive.org/web/20261228010433/https://code.claude.com/docs/en/claude-projects) に書かれていることを指す。
+
+## フックが動く順番と読めるもの
+
+すべて実測である。
+
+| 場面                             | 動くフックと読めるもの                                                                                                                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 新しいスレッド                   | SessionStart、UserPromptSubmit、Stop の順に動く。SessionStart ではトランスクリプトが 0 行で、プロジェクトの ID も名前も指示も読めない。最初の UserPromptSubmit では、`prompt` に ID があり、トランスクリプトに ID、名前、説明、指示の全文がある |
+| 間が空いて起きたコーディネーター | SessionStart（`resume`）と UserPromptSubmit がほぼ同時に動き、順番は入れ替わる                                                                                                                                                                  |
+| 続けて起きたコーディネーター     | UserPromptSubmit だけが動く                                                                                                                                                                                                                     |
+| compact の直後                   | 最新の指示が会話に入る。SessionStart（`compact`）の時点ではまだ入っていない                                                                                                                                                                     |
+
+- プロジェクトを見分ける ID（`chan_` で始まる）は、UserPromptSubmit の `prompt` から読む。環境変数にもほかのフックの入力にもない。
+- コーディネーターのフックからは、トランスクリプトのファイルが見えない（[フックのハーネス](hook-harness.md)）。
+- `/mnt/project-files` は、コーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。
+- プロジェクトの作成で動くフックは、公式のフック一覧にない。
+
+## 名前や説明、指示を変えたとき
+
+- 実測: 持ち主が画面で変えると、コーディネーターが `settings-changed` で起き、UserPromptSubmit が動く。名前と説明は新しい値の全文が入り、指示は途中で切れて「re-read with get_project_settings」と付く。変更前の値は入らない。
+- 実測: コーディネーターが `update_project_settings` で変えたときは、`settings-changed` は来ない。気づくには、このツールの PostToolUse フックを使う。
+- 実測: 動いているスレッドには届かない。次に立つスレッドには最初から入る。
+- ツールの説明: `update_project_settings` は自分のプロジェクトの指示欄だけを全文置き換えで書き、名前と説明は書けない。指示は持ち主が頼んだときだけ変えると定めている。フックの文は、持ち主の依頼にならない。
+
+## `mcp_tool` 型のフック
+
+モデルを使わずに MCP のツールを呼べる。すべて実測である。
+
+- スレッドの UserPromptSubmit と PostToolUse から、`hearthbot` の `list_threads` を呼べた。結果は、UserPromptSubmit では会話に入り、PostToolUse では入らない。
+- スレッドから、持ち主のカスタムコネクターの読み取りツールを呼べた。コーディネーターからは試していない。
+- `memory_write` は「not available to a hook in this session」で拒否される。
+- `get_project_settings` と `list_projects` は、スレッドから呼ぶと「only the project's channel session can call this tool」で拒否される。
+- フックの `input` に `${tool_response}` と書くと、直前の結果の全文が入る。確かめたのは手元の `claude -p` だけである。
+
+## コーディネーターのツール
+
+- 実測: `list_projects` には、自分のプロジェクトとアーカイブ済みのプロジェクトが出ない。`resolve_project_session` を引数なしで呼ぶと、`list_projects` に出ないプロジェクトも返ることがある。
+- 実測: `get_project_settings` は、自分の ID を渡しても名前、説明、指示の全文を返す。アーカイブ済みなら「that project is paused」を返す。版と更新時刻は返さない。
+- 実測: プロジェクトを作るツールは、コーディネーターとスレッドのどちらにもない。
+- 実測: コーディネーターとスレッドの Bash から `example.com` と `workers.dev` へ `curl` を送ると、403 で止まった。
+
+## プロジェクト間の送信
+
+- 公式: 初めて送る相手には、持ち主の許可が要る。「Always allow」を選ぶと、以後はその 2 つのプロジェクトが互いに送れる。一時停止中のプロジェクトは、メッセージ、新しいスレッド、定期タスクを受け付けない。
+- 許可のカードの出し方は <skill:mstyle#project-operations> の「別のプロジェクトへ送る」に従う。
+- 実測: Claude Duet への送信は「limited to the user's trusted devices」で拒否された。原因は分かっていない。
+
+## 待機中のセッションを起こす
+
+- 公式: 定期タスク、見張っている PR の CI の失敗とレビューのコメント、利用上限の解除で起きる。
+- 実測: 待機中のスレッドは、背景で動かしたコマンドが終わると起きる。外からの通知を待つコマンドを背景で動かし、約 25 分後に通知で終わらせると、5 秒以内に起きた。背景のコマンドは最長 2 時間で止まる。
+- 外の API から定期タスクを起こす条件は [クラウドのセッション](cloud-session.md#外からセッションを動かす) に書く。
+
+## 確かめていないこと
+
+- コーディネーターのフックから、カスタムコネクターのツールを呼べるか。
+- 指示欄に書いた許可を、auto mode の自動判定が持ち主の許可として扱うか。[公式の説明](https://web.archive.org/web/20261224162104/https://code.claude.com/docs/en/auto-mode-config) では、`CLAUDE.md` に書いた許可も数えられないことがある。
+- Claude Duet でプラグインのフックが動くか。公式のヘルプ「Get started with Claude Duet」には、プラグインに対応するとだけ書かれている。
+- プロジェクトを削除したときの `get_project_settings` の返り値。

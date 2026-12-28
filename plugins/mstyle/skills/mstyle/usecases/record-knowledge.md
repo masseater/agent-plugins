@@ -17,7 +17,7 @@ metadata:
 2. 機械で判定できる事柄は文章で残さず、[仕組みにする](mechanize.md) に従って検査やフックにする。
 3. 作業中につまずいた環境やツールの挙動は、<skill:lessons#record-lesson> に従って記録し main へ入れる。
 4. メモリが溜まったら [昇格の手順](promote-memory.md)、ストアを整理するなら [ストアの移行](../references/migrate-memory-store.md) に従う。
-5. ツールごとの仕様と制限は [Claude Code](../references/claude-code.md) と [claude.ai](../references/claude-ai.md) を読む。
+5. ツールごとの仕様と制限は [Claude Code](../references/claude-code.md)、[claude.ai](../references/claude-ai.md)、[Claude Projects](../references/claude-projects.md) を読む。
 
 ## 返事
 
