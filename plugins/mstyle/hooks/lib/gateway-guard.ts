@@ -1,5 +1,5 @@
 import { deny } from "@r_masseater/agent-effect-plugins";
-import { launchesIn } from "@r_masseater/dravonel";
+import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 import type { HookOutput, ToolCall } from "./tool-call.ts";

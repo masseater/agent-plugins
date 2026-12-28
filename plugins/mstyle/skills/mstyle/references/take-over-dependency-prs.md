@@ -46,12 +46,12 @@ Renovate は 0〜15 時（JST）の枠で更新を 1 つの PR（`all dependenci
 
 修正が要るリポジトリは、次の依存順で上流から扱う。同じ層のリポジトリは並列で進める。
 
-1. `masseater/ecosystems`（`mdlct` 以外の基盤パッケージ）
+1. `masseater/ecosystems`（基盤パッケージ）
 2. `masseater/vpa`
 3. `masseater/fu4`・`masseater/h56m`・`masseater/hime5`・`masseater/wism`・`masseater/y8`・`masseater/oxlint-typed-rules`・`masseater/oxlint-plugin-decision`
-4. `masseater/ecosystems`（`y8` を optional peer に固定する `mdlct` の再公開が要るとき）
+4. `masseater/agent-plugins` の `libs/`（`y8` を peer に固定する `agent-md-rules` の再公開が要るとき）
 5. `masseater/msch`
-6. `masseater/plover`・`masseater/agent-plugins`・`masseater/masseater.dev` とその他のアプリやサイト
+6. `masseater/plover`・`masseater/agent-plugins` のプラグイン・`masseater/masseater.dev` とその他のアプリやサイト
 
 定期タスク「赤い PR の日次点検」のスレッドは、点検から修正、マージ、公開完了までを自分で行い、修正スレッドの作成は頼まない。修正はこの手順に従い、`main` から切った差し替え PR で進める。ほかのプロジェクトやスレッドが作業中の PR には触れず、URL と失敗の内容をコーディネーターに伝える。
 

@@ -41,9 +41,9 @@ debug = 0
 
 外向きプロキシは `codeload.github.com` に 403 を返し、pnpm は `github:owner/repo#sha` をその tarball で解決するため、1 つでもあると `vp install` と全フックが壊れる。プロキシの制限を回避しようとせず、再試行もしない。公開リポジトリの匿名の `git clone` は通る。
 
-### ecosystems
+### agent-plugins
 
-- typst（`tako`）はプロキシの CA を見ない。描画テストは `TYPST_CERT=/root/.ccr/ca-bundle.crt vp test run <ファイル>` で通す。または次のコマンドで先にパッケージを置く。
+- typst（`agent-visualize` の図）はプロキシの CA を見ない。描画テストは `TYPST_CERT=/root/.ccr/ca-bundle.crt vp test run <ファイル>` で通す。または次のコマンドで先にパッケージを置く。
 
   ```sh
   curl https://packages.typst.org/preview/<名前>-<バージョン>.tar.gz | tar -xz -C ~/.cache/typst/packages/preview/<名前>/<バージョン>

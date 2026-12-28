@@ -1,4 +1,5 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
+import { dependencyInstall } from "@r_masseater/agent-effect-plugins-kit/dependency-install";
 
 import {
   guardPublish,
@@ -11,10 +12,13 @@ import {
   translateToolInput,
 } from "./hooks/index.ts";
 
+/** @hime5 sarashina-equipment.plugin.install */
+const install = await dependencyInstall(import.meta.url);
+
 /** @hime5 sarashina-equipment.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
-  installDependencies: true,
+  ...install,
   hooks: [
     sessionStart,
     indexWarmup,

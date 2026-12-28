@@ -89,6 +89,6 @@ description: スキル文書を書くときの構成と表現の基準を確認�
 
 ## 書式
 
-frontmatter に置く項目、前提スキルの書き方、コードと出典へのリンクの形は方言 mdlct が決め、`y8`（`mdlct` プリセット）が検査する。書式は [mdlct のスキル](https://github.com/masseater/ecosystems/blob/8de964bc28b7b8a16ed3bd053e3a94027505b848/libs/mdlct/skills/write-agent-skills/SKILL.md) に従う。
+frontmatter に置く項目、前提スキルの書き方、コードと出典へのリンクの形は`agent-md-rules` の規則が決め、`y8` がその規則で検査する。書式は [agent-md-rules のスキル](https://github.com/masseater/agent-plugins/blob/acde69135ebba8ac815b96b2dce20016952447e9/libs/agent-md-rules/skills/write-agent-skills/SKILL.md) に従う。
 
-npm に公開するパッケージの skills は、何を skill にし何を書くかを TanStack Intent の `generate-skill` の方針で決め、記法は mdlct の方言にする。Intent の frontmatter は pack 時に `mdlct intent` が書くため、リポジトリには置かない。持ち主は skill を作るときの質問に答えないため、Intent の面接（domain-discovery）は使わず、面接なしの `generate-skill` で作る。
+npm に公開するパッケージの skills は、何を skill にし何を書くかを TanStack Intent の `generate-skill` の方針で決め、記法は `agent-md-rules` に従う。Intent の frontmatter は pack 時に `agent-md-rules intent` が書くため、リポジトリには置かない。持ち主は skill を作るときの質問に答えないため、Intent の面接（domain-discovery）は使わず、面接なしの `generate-skill` で作る。

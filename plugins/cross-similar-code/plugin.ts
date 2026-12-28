@@ -1,11 +1,15 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
+import { dependencyInstall } from "@r_masseater/agent-effect-plugins-kit/dependency-install";
 
 import { sessionStart } from "./hooks/index.ts";
+
+/** @hime5 cross-similar-code.plugin.install */
+const install = await dependencyInstall(import.meta.url);
 
 /** @hime5 cross-similar-code.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
-  installDependencies: true,
+  ...install,
   hooks: [sessionStart],
   manifest: {
     author: { name: "masseater", url: "https://github.com/masseater" },

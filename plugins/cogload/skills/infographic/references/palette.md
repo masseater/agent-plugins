@@ -27,7 +27,7 @@ description: 図解で使う色と形の役割を決めるときに読む。
 
 塗りは種類の色を背景色と混ぜた薄い色にし、明るい背景なら 17%、暗い背景なら 27% を混ぜる。枠線は種類の色で 2px とし、文字は種類の色で塗らず常に本文色を使う。主役は色を濃くせず、大きさと文字の太さで際立たせる。外部は枠線を `6 5` の破線にし、「あとで作る」「元の文章のまま」のような未確定のものにも同じ破線を使う。
 
-色の値は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/9a065038e8f4e6f63f45883d71456fb61c411de9/libs/tako/typ/theme.typ) だけに書いてある。背景や文字の色は `tokens` で、種類ごとの枠線と塗りは `kinds` の `stroke` と `fill` で定義している。どの値も `pick` の 1 つ目が明るい背景用で、2 つ目が暗い背景用である。
+色の値は [agent-visualize の theme.typ](https://github.com/masseater/agent-plugins/blob/acde69135ebba8ac815b96b2dce20016952447e9/libs/agent-visualize/typ/theme.typ) だけに書いてある。背景や文字の色は `tokens` で、種類ごとの枠線と塗りは `kinds` の `stroke` と `fill` で定義している。どの値も `pick` の 1 つ目が明るい背景用で、2 つ目が暗い背景用である。
 
 ## 形の描き方
 

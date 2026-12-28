@@ -1,4 +1,4 @@
-import type { fitHistory } from "@r_masseater/agent-effect-plugins/history";
+import type { fitHistory } from "@r_masseater/agent-effect-plugins-kit/history";
 import { Array as Arr, Effect, FileSystem, Option, Schema, String as Str, pipe } from "effect";
 
 import {

@@ -17,7 +17,7 @@ import {
   secondKept,
 } from "./compaction-session.test.kit.js";
 import { runTest } from "./output.test.kit.js";
-import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-report-test.none */

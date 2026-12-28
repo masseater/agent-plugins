@@ -14,7 +14,7 @@ AI は中身の Markdown と目次構成だけを書き、どの資料も共通�
 資料ごとにスクラッチパッドか作業ディレクトリの下にディレクトリを作り、目次の `outline.ts` と各ページの `.md` を置く。
 
 ```ts
-import { outline } from "@r_masseater/calduren";
+import { outline } from "@r_masseater/agent-visualize/site";
 
 export default outline({
   title: "資料の名前",
@@ -36,7 +36,7 @@ export default outline({
 
 | 対象             | 仕様と間違いやすい点                                                                                                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 目次             | 実行されず読み取られるだけなので、変数、展開、`outline` 以外の呼び出しは使えない。グループの `title` は省ける。書ける形は `bunx @r_masseater/calduren guide` で確かめる                             |
+| 目次             | 実行されず読み取られるだけなので、変数、展開、`outline` 以外の呼び出しは使えない。グループの `title` は省ける。書ける形は `bunx @r_masseater/agent-visualize guide site` で確かめる                 |
 | 先頭のページ     | 目次の最上段のページが `index.html`（Artifact 本体）になるため、最初に読むページを一番上に置く                                                                                                      |
 | 各ページの見出し | `# ページの名前` で始める。`##` と `###` が右側の目次「このページ」に並ぶため、見出しは目次として通る語句にする                                                                                     |
 | 使える記法       | GFM（表、箇条書き、番号付きリスト、コードブロック、リンク、画像）、`mermaid` コードブロック、`> [!NOTE\|TIP\|IMPORTANT\|WARNING\|CAUTION]` だけを使う。生の HTML は文字のまま表示されるため書かない |
@@ -45,7 +45,7 @@ export default outline({
 ## ビルドと公開
 
 ```sh
-bunx @r_masseater/calduren pages <資料のディレクトリ>/outline.ts <出力先>
+bunx @r_masseater/agent-visualize pages <資料のディレクトリ>/outline.ts <出力先>
 ```
 
 出力された JSON の `file_path` と `files` をそのまま Artifact の publish に渡す。手直しするときは Markdown を編集して同じ `<出力先>` にビルドし直し、別 URL にならないよう同じ `file_path` で再度 publish する。

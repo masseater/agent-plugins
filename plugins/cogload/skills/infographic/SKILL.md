@@ -51,7 +51,7 @@ AI に図を作らせると文書と同じように上から箱を積んで文�
 
 画像生成 AI と、Mermaid などの自動配置は使わない。HTML とインライン SVG で書き、Playwright の Chromium で明暗両方の PNG に書き出す。文字は `<text>` で書き、折り返しが要る長文は HTML 要素を重ねる。`role="img"` と 1 文の `aria-label` を付ける。一画面で見渡せない縦長は避け、比率を変えるときは並べ替えで済ませず構図から描き直す。
 
-フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/9a065038e8f4e6f63f45883d71456fb61c411de9/libs/tako/typ/theme.typ) の値を使う。
+フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は [agent-visualize の theme.typ](https://github.com/masseater/agent-plugins/blob/acde69135ebba8ac815b96b2dce20016952447e9/libs/agent-visualize/typ/theme.typ) の値を使う。
 
 描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://web.archive.org/web/20261204084313/https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://web.archive.org/web/20261204084641/https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンや絵文字を外し、意味のない 3 列カードをやめる。彩度の高いベタ塗りや、影、グラデーションの装飾も省き、要素を分けずに黒一色で描くことも避ける。
 
@@ -64,6 +64,6 @@ AI に図を作らせると文書と同じように上から箱を積んで文�
 
 ## ユースケース
 
-- [`draw-with-tako`](usecases/draw-with-tako.md)。対応部品がある型を tako で描画する
+- [`draw-with-parts`](usecases/draw-with-parts.md)。対応部品がある型を部品で描画する
 
 選んだ手順も読むこと。

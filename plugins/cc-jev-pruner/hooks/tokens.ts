@@ -1,4 +1,4 @@
-import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Option, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-tokens.digits-per-token */

@@ -1,7 +1,7 @@
 import type { ToolCall } from "./compaction-types.js";
 import { foldLeft, jsonText } from "./index.js";
 import type { Questions } from "./jev.js";
-import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-options.compact-options */

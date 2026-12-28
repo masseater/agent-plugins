@@ -1,7 +1,10 @@
 import type { FittedHistory, Message } from "./compaction-types.js";
 import { goalFromMessages } from "./goal.js";
 import { jsonText } from "./index.js";
-import { estimateTokens, fitHistory } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import {
+  estimateTokens,
+  fitHistory,
+} from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-state.context */

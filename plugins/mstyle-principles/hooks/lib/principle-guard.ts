@@ -1,4 +1,4 @@
-import { launchesIn } from "@r_masseater/dravonel";
+import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 type Launch = ReturnType<typeof launchesIn>[number];

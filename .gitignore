@@ -3,4 +3,5 @@ node_modules
 .claude-plugin/types/
 
 dist/
+!plugins/*/hooks/vendor/**/dist/
 .vitest
