@@ -1,5 +1,5 @@
-import { $ as map$1, $t as withFiber$1, Ai as toMillis, Ci as isFinite, Cr as FiberImpl, Di as minutes, Dr as contextWith, Es as pipeArguments, Fo as exitDie, Ft as suspend, G as ignore, Ga as get$2, Ha as Service, Ho as withFiber, It as sync, Ja as make$2, Jo as toJson, Kn as isSuccess, Ks as pipe, Lr as fiberInterrupt, Mr as exitHasInterrupts, Ms as hash, N as flatMap, Nt as succeed$1, Os as equals, Pi as contains, Qr as onExitUnsafe, Rr as fiberJoin, Si as infinity, St as retry, Ua as add, Us as identity, Ut as tryPromise, Vi as filter, Vs as dual, W as gen, Wt as try_, Ya as merge, Yo as format, Zr as onExitPrimitive, Zt as when, _n as effectContext, a as acquireUseRelease, aa as last, bn as provide, br as ClockRef, bt as repeat, c as andThen, ca as map, ci as void_, co as isNone, f as asVoid, ft as orDie, gi as encode, go as some, gr as pretty, gs as isTagged, gt as provideContext, hn as build, hs as isString, ht as provide$1, i as acquireRelease, ia as join, ji as zero, jo as PipeInspectableProto, ki as seconds, kt as scoped, ln as spaced, lo as isSome, mo as none, mt as promise, ni as succeed, ns as hasProperty, oo as getOrElse, po as match, pt as orElseSucceed, qo as NodeInspectSymbol, rr as findErrorOption, si as updateContext, so as getOrUndefined, sr as isCause, tt as mapError, u as as, v as catchIf, vs as isUndefined, wa as zipWith, wi as isZero, wn as unwrap, xi as fromInputUnsafe, xn as provideMerge } from "./PlatformError.js";
-import { Et as split, It as multiply, J as Unknown, Ot as takeLeft, Rt as sumAll, V as String$1, Vt as monotonicTimeNanos, W as TaggedError, _ as NonEmptyString, a as SqlClient, bt as isNonEmpty, c as defaultTransforms, d as classifySqliteError, et as encodeUnknownOption, f as layer$1, i as SafeIntegers, kt as takeRight, l as makeCompilerSqlite, mt as make$3, n as layerSql, o as make$4, s as makeSqliteAcquirers, tt as fromJsonString, u as SqlError, wt as replaceAll } from "./KeyValueStore.js";
+import { $ as map$1, $t as withFiber$1, Ai as toMillis, Ci as isFinite, Cr as FiberImpl, Di as minutes, Dr as contextWith, Es as pipeArguments, Fo as exitDie, Ft as suspend, G as ignore, Ga as get$2, Ha as Service, Ho as withFiber, It as sync, Ja as make$2, Jo as toJson, Kn as isSuccess, Ks as pipe, Lr as fiberInterrupt, Mr as exitHasInterrupts, Ms as hash, N as flatMap, Nt as succeed$1, Os as equals, Pi as contains, Qr as onExitUnsafe, Rr as fiberJoin, Si as infinity, St as retry, Ua as add, Us as identity, Ut as tryPromise, Vi as filter, Vs as dual, W as gen, Wt as try_, Ya as merge, Yo as format, Zr as onExitPrimitive, Zt as when, _n as effectContext, a as acquireUseRelease, bn as provide, br as ClockRef, bt as repeat, c as andThen, ca as map, ci as void_, co as isNone, f as asVoid, ft as orDie, gi as encode, go as some, gr as pretty, gs as isTagged, gt as provideContext, hn as build, hs as isString, ht as provide$1, i as acquireRelease, ia as join, ji as zero, jo as PipeInspectableProto, ki as seconds, kt as scoped, ln as spaced, lo as isSome, mo as none, mt as promise, ni as succeed, ns as hasProperty, oo as getOrElse, po as match, pt as orElseSucceed, qo as NodeInspectSymbol, rr as findErrorOption, si as updateContext, so as getOrUndefined, sr as isCause, tt as mapError, u as as, v as catchIf, vs as isUndefined, wa as zipWith, wi as isZero, wn as unwrap, xi as fromInputUnsafe, xn as provideMerge } from "./PlatformError.js";
+import { At as takeRight, Dt as split, G as TaggedError, H as String$1, Ht as monotonicTimeNanos, Lt as multiply, Tt as replaceAll, Y as Unknown, a as SqlClient, c as defaultTransforms, d as SqlError, f as classifySqliteError, ht as make$3, i as SafeIntegers, kt as takeLeft, l as makeCompilerSqlite, n as layerSql, nt as fromJsonString, o as make$4, p as layer$1, s as makeSqliteAcquirers, tt as encodeUnknownOption, v as NonEmptyString, xt as isNonEmpty, zt as sumAll } from "./KeyValueStore.js";
 import { a as die, r as FileSystem, t as layer$2 } from "./NodeFileSystem.js";
 import { i as Path, t as layer$3 } from "./NodePath.js";
 import { DatabaseSync, backup } from "node:sqlite";
@@ -257,18 +257,21 @@ const reasonOf = (failure) => {
 	return messageOf(failure);
 };
 TaggedError()("GunzipFailed", { message: String$1 });
-const partsOf = (input) => {
-	if (isString(input)) return [new TextEncoder().encode(input)];
-	if (input instanceof Uint8Array) return [input];
-	return input;
+const isUnshared = (bytes) => bytes.buffer instanceof ArrayBuffer;
+const unshared = (bytes) => {
+	if (isUnshared(bytes)) return bytes;
+	return new Uint8Array(bytes);
 };
-const sha256Of = (input) => promise(() => new Blob(pipe(partsOf(input), map((part) => new Uint8Array(part)))).arrayBuffer()).pipe(flatMap((bytes) => promise(() => crypto.subtle.digest("SHA-256", bytes))), map$1((digest) => encode(new Uint8Array(digest))));
+const bytesOf = (input) => {
+	if (isString(input)) return sync(() => new TextEncoder().encode(input));
+	if (input instanceof Uint8Array) return sync(() => unshared(input));
+	return promise(() => new Blob(pipe(input, map(unshared))).arrayBuffer());
+};
+const sha256Of = (input) => bytesOf(input).pipe(flatMap((bytes) => promise(() => crypto.subtle.digest("SHA-256", bytes))), map$1((digest) => encode(new Uint8Array(digest))));
 encodeUnknownOption(fromJsonString(Unknown));
 const BACKSLASH = "\\";
 pipe(SCRIPT_EXTENSIONS, map((extension) => `${TEST_FILE_MARKER}${extension}`));
 replaceAll(BACKSLASH, "/");
-const segments = (path) => split(path, "/");
-const baseName = (path) => pipe(segments(path), filter(isNonEmpty), last, getOrElse(() => ""));
 dual(2, (left, right) => sumAll(zipWith(left, right, multiply)));
 const ATTR_DB_SYSTEM_NAME = "db.system.name";
 const MAX_BUSY_TIMEOUT = 0x7fffffff;
@@ -542,4 +545,4 @@ const localStore = (place) => unwrap(placeOf({
 	...place,
 	name: `${place.name}${STORE_EXTENSION}`
 }).pipe(map$1(storeAt), provide$1([layer$3])));
-export { storeAt as a, placeOf as i, localStore as n, baseName as o, once as r, localDirectory as t };
+export { storeAt as a, sha256Of as c, placeOf as i, localStore as n, layer as o, once as r, reasonOf as s, localDirectory as t };
