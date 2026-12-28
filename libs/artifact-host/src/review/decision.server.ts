@@ -32,7 +32,6 @@ const PAGE_SIZE = 100;
 /** @hime5 artifact-host.review.decision.decision-place */
 type DecisionPlace = Readonly<{ slug: string; revision: number }>;
 
-/** @hime5 artifact-host.review.decision.new-decision */
 type NewDecision = Pick<Decision, "chosenValue" | "kind" | "prompt" | "questionKey" | "rationale">;
 
 /** @hime5 artifact-host.review.decision.recorded-decision */

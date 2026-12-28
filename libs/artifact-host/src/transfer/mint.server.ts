@@ -47,7 +47,7 @@ export type BlobGrant = Readonly<{
 }>;
 
 /** @hime5 artifact-host.transfer.mint.minted-url */
-type MintedUrl = Readonly<{ artifact: Artifact; method: "GET" | "PUT"; transferUrl: string }>;
+type MintedUrl = Pick<BlobGrant, "method" | "transferUrl"> & Readonly<{ artifact: Artifact }>;
 
 /** @hime5 artifact-host.transfer.mint.blob-ttl */
 const BLOB_TTL = Duration.minutes(BLOB_MINUTES);

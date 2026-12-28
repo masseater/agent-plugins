@@ -94,7 +94,6 @@ export const readShelfStanding = (
     { concurrency: "unbounded" },
   );
 
-/** @hime5 artifact-host.viewing.read-review.decision-name */
 type DecisionName = typeof ReviewDecision.Type;
 
 /** @hime5 artifact-host.viewing.read-review.decision-names */

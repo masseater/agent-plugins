@@ -1,12 +1,10 @@
-import type { Worker, WorkerPlacement } from "@alchemy.run/cloudflare/Workers";
+import type { BucketProps } from "@alchemy.run/cloudflare/R2";
+import type { WorkerPlacement } from "@alchemy.run/cloudflare/Workers";
 import type { Input } from "alchemy/Input";
 import type { Redacted } from "effect";
 
-/**
- * @hime5 artifact-host.deploy.props.location
- * @stability experimental
- */
-export type Location = "apac" | "eeur" | "enam" | "oc" | "weur" | "wnam";
+/** @stability experimental */
+export type Location = NonNullable<BucketProps["locationHint"]>;
 
 /**
  * @hime5 artifact-host.deploy.props.sign-in
@@ -35,9 +33,3 @@ export type ArtifactHostProps = Readonly<{
   placement?: WorkerPlacement;
   cpuMs?: number;
 }>;
-
-/**
- * @hime5 artifact-host.deploy.props.artifact-host
- * @stability experimental
- */
-export type ArtifactHost = Readonly<{ worker: Worker; url: string; mcp: string }>;

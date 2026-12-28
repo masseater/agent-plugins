@@ -7,7 +7,7 @@ import { messages } from "#/messages.ts";
 
 import { CommentList } from "./comment/index.ts";
 import { PressedPanel } from "./controls/index.ts";
-import { PageMessage } from "./page-message.ts";
+import { PageMessage, Panel } from "./page-message.ts";
 import type { PageDraw, PageSent, PageState } from "./page-message.ts";
 import { ReviewForm, ShareForm, TitlePanel } from "./panels/index.ts";
 
@@ -42,7 +42,7 @@ export const TitleMenu: PageDraw = (html, view, state) => {
     Icon(html, { node: ChevronDown, size: "sm" }),
   ];
   return PressedPanel(html, {
-    ...panelFor("title", state),
+    ...panelFor(Panel.enums.title, state),
     title: text("titleMenu"),
     align: "start",
     face: { children: label },
@@ -53,7 +53,7 @@ export const TitleMenu: PageDraw = (html, view, state) => {
 /** @stability experimental */
 export const CommentsMenu: PageDraw = (html, { threads, timeZone }, state) =>
   PressedPanel(html, {
-    ...panelFor("comments", state),
+    ...panelFor(Panel.enums.comments, state),
     title: text("allComments"),
     align: "end",
     face: { size: "icon", children: [Icon(html, { node: ListIcon, size: "sm" })] },
@@ -69,7 +69,7 @@ export const CommentsMenu: PageDraw = (html, { threads, timeZone }, state) =>
 /** @stability experimental */
 export const ReviewMenu: PageDraw = (html, view, state) =>
   PressedPanel(html, {
-    ...panelFor("review", state),
+    ...panelFor(Panel.enums.review, state),
     title: text("review"),
     align: "end",
     face: {
@@ -87,7 +87,7 @@ export const ReviewMenu: PageDraw = (html, view, state) =>
 /** @stability experimental */
 export const ShareMenu: PageDraw = (html, view, state) =>
   PressedPanel(html, {
-    ...panelFor("share", state),
+    ...panelFor(Panel.enums.share, state),
     title: text("share"),
     align: "end",
     face: {

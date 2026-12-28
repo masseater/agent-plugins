@@ -8,13 +8,14 @@ import type { Artifact, ArtifactRevision, Database } from "#/store/index.server.
 import type { Actor } from "./actor.ts";
 
 /** @hime5 artifact-host.access.enter.role */
-export type Role = "owner" | "member" | "viewer";
+export const ROLE = { owner: "owner", member: "member", viewer: "viewer" } as const;
+
+export type Role = (typeof ROLE)[keyof typeof ROLE];
+
+const TOKEN_ROLES = { owner: ROLE.owner, agent: ROLE.member, readonly: ROLE.viewer };
 
 /** @hime5 artifact-host.access.enter.entrance */
 export type Entrance = Readonly<{ artifact: Artifact; role: Role; actor: Actor }>;
-
-/** @hime5 artifact-host.access.enter.token-roles */
-const TOKEN_ROLES = { owner: "owner", agent: "member", readonly: "viewer" } as const;
 
 export const isOwner = (actor: Actor): Effect.Effect<boolean, never, Host> =>
   settings.pipe(
@@ -32,7 +33,7 @@ const roleOf = (
   owns: boolean,
 ): Option.Option<Role> => {
   if (owns) {
-    return Option.some("owner");
+    return Option.some(ROLE.owner);
   }
   if (actor.kind === "token") {
     return Option.some(TOKEN_ROLES[actor.scope]);
@@ -41,10 +42,10 @@ const roleOf = (
     return Option.none();
   }
   if (actor.kind === "person" && pipe(allowedEmails, Arr.contains(actor.email))) {
-    return Option.some("member");
+    return Option.some(ROLE.member);
   }
   return pipe(
-    Option.some("viewer" as const),
+    Option.some(ROLE.viewer),
     Option.filter(() => visibility === "unlisted"),
   );
 };
@@ -68,7 +69,7 @@ export const enterAsMember = (
 ): Effect.Effect<Entrance, HostError, Database | Host> =>
   enter(slug, actor).pipe(
     Effect.filterOrFail(
-      ({ role }) => role !== "viewer",
+      ({ role }) => role !== ROLE.viewer,
       () => refused("Only the owner and the invited people can do this."),
     ),
   );
@@ -81,7 +82,7 @@ export const requireWriter = (actor: Actor): Effect.Effect<void, HostError> => {
 };
 
 const seesEveryRevision = ({ actor, role, artifact }: Entrance): boolean =>
-  actor.kind === "token" || role === "owner" || artifact.pinnedRevision === null;
+  actor.kind === "token" || role === ROLE.owner || artifact.pinnedRevision === null;
 
 export const revisionsFor = (
   entrance: Entrance,

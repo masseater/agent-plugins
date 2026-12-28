@@ -27,20 +27,24 @@ vp add @r_masseater/artifact-host @alchemy.run/cloudflare alchemy effect @effect
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { artifactHost } from "@r_masseater/artifact-host";
 import { Stack } from "alchemy";
+import { Config, Effect } from "effect";
 
 export default Stack(
   "artifact-host",
   { providers: Cloudflare.providers(), state: Cloudflare.state() },
-  artifactHost({
-    name: "artifact-host",
-    domain: "artifacts.example.com",
-    owners: ["you@example.com"],
-    signIn: { teamDomain: "your-team.cloudflareaccess.com" },
+  Effect.gen(function* stack() {
+    const owner = yield* Config.String("OWNER_EMAIL");
+    return yield* artifactHost({
+      name: "artifact-host",
+      domain: "artifacts.example.com",
+      owners: [owner],
+      signIn: { teamDomain: "your-team.cloudflareaccess.com" },
+    });
   }),
 );
 ```
 
-Run `vp exec alchemy deploy`. The output names the `url` of the viewer and the `mcp` address.
+Run `vp exec alchemy deploy`. The output names the `url` of the viewer and the address of its MCP server.
 
 ## Core Patterns
 
@@ -51,11 +55,12 @@ import { artifactHost } from "@r_masseater/artifact-host";
 import { Config, Effect } from "effect";
 
 export const host = Effect.gen(function* host() {
+  const owner = yield* Config.String("OWNER_EMAIL");
   const secret = yield* Config.redacted("ARTIFACT_WEBHOOK_SECRET");
   return yield* artifactHost({
     name: "artifact-host",
     domain: "artifacts.example.com",
-    owners: ["you@example.com"],
+    owners: [owner],
     signIn: { teamDomain: "your-team.cloudflareaccess.com" },
     webhook: { url: "https://wake.example.com/artifacts", secret },
   });
@@ -76,6 +81,10 @@ Pass `contentDomain: { name, zoneId }` with a zone used for nothing else. Every 
 
 Ask the person to open `https://<domain>/keys` and sign in with an owner's address. They create a key named after the agent. Have them store it where the agent reads its secrets, never in the chat.
 
+### Receive the webhook
+
+`readNotice` of `@r_masseater/artifact-host/notice` decodes the body after the signature is verified.
+
 ## Completion
 
 - `https://<domain>/a/none` answers 404 without a sign-in.
@@ -87,13 +96,22 @@ Ask the person to open `https://<domain>/keys` and sign in with an owner's addre
 ### HIGH: Putting Access in front of the whole host
 
 ```ts
+import { Application } from "@alchemy.run/cloudflare/Access";
 import { artifactHost } from "@r_masseater/artifact-host";
+import { Config, Effect } from "effect";
 
-export const host = artifactHost({
-  name: "artifact-host",
-  domain: "artifacts.example.com",
-  owners: ["you@example.com"],
-  signIn: { teamDomain: "your-team.cloudflareaccess.com", audience: "aud-of-the-whole-host" },
+export const host = Effect.gen(function* host() {
+  const owner = yield* Config.String("OWNER_EMAIL");
+  const signIn = yield* Application("SignIn", {
+    type: "self_hosted",
+    domain: "artifacts.example.com",
+  });
+  return yield* artifactHost({
+    name: "artifact-host",
+    domain: "artifacts.example.com",
+    owners: [owner],
+    signIn: { teamDomain: "your-team.cloudflareaccess.com", audience: signIn.aud },
+  });
 });
 ```
 

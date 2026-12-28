@@ -7,8 +7,9 @@ import { rejected } from "#/host/index.server.ts";
 import type { Artifact } from "#/store/index.server.ts";
 
 import { authorOf, publish } from "./commit-artifact.server.ts";
-import type { Publishing, Saved } from "./commit-artifact.server.ts";
+import type { Publishing } from "./commit-artifact.server.ts";
 import { findArtifact, findRevision } from "./find-artifact.server.ts";
+import type { Saved } from "./find-artifact.server.ts";
 import { existingArtifact, openArtifact } from "./open-artifact.server.ts";
 import { dataFile, pageOf, requireSelfContained } from "./page-content.server.ts";
 

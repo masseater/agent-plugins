@@ -39,6 +39,7 @@ export type Names = Readonly<{ consumerId: string; notify: Option.Option<string>
 /** @hime5 artifact-share.hooks.lib.session-names.home */
 const Home = Schema.fromJsonString(Schema.Struct({ project: Schema.NonEmptyString }));
 
+/** @hime5 agent-plugins.plugins.artifact-share.hooks.lib.session-names.store-of */
 const storeOf = KeyValueStore.KeyValueStore.pipe(
   Effect.map((store) => KeyValueStore.toSchemaStore(store, Remembered)),
 );
@@ -82,6 +83,7 @@ const projectOf = Effect.fn(function* projectOf({ project }: typeof Remembered.T
   );
 });
 
+/** @hime5 agent-plugins.plugins.artifact-share.hooks.lib.session-names.is-coordinator */
 const isCoordinator = filled("CLAUDE_CODE_TERMINAL_MCP_TOOLS").pipe(
   Effect.map(Option.exists((tools) => pipe(tools, Str.split(","), Arr.contains(START_THREAD)))),
 );

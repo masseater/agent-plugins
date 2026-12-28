@@ -6,7 +6,6 @@ import { make, shade } from "./shade.ts";
 import { tell } from "./wire.ts";
 import type { Orders } from "./wire.ts";
 
-/** @hime5 artifact-host.bridge.ask-card.spec */
 type Spec = typeof AskCardSpec.Type;
 
 type Answer = Pick<Orders["answers"][number], "caption" | "chosenValue">;
@@ -31,6 +30,7 @@ output { display: block; margin-block-start: .6em; font-size: .875em; }
 output:empty { display: none; }
 `;
 
+/** @hime5 artifact-host.bridge.ask-card.choose */
 type Choose = (value: string) => void;
 
 const optionButton = (

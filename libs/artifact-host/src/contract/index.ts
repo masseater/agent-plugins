@@ -1,17 +1,8 @@
-export {
-  ArtifactSlug,
-  CspMode,
-  HttpsOrigin,
-  NewTokenInput,
-  ShortName,
-  StateWritePolicy,
-  TokenScope,
-  Visibility,
-} from "./artifact.ts";
+export { CspMode, NewTokenInput, StateWritePolicy, TokenScope, Visibility } from "./artifact.ts";
 export {
   AnswerAskInput,
   AskCardSpec,
-  Comment,
+  AuthorKind,
   CommentInput,
   CommentThread,
   DecideReviewInput,
@@ -37,16 +28,12 @@ export {
 } from "./publish.ts";
 export {
   AckInboxInput,
-  AckInboxOutput,
-  Address,
   HandOverInput,
-  HandOverOutput,
   InboxEvent,
   InboxEventPayload,
   PollInboxInput,
   PollInboxOutput,
   UnreadInput,
-  UnreadOutput,
   WakeNotice,
 } from "./inbox.ts";
 export { FrameNews, FrameOrders, Rect } from "./frame.ts";

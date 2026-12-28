@@ -11,7 +11,7 @@ The page stays at one URL. Keep its slug for every update, so that links, commen
 
 - Search with `artifact_search` for a page on the same subject, and update it instead of making a second one.
 - Read `artifact_guide` once in a session before writing a page that keeps state or asks a question.
-- Pass the `consumerId` and `notify` that the line `artifact-share: …` in the session names. Without them no answer comes back. If the line is missing, run <skill:artifact-share#setup>.
+- Pass the `consumerId` and `notify` that the line `artifact-share: …` in the session names. Without them no answer comes back. If the line is missing, run <skill:artifact-share#connect-host>.
 - Pass `project` with the project's name or id, so that other sessions find the page.
 
 ## Choose how to send it

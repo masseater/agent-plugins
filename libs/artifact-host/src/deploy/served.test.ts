@@ -9,13 +9,13 @@ import type { HttpClientError } from "effect/http";
 import { Miniflare } from "miniflare";
 import { expect, test } from "vite-plus/test";
 
-import { TOKEN, plan } from "#/deploy/fixture/index.ts";
-import type { Worker } from "#/deploy/fixture/index.ts";
+import { TOKEN, plan } from "./fixture/index.ts";
+import type { Worker } from "./fixture/index.ts";
 
-/** @hime5 artifact-host.worker.served-test.not-found */
+/** @hime5 artifact-host.deploy.served-test.not-found */
 const NOT_FOUND = 404;
 
-/** @hime5 artifact-host.worker.served-test.entry */
+/** @hime5 artifact-host.deploy.served-test.entry */
 const ENTRY = "index.js";
 
 const started = (
@@ -59,7 +59,7 @@ const started = (
     );
   });
 
-/** @hime5 artifact-host.worker.served-test.address */
+/** @hime5 artifact-host.deploy.served-test.address */
 const address = Effect.gen(function* deployed() {
   const { ArtifactHost, ArtifactHostData } = yield* plan;
   const miniflare = yield* started(ArtifactHost);

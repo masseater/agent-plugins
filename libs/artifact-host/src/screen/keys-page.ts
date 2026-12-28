@@ -42,7 +42,6 @@ const Message = UiSchema.TaggedEnum({
   Confirmed: { confirmation: confirmationSchema() },
 });
 
-/** @hime5 artifact-host.screen.keys-page.sent */
 type Sent = typeof Message.Type;
 
 /** @hime5 artifact-host.screen.keys-page.model */
@@ -64,6 +63,7 @@ const scopeText = (scope: typeof TokenScope.Type): LocalizedText =>
     Match.exhaustive,
   );
 
+/** @hime5 artifact-host.screen.keys-page.asked */
 type Asked = Readonly<{ name: string; scope: typeof TokenScope.Type }>;
 
 const scopeOf = Schema.decodeUnknownOption(TokenScope);

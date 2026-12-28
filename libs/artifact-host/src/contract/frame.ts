@@ -49,7 +49,6 @@ export const FrameOrders = Schema.Struct({
  * @stability experimental
  */
 export const FrameNews = Schema.Union([
-  Schema.TaggedStruct("Ready", {}),
   Schema.TaggedStruct("Left", {}),
   Schema.TaggedStruct("StateChanged", { key: Schema.String, value: Schema.Unknown }),
   Schema.TaggedStruct("Answered", {

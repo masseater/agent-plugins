@@ -61,7 +61,10 @@ export const mainHash = Effect.fn(function* mainHash(name: string) {
   );
 });
 
-export const gitAccess = Effect.fn(function* gitAccess(name: string, scope: "read" | "write") {
+export const gitAccess = Effect.fn(function* gitAccess(
+  name: string,
+  scope: Parameters<ArtifactsRepo["createToken"]>[0],
+) {
   const repository = yield* openRepository(name);
   const [{ remote }, { plaintext }] = yield* Effect.promise(() =>
     Promise.all([repository.info(), repository.createToken(scope, PUSH_SECONDS)]),

@@ -13,11 +13,14 @@ import { ArtifactFrame, FillBelow, ordersFor } from "./frame/index.ts";
 
 const { text } = messages;
 
-/** @stability experimental */
+/**
+ * @stability experimental
+ * @hime5 artifact-host.screen.compare-panes.compare-drawn
+ */
 export type CompareDrawn = View.Content<CompareSent>;
 
 /** @hime5 artifact-host.screen.compare-panes.side-name */
-const SideName = Schema.Literals(["before", "after"]);
+const SideName = Schema.Literals(["older", "newer"]);
 
 /** @stability experimental */
 export type Side = typeof SideName.Type;
@@ -32,7 +35,7 @@ const Texts = Schema.Array(Schema.String);
  * @hime5 artifact-host.screen.compare-panes.model
  * @stability experimental
  */
-export const CompareModel = Schema.Struct({ facing: SideName, before: Texts, after: Texts });
+export const CompareModel = Schema.Struct({ facing: SideName, older: Texts, newer: Texts });
 
 /**
  * @hime5 artifact-host.screen.compare-panes.message
@@ -44,16 +47,12 @@ export const CompareMessage = UiSchema.TaggedEnum({
 });
 
 /**
- * @hime5 artifact-host.screen.compare-panes.sent
  * @stability experimental
  */
 export type CompareSent = typeof CompareMessage.Type;
 
 /** @stability experimental */
 export type CompareState = typeof CompareModel.Type;
-
-/** @hime5 artifact-host.screen.compare-panes.other */
-const OTHER: Readonly<Record<Side, Side>> = { before: "after", after: "before" };
 
 /** @hime5 artifact-host.screen.compare-panes.still */
 const STILL = { annotating: false, shown: "", outlining: true };
@@ -72,11 +71,11 @@ const labelOf = (view: ComparedView): LocalizedText =>
 export const Pane = (
   html: Html.H<CompareSent>,
   view: ComparedView,
-  { side, state }: Readonly<{ side: Side; state: CompareState }>,
+  { side, facing, compared }: Readonly<{ side: Side; facing: Side; compared: readonly string[] }>,
 ): View.Content<CompareSent> => {
   const label = labelOf(view);
   const frame = ArtifactFrame(html, view, {
-    orders: ordersFor(view, { ...STILL, compared: state[OTHER[side]] }),
+    orders: ordersFor(view, { ...STILL, compared }),
     onNews: (heard) => {
       if (Predicate.isTagged(heard, "Outlined")) {
         return CompareMessage.Outlined({ side, texts: heard.texts });
@@ -85,7 +84,7 @@ export const Pane = (
     },
   });
   const name = Visible(Text(html.p, { bold: true, align: "center" }), { from: "sm" });
-  return Visible(html.section, onPhone(state.facing === side))
+  return Visible(html.section, onPhone(facing === side))
     .key(side)
     .attr("aria-label", label)
     .children(name.children(label), html.div.onMount(FillBelow()).children(frame));

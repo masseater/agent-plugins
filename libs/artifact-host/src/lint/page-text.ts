@@ -4,6 +4,7 @@ import type { Option } from "effect";
 import { defaultTreeAdapter, parse } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
+/** @hime5 artifact-host.lint.page-text.node */
 type Node = DefaultTreeAdapterTypes.ChildNode;
 
 /** @hime5 artifact-host.lint.page-text.hidden-tags */

@@ -21,7 +21,6 @@ const Message = UiSchema.TaggedEnum({
   Stored: {},
 });
 
-/** @hime5 artifact-host.screen.review-form.message-type */
 type Sent = typeof Message.Type;
 
 /** @hime5 artifact-host.screen.review-form.events */
@@ -31,11 +30,17 @@ type Decision = typeof ReviewDecision.Type;
 
 const isDecision = Schema.is(ReviewDecision);
 
-const choices = (): Arr.NonEmptyReadonlyArray<Readonly<{ value: Decision; label: string }>> => [
-  { value: "approve", label: text("approve") },
-  { value: "approve_with_notes", label: text("approveWithNotes") },
-  { value: "send_feedback", label: text("sendBack") },
-];
+const choices = (): Arr.NonEmptyReadonlyArray<Readonly<{ value: Decision; label: string }>> => {
+  const labels: Readonly<Record<Decision, string>> = {
+    approve: text("approve"),
+    approve_with_notes: text("approveWithNotes"),
+    send_feedback: text("sendBack"),
+  };
+  return pipe(
+    ReviewDecision.literals,
+    Arr.map((value) => ({ value, label: labels[value] })),
+  );
+};
 
 const ChoiceList = (html: Html.H<Sent>, decision: Decision): View.Content<Sent> => {
   const items = choices();

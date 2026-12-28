@@ -11,7 +11,6 @@ const Envelope = Schema.fromJsonString(
   Schema.Struct({ use: Schema.String, expiresAt: Schema.Finite, content: Schema.Unknown }),
 );
 
-/** @hime5 artifact-host.host.sealed.sealing */
 type Sealing<Content> = Readonly<{
   seal: (content: Content, ttl: Duration.Duration) => Effect.Effect<string, never, Host>;
   sealUntil: (content: Content, expiresAt: number) => Effect.Effect<string, never, Host>;

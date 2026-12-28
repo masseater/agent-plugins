@@ -1,2 +1,2 @@
-export { ORIGIN, TOKEN, plan } from "./planned.ts";
+export { ORIGIN, SIGN_IN_SOLUTIONS, TOKEN, coveredPages, plan } from "./planned.ts";
 export type { Worker } from "./planned.ts";

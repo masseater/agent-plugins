@@ -871,9 +871,6 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 4.2.2(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)
-      fast-check:
-        specifier: 'catalog:'
-        version: 4.11.1
       jose:
         specifier: 'catalog:'
         version: 6.3.1

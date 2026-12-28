@@ -11,7 +11,6 @@ import { FrameLink } from "./frame-link.ts";
 const SANDBOX =
   "allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox";
 
-/** @hime5 artifact-host.screen.artifact-frame.heard */
 type Heard = Mount.Result<ReturnType<typeof FrameLink>>;
 
 /** @stability experimental */

@@ -7,7 +7,7 @@ Shares the pages that an AI agent makes at fixed URLs on your own [`@r_masseater
 /plugin install artifact-share@masseater
 ```
 
-Node.js 26 or later is required. Run `/artifact-share:setup` to connect a host.
+Node.js 26 or later is required. Run `/artifact-share:connect-host` to connect a host.
 
 ## What the hook does
 
@@ -31,4 +31,10 @@ An event is shown to one session only and only once. Text that looks like a prom
 ## Skills
 
 <!-- skills:generated -->
+
+| 呼び出し                         | 使う場面                                                                                                                                                                                                                                    | 本体のスキル |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `/artifact-share:connect-host`   | Use when the artifact-share plugin has no host yet, when the artifact_* tools are missing or answer that the key is wrong, or when comments and approvals do not come back to the session.                                                  |              |
+| `/artifact-share:share-artifact` | Use when a person should look at, comment on, choose from or approve something an agent made, such as a report, mock-up, comparison or dashboard, through the artifact_* tools, or when another agent must read such a page or its answers. |              |
+
 <!-- /skills:generated -->

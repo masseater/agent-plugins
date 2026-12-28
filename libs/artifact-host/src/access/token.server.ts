@@ -10,7 +10,6 @@ import type { ApiToken, Database } from "#/store/index.server.ts";
 /** @hime5 artifact-host.access.token.new-api-token */
 type NewApiToken = Readonly<{ name: string; scope: typeof TokenScope.Type }>;
 
-/** @hime5 artifact-host.access.token.listed-token */
 export type ListedToken = Omit<ApiToken, "hash" | "revokedAt">;
 
 export const issueToken = ({

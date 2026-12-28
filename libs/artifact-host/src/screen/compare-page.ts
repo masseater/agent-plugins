@@ -48,9 +48,11 @@ const Compared = (
     " ",
     title,
   );
+  const { facing, older, newer } = state;
+  const compared = { older: newer, newer: older };
   const panes = pipe(
     sides,
-    Arr.map(([side, view]) => Pane(html, view, { side, state })),
+    Arr.map(([side, view]) => Pane(html, view, { side, facing, compared: compared[side] })),
   );
   const wide = Visible(html.div, { from: "sm" }).children(heading);
   const bar = Cluster(html.div, {
@@ -82,7 +84,7 @@ export const ComparePage = Html.component({
     },
   },
 }).make({
-  init: () => ({ facing: "after", before: [], after: [] }),
+  init: () => ({ facing: "newer", older: [], newer: [] }),
   update: {
     Faced: (step, { side }) => step.evolve({ facing: side }),
     Outlined: (step, { side, texts }) => step.evolve({ [side]: texts }),
@@ -97,8 +99,8 @@ export const ComparePage = Html.component({
       return Compared(
         html,
         [
-          ["before", found.before],
-          ["after", found.after],
+          ["older", found.before],
+          ["newer", found.after],
         ],
         state,
       );

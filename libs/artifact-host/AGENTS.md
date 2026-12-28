@@ -8,5 +8,5 @@ This workspace hosts what agents publish: a Worker with the viewer, MCP, git and
 - `consumerId` and `notify` are opaque. Do not read a project, thread or agent out of them.
 - A person without access gets the same 404 as for an artifact that does not exist, on every route.
 - Text that a person other than the owner wrote goes through the screener before it enters the inbox.
-- `src/deploy/fixture/` holds the stack that the tests plan. `src/worker/served.test.ts` starts the built Worker from it, so build before running that test alone.
+- `src/deploy/fixture/` holds the stack that the tests plan. `src/deploy/served.test.ts` starts the built Worker from it, so build before running that test alone.
 - The viewer uses only the parts of `@r_masseater/plover/ui`, and its layout follows the viewer of Claude's artifacts.

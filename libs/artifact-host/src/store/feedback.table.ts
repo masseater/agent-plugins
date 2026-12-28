@@ -1,10 +1,8 @@
 import { searchKeyColumns } from "@r_masseater/tarnivel/column";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+import { AuthorKind } from "#/contract/index.ts";
 import type { FeedbackAnchor } from "#/contract/index.ts";
-
-/** @hime5 artifact-host.store.feedback.author-kinds */
-const AUTHOR_KINDS = ["person", "agent"] as const;
 
 /** @hime5 artifact-host.store.feedback.feedback-statuses */
 const FEEDBACK_STATUSES = ["open", "resolved"] as const;
@@ -21,7 +19,9 @@ export const feedbackItems = sqliteTable(
     artifactId: text("artifact_id").notNull(),
     threadId: text("thread_id").notNull(),
     revision: integer("revision").notNull(),
-    authorKind: text("author_kind", { enum: AUTHOR_KINDS }).notNull(),
+    authorKind: text("author_kind", {
+      enum: [AuthorKind.enums.person, AuthorKind.enums.agent],
+    }).notNull(),
     author: text("author").notNull(),
     body: text("body").notNull(),
     anchor: text("anchor", { mode: "json" }).$type<typeof FeedbackAnchor.Type>(),

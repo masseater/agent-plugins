@@ -6,6 +6,7 @@ import type { Actor } from "#/access/index.server.ts";
 import type { Host } from "#/host/index.server.ts";
 import type { Database } from "#/store/index.server.ts";
 
+/** @hime5 artifact-host.worker.page-access-server.seen */
 type Seen = Effect.Effect<boolean, never, Database | Host>;
 
 const entered = (actor: Actor, slug: string, version: Option.Option<number>): Seen =>

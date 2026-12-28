@@ -75,5 +75,4 @@ export const ListedKey = Schema.Struct({
   createdAt: Schema.String,
 });
 
-/** @hime5 artifact-host.view.artifact-view.artifact-view-type */
 export type ArtifactShown = typeof ArtifactView.Type;

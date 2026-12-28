@@ -19,7 +19,6 @@ const liveServices = Layer.mergeAll(
 /** @hime5 artifact-host.host.live-host.unreachable */
 const unreachable = { status: 502 } as const;
 
-/** @hime5 artifact-host.host.live-host.given-host */
 type GivenHost = Omit<HostShape, "primitives" | "send" | "screen">;
 
 /** @hime5 artifact-host.host.live-host.primitives */

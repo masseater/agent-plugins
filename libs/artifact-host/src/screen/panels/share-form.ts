@@ -21,7 +21,6 @@ const Message = UiSchema.TaggedEnum({
   ClickedSave: {},
 });
 
-/** @hime5 artifact-host.screen.share-form.sent */
 type Sent = typeof Message.Type;
 
 /** @hime5 artifact-host.screen.share-form.model */

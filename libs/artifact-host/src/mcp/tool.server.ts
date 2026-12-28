@@ -19,7 +19,6 @@ export type ToolHost = Readonly<{
   services: Context.Context<Database | Host>;
 }>;
 
-/** @hime5 artifact-host.mcp.tool.tool-spec */
 type ToolSpec<Input> = Readonly<{
   name: string;
   description: string;

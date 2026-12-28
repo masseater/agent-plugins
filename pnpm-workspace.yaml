@@ -107,6 +107,8 @@ allowBuilds:
   onnxruntime-node: false
   protobufjs: false
 permissions:
+  "@r_masseater/artifact-host":
+    skills: true
   "@r_masseater/agent-visualize":
     skills: true
   "@r_masseater/agent-md-rules":

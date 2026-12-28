@@ -62,7 +62,6 @@ const start = (): void => {
     bindFields(state);
     cards.collect();
     followOrders(state, cards);
-    tell({ _tag: "Ready" });
   });
 };
 

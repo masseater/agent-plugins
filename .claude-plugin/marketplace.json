@@ -13,7 +13,7 @@
     {
       "name": "artifact-share",
       "source": "./plugins/artifact-share",
-      "description": "AI が作ったページを自分の artifact-host の固定 URL で共有し、コメント、回答、承認をセッションに戻す"
+      "description": "Shares the pages an agent makes at fixed URLs on your own artifact host, and brings the comments, answers and approvals of people back into the session."
     },
     {
       "name": "cc-jev-pruner",

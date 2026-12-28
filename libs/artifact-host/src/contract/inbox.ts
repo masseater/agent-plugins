@@ -96,24 +96,10 @@ export const PollInboxOutput = Schema.Struct({
 export const AckInboxInput = Schema.Struct({ consumerId: Address, throughSeq: Schema.Finite });
 
 /**
- * @hime5 artifact-host.contract.inbox.ack-inbox-output
- * @stability experimental
- */
-export const AckInboxOutput = Schema.Struct({ claimedSeqs: Schema.Array(Schema.Finite) });
-
-/**
  * @hime5 artifact-host.contract.inbox.unread-input
  * @stability experimental
  */
 export const UnreadInput = Schema.Struct({ notify: Address });
-
-/**
- * @hime5 artifact-host.contract.inbox.unread-output
- * @stability experimental
- */
-export const UnreadOutput = Schema.Struct({
-  consumers: Schema.Array(Schema.Struct({ consumerId: Address, unreadCount: Schema.Finite })),
-});
 
 /**
  * @hime5 artifact-host.contract.inbox.hand-over-input
@@ -124,12 +110,6 @@ export const HandOverInput = Schema.Struct({
   toConsumerId: Address,
   notify: Address,
 });
-
-/**
- * @hime5 artifact-host.contract.inbox.hand-over-output
- * @stability experimental
- */
-export const HandOverOutput = Schema.Struct({ movedSubscriptions: Schema.Finite });
 
 /**
  * @hime5 artifact-host.contract.inbox.wake-notice

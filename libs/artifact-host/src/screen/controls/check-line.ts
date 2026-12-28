@@ -5,11 +5,13 @@ import { Square, SquareCheck } from "lucide";
 
 import type { LocalizedText } from "#/messages.ts";
 
-const faceOf = (checked: boolean): Readonly<{ node: typeof Square; pressed: "false" | "true" }> => {
+import { pressedAs } from "./pressed.ts";
+
+const boxOf = (checked: boolean): typeof Square => {
   if (checked) {
-    return { node: SquareCheck, pressed: "true" };
+    return SquareCheck;
   }
-  return { node: Square, pressed: "false" };
+  return Square;
 };
 
 /** @stability experimental */
@@ -21,8 +23,8 @@ export const CheckLine = <Msg>(
     onToggle,
   }: Readonly<{ label: LocalizedText; checked: boolean; onToggle: (checked: boolean) => Msg }>,
 ): View.Content<Msg> => {
-  const { node, pressed } = faceOf(checked);
+  const { state } = pressedAs(checked, "ghost");
   return Button(html, { variant: "ghost", size: "sm", onPress: onToggle(!checked) })
-    .attr("aria-pressed", pressed)
-    .children(Icon(html, { node, size: "sm" }), label);
+    .attr("aria-pressed", state)
+    .children(Icon(html, { node: boxOf(checked), size: "sm" }), label);
 };

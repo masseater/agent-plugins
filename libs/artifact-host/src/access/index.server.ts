@@ -1,6 +1,7 @@
 export { ActorSchema, GUEST, actorIdOf } from "./actor.ts";
 export type { Actor } from "./actor.ts";
 export {
+  ROLE,
   enter,
   enterAsMember,
   isOwner,

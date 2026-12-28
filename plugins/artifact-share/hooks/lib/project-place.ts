@@ -2,6 +2,7 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 import { parseFragment } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
+/** @hime5 agent-plugins.plugins.artifact-share.hooks.lib.project-place.element */
 type Element = DefaultTreeAdapterTypes.Element;
 
 const isElement = (node: DefaultTreeAdapterTypes.ChildNode): node is Element => "attrs" in node;

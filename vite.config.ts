@@ -7,7 +7,12 @@ const SETUP = "src/vitest.setup.ts";
 const CLI_TESTS = "src/**/*.cli.test.ts";
 
 export default defineConfig({
-  msch: { usage: { endpoint: "https://telemetry.masseater.dev" } },
+  msch: {
+    usage: { endpoint: "https://telemetry.masseater.dev" },
+    comments: {
+      allow: [{ files: ["libs/*/drizzle/**/*.sql"], text: "> statement-breakpoint" }],
+    },
+  },
   y8: {
     overrides: [
       {

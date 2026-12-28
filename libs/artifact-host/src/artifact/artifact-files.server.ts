@@ -22,7 +22,6 @@ export const HTML_TYPE = "text/html; charset=utf-8";
 /** @hime5 artifact-host.artifact.artifact-files.artifact-file */
 export type ArtifactFile = Readonly<{ bytes: ArrayBuffer; contentType: string }>;
 
-/** @hime5 artifact-host.artifact.artifact-files.revision-key */
 export type RevisionKey = Pick<
   ArtifactRevision,
   "artifactId" | "contentType" | "entryPath" | "hash" | "kind"

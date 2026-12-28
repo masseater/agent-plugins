@@ -24,6 +24,12 @@ const workerParts = {
 };
 
 export default defineConfig({
+  msch: {
+    devDependencies: {
+      "the tests run the built Worker in the runtime of Workers, which Alchemy does not start on its own":
+        { dependencies: ["miniflare"] },
+    },
+  },
   run: {
     tasks: {
       test: { command: "vp test run", dependsOn: ["build"], cache: lockedCache() },

@@ -7,12 +7,10 @@ import type { ArtifactView } from "#/view/index.ts";
 
 const { text } = messages;
 
-/** @hime5 artifact-host.screen.orders.orders */
 type Orders = typeof FrameOrders.Type;
 
 type Shown = typeof ArtifactView.Type;
 
-/** @hime5 artifact-host.screen.orders.wanted */
 type Wanted = Pick<Orders, "annotating" | "compared" | "outlining" | "shown">;
 
 const marksOf = ({ threads }: Shown): Orders["marks"] =>

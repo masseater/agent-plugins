@@ -8,14 +8,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
-/** @hime5 artifact-host.store.artifact.visibilities */
-const VISIBILITIES = ["private", "allowlist", "unlisted"] as const;
-
-/** @hime5 artifact-host.store.artifact.csp-modes */
-const CSP_MODES = ["strict", "landing", "custom"] as const;
-
-/** @hime5 artifact-host.store.artifact.state-write-policies */
-const STATE_WRITE_POLICIES = ["viewers", "owner"] as const;
+import { CspMode, StateWritePolicy, Visibility } from "#/contract/index.ts";
 
 /** @hime5 artifact-host.store.artifact.revision-kinds */
 const REVISION_KINDS = ["git", "blob"] as const;
@@ -30,15 +23,15 @@ export const artifacts = sqliteTable(
     description: text("description").notNull().default(""),
     project: text("project"),
     ...searchKeyColumns(),
-    visibility: text("visibility", { enum: VISIBILITIES }).notNull().default("private"),
+    visibility: text("visibility", { enum: Visibility.literals }).notNull().default("private"),
     allowedEmails: text("allowed_emails", { mode: "json" })
       .$type<readonly string[]>()
       .notNull()
       .default([]),
-    stateWritePolicy: text("state_write_policy", { enum: STATE_WRITE_POLICIES })
+    stateWritePolicy: text("state_write_policy", { enum: StateWritePolicy.literals })
       .notNull()
       .default("viewers"),
-    cspMode: text("csp_mode", { enum: CSP_MODES }).notNull().default("strict"),
+    cspMode: text("csp_mode", { enum: CspMode.literals }).notNull().default("strict"),
     allowedOrigins: text("allowed_origins", { mode: "json" })
       .$type<readonly string[]>()
       .notNull()

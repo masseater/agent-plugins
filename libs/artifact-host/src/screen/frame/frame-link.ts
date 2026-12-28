@@ -1,9 +1,9 @@
 import {
   Array as Arr,
   Effect,
-  MutableRef,
   Option,
   Predicate,
+  Queue,
   Record as Rec,
   Schema,
   Stream,
@@ -13,7 +13,6 @@ import { Mount } from "effect/ui";
 
 import { FrameNews, FrameOrders } from "#/contract/index.ts";
 
-/** @hime5 artifact-host.screen.frame-link.news */
 export type News = typeof FrameNews.Type;
 
 /** @hime5 artifact-host.screen.frame-link.kept */
@@ -24,20 +23,32 @@ const BATCH = { size: 100, within: "400 millis" } as const;
 
 const decodeNews = Schema.decodeUnknownOption(FrameNews);
 
-const newsIn = (data: unknown): Option.Option<News> =>
-  pipe(
-    Option.liftPredicate(data, Predicate.hasProperty("news")),
-    Option.flatMap(({ news }) => decodeNews(news)),
-  );
+const isAllowed = (news: News): boolean =>
+  !Predicate.isTagged(news, "Answered") || navigator.userActivation.isActive;
 
-const newsFrom = (frame: HTMLIFrameElement): Stream.Stream<News> =>
+const portsFrom = (frame: HTMLIFrameElement): Stream.Stream<MessagePort> =>
   Stream.fromEventListener<MessageEvent>(globalThis, "message").pipe(
     Stream.filter(({ source }) => source === frame.contentWindow),
-    Stream.map(({ data }) => newsIn(data)),
-    Stream.filter(Option.isSome),
-    Stream.map(({ value }) => value),
-    Stream.filter(
-      (news) => !Predicate.isTagged(news, "Answered") || navigator.userActivation.isActive,
+    Stream.flatMap(({ ports }) => Stream.fromIterable(ports)),
+  );
+
+const newsThrough = (port: MessagePort): Stream.Stream<News> =>
+  Stream.callback<News>((queue) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
+          pipe(
+            decodeNews(data),
+            Option.filter(isAllowed),
+            Option.map((news) => Queue.offerUnsafe(queue, news)),
+          );
+        });
+        port.start();
+      }),
+      () =>
+        Effect.sync(() => {
+          port.close();
+        }),
     ),
   );
 
@@ -73,27 +84,32 @@ const keptBy = (news: Stream.Stream<News>): Stream.Stream<Kept> =>
 export const FrameLink = Mount.makeStream(
   "ArtifactFrame",
   { args: { orders: FrameOrders } },
-  (frame: HTMLIFrameElement, { orders: first }, changes) => {
-    const latest = MutableRef.make(first);
-    const send = Effect.sync(() => {
-      Option.map(Option.fromNullOr(frame.contentWindow), (inside) => {
-        inside.postMessage({ orders: latest.current }, "*");
-      });
-    });
-    const sent = changes.pipe(
-      Stream.tap(({ orders }) =>
-        Effect.sync(() => MutableRef.set(latest, orders)).pipe(Effect.andThen(send)),
-      ),
-      Stream.drain,
+  (frame: HTMLIFrameElement, _args, changes) => {
+    const told = portsFrom(frame).pipe(
+      Stream.map((port) => {
+        const sent = changes.pipe(
+          Stream.tap(({ orders }) =>
+            Effect.sync(() => {
+              port.postMessage(orders);
+            }),
+          ),
+          Stream.drain,
+        );
+        return Stream.mergeAll([newsThrough(port), sent], { concurrency: "unbounded" });
+      }),
+      Stream.flatten({ concurrency: "unbounded" }),
     );
-    const heard = newsFrom(frame).pipe(
-      Stream.tap((news) => Effect.when(send, Effect.succeed(Predicate.isTagged(news, "Ready")))),
-      Stream.filter(
-        (news) => !Predicate.isTagged(news, "Ready") && !Predicate.isTagged(news, "StateChanged"),
-      ),
-      Stream.map(placedBy(frame)),
+    return told.pipe(
+      Stream.share({ capacity: "unbounded" }),
+      Effect.map((news) => {
+        const heard = news.pipe(
+          Stream.filter((one) => !Predicate.isTagged(one, "StateChanged")),
+          Stream.map(placedBy(frame)),
+        );
+        const parts: readonly Stream.Stream<Kept | News>[] = [heard, keptBy(news)];
+        return Stream.mergeAll(parts, { concurrency: "unbounded" });
+      }),
+      Stream.unwrap,
     );
-    const parts: readonly Stream.Stream<Kept | News>[] = [sent, heard, keptBy(newsFrom(frame))];
-    return Stream.mergeAll(parts, { concurrency: "unbounded" });
   },
 );

@@ -1,15 +1,15 @@
 ---
-name: setup
+name: connect-host
 description: Use when the artifact-share plugin has no host yet, when the artifact_* tools are missing or answer that the key is wrong, or when comments and approvals do not come back to the session. Covers choosing or deploying a host of @r_masseater/artifact-host, creating a key, adding the MCP server, and giving the plugin the address and the key. Not for publishing a page.
 ---
 
-# setup
+# connect-host
 
 The plugin needs a host and a key. The MCP server publishes pages, and the plugin's hook reads what people answered. Both use the same key.
 
 ## Find the host
 
-Ask the person whether they already run a host. If they do not, deploy one to their own Cloudflare account with the `deploy-artifact-host` skill in the npm package [`@r_masseater/artifact-host`](https://www.npmjs.com/package/@r_masseater/artifact-host).
+Ask the person whether they already run a host. If they do not, deploy one to their own Cloudflare account with <skill:@r_masseater/artifact-host#deploy-artifact-host>, which the npm package carries.
 
 ## Create the key
 

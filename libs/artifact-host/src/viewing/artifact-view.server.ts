@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Struct, pipe } from "effect";
 
-import { enter, revisionFor, revisionsFor } from "#/access/index.server.ts";
+import { ROLE, enter, revisionFor, revisionsFor } from "#/access/index.server.ts";
 import type { Actor, Entrance } from "#/access/index.server.ts";
 import type { Publishing } from "#/artifact/index.server.ts";
 import { publishedAt } from "#/artifact/index.server.ts";
@@ -61,7 +61,7 @@ const threadsFor = (
   { artifact, role }: Entrance,
   naming: Naming,
 ): Effect.Effect<ArtifactShown["threads"], never, Database> => {
-  if (role === "viewer") {
+  if (role === ROLE.viewer) {
     return Effect.succeed([]);
   }
   return listThreads(artifact).pipe(
@@ -76,7 +76,7 @@ const threadsFor = (
 };
 
 const namingFor = ({ role }: Entrance): Effect.Effect<Naming, never, Database> => {
-  if (role === "viewer") {
+  if (role === ROLE.viewer) {
     return Effect.succeed(() => "");
   }
   return namingNow;
@@ -85,11 +85,11 @@ const namingFor = ({ role }: Entrance): Effect.Effect<Naming, never, Database> =
 const seenReview = ({ role }: Entrance, { review }: Standing): Option.Option<Decision> =>
   pipe(
     review,
-    Option.filter(() => role !== "viewer"),
+    Option.filter(() => role !== ROLE.viewer),
   );
 
 const canSetState = ({ artifact, role }: Entrance): boolean =>
-  role === "owner" || (role === "member" && artifact.stateWritePolicy === "viewers");
+  role === ROLE.owner || (role === ROLE.member && artifact.stateWritePolicy === "viewers");
 
 type Conversation = Pick<
   ArtifactShown,

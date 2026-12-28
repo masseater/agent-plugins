@@ -10,7 +10,6 @@ import type { Rect } from "#/contract/index.ts";
  */
 export const Viewport = Schema.Struct({ width: Schema.Finite, height: Schema.Finite });
 
-/** @hime5 artifact-host.screen.panel-size.seen */
 type Seen = typeof Viewport.Type;
 
 /** @hime5 artifact-host.screen.panel-size.phone-width */

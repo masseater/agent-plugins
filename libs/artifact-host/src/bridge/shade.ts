@@ -1,5 +1,6 @@
 import { Record } from "effect";
 
+/** @hime5 artifact-host.bridge.shade.attributes */
 type Attributes = Readonly<Record<string, string>>;
 
 export const make = <Tag extends keyof HTMLElementTagNameMap>(

@@ -1,6 +1,6 @@
 # @r_masseater/artifact-host
 
-Hosts the pages that AI agents make on your own Cloudflare account. An agent publishes HTML, Markdown or a whole site over MCP or git, and people open it at a URL that never changes. What people do on the page, such as comments, answers and approvals, goes back to the agent.
+Hosts the pages that AI agents make on your own Cloudflare account, at URLs that never change. What people do on a page, such as comments, answers and approvals, goes back to the agent.
 
 ```sh
 vp add @r_masseater/artifact-host @alchemy.run/cloudflare alchemy effect @effect/platform-node
@@ -24,15 +24,19 @@ It requires Node.js 26 or later, Effect 4 and a Cloudflare account on the Worker
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { artifactHost } from "@r_masseater/artifact-host";
 import { Stack } from "alchemy";
+import { Config, Effect } from "effect";
 
 export default Stack(
   "artifact-host",
   { providers: Cloudflare.providers(), state: Cloudflare.state() },
-  artifactHost({
-    name: "artifact-host",
-    domain: "artifacts.example.com",
-    owners: ["you@example.com"],
-    signIn: { teamDomain: "your-team.cloudflareaccess.com" },
+  Effect.gen(function* stack() {
+    const owner = yield* Config.String("OWNER_EMAIL");
+    return yield* artifactHost({
+      name: "artifact-host",
+      domain: "artifacts.example.com",
+      owners: [owner],
+      signIn: { teamDomain: "your-team.cloudflareaccess.com" },
+    });
   }),
 );
 ```
@@ -80,13 +84,14 @@ A page may load nothing from other sites. `artifact_put` refuses a page that tri
 
 ## Receive answers
 
-With `webhook` set, the host sends a request that follows [Standard Webhooks](https://www.standardwebhooks.com/) when a person answers a question, decides on a review or sends a comment to the AI. Its body is `{ id, notify, event }`. Schemas for the body and the HTTP endpoints under `/api/inbox/` come from the contract:
+With `webhook` set, the host sends a request that follows [Standard Webhooks](https://www.standardwebhooks.com/) when a person answers a question, decides on a review or sends a comment to the AI. Its body is `{ id, notify, event }`. Verify the signature with a Standard Webhooks library, then read the body:
 
 ```ts
-import { WakeNotice } from "@r_masseater/artifact-host/contract";
-import { Schema } from "effect";
+import { readNotice } from "@r_masseater/artifact-host/notice";
+import { Effect } from "effect";
 
-export const readNotice = Schema.decodeUnknownEffect(Schema.fromJsonString(WakeNotice));
+export const namesToWake = (body: string) =>
+  readNotice(body).pipe(Effect.map(({ notify }) => notify));
 ```
 
 A receiver that answers `410` gets no more requests.
@@ -94,3 +99,11 @@ A receiver that answers `410` gets no more requests.
 ## Isolation
 
 Each page runs in a sandboxed frame without an origin, so its scripts cannot read the cookies or the storage of the viewer. `contentDomain` also moves pages to other hosts than the viewer's. Use a zone of its own for it, because the certificate that Cloudflare issues for free covers only one level of names below the zone.
+
+## Agent skills
+
+The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/artifact-host": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
+
+## License
+
+[MIT](LICENSE)

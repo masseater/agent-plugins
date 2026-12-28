@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Effect, Record, Schema } from "effect";
 
-import { actorIdOf, enterAsMember } from "#/access/index.server.ts";
+import { ROLE, actorIdOf, enterAsMember } from "#/access/index.server.ts";
 import type { Actor } from "#/access/index.server.ts";
 import type { SetStateInput } from "#/contract/index.ts";
 import { refused, rejected } from "#/host/index.server.ts";
@@ -15,6 +15,7 @@ const STATE_LIMIT = 65_536;
 /** @hime5 artifact-host.review.state.json-text */
 const JsonText = Schema.fromJsonString(Schema.Unknown);
 
+/** @hime5 artifact-host.review.state-server.page-state */
 export type PageState = Readonly<Record<string, unknown>>;
 
 export const readState = ({
@@ -52,7 +53,7 @@ const requireRoom = (state: PageState): Effect.Effect<void, HostError> =>
 const enterAsWriter = (slug: string, actor: Actor): ReturnType<typeof enterAsMember> =>
   enterAsMember(slug, actor).pipe(
     Effect.filterOrFail(
-      ({ artifact, role }) => artifact.stateWritePolicy === "viewers" || role === "owner",
+      ({ artifact, role }) => artifact.stateWritePolicy === "viewers" || role === ROLE.owner,
       () => refused("Only the owner can change the state of this artifact."),
     ),
   );

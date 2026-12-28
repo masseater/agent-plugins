@@ -37,13 +37,13 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./contract": "./src/contract/index.ts",
+    "./notice": "./src/notice/index.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
       ".": "./dist/lib/index.mjs",
-      "./contract": "./dist/lib/contract.mjs",
+      "./notice": "./dist/lib/notice.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
@@ -72,7 +72,6 @@
     "drizzle-kit": "catalog:",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
-    "fast-check": "catalog:",
     "jose": "catalog:",
     "lucide": "catalog:",
     "micromark": "catalog:",

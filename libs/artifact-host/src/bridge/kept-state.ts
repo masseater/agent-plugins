@@ -11,6 +11,7 @@ export type KeptState = Readonly<{
   receive: (state: Readonly<Record<string, unknown>>) => void;
 }>;
 
+/** @hime5 artifact-host.bridge.kept-state.send */
 type Send = (key: string, value: unknown) => void;
 
 const waitingRoom = (): Readonly<{

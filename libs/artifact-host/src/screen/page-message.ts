@@ -15,8 +15,17 @@ import type {
 
 import { Viewport } from "./controls/index.ts";
 
-/** @hime5 artifact-host.screen.page-message.panel */
-const Panel = Schema.Literals(["none", "title", "comments", "review", "share"]);
+/**
+ * @hime5 artifact-host.screen.page-message.panel
+ * @stability experimental
+ */
+export const Panel = Schema.Enum({
+  none: "none",
+  title: "title",
+  comments: "comments",
+  review: "review",
+  share: "share",
+});
 
 /** @hime5 artifact-host.screen.page-message.placed */
 const Placed = Schema.Union([
@@ -52,7 +61,6 @@ export const PageMessage = UiSchema.TaggedEnum({
 });
 
 /**
- * @hime5 artifact-host.screen.page-message.sent
  * @stability experimental
  */
 export type PageSent = typeof PageMessage.Type;
@@ -63,13 +71,19 @@ export type PageState = typeof PageModel.Type;
 /** @stability experimental */
 export type PageShown = typeof ArtifactView.Type;
 
-/** @stability experimental */
+/**
+ * @stability experimental
+ * @hime5 artifact-host.screen.page-message.page-drawn
+ */
 export type PageDrawn = View.Content<
   PageSent,
   AddComment | DecideReview | ResolveThread | RestoreVersion | ShareArtifact
 >;
 
-/** @stability experimental */
+/**
+ * @stability experimental
+ * @hime5 artifact-host.screen.page-message.page-html
+ */
 export type PageHtml = Html.H<PageSent>;
 
 /**

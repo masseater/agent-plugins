@@ -1,8 +1,9 @@
 import { and, asc, eq } from "drizzle-orm";
 import { Array as Arr, Effect, Option, Record, Struct, pipe } from "effect";
 
-import { actorIdOf, enterAsMember, revisionFor } from "#/access/index.server.ts";
+import { ROLE, actorIdOf, enterAsMember, revisionFor } from "#/access/index.server.ts";
 import type { Actor, Entrance } from "#/access/index.server.ts";
+import { AuthorKind } from "#/contract/index.ts";
 import type { CommentInput, CommentThread, ReplyInput, ResolveInput } from "#/contract/index.ts";
 import { missing, newId } from "#/host/index.server.ts";
 import type { Host, HostError } from "#/host/index.server.ts";
@@ -100,13 +101,13 @@ export const setResolved = (
   });
 
 export const isTrusted = ({ actor, role }: Entrance): boolean =>
-  actor.kind === "token" || role === "owner";
+  actor.kind === "token" || role === ROLE.owner;
 
 const authorKindOf = ({ kind }: Actor): FeedbackItem["authorKind"] => {
   if (kind === "token") {
-    return "agent";
+    return AuthorKind.enums.agent;
   }
-  return "person";
+  return AuthorKind.enums.person;
 };
 
 /** @hime5 artifact-host.review.comment.new-comment */

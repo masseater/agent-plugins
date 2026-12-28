@@ -10,7 +10,6 @@ import { signedStamp } from "#/screen/words/index.ts";
 
 const { text } = messages;
 
-/** @hime5 artifact-host.screen.comment-list.thread */
 type Thread = typeof CommentThread.Type;
 
 type Options<Msg> = Readonly<{

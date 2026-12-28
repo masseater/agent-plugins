@@ -1,6 +1,5 @@
 import { Array as Arr, Effect, Option, Struct, pipe } from "effect";
 
-import type { Published } from "#/contract/index.ts";
 import { mainHash, openRepository } from "#/git/index.server.ts";
 import type { CommitNote } from "#/git/index.server.ts";
 import type { Host, HostError } from "#/host/index.server.ts";
@@ -9,11 +8,10 @@ import type { Subscription } from "#/inbox/index.server.ts";
 import type { Artifact, ArtifactRevision, Database } from "#/store/index.server.ts";
 
 import { contentTypeOf, entryPathOf, filesAt } from "./artifact-files.server.ts";
-import { latestRevision, saveRevision } from "./save-revision.server.ts";
+import { latestRevision } from "./find-artifact.server.ts";
+import type { Saved } from "./find-artifact.server.ts";
+import { saveRevision } from "./save-revision.server.ts";
 
-export type Saved = typeof Published.Type;
-
-/** @hime5 artifact-host.artifact.commit-artifact.publishing */
 export type Publishing<Success> = Effect.Effect<Success, HostError, Database | Host>;
 
 /** @hime5 artifact-host.artifact.commit-artifact.author */

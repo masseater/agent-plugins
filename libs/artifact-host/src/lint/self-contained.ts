@@ -4,9 +4,12 @@ import { defaultTreeAdapter, parse } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
 import { scriptRequests } from "./script-requests.ts";
+import type { ScriptGoal } from "./script-requests.ts";
 
+/** @hime5 artifact-host.lint.self-contained.element */
 type Element = DefaultTreeAdapterTypes.Element;
 
+/** @hime5 artifact-host.lint.self-contained.child-node */
 type ChildNode = DefaultTreeAdapterTypes.ChildNode;
 
 /** @hime5 artifact-host.lint.self-contained.violation */
@@ -80,7 +83,7 @@ const remoteAttributes = (element: Element): readonly Violation[] =>
     ),
   );
 
-const goalOf = (type: string): "module" | "script" => {
+const goalOf = (type: string): ScriptGoal => {
   if (type === "module") {
     return "module";
   }

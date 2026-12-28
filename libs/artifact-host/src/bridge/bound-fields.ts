@@ -5,9 +5,34 @@ import type { KeptState } from "./kept-state.ts";
 /** @hime5 artifact-host.bridge.bound-fields.attribute */
 const ATTRIBUTE = "data-artifact-state";
 
-const isChoice = (field: Element): field is HTMLInputElement =>
-  field instanceof HTMLInputElement && (field.type === "checkbox" || field.type === "radio");
+/** @hime5 artifact-host.bridge.bound-fields.binding */
+type Binding = Readonly<{
+  read: (field: Element) => Option.Option<unknown>;
+  write: (field: Element, value: unknown) => Option.Option<boolean>;
+}>;
 
+const binding = <Field extends Element>(
+  covers: (field: Element) => field is Field,
+  read: (field: Field) => unknown,
+  write: (field: Field, value: unknown) => void,
+): Binding => ({
+  read: (field) => pipe(Option.liftPredicate(field, covers), Option.map(read)),
+  write: (field, value) =>
+    pipe(
+      Option.liftPredicate(field, covers),
+      Option.map((covered) => {
+        write(covered, value);
+        return true;
+      }),
+    ),
+});
+
+const isInputOf =
+  (type: string) =>
+  (field: Element): field is HTMLInputElement =>
+    field instanceof HTMLInputElement && field.type === type;
+
+/** @hime5 artifact-host.bridge.bound-fields.typed */
 type Typed = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 const isTyped = (field: Element): field is Typed =>
@@ -15,49 +40,83 @@ const isTyped = (field: Element): field is Typed =>
   field instanceof HTMLSelectElement ||
   field instanceof HTMLTextAreaElement;
 
-const chosenIn = ({ selectedOptions }: HTMLSelectElement): readonly string[] =>
+/** @hime5 artifact-host.bridge.bound-fields.bindings */
+const BINDINGS: readonly Binding[] = [
+  binding(
+    (field) => field instanceof HTMLDetailsElement,
+    ({ open }) => open,
+    (field, value) => {
+      field.open = value === true;
+    },
+  ),
+  binding(
+    isInputOf("checkbox"),
+    ({ checked }) => checked,
+    (field, value) => {
+      field.checked = value === true;
+    },
+  ),
+  binding(
+    isInputOf("radio"),
+    ({ value }) => value,
+    (field, value) => {
+      field.checked = field.value === value;
+    },
+  ),
+  binding(
+    (field): field is HTMLSelectElement => field instanceof HTMLSelectElement && field.multiple,
+    ({ selectedOptions }) =>
+      pipe(
+        Arr.fromIterable(selectedOptions),
+        Arr.map(({ value }) => value),
+      ),
+    ({ options }, value) => {
+      const chosen = Arr.ensure(value);
+      for (const option of options) {
+        option.selected = pipe(chosen, Arr.contains<unknown>(option.value));
+      }
+    },
+  ),
+  binding(
+    isTyped,
+    ({ value }) => value,
+    (field, value) => {
+      if (Predicate.isString(value) && field.value !== value) {
+        field.value = value;
+      }
+    },
+  ),
+];
+
+const isElement = (target: unknown): target is Element => target instanceof Element;
+
+const readField = (field: Element): Option.Option<unknown> =>
   pipe(
-    Arr.fromIterable(selectedOptions),
-    Arr.map(({ value }) => value),
+    BINDINGS,
+    Arr.findFirst(({ read }) => read(field)),
   );
 
-const valueOf = (field: Element): unknown => {
-  if (field instanceof HTMLDetailsElement) {
-    return field.open;
-  }
-  if (isChoice(field) && field.type === "checkbox") {
-    return field.checked;
-  }
-  if (field instanceof HTMLSelectElement && field.multiple) {
-    return chosenIn(field);
-  }
-  return isTyped(field) && field.value;
-};
-
-const selectAll = ({ options }: HTMLSelectElement, values: readonly unknown[]): void => {
-  for (const option of options) {
-    option.selected = pipe(values, Arr.contains<unknown>(option.value));
-  }
-};
-
-const choose = (field: HTMLInputElement, value: unknown): void => {
-  if (field.type === "radio") {
-    field.checked = field.value === value;
-    return;
-  }
-  field.checked = value === true;
-};
+const keepFrom =
+  (state: KeptState) =>
+  ({ target }: Event): void => {
+    const field = Option.liftPredicate(target, isElement);
+    const kept = Option.all({
+      key: pipe(
+        field,
+        Option.flatMapNullishOr((element) => element.getAttribute(ATTRIBUTE)),
+      ),
+      value: pipe(field, Option.flatMap(readField)),
+    });
+    if (Option.isSome(kept)) {
+      state.set(kept.value.key, kept.value.value);
+    }
+  };
 
 const show = (field: Element, value: unknown): void => {
-  if (field instanceof HTMLDetailsElement) {
-    field.open = value === true;
-  } else if (isChoice(field)) {
-    choose(field, value);
-  } else if (field instanceof HTMLSelectElement && Arr.isArray(value)) {
-    selectAll(field, value);
-  } else if (isTyped(field) && Predicate.isString(value) && field.value !== value) {
-    field.value = value;
-  }
+  pipe(
+    BINDINGS,
+    Arr.findFirst(({ write }) => write(field, value)),
+  );
 };
 
 /** @hime5 artifact-host.bridge.bound-fields.changes */
@@ -79,15 +138,7 @@ export const bindFields = (state: KeptState): void => {
       bind(field);
     }
   };
-  const keep = ({ target }: Event): void => {
-    const field = Option.liftPredicate((it: unknown) => it instanceof Element)(target);
-    if (Option.isSome(field) && field.value instanceof Element) {
-      const key = field.value.getAttribute(ATTRIBUTE);
-      if (key !== null) {
-        state.set(key, valueOf(field.value));
-      }
-    }
-  };
+  const keep = keepFrom(state);
   for (const change of CHANGES) {
     document.addEventListener(change, keep, true);
   }

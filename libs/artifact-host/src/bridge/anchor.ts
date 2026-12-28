@@ -2,7 +2,6 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { FeedbackAnchor, Rect } from "#/contract/index.ts";
 
-/** @hime5 artifact-host.bridge.anchor.anchor */
 export type Anchor = typeof FeedbackAnchor.Type;
 
 /** @hime5 artifact-host.bridge.anchor.pass-mark */
@@ -46,16 +45,28 @@ const stepTo = (parent: Element, element: Element): string => {
 
 const isAlone = (selector: string): boolean => document.querySelectorAll(selector).length === ALONE;
 
+const nameOf = ({ id }: Element): Option.Option<string> =>
+  pipe(
+    Option.liftPredicate(id, Str.isNonEmpty),
+    Option.map((name) => `#${CSS.escape(name)}`),
+    Option.filter(isAlone),
+  );
+
 const selectorOf = (element: Element): string => {
-  const named = `#${CSS.escape(element.id)}`;
-  if (element.id !== "" && isAlone(named)) {
-    return named;
-  }
-  const { parentElement } = element;
-  if (parentElement === null || element === document.body) {
-    return CSS.escape(element.localName);
-  }
-  return `${selectorOf(parentElement)} > ${stepTo(parentElement, element)}`;
+  const inside = pipe(
+    Option.fromNullOr(element.parentElement),
+    Option.filter(() => element !== document.body),
+  );
+  return pipe(
+    nameOf(element),
+    Option.orElse(() =>
+      pipe(
+        inside,
+        Option.map((parent) => `${selectorOf(parent)} > ${stepTo(parent, element)}`),
+      ),
+    ),
+    Option.getOrElse(() => CSS.escape(element.localName)),
+  );
 };
 
 /** @hime5 artifact-host.bridge.anchor.label-length */
@@ -110,10 +121,7 @@ const selected = (selector: string): Option.Option<Element> =>
     Option.flatMap(Option.fromNullOr),
   );
 
-export const placeOf = (anchor: Anchor): Option.Option<Element> => {
-  if ((anchor.targetPath ?? "") !== pagePath()) {
-    return Option.none();
-  }
+const elementAt = (anchor: Anchor): Option.Option<Element> => {
   if (anchor.kind === "file") {
     return Option.some(document.body);
   }
@@ -126,6 +134,13 @@ export const placeOf = (anchor: Anchor): Option.Option<Element> => {
     Option.orElse(() => quoted(anchor.quote)),
   );
 };
+
+export const placeOf = (anchor: Anchor): Option.Option<Element> =>
+  pipe(
+    Option.some(anchor),
+    Option.filter(({ targetPath = "" }) => targetPath === pagePath()),
+    Option.flatMap(elementAt),
+  );
 
 export const rectOf = ({ x, y, width, height }: DOMRectReadOnly): typeof Rect.Type => ({
   x,

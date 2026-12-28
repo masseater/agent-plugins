@@ -2,6 +2,7 @@ import { Button, Heading, Popover, Stack } from "@r_masseater/plover/ui";
 import { Option, Record, pipe } from "effect";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import type { Align } from "effect/ui/kit/Positioning";
 
 import type { Rect } from "#/contract/index.ts";
 import type { LocalizedText } from "#/messages.ts";
@@ -17,6 +18,11 @@ const replyTo = <Msg>(
   replies: Readonly<Record<string, Msg>>,
 ): Msg | undefined => pipe(replies, Record.get(tag), Option.getOrUndefined);
 
+const whenOpen = <Portal, Drawn>(
+  portal: Portal | undefined,
+  draw: (portal: Portal) => Drawn,
+): readonly Drawn[] => pipe(Option.fromUndefinedOr(portal), Option.map(draw), Option.toArray);
+
 type Panel<Msg, Inside extends View.Children<Msg>> = Readonly<{
   open: boolean;
   viewport: typeof Viewport.Type;
@@ -26,11 +32,13 @@ type Panel<Msg, Inside extends View.Children<Msg>> = Readonly<{
 }>;
 
 type PressedOptions<Msg, Inside extends View.Children<Msg>> = Panel<Msg, Inside> &
-  Readonly<{ name: string; face: Face<Msg>; align: "end" | "start"; onOpen: Msg }>;
+  Readonly<{ name: string; face: Face<Msg>; align: Exclude<Align, "center">; onOpen: Msg }>;
+
+type ButtonLook = NonNullable<Parameters<typeof Button>[1]>;
 
 type Face<Msg> = Readonly<{
-  variant?: "ghost" | "outline";
-  size?: "icon" | "sm";
+  variant?: Extract<ButtonLook["variant"], "ghost" | "outline">;
+  size?: Extract<ButtonLook["size"], "icon" | "sm">;
   children: View.Children<Msg, never>;
 }>;
 
@@ -64,14 +72,9 @@ export const PressedPanel = <Msg, const Inside extends View.Children<Msg>>(
       const card = Stack(html.div, { gap: "md" })
         .onMount(FitPanel({ viewport }))
         .children(heading, children);
-      const shown = pipe(
-        Option.fromUndefinedOr(parts.portal(html.div)),
-        Option.map((portal) =>
-          portal.children(
-            parts.positioner(html.div).children(parts.popup(html.div).children(card)),
-          ),
-        ),
-        Option.toArray,
+      const popup = parts.popup(html.div).children(card);
+      const shown = whenOpen(parts.portal(html.div), (portal) =>
+        portal.children(parts.positioner(html.div).children(popup)),
       );
       return html.div.children(press, shown);
     },
@@ -101,11 +104,10 @@ export const PlacedPanel = <Msg, const Inside extends View.Children<Msg>>(
         .onMount(FitPanel({ viewport }))
         .children(name, children);
       const popup = parts.popup(html.div).children(card);
-      const shown = pipe(
-        Option.fromUndefinedOr(parts.portal(html.div)),
-        Option.map((portal) => portal.children(parts.positioner(html.div).children(popup))),
-        Option.toArray,
+      return html.div.children(
+        whenOpen(parts.portal(html.div), (portal) =>
+          portal.children(parts.positioner(html.div).children(popup)),
+        ),
       );
-      return html.div.children(shown);
     },
   });

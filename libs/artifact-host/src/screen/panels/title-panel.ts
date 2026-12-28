@@ -16,7 +16,6 @@ const { text } = messages;
 /** @hime5 artifact-host.screen.title-panel.message */
 const Message = UiSchema.TaggedEnum({ ClickedRestore: { revision: Schema.Finite } });
 
-/** @hime5 artifact-host.screen.title-panel.sent */
 type Sent = typeof Message.Type;
 
 type Shown = typeof ArtifactView.Type;

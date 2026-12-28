@@ -150,6 +150,12 @@ export const SetStateInput = Schema.Struct({
 });
 
 /**
+ * @hime5 artifact-host.contract.feedback.author-kind
+ * @stability experimental
+ */
+export const AuthorKind = Schema.Enum({ person: "person", agent: "agent" });
+
+/**
  * @hime5 artifact-host.contract.feedback.comment
  * @stability experimental
  */
@@ -157,7 +163,7 @@ export const Comment = Schema.Struct({
   id: Schema.String,
   revision: Schema.Finite,
   author: Schema.String,
-  authorKind: Schema.Literals(["person", "agent"]),
+  authorKind: AuthorKind,
   body: Schema.String,
   injectionFlagged: Schema.Boolean,
   sentToAi: Schema.Boolean,

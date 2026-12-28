@@ -1,10 +1,8 @@
 import { searchKeyOf } from "@r_masseater/tarnivel/like";
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import type { Published } from "#/contract/index.ts";
-import { settings } from "#/host/index.server.ts";
 import type { Host } from "#/host/index.server.ts";
 import { recordEvent, screened } from "#/inbox/index.server.ts";
 import { pageText } from "#/lint/index.ts";
@@ -12,6 +10,8 @@ import { artifactRevisions, artifacts, atomically, nowIso, query } from "#/store
 import type { Artifact, ArtifactRevision, Database } from "#/store/index.server.ts";
 
 import { changedPaths, fileOf } from "./artifact-files.server.ts";
+import { latestRevision, publishedAt } from "./find-artifact.server.ts";
+import type { Saved } from "./find-artifact.server.ts";
 
 /** @hime5 artifact-host.artifact.save-revision.first-revision */
 const FIRST_REVISION = 1;
@@ -22,25 +22,10 @@ const INDEXED_LENGTH = 8000;
 /** @hime5 artifact-host.artifact.save-revision.collision-retries */
 const COLLISION_RETRIES = 3;
 
-/** @hime5 artifact-host.artifact.save-revision.new-revision */
 export type NewRevision = Pick<
   ArtifactRevision,
   "actorId" | "contentType" | "entryPath" | "hash" | "kind" | "summary"
 >;
-
-type Saved = typeof Published.Type;
-
-export const latestRevision = ({
-  id,
-}: Pick<Artifact, "id">): Effect.Effect<Option.Option<ArtifactRevision>, never, Database> =>
-  query((db) =>
-    db
-      .select()
-      .from(artifactRevisions)
-      .where(eq(artifactRevisions.artifactId, id))
-      .orderBy(desc(artifactRevisions.number))
-      .limit(FIRST_REVISION),
-  ).pipe(Effect.map(Arr.head));
 
 const revisionOfHash = (
   { id }: Pick<Artifact, "id">,
@@ -52,24 +37,6 @@ const revisionOfHash = (
       .from(artifactRevisions)
       .where(and(eq(artifactRevisions.artifactId, id), eq(artifactRevisions.hash, hash))),
   ).pipe(Effect.map(Arr.head));
-
-export const publishedAt = (
-  { slug, title }: Pick<Artifact, "slug" | "title">,
-  { number, hash }: Pick<ArtifactRevision, "hash" | "number">,
-): Effect.Effect<Saved, never, Host> =>
-  settings.pipe(
-    Effect.map(({ appUrl }) => {
-      const url = `${appUrl}/a/${slug}`;
-      return {
-        slug,
-        title,
-        url,
-        revision: number,
-        revisionHash: hash,
-        revisionUrl: `${url}/v/${number}`,
-      };
-    }),
-  );
 
 const indexedText = (
   { id, slug, title, description, project }: Artifact,

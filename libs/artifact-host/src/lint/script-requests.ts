@@ -1,5 +1,5 @@
 import { parse } from "acorn";
-import type { Node } from "acorn";
+import type { Node, Options } from "acorn";
 import {
   Array as Arr,
   Option,
@@ -14,16 +14,18 @@ import {
 /** @hime5 artifact-host.lint.script-requests.request */
 export type ScriptRequest = Readonly<{ line: number; call: string }>;
 
-/** @hime5 artifact-host.lint.script-requests.requesting-names */
-const REQUESTING_NAMES: ReadonlySet<string> = new Set([
-  "EventSource",
-  "WebSocket",
-  "WebTransport",
-  "XMLHttpRequest",
-  "fetch",
-  "importScripts",
-  "sendBeacon",
-]);
+export type ScriptGoal = NonNullable<Options["sourceType"]>;
+
+/** @hime5 artifact-host.lint.script-requests.requests */
+const REQUESTS = [
+  { name: "EventSource", type: "NewExpression" },
+  { name: "WebSocket", type: "NewExpression" },
+  { name: "WebTransport", type: "NewExpression" },
+  { name: "XMLHttpRequest", type: "NewExpression" },
+  { name: "fetch", type: "CallExpression" },
+  { name: "importScripts", type: "CallExpression" },
+  { name: "sendBeacon", type: "CallExpression" },
+] as const;
 
 /** @hime5 artifact-host.lint.script-requests.inline-schemes */
 const INLINE_SCHEMES = ["data:", "blob:"] as const;
@@ -89,10 +91,16 @@ const readsInline = (values: readonly unknown[]): boolean =>
     Option.exists(({ value }) => isInline(value)),
   );
 
+const requests = (name: string, type: (typeof Call.Type)["type"]): boolean =>
+  pipe(
+    REQUESTS,
+    Arr.some((request) => request.name === name && request.type === type),
+  );
+
 const requestAt = (node: unknown): readonly ScriptRequest[] => {
   if (isCall(node)) {
     const name = nameOf(node.callee);
-    if (REQUESTING_NAMES.has(name) && !readsInline(node.arguments)) {
+    if (requests(name, node.type) && !readsInline(node.arguments)) {
       return [{ line: node.loc.start.line, call: name }];
     }
   }
@@ -112,13 +120,10 @@ const requestsIn = (node: unknown): readonly ScriptRequest[] => {
   return [...requestAt(node), ...pipe(Record.values({ ...node }), Arr.flatMap(requestsIn))];
 };
 
-const parsed = (code: string, sourceType: "module" | "script"): Option.Option<Node> =>
+const parsed = (code: string, sourceType: ScriptGoal): Option.Option<Node> =>
   Result.try(() => parse(code, { ecmaVersion: "latest", sourceType, locations: true })).pipe(
     Result.getSuccess,
   );
 
-export const scriptRequests = (
-  code: string,
-  sourceType: "module" | "script",
-): readonly ScriptRequest[] =>
+export const scriptRequests = (code: string, sourceType: ScriptGoal): readonly ScriptRequest[] =>
   Option.match(parsed(code, sourceType), { onNone: () => [], onSome: requestsIn });
