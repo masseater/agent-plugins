@@ -17,4 +17,4 @@ description: Use when a fixture needs a skill that follows every rule of the dia
 ## 出典
 
 - [upstream](https://github.com/example/upstream/blob/0123456789abcdef0123456789abcdef01234567/README.md)
-- [article](https://web.archive.org/web/20261203000000/https://example.com/article)
+- [article](https://example.com/article)

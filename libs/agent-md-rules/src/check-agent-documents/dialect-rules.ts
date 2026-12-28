@@ -1,9 +1,9 @@
 import { defineRule, skillNameFromPath } from "@r_masseater/y8";
-import { Array as Arr, Option, Predicate, Struct, pipe } from "effect";
+import { Array as Arr, Option, Predicate, Record as Rec, Struct, pipe } from "effect";
 
 import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
-import { installedSkillFile, keyOf } from "#/skill/index.ts";
-import type { SkillIndex, SkillReference } from "#/skill/index.ts";
+import { SNAPSHOT_LIST, installedSkillFile, keyOf, snapshotsIn } from "#/skill/index.ts";
+import type { SkillIndex, SkillReference, Snapshots } from "#/skill/index.ts";
 
 import { checkFrontmatter } from "./check-frontmatter.ts";
 import { checkHeadings } from "./check-headings.ts";
@@ -45,9 +45,16 @@ const installed = (context: RuleContext, reference: SkillReference): boolean => 
 /** @hime5 agent-md-rules.dialect-rules.local-skill-index-cache */
 const indexes = new WeakMap<RuleContext["filesUnder"], ReadonlySet<string>>();
 
+/** @hime5 agent-md-rules.dialect-rules.snapshots-cache */
+const snapshotLists = new WeakMap<RuleContext["filesUnder"], Snapshots>();
+
 const indexOf = (context: RuleContext): SkillIndex => {
   const local = indexes.getOrInsertComputed(context.filesUnder, () => localKeysOf(context));
+  const snapshots = snapshotLists.getOrInsertComputed(context.filesUnder, () =>
+    snapshotsIn(context.readText(SNAPSHOT_LIST)),
+  );
   return {
+    hasSnapshot: (page) => Rec.has(snapshots, page),
     hasSkill: (reference) => local.has(keyOf(reference)) || installed(context, reference),
   };
 };
@@ -118,8 +125,12 @@ export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
   ),
   "absolute-path": dialectRule("absolute-path", "A link in a skill is relative to its file"),
   "unpinned-url": dialectRule("unpinned-url", "A link to a GitHub file is pinned to a commit"),
+  "archived-url": dialectRule(
+    "archived-url",
+    "A link to another web page is the URL of the page, not of its archived copy",
+  ),
   "unarchived-url": dialectRule(
     "unarchived-url",
-    "A link to another web page is an archived copy on web.archive.org",
+    "A linked web page has an archived copy on web.archive.org, listed in archived-links.json",
   ),
 };

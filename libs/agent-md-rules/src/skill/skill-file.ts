@@ -6,4 +6,5 @@ import type { SkillReference } from "./reference.ts";
  */
 export interface SkillIndex {
   readonly hasSkill: (reference: SkillReference) => boolean;
+  readonly hasSnapshot: (page: string) => boolean;
 }

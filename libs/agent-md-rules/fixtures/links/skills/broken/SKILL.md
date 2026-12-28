@@ -16,3 +16,4 @@ description: Use when a fixture needs links that the dialect rejects.
 - [anchor](#broken)
 - [mail](mailto:someone@example.com)
 - [notes](references/notes.md)
+- [copy](https://web.archive.org/web/20261203000000/https://example.com/article)

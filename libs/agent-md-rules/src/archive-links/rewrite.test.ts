@@ -3,7 +3,7 @@ import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, pipe } from "effect";
 import { array, boolean, constantFrom, record } from "fast-check";
 
-import { withSnapshots } from "./rewrite.ts";
+import { withOriginals } from "./rewrite.ts";
 
 /** @hime5 agent-md-rules.test.rewrite.runs */
 const RUNS = 100;
@@ -51,7 +51,7 @@ const BYTE_ORDER_MARK = "\uFEFF";
 type LinkShape = "link" | "titled" | "autolink" | "reference" | "footnote";
 
 /** @hime5 agent-md-rules.test.rewrite.other-shape */
-type OtherShape = "archived" | "longer" | "inside" | "bare" | "code" | "fence" | "prose";
+type OtherShape = "longer" | "inside" | "bare" | "code" | "fence" | "prose";
 
 /** @hime5 agent-md-rules.test.rewrite.piece */
 interface Piece {
@@ -62,8 +62,8 @@ interface Piece {
 /** @hime5 agent-md-rules.test.rewrite.plan */
 interface Plan {
   readonly pieces: readonly Piece[];
-  readonly hasFirst: boolean;
-  readonly hasSecond: boolean;
+  readonly isFirstArchived: boolean;
+  readonly isSecondArchived: boolean;
   readonly hasMark: boolean;
 }
 
@@ -83,9 +83,9 @@ const observedResult = (observations: readonly Observation[]): unknown => {
   return { missingCheckpoint: RESULT };
 };
 
-const isSaved = (plan: Plan, page: Page): boolean =>
-  (page.url === FIRST_PAGE.url && plan.hasFirst) ||
-  (page.url === SECOND_PAGE.url && plan.hasSecond);
+const isArchived = (plan: Plan, page: Page): boolean =>
+  (page.url === FIRST_PAGE.url && plan.isFirstArchived) ||
+  (page.url === SECOND_PAGE.url && plan.isSecondArchived);
 
 /** @hime5 agent-md-rules.test.rewrite.written */
 const WRITTEN: Readonly<Record<Piece["shape"], (target: Target) => string>> = {
@@ -95,12 +95,11 @@ const WRITTEN: Readonly<Record<Piece["shape"], (target: Target) => string>> = {
   reference: ({ page, before, label }) =>
     `[page][r${label}]\n- [r${label}]: ${before}${page.escaped}`,
   footnote: ({ page, before, label }) => `[^f${label}]: [page](${before}${page.escaped})`,
-  archived: ({ page }) => `<${ARCHIVE}${page.url}>`,
   longer: ({ page }) => `<${page.url}/more>`,
-  inside: ({ page }) => `<https://example.org/?to=${page.url}>`,
-  bare: ({ page }) => page.url,
-  code: ({ page }) => `\`${page.url}\``,
-  fence: ({ page }) => `~~~\n  ${page.url}\n  ~~~`,
+  inside: ({ page }) => `<https://example.org/?to=${ARCHIVE}${page.url}>`,
+  bare: ({ page }) => `${ARCHIVE}${page.url}`,
+  code: ({ page }) => `\`${ARCHIVE}${page.url}\``,
+  fence: ({ page }) => `~~~\n  ${ARCHIVE}${page.url}\n  ~~~`,
   prose: () => "prose",
 };
 
@@ -122,7 +121,7 @@ const documentOf = (plan: Plan, beforeOf: (page: Page) => string): string => {
 const archiveBefore =
   (plan: Plan) =>
   (page: Page): string => {
-    if (isSaved(plan, page)) {
+    if (isArchived(plan, page)) {
       return ARCHIVE;
     }
     return "";
@@ -136,7 +135,6 @@ const piece = record({
     "autolink",
     "reference",
     "footnote",
-    "archived",
     "longer",
     "inside",
     "bare",
@@ -151,39 +149,31 @@ const piece = record({
 const pieces = array(piece, { maxLength: 8 });
 
 oracleProperty({
-  id: "agent-md-rules.rewrite.with-snapshots",
-  owns: [
-    "src/archive-links/rewrite.ts#withSnapshots",
-    "src/archive-links/rewrite.ts#snapshotUrlOf",
-  ],
+  id: "agent-md-rules.rewrite.with-originals",
+  owns: ["src/archive-links/rewrite.ts#withOriginals"],
   law: {
     statement:
-      "withSnapshots points every link to a saved page at its archived copy, however the link is written, and changes no other character: archived copies, longer URLs, URLs inside other URLs, unsaved pages, bare URLs, code and prose stay as they are.",
+      "withOriginals points every link to an archived copy at the page itself, however the link is written, and changes no other character: links to a page, longer URLs, and copies inside other URLs, in plain text and in code stay as they are.",
     authority: AUTHORITY,
     limits:
-      "Evaluated on lists of up to 8 lines over two pages, each saved or not, with and without a byte order mark.",
+      "Evaluated on lists of up to 8 lines over two pages, each archived or not, with and without a byte order mark.",
   },
   histories: {
     arbitrary: record({
       pieces,
-      hasFirst: boolean(),
-      hasSecond: boolean(),
+      isFirstArchived: boolean(),
+      isSecondArchived: boolean(),
       hasMark: boolean(),
     }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
   },
-  model: (plan: Plan) => documentOf(plan, archiveBefore(plan)),
+  model: (plan: Plan) => documentOf(plan, () => ""),
   driver: (plan: Plan, observe) => {
-    const saved = pipe(
-      [FIRST_PAGE, SECOND_PAGE],
-      Arr.filter((page) => isSaved(plan, page)),
-      Arr.map(({ url }) => [url, TIMESTAMP] as const),
-    );
-    const document = documentOf(plan, () => "");
-    observe(RESULT, withSnapshots(document, new Map(saved)));
+    const document = documentOf(plan, archiveBefore(plan));
+    observe(RESULT, withOriginals(document));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "links to saved pages are rewritten", observedResult(observations), expected) ??
+    differs(RESULT, "links to copies are rewritten", observedResult(observations), expected) ??
     pass,
 });

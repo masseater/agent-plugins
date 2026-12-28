@@ -11,11 +11,13 @@ import {
 
 import type { MarkdownNode, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import {
-  isArchivedUrl,
+  SNAPSHOT_LIST,
+  archivedLinkOf,
   isGithubUrl,
   isSkillUrl,
   isWebUrl,
   keyOf,
+  pageOf,
   parseSkillUrl,
 } from "#/skill/index.ts";
 import type { SkillIndex } from "#/skill/index.ts";
@@ -151,13 +153,24 @@ const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
     }),
   );
 
-const checkPage = ({ report }: Place, url: string): readonly Finding[] =>
-  Bool.match(isArchivedUrl(url), {
+const checkListed = ({ index, report }: Place, url: string): readonly Finding[] =>
+  Bool.match(index.hasSnapshot(pageOf(url)), {
     onTrue: () => NONE,
     onFalse: () => [
       report(
         "unarchived-url",
-        `"${url}" must be an archived copy, https://web.archive.org/web/<14-digit time>/<url>.`,
+        `"${url}" has no archived copy in ${SNAPSHOT_LIST}. Run \`agent-md-rules archive\`.`,
+      ),
+    ],
+  });
+
+const checkPage = (place: Place, url: string): readonly Finding[] =>
+  Option.match(archivedLinkOf(url), {
+    onNone: () => checkListed(place, url),
+    onSome: ({ original }) => [
+      place.report(
+        "archived-url",
+        `"${url}" must be the URL of the page, ${original}. Run \`agent-md-rules archive\`, which moves the copy to ${SNAPSHOT_LIST}.`,
       ),
     ],
   });

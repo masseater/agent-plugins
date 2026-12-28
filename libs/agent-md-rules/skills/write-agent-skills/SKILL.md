@@ -1,6 +1,6 @@
 ---
 name: write-agent-skills
-description: Use when writing, fixing or reviewing agent skills (a SKILL.md and the references or use cases it bundles) in a repository whose y8 config extends the agentMdRules() preset of @r_masseater/agent-md-rules, or when y8 reports agent-md/* or skill-md/* findings on a skill. Covers the frontmatter fields the dialect allows, pointing from one skill to another, the fixed 前提 and 出典 headings, GitHub links pinned to a commit, web links archived with agent-md-rules archive, bundled documents, and the TanStack Intent frontmatter that agent-md-rules intent writes when a package is packed. Not for AGENTS.md or CLAUDE.md.
+description: Use when writing, fixing or reviewing agent skills (a SKILL.md and the references or use cases it bundles) in a repository whose y8 config extends the agentMdRules() preset of @r_masseater/agent-md-rules, or when y8 reports agent-md/* or skill-md/* findings on a skill. Covers the frontmatter fields the dialect allows, pointing from one skill to another, the fixed 前提 and 出典 headings, GitHub links pinned to a commit, web pages whose archived copies agent-md-rules archive lists, bundled documents, and the TanStack Intent frontmatter that agent-md-rules intent writes when a package is packed. Not for AGENTS.md or CLAUDE.md.
 ---
 
 # write-agent-skills
@@ -88,10 +88,10 @@ The rule matches words, so any heading below the title that contains 前提, 出
 
 - A link to a file is relative to the Markdown file; `/skills/...` fails `agent-md/absolute-path`, and a missing target fails `docs/link-target-exists`.
 - A link to a file on GitHub (`blob`, `tree`, `raw`, `raw.githubusercontent.com`, a gist) carries a full 40-character commit SHA; `main` or a tag fails `agent-md/unpinned-url`. Issue and pull request links need no SHA.
-- A link to any other web page is a copy on the Wayback Machine, `https://web.archive.org/web/<14 digits>/<url>`; anything else fails `agent-md/unarchived-url`.
+- A link to any other web page is the page's own URL. Its copy on the Wayback Machine is listed in `archived-links.json` at the repository root: a page without an entry fails `agent-md/unarchived-url`, and a link that points at the copy itself fails `agent-md/archived-url`.
 
-Write the page's own URL first, then run `agent-md-rules archive` (`vp exec agent-md-rules archive` from the repository root).
-It finds or requests a snapshot for every such link in the skill documents git lists, rewrites the links in place, prints `<url> -> <snapshot>` per page, and exits with an error when a page could not be saved.
+Write the page's own URL, then run `agent-md-rules archive` (`vp exec agent-md-rules archive` from the repository root) and commit `archived-links.json` with the document.
+It finds or requests a snapshot for every linked page of the skill documents git lists that has no entry, writes the list, prints `<url> -> <snapshot>` per page it looked up, and exits with an error when a page could not be saved. It also turns links to a copy into the page's own URL, and drops the entries of pages that no document links.
 A URL in code or plain text stays as it is.
 It needs `web.archive.org` to be reachable, and saving a new page can take minutes.
 

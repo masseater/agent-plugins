@@ -32,7 +32,11 @@ Register each widget in the registry before the app mounts.
 ## 出典
 
 - [the upstream guide](https://github.com/acme/upstream/blob/0123456789abcdef0123456789abcdef01234567/docs/guide.md)
-- [the Vite plugin API](https://web.archive.org/web/20250101000000/https://vite.dev/guide/api-plugin)
+- [the Vite plugin API](https://vite.dev/guide/api-plugin)
+`,
+  "archived-links.json": `{
+  "https://vite.dev/guide/api-plugin": "https://web.archive.org/web/20250101000000/https://vite.dev/guide/api-plugin"
+}
 `,
   "skills/configure-widgets/references/lazy-widgets.md":
     "# Lazy widgets\n\nRegister the loader, not the widget.\n",

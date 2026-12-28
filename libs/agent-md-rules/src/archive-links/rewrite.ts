@@ -1,8 +1,8 @@
-import { withoutPrefix } from "@r_masseater/quinvaro";
+import { withoutPrefix, withoutSuffix } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 
-import { linksOf, needsArchive, readMarkdown } from "#/skill/index.ts";
-import type { FoundLink } from "#/skill/index.ts";
+import { archivedLinkOf, linksOf, needsArchive, pageOf, readMarkdown } from "#/skill/index.ts";
+import type { ArchivedLink } from "#/skill/index.ts";
 
 /** @hime5 agent-md-rules.rewrite.start */
 const START = 0;
@@ -10,43 +10,62 @@ const START = 0;
 /** @hime5 agent-md-rules.rewrite.byte-order-mark */
 const BYTE_ORDER_MARK = "\uFEFF";
 
-/** @internal */
-export const snapshotUrlOf = (url: string, timestamp: string): string =>
-  `https://web.archive.org/web/${timestamp}/${url}`;
+/** @hime5 agent-md-rules.rewrite.found-copy */
+interface FoundCopy extends ArchivedLink {
+  readonly destination: number;
+  readonly prefix: string;
+}
 
-const unarchivedIn = (body: string): readonly FoundLink[] =>
+const copiesIn = (body: string): readonly FoundCopy[] =>
   pipe(
     linksOf(readMarkdown(body)),
-    Arr.filter(({ url }) => needsArchive(url)),
+    Arr.flatMap(({ url, destination }) =>
+      pipe(
+        archivedLinkOf(url),
+        Option.map((link) => ({
+          ...link,
+          destination,
+          prefix: withoutSuffix(link.original)(url),
+        })),
+        Option.toArray,
+      ),
+    ),
   );
 
+const withoutMark: (text: string) => string = withoutPrefix(BYTE_ORDER_MARK);
+
 /** @internal */
-export const unarchivedUrlsIn = (text: string): readonly string[] =>
+export const archivedLinksIn = (text: string): readonly ArchivedLink[] =>
+  copiesIn(withoutMark(text));
+
+const originalUrl = (url: string): string =>
+  Option.match(archivedLinkOf(url), { onNone: () => url, onSome: ({ original }) => original });
+
+/** @internal */
+export const pagesIn = (text: string): readonly string[] =>
   pipe(
-    unarchivedIn(text),
-    Arr.map(({ url }) => url),
+    text,
+    withoutMark,
+    readMarkdown,
+    linksOf,
+    Arr.map(({ url }) => originalUrl(url)),
+    Arr.filter(needsArchive),
+    Arr.map(pageOf),
   );
 
-const withSnapshot =
-  (timestamps: ReadonlyMap<string, string>) =>
-  (body: string, { url, destination }: FoundLink): string =>
-    pipe(
-      Option.fromUndefinedOr(timestamps.get(url)),
-      Option.map((timestamp) => {
-        const before = Str.slice(START, destination)(body);
-        return `${before}${snapshotUrlOf(Str.slice(destination)(body), timestamp)}`;
-      }),
-      Option.getOrElse(() => body),
-    );
+const withOriginal = (body: string, { destination, prefix }: FoundCopy): string => {
+  const before = Str.slice(START, destination)(body);
+  return `${before}${withoutPrefix(prefix)(Str.slice(destination)(body))}`;
+};
 
 /** @internal */
-export const withSnapshots = (text: string, timestamps: ReadonlyMap<string, string>): string => {
-  const body = withoutPrefix(BYTE_ORDER_MARK)(text);
+export const withOriginals = (text: string): string => {
+  const body = withoutMark(text);
   const mark = Str.slice(START, text.length - body.length)(text);
-  const links = pipe(
-    unarchivedIn(body),
+  const copies = pipe(
+    copiesIn(body),
     Arr.dedupeWith((left, right) => left.destination === right.destination),
     Arr.sortWith(({ destination }) => destination, Order.flip(Order.Number)),
   );
-  return `${mark}${Arr.reduce(links, body, withSnapshot(timestamps))}`;
+  return `${mark}${Arr.reduce(copies, body, withOriginal)}`;
 };

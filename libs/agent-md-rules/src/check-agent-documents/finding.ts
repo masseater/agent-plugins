@@ -21,6 +21,7 @@ export type RuleId =
   | "unreachable-document"
   | "absolute-path"
   | "unpinned-url"
+  | "archived-url"
   | "unarchived-url";
 
 /**

@@ -12,4 +12,4 @@ metadata:
 
 ## 出典
 
-- [article](https://web.archive.org/web/20261203000000/https://example.com/article)
+- [article](https://example.com/article)

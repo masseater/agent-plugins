@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Predicate, String as Str } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 const parseUrl = (url: string): Option.Option<URL> =>
   Option.liftThrowable((raw: string) => new URL(raw))(url);
@@ -16,8 +16,20 @@ const WAYBACK_HOST = "web.archive.org";
 /** @hime5 agent-md-rules.web-links.timestamp-pattern */
 const TIMESTAMP_PATTERN = /^\d{14}$/u;
 
-/** @hime5 agent-md-rules.web-links.archive-prefix-segments */
-const ARCHIVE_PREFIX_SEGMENTS = 3;
+/** @hime5 agent-md-rules.web-links.origin-segments */
+const ORIGIN_SEGMENTS = 3;
+
+/** @hime5 agent-md-rules.web-links.fragment */
+const FRAGMENT = /#.*$/su;
+
+/**
+ * @hime5 agent-md-rules.web-links.archived-link
+ * @internal
+ */
+export interface ArchivedLink {
+  readonly original: string;
+  readonly timestamp: string;
+}
 
 /** @internal */
 export const isWebUrl = (url: string): boolean =>
@@ -34,22 +46,25 @@ export const isGithubUrl = (url: string): boolean =>
   );
 
 /** @internal */
-export const isArchivedUrl = (url: string): boolean =>
-  Option.exists(parseUrl(url), (parsed) => {
-    if (parsed.protocol !== "https:" || parsed.hostname !== WAYBACK_HOST) {
-      return false;
-    }
-    const [, web, timestamp, ...rest] = Str.split(parsed.pathname, "/");
-    if (web !== "web" || Predicate.isUndefined(timestamp) || !TIMESTAMP_PATTERN.test(timestamp)) {
-      return false;
-    }
-    const target = Str.toLowerCase(Arr.join(rest, "/"));
-    return (
-      Str.split(parsed.pathname, "/").length > ARCHIVE_PREFIX_SEGMENTS &&
-      (Str.startsWith("http://")(target) || Str.startsWith("https://")(target))
-    );
-  });
+export const archivedLinkOf = (url: string): Option.Option<ArchivedLink> => {
+  const [web, timestamp, ...rest] = pipe(Str.split(url, "/"), Arr.drop(ORIGIN_SEGMENTS));
+  const original = Arr.join(rest, "/");
+  return pipe(
+    parseUrl(url),
+    Option.filter(({ protocol, hostname }) => protocol === "https:" && hostname === WAYBACK_HOST),
+    Option.flatMap(() => Option.fromUndefinedOr(timestamp)),
+    Option.filter((time) => web === "web" && TIMESTAMP_PATTERN.test(time) && isWebUrl(original)),
+    Option.map((time) => ({ original, timestamp: time })),
+  );
+};
+
+/** @internal */
+export const pageOf = (url: string): string => Str.replace(FRAGMENT, "")(url);
+
+/** @internal */
+export const snapshotUrlOf = ({ original, timestamp }: ArchivedLink): string =>
+  `https://${WAYBACK_HOST}/web/${timestamp}/${pageOf(original)}`;
 
 /** @internal */
 export const needsArchive = (url: string): boolean =>
-  isWebUrl(url) && !isGithubUrl(url) && !isArchivedUrl(url);
+  isWebUrl(url) && !isGithubUrl(url) && Option.isNone(archivedLinkOf(url));
