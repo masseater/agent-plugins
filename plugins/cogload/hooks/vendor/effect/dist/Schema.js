@@ -7884,7 +7884,7 @@ const Duration = /*#__PURE__*/ declare(isDuration, {
 * @category schemas
 * @since 4.0.0
 */
-const DurationFromString = /*#__PURE__*/ (/* @__PURE__ */ String.annotate({ expected: "a string that will be decoded as a Duration" })).pipe(/*#__PURE__*/ decodeTo(Duration, durationFromString));
+const DurationFromString = /*#__PURE__*/ (/*#__PURE__*/ String.annotate({ expected: "a string that will be decoded as a Duration" })).pipe(/*#__PURE__*/ decodeTo(Duration, durationFromString));
 /**
 * Schema that decodes a `bigint` into a `Duration`, treating the bigint as
 * nanoseconds.

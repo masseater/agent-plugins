@@ -1,16 +1,15 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { n as localStore, o as baseName, s as textOf$2 } from "./local-state-dda0a95d.js";
-import { $i as groupBy, $s as identity, Aa as fail, Ba as succeed, Bi as dropWhile, Ca as tailNonEmpty, Cs as isString$1, Ea as zip, Es as isUndefined, Fa as isResult, Fi as chunksOf, Gi as findFirst, I as forEach, Ia as isSuccess, Ii as contains, Ji as flatMap$2, Ki as findFirstIndex, Li as dedupe, M as flatMap$1, Mt as succeed$1, Na as getSuccess, Os as not, P as fn, Pi as append, Ps as pipeArguments, Pt as suspend, Q as map$2, Qi as getSomes, Ri as drop, Ta as takeWhile, Ts as isTruthy, U as gen, Ui as every$1, V as fromOption, Va as try_, Vi as empty, Vt as transposeOption, Wi as filter$1, Xi as fromIterable, Yi as flatten, Zi as get, Zs as dual, _o as none, aa as isReadonlyArrayEmpty, ao as flatMap, bo as toArray, ca as last, co as fromUndefinedOr, da as map$1, do as isNone, dt as orDie, ea as head, et as mapError, fa as mapAccum, fo as isSome, ft as orElseSucceed, go as match$1, gs as isNotUndefined, ha as matchRight, ho as map, io as firstSomeOf, j as filterOrFail, js as ownEnumerableKeys, la as lastNonEmpty, lo as getOrElse, ls as hasProperty, ma as matchLeft, mt as provide, na as isArray, nc as pipe, no as exists, oa as isReadonlyArrayNonEmpty, oo as flatMapNullishOr, po as liftPredicate, ro as filter, sa as join, so as fromNullishOr, ta as headNonEmpty, to as all, va as range, vo as orElse$2, wa as take, xa as some$1, ya as reduce, yo as some, zi as dropRight } from "./PlatformError.js";
+import { $a as firstSomeOf, Aa as isResult, Ai as append, Bi as filter$1, Ea as fail, Fa as succeed, Fi as dropRight, Gi as flatten, Hi as findFirstIndex, I as forEach, Ia as try_, Ii as dropWhile, Ji as getSomes, Ki as fromIterable, Li as empty, M as flatMap$1, Mi as contains, Mt as succeed$1, Ni as dedupe, Oa as getSuccess, P as fn, Pi as drop, Pt as suspend, Q as map$2, Qa as filter, Qi as isArray, Sa as zip, U as gen, V as fromOption, Vi as findFirst, Vs as identity, Vt as transposeOption, Wi as flatMap$2, Ws as pipe, Xa as all, Xi as head, Yi as groupBy, Za as exists, Zi as headNonEmpty, _a as some$1, aa as lastNonEmpty, ba as take, ca as mapAccum, co as liftPredicate, da as matchRight, do as match$1, dt as orDie, eo as flatMap, es as hasProperty, et as mapError, fo as none, ft as orElseSucceed, gs as isUndefined, ha as reduce, ho as toArray, hs as isTruthy, ia as last, io as getOrElse, j as filterOrFail, ja as isSuccess, ji as chunksOf, ma as range, mo as some, mt as provide, na as isReadonlyArrayNonEmpty, no as fromNullishOr, oo as isNone, os as isNotUndefined, po as orElse$2, ps as isString$1, qi as get, ra as join, ro as fromUndefinedOr, sa as map$1, so as isSome, ta as isReadonlyArrayEmpty, to as flatMapNullishOr, ua as matchLeft, uo as map, vs as not, ws as pipeArguments, xa as takeWhile, xs as ownEnumerableKeys, ya as tailNonEmpty, zi as every$1, zs as dual } from "./PlatformError.js";
 import { S as run, h as make, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { $ as is, B as Struct, Bt as replace, D as Boolean$2, E as ArraySchema, F as NonEmptyArray, Ft as indexOf, G as Unknown, Ht as slice, I as NullOr, It as isEmpty, J as decodeUnknownEffect, Jt as trim, K as check, L as Record, Lt as isNonEmpty, M as Finite, Mt as codePointAt, N as Literal, Nt as endsWith, P as Literals, Pt as includes, Q as fromJsonString, Qt as max, R as String$2, Rt as length, Ut as split, V as TaggedError, Vt as replaceAll, W as Union, Wt as startsWith, X as encodeEffect, Xt as isGreaterThan, Y as decodeUnknownOption, Yt as trimStart, Zt as isLessThan, an as get$1, cn as map$3, i as SqlClient, in as filter$2, ln as toEntries, nt as optional, on as isEmptyRecord, q as decodeEffect, qt as toLowerCase, rt as optionalKey, sn as keys, t as KeyValueStore, tt as makeFilter, un as values, zt as padStart } from "./KeyValueStore.js";
+import { $ as is, B as Struct, Ct as toLowerCase, D as Boolean$1, Dt as isLessThan, E as ArraySchema, Et as isGreaterThan, F as NonEmptyArray, G as Unknown, I as NullOr, J as decodeUnknownEffect, K as check, L as Record, M as Finite, N as Literal, Ot as max, P as Literals, Q as fromJsonString, R as String$2, Tt as trimStart, V as TaggedError, W as Union, X as encodeEffect, Y as decodeUnknownOption, _t as replaceAll, bt as startsWith, ct as codePointAt, dt as indexOf, ft as isEmpty, gt as replace, ht as padStart, i as SqlClient, lt as endsWith, mt as length, nt as optional, pt as isNonEmpty, q as decodeEffect, rt as optionalKey, t as KeyValueStore, tt as makeFilter, ut as includes, vt as slice, wt as trim, yt as split } from "./KeyValueStore.js";
 import { i as Path } from "./NodePath.js";
-import { a as isParam, i as argumentKind, o as variadic$1, r as String$3, t as make$1, u as Stdio } from "./Command.js";
+import { C as map$3, T as values, a as isParam, b as isEmptyRecord, i as argumentKind, o as variadic$1, r as String$3, t as make$1, u as Stdio, v as filter$2, w as toEntries, x as keys, y as get$1 } from "./Command.js";
 import { homedir } from "node:os";
 enableCompileCache();
 setSourceMapsSupport(true, { nodeModules: true });
 const { launch } = await import("./run-main-43912fc3.js");
 const start = launch;
-globalThis.Boolean;
 const match = dual(2, (value, options) => value ? options.onTrue() : options.onFalse());
 const ValueMatcherProto = {
 	["~effect/Match/Matcher"]: {
@@ -212,7 +211,7 @@ const BackgroundTaskSummary = Struct({
 const SessionCronSummary = Struct({
 	id: String$2,
 	schedule: String$2,
-	recurring: Boolean$2,
+	recurring: Boolean$1,
 	prompt: String$2
 });
 const ElicitationAction = Literals([
@@ -262,7 +261,7 @@ const modelSwitch = {
 	to_model: String$2,
 	requested_model: String$2.pipe(NullOr),
 	context_tokens: Finite,
-	prompt_cache_warm: Boolean$2,
+	prompt_cache_warm: Boolean$1,
 	cache_ttl: Literals(["5m", "1h"]),
 	estimated_cache_write_usd: Finite,
 	pricing: Literals([
@@ -272,7 +271,7 @@ const modelSwitch = {
 	])
 };
 const stopping = {
-	stop_hook_active: Boolean$2,
+	stop_hook_active: Boolean$1,
 	last_assistant_message: OptionalString$5,
 	background_tasks: BackgroundTaskSummary.pipe(ArraySchema, optionalKey),
 	session_crons: SessionCronSummary.pipe(ArraySchema, optionalKey)
@@ -310,7 +309,7 @@ const HookInputs = {
 	PostToolUseFailure: event("PostToolUseFailure", {
 		...toolCall,
 		error: String$2,
-		is_interrupt: optionalKey(Boolean$2),
+		is_interrupt: optionalKey(Boolean$1),
 		duration_ms: OptionalFinite$1
 	}),
 	PostToolBatch: event("PostToolBatch", { tool_calls: ArraySchema(BatchedToolCall) }),
@@ -343,7 +342,7 @@ const HookInputs = {
 		session_title: OptionalString$5,
 		seconds_since_last_response: OptionalFinite$1,
 		context_tokens: OptionalFinite$1,
-		prompt_cache_likely_expired: optionalKey(Boolean$2),
+		prompt_cache_likely_expired: optionalKey(Boolean$1),
 		estimated_cache_write_usd: OptionalFinite$1
 	}),
 	SessionEnd: event("SessionEnd", { reason: Literals([
@@ -498,7 +497,7 @@ const HookInputs = {
 		turn_id: String$2,
 		message_id: String$2,
 		index: Finite,
-		final: Boolean$2,
+		final: Boolean$1,
 		delta: String$2
 	}),
 	PreSkillShellCommand: event("PreSkillShellCommand", {
@@ -545,7 +544,7 @@ const specific = (name, fields) => Struct({
 	...fields
 });
 const OptionalString$4 = optionalKey(String$2);
-const OptionalBoolean$2 = optionalKey(Boolean$2);
+const OptionalBoolean$2 = optionalKey(Boolean$1);
 const OptionalUnknown = optionalKey(Unknown);
 const OptionalObject = JsonObject.pipe(optionalKey);
 const AllowRequest = Struct({
@@ -645,7 +644,7 @@ const MatchedHandlers = Struct({
 const Handlers = ArraySchema(CommandHandler).pipe(optionalKey);
 const Matched = ArraySchema(MatchedHandlers).pipe(optionalKey);
 const AntigravityHookGroupSchema = Struct({
-	enabled: optionalKey(Boolean$2),
+	enabled: optionalKey(Boolean$1),
 	SessionStart: Handlers,
 	PreToolUse: Matched,
 	PostToolUse: Matched,
@@ -667,7 +666,7 @@ const TOOL_EVENT = {
 };
 const TOOL_EVENTS = [TOOL_EVENT.PreToolUse, TOOL_EVENT.PostToolUse];
 const OptionalString$3 = optionalKey(String$2);
-const OptionalBoolean$1 = optionalKey(Boolean$2);
+const OptionalBoolean$1 = optionalKey(Boolean$1);
 const AntigravityToolCall = Struct({
 	id: String$2,
 	name: String$2,
@@ -1442,12 +1441,12 @@ const antigravityFiles = fn(function* antigravityFiles(plugin, fields) {
 	})];
 });
 const OptionalString = optionalKey(String$2);
-const OptionalBoolean = optionalKey(Boolean$2);
+const OptionalBoolean = optionalKey(Boolean$1);
 const OptionalFinite = optionalKey(Finite);
 const DefaultValue = Union([
 	String$2,
 	Finite,
-	Boolean$2,
+	Boolean$1,
 	ArraySchema(String$2)
 ]);
 const UserConfigOptionSchema = Struct({
@@ -1642,7 +1641,7 @@ const HookDataSchema = Struct({
 	timeout: optionalKey(Finite),
 	node: String$2.pipe(ArraySchema, optionalKey),
 	command: String$2.pipe(NonEmptyArray, optionalKey),
-	async: optionalKey(Boolean$2),
+	async: optionalKey(Boolean$1),
 	onFailure: optionalKey(Literal("block"))
 });
 const PluginDataSchema = Struct({
@@ -1650,7 +1649,7 @@ const PluginDataSchema = Struct({
 	hooks: HookDataSchema.pipe(ArraySchema, optionalKey),
 	hooksFile: optionalKey(String$2),
 	modules: String$2.pipe(ArraySchema, optionalKey),
-	installDependencies: optionalKey(Boolean$2),
+	installDependencies: optionalKey(Boolean$1),
 	manifest: optionalKey(ManifestFieldsSchema)
 });
 const PluginModuleSchema = Struct({ plugin: PluginDataSchema });
@@ -8857,8 +8856,8 @@ const Block = Struct({
 const Content = Union([String$2, ArraySchema(Block)]);
 const PromptEntry = Struct({
 	type: Literal("user"),
-	isMeta: optional(Boolean$2),
-	isCompactSummary: optional(Boolean$2),
+	isMeta: optional(Boolean$1),
+	isCompactSummary: optional(Boolean$1),
 	message: Struct({ content: Content })
 });
 const decodePrompt = decodeUnknownOption(fromJsonString(PromptEntry));

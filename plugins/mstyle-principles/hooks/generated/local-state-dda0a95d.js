@@ -1,5 +1,5 @@
-import { $a as merge, $o as NodeInspectSymbol, $s as identity, Ai as seconds, Ar as exitHasInterrupts, Bs as hash, Ci as isFinite, Cn as unwrap, Cs as isString, Da as zipWith, Di as minutes, Er as contextWith, Es as isUndefined, Fr as fiberInterrupt, Ft as sync, Gn as isSuccess, Ht as tryPromise, Ii as contains, Ir as fiberJoin, Is as equals, Jo as withFiber, Ka as Service, Lo as PipeInspectableProto, M as flatMap, Mt as succeed$1, Ni as zero, Ot as scoped, Ps as pipeArguments, Pt as suspend, Q as map$1, Qa as make$2, Qt as withFiber$1, Sr as FiberImpl, U as gen, Ut as try_, Vo as exitDie, W as ignore, Wi as filter, Xr as onExitUnsafe, Xt as when, Ya as get$2, Yr as onExitPrimitive, Zs as dual, _ as catchIf, _o as none, a as acquireUseRelease, ai as updateContext, bi as fromInputUnsafe, bn as provideMerge, c as andThen, ca as last, cn as spaced, d as asVoid, da as map, do as isNone, dt as orDie, ei as succeed, es as toJson, et as mapError, fo as isSome, ft as orElseSucceed, gn as effectContext, go as match, hi as encode, hr as pretty, ht as provideContext, i as acquireRelease, ji as toMillis, lo as getOrElse, ls as hasProperty, mn as build, mt as provide$1, na as isArray, nc as pipe, nr as findErrorOption, oi as void_, or as isCause, pt as promise, qa as add, sa as join, ts as format, u as as, uo as getOrUndefined, wi as isZero, ws as isTagged, xi as infinity, xt as retry, yn as provide, yo as some, yr as ClockRef, yt as repeat } from "./PlatformError.js";
-import { $t as multiply, G as Unknown, Gt as takeLeft, Kt as takeRight, Lt as isNonEmpty, Q as fromJsonString, R as String$1, Ut as split, V as TaggedError, Vt as replaceAll, Z as encodeUnknownOption, a as make$4, c as makeCompilerSqlite, d as layer$1, g as NonEmptyString, i as SqlClient, jt as make$3, l as SqlError, n as layerSql, o as makeSqliteAcquirers, r as SafeIntegers, rn as monotonicTimeNanos, s as defaultTransforms, tn as sumAll, u as classifySqliteError } from "./KeyValueStore.js";
+import { Ar as exitHasInterrupts, As as hash, Bi as filter, Bo as withFiber, Ca as zipWith, Cn as unwrap, Di as seconds, Er as contextWith, Es as equals, Fr as fiberInterrupt, Ft as sync, Gn as isSuccess, Go as NodeInspectSymbol, Ha as add, Ht as tryPromise, Ir as fiberJoin, Ja as merge, Ko as toJson, M as flatMap, Mi as contains, Mt as succeed$1, No as exitDie, Oi as toMillis, Ot as scoped, Pt as suspend, Q as map$1, Qi as isArray, Qt as withFiber$1, Si as isZero, Sr as FiberImpl, Ti as minutes, U as gen, Ut as try_, Va as Service, Vs as identity, W as ignore, Wa as get$2, Ws as pipe, Xr as onExitUnsafe, Xt as when, Yr as onExitPrimitive, _ as catchIf, a as acquireUseRelease, ai as updateContext, ao as getOrUndefined, bi as infinity, bn as provideMerge, c as andThen, cn as spaced, d as asVoid, do as match, dt as orDie, ei as succeed, es as hasProperty, et as mapError, fo as none, ft as orElseSucceed, gn as effectContext, gs as isUndefined, hr as pretty, ht as provideContext, i as acquireRelease, ia as last, io as getOrElse, ki as zero, ko as PipeInspectableProto, mi as encode, mn as build, mo as some, ms as isTagged, mt as provide$1, nr as findErrorOption, oi as void_, oo as isNone, or as isCause, ps as isString, pt as promise, qa as make$2, qo as format, ra as join, sa as map, so as isSome, u as as, ws as pipeArguments, xi as isFinite, xt as retry, yi as fromInputUnsafe, yn as provide, yr as ClockRef, yt as repeat, zs as dual } from "./PlatformError.js";
+import { G as Unknown, Nt as monotonicTimeNanos, Q as fromJsonString, R as String$1, St as takeRight, V as TaggedError, Z as encodeUnknownOption, _t as replaceAll, a as make$4, c as makeCompilerSqlite, d as layer$1, g as NonEmptyString, i as SqlClient, jt as sumAll, kt as multiply, l as SqlError, n as layerSql, o as makeSqliteAcquirers, pt as isNonEmpty, r as SafeIntegers, s as defaultTransforms, st as make$3, u as classifySqliteError, xt as takeLeft, yt as split } from "./KeyValueStore.js";
 import { a as die, r as FileSystem, t as layer$2 } from "./NodeFileSystem.js";
 import { i as Path, t as layer$3 } from "./NodePath.js";
 import { DatabaseSync, backup } from "node:sqlite";
@@ -41,8 +41,8 @@ const fromIterable = (entries) => {
 const get$1 = dual(2, (self, key) => {
 	if (self.backing.has(key)) return some(self.backing.get(key));
 	else if (isSimpleKey(key)) return none();
-	const hash$2 = hash(key);
-	const bucket = self.buckets.get(hash$2);
+	const hash$3 = hash(key);
+	const bucket = self.buckets.get(hash$3);
 	if (bucket === void 0) return none();
 	return getFromBucket(self, bucket, key);
 });
@@ -82,8 +82,8 @@ const remove = dual(2, (self, key_) => {
 		self.backing.delete(key_);
 		return self;
 	}
-	const hash$1 = hash(key_);
-	const bucket = self.buckets.get(hash$1);
+	const hash$2 = hash(key_);
+	const bucket = self.buckets.get(hash$2);
 	if (bucket === void 0) return self;
 	for (let i = 0, len = bucket.length; i < len; i++) {
 		const bkey = bucket[i];
@@ -93,7 +93,7 @@ const remove = dual(2, (self, key_) => {
 			break;
 		}
 	}
-	if (bucket.length === 0) self.buckets.delete(hash$1);
+	if (bucket.length === 0) self.buckets.delete(hash$2);
 	return self;
 });
 const size = (self) => self.backing.size;

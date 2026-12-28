@@ -1,5 +1,4 @@
-import { Boolean as Boolean$1 } from "./Order.js";
-globalThis.Boolean;
+import { Boolean } from "./Order.js";
 /**
 * Provides an `Order` instance for `boolean` that allows comparing and sorting boolean values.
 * In this ordering, `false` is considered less than `true`.
@@ -23,5 +22,5 @@ globalThis.Boolean;
 * @category instances
 * @since 2.0.0
 */
-const Order = Boolean$1;
+const Order = Boolean;
 export { Order };

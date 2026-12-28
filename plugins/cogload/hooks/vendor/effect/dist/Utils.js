@@ -67,9 +67,7 @@ const pickInternalCall = () => {
 		return body();
 	} };
 	const forced = { [InternalTypeId]: (body) => {
-		try {
-			return body();
-		} finally {}
+		return body();
 	} };
 	const limit = getStackTraceLimit();
 	if (limit === 0) return forced[InternalTypeId];

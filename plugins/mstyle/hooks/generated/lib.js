@@ -1,9 +1,9 @@
 import { n as __exportAll, r as __toESM, t as __commonJSMin } from "./rolldown-runtime.js";
-import { $a as Service, Aa as tailNonEmpty, Ba as getSuccess, Bo as mapInput, Bt as tap, Co as map$1, Da as some$1, Do as some, Eo as orElse$2, Es as isNotUndefined, F as flatMap, Fs as isTruthy, Gi as drop, Ha as isResult, Hi as chunksOf, Ht as tapError, Is as isUndefined, It as succeed, Ja as try_, K as gen, Ki as dropWhile, Kt as transposeOption, L as fn, La as fail, Ma as takeWhile, Mt as scoped, N as filter$2, Na as zip, Ns as isString, Oo as toArray, P as filterOrFail, Po as flip, Qa as Reference, Qi as findFirstIndex, Rs as not, Rt as suspend, Si as encode, St as reduce$1, T as die, Ta as reduce, To as none, Ua as isSuccess, Ui as contains, Vs as ownEnumerableKeys, W as fromOption, Wi as dedupe, Ws as pipeArguments, Xi as filter$1, Yi as every$1, Zi as findFirst, _a as map$2, _o as getOrElse, _t as provide, aa as groupBy, b as catchTag, ba as matchLeft, bn as effect, bo as isSome, ca as isArray, co as all$1, da as isReadonlyArrayEmpty, do as filter, ea as flatMap$2, fa as isReadonlyArrayNonEmpty, fc as pipe, fo as firstSomeOf, go as fromUndefinedOr, gt as promise, ha as lastNonEmpty, ho as fromNullishOr, ht as orElseSucceed, ia as getSomes, ja as take, jo as Number$1, ka as sortWith, lc as identity, lo as contains$1, ma as last, mo as flatMapNullishOr, mt as orDie, na as fromIterable, oa as head, pa as join, po as flatMap$1, pt as option, q as ignore, qa as succeed$1, qo as PipeInspectableProto, ra as get$1, rt as mapError, sa as headNonEmpty, sc as dual, ta as flatten, tt as map, uo as exists, va as mapAccum, wa as range, wo as match, xa as matchRight, xo as liftPredicate, xs as isBoolean, yo as isNone, ys as hasProperty, z as forEach, zt as sync } from "./PlatformError.js";
-import { $ as fromJsonString, $t as toLowerCase, Bt as indexOf, C as option$1, D as ArraySchema, E as withDefault, F as Literals, G as Union, Gt as padStart, H as TaggedError, Ht as isNonEmpty, I as NonEmptyArray, J as decodeEffect, Jt as slice, K as Unknown, Kt as replace, L as NullOr, Lt as codePointAt, N as Finite, Nt as formatIso, O as Boolean$1, P as Literal, Pt as now, R as Record, Rt as endsWith, S as map$4, Sn as values, Ut as lastIndexOf, V as Struct, Vt as isEmpty, Wt as length, X as decodeUnknownOption, Xt as startsWith, Y as decodeUnknownEffect, Yt as split, Z as encodeEffect, Zt as takeLeft, _n as keys, a as SqlClient, an as isGreaterThan, at as optionalKey, bn as set, ct as withDecodingDefaultKey, en as toUpperCase, et as is, gn as isEmptyRecord, in as clamp, it as optional, mn as get$2, nn as trimEnd$1, nt as makeFilter, on as isLessThan, pn as filter$3, q as check, qt as replaceAll, r as toSchemaStore, rn as trimStart, rt as mutable, sn as max, t as KeyValueStore, tn as trim, vn as map$3, xn as toEntries, y as String$3, yn as remove, z as String$2, zt as includes } from "./KeyValueStore.js";
+import { $i as get$1, Bi as dedupe, Bt as tap, Ca as some$1, Co as toArray, Cs as isString, Da as take, Do as flip, Ea as tailNonEmpty, Es as isUndefined, F as flatMap, Fa as getSuccess, Gi as every$1, Ha as succeed$1, Hi as dropWhile, Ht as tapError, It as succeed, Ja as Service, Ji as findFirstIndex, K as gen, Ki as filter$1, Kt as transposeOption, L as fn, La as isResult, Mo as mapInput, Mt as scoped, N as filter$2, Na as fail, Oa as takeWhile, Os as not, P as filterOrFail, Ps as pipeArguments, Qi as fromIterable, Ra as isSuccess, Ri as chunksOf, Rt as suspend, So as some, St as reduce$1, T as die, Ta as sortWith, Ts as isTruthy, Ua as try_, Vi as drop, W as fromOption, Xi as flatMap$2, Ys as dual, Zi as flatten, Zs as identity, _a as matchRight, _t as provide, ao as exists, b as catchTag, ba as range, bn as effect, bo as none, ca as isReadonlyArrayNonEmpty, co as flatMap$1, da as lastNonEmpty, do as fromUndefinedOr, ds as isBoolean, ea as getSomes, ec as pipe, fo as getOrElse, ga as matchLeft, go as liftPredicate, gs as isNotUndefined, gt as promise, ho as isSome, ht as orElseSucceed, ia as isArray, io as contains$1, js as ownEnumerableKeys, ka as zip, la as join, lo as flatMapNullishOr, ma as mapAccum, mo as isNone, mt as orDie, na as head, oo as filter, pa as map$2, pt as option, q as ignore, qa as Reference, qi as findFirst, ra as headNonEmpty, ro as all$1, rt as mapError, sa as isReadonlyArrayEmpty, so as firstSomeOf, ta as groupBy, tt as map, ua as last, uo as fromNullishOr, us as hasProperty, vo as map$1, wo as Number$1, xa as reduce, xi as encode, xo as orElse$2, yo as match, z as forEach, zi as contains, zo as PipeInspectableProto, zt as sync } from "./PlatformError.js";
+import { A as formatIso, B as map$3, E as error, F as get$2, H as set, L as isEmptyRecord, M as now, P as filter$3, R as keys, S as Stdio, U as toEntries, V as remove, W as values, _ as isParam, f as make$1, g as argumentKind, h as String$2, p as provide$1, r as make$2, s as ChildProcessSpawner, v as variadic$1 } from "./ChildProcess.js";
+import { $ as fromJsonString, At as trimEnd$1, C as option$1, Ct as split, D as ArraySchema, Dt as toLowerCase, E as withDefault, F as Literals, Ft as max, G as Union, H as TaggedError, I as NonEmptyArray, J as decodeEffect, K as Unknown, L as NullOr, Mt as clamp, N as Finite, Nt as isGreaterThan, O as Boolean$1, Ot as toUpperCase, P as Literal, Pt as isLessThan, R as Record, S as map$4, St as slice, Tt as takeLeft, V as Struct, X as decodeUnknownOption, Y as decodeUnknownEffect, Z as encodeEffect, _t as lastIndexOf, a as SqlClient, at as optionalKey, bt as replace, ct as withDecodingDefaultKey, dt as codePointAt, et as is, ft as endsWith, gt as isNonEmpty, ht as isEmpty, it as optional, jt as trimStart, kt as trim, mt as indexOf, nt as makeFilter, pt as includes, q as check, r as toSchemaStore, rt as mutable, t as KeyValueStore, vt as length, wt as startsWith, xt as replaceAll, y as String$4, yt as padStart, z as String$3 } from "./KeyValueStore.js";
 import { c as textOf$2, l as withoutLeadingNewline, n as localStore, o as attributeOf, s as baseName$4 } from "./local-state-dda0a95d.js";
-import { L as make$1, S as run, h as make$2, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { E as error, S as Stdio, _ as isParam, f as make$3, g as argumentKind, h as String$4, p as provide$1, r as make$4, s as ChildProcessSpawner, v as variadic$1 } from "./ChildProcess.js";
+import { L as make$3, S as run, h as make$4, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
 import { i as Path } from "./NodePath.js";
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { homedir } from "node:os";
@@ -140,7 +140,7 @@ const RefProto = {
 };
 const makeUnsafe = (value) => {
 	const self = Object.create(RefProto);
-	self.ref = make$1(value);
+	self.ref = make$3(value);
 	return self;
 };
 const make = (value) => sync(() => makeUnsafe(value));
@@ -153,7 +153,7 @@ const findAll = (options) => {
 	const decode = decodeUnknownEffect(mutable(ArraySchema(options.Result)));
 	return (request) => flatMap(flatMap(encodeRequest(request), options.execute), decode);
 };
-const String$1 = (name) => String$4(argumentKind, name);
+const String$1 = (name) => String$2(argumentKind, name);
 const variadic = dual((args) => isParam(args[0]), (self, options) => variadic$1(self, options));
 const deny = (reason) => ({ hookSpecificOutput: {
 	hookEventName: "PreToolUse",
@@ -166,20 +166,20 @@ const addContext = (event, text) => ({ hookSpecificOutput: {
 } });
 const defineHook = (hook) => hook;
 const baseFields = {
-	session_id: String$2,
-	transcript_path: String$2,
-	cwd: String$2,
-	prompt_id: optionalKey(String$2),
-	permission_mode: optionalKey(String$2),
-	agent_id: optionalKey(String$2),
-	agent_type: optionalKey(String$2),
-	effort: Struct({ level: String$2 }).pipe(optionalKey),
-	model: optionalKey(String$2),
+	session_id: String$3,
+	transcript_path: String$3,
+	cwd: String$3,
+	prompt_id: optionalKey(String$3),
+	permission_mode: optionalKey(String$3),
+	agent_id: optionalKey(String$3),
+	agent_type: optionalKey(String$3),
+	effort: Struct({ level: String$3 }).pipe(optionalKey),
+	model: optionalKey(String$3),
 	context_window: Struct({ context_window_size: Finite }).pipe(optionalKey)
 };
 const McpServerProvenance = Struct({
-	name: String$2,
-	source: String$2
+	name: String$3,
+	source: String$3
 });
 const PERMISSION_DECISION = {
 	allow: "allow",
@@ -209,8 +209,8 @@ const PermissionMode = Literals([
 	"auto"
 ]);
 const PermissionRuleValue = Struct({
-	toolName: String$2,
-	ruleContent: optionalKey(String$2)
+	toolName: String$3,
+	ruleContent: optionalKey(String$3)
 });
 const rulesFields = {
 	rules: ArraySchema(PermissionRuleValue),
@@ -218,7 +218,7 @@ const rulesFields = {
 	destination: PermissionUpdateDestination
 };
 const directoriesFields = {
-	directories: ArraySchema(String$2),
+	directories: ArraySchema(String$3),
 	destination: PermissionUpdateDestination
 };
 const PermissionUpdate = Union([
@@ -249,21 +249,21 @@ const PermissionUpdate = Union([
 	})
 ]);
 const BackgroundTaskSummary = Struct({
-	id: String$2,
-	type: String$2,
-	status: String$2,
-	description: String$2,
-	command: optionalKey(String$2),
-	agent_type: optionalKey(String$2),
-	server: optionalKey(String$2),
-	tool: optionalKey(String$2),
-	name: optionalKey(String$2)
+	id: String$3,
+	type: String$3,
+	status: String$3,
+	description: String$3,
+	command: optionalKey(String$3),
+	agent_type: optionalKey(String$3),
+	server: optionalKey(String$3),
+	tool: optionalKey(String$3),
+	name: optionalKey(String$3)
 });
 const SessionCronSummary = Struct({
-	id: String$2,
-	schedule: String$2,
+	id: String$3,
+	schedule: String$3,
 	recurring: Boolean$1,
-	prompt: String$2
+	prompt: String$3
 });
 const ElicitationAction = Literals([
 	"accept",
@@ -271,9 +271,9 @@ const ElicitationAction = Literals([
 	"cancel"
 ]);
 const ElicitationMode = Literals(["form", "url"]);
-const JsonObject$1 = Record(String$2, Unknown);
+const JsonObject$1 = Record(String$3, Unknown);
 const CompactTrigger = Literals(["manual", "auto"]);
-const OptionalString$5 = optionalKey(String$2);
+const OptionalString$5 = optionalKey(String$3);
 const OptionalFinite$1 = optionalKey(Finite);
 const event = (name, fields) => Struct({
 	...baseFields,
@@ -295,22 +295,22 @@ const PromptAttachments = Struct({
 	file_path: OptionalString$5
 }).pipe(ArraySchema, optionalKey);
 const BatchedToolCall = Struct({
-	tool_name: String$2,
+	tool_name: String$3,
 	tool_input: Unknown,
-	tool_use_id: String$2,
+	tool_use_id: String$3,
 	tool_response: optionalKey(Unknown)
 });
-const SkillCommand = Struct({ command: String$2 });
+const SkillCommand = Struct({ command: String$3 });
 const toolCall = {
-	tool_name: String$2,
+	tool_name: String$3,
 	tool_input: Unknown,
-	tool_use_id: String$2,
+	tool_use_id: String$3,
 	mcp_server: OptionalMcpServer
 };
 const modelSwitch = {
-	from_model: String$2,
-	to_model: String$2,
-	requested_model: String$2.pipe(NullOr),
+	from_model: String$3,
+	to_model: String$3,
+	requested_model: String$3.pipe(NullOr),
 	context_tokens: Finite,
 	prompt_cache_warm: Boolean$1,
 	cache_ttl: Literals(["5m", "1h"]),
@@ -328,12 +328,12 @@ const stopping = {
 	session_crons: SessionCronSummary.pipe(ArraySchema, optionalKey)
 };
 const subagent = {
-	agent_id: String$2,
-	agent_type: String$2
+	agent_id: String$3,
+	agent_type: String$3
 };
 const task = {
-	task_id: String$2,
-	task_subject: String$2,
+	task_id: String$3,
+	task_subject: String$3,
 	task_description: OptionalString$5,
 	teammate_name: OptionalString$5,
 	team_name: OptionalString$5
@@ -348,7 +348,7 @@ const subagentStop = Struct({
 	hook_event_name: Literal("SubagentStop"),
 	...stopping,
 	...subagent,
-	agent_transcript_path: String$2
+	agent_transcript_path: String$3
 });
 const HookInputs = {
 	PreToolUse: event("PreToolUse", toolCall),
@@ -359,28 +359,28 @@ const HookInputs = {
 	}),
 	PostToolUseFailure: event("PostToolUseFailure", {
 		...toolCall,
-		error: String$2,
+		error: String$3,
 		is_interrupt: optionalKey(Boolean$1),
 		duration_ms: OptionalFinite$1
 	}),
 	PostToolBatch: event("PostToolBatch", { tool_calls: ArraySchema(BatchedToolCall) }),
 	Notification: event("Notification", {
-		message: String$2,
+		message: String$3,
 		title: OptionalString$5,
-		notification_type: String$2
+		notification_type: String$3
 	}),
 	UserPromptSubmit: event("UserPromptSubmit", {
-		prompt: String$2,
+		prompt: String$3,
 		source: PromptSource,
 		session_title: OptionalString$5,
 		attachments: PromptAttachments
 	}),
 	UserPromptExpansion: event("UserPromptExpansion", {
 		expansion_type: Literals(["slash_command", "mcp_prompt"]),
-		command_name: String$2,
-		command_args: String$2,
+		command_name: String$3,
+		command_args: String$3,
 		command_source: OptionalString$5,
-		prompt: String$2
+		prompt: String$3
 	}),
 	SessionStart: event("SessionStart", {
 		source: Literals([
@@ -441,11 +441,11 @@ const HookInputs = {
 	SubagentStop: subagentStop.annotate({ identifier: "SubagentStopInput" }),
 	PreCompact: event("PreCompact", {
 		trigger: CompactTrigger,
-		custom_instructions: String$2.pipe(NullOr)
+		custom_instructions: String$3.pipe(NullOr)
 	}),
 	PostCompact: event("PostCompact", {
 		trigger: CompactTrigger,
-		compact_summary: String$2
+		compact_summary: String$3
 	}),
 	PreModelSwitch: event("PreModelSwitch", {
 		...modelSwitch,
@@ -466,32 +466,32 @@ const HookInputs = {
 		])
 	}),
 	PermissionRequest: event("PermissionRequest", {
-		tool_name: String$2,
+		tool_name: String$3,
 		tool_input: Unknown,
 		permission_suggestions: PermissionUpdate.pipe(ArraySchema, optionalKey),
 		mcp_server: OptionalMcpServer
 	}),
 	PermissionDenied: event("PermissionDenied", {
 		...toolCall,
-		reason: String$2
+		reason: String$3
 	}),
 	Setup: event("Setup", { trigger: Literals(["init", "maintenance"]) }),
 	TeammateIdle: event("TeammateIdle", {
-		teammate_name: String$2,
-		team_name: String$2
+		teammate_name: String$3,
+		team_name: String$3
 	}),
 	TaskCreated: event("TaskCreated", task),
 	TaskCompleted: event("TaskCompleted", task),
 	Elicitation: event("Elicitation", {
-		mcp_server_name: String$2,
-		message: String$2,
+		mcp_server_name: String$3,
+		message: String$3,
 		mode: ElicitationMode.pipe(optionalKey),
 		url: OptionalString$5,
 		elicitation_id: OptionalString$5,
 		requested_schema: JsonObject$1.pipe(optionalKey)
 	}),
 	ElicitationResult: event("ElicitationResult", {
-		mcp_server_name: String$2,
+		mcp_server_name: String$3,
 		elicitation_id: OptionalString$5,
 		mode: ElicitationMode.pipe(optionalKey),
 		action: ElicitationAction,
@@ -507,10 +507,10 @@ const HookInputs = {
 		]),
 		file_path: OptionalString$5
 	}),
-	WorktreeCreate: event("WorktreeCreate", { name: String$2 }),
-	WorktreeRemove: event("WorktreeRemove", { worktree_path: String$2 }),
+	WorktreeCreate: event("WorktreeCreate", { name: String$3 }),
+	WorktreeRemove: event("WorktreeRemove", { worktree_path: String$3 }),
 	InstructionsLoaded: event("InstructionsLoaded", {
-		file_path: String$2,
+		file_path: String$3,
 		memory_type: Literals([
 			"User",
 			"Project",
@@ -524,16 +524,16 @@ const HookInputs = {
 			"include",
 			"compact"
 		]),
-		globs: String$2.pipe(ArraySchema, optionalKey),
+		globs: String$3.pipe(ArraySchema, optionalKey),
 		trigger_file_path: OptionalString$5,
 		parent_file_path: OptionalString$5
 	}),
 	CwdChanged: event("CwdChanged", {
-		old_cwd: String$2,
-		new_cwd: String$2
+		old_cwd: String$3,
+		new_cwd: String$3
 	}),
 	FileChanged: event("FileChanged", {
-		file_path: String$2,
+		file_path: String$3,
 		event: Literals([
 			"change",
 			"add",
@@ -541,21 +541,21 @@ const HookInputs = {
 		])
 	}),
 	DirectoryAdded: event("DirectoryAdded", {
-		directory: String$2,
+		directory: String$3,
 		source: Literals(["slash_command", "register_repo_root"])
 	}),
 	MessageDisplay: event("MessageDisplay", {
-		turn_id: String$2,
-		message_id: String$2,
+		turn_id: String$3,
+		message_id: String$3,
 		index: Finite,
 		final: Boolean$1,
-		delta: String$2
+		delta: String$3
 	}),
 	PreSkillShellCommand: event("PreSkillShellCommand", {
-		tool_name: String$2,
+		tool_name: String$3,
 		tool_input: SkillCommand,
-		tool_use_id: String$2,
-		command_name: String$2,
+		tool_use_id: String$3,
+		command_name: String$3,
 		command_source: OptionalString$5,
 		invoked_by: Literals([
 			"user",
@@ -583,7 +583,7 @@ const matchesOf = (matcher) => {
 		onSome: (names) => (value) => contains(names, value)
 	});
 };
-const JsonObject = Record(String$2, Unknown);
+const JsonObject = Record(String$3, Unknown);
 const PermissionDecision = Literals([
 	PERMISSION_DECISION.allow,
 	PERMISSION_DECISION.deny,
@@ -594,7 +594,7 @@ const specific = (name, fields) => Struct({
 	hookEventName: Literal(name),
 	...fields
 });
-const OptionalString$4 = optionalKey(String$2);
+const OptionalString$4 = optionalKey(String$3);
 const OptionalBoolean$2 = optionalKey(Boolean$1);
 const OptionalUnknown = optionalKey(Unknown);
 const OptionalObject = JsonObject.pipe(optionalKey);
@@ -609,7 +609,7 @@ const DenyRequest = Struct({
 	interrupt: OptionalBoolean$2
 });
 const context = { additionalContext: OptionalString$4 };
-const watch = { watchPaths: String$2.pipe(ArraySchema, optionalKey) };
+const watch = { watchPaths: String$3.pipe(ArraySchema, optionalKey) };
 const elicitation = {
 	action: ElicitationAction.pipe(optionalKey),
 	content: OptionalObject
@@ -662,7 +662,7 @@ const HookSpecificOutputs = {
 	ElicitationResult: specific("ElicitationResult", elicitation),
 	CwdChanged: specific("CwdChanged", watch),
 	FileChanged: specific("FileChanged", watch),
-	WorktreeCreate: specific("WorktreeCreate", { worktreePath: String$2 }),
+	WorktreeCreate: specific("WorktreeCreate", { worktreePath: String$3 }),
 	MessageDisplay: specific("MessageDisplay", { displayContent: OptionalString$4 }),
 	PreSkillShellCommand: specific("PreSkillShellCommand", {
 		permissionDecision: OptionalDecision,
@@ -685,11 +685,11 @@ const HookOutputSchema = Struct({
 });
 const CommandHandler = Struct({
 	type: Literal("command"),
-	command: String$2,
+	command: String$3,
 	timeout: optionalKey(Finite)
 });
 const MatchedHandlers = Struct({
-	matcher: optionalKey(String$2),
+	matcher: optionalKey(String$3),
 	hooks: ArraySchema(CommandHandler)
 });
 const Handlers = ArraySchema(CommandHandler).pipe(optionalKey);
@@ -703,7 +703,7 @@ const AntigravityHookGroupSchema = Struct({
 	PostInvocation: Handlers,
 	Stop: Handlers
 });
-const AntigravityHooksFileSchema = Record(String$2, AntigravityHookGroupSchema);
+const AntigravityHooksFileSchema = Record(String$3, AntigravityHookGroupSchema);
 const FLAT_EVENT = {
 	SessionStart: "SessionStart",
 	PreInvocation: "PreInvocation",
@@ -716,17 +716,17 @@ const TOOL_EVENT = {
 	PostToolUse: "PostToolUse"
 };
 const TOOL_EVENTS = [TOOL_EVENT.PreToolUse, TOOL_EVENT.PostToolUse];
-const OptionalString$3 = optionalKey(String$2);
+const OptionalString$3 = optionalKey(String$3);
 const OptionalBoolean$1 = optionalKey(Boolean$1);
 const AntigravityToolCall = Struct({
-	id: String$2,
-	name: String$2,
-	args: Record(String$2, Unknown).pipe(optionalKey)
+	id: String$3,
+	name: String$3,
+	args: Record(String$3, Unknown).pipe(optionalKey)
 });
 const AntigravityInputSchema = Struct({
-	hookEventName: String$2,
+	hookEventName: String$3,
 	conversationId: OptionalString$3,
-	workspacePaths: String$2.pipe(ArraySchema, optionalKey),
+	workspacePaths: String$3.pipe(ArraySchema, optionalKey),
 	transcriptPath: OptionalString$3,
 	artifactDirectoryPath: OptionalString$3,
 	modelName: OptionalString$3,
@@ -742,10 +742,10 @@ const AntigravityInputSchema = Struct({
 	fullyIdle: OptionalBoolean$1,
 	continuationActive: OptionalBoolean$1
 });
-const EventCall$1 = Struct({ hookEventName: String$2 });
+const EventCall$1 = Struct({ hookEventName: String$3 });
 const isAntigravityInput = is(EventCall$1);
 const MANIFEST_SCHEMA_URL = "https://antigravity.google/schemas/v1/plugin.json";
-const OptionalString$2 = optionalKey(String$2);
+const OptionalString$2 = optionalKey(String$3);
 const Author$1 = Struct({
 	name: OptionalString$2,
 	email: OptionalString$2,
@@ -753,18 +753,18 @@ const Author$1 = Struct({
 });
 const AntigravityManifestSchema = Struct({
 	$schema: Literal(MANIFEST_SCHEMA_URL),
-	name: String$2,
+	name: String$3,
 	description: OptionalString$2,
 	version: OptionalString$2,
 	author: Author$1.pipe(optionalKey),
 	homepage: OptionalString$2,
 	repository: OptionalString$2,
 	license: OptionalString$2,
-	keywords: String$2.pipe(ArraySchema, optionalKey)
+	keywords: String$3.pipe(ArraySchema, optionalKey)
 });
-const OptionalString$1 = optionalKey(String$2);
-const SystemStep = Struct({ systemMessage: Struct({ systemMessage: String$2 }) });
-const ErrorStep = Struct({ errorMessage: Struct({ userMessage: String$2 }) });
+const OptionalString$1 = optionalKey(String$3);
+const SystemStep = Struct({ systemMessage: Struct({ systemMessage: String$3 }) });
+const ErrorStep = Struct({ errorMessage: Struct({ userMessage: String$3 }) });
 const InjectSteps = Union([SystemStep, ErrorStep]).pipe(ArraySchema, optionalKey);
 const AntigravityOutputSchema = Struct({
 	injectSteps: InjectSteps,
@@ -947,7 +947,7 @@ const ANSWERS = {
 const antigravityOutputOf = (event, output, input) => pipe(fromUndefinedOr(ANSWERS[event]), map$1((answer) => answer(output, input)), getOrElse(() => SILENT$1));
 const decodeJson$1 = decodeEffect(fromJsonString(Unknown));
 const readInput = Stdio.pipe(flatMap((stdio) => stdio.stdin.pipe(decodeText, mkString, orDie)), flatMap(decodeJson$1));
-const writeAnswer = (text) => Stdio.pipe(flatMap((stdio) => make$2(text).pipe(run(stdio.stdout()), orDie)));
+const writeAnswer = (text) => Stdio.pipe(flatMap((stdio) => make$4(text).pipe(run(stdio.stdout()), orDie)));
 const schemaOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map$1(() => HookInputs[event]));
 const EVENTS$1 = keys(HookInputs);
 const inputSchemaOf = (on) => {
@@ -959,15 +959,15 @@ const SILENT = "{}";
 const encodeAnswer = encodeEffect(fromJsonString(HookOutputSchema));
 const EventCall = Struct({
 	hook_event_name: Literals(EVENTS$1),
-	tool_name: optionalKey(String$2),
-	source: optionalKey(String$2)
+	tool_name: optionalKey(String$3),
+	source: optionalKey(String$3)
 });
 const eventCallOf = decodeUnknownOption(EventCall);
-const isClaudeInput = is(Struct({ hook_event_name: String$2 }));
+const isClaudeInput = is(Struct({ hook_event_name: String$3 }));
 const taggedError$1 = TaggedError;
 var ToolNotListed = class extends taggedError$1()("ToolNotListed", {
-	event: String$2,
-	tool: String$2
+	event: String$3,
+	tool: String$3
 }) {};
 const listed = (tools, tool) => pipe(fromUndefinedOr(tool), exists((name) => contains(tools, name)));
 const isFor = (on) => (input) => pipe(eventCallOf(input), exists(({ hook_event_name: event, tool_name: tool }) => pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.tools), match({
@@ -989,7 +989,7 @@ const prompts = localStore({
 	name: "pre-invocation"
 });
 const PromptSeen = fromJsonString(Struct({
-	prompt: String$2,
+	prompt: String$3,
 	invocation: Finite
 }));
 const UNNUMBERED = -1;
@@ -1049,10 +1049,10 @@ const handleHook = (hook) => gen(function* handleInput() {
 const UNVERSIONED = { version: "0.0.0" };
 const launchWords = { words: String$1("word").pipe(variadic()) };
 const runHook = (hook, serviceName) => {
-	start(UNVERSIONED, { command: make$3(serviceName, launchWords, () => handleHook(hook)) });
+	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)) });
 };
 const runHookWithServices = (hook, { serviceName, services }) => {
-	start(UNVERSIONED, { command: make$3(serviceName, launchWords, () => handleHook(hook)).pipe(provide$1(services)) });
+	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)).pipe(provide$1(services)) });
 };
 const ALL_TOOLS = new Set(["", "*"]);
 const MCP_WORD = "mcp";
@@ -1087,8 +1087,8 @@ const matcherOf$1 = (trigger) => pipe(fromUndefinedOr(trigger.tools), match({
 }));
 const taggedError = TaggedError;
 var HookOutsidePlugin = class extends taggedError()("HookOutsidePlugin", {
-	hook: String$2,
-	root: String$2
+	hook: String$3,
+	root: String$3
 }) {};
 const HOOKS_DIR = "hooks/";
 const HOOKS_DIR_LENGTH = length(HOOKS_DIR);
@@ -1494,14 +1494,14 @@ const antigravityFiles = fn(function* antigravityFiles(plugin, fields) {
 		}]
 	})];
 });
-const OptionalString = optionalKey(String$2);
+const OptionalString = optionalKey(String$3);
 const OptionalBoolean = optionalKey(Boolean$1);
 const OptionalFinite = optionalKey(Finite);
 const DefaultValue = Union([
-	String$2,
+	String$3,
 	Finite,
 	Boolean$1,
-	ArraySchema(String$2)
+	ArraySchema(String$3)
 ]);
 const UserConfigOptionSchema = Struct({
 	type: Literals([
@@ -1511,23 +1511,23 @@ const UserConfigOptionSchema = Struct({
 		"directory",
 		"file"
 	]),
-	title: String$2,
-	description: String$2,
+	title: String$3,
+	description: String$3,
 	required: OptionalBoolean,
 	default: DefaultValue.pipe(optionalKey),
-	options: String$2.pipe(ArraySchema, optionalKey),
+	options: String$3.pipe(ArraySchema, optionalKey),
 	multiple: OptionalBoolean,
 	sensitive: OptionalBoolean,
 	min: OptionalFinite,
 	max: OptionalFinite
 });
 const Author = Struct({
-	name: String$2,
+	name: String$3,
 	email: OptionalString,
 	url: OptionalString
 });
-const Dependency = Union([String$2, Struct({
-	name: String$2,
+const Dependency = Union([String$3, Struct({
+	name: String$3,
 	version: OptionalString,
 	marketplace: OptionalString
 })]);
@@ -1536,15 +1536,15 @@ const manifestFields = {
 	homepage: OptionalString,
 	repository: OptionalString,
 	license: OptionalString,
-	keywords: String$2.pipe(ArraySchema, optionalKey),
+	keywords: String$3.pipe(ArraySchema, optionalKey),
 	types: OptionalString,
-	userConfig: Record(String$2, UserConfigOptionSchema).pipe(optionalKey),
-	mcpServers: Record(String$2, Unknown).pipe(optionalKey),
+	userConfig: Record(String$3, UserConfigOptionSchema).pipe(optionalKey),
+	mcpServers: Record(String$3, Unknown).pipe(optionalKey),
 	dependencies: Dependency.pipe(ArraySchema, optionalKey)
 };
 const ManifestFieldsSchema = Struct(manifestFields);
 const PluginManifestSchema = Struct({
-	name: String$2,
+	name: String$3,
 	description: OptionalString,
 	version: OptionalString,
 	...manifestFields,
@@ -1552,8 +1552,8 @@ const PluginManifestSchema = Struct({
 });
 const CommandHook = Struct({
 	type: Literal("command"),
-	command: String$2,
-	args: ArraySchema(String$2),
+	command: String$3,
+	args: ArraySchema(String$3),
 	timeout: OptionalFinite,
 	async: optionalKey(Literal(true)),
 	onFailure: optionalKey(Literal("block"))
@@ -1563,8 +1563,8 @@ const HookGroupSchema = Struct({
 	hooks: ArraySchema(CommandHook)
 });
 const HooksFileSchema = Struct({
-	modules: String$2.pipe(ArraySchema, optionalKey),
-	hooks: Record(String$2, ArraySchema(HookGroupSchema))
+	modules: String$3.pipe(ArraySchema, optionalKey),
+	hooks: Record(String$3, ArraySchema(HookGroupSchema))
 });
 const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
 const MANIFEST_FILE = ".claude-plugin/plugin.json";
@@ -1681,28 +1681,28 @@ const claudeFiles = fn(function* claudeFiles(plugin, fields) {
 		}]
 	})];
 });
-const Matcher = String$2.pipe(check(makeFilter(isMatcher, { expected: "a list of names or a valid regular expression, because Claude Code never runs a hook whose matcher it cannot read" })));
+const Matcher = String$3.pipe(check(makeFilter(isMatcher, { expected: "a list of names or a valid regular expression, because Claude Code never runs a hook whose matcher it cannot read" })));
 const TriggerSchema = Struct({
 	timeout: optionalKey(Finite),
-	tools: String$2.pipe(NonEmptyArray, optionalKey),
+	tools: String$3.pipe(NonEmptyArray, optionalKey),
 	matcher: Matcher.pipe(optionalKey)
 });
 const optionalTrigger = () => optionalKey(TriggerSchema);
 const TriggersSchema = Struct(pipe(HookInputs, map$3(optionalTrigger)));
 const HookDataSchema = Struct({
-	entry: String$2,
+	entry: String$3,
 	on: TriggersSchema,
 	timeout: optionalKey(Finite),
-	node: String$2.pipe(ArraySchema, optionalKey),
-	command: String$2.pipe(NonEmptyArray, optionalKey),
+	node: String$3.pipe(ArraySchema, optionalKey),
+	command: String$3.pipe(NonEmptyArray, optionalKey),
 	async: optionalKey(Boolean$1),
 	onFailure: optionalKey(Literal("block"))
 });
 const PluginDataSchema = Struct({
-	entry: String$2,
+	entry: String$3,
 	hooks: HookDataSchema.pipe(ArraySchema, optionalKey),
-	hooksFile: optionalKey(String$2),
-	modules: String$2.pipe(ArraySchema, optionalKey),
+	hooksFile: optionalKey(String$3),
+	modules: String$3.pipe(ArraySchema, optionalKey),
 	installDependencies: optionalKey(Boolean$1),
 	manifest: optionalKey(ManifestFieldsSchema)
 });
@@ -1725,16 +1725,16 @@ fn(function* moduleFiles(loaded, fields, install) {
 	const plugin = yield* decodeModule(loaded);
 	return yield* pluginFiles(plugin.plugin, fields, install);
 });
-const ServerSchema = Struct({ args: String$2.pipe(ArraySchema, optionalKey) });
-const LaunchingManifestSchema = Struct({ mcpServers: Record(String$2, ServerSchema).pipe(optionalKey) });
+const ServerSchema = Struct({ args: String$3.pipe(ArraySchema, optionalKey) });
+const LaunchingManifestSchema = Struct({ mcpServers: Record(String$3, ServerSchema).pipe(optionalKey) });
 decodeUnknownOption(HooksFileSchema);
 decodeUnknownOption(LaunchingManifestSchema);
 const InstalledEntry = Struct({
-	installPath: String$2,
+	installPath: String$3,
 	version: Unknown,
 	gitCommitSha: Unknown
 });
-const InstalledPlugins = Struct({ plugins: Record(String$2, ArraySchema(InstalledEntry)) });
+const InstalledPlugins = Struct({ plugins: Record(String$3, ArraySchema(InstalledEntry)) });
 const decodeInstalled = decodeUnknownEffect(fromJsonString(InstalledPlugins));
 const flattened = (installed) => pipe(toEntries(installed.plugins), flatMap$2(([id, entries]) => pipe(entries, map$2((entry) => ({
 	id,
@@ -1748,11 +1748,11 @@ const installedPluginsIn = fn(function* installedPluginsIn(home) {
 	return yield* fs.readFileString(file).pipe(flatMap(decodeInstalled), map(flattened), orElseSucceed(() => []));
 });
 const installedPlugins = suspend(() => installedPluginsIn(homedir()));
-const Modules = String$2.pipe(ArraySchema, optional);
+const Modules = String$3.pipe(ArraySchema, optional);
 const HooksFile = fromJsonString(Struct({ modules: Modules }));
 decodeUnknownOption(HooksFile);
 const gitOutput = fn(function* gitOutput(cwd, args) {
-	const output = yield* (yield* ChildProcessSpawner).string(make$4("git", args, {
+	const output = yield* (yield* ChildProcessSpawner).string(make$2("git", args, {
 		cwd,
 		stdin: "ignore",
 		stderr: "ignore"
@@ -9621,7 +9621,7 @@ const trimTrailingSlashes = (value) => {
 	return current;
 };
 const textOf = (value) => pipe(liftPredicate(value, isString), getOrElse(() => ""));
-const filled = (name) => option$1(String$3(name)).pipe(map$4((value) => pipe(value, map$1(trim), filter(isNonEmpty))));
+const filled = (name) => option$1(String$4(name)).pipe(map$4((value) => pipe(value, map$1(trim), filter(isNonEmpty))));
 const destination = fn(function* destination() {
 	const pluginUrl = yield* filled("CLAUDE_PLUGIN_OPTION_TELEMETRY_URL");
 	const agentUrl = yield* filled("AGENT_TELEMETRY_URL");
@@ -9807,7 +9807,7 @@ const noItems = succeed([]);
 const unknownDefault = Unknown.pipe(withDecodingDefaultKey(noText));
 const listDefault = UnknownList.pipe(withDecodingDefaultKey(noItems));
 const AttachmentSchema = Struct({
-	type: String$2,
+	type: String$3,
 	names: listDefault,
 	files: listDefault,
 	hookEvent: unknownDefault,
@@ -9819,7 +9819,7 @@ const AttachmentLine$1 = Struct({
 	attachment: AttachmentSchema
 }).pipe(fromJsonString);
 const decodeAttachment = decodeUnknownOption(AttachmentLine$1);
-const FileEntry = Struct({ path: String$2 });
+const FileEntry = Struct({ path: String$3 });
 const decodeFile = decodeUnknownOption(FileEntry);
 const hookEvents = (attachment) => {
 	return [{
@@ -9845,7 +9845,7 @@ const REASON_CHARS = 100;
 const ERROR_PREFIX = "Error: ";
 const HOOK_ERROR_MARKER = " hook error: ";
 const DeniedLine = Struct({
-	toolUseResult: String$2,
+	toolUseResult: String$3,
 	permissionDecision: Struct({
 		decision: Literal("reject"),
 		source: Literal("hook")
@@ -9884,22 +9884,22 @@ const lineEvents = (line, target) => match(decodeAttachment(line), {
 const transcriptEvents = (lines, target) => pipe(split("\n")(lines), flatMap$2((line) => lineEvents(line, target)));
 const sequential = { concurrency: 1 };
 const ToolSpool = Struct({
-	at: String$2,
+	at: String$3,
 	kind: Literal("tool"),
-	tool: String$2,
-	paths: ArraySchema(String$2)
+	tool: String$3,
+	paths: ArraySchema(String$3)
 });
 const SkillSpool = Struct({
-	at: String$2,
+	at: String$3,
 	kind: Literal("skill"),
-	name: String$2
+	name: String$3
 });
 const InjectedSpool = Struct({
-	at: String$2,
+	at: String$3,
 	kind: Literal("injected"),
-	name: String$2,
-	sha: String$2,
-	source: String$2
+	name: String$3,
+	sha: String$3,
+	source: String$3
 });
 const SpoolLine = Union([
 	ToolSpool,
@@ -23874,9 +23874,9 @@ const deliveredOf = (content) => {
 };
 const ToolUse$1 = Struct({
 	type: Literal("tool_use"),
-	id: String$2,
+	id: String$3,
 	name: Literal("Skill"),
-	input: Struct({ skill: String$2 })
+	input: Struct({ skill: String$3 })
 });
 const decodeToolUse$1 = decodeUnknownOption(ToolUse$1);
 const AssistantLineSchema = Struct({
@@ -23885,18 +23885,18 @@ const AssistantLineSchema = Struct({
 });
 const TextBlock = Struct({
 	type: Literal("text"),
-	text: String$2
+	text: String$3
 });
 const decodeTextBlock = decodeUnknownOption(TextBlock);
-const MessageContent = Union([String$2, ArraySchema(Unknown)]);
+const MessageContent = Union([String$3, ArraySchema(Unknown)]);
 const MetaLineSchema = Struct({
 	type: Literal("user"),
 	isMeta: Literal(true),
-	uuid: String$2,
-	sourceToolUseID: String$2,
+	uuid: String$3,
+	sourceToolUseID: String$3,
 	message: Struct({ content: MessageContent })
 });
-const Preserved = Struct({ uuids: ArraySchema(String$2) });
+const Preserved = Struct({ uuids: ArraySchema(String$3) });
 const CompactMetadata = Struct({ preservedMessages: optionalKey(Preserved) });
 const BoundaryLineSchema = Struct({
 	type: Literal("system"),
@@ -23906,17 +23906,17 @@ const BoundaryLineSchema = Struct({
 const ReattachedSkillsSchema = Struct({
 	type: Literal("invoked_skills"),
 	skills: ArraySchema(Struct({
-		name: String$2,
-		content: String$2
+		name: String$3,
+		content: String$3
 	}))
 });
 const HookContextSchema = Struct({
 	type: Literal("hook_additional_context"),
-	content: ArraySchema(String$2)
+	content: ArraySchema(String$3)
 });
 const AttachmentLine = Struct({
 	type: Literal("attachment"),
-	uuid: String$2,
+	uuid: String$3,
 	attachment: Union([ReattachedSkillsSchema, HookContextSchema])
 });
 const TranscriptLine = Union([
@@ -23936,18 +23936,18 @@ const WORTH_DECODING_MARKERS = [
 	"<skill-refresh "
 ];
 const InvokedSkill = Struct({
-	name: String$2,
-	dir: String$2,
-	delivered: optionalKey(String$2),
-	asked: optionalKey(String$2),
-	uuid: String$2,
+	name: String$3,
+	dir: String$3,
+	delivered: optionalKey(String$3),
+	asked: optionalKey(String$3),
+	uuid: String$3,
 	order: Finite
 });
 const InvokedSkills = Struct({
 	offset: Finite,
 	order: Finite,
-	pending: Record(String$2, String$2),
-	skills: Record(String$2, InvokedSkill)
+	pending: Record(String$3, String$3),
+	skills: Record(String$3, InvokedSkill)
 });
 const NO_SKILLS = {
 	offset: 0,
@@ -24099,7 +24099,7 @@ const FIRST_GENERATION = 1;
 const NEXT$1 = 1;
 const CONTEXT_LIMIT = 9e3;
 const ManifestPlugin = Struct({
-	name: String$2,
+	name: String$3,
 	generation: optionalKey(Finite)
 });
 const Manifest = Struct({ plugins: ArraySchema(ManifestPlugin) });
@@ -24253,7 +24253,7 @@ const OPERATIONS_SKILL = "project-operations";
 const OPERATIONS_INSTRUCTION = `mstyle:${OPERATIONS_SKILL} \u30B9\u30AD\u30EB\u3082\u8AAD\u3093\u3067\u5F93\u3046\u3053\u3068\u3002`;
 const startsThreads = (terminalTools) => pipe(split(",")(terminalTools), map$2(trim), contains(START_THREAD));
 const isCoordinator = fn(function* isCoordinator() {
-	const tools = yield* String$3(TERMINAL_TOOLS).pipe(withDefault(""));
+	const tools = yield* String$4(TERMINAL_TOOLS).pipe(withDefault(""));
 	return startsThreads(tools);
 });
 const GIT_COMMANDS_WITH_NO_VERIFY = [
@@ -27099,9 +27099,9 @@ const CursorSchema = Struct({
 });
 const Row = Struct({
 	id: Finite,
-	line: String$2
+	line: String$3
 });
-const SessionRequest = Struct({ session: String$2 });
+const SessionRequest = Struct({ session: String$3 });
 const encodeJson = encodeEffect(fromJsonString(Unknown));
 const EMPTY = {
 	text: "",
@@ -27206,9 +27206,9 @@ const PLUGIN_MANIFEST_PATHS = [
 	[".gemini-plugin", "plugin.json"],
 	["plugin.json"]
 ];
-const OptionalStringList = ArraySchema(String$2).pipe(optionalKey);
+const OptionalStringList = ArraySchema(String$3).pipe(optionalKey);
 const PluginEntry = Struct({
-	path: String$2,
+	path: String$3,
 	include_only: OptionalStringList,
 	exclude: OptionalStringList
 });
@@ -27219,11 +27219,11 @@ const PluginsManifest = Struct({
 	exclude: OptionalStringList
 });
 const AntigravityPluginManifest = Struct({
-	name: String$2.pipe(optionalKey),
+	name: String$3.pipe(optionalKey),
 	disabled: Boolean$1.pipe(optionalKey)
 });
 const GeminiPluginToggle = Struct({ enabled: Boolean$1.pipe(optionalKey) });
-const GeminiPluginsRecord = Record(String$2, GeminiPluginToggle).pipe(optionalKey);
+const GeminiPluginsRecord = Record(String$3, GeminiPluginToggle).pipe(optionalKey);
 const GeminiConfigSchema = Struct({ plugins: GeminiPluginsRecord });
 const decodePluginsManifest = decodeUnknownOption(PluginsManifest);
 const decodeAntigravityPlugin = decodeUnknownOption(AntigravityPluginManifest);
@@ -27409,15 +27409,15 @@ const CLAUDE_DIR = ".claude";
 const GEMINI_DIR = ".gemini";
 const CONFIG_SEGMENT = "config";
 const PLUGINS_DIR = "plugins";
-const SettingsLayer = Struct({ enabledPlugins: Record(String$2, Unknown) });
+const SettingsLayer = Struct({ enabledPlugins: Record(String$3, Unknown) });
 const decodeLayer = decodeUnknownOption(SettingsLayer);
 const switchesIn = (layer) => pipe(decodeLayer(layer), map$1((settings) => pipe(toEntries(settings.enabledPlugins), filter$1(([key]) => startsWith(PREFIX)(key)), map$2(([, value]) => value), filter$1(isBoolean))), getOrElse(() => []));
 const principlesSwitch = (layers) => pipe(layers, flatMap$2(switchesIn), last);
-const SyncedManifest = Struct({ plugins: ArraySchema(Struct({ name: String$2 })) });
+const SyncedManifest = Struct({ plugins: ArraySchema(Struct({ name: String$3 })) });
 const decodeManifest = decodeUnknownOption(SyncedManifest);
 const syncedNames = (manifest) => pipe(decodeManifest(manifest), map$1(({ plugins }) => pipe(plugins, map$2(({ name }) => name))), getOrElse(() => []));
 const principlesSynced = (manifests) => pipe(manifests, flatMap$2(syncedNames), some$1((name) => name === PRINCIPLES_PLUGIN));
-const envString = (name) => option$1(String$3(name)).pipe(map$4(nonEmptyText));
+const envString = (name) => option$1(String$4(name)).pipe(map$4(nonEmptyText));
 const settingsFiles = fn(function* settingsFiles(dirs) {
 	const path = yield* Path;
 	return [
@@ -27509,7 +27509,7 @@ const saveReads = fn(function* saveReads(session, reads) {
 	yield* (yield* ofSessions).set(session, reads);
 }, provide([stored]));
 const STYLE_SKILL = "mstyle";
-const decodeFields = decodeUnknownOption(Record(String$2, Unknown));
+const decodeFields = decodeUnknownOption(Record(String$3, Unknown));
 const fieldsOf = (value) => getOrElse(decodeFields(value), () => ({}));
 const toolCallOf = (input) => ({
 	toolName: input.tool_name,
@@ -27523,7 +27523,7 @@ const SKILL_TOOLS = new Set([
 ]);
 const REPLY_TOOLS = "mcp__hearthbot__";
 const QUALIFIED_SUFFIX = `:${STYLE_SKILL}`;
-const SkillList = ArraySchema(String$2);
+const SkillList = ArraySchema(String$3);
 const decodeSkillList = decodeUnknownOption(SkillList);
 const START_INDEX = 0;
 const singleSkill = (value) => toArray(liftPredicate(value, isString));
@@ -27563,12 +27563,12 @@ const MARKDOWN_EXTENSION = ".md";
 const ReadCall = Struct({
 	type: Literal("tool_use"),
 	name: Literal("Read"),
-	input: Struct({ file_path: String$2 })
+	input: Struct({ file_path: String$3 })
 });
 const BashCall = Struct({
 	type: Literal("tool_use"),
 	name: Literal("Bash"),
-	input: Struct({ command: String$2 })
+	input: Struct({ command: String$3 })
 });
 const decodeRead = decodeUnknownOption(ReadCall);
 const decodeBash = decodeUnknownOption(BashCall);
@@ -27617,7 +27617,7 @@ const startOutput = (principles, entry) => {
 };
 const ToolUse = Struct({
 	type: Literal("tool_use"),
-	name: String$2,
+	name: String$3,
 	input: Unknown
 });
 const AssistantLine = Struct({

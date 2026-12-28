@@ -1884,7 +1884,11 @@ const Filter = class extends Class {
 	* Whether the parsing process should be aborted after this check has failed.
 	*/
 	aborted;
-	constructor(run, annotations = void 0, aborted = false) {
+	constructor(run, annotations = void 0, 
+	/**
+	* Whether the parsing process should be aborted after this check has failed.
+	*/
+	aborted = false) {
 		super();
 		this.run = run;
 		this.annotations = annotations;
@@ -2732,7 +2736,7 @@ function isStringTree(u) {
 	return isTree(u, isStringTreeLeaf);
 }
 /** @internal */
-const unknownToStringTree = /*#__PURE__*/ new Link(/* @__PURE__ */ new Declaration([], () => (input, ast, options) => isStringTree(input) ? sameExit : fail(new InvalidType(ast, input, options)), {
+const unknownToStringTree = /*#__PURE__*/ new Link(/*#__PURE__*/ new Declaration([], () => (input, ast, options) => isStringTree(input) ? sameExit : fail(new InvalidType(ast, input, options)), {
 	expected: "StringTree",
 	toCodecStringTree: () => void 0
 }), /*#__PURE__*/ passthrough());

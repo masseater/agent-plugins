@@ -101,8 +101,8 @@ const empty = () => {
 const get = /*#__PURE__*/ dual(2, (self, key) => {
 	if (self.backing.has(key)) return some(self.backing.get(key));
 	else if (isSimpleKey(key)) return none();
-	const hash$2 = hash(key);
-	const bucket = self.buckets.get(hash$2);
+	const hash$3 = hash(key);
+	const bucket = self.buckets.get(hash$3);
 	if (bucket === void 0) return none();
 	return getFromBucket(self, bucket, key);
 });
@@ -253,8 +253,8 @@ const remove = /*#__PURE__*/ dual(2, (self, key_) => {
 		self.backing.delete(key_);
 		return self;
 	}
-	const hash$1 = hash(key_);
-	const bucket = self.buckets.get(hash$1);
+	const hash$2 = hash(key_);
+	const bucket = self.buckets.get(hash$2);
 	if (bucket === void 0) return self;
 	for (let i = 0, len = bucket.length; i < len; i++) {
 		const bkey = bucket[i];
@@ -264,7 +264,7 @@ const remove = /*#__PURE__*/ dual(2, (self, key_) => {
 			break;
 		}
 	}
-	if (bucket.length === 0) self.buckets.delete(hash$1);
+	if (bucket.length === 0) self.buckets.delete(hash$2);
 	return self;
 });
 export { empty, get, has, remove, set };

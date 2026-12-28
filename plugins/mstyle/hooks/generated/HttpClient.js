@@ -1,6 +1,451 @@
-import { $a as Service, $t as useSpan, A as failCause, An as addFinalizer, Bn as TracerTimingEnabled, Ct as repeat, Do as some, F as flatMap, G as fromResult, Ga as match, Ht as tapError$1, It as succeed, Ja as try_, Jt as try_$1, Ka as merge$1, Mi as max, Ni as millis, Qa as Reference, Qt as updateContext, Rt as suspend, Ti as TaggedError, To as none, Ua as isSuccess, Va as isFailure, Wr as filterDisablePropagation, Ws as pipeArguments, Zt as uninterruptibleMask, _s as redact, as as getStackTraceLimit, bn as effect, cs as Class, dn as isSchedule, ds as format, ft as onInterrupt, gr as isTimeoutError, gt as promise, hi as DisablePropagation, ho as fromNullishOr, ic as constTrue, in as withParentSpan, k as fail, kt as runSync, lc as identity, ln as forever, lr as hasInterrupts, ls as NodeInspectSymbol, mn as toStep, mr as isFailReason, no as get, oo as merge, or as fail$1, os as setStackTraceLimit, ot as matchCauseEffect, p as cached, qn as fail$2, qt as tryPromise, rc as constFalse, rn as withFiber, sc as dual, ss as BaseProto, to as empty$2, tt as map, un as fromStep, vi as externalSpan, vo as getOrUndefined, w as contextWith, wt as result, yo as isNone, ys as hasProperty, zn as TracerEnabled, zs as or, zt as sync } from "./PlatformError.js";
-import { Dt as set, Et as retryAfterDelay$1, Mt as fromSetCookie, Ot as setAll, St as isRedactedName, Tt as remove, _t as CurrentRedactedNames$1, bt as fromRecordUnsafe, dn as Clock, dt as fromInput, ft as redactUrl, gt as unwrap, ht as stripSearchAndHash, lt as CurrentRedactedNames, mt as fromBody, pt as setAll$1, ut as empty$3, vt as empty$4, wt as parseRetryAfter$1, yt as fromInput$1 } from "./KeyValueStore.js";
-import { E as suspend$1, O as toReadableStream, c as ensuring, f as fromReadableStream, l as fail$3 } from "./NodeFileSystem.js";
+import { $o as BaseProto, $t as useSpan, A as failCause, Ai as max, An as addFinalizer, Ba as match, Bn as TracerTimingEnabled, Ci as Error$1, Ct as repeat, F as flatMap, Fo as strictEqual, Fs as asEquivalence, G as fromResult, Gs as constFalse, Ha as succeed, Ht as tapError$1, Ia as isFailure, It as succeed$1, Ja as Service, Jt as try_$1, Ks as constTrue, Ls as symbol, Na as fail, Ni as nanos, Pi as seconds, Po as make$6, Ps as pipeArguments, Qi as fromIterable$1, Qo as setStackTraceLimit, Qt as updateContext, Ra as isSuccess, Rs as array, Rt as suspend, So as some, Ua as try_, Us as structure, Va as merge$2, Wr as filterDisablePropagation, Ws as symbol$1, Xa as empty$5, Ys as dual, Za as get$1, Zo as getStackTraceLimit, Zs as identity, Zt as uninterruptibleMask, bn as effect, bo as none, cs as redact$2, dn as isSchedule, do as fromUndefinedOr, es as Class, fa as makeEquivalence, ft as onInterrupt, gr as isTimeoutError, gt as promise, hi as DisablePropagation, in as withParentSpan, ja as makeEquivalence$1, ji as millis, k as fail$1, ks as or, kt as runSync, ln as forever, lr as hasInterrupts, ls as symbolRedactable, mn as toStep, mo as isNone, mr as isFailReason, or as fail$2, ot as matchCauseEffect, p as cached, po as getOrUndefined, qa as Reference, qn as fail$3, qt as tryPromise, rn as withFiber, rs as format, to as merge$1, ts as NodeInspectSymbol, tt as map, un as fromStep, uo as fromNullishOr, us as hasProperty, vi as externalSpan, w as contextWith, wi as TaggedError, wt as result, zn as TracerEnabled, zo as PipeInspectableProto, zt as sync } from "./PlatformError.js";
+import { zt as Clock } from "./KeyValueStore.js";
+import { E as suspend$1, O as toReadableStream, c as ensuring, f as fromReadableStream, l as fail$4 } from "./NodeFileSystem.js";
+import { D as isRedacted, N as toEpochMillis, O as make$7, j as makeUnsafe, k as value, z as makeEquivalence$2 } from "./ChildProcess.js";
+const TypeId$8 = "~effect/http/Cookies";
+const CookieTypeId = "~effect/http/Cookies/Cookie";
+const Proto$5 = {
+	[TypeId$8]: TypeId$8,
+	...BaseProto,
+	toJSON() {
+		return {
+			_id: "effect/Cookies",
+			cookies: this.cookies.map((cookie) => cookie.toJSON())
+		};
+	},
+	pipe() {
+		return pipeArguments(this, arguments);
+	}
+};
+const make$5 = (cookies) => {
+	const self = Object.create(Proto$5);
+	self.cookies = cookies;
+	return self;
+};
+const fromIterable = (cookies) => setAllCookie(empty$4, cookies);
+const fromSetCookie = (headers) => {
+	const arrayHeaders = typeof headers === "string" ? [headers] : headers;
+	const cookies = [];
+	for (const header of arrayHeaders) {
+		const cookie = parseSetCookie(header.trim());
+		if (cookie) cookies.push(cookie);
+	}
+	return fromIterable(cookies);
+};
+const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
+function parseSetCookie(header) {
+	const parts = header.split(";").map((_) => _.trim()).filter((_) => _ !== "");
+	if (parts.length === 0) return;
+	const firstEqual = parts[0].indexOf("=");
+	if (firstEqual === -1) return;
+	const name = parts[0].slice(0, firstEqual).replace(cookieWhitespaceRegExp, "");
+	if (!cookieNameRegExp.test(name)) return;
+	const valueEncoded = parts[0].slice(firstEqual + 1).replace(cookieWhitespaceRegExp, "");
+	const value = tryDecodeURIComponent(valueEncoded);
+	if (parts.length === 1) return Object.assign(Object.create(CookieProto), {
+		name,
+		value,
+		valueEncoded
+	});
+	const options = {};
+	for (let i = 1; i < parts.length; i++) {
+		const part = parts[i];
+		const equalIndex = part.indexOf("=");
+		const key = equalIndex === -1 ? part : part.slice(0, equalIndex).trim();
+		const value = equalIndex === -1 ? void 0 : part.slice(equalIndex + 1).trim();
+		switch (key.toLowerCase()) {
+			case "domain": {
+				if (value === void 0) break;
+				const domain = value.trim().replace(/^\./, "");
+				if (domain) options.domain = domain;
+				break;
+			}
+			case "expires": {
+				if (value === void 0) break;
+				const date = new Date(value);
+				if (!isNaN(date.getTime())) options.expires = date;
+				break;
+			}
+			case "max-age":
+				if (value === void 0 || !maxAgeRegExp.test(value)) break;
+				options.maxAge = seconds(parseInt(value, 10));
+				break;
+			case "path":
+				if (value === void 0) break;
+				if (value[0] === "/") options.path = value;
+				break;
+			case "priority":
+				if (value === void 0) break;
+				switch (value.toLowerCase()) {
+					case "low":
+						options.priority = "low";
+						break;
+					case "medium":
+						options.priority = "medium";
+						break;
+					case "high": options.priority = "high";
+				}
+				break;
+			case "httponly":
+				options.httpOnly = true;
+				break;
+			case "secure":
+				options.secure = true;
+				break;
+			case "partitioned":
+				options.partitioned = true;
+				break;
+			case "samesite":
+				if (value === void 0) break;
+				switch (value.toLowerCase()) {
+					case "lax":
+						options.sameSite = "lax";
+						break;
+					case "strict":
+						options.sameSite = "strict";
+						break;
+					case "none": options.sameSite = "none";
+				}
+		}
+	}
+	return Object.assign(Object.create(CookieProto), {
+		name,
+		value,
+		valueEncoded,
+		options: Object.keys(options).length > 0 ? options : void 0
+	});
+}
+const empty$4 = make$5([]);
+const cookieNameRegExp = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const cookieWhitespaceRegExp = /^[\t ]+|[\t ]+$/g;
+const maxAgeRegExp = /^-?[0-9]+$/;
+const CookieProto = {
+	[CookieTypeId]: CookieTypeId,
+	...BaseProto,
+	toJSON() {
+		return {
+			_id: "effect/Cookies/Cookie",
+			name: this.name,
+			value: this.value,
+			options: this.options
+		};
+	}
+};
+const setAllCookie = dual(2, (self, cookies) => {
+	const result = self.cookies.slice();
+	for (const cookie of cookies) {
+		const domain = cookieDomain(cookie);
+		const path = cookie.options?.path;
+		const index = result.findIndex((existing) => existing.name === cookie.name && existing.options?.path === path && cookieDomain(existing) === domain);
+		if (index !== -1) result.splice(index, 1);
+		result.push(cookie);
+	}
+	return make$5(result);
+});
+const tryDecodeURIComponent = (str) => {
+	try {
+		return decodeURIComponent(str);
+	} catch (_) {
+		return str;
+	}
+};
+const TypeId$7 = Symbol.for("~effect/http/Headers");
+const Proto$4 = Object.defineProperties(Object.create(null), {
+	[TypeId$7]: { value: TypeId$7 },
+	[symbolRedactable]: { value(context) {
+		return redact$1(this, get$1(context, CurrentRedactedNames$1));
+	} },
+	toJSON: { value() {
+		return redact$2(this);
+	} },
+	[symbol]: { value(that) {
+		return Equivalence$1(this, that);
+	} },
+	[symbol$1]: { value() {
+		return structure(this);
+	} },
+	toString: { value: BaseProto.toString },
+	[NodeInspectSymbol]: { value: BaseProto[NodeInspectSymbol] }
+});
+const make$4 = (input) => Object.assign(Object.create(Proto$4), input);
+const Equivalence$1 = makeEquivalence$2(strictEqual());
+const empty$3 = Object.create(Proto$4);
+const fromInput$1 = (input) => {
+	if (input === void 0) return empty$3;
+	else if (Symbol.iterator in input) {
+		const out = Object.create(Proto$4);
+		for (const [k, v] of input) {
+			const key = k.toLowerCase();
+			out[key] = key in out ? `${out[key]}, ${v}` : v;
+		}
+		return out;
+	}
+	const out = Object.create(Proto$4);
+	for (const [k, v] of Object.entries(input)) if (Array.isArray(v)) out[k.toLowerCase()] = v.join(", ");
+	else if (v !== void 0) out[k.toLowerCase()] = v;
+	return out;
+};
+const fromRecordUnsafe = (input) => Object.setPrototypeOf(input, Proto$4);
+const get = dual(2, (self, key) => fromUndefinedOr(self[key.toLowerCase()]));
+const set = dual(3, (self, key, value) => {
+	const out = make$4(self);
+	out[key.toLowerCase()] = value;
+	return out;
+});
+const setAll$1 = dual(2, (self, headers) => make$4({
+	...self,
+	...fromInput$1(headers)
+}));
+const merge = dual(2, (self, headers) => {
+	const out = make$4(self);
+	Object.assign(out, headers);
+	return out;
+});
+const remove = dual(2, (self, key) => {
+	const out = make$4(self);
+	delete out[key.toLowerCase()];
+	return out;
+});
+const redact$1 = dual(2, (self, key) => {
+	const out = { ...self };
+	const modify = (key) => {
+		if (typeof key === "string") {
+			const k = key.toLowerCase();
+			if (k in self) out[k] = make$7(self[k]);
+		} else for (const name in self) if (name.search(key) !== -1) out[name] = make$7(self[name]);
+	};
+	if (Array.isArray(key)) for (let i = 0; i < key.length; i++) modify(key[i]);
+	else modify(key);
+	return out;
+});
+const isRedactedName$1 = (name, patterns) => {
+	for (let i = 0; i < patterns.length; i++) {
+		const pattern = patterns[i];
+		if (typeof pattern === "string" ? equalsIgnoreCase(pattern, name) : name.search(pattern) !== -1) return true;
+	}
+	return false;
+};
+const equalsIgnoreCase = (a, b) => {
+	const length = Math.min(a.length, b.length);
+	for (let i = 0; i < length; i++) {
+		const x = a.charCodeAt(i);
+		const y = b.charCodeAt(i);
+		if (x !== y) {
+			if ((x | y) > 127) return a.toLowerCase() === b.toLowerCase();
+			const lower = x | 32;
+			if (lower !== (y | 32) || lower < 97 || lower > 122) return false;
+		}
+	}
+	return a.length === b.length;
+};
+const CurrentRedactedNames$1 = Reference("effect/Headers/CurrentRedactedNames", { defaultValue: () => [
+	"authorization",
+	"cookie",
+	"set-cookie",
+	"x-api-key"
+] });
+const HeaderParseErrorTypeId = "~effect/http/Headers/HeaderParseError";
+var HeaderParseErrorReason = class extends Error$1 {};
+var HeaderParseError = class HeaderParseError extends TaggedError("HeaderParseError") {
+	static fromReason(reason, input) {
+		return new HeaderParseError({ reason: new HeaderParseErrorReason({
+			_tag: reason,
+			input
+		}) });
+	}
+	[HeaderParseErrorTypeId] = HeaderParseErrorTypeId;
+	get message() {
+		return `${this.reason._tag}: ${JSON.stringify(this.reason.input)}`;
+	}
+};
+const monthNames = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+const httpDateFormats = [
+	/^(?:mon|tue|wed|thu|fri|sat|sun), (?<day>\d{2}) (?<month>[a-z]{3}) (?<year>\d{4}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
+	/^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday), (?<day>\d{2})-(?<month>[a-z]{3})-(?<year>\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
+	/^(?:mon|tue|wed|thu|fri|sat|sun) (?<month>[a-z]{3}) (?<day> \d|\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) (?<year>\d{4})$/i
+];
+const httpDateToMillis = (input) => {
+	for (const format of httpDateFormats) {
+		const groups = format.exec(input)?.groups;
+		if (groups === void 0) continue;
+		const month = monthNames.indexOf(groups.month.toLowerCase());
+		const hour = Number(groups.hour);
+		const minute = Number(groups.minute);
+		const second = Number(groups.second);
+		if (month === -1 || hour > 23 || minute > 59 || second > 60) return;
+		let year = Number(groups.year);
+		if (groups.year.length === 2) year += year < 70 ? 2e3 : 1900;
+		const day = Number(groups.day);
+		const date = new Date(0);
+		date.setUTCFullYear(year, month, day);
+		if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return;
+		return date.getTime() + ((hour * 60 + minute) * 60 + second) * 1e3;
+	}
+};
+const retryAfterDateTime = (dateTime) => ({
+	_tag: "DateTime",
+	dateTime
+});
+const wholeSeconds = /^\d+$/;
+const nanosPerSecond = BigInt(1e9);
+const parseRetryAfter$1 = (input) => {
+	const trimmed = input.trim();
+	if (wholeSeconds.test(trimmed)) {
+		const seconds$1 = Number(trimmed);
+		const duration = Number.isSafeInteger(seconds$1 * 1e3) ? seconds(seconds$1) : nanos(BigInt(trimmed) * nanosPerSecond);
+		return succeed({
+			_tag: "Duration",
+			duration
+		});
+	}
+	const millis = httpDateToMillis(trimmed);
+	return millis === void 0 ? fail(HeaderParseError.fromReason("InvalidRetryAfter", input)) : succeed(retryAfterDateTime(makeUnsafe(millis)));
+};
+const retryAfterDelay$1 = (self, now) => self._tag === "Duration" ? self.duration : millis(Math.max(0, toEpochMillis(self.dateTime) - now));
+const unwrap = (value$1) => typeof value$1 === "string" ? value$1 : value(value$1);
+const stripSearchAndHash = (url) => {
+	const queryIndex = url.indexOf("?");
+	const hashIndex = url.indexOf("#");
+	if (queryIndex === -1) return hashIndex === -1 ? url : url.slice(0, hashIndex);
+	if (hashIndex === -1) return url.slice(0, queryIndex);
+	return url.slice(0, Math.min(queryIndex, hashIndex));
+};
+const bodyDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
+const fromBody = (bytes) => new URLSearchParams(bodyDecoder.decode(bytes).replace(/^\?/, "%3F"));
+const TypeId$6 = "~effect/http/UrlParams";
+const isUrlParams = (u) => hasProperty(u, TypeId$6);
+const Proto$3 = {
+	...PipeInspectableProto,
+	[TypeId$6]: TypeId$6,
+	[Symbol.iterator]() {
+		return this.params[Symbol.iterator]();
+	},
+	[symbolRedactable](context) {
+		return {
+			_id: "UrlParams",
+			params: Object.fromEntries(redact(this, get$1(context, CurrentRedactedNames)))
+		};
+	},
+	toJSON() {
+		return redact$2(this);
+	},
+	[symbol](that) {
+		return Equivalence(this, that);
+	},
+	[symbol$1]() {
+		return array(this.params.flat());
+	}
+};
+const make$3 = (params) => {
+	const self = Object.create(Proto$3);
+	self.params = params;
+	return self;
+};
+const fromInput = (input) => {
+	if (isUrlParams(input)) return input;
+	const parsed = fromInputNested(input);
+	const out = [];
+	for (let i = 0; i < parsed.length; i++) if (Array.isArray(parsed[i][0])) {
+		const [keys, value] = parsed[i];
+		out.push([`${keys[0]}[${keys.slice(1).join("][")}]`, value]);
+	} else out.push(parsed[i]);
+	return make$3(out);
+};
+const fromInputNested = (input) => {
+	const entries = typeof input[Symbol.iterator] === "function" ? fromIterable$1(input) : Object.entries(input);
+	const out = [];
+	for (const [key, value] of entries) if (Array.isArray(value)) {
+		for (let i = 0; i < value.length; i++) if (value[i] !== void 0) out.push([key, coerce(value[i])]);
+	} else if (value !== null && typeof value === "object" && !isRedacted(value)) {
+		const nested = fromInputNested(value);
+		for (const [k, v] of nested) out.push([[key, ...typeof k === "string" ? [k] : k], v]);
+	} else if (value !== void 0) out.push([key, coerce(value)]);
+	return out;
+};
+const coerce = (value) => isRedacted(value) ? value : String(value);
+const Equivalence = make$6((a, b) => arrayEquivalence(a.params, b.params));
+const arrayEquivalence = makeEquivalence(makeEquivalence$1([strictEqual(), asEquivalence()]));
+const empty$2 = make$3([]);
+const setAll = dual(2, (self, input) => {
+	const params = fromInput(input).params.slice();
+	const keys = new Set();
+	for (let i = 0; i < params.length; i++) keys.add(params[i][0]);
+	for (let i = 0; i < self.params.length; i++) {
+		if (keys.has(self.params[i][0])) continue;
+		params.push(self.params[i]);
+	}
+	return make$3(params);
+});
+const redact = dual(2, (self, key) => {
+	const patterns = Array.isArray(key) ? key : [key];
+	return self.params.map(([name, value]) => [name, typeof value === "string" && isRedactedName(name, patterns) ? make$7(value) : value]);
+});
+const isRedactedName = isRedactedName$1;
+const redactUrl = (url, redactedNames = currentRedactedNames()) => {
+	if (url.includes("@")) url = redactUserinfo(url);
+	const queryStart = url.indexOf("?");
+	if (queryStart === -1 || redactedNames.length === 0) return url;
+	const hashStart = url.indexOf("#");
+	if (hashStart !== -1 && hashStart < queryStart) return url;
+	const queryEnd = hashStart === -1 ? url.length : hashStart;
+	return url.slice(0, queryStart + 1) + redactQuery(url.slice(queryStart + 1, queryEnd), redactedNames) + url.slice(queryEnd);
+};
+const authorityStart = /^(?:(https?|ftp|wss?):[/\\]*|[a-z][a-z\d+.-]*:\/\/|[/\\]{2,})/i;
+const specialAuthorityEnd = /[/\\?#]/;
+const authorityEnd = /[/?#]/;
+const redactUserinfo = (url) => {
+	let normalized = "";
+	const offsets = [];
+	for (let i = 0; i < url.length; i++) {
+		const code = url.charCodeAt(i);
+		if (code === 9 || code === 10 || code === 13 || normalized === "" && code <= 32) continue;
+		normalized += url[i];
+		offsets.push(i);
+	}
+	const authority = authorityStart.exec(normalized);
+	if (authority === null) return url;
+	const start = authority[0].length;
+	const special = authority[1] !== void 0 || !authority[0].includes(":");
+	const rest = normalized.slice(start);
+	const end = rest.search(special ? specialAuthorityEnd : authorityEnd);
+	const userinfoEnd = (end === -1 ? rest : rest.slice(0, end)).lastIndexOf("@");
+	return userinfoEnd === -1 ? url : url.slice(0, offsets[start]) + "REDACTED:REDACTED" + url.slice(offsets[start + userinfoEnd]);
+};
+const redactQuery = (query, redactedNames) => query.split("&").map((part) => {
+	const index = part.indexOf("=");
+	return index !== -1 && isRedactedName(decodeQueryKey(part.slice(0, index)), redactedNames) ? part.slice(0, index + 1) + "REDACTED" : part;
+}).join("&");
+const decodeQueryKey = (key) => {
+	if (!key.includes("%") && !key.includes("+")) return key;
+	try {
+		return decodeURIComponent(key.replace(/\+/g, " "));
+	} catch {
+		return key;
+	}
+};
+const currentRedactedNames = () => get$1(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$5(), CurrentRedactedNames);
+const CurrentRedactedNames = Reference("effect/http/UrlParams/CurrentRedactedNames", { defaultValue: () => [
+	"X-Amz-Signature",
+	"X-Amz-Credential",
+	"X-Amz-Security-Token",
+	"AWSAccessKeyId",
+	"Signature",
+	"sig",
+	"X-Goog-Signature"
+] });
 const TypeId$5 = "~effect/http/HttpBody";
 var Proto$2 = class {
 	[TypeId$5];
@@ -83,7 +528,7 @@ var Stream = class extends Proto$2 {
 };
 const stream = (body, contentType, contentLength) => new Stream(body, contentType ?? "application/octet-stream", contentLength);
 const CurrentClientPath = Reference("effect/http/internal/clientPath/CurrentClientPath", { defaultValue: () => void 0 });
-const currentClientPath = () => get(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$2(), CurrentClientPath);
+const currentClientPath = () => get$1(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$5(), CurrentClientPath);
 const redactClientPath = (url, path) => {
 	if (path.redacted === void 0) return url;
 	const head = stripSearchAndHash(url);
@@ -253,10 +698,10 @@ const singleChunkStream = (data) => new ReadableStream({ start(controller) {
 	controller.close();
 } });
 const compressBody$1 = (body, algorithm, options) => {
-	if (body._tag !== "Uint8Array" && body._tag !== "Stream") return succeed(body);
-	if (body.contentLength !== void 0 && body.contentLength < (options?.minSize ?? 1024)) return succeed(body);
+	if (body._tag !== "Uint8Array" && body._tag !== "Stream") return succeed$1(body);
+	if (body.contentLength !== void 0 && body.contentLength < (options?.minSize ?? 1024)) return succeed$1(body);
 	if (body._tag === "Uint8Array") return map(promise(() => new globalThis.Response(compressionTransformWeb(algorithm)(singleChunkStream(body.body))).arrayBuffer()), (buffer) => uint8Array(new Uint8Array(buffer), body.contentType));
-	return succeed(stream(fromReadableStream({
+	return succeed$1(stream(fromReadableStream({
 		evaluate: () => compressionTransformWeb(algorithm)(toReadableStream(body.stream)),
 		onError: identity
 	}), body.contentType));
@@ -305,7 +750,7 @@ const Proto$1 = {
 			url: redactUrl(this.url),
 			urlParams: this.urlParams,
 			hash: this.hash,
-			headers: redact(this.headers),
+			headers: redact$2(this.headers),
 			body: this.body.toJSON()
 		};
 	},
@@ -323,7 +768,7 @@ function makeWith$1(method, url, urlParams, hash, headers, body) {
 	self.body = body;
 	return self;
 }
-const empty = makeWith$1("GET", "", empty$3, none(), empty$4, empty$1);
+const empty = makeWith$1("GET", "", empty$2, none(), empty$3, empty$1);
 const make$1 = (method) => (url, options) => modify(empty, {
 	method,
 	url,
@@ -345,7 +790,7 @@ const modify = dual(2, (self, options) => {
 });
 const setMethod = dual(2, (self, method) => makeWith$1(method, self.url, self.urlParams, self.hash, self.headers, self.body));
 const setHeader = dual(3, (self, key, value) => makeWith$1(self.method, self.url, self.urlParams, self.hash, set(self.headers, key, value), self.body));
-const setHeaders = dual(2, (self, input) => makeWith$1(self.method, self.url, self.urlParams, self.hash, setAll(self.headers, input), self.body));
+const setHeaders = dual(2, (self, input) => makeWith$1(self.method, self.url, self.urlParams, self.hash, setAll$1(self.headers, input), self.body));
 const accept = dual(2, (self, mediaType) => setHeader(self, "Accept", mediaType));
 const acceptJson = accept("application/json");
 const setUrl = dual(2, (self, url) => {
@@ -357,13 +802,13 @@ const setUrl = dual(2, (self, url) => {
 	clone.hash = "";
 	return makeWith$1(self.method, clone.toString(), urlParams, hash, self.headers, self.body);
 });
-const setUrlParams = dual(2, (self, input) => makeWith$1(self.method, self.url, setAll$1(self.urlParams, input), self.hash, self.headers, self.body));
+const setUrlParams = dual(2, (self, input) => makeWith$1(self.method, self.url, setAll(self.urlParams, input), self.hash, self.headers, self.body));
 const setHash = dual(2, (self, hash) => makeWith$1(self.method, self.url, self.urlParams, some(hash), self.headers, self.body));
 const setBody = dual(2, (self, body) => {
 	return makeWith$1(self.method, self.url, self.urlParams, self.hash, updateHeaders(self.headers, body), body);
 });
 const compressBody = dual((args) => isHttpClientRequest(args[0]), (self, algorithm, options) => {
-	if (self.headers["content-encoding"] !== void 0) return succeed(self);
+	if (self.headers["content-encoding"] !== void 0) return succeed$1(self);
 	return map(compressBody$1(self.body, algorithm, options), (body) => body === self.body ? self : makeWith$1(self.method, self.url, self.urlParams, self.hash, set(updateContentLength(self.headers, body), "content-encoding", algorithm), body));
 });
 const bodyUint8Array = dual((args) => isHttpClientRequest(args[0]), (self, body, contentType) => setBody(self, uint8Array(body, contentType)));
@@ -376,7 +821,7 @@ const TypeId$2 = "~effect/http/HttpIncomingMessage";
 const inspect = (self, that) => {
 	return {
 		...that,
-		headers: redact(self.headers),
+		headers: redact$2(self.headers),
 		remoteAddress: self.remoteAddress
 	};
 };
@@ -384,7 +829,7 @@ const WebSourceSymbol = "~effect/http/HttpClientResponse/WebSource";
 const getWebSource = (self) => self[WebSourceSymbol]?.();
 const TypeId$1 = "~effect/http/HttpClientResponse";
 const fromWeb = (request, source) => new WebHttpClientResponse(request, source);
-const filterStatusOk$1 = (self) => self.status >= 200 && self.status < 300 ? succeed(self) : fail(new HttpClientError({ reason: new StatusCodeError({
+const filterStatusOk$1 = (self) => self.status >= 200 && self.status < 300 ? succeed$1(self) : fail$1(new HttpClientError({ reason: new StatusCodeError({
 	response: self,
 	request: self.request,
 	description: "non 2xx status code"
@@ -441,7 +886,7 @@ var WebHttpClientResponse = class extends Class {
 				response: this,
 				cause
 			}) })
-		}) : fail$3(new HttpClientError({ reason: new EmptyBodyError({
+		}) : fail$4(new HttpClientError({ reason: new EmptyBodyError({
 			request: this.request,
 			response: this,
 			description: "can not create stream from empty body"
@@ -496,7 +941,7 @@ var WebHttpClientResponse = class extends Class {
 		return this.arrayBufferBody;
 	}
 	get upgrade() {
-		return fail(new HttpClientError({ reason: new StatusCodeError({
+		return fail$1(new HttpClientError({ reason: new StatusCodeError({
 			request: this.request,
 			response: this,
 			description: "fetch cannot hand over the connection of an HTTP upgrade"
@@ -508,7 +953,7 @@ var WebHttpClientResponse = class extends Class {
 };
 const toHeaders = (span) => {
 	const propagated = filterDisablePropagation(span);
-	if (isNone(propagated)) return empty$4;
+	if (isNone(propagated)) return empty$3;
 	const { sampled, spanId, traceId } = propagated.value;
 	const parent = propagated.value._tag === "Span" ? getOrUndefined(propagated.value.parent) : void 0;
 	return fromRecordUnsafe({
@@ -561,7 +1006,7 @@ const redactedNames = (urlParams, redactedNames) => {
 const addHeaderAttributes = (span, phase, headers, filter, redactedNames) => {
 	for (const name in headers) {
 		if (!filter(name, phase)) continue;
-		span.attribute(`http.${phase}.header.${name}`, isRedactedName(name, redactedNames) ? "<redacted>" : headers[name]);
+		span.attribute(`http.${phase}.header.${name}`, isRedactedName$1(name, redactedNames) ? "<redacted>" : headers[name]);
 	}
 };
 const TypeId = "~effect/http/HttpClient";
@@ -597,7 +1042,7 @@ const make = (f) => makeWith((effect) => flatMap(effect, (request) => withFiber(
 	const redactedPath = fiber.getRef(CurrentClientPath);
 	const urlResult = make$2(request.url, request.urlParams, getOrUndefined(request.hash));
 	if (isFailure(urlResult)) {
-		const cause = fail$1(new HttpClientError({ reason: new InvalidUrlError({
+		const cause = fail$2(new HttpClientError({ reason: new InvalidUrlError({
 			request,
 			cause: urlResult.failure
 		}) }));
@@ -610,7 +1055,7 @@ const make = (f) => makeWith((effect) => flatMap(effect, (request) => withFiber(
 		onSuccess: (response) => {
 			response = trackResponse(response, controller, scope !== void 0, urlParamsRedactedNames, redactedPath);
 			onResponse?.(response);
-			return succeed(response);
+			return succeed$1(response);
 		},
 		onFailure: (cause) => {
 			if (hasInterrupts(cause)) abort(controller);
@@ -637,13 +1082,13 @@ const make = (f) => makeWith((effect) => flatMap(effect, (request) => withFiber(
 			}
 		}), span, { captureStackTrace: false });
 	});
-})), succeed);
+})), succeed$1);
 const endSpanWithStatusError = (fiber, span, request, response) => {
 	const stackTraceLimit = getStackTraceLimit();
 	setStackTraceLimit(0);
 	let exit;
 	try {
-		exit = fail$2(new HttpClientError({ reason: new StatusCodeError({
+		exit = fail$3(new HttpClientError({ reason: new StatusCodeError({
 			request,
 			response
 		}) }));
@@ -682,7 +1127,7 @@ const TracerDisabledWhen = Reference("effect/http/HttpClient/TracerDisabledWhen"
 const TracerHeaderFilter = Reference("effect/http/HttpClient/TracerHeaderFilter", { defaultValue: () => constFalse });
 const TracerPropagationEnabled = Reference("effect/http/HttpClient/TracerPropagationEnabled", { defaultValue: constTrue });
 const SpanNameGenerator = Reference("effect/http/HttpClient/SpanNameGenerator", { defaultValue: () => (request, { template }) => template === void 0 ? request.method : `${request.method} ${template}` });
-const layerMergedContext = (effect$1) => effect(HttpClient)(contextWith((context) => map(effect$1, (client) => transformResponse(client, updateContext((input) => merge(context, input))))));
+const layerMergedContext = (effect$1) => effect(HttpClient)(contextWith((context) => map(effect$1, (client) => transformResponse(client, updateContext((input) => merge$1(context, input))))));
 const abort = (controller) => {
 	if (controller === void 0) return;
 	if (typeof DOMException === "undefined") return controller.abort();
@@ -816,10 +1261,10 @@ const retryAfterHeaderOf = (input) => {
 };
 const retryAfterOf = (input, nowMillis) => parseRetryAfter(nowMillis, retryAfterHeaderOf(input));
 const withRetryAfter = (schedule) => fromStep(map(toStep(schedule), (step) => (now, result) => {
-	const input = merge$1(result);
+	const input = merge$2(result);
 	const retryAfter = retryAfterOf(input, now);
 	if (retryAfter === void 0) return step(now, input);
 	return map(step(now, input), ([output, delay]) => [output, max(delay, retryAfter)]);
 }));
 const isTransientResponse = (response) => response.status === 408 || response.status === 429 || response.status === 500 || response.status === 502 || response.status === 503 || response.status === 504;
-export { text as C, jsonUnsafe as S, setHeaders as _, make as a, TransportError as b, transformResponse as c, fromWeb as d, bodyUint8Array as f, setBody as g, put as h, layerMergedContext as i, toHeaders as l, post as m, TracerPropagationEnabled as n, retryTransient as o, compressBody as p, filterStatusOk as r, tapError as s, HttpClient as t, w3c as u, EncodeError as v, uint8Array as w, isHttpClientError as x, HttpClientError as y };
+export { set as A, text as C, parseRetryAfter$1 as D, merge as E, remove as O, jsonUnsafe as S, get as T, setHeaders as _, make as a, TransportError as b, transformResponse as c, fromWeb as d, bodyUint8Array as f, setBody as g, put as h, layerMergedContext as i, retryAfterDelay$1 as k, toHeaders as l, post as m, TracerPropagationEnabled as n, retryTransient as o, compressBody as p, filterStatusOk as r, tapError as s, HttpClient as t, w3c as u, EncodeError as v, fromInput$1 as w, isHttpClientError as x, HttpClientError as y };

@@ -1,42 +1,8 @@
 import { hasProperty } from "../Predicate.js";
-import { nameSuffix } from "./Digest.js";
 import { checkHash, checkLength, checkNamedCurve, checkPoint, checkSeedLength, ed25519Prefix, toBytes as toBytes$1 } from "./internal/asymmetric.js";
 import { fromBytes, redactedProto } from "./internal/key.js";
 const PrivateKeyTypeId = "~effect/crypto/Signature/PrivateKey";
 const PublicKeyTypeId = "~effect/crypto/Signature/PublicKey";
-/**
-* Builds an RSA-PSS algorithm for a hash and a modulus length in bits.
-*
-* **Details**
-*
-* MGF1 uses the same hash. The salt length defaults to the hash's output
-* length.
-*
-* @stability unstable
-* @category algorithms
-* @since 4.0.0
-*/
-const rsaPss = (options) => ({
-	_tag: "RsaPss",
-	name: `rsaPss${nameSuffix(options.hash)}`,
-	hash: options.hash,
-	modulusLength: options.modulusLength,
-	saltLength: options.saltLength ?? options.hash.outputLength
-});
-/**
-* Builds an RSASSA-PKCS1-v1_5 algorithm for a hash and a modulus length in
-* bits.
-*
-* @stability unstable
-* @category algorithms
-* @since 4.0.0
-*/
-const rsaPkcs1v15 = (options) => ({
-	_tag: "RsaPkcs1v15",
-	name: `rsaPkcs1v15${nameSuffix(options.hash)}`,
-	hash: options.hash,
-	modulusLength: options.modulusLength
-});
 const PrivateKeyProto = /*#__PURE__*/ redactedProto(PrivateKeyTypeId, "Signature.PrivateKey");
 const PublicKeyProto = /*#__PURE__*/ redactedProto(PublicKeyTypeId, "Signature.PublicKey");
 /**
@@ -200,4 +166,4 @@ const publicKey = (algorithm, bytes) => fromBytes("Signature", "publicKey", Publ
 * @since 4.0.0
 */
 const toBytes = (key) => toBytes$1(family, key);
-export { family, isPrivateKey, isPublicKey, privateKey, publicKey, rsaPkcs1v15, rsaPss, toBytes };
+export { family, isPrivateKey, isPublicKey, privateKey, publicKey, toBytes };

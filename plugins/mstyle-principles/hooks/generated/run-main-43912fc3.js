@@ -1,13 +1,197 @@
-import { c as Terminal, d as make$16, f as getErrorReported, l as make$17, m as error, n as run, p as makeRunMain, s as QuitError, u as Stdio } from "./Command.js";
-import { $a as merge, $i as groupBy, $o as NodeInspectSymbol, $s as identity, $t as withParentSpan, A as failSync, Aa as fail$3, Ai as seconds, An as provide, B as forkScoped, Ba as succeed$1, Bn as isDoneUnsafe, Br as fnUntraced, Bt as tracer, C as contextWith, Ca as tailNonEmpty, Ci as isFinite, Cn as unwrap$2, Cs as isString, Ct as runForkWith, D as exit, Da as zipWith, Dn as close, Dt as scope, E as ensuring, Ei as millis, En as addFinalizerExit, Es as isUndefined, Et as runSyncExit, F as fnUntraced$1, Fn as TracerTimingEnabled, Ft as sync, G as ignoreCause, Ga as Reference, Gn as isSuccess, Go as isEffect, Gt as uninterruptible, H as fromResult, Ha as normalize, Hi as ensure, Hn as fail$2, Ht as tryPromise, I as forEach, Ia as isSuccess$1, In as _await, It as tap, Ja as empty$2, Ji as flatMap$2, Jn as void_, Jo as withFiber$1, Js as constTrue, Jt as useSpan, K as interrupt, Ka as Service, Kn as match$1, Kt as uninterruptibleMask, L as forever$1, Ln as doneUnsafe, Lt as tapCause, M as flatMap, Ma as getOrThrow, Mn as CurrentLogSpans, Mt as succeed, Ni as zero, O as fail, Os as not, Ot as scoped, Pa as isFailure$1, Pi as append, Pn as TracerEnabled, Po as Prototype, Ps as pipeArguments, Pt as suspend, Q as map, Qi as getSomes, Qo as Class, Qs as flow, Qt as withFiber, Ra as match, Ri as drop, Rn as fail$4, Rr as filterDisablePropagation, Rt as tapError$1, S as context, Sn as sync$1, Sr as FiberImpl, Ti as max, Tn as addFinalizer, Tt as runSync, U as gen, Ua as normalizeNonEmpty, Ut as try_$1, Va as try_, Vn as makeUnsafe$1, W as ignore, Wi as filter, Wn as isFailure, Wr as loggerMake, X as logWarning, Xa as getOrUndefined$1, Xo as setStackTraceLimit, Xs as constVoid, Ya as get$2, Yn as Done, Yo as getStackTraceLimit, Yt as void_$1, Z as makeSpanScoped, Za as getUnsafe, Zn as UnknownError, Zo as BaseProto, Zs as dual, _a as prepend, _n as effectDiscard, _o as none, _s as isNull, _t as race, an as fromStep, ao as flatMap$1, ar as hasInterruptsOnly, at as never, ba as scan, bi as fromInputUnsafe, bn as provideMerge, bo as toArray, bs as isObject, bt as result, c as andThen, ca as last, ci as DisablePropagation, co as fromUndefinedOr, da as map$2, di as externalSpan, do as isNone, dr as isTimeoutError, dt as orDie, ea as head, en as withSpan, er as done, et as mapError, f as cached, fi as make$18, fn as isDoneCause, fo as isSome, ft as orElseSucceed, ga as of, gi as random, go as match$2, gr as prettyErrors, gs as isNotUndefined, gt as provideService, hi as encode, hn as effect, ho as map$1, hr as pretty, ht as provideContext, i as acquireRelease, in as forever, io as firstSomeOf, ir as hasInterrupts, ji as toMillis, jn as CurrentLogAnnotations, jt as sleep, k as failCause, kn as makeUnsafe, ks as or, l as annotateLogs, ln as toStep, lo as getOrElse, lr as isFailReason, ls as hasProperty, lt as onInterrupt, m as catchCause, mn as build, mo as liftThrowable, ms as isNotNull, n as badArgument, nc as pipe, o as addFinalizer$1, on as isSchedule, ot as onError, p as callback, pi as nativeTracer, po as liftPredicate, pt as promise, q as interruptible, qa as add, qn as succeed$3, qs as constFalse, qt as updateContext, r as systemError, rn as addDelay, ro as filter$1, rr as fromReasons, rt as matchCauseEffect, s as all, sa as join, sn as passthrough, so as fromNullishOr, sr as isDieReason, ss as redact, st as onExit, ta as headNonEmpty, tn as withTracerEnabled, tr as fail$1, ts as format, u as as, ui as Tracer, un as catchDone, uo as getOrUndefined, ur as isInterruptReason, ut as option, vi as TaggedError, vn as mergeAll, vr as squash, vs as isNullish, vt as raceFirst, wn as Scope, x as catch_, xi as infinity, xn as succeed$2, xr as CurrentLoggers$1, yn as provide$1, yo as some, yt as repeat, za as merge$1, zn as failCause$1, zt as timeoutOption } from "./PlatformError.js";
-import { At as encode$1, B as Struct, C as orElse, Ct as retryAfterDelay$2, Dt as make$19, E as ArraySchema, Et as isRedacted, It as isEmpty, Lt as isNonEmpty, M as Finite, Ot as value, Q as fromJsonString, R as String$1, S as option$1, St as remove, T as withDefault, Tt as setAll, U as UndefinedOr, V as TaggedError$1, Vt as replaceAll, Wt as startsWith, X as encodeEffect, Y as decodeUnknownOption, _ as Record, _t as fromRecordUnsafe, b as all$1, bt as merge$2, ct as fromInput, dt as fromBody, et as isBetween, f as Array$1, ft as stripSearchAndHash, g as NonEmptyString, gt as fromInput$1, h as Literals, ht as empty$4, kt as fromSetCookie, ln as toEntries, lt as redactUrl, m as Int, mt as CurrentRedactedNames$1, nn as Clock, ot as CurrentRedactedNames, p as Boolean, pt as unwrap$3, st as empty$3, t as KeyValueStore, tn as sumAll, un as values, ut as setAll$1, v as String$2, vt as get$3, w as schema, wt as set, x as map$3, xt as parseRetryAfter$1, y as URL$1, yt as isRedactedName, z as StringFromUriComponent } from "./KeyValueStore.js";
+import { S as makeEquivalence, T as values, _ as value, c as Terminal, d as make$18, f as getErrorReported, g as make$17, h as isRedacted, l as make$19, m as error, n as run, p as makeRunMain, s as QuitError, u as Stdio, w as toEntries } from "./Command.js";
+import { $a as firstSomeOf, $o as symbolRedactable, $t as withParentSpan, A as failSync, Ai as append, An as provide, As as hash, B as forkScoped, Ba as Reference, Bi as filter, Bn as isDoneUnsafe, Bo as withFiber$1, Br as fnUntraced, Bs as flow, Bt as tracer, C as contextWith, Ca as zipWith, Ci as max, Cn as unwrap$3, Ct as runForkWith, D as exit, Da as getOrThrow, Di as seconds, Dn as close, Ds as symbol$1, Dt as scope, E as ensuring, Ea as fail, Ei as nanos, En as addFinalizerExit, Eo as Prototype, Es as equals, Et as runSyncExit, F as fnUntraced$1, Fa as succeed$1, Fn as TracerTimingEnabled, Fs as constFalse, Ft as sync, G as ignoreCause, Ga as getOrUndefined$1, Gn as isSuccess, Go as NodeInspectSymbol, Gt as uninterruptible, H as fromResult, Ha as add, Hn as fail$3, Ho as setStackTraceLimit, Ht as tryPromise, I as forEach, Ia as try_, In as _await, Is as constTrue, It as tap, Ja as merge$1, Ji as getSomes, Jn as void_, Jt as useSpan, K as interrupt, Ka as getUnsafe, Ki as fromIterable$1, Kn as match$1, Kt as uninterruptibleMask, L as forever$1, La as normalize, Ln as doneUnsafe, Lo as isEffect, Lt as tapCause, M as flatMap, Mn as CurrentLogSpans, Mt as succeed, Na as match, Ns as structure, O as fail$1, Oi as toMillis, Os as array, Ot as scoped, Pa as merge$2, Pi as drop, Pn as TracerEnabled, Ps as symbol, Pt as suspend, Q as map, Qa as filter$1, Qo as redact$2, Qt as withFiber, Ra as normalizeNonEmpty, Ri as ensure, Rn as fail$4, Rr as filterDisablePropagation, Rs as constVoid, Rt as tapError$1, S as context, Sn as sync$1, Sr as FiberImpl, Tn as addFinalizer, To as strictEqual, Ts as asEquivalence, Tt as runSync, U as gen, Ua as empty$5, Uo as BaseProto, Ut as try_$1, Va as Service, Vn as makeUnsafe$3, Vo as getStackTraceLimit, Vs as identity, W as ignore, Wa as get$3, Wi as flatMap$2, Wn as isFailure, Wo as Class, Wr as loggerMake, Ws as pipe, X as logWarning, Xi as head, Xn as IllegalArgumentError, Yi as groupBy, Yn as Done, Yt as void_$1, Z as makeSpanScoped, Zi as headNonEmpty, Zn as UnknownError, _i as TaggedError, _n as effectDiscard, _t as race, an as fromStep, ao as getOrUndefined, ar as hasInterruptsOnly, at as never, bi as infinity, bn as provideMerge, bt as result, c as andThen, ci as DisablePropagation, co as liftPredicate, cs as isNullish, di as externalSpan, do as match$2, dr as isTimeoutError, dt as orDie, en as withSpan, eo as flatMap$1, er as done, es as hasProperty, et as mapError, f as cached, fa as of, fi as make$21, fn as isDoneCause, fo as none, ft as orElseSucceed, ga as scan, gi as Error$1, gr as prettyErrors, gs as isUndefined, gt as provideService, hi as random, hn as effect, ho as toArray, hr as pretty, ht as provideContext, i as acquireRelease, ia as last, in as forever, io as getOrElse, ir as hasInterrupts, is as isNotNull, ja as isSuccess$1, jn as CurrentLogAnnotations, js as number, jt as sleep, k as failCause, ka as isFailure$1, ki as zero, kn as makeUnsafe$2, ko as PipeInspectableProto, ks as combine, l as annotateLogs, ln as toStep, lo as liftThrowable, lr as isFailReason, lt as onInterrupt, m as catchCause, mi as encode, mn as build, mo as some, n as badArgument, no as fromNullishOr, o as addFinalizer$1, oa as makeEquivalence$1, on as isSchedule, oo as isNone, os as isNotUndefined, ot as onError, p as callback, pa as prepend, pi as nativeTracer, ps as isString, pt as promise, q as interruptible, qn as succeed$3, qo as format, qt as updateContext, r as systemError, ra as join, rn as addDelay, ro as fromUndefinedOr, rr as fromReasons, rt as matchCauseEffect, s as all, sa as map$2, sn as passthrough, so as isSome, sr as isDieReason, ss as isNull, st as onExit, tn as withTracerEnabled, tr as fail$2, u as as, ui as Tracer, un as catchDone, uo as map$1, ur as isInterruptReason, us as isObject, ut as option, vn as mergeAll, vr as squash, vs as not, vt as raceFirst, wa as makeEquivalence$2, wi as millis, wn as Scope, wo as make$20, ws as pipeArguments, x as catch_, xi as isFinite, xn as succeed$2, xr as CurrentLoggers$1, ya as tailNonEmpty, yi as fromInputUnsafe, yn as provide$1, ys as or, yt as repeat, zn as failCause$1, zs as dual, zt as timeoutOption } from "./PlatformError.js";
+import { B as Struct, C as orElse, E as ArraySchema, M as Finite, Mt as Clock, Q as fromJsonString, R as String$1, S as option$1, T as withDefault, U as UndefinedOr, V as TaggedError$1, X as encodeEffect, Y as decodeUnknownOption, _ as Record, _t as replaceAll, b as all$1, bt as startsWith, et as isBetween, f as Array$1, ft as isEmpty, g as NonEmptyString, h as Literals, jt as sumAll, m as Int, ot as encode$1, p as Boolean, pt as isNonEmpty, t as KeyValueStore, v as String$2, w as schema, x as map$3, y as URL$1, z as StringFromUriComponent } from "./KeyValueStore.js";
 import { i as Path, t as layer$8 } from "./NodePath.js";
-import { $ as interrupt$1, A as transduce, B as endUnsafe, C as runCollect, D as tapError$2, E as suspend$1, F as fromTransform, G as sliding, H as make$23, I as mapDone, J as clear, K as take, L as make$22, M as drain, N as fromChannel, O as toReadableStream, P as isSink, Q as getCurrent, R as make$21, S as run$1, T as splitLines, U as offerUnsafe, W as poll, X as takeN, Y as make$20, Z as awaitAll, _ as merge$3, b as mkUint8Array, c as ensuring$1, et as join$1, f as fromReadableStream, g as map$4, i as decodeText, j as unwrap$4, k as toReadableStreamEffect, l as fail$5, m as isStream, n as handleErrnoException, o as drainFork, p as interruptWhen, q as append$1, r as FileSystem, s as empty$5, t as layer$9, tt as runIn, u as fromChannel$1, v as mkArrayBuffer, w as runDrain, y as mkString, z as makeUnsafe$2 } from "./NodeFileSystem.js";
+import { $ as interrupt$1, A as transduce, B as endUnsafe, C as runCollect, D as tapError$2, E as suspend$1, F as fromTransform, G as sliding, H as make$25, I as mapDone, J as clear, K as take, L as make$24, M as drain, N as fromChannel, O as toReadableStream, P as isSink, Q as getCurrent, R as make$23, S as run$1, T as splitLines, U as offerUnsafe, W as poll, X as takeN, Y as make$22, Z as awaitAll, _ as merge$3, b as mkUint8Array, c as ensuring$1, et as join$1, f as fromReadableStream, g as map$4, i as decodeText, j as unwrap$4, k as toReadableStreamEffect, l as fail$5, m as isStream, n as handleErrnoException, o as drainFork, p as interruptWhen, q as append$1, r as FileSystem, s as empty$6, t as layer$9, tt as runIn, u as fromChannel$1, v as mkArrayBuffer, w as runDrain, y as mkString, z as makeUnsafe$4 } from "./NodeFileSystem.js";
 import { findPackageJSON } from "node:module";
 import { pathToFileURL } from "node:url";
 import * as NodeChildProcess from "node:child_process";
 import { PassThrough, finished } from "node:stream";
 import * as readline from "node:readline";
+const TypeId$11 = "~effect/DateTime";
+const TimeZoneTypeId = "~effect/DateTime/TimeZone";
+const Proto$7 = {
+	[TypeId$11]: TypeId$11,
+	pipe() {
+		return pipeArguments(this, arguments);
+	},
+	[NodeInspectSymbol]() {
+		return this.toString();
+	},
+	toJSON() {
+		return toDateUtc(this).toJSON();
+	}
+};
+const ProtoUtc = {
+	...Proto$7,
+	_tag: "Utc",
+	[symbol]() {
+		return number(this.epochMilliseconds);
+	},
+	[symbol$1](that) {
+		return isDateTime(that) && that._tag === "Utc" && this.epochMilliseconds === that.epochMilliseconds;
+	},
+	toString() {
+		return `DateTime.Utc(${toDateUtc(this).toJSON()})`;
+	}
+};
+const ProtoZoned = {
+	...Proto$7,
+	_tag: "Zoned",
+	[symbol]() {
+		return combine(number(this.epochMilliseconds))(hash(this.zone));
+	},
+	[symbol$1](that) {
+		return isDateTime(that) && that._tag === "Zoned" && this.epochMilliseconds === that.epochMilliseconds && equals(this.zone, that.zone);
+	},
+	toString() {
+		return `DateTime.Zoned(${formatIsoZoned(this)})`;
+	}
+};
+const ProtoTimeZone = {
+	[TimeZoneTypeId]: TimeZoneTypeId,
+	[NodeInspectSymbol]() {
+		return this.toString();
+	}
+};
+({ ...ProtoTimeZone });
+({ ...ProtoTimeZone });
+const cacheSlot = {
+	value: void 0,
+	enumerable: false,
+	writable: true
+};
+const sealedCaches = new WeakMap();
+const cacheAccessor = (key, slots) => ({
+	get() {
+		return Object.isExtensible(this) ? void 0 : sealedCaches.get(this)?.[key];
+	},
+	set(value) {
+		if (Object.isExtensible(this)) {
+			for (const slot of slots) Object.defineProperty(this, slot, cacheSlot);
+			this[key] = value;
+		} else {
+			let caches = sealedCaches.get(this);
+			if (caches === void 0) {
+				caches = {};
+				sealedCaches.set(this, caches);
+			}
+			caches[key] = value;
+		}
+	}
+});
+const zonedSlots = [
+	"partsUtc",
+	"adjustedEpochMilliseconds",
+	"partsAdjusted"
+];
+Object.defineProperty(ProtoUtc, "partsUtc", cacheAccessor("partsUtc", ["partsUtc"]));
+Object.defineProperties(ProtoZoned, {
+	partsUtc: cacheAccessor("partsUtc", zonedSlots),
+	adjustedEpochMilliseconds: cacheAccessor("adjustedEpochMilliseconds", zonedSlots),
+	partsAdjusted: cacheAccessor("partsAdjusted", zonedSlots)
+});
+const isDateTime = (u) => hasProperty(u, TypeId$11);
+const makeUtc = (epochMillis) => {
+	const self = Object.create(ProtoUtc);
+	self.epochMilliseconds = epochMillis;
+	return self;
+};
+const fromDateUnsafe = (date) => {
+	const epochMillis = date.getTime();
+	if (Number.isNaN(epochMillis)) throw new IllegalArgumentError("Invalid date");
+	return makeUtc(epochMillis);
+};
+const makeUnsafe$1 = (input) => {
+	if (isDateTime(input)) return input;
+	else if (input instanceof Date) return fromDateUnsafe(input);
+	else if (typeof input === "object") {
+		if ("epochMilliseconds" in input) return fromDateUnsafe(new Date(input.epochMilliseconds));
+		const date = new Date(0);
+		setPartsDate(date, input);
+		return fromDateUnsafe(date);
+	} else if (typeof input === "string" && !hasZone(input) && !dateOnlyRegExp.test(input)) {
+		const date = new Date(input + "Z");
+		const utc = isNaN(date.getTime()) ? new Date(input + " UTC") : date;
+		return fromDateUnsafe(utc);
+	}
+	return fromDateUnsafe(new Date(input));
+};
+const dateOnlyRegExp = /^(?:[+-]\d{6}|\d{4})(?:-\d{2}(?:-\d{2})?)?$/;
+const withoutComments = (input) => {
+	const first = input.indexOf("(");
+	if (first === -1) return input;
+	let result = input.slice(0, first) + " ";
+	let depth = 1;
+	for (let i = first + 1; i < input.length; i++) {
+		const c = input[i];
+		if (c === "(") {
+			if (depth++ === 0) result += " ";
+		} else if (depth === 0) result += c;
+		else if (c === ")") depth--;
+	}
+	return result;
+};
+const offsetSignRegExp = /\+|(?<![a-z\d])-|[ap]m-|\d:\D*\d+(?:\.\d+)?-/i;
+const hasZone = (input) => {
+	const text = withoutComments(input).trimEnd();
+	if (text.endsWith("]")) return true;
+	const firstNumber = text.search(/\d/);
+	if (firstNumber === -1) return false;
+	const date = text.slice(firstNumber);
+	return offsetSignRegExp.test(date) || /(?:^|[^a-z])(?:z|gmt|utc?|[ecmp][sd]t)(?![a-z])/i.test(date);
+};
+const toDateUtc = (self) => new Date(self.epochMilliseconds);
+const toDate = (self) => {
+	if (self._tag === "Utc") return new Date(self.epochMilliseconds);
+	else if (self.zone._tag === "Offset") return new Date(self.epochMilliseconds + self.zone.offset);
+	else if (self.adjustedEpochMilliseconds !== void 0) return new Date(self.adjustedEpochMilliseconds);
+	let bc = false;
+	const parts = self.zone.format.formatToParts(self.epochMilliseconds).filter((_) => {
+		if (_.type === "era") {
+			bc = _.value === "BC";
+			return false;
+		}
+		return _.type !== "literal";
+	});
+	const year = Number(parts[2].value);
+	const date = new Date(0);
+	date.setUTCFullYear(bc ? 1 - year : year, Number(parts[0].value) - 1, Number(parts[1].value));
+	date.setUTCHours(Number(parts[3].value), Number(parts[4].value), Number(parts[5].value), parts[6]?.type === "fractionalSecond" ? Number(parts[6].value) : (self.epochMilliseconds % 1e3 + 1e3) % 1e3);
+	self.adjustedEpochMilliseconds = date.getTime();
+	return date;
+};
+const zonedOffset = (self) => {
+	return toDate(self).getTime() - toEpochMillis$1(self);
+};
+const offsetToString = (offset) => {
+	const abs = Math.abs(offset);
+	let hours = Math.floor(abs / 36e5);
+	let minutes = Math.round(abs % 36e5 / 6e4);
+	if (minutes === 60) {
+		hours += 1;
+		minutes = 0;
+	}
+	return `${offset < 0 ? "-" : "+"}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+};
+const zonedOffsetIso = (self) => offsetToString(zonedOffset(self));
+const toEpochMillis$1 = (self) => self.epochMilliseconds;
+const setPartsDate = (date, parts) => {
+	if (parts.year !== void 0 || parts.month !== void 0 || parts.day !== void 0) date.setUTCFullYear(parts.year ?? date.getUTCFullYear(), parts.month !== void 0 ? parts.month - 1 : date.getUTCMonth(), parts.day ?? date.getUTCDate());
+	if (parts.weekDay !== void 0) {
+		const diff = parts.weekDay - date.getUTCDay();
+		date.setUTCDate(date.getUTCDate() + diff);
+	}
+	if (parts.hour !== void 0) date.setUTCHours(parts.hour);
+	if (parts.minute !== void 0) date.setUTCMinutes(parts.minute);
+	if (parts.second !== void 0) date.setUTCSeconds(parts.second);
+	if (parts.millisecond !== void 0) date.setUTCMilliseconds(parts.millisecond);
+};
+const formatIsoOffset = (self) => {
+	const date = toDate(self);
+	return self._tag === "Utc" ? date.toISOString() : `${date.toISOString().slice(0, -1)}${zonedOffsetIso(self)}`;
+};
+const formatIsoZoned = (self) => self.zone._tag === "Offset" ? formatIsoOffset(self) : `${formatIsoOffset(self)}[${self.zone.id}]`;
 const Random$1 = Reference("effect/Random", { defaultValue: () => ({
 	nextIntUnsafe() {
 		return Math.floor(Math.random() * (Number.MAX_SAFE_INTEGER - Number.MIN_SAFE_INTEGER + 1)) + Number.MIN_SAFE_INTEGER;
@@ -18,7 +202,7 @@ const Random$1 = Reference("effect/Random", { defaultValue: () => ({
 }) });
 const MetricRegistry = Reference("effect/Metric/MetricRegistry", { defaultValue: () => new Map() });
 const snapshotUnsafe = (context) => {
-	const registry = get$2(context, MetricRegistry);
+	const registry = get$3(context, MetricRegistry);
 	return Array.from(registry.values()).map(({ hooks, ...meta }) => ({
 		...meta,
 		state: hooks.get(context)
@@ -27,6 +211,452 @@ const snapshotUnsafe = (context) => {
 const Random = Random$1;
 const randomWith = (f) => withFiber((fiber) => succeed(f(fiber.getRef(Random))));
 const nextInt = randomWith((r) => r.nextIntUnsafe());
+const makeUnsafe = makeUnsafe$1;
+const toEpochMillis = toEpochMillis$1;
+const TypeId$10 = "~effect/http/Cookies";
+const CookieTypeId = "~effect/http/Cookies/Cookie";
+const Proto$6 = {
+	[TypeId$10]: TypeId$10,
+	...BaseProto,
+	toJSON() {
+		return {
+			_id: "effect/Cookies",
+			cookies: this.cookies.map((cookie) => cookie.toJSON())
+		};
+	},
+	pipe() {
+		return pipeArguments(this, arguments);
+	}
+};
+const make$16 = (cookies) => {
+	const self = Object.create(Proto$6);
+	self.cookies = cookies;
+	return self;
+};
+const fromIterable = (cookies) => setAllCookie(empty$4, cookies);
+const fromSetCookie = (headers) => {
+	const arrayHeaders = typeof headers === "string" ? [headers] : headers;
+	const cookies = [];
+	for (const header of arrayHeaders) {
+		const cookie = parseSetCookie(header.trim());
+		if (cookie) cookies.push(cookie);
+	}
+	return fromIterable(cookies);
+};
+const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
+function parseSetCookie(header) {
+	const parts = header.split(";").map((_) => _.trim()).filter((_) => _ !== "");
+	if (parts.length === 0) return;
+	const firstEqual = parts[0].indexOf("=");
+	if (firstEqual === -1) return;
+	const name = parts[0].slice(0, firstEqual).replace(cookieWhitespaceRegExp, "");
+	if (!cookieNameRegExp.test(name)) return;
+	const valueEncoded = parts[0].slice(firstEqual + 1).replace(cookieWhitespaceRegExp, "");
+	const value = tryDecodeURIComponent(valueEncoded);
+	if (parts.length === 1) return Object.assign(Object.create(CookieProto), {
+		name,
+		value,
+		valueEncoded
+	});
+	const options = {};
+	for (let i = 1; i < parts.length; i++) {
+		const part = parts[i];
+		const equalIndex = part.indexOf("=");
+		const key = equalIndex === -1 ? part : part.slice(0, equalIndex).trim();
+		const value = equalIndex === -1 ? void 0 : part.slice(equalIndex + 1).trim();
+		switch (key.toLowerCase()) {
+			case "domain": {
+				if (value === void 0) break;
+				const domain = value.trim().replace(/^\./, "");
+				if (domain) options.domain = domain;
+				break;
+			}
+			case "expires": {
+				if (value === void 0) break;
+				const date = new Date(value);
+				if (!isNaN(date.getTime())) options.expires = date;
+				break;
+			}
+			case "max-age":
+				if (value === void 0 || !maxAgeRegExp.test(value)) break;
+				options.maxAge = seconds(parseInt(value, 10));
+				break;
+			case "path":
+				if (value === void 0) break;
+				if (value[0] === "/") options.path = value;
+				break;
+			case "priority":
+				if (value === void 0) break;
+				switch (value.toLowerCase()) {
+					case "low":
+						options.priority = "low";
+						break;
+					case "medium":
+						options.priority = "medium";
+						break;
+					case "high": options.priority = "high";
+				}
+				break;
+			case "httponly":
+				options.httpOnly = true;
+				break;
+			case "secure":
+				options.secure = true;
+				break;
+			case "partitioned":
+				options.partitioned = true;
+				break;
+			case "samesite":
+				if (value === void 0) break;
+				switch (value.toLowerCase()) {
+					case "lax":
+						options.sameSite = "lax";
+						break;
+					case "strict":
+						options.sameSite = "strict";
+						break;
+					case "none": options.sameSite = "none";
+				}
+		}
+	}
+	return Object.assign(Object.create(CookieProto), {
+		name,
+		value,
+		valueEncoded,
+		options: Object.keys(options).length > 0 ? options : void 0
+	});
+}
+const empty$4 = make$16([]);
+const cookieNameRegExp = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const cookieWhitespaceRegExp = /^[\t ]+|[\t ]+$/g;
+const maxAgeRegExp = /^-?[0-9]+$/;
+const CookieProto = {
+	[CookieTypeId]: CookieTypeId,
+	...BaseProto,
+	toJSON() {
+		return {
+			_id: "effect/Cookies/Cookie",
+			name: this.name,
+			value: this.value,
+			options: this.options
+		};
+	}
+};
+const setAllCookie = dual(2, (self, cookies) => {
+	const result = self.cookies.slice();
+	for (const cookie of cookies) {
+		const domain = cookieDomain(cookie);
+		const path = cookie.options?.path;
+		const index = result.findIndex((existing) => existing.name === cookie.name && existing.options?.path === path && cookieDomain(existing) === domain);
+		if (index !== -1) result.splice(index, 1);
+		result.push(cookie);
+	}
+	return make$16(result);
+});
+const tryDecodeURIComponent = (str) => {
+	try {
+		return decodeURIComponent(str);
+	} catch (_) {
+		return str;
+	}
+};
+const TypeId$9 = Symbol.for("~effect/http/Headers");
+const Proto$5 = Object.defineProperties(Object.create(null), {
+	[TypeId$9]: { value: TypeId$9 },
+	[symbolRedactable]: { value(context) {
+		return redact$1(this, get$3(context, CurrentRedactedNames$1));
+	} },
+	toJSON: { value() {
+		return redact$2(this);
+	} },
+	[symbol$1]: { value(that) {
+		return Equivalence$1(this, that);
+	} },
+	[symbol]: { value() {
+		return structure(this);
+	} },
+	toString: { value: BaseProto.toString },
+	[NodeInspectSymbol]: { value: BaseProto[NodeInspectSymbol] }
+});
+const make$15 = (input) => Object.assign(Object.create(Proto$5), input);
+const Equivalence$1 = makeEquivalence(strictEqual());
+const empty$3 = Object.create(Proto$5);
+const fromInput$1 = (input) => {
+	if (input === void 0) return empty$3;
+	else if (Symbol.iterator in input) {
+		const out = Object.create(Proto$5);
+		for (const [k, v] of input) {
+			const key = k.toLowerCase();
+			out[key] = key in out ? `${out[key]}, ${v}` : v;
+		}
+		return out;
+	}
+	const out = Object.create(Proto$5);
+	for (const [k, v] of Object.entries(input)) if (Array.isArray(v)) out[k.toLowerCase()] = v.join(", ");
+	else if (v !== void 0) out[k.toLowerCase()] = v;
+	return out;
+};
+const fromRecordUnsafe = (input) => Object.setPrototypeOf(input, Proto$5);
+const get$2 = dual(2, (self, key) => fromUndefinedOr(self[key.toLowerCase()]));
+const set = dual(3, (self, key, value) => {
+	const out = make$15(self);
+	out[key.toLowerCase()] = value;
+	return out;
+});
+const setAll$1 = dual(2, (self, headers) => make$15({
+	...self,
+	...fromInput$1(headers)
+}));
+const merge = dual(2, (self, headers) => {
+	const out = make$15(self);
+	Object.assign(out, headers);
+	return out;
+});
+const remove = dual(2, (self, key) => {
+	const out = make$15(self);
+	delete out[key.toLowerCase()];
+	return out;
+});
+const redact$1 = dual(2, (self, key) => {
+	const out = { ...self };
+	const modify = (key) => {
+		if (typeof key === "string") {
+			const k = key.toLowerCase();
+			if (k in self) out[k] = make$17(self[k]);
+		} else for (const name in self) if (name.search(key) !== -1) out[name] = make$17(self[name]);
+	};
+	if (Array.isArray(key)) for (let i = 0; i < key.length; i++) modify(key[i]);
+	else modify(key);
+	return out;
+});
+const isRedactedName$1 = (name, patterns) => {
+	for (let i = 0; i < patterns.length; i++) {
+		const pattern = patterns[i];
+		if (typeof pattern === "string" ? equalsIgnoreCase(pattern, name) : name.search(pattern) !== -1) return true;
+	}
+	return false;
+};
+const equalsIgnoreCase = (a, b) => {
+	const length = Math.min(a.length, b.length);
+	for (let i = 0; i < length; i++) {
+		const x = a.charCodeAt(i);
+		const y = b.charCodeAt(i);
+		if (x !== y) {
+			if ((x | y) > 127) return a.toLowerCase() === b.toLowerCase();
+			const lower = x | 32;
+			if (lower !== (y | 32) || lower < 97 || lower > 122) return false;
+		}
+	}
+	return a.length === b.length;
+};
+const CurrentRedactedNames$1 = Reference("effect/Headers/CurrentRedactedNames", { defaultValue: () => [
+	"authorization",
+	"cookie",
+	"set-cookie",
+	"x-api-key"
+] });
+const HeaderParseErrorTypeId = "~effect/http/Headers/HeaderParseError";
+var HeaderParseErrorReason = class extends Error$1 {};
+var HeaderParseError = class HeaderParseError extends TaggedError("HeaderParseError") {
+	static fromReason(reason, input) {
+		return new HeaderParseError({ reason: new HeaderParseErrorReason({
+			_tag: reason,
+			input
+		}) });
+	}
+	[HeaderParseErrorTypeId] = HeaderParseErrorTypeId;
+	get message() {
+		return `${this.reason._tag}: ${JSON.stringify(this.reason.input)}`;
+	}
+};
+const monthNames = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+const httpDateFormats = [
+	/^(?:mon|tue|wed|thu|fri|sat|sun), (?<day>\d{2}) (?<month>[a-z]{3}) (?<year>\d{4}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
+	/^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday), (?<day>\d{2})-(?<month>[a-z]{3})-(?<year>\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
+	/^(?:mon|tue|wed|thu|fri|sat|sun) (?<month>[a-z]{3}) (?<day> \d|\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) (?<year>\d{4})$/i
+];
+const httpDateToMillis = (input) => {
+	for (const format of httpDateFormats) {
+		const groups = format.exec(input)?.groups;
+		if (groups === void 0) continue;
+		const month = monthNames.indexOf(groups.month.toLowerCase());
+		const hour = Number(groups.hour);
+		const minute = Number(groups.minute);
+		const second = Number(groups.second);
+		if (month === -1 || hour > 23 || minute > 59 || second > 60) return;
+		let year = Number(groups.year);
+		if (groups.year.length === 2) year += year < 70 ? 2e3 : 1900;
+		const day = Number(groups.day);
+		const date = new Date(0);
+		date.setUTCFullYear(year, month, day);
+		if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return;
+		return date.getTime() + ((hour * 60 + minute) * 60 + second) * 1e3;
+	}
+};
+const retryAfterDateTime = (dateTime) => ({
+	_tag: "DateTime",
+	dateTime
+});
+const wholeSeconds = /^\d+$/;
+const nanosPerSecond = BigInt(1e9);
+const parseRetryAfter$1 = (input) => {
+	const trimmed = input.trim();
+	if (wholeSeconds.test(trimmed)) {
+		const seconds$1 = Number(trimmed);
+		const duration = Number.isSafeInteger(seconds$1 * 1e3) ? seconds(seconds$1) : nanos(BigInt(trimmed) * nanosPerSecond);
+		return succeed$1({
+			_tag: "Duration",
+			duration
+		});
+	}
+	const millis = httpDateToMillis(trimmed);
+	return millis === void 0 ? fail(HeaderParseError.fromReason("InvalidRetryAfter", input)) : succeed$1(retryAfterDateTime(makeUnsafe(millis)));
+};
+const retryAfterDelay$2 = (self, now) => self._tag === "Duration" ? self.duration : millis(Math.max(0, toEpochMillis(self.dateTime) - now));
+const unwrap$2 = (value$2) => typeof value$2 === "string" ? value$2 : value(value$2);
+const stripSearchAndHash = (url) => {
+	const queryIndex = url.indexOf("?");
+	const hashIndex = url.indexOf("#");
+	if (queryIndex === -1) return hashIndex === -1 ? url : url.slice(0, hashIndex);
+	if (hashIndex === -1) return url.slice(0, queryIndex);
+	return url.slice(0, Math.min(queryIndex, hashIndex));
+};
+const bodyDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
+const fromBody = (bytes) => new URLSearchParams(bodyDecoder.decode(bytes).replace(/^\?/, "%3F"));
+const TypeId$8 = "~effect/http/UrlParams";
+const isUrlParams = (u) => hasProperty(u, TypeId$8);
+const Proto$4 = {
+	...PipeInspectableProto,
+	[TypeId$8]: TypeId$8,
+	[Symbol.iterator]() {
+		return this.params[Symbol.iterator]();
+	},
+	[symbolRedactable](context) {
+		return {
+			_id: "UrlParams",
+			params: Object.fromEntries(redact(this, get$3(context, CurrentRedactedNames)))
+		};
+	},
+	toJSON() {
+		return redact$2(this);
+	},
+	[symbol$1](that) {
+		return Equivalence(this, that);
+	},
+	[symbol]() {
+		return array(this.params.flat());
+	}
+};
+const make$14 = (params) => {
+	const self = Object.create(Proto$4);
+	self.params = params;
+	return self;
+};
+const fromInput = (input) => {
+	if (isUrlParams(input)) return input;
+	const parsed = fromInputNested(input);
+	const out = [];
+	for (let i = 0; i < parsed.length; i++) if (Array.isArray(parsed[i][0])) {
+		const [keys, value] = parsed[i];
+		out.push([`${keys[0]}[${keys.slice(1).join("][")}]`, value]);
+	} else out.push(parsed[i]);
+	return make$14(out);
+};
+const fromInputNested = (input) => {
+	const entries = typeof input[Symbol.iterator] === "function" ? fromIterable$1(input) : Object.entries(input);
+	const out = [];
+	for (const [key, value] of entries) if (Array.isArray(value)) {
+		for (let i = 0; i < value.length; i++) if (value[i] !== void 0) out.push([key, coerce(value[i])]);
+	} else if (value !== null && typeof value === "object" && !isRedacted(value)) {
+		const nested = fromInputNested(value);
+		for (const [k, v] of nested) out.push([[key, ...typeof k === "string" ? [k] : k], v]);
+	} else if (value !== void 0) out.push([key, coerce(value)]);
+	return out;
+};
+const coerce = (value) => isRedacted(value) ? value : String(value);
+const Equivalence = make$20((a, b) => arrayEquivalence(a.params, b.params));
+const arrayEquivalence = makeEquivalence$1(makeEquivalence$2([strictEqual(), asEquivalence()]));
+const empty$2 = make$14([]);
+const setAll = dual(2, (self, input) => {
+	const params = fromInput(input).params.slice();
+	const keys = new Set();
+	for (let i = 0; i < params.length; i++) keys.add(params[i][0]);
+	for (let i = 0; i < self.params.length; i++) {
+		if (keys.has(self.params[i][0])) continue;
+		params.push(self.params[i]);
+	}
+	return make$14(params);
+});
+const redact = dual(2, (self, key) => {
+	const patterns = Array.isArray(key) ? key : [key];
+	return self.params.map(([name, value]) => [name, typeof value === "string" && isRedactedName(name, patterns) ? make$17(value) : value]);
+});
+const isRedactedName = isRedactedName$1;
+const redactUrl = (url, redactedNames = currentRedactedNames()) => {
+	if (url.includes("@")) url = redactUserinfo(url);
+	const queryStart = url.indexOf("?");
+	if (queryStart === -1 || redactedNames.length === 0) return url;
+	const hashStart = url.indexOf("#");
+	if (hashStart !== -1 && hashStart < queryStart) return url;
+	const queryEnd = hashStart === -1 ? url.length : hashStart;
+	return url.slice(0, queryStart + 1) + redactQuery(url.slice(queryStart + 1, queryEnd), redactedNames) + url.slice(queryEnd);
+};
+const authorityStart = /^(?:(https?|ftp|wss?):[/\\]*|[a-z][a-z\d+.-]*:\/\/|[/\\]{2,})/i;
+const specialAuthorityEnd = /[/\\?#]/;
+const authorityEnd = /[/?#]/;
+const redactUserinfo = (url) => {
+	let normalized = "";
+	const offsets = [];
+	for (let i = 0; i < url.length; i++) {
+		const code = url.charCodeAt(i);
+		if (code === 9 || code === 10 || code === 13 || normalized === "" && code <= 32) continue;
+		normalized += url[i];
+		offsets.push(i);
+	}
+	const authority = authorityStart.exec(normalized);
+	if (authority === null) return url;
+	const start = authority[0].length;
+	const special = authority[1] !== void 0 || !authority[0].includes(":");
+	const rest = normalized.slice(start);
+	const end = rest.search(special ? specialAuthorityEnd : authorityEnd);
+	const userinfoEnd = (end === -1 ? rest : rest.slice(0, end)).lastIndexOf("@");
+	return userinfoEnd === -1 ? url : url.slice(0, offsets[start]) + "REDACTED:REDACTED" + url.slice(offsets[start + userinfoEnd]);
+};
+const redactQuery = (query, redactedNames) => query.split("&").map((part) => {
+	const index = part.indexOf("=");
+	return index !== -1 && isRedactedName(decodeQueryKey(part.slice(0, index)), redactedNames) ? part.slice(0, index + 1) + "REDACTED" : part;
+}).join("&");
+const decodeQueryKey = (key) => {
+	if (!key.includes("%") && !key.includes("+")) return key;
+	try {
+		return decodeURIComponent(key.replace(/\+/g, " "));
+	} catch {
+		return key;
+	}
+};
+const currentRedactedNames = () => get$3(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$5(), CurrentRedactedNames);
+const CurrentRedactedNames = Reference("effect/http/UrlParams/CurrentRedactedNames", { defaultValue: () => [
+	"X-Amz-Signature",
+	"X-Amz-Credential",
+	"X-Amz-Security-Token",
+	"AWSAccessKeyId",
+	"Signature",
+	"sig",
+	"X-Goog-Signature"
+] });
 function nominal() {
 	return Object.assign((input) => input, {
 		option: (input) => some(input),
@@ -58,9 +688,9 @@ var RcRefImpl = class {
 		this.idleTimeToLive = idleTimeToLive;
 	}
 };
-const make$15 = (options) => withFiber((fiber) => {
+const make$13 = (options) => withFiber((fiber) => {
 	const context = fiber.context;
-	const scope = get$2(context, Scope);
+	const scope = get$3(context, Scope);
 	const ref = new RcRefImpl(options.acquire, context, scope, options.idleTimeToLive !== void 0 ? fromInputUnsafe(options.idleTimeToLive) : void 0);
 	return as(addFinalizerExit(scope, () => {
 		const state = ref.state;
@@ -95,7 +725,7 @@ const getState = (self, restore) => {
 				acquired: void 0
 			};
 			self.state = acquiring;
-			const scope = makeUnsafe();
+			const scope = makeUnsafe$2();
 			const acquire = provideContext(self.acquire, add(self.context, Scope, scope)).pipe(flatMap((value) => {
 				if (self.state !== acquiring) return interrupt;
 				const state = {
@@ -152,10 +782,10 @@ const release = (self, state) => {
 	})), runForkWith(self.context), runIn(self.scope));
 	return void_$1;
 };
-const make$14 = make$15;
+const make$12 = make$13;
 const get = get$1;
 const CurrentLoggers = CurrentLoggers$1;
-const make$13 = loggerMake;
+const make$11 = loggerMake;
 const layer$7 = (loggers, options) => effect(CurrentLoggers, withFiber$1(fnUntraced(function* (fiber) {
 	const currentLoggers = new Set(options?.mergeWithExisting === true ? fiber.getRef(CurrentLoggers$1) : []);
 	for (const logger of loggers) currentLoggers.add(isEffect(logger) ? yield* logger : logger);
@@ -261,7 +891,7 @@ var Stream = class extends Proto$3 {
 };
 const stream = (body, contentType, contentLength) => new Stream(body, contentType ?? "application/octet-stream", contentLength);
 const CurrentClientPath = Reference("effect/http/internal/clientPath/CurrentClientPath", { defaultValue: () => void 0 });
-const currentClientPath = () => get$2(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$2(), CurrentClientPath);
+const currentClientPath = () => get$3(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$5(), CurrentClientPath);
 const redactClientPath = (url, path) => {
 	if (path.redacted === void 0) return url;
 	const head = stripSearchAndHash(url);
@@ -449,12 +1079,12 @@ const updateContentLength = (headers, body) => {
 	return contentLength === void 0 ? remove(headers, "content-length") : set(headers, "content-length", contentLength.toString());
 };
 var UrlError = class extends TaggedError("UrlError") {};
-const make$12 = (url, params, hash) => try_({
+const make$10 = (url, params, hash) => try_({
 	try: () => {
 		const urlInstance = new URL(url, baseUrl());
 		for (let i = 0; i < params.params.length; i++) {
 			const [key, value] = params.params[i];
-			if (value !== void 0) urlInstance.searchParams.append(key, unwrap$3(value));
+			if (value !== void 0) urlInstance.searchParams.append(key, unwrap$2(value));
 		}
 		if (hash !== void 0) urlInstance.hash = hash;
 		return urlInstance;
@@ -483,7 +1113,7 @@ const Proto$2 = {
 			url: redactUrl(this.url),
 			urlParams: this.urlParams,
 			hash: this.hash,
-			headers: redact(this.headers),
+			headers: redact$2(this.headers),
 			body: this.body.toJSON()
 		};
 	},
@@ -501,13 +1131,13 @@ function makeWith$3(method, url, urlParams, hash, headers, body) {
 	self.body = body;
 	return self;
 }
-const empty = makeWith$3("GET", "", empty$3, none(), empty$4, empty$1);
-const make$11 = (method) => (url, options) => modify(empty, {
+const empty = makeWith$3("GET", "", empty$2, none(), empty$3, empty$1);
+const make$9 = (method) => (url, options) => modify(empty, {
 	method,
 	url,
 	...options ?? void 0
 });
-const post = make$11("POST");
+const post = make$9("POST");
 const modify = dual(2, (self, options) => {
 	let result = self;
 	if (options.method) result = setMethod(result, options.method);
@@ -522,7 +1152,7 @@ const modify = dual(2, (self, options) => {
 });
 const setMethod = dual(2, (self, method) => makeWith$3(method, self.url, self.urlParams, self.hash, self.headers, self.body));
 const setHeader = dual(3, (self, key, value) => makeWith$3(self.method, self.url, self.urlParams, self.hash, set(self.headers, key, value), self.body));
-const setHeaders = dual(2, (self, input) => makeWith$3(self.method, self.url, self.urlParams, self.hash, setAll(self.headers, input), self.body));
+const setHeaders = dual(2, (self, input) => makeWith$3(self.method, self.url, self.urlParams, self.hash, setAll$1(self.headers, input), self.body));
 const accept = dual(2, (self, mediaType) => setHeader(self, "Accept", mediaType));
 const acceptJson = accept("application/json");
 const setUrl = dual(2, (self, url) => {
@@ -534,7 +1164,7 @@ const setUrl = dual(2, (self, url) => {
 	clone.hash = "";
 	return makeWith$3(self.method, clone.toString(), urlParams, hash, self.headers, self.body);
 });
-const setUrlParams = dual(2, (self, input) => makeWith$3(self.method, self.url, setAll$1(self.urlParams, input), self.hash, self.headers, self.body));
+const setUrlParams = dual(2, (self, input) => makeWith$3(self.method, self.url, setAll(self.urlParams, input), self.hash, self.headers, self.body));
 const setHash = dual(2, (self, hash) => makeWith$3(self.method, self.url, self.urlParams, some(hash), self.headers, self.body));
 const setBody = dual(2, (self, body) => {
 	return makeWith$3(self.method, self.url, self.urlParams, self.hash, updateHeaders(self.headers, body), body);
@@ -544,7 +1174,7 @@ const compressBody = dual((args) => isHttpClientRequest(args[0]), (self, algorit
 	return map(compressBody$1(self.body, algorithm, options), (body) => body === self.body ? self : makeWith$3(self.method, self.url, self.urlParams, self.hash, set(updateContentLength(self.headers, body), "content-encoding", algorithm), body));
 });
 function toUrl(self) {
-	const r = make$12(self.url, self.urlParams, getOrUndefined(self.hash));
+	const r = make$10(self.url, self.urlParams, getOrUndefined(self.hash));
 	if (isSuccess$1(r)) return some(r.success);
 	return none();
 }
@@ -552,7 +1182,7 @@ const TypeId$3 = "~effect/http/HttpIncomingMessage";
 const inspect = (self, that) => {
 	return {
 		...that,
-		headers: redact(self.headers),
+		headers: redact$2(self.headers),
 		remoteAddress: self.remoteAddress
 	};
 };
@@ -560,7 +1190,7 @@ const WebSourceSymbol = "~effect/http/HttpClientResponse/WebSource";
 const getWebSource = (self) => self[WebSourceSymbol]?.();
 const TypeId$2 = "~effect/http/HttpClientResponse";
 const fromWeb = (request, source) => new WebHttpClientResponse(request, source);
-const filterStatusOk$1 = (self) => self.status >= 200 && self.status < 300 ? succeed(self) : fail(new HttpClientError({ reason: new StatusCodeError({
+const filterStatusOk$1 = (self) => self.status >= 200 && self.status < 300 ? succeed(self) : fail$1(new HttpClientError({ reason: new StatusCodeError({
 	response: self,
 	request: self.request,
 	description: "non 2xx status code"
@@ -672,7 +1302,7 @@ var WebHttpClientResponse = class extends Class {
 		return this.arrayBufferBody;
 	}
 	get upgrade() {
-		return fail(new HttpClientError({ reason: new StatusCodeError({
+		return fail$1(new HttpClientError({ reason: new StatusCodeError({
 			request: this.request,
 			response: this,
 			description: "fetch cannot hand over the connection of an HTTP upgrade"
@@ -684,7 +1314,7 @@ var WebHttpClientResponse = class extends Class {
 };
 const toHeaders = (span) => {
 	const propagated = filterDisablePropagation(span);
-	if (isNone(propagated)) return empty$4;
+	if (isNone(propagated)) return empty$3;
 	const { sampled, spanId, traceId } = propagated.value;
 	const parent = propagated.value._tag === "Span" ? getOrUndefined(propagated.value.parent) : void 0;
 	return fromRecordUnsafe({
@@ -737,7 +1367,7 @@ const redactedNames = (urlParams, redactedNames) => {
 const addHeaderAttributes = (span, phase, headers, filter, redactedNames) => {
 	for (const name in headers) {
 		if (!filter(name, phase)) continue;
-		span.attribute(`http.${phase}.header.${name}`, isRedactedName(name, redactedNames) ? "<redacted>" : headers[name]);
+		span.attribute(`http.${phase}.header.${name}`, isRedactedName$1(name, redactedNames) ? "<redacted>" : headers[name]);
 	}
 };
 const TypeId$1 = "~effect/http/HttpClient";
@@ -763,17 +1393,17 @@ const Proto$1 = {
 		return { _id: "effect/HttpClient" };
 	},
 	...Object.fromEntries(allShort.map(([fullMethod, method]) => [method, function(url, options) {
-		return this.execute(make$11(fullMethod)(url, options));
+		return this.execute(make$9(fullMethod)(url, options));
 	}]))
 };
-const make$10 = (f) => makeWith$2((effect) => flatMap(effect, (request) => withFiber((fiber) => {
+const make$8 = (f) => makeWith$2((effect) => flatMap(effect, (request) => withFiber((fiber) => {
 	const scope = fiber.getRef(RequestScope);
 	const controller = new AbortController();
 	const urlParamsRedactedNames = fiber.getRef(CurrentRedactedNames);
 	const redactedPath = fiber.getRef(CurrentClientPath);
-	const urlResult = make$12(request.url, request.urlParams, getOrUndefined(request.hash));
+	const urlResult = make$10(request.url, request.urlParams, getOrUndefined(request.hash));
 	if (isFailure$1(urlResult)) {
-		const cause = fail$1(new HttpClientError({ reason: new InvalidUrlError({
+		const cause = fail$2(new HttpClientError({ reason: new InvalidUrlError({
 			request,
 			cause: urlResult.failure
 		}) }));
@@ -819,7 +1449,7 @@ const endSpanWithStatusError = (fiber, span, request, response) => {
 	setStackTraceLimit(0);
 	let exit;
 	try {
-		exit = fail$2(new HttpClientError({ reason: new StatusCodeError({
+		exit = fail$3(new HttpClientError({ reason: new StatusCodeError({
 			request,
 			response
 		}) }));
@@ -858,7 +1488,7 @@ const TracerDisabledWhen = Reference("effect/http/HttpClient/TracerDisabledWhen"
 const TracerHeaderFilter = Reference("effect/http/HttpClient/TracerHeaderFilter", { defaultValue: () => constFalse });
 const TracerPropagationEnabled = Reference("effect/http/HttpClient/TracerPropagationEnabled", { defaultValue: constTrue });
 const SpanNameGenerator = Reference("effect/http/HttpClient/SpanNameGenerator", { defaultValue: () => (request, { template }) => template === void 0 ? request.method : `${request.method} ${template}` });
-const layerMergedContext = (effect$1) => effect(HttpClient)(contextWith((context) => map(effect$1, (client) => transformResponse(client, updateContext((input) => merge(context, input))))));
+const layerMergedContext = (effect$1) => effect(HttpClient)(contextWith((context) => map(effect$1, (client) => transformResponse(client, updateContext((input) => merge$1(context, input))))));
 const abort = (controller) => {
 	if (controller === void 0) return;
 	if (typeof DOMException === "undefined") return controller.abort();
@@ -992,7 +1622,7 @@ const retryAfterHeaderOf = (input) => {
 };
 const retryAfterOf = (input, nowMillis) => parseRetryAfter(nowMillis, retryAfterHeaderOf(input));
 const withRetryAfter = (schedule) => fromStep(map(toStep(schedule), (step) => (now, result) => {
-	const input = merge$1(result);
+	const input = merge$2(result);
 	const retryAfter = retryAfterOf(input, now);
 	if (retryAfter === void 0) return step(now, input);
 	return map(step(now, input), ([output, delay]) => [output, max(delay, retryAfter)]);
@@ -1019,14 +1649,14 @@ const detectStreamBodySupport = () => {
 		return false;
 	}
 };
-const layer$6 = layerMergedContext(succeed(make$10((request, url, signal, fiber) => {
-	if (request.headers.upgrade !== void 0) return fail(new HttpClientError({ reason: new TransportError({
+const layer$6 = layerMergedContext(succeed(make$8((request, url, signal, fiber) => {
+	if (request.headers.upgrade !== void 0) return fail$1(new HttpClientError({ reason: new TransportError({
 		request,
 		description: "fetch cannot send an HTTP upgrade request"
 	}) }));
 	const fetch = getOrUndefined$1(fiber.context, Fetch);
 	const options = getOrUndefined$1(fiber.context, RequestInit) ?? {};
-	let headers = options.headers ? merge$2(fromInput$1(options.headers), request.headers) : request.headers;
+	let headers = options.headers ? merge(fromInput$1(options.headers), request.headers) : request.headers;
 	if (headers["content-length"]) headers = remove(headers, "content-length");
 	let uploadController;
 	const stopUpload = sync(() => uploadController?.abort());
@@ -1081,7 +1711,7 @@ const layer$6 = layerMergedContext(succeed(make$10((request, url, signal, fiber)
 				});
 				return flatMap(toReadableStreamEffect(interruptWhen(request.body.stream, stopped)), send);
 			}
-			if (fiber.getRef(StreamBodyFallback) === "error") return fail(new HttpClientError({ reason: new EncodeError({
+			if (fiber.getRef(StreamBodyFallback) === "error") return fail$1(new HttpClientError({ reason: new EncodeError({
 				request,
 				description: "Streaming request bodies are not supported in this runtime"
 			}) }));
@@ -1145,15 +1775,15 @@ const layerFlusher = sync$1(Flusher, () => {
 		})
 	};
 });
-const make$9 = fnUntraced$1(function* (options) {
+const make$7 = fnUntraced$1(function* (options) {
 	const services = yield* context();
-	const clock = get$2(services, Clock);
-	const scope = get$2(services, Scope);
+	const clock = get$3(services, Clock);
+	const scope = get$3(services, Scope);
 	const exportInterval = max(fromInputUnsafe(options.exportInterval), zero);
 	const batchLimit = options.maxBatchSize === "disabled" ? 1e400 : normalizeNonEmpty(options.maxBatchSize);
 	const maxQueueSize = options.maxQueueSize === void 0 || Number.isNaN(options.maxQueueSize) ? Number.isFinite(batchLimit) ? Math.max(2048, batchLimit) : 2048 : normalize(options.maxQueueSize);
 	const concurrency = options.concurrency === "unbounded" ? 1e400 : options.concurrency === void 0 || Number.isNaN(options.concurrency) ? 4 : normalizeNonEmpty(options.concurrency);
-	const client = get$2(services, HttpClient).pipe(filterStatusOk, tapError((error) => error.response ? ignoreCause(readBody(error.response)) : void_$1), transformResponse(provideService(TracerPropagationEnabled, false)), retryTransient({
+	const client = get$3(services, HttpClient).pipe(filterStatusOk, tapError((error) => error.response ? ignoreCause(readBody(error.response)) : void_$1), transformResponse(provideService(TracerPropagationEnabled, false)), retryTransient({
 		schedule: policy,
 		times: 3
 	}));
@@ -1163,7 +1793,7 @@ const make$9 = fnUntraced$1(function* (options) {
 	const headers = set(userHeaders, "user-agent", userAgent ? `${userAgent} ${exporterUserAgent}` : exporterUserAgent);
 	const request = post(options.url, { headers });
 	const exportsEmpty = options.maxBatchSize === "disabled" && options.exportEmpty === true;
-	const queue = make$20();
+	const queue = make$22();
 	let disabledUntil = void 0;
 	let closed = false;
 	const isDisabled = () => {
@@ -1196,8 +1826,8 @@ const make$9 = fnUntraced$1(function* (options) {
 			waiters.delete(waiter);
 		});
 	});
-	const armed = yield* make$21(exportsEmpty);
-	const wake = yield* make$21();
+	const armed = yield* make$23(exportsEmpty);
+	const wake = yield* make$23();
 	const warnPartialSuccess = (response) => readBody(response).pipe(flatMap((body) => {
 		const ack = options.partialSuccess?.(body);
 		return ack && (ack.rejected > 0 || ack.message) ? logWarning("OTLP partial success", ack) : void_$1;
@@ -1268,7 +1898,7 @@ const make$9 = fnUntraced$1(function* (options) {
 	} };
 });
 const isBrowser = "window" in globalThis || "importScripts" in globalThis;
-const make$8 = (options) => ({
+const make$6 = (options) => ({
 	attributes: entriesToAttributes(Object.entries({
 		"telemetry.sdk.name": "effect",
 		"telemetry.sdk.language": isBrowser ? "webjs" : "nodejs",
@@ -1292,7 +1922,7 @@ const fromConfig = fnUntraced$1(function* (options) {
 	};
 	delete attributes["service.name"];
 	delete attributes["service.version"];
-	return make$8({
+	return make$6({
 		serviceName,
 		serviceVersion,
 		attributes
@@ -1321,44 +1951,6 @@ const unknownToAttributeValue = (value) => {
 		case "boolean": return { boolValue: value };
 		default: return { stringValue: format(value) };
 	}
-};
-const WireType$1 = {
-	Varint: 0,
-	I64: 1,
-	Len: 2,
-	StartGroup: 3,
-	EndGroup: 4,
-	I32: 5
-};
-const { EndGroup: END_GROUP, I32: I32$1, I64: I64$1, Len: LEN$1, StartGroup: START_GROUP, Varint: VARINT$1 } = WireType$1;
-const WireType = WireType$1;
-new Uint8Array(0).buffer;
-const VARINT = WireType.Varint;
-const I64 = WireType.I64;
-const LEN = WireType.Len;
-WireType.I32;
-const writeAnyValue = (w, value) => {
-	if (value.stringValue !== void 0 && value.stringValue !== null) w.tag(1, LEN).string(value.stringValue);
-	else if (value.boolValue !== void 0 && value.boolValue !== null) w.tag(2, VARINT).bool(value.boolValue);
-	else if (value.intValue !== void 0 && value.intValue !== null) w.tag(3, VARINT).int64(value.intValue);
-	else if (value.doubleValue !== void 0 && value.doubleValue !== null) w.tag(4, I64).double(value.doubleValue);
-	else if (value.arrayValue !== void 0) writeArrayValue(w.tag(5, LEN).fork(), value.arrayValue).join();
-	else if (value.kvlistValue !== void 0) writeKeyValueList(w.tag(6, LEN).fork(), value.kvlistValue).join();
-	else if (value.bytesValue !== void 0) w.tag(7, LEN).bytes(value.bytesValue);
-	return w;
-};
-const writeArrayValue = (w, value) => {
-	for (const item of value.values) writeAnyValue(w.tag(1, LEN).fork(), item).join();
-	return w;
-};
-const writeKeyValueList = (w, value) => {
-	for (const item of value.values) writeKeyValue(w.tag(1, LEN).fork(), item).join();
-	return w;
-};
-const writeKeyValue = (w, kv) => {
-	w.tag(1, LEN).string(kv.key);
-	writeAnyValue(w.tag(2, LEN).fork(), kv.value).join();
-	return w;
 };
 var OtlpSerialization = class extends Service()("effect/observability/OtlpSerialization") {};
 function jsonReplacer(key, value) {
@@ -1389,7 +1981,7 @@ const make$5 = fnUntraced$1(function* (options) {
 		name: "effect",
 		version: getCurrentVersion()
 	};
-	const exporter = yield* make$9({
+	const exporter = yield* make$7({
 		label: "OtlpLogger",
 		url: options.url,
 		headers: options.headers,
@@ -1413,7 +2005,7 @@ const make$5 = fnUntraced$1(function* (options) {
 		excludeLogSpans: options.excludeLogSpans ?? false,
 		clock: yield* Clock
 	};
-	return make$13((options) => {
+	return make$11((options) => {
 		exporter.push(makeLogRecord(options, opts));
 	});
 });
@@ -1455,7 +2047,7 @@ const layerFromConfig$3 = (options) => gen(function* () {
 		excludeLogSpans: options?.excludeLogSpans,
 		mergeWithExisting: options?.mergeWithExisting
 	});
-}).pipe(orDie, unwrap$2);
+}).pipe(orDie, unwrap$3);
 const nanosPerMilli = BigInt(1e6);
 const makeLogRecord = (options, opts) => {
 	const observedTime = opts.clock.currentTimeNanosUnsafe().toString();
@@ -1553,7 +2145,7 @@ const make$4 = fnUntraced$1(function* (options) {
 			previous = delta.next;
 		}) : void_$1];
 	};
-	yield* make$9({
+	yield* make$7({
 		label: "OtlpMetrics",
 		url: options.url,
 		headers: options.headers,
@@ -1598,7 +2190,7 @@ const layerFromConfig$2 = (options) => gen(function* () {
 		shutdownTimeout: getOrUndefined(shutdownTimeout),
 		temporality: getOrUndefined(temporalityPreference)
 	});
-}).pipe(orDie, unwrap$2);
+}).pipe(orDie, unwrap$3);
 const makeDeltaState = (time) => ({
 	time,
 	counters: new Map(),
@@ -1820,7 +2412,7 @@ const make$3 = fnUntraced$1(function* (options) {
 		name: "effect",
 		version: getCurrentVersion()
 	};
-	const exporter = yield* make$9({
+	const exporter = yield* make$7({
 		label: "OtlpTracer",
 		url: options.url,
 		headers: options.headers,
@@ -1863,7 +2455,7 @@ const makeWith$1 = (options) => {
 		const randomness = Number(`0x${span.traceId.slice(-14, -1)}`);
 		return Number.isNaN(randomness) || randomness >= (1 - sampler.ratio) * 2 ** 52;
 	};
-	return make$18({
+	return make$21({
 		span(options) {
 			return new SpanImpl(options, exportFn, isSampled);
 		},
@@ -1925,7 +2517,7 @@ const layerFromConfig$1 = (options) => gen(function* () {
 		shutdownTimeout: getOrUndefined(shutdownTimeout),
 		sampler
 	});
-}).pipe(orDie, unwrap$2);
+}).pipe(orDie, unwrap$3);
 var SpanImpl = class {
 	_tag = "Span";
 	name;
@@ -2139,7 +2731,7 @@ const display = (words, options) => {
 };
 const template = (strings, ...expressions) => {
 	const index = strings.findIndex((text) => text === void 0);
-	if (index !== -1) return fail$3(new CommandLineError({
+	if (index !== -1) return fail(new CommandLineError({
 		reason: "InvalidEscape",
 		message: `Template part ${index} contains an invalid escape sequence`
 	}));
@@ -2236,14 +2828,14 @@ const parseTemplate$1 = (texts, values) => {
 	let quote = void 0;
 	let quotePart = 0;
 	let part = 0;
-	const error = (reason, message, at = part) => fail$3(new CommandLineError({
+	const error = (reason, message, at = part) => fail(new CommandLineError({
 		reason,
 		message: `${message} in template part ${at}`
 	}));
 	const endWord = () => {
 		if (word.length === 0) return;
 		const value = word.map(unwrap$1).join("");
-		words.push(word.length === 1 && isRedacted(word[0]) ? word[0] : word.some(isRedacted) ? make$19(value) : value);
+		words.push(word.length === 1 && isRedacted(word[0]) ? word[0] : word.some(isRedacted) ? make$17(value) : value);
 		word = [];
 		plain = true;
 		braceDepth = 0;
@@ -2513,8 +3105,8 @@ const releaseWritable = (writable) => callback((resume) => {
 });
 const pullIntoWritable = (options) => withFiber((fiber) => {
 	const dispatcher = fiber.currentDispatcher;
-	const completion = makeUnsafe$1();
-	const failure = makeUnsafe$1();
+	const completion = makeUnsafe$3();
+	const failure = makeUnsafe$3();
 	const onError = (error) => doneUnsafe(failure, failSync(() => options.onError(error)));
 	let flushed;
 	let pendingWrites = 0;
@@ -2568,7 +3160,7 @@ const pullIntoWritable = (options) => withFiber((fiber) => {
 		return andThen(_await(completion), done(_));
 	}) : catchDone((_) => {
 		if (pendingWrites === 0) return done(_);
-		flushed = makeUnsafe$1();
+		flushed = makeUnsafe$3();
 		return andThen(_await(flushed), done(_));
 	}), raceFirst(_await(failure)), ensuring(sync(() => {
 		cleanup();
@@ -2596,8 +3188,8 @@ const readableToPullUnsafe = (options) => {
 	const readable = options.readable;
 	const chunkSize = options.chunkSize ?? 4096;
 	const closeOnDone = options.closeOnDone ?? true;
-	const exit = options.exit ?? make$22(void 0);
-	const latch = options.latch ?? makeUnsafe$2(false);
+	const exit = options.exit ?? make$24(void 0);
+	const latch = options.latch ?? makeUnsafe$4(false);
 	function onReadable() {
 		latch.openUnsafe();
 	}
@@ -2606,14 +3198,14 @@ const readableToPullUnsafe = (options) => {
 		readable: true,
 		writable: false
 	}, (error) => {
-		exit.current ??= fail$2(error ? options.onError(error) : Done());
+		exit.current ??= fail$3(error ? options.onError(error) : Done());
 		latch.openUnsafe();
 	});
 	const pull = suspend(function loop() {
 		let item = options.readable.read(options.readSize);
 		if (item === null) {
 			if (exit.current) return exit.current;
-			if (readable.readableEnded) return fail(Done());
+			if (readable.readableEnded) return fail$1(Done());
 			latch.closeUnsafe();
 			return flatMap(latch.await, loop);
 		}
@@ -2647,14 +3239,14 @@ const findNulCharacter = (command) => {
 	for (const [name, value] of Object.entries(command.options.env ?? {})) if (value !== void 0 && unwrap(value).includes("\0")) return `The environment variable ${name} contains a NUL character`;
 };
 const makePipeline = () => ({
-	failure: makeUnsafe$1(),
+	failure: makeUnsafe$3(),
 	feeders: []
 });
 const settlePipeline = (pipeline, exitStatus) => cached(raceFirst(_await(pipeline.failure), tap(exitStatus, () => awaitAll(pipeline.feeders))).pipe(flatMap((status) => isDoneUnsafe(pipeline.failure) ? _await(pipeline.failure) : succeed(status))));
 const toExitCode = (status, command) => {
 	if (status._tag === "Exited") return succeed(status.code);
 	const error = new globalThis.Error(`Process interrupted due to receipt of signal: '${status.signal}'`);
-	return fail(toPlatformError("exitCode", error, command));
+	return fail$1(toPlatformError("exitCode", error, command));
 };
 const processGroupGraceMillis = 1e3;
 const processGroupPollIntervalMillis = 10;
@@ -2806,7 +3398,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		const inputFailure = pipeline.failure;
 		if (additionalFds.length === 0) return {
 			getInputFd: () => drain,
-			getOutputFd: () => empty$5
+			getOutputFd: () => empty$6
 		};
 		const inputSinks = new Map();
 		const outputStreams = new Map();
@@ -2831,7 +3423,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 				if (nodeStream && "read" in nodeStream) nodeStream.on("error", () => {}).resume();
 				return void_$1;
 			}
-			let stream = empty$5;
+			let stream = empty$6;
 			if (nodeStream && "read" in nodeStream) stream = bufferOutput(nodeStream, buffers, (error) => toPlatformError(`fromReadable(fd${fd})`, toError(error), command));
 			if (discarded) return nodeStream && "read" in nodeStream && sink ? feedUnforwardedSink(nodeStream, stream, sink, pipeline) : void_$1;
 			if (sink) stream = transduce(stream, sink);
@@ -2855,7 +3447,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		}
 		return {
 			getInputFd: (fd) => inputSinks.get(fd) ?? drain,
-			getOutputFd: (fd) => outputStreams.get(fd) ?? empty$5
+			getOutputFd: (fd) => outputStreams.get(fd) ?? empty$6
 		};
 	});
 	const setupChildStdin = (command, childProcess, config, inputFailure) => suspend(() => {
@@ -2873,8 +3465,8 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		return succeed(sink);
 	});
 	const setupChildOutputStreams = (command, childProcess, stdoutConfig, stderrConfig, buffers) => {
-		let stdout = childProcess.stdout ? bufferOutput(childProcess.stdout, buffers, (error) => toPlatformError("fromReadable(stdout)", toError(error), command)) : empty$5;
-		let stderr = childProcess.stderr ? bufferOutput(childProcess.stderr, buffers, (error) => toPlatformError("fromReadable(stderr)", toError(error), command)) : empty$5;
+		let stdout = childProcess.stdout ? bufferOutput(childProcess.stdout, buffers, (error) => toPlatformError("fromReadable(stdout)", toError(error), command)) : empty$6;
+		let stderr = childProcess.stderr ? bufferOutput(childProcess.stderr, buffers, (error) => toPlatformError("fromReadable(stderr)", toError(error), command)) : empty$6;
 		if (isSink(stdoutConfig.stream)) stdout = transduce(stdout, stdoutConfig.stream);
 		if (isSink(stderrConfig.stream)) stderr = transduce(stderr, stderrConfig.stream);
 		const all = merge$3(stdout, stderr);
@@ -2885,11 +3477,11 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		};
 	};
 	const spawn = (spawnProcess, command, spawnOptions, halfOpen, onExit) => callback((resume) => {
-		const deferred = makeUnsafe$1();
+		const deferred = makeUnsafe$3();
 		const onError = (error) => {
 			const err = toError(error);
 			if (command.args.some(isRedacted)) Object.assign(err, { spawnargs: [command.command, ...command.args.map((arg) => isRedacted(arg) ? "<redacted>" : arg)] });
-			resume(fail(toPlatformError("spawn", err, command)));
+			resume(fail$1(toPlatformError("spawn", err, command)));
 		};
 		let handle;
 		try {
@@ -2904,7 +3496,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 			doneUnsafe(deferred, succeed$3(args));
 		});
 		handle.on("lost", (error) => {
-			doneUnsafe(deferred, fail$2(toPlatformError("exitCode", error, command)));
+			doneUnsafe(deferred, fail$3(toPlatformError("exitCode", error, command)));
 		});
 		handle.on("spawn", () => {
 			resume(succeed([handle, deferred]));
@@ -2916,7 +3508,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 	const killProcessGroup = (command, childProcess, signal) => {
 		if (globalThis.process.platform === "win32") return callback((resume) => {
 			taskkill(childProcess, (error) => {
-				if (error) resume(fail(toPlatformError("kill", toError(error), command)));
+				if (error) resume(fail$1(toPlatformError("kill", toError(error), command)));
 				else resume(succeed(true));
 			});
 		});
@@ -2972,7 +3564,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 	const spawnCommand = fnUntraced$1(function* (cmd, forwarded, parent) {
 		switch (cmd._tag) {
 			case "StandardCommand": {
-				if (cmd.options.shell !== void 0 && cmd.options.shell !== false && cmd.args.length > 0) return yield* fail(badArgument({
+				if (cmd.options.shell !== void 0 && cmd.options.shell !== false && cmd.args.length > 0) return yield* fail$1(badArgument({
 					module: "ChildProcess",
 					method: "spawn",
 					description: "The shell option cannot be combined with arguments; pass the whole script as the command"
@@ -2984,7 +3576,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 				const stdio = buildStdioArray(stdinConfig, stdoutConfig, stderrConfig, resolvedAdditionalFds);
 				for (const [fd, config] of [[1, stdoutConfig], [2, stderrConfig]]) if (isDiscarded(forwarded, fd) && !isSink(config.stream) && (stdio[fd] === "pipe" || stdio[fd] === "overlapped")) stdio[fd] = "ignore";
 				const invalidArgument = findNulCharacter(cmd) ?? findInvalidFd(stdio);
-				if (invalidArgument !== void 0) return yield* fail(badArgument({
+				if (invalidArgument !== void 0) return yield* fail$1(badArgument({
 					module: "ChildProcess",
 					method: "spawn",
 					description: invalidArgument
@@ -3008,7 +3600,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 					} catch {}
 				};
 				const spawnProcess = yield* prepareSpawn;
-				const inputScope = makeUnsafe();
+				const inputScope = makeUnsafe$2();
 				const buffers = [];
 				const [childProcess, exitSignal] = yield* acquireRelease(spawn(spawnProcess, cmd, buildSpawnOptions(cmd.options, {
 					cwd,
@@ -3176,7 +3768,7 @@ const pauseStdin = sync(() => {
 		if (process.stdin.readableFlowing === null) process.stdin.pause();
 	});
 });
-const layer$1 = succeed$2(Stdio, make$16({
+const layer$1 = succeed$2(Stdio, make$18({
 	args: sync(() => process.argv.slice(2)),
 	stdinIsTerminal: sync(() => process.stdin.isTTY === true),
 	stdoutIsTerminal: sync(() => process.stdout.isTTY === true),
@@ -3213,7 +3805,7 @@ const layer$1 = succeed$2(Stdio, make$16({
 	})))
 }));
 const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShouldQuit) {
-	const lines = yield* make$23();
+	const lines = yield* make$25();
 	let inputEnded = false;
 	let readlineActive = false;
 	const onStdinEnd = () => {
@@ -3230,7 +3822,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		return stdin;
 	};
 	yield* addFinalizer$1(() => sync(() => stdin?.off("end", onStdinEnd)));
-	const rlRef = yield* make$14({
+	const rlRef = yield* make$12({
 		acquire: acquireRelease(sync(() => {
 			const stdin = getStdin();
 			const rl = readline.createInterface({
@@ -3264,7 +3856,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		const stdin = getStdin();
 		if (stdin.isTTY) stdin.setRawMode(enabled);
 	});
-	const rawModeRef = yield* make$14({
+	const rawModeRef = yield* make$12({
 		acquire: acquireRelease(setRawMode(true), () => setRawMode(false)),
 		idleTimeToLive: "10 millis"
 	});
@@ -3287,7 +3879,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 	});
 	const readInput = gen(function* () {
 		const stdin = getStdin();
-		const queue = yield* make$23();
+		const queue = yield* make$25();
 		const handleKeypress = (s, k) => {
 			const userInput = {
 				input: fromUndefinedOr(s),
@@ -3325,14 +3917,14 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		onSome: succeed
 	})), mapError(() => new QuitError({}))));
 	const display = (prompt) => uninterruptible(callback((resume) => {
-		process.stdout.write(prompt, (err) => isNullish(err) ? resume(void_$1) : resume(fail(badArgument({
+		process.stdout.write(prompt, (err) => isNullish(err) ? resume(void_$1) : resume(fail$1(badArgument({
 			module: "Terminal",
 			method: "display",
 			description: "Failed to write prompt to stdout",
 			cause: err
 		}))));
 	}));
-	return make$17({
+	return make$19({
 		columns,
 		rows,
 		size,
@@ -3587,7 +4179,7 @@ const BATCH_SIZE = 1;
 const headersAt = (name) => Record(String$1, StringFromUriComponent, name);
 const profilesEndpoint = option$1(URL$1("OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT"));
 const profilesHeaders = headersAt("OTEL_EXPORTER_OTLP_PROFILES_HEADERS").pipe(orElse(() => headersAt("OTEL_EXPORTER_OTLP_HEADERS")), withDefault({}));
-const hooked = (tracer, timeline) => make$18({
+const hooked = (tracer, timeline) => make$21({
 	span: (options) => tracer.span(options),
 	context: (primitive, fiber) => {
 		timeline.observe(fiber.cache.span);
@@ -3599,7 +4191,7 @@ const newProfileId = () => encode(crypto.getRandomValues(new Uint8Array(PROFILE_
 const bodyOf = (requests) => [pipe(requests, head, getOrUndefined, jsonUnsafe), void_$1];
 const exporterOf = fnUntraced$1(function* exporterOf(url) {
 	const headers = yield* orElseSucceed(profilesHeaders, () => ({}));
-	return yield* make$9({
+	return yield* make$7({
 		url: url.href,
 		headers,
 		label: EXPORTER_LABEL,
@@ -3631,7 +4223,7 @@ const startProfiling = fnUntraced$1(function* startProfiling(serviceName, url, c
 	const profiler = yield* startCpuProfiler(INTERVAL_MICROS);
 	yield* addFinalizer$1(() => profiler.stop.pipe(map(send)));
 	yield* sleep(WINDOW).pipe(andThen(sendWindow(profiler, send)), forever$1, forkScoped);
-	return hooked(get$2(context, Tracer), timeline);
+	return hooked(get$3(context, Tracer), timeline);
 });
 const profiled = (serviceName) => (context) => gen(function* profiledContext() {
 	const url = yield* orElseSucceed(profilesEndpoint, none);
@@ -3662,7 +4254,7 @@ const withVariable = (traceparent) => (command) => {
 		extendEnv: isUndefined(command.options.env) || command.options.extendEnv === true
 	});
 };
-const withTraceparent = (span) => (command) => match$2(get$3(toHeaders(span), TRACEPARENT_HEADER), {
+const withTraceparent = (span) => (command) => match$2(get$2(toHeaders(span), TRACEPARENT_HEADER), {
 	onNone: () => command,
 	onSome: (traceparent) => withVariable(traceparent)(command)
 });

@@ -2,7 +2,7 @@ import { __commonJSMin } from "../_virtual/_rolldown/runtime.js";
 var require_quote = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	/** @import { ControlOperator } from './parse' */
 	/** @type {ControlOperator['op'][]} */
-	var OPS = [
+	var OPS = /** @type {const} */ ([
 		"||",
 		"&&",
 		";;&",
@@ -28,7 +28,7 @@ var require_quote = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"|",
 		"<",
 		">"
-	];
+	]);
 	var LINE_TERMINATORS = /[\n\r\u2028\u2029]/;
 	var GLOB_SHELL_SPECIAL = /[\s#!"$&'():;<=>@\\^`|~]/g;
 	/** @type {typeof import('./quote')} */
@@ -36,12 +36,12 @@ var require_quote = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		var sawComment = false;
 		return xs.map(function(s) {
 			if (sawComment && typeof s === "string" && LINE_TERMINATORS.test(s)) throw new TypeError("a token after a `comment` must not contain line terminators");
-			if (s === "") return "''";
+			if (s === "") return "''" /** @type {const} */;
 			if (s && typeof s === "object") {
 				if ("op" in s && s.op === "glob") {
 					if (typeof s.pattern !== "string") throw new TypeError("glob token requires a string `pattern`");
 					if (LINE_TERMINATORS.test(s.pattern)) throw new TypeError("glob `pattern` must not contain line terminators");
-					if (s.pattern === "") return "''";
+					if (s.pattern === "") return "''" /** @type {const} */;
 					return s.pattern.replace(GLOB_SHELL_SPECIAL, "\\$&");
 				}
 				if ("op" in s && typeof s.op === "string") {

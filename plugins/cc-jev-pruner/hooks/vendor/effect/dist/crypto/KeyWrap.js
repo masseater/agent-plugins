@@ -1,30 +1,12 @@
 import { hasProperty } from "../Predicate.js";
 import * as Aead_exports from "./Aead.js";
 import * as Cipher_exports from "./Cipher.js";
-import { nameSuffix } from "./Digest.js";
 import { checkHash, toBytes as toBytes$1 } from "./internal/asymmetric.js";
 import { checkKeyLength, exportRaw, fromBytes, redactedProto, toBytes as toBytes$2 } from "./internal/key.js";
 import * as Mac_exports from "./Mac.js";
 const KeyTypeId = "~effect/crypto/KeyWrap/Key";
 const PrivateKeyTypeId = "~effect/crypto/KeyWrap/PrivateKey";
 const PublicKeyTypeId = "~effect/crypto/KeyWrap/PublicKey";
-/**
-* Builds an RSA-OAEP algorithm for a hash and a modulus length in bits.
-*
-* **Details**
-*
-* MGF1 uses the same hash. There is no OAEP label.
-*
-* @stability unstable
-* @category algorithms
-* @since 4.0.0
-*/
-const rsaOaep = (options) => ({
-	_tag: "RsaOaep",
-	name: `rsaOaep${nameSuffix(options.hash)}`,
-	hash: options.hash,
-	modulusLength: options.modulusLength
-});
 const KeyProto = /*#__PURE__*/ redactedProto(KeyTypeId, "KeyWrap.Key");
 const PrivateKeyProto = /*#__PURE__*/ redactedProto(PrivateKeyTypeId, "KeyWrap.PrivateKey");
 const PublicKeyProto = /*#__PURE__*/ redactedProto(PublicKeyTypeId, "KeyWrap.PublicKey");
@@ -106,4 +88,4 @@ const key = (algorithm, bytes) => fromBytes("KeyWrap", "key", KeyProto, algorith
 * @since 4.0.0
 */
 const toBytes = (key) => isKey(key) ? toBytes$2("KeyWrap", key, exportRaw) : toBytes$1(family, key);
-export { family, isKey, isPrivateKey, isPublicKey, key, rsaOaep, secretFamily, toBytes };
+export { family, isKey, isPrivateKey, isPublicKey, key, secretFamily, toBytes };

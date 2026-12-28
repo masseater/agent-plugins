@@ -1,4 +1,3 @@
-globalThis.RegExp;
 /**
 * Escapes special characters in a regular expression pattern.
 *

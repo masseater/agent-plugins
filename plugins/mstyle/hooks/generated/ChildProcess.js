@@ -1,6 +1,272 @@
-import { $a as Service, $i as findLast, Bs as assignProperty, C as context, Cr as squash, D as ensuring, Do as some, Ei as taggedEnum, Es as isNotUndefined, Et as runFork, F as flatMap$1, It as succeed$2, K as gen, La as fail$1, Mt as scoped, Q as logError, Qa as Reference, Qi as findFirstIndex, R as fnUntraced, Rn as MinimumLogLevel, Rt as suspend, Sr as reasonAnnotations, Ta as reduce, Ti as TaggedError, To as none, Tr as ConsoleRef, Vs as ownEnumerableKeys, Vt as tapCause, Wo as Prototype, Ws as pipeArguments, Xn as isSuccess, Y as interrupt, Z as isEffect, Zi as findFirst, _ as catchFilter, _a as map$3, _o as getOrElse, _t as provide$1, ao as make$5, at as match$2, b as catchTag, bo as isSome, c as andThen, ct as never, ds as format, en as void_, fa as isReadonlyArrayNonEmpty, fc as pipe, go as fromUndefinedOr, io as getUnsafe, is as withFiber, js as isObjectKeyword, k as fail, lc as identity, mt as orDie, no as get, oc as constVoid, p as cached, qa as succeed$1, qi as empty, rn as withFiber$1, ro as getOrUndefined, rt as mapError, sc as dual, ss as BaseProto, to as empty$1, tt as map$2, ui as sync, uo as exists, ur as hasInterruptsOnly, vo as getOrUndefined$1, vt as provideContext, w as contextWith, wo as match$1, x as catchTags, xt as raceFirst, ya as match, yo as isNone, ys as hasProperty, yt as provideService, za as getOrThrow, zt as sync$1 } from "./PlatformError.js";
-import { A as Defect, At as make$6, D as ArraySchema, G as Union, H as TaggedError$1, M as FalseLiterals, P as Literal, U as TrueLiterals, Y as decodeUnknownEffect, at as optionalKey, et as is, it as optional$2, j as Error$1, jt as value, k as BooleanLiterals, kt as isRedacted, ln as round, ot as tag, st as toCodecStringTree, z as String$4 } from "./KeyValueStore.js";
+import { $a as getUnsafe, $o as BaseProto, As as assignProperty, Bs as hash, C as context, Cr as squash, Cs as isString, D as ensuring, Et as runFork, F as flatMap$1, Ha as succeed$1, Io as Prototype, Is as equals, It as succeed$2, Ja as Service, Ji as findFirstIndex, Js as constVoid, K as gen, Ls as symbol$1, Mt as scoped, Na as fail$1, Pa as getOrThrow, Ps as pipeArguments, Q as logError, Qa as getOrUndefined, R as fnUntraced, Rn as MinimumLogLevel, Rt as suspend, So as some, Sr as reasonAnnotations, Ti as taggedEnum, Tr as ConsoleRef, Ui as empty$1, Vs as number, Vt as tapCause, Ws as symbol, Xa as empty$2, Xn as isSuccess, Xo as withFiber, Y as interrupt, Yi as findLast, Ys as dual, Z as isEffect, Za as get$1, Zs as identity, _ as catchFilter, _t as provide$1, ao as exists, at as match$2, b as catchTag, bo as none, c as andThen, ca as isReadonlyArrayNonEmpty, ct as never, do as fromUndefinedOr, ec as pipe, ei as map$3, en as void_, eo as make$6, fo as getOrElse, gs as isNotUndefined, ha as match, ho as isSome, js as ownEnumerableKeys, k as fail, mo as isNone, mt as orDie, p as cached, pa as map$5, po as getOrUndefined$1, qa as Reference, qi as findFirst, rn as withFiber$1, rs as format, rt as mapError, tr as IllegalArgumentError, ts as NodeInspectSymbol, tt as map$4, ui as sync, ur as hasInterruptsOnly, us as hasProperty, vt as provideContext, w as contextWith, wi as TaggedError, x as catchTags, xa as reduce, xs as isObjectKeyword, xt as raceFirst, yo as match$1, yt as provideService, zo as PipeInspectableProto, zs as combine$1, zt as sync$1 } from "./PlatformError.js";
+import { A as Defect, Bt as currentTimeMillis, D as ArraySchema, G as Union, H as TaggedError$1, Lt as round, M as FalseLiterals, P as Literal, U as TrueLiterals, Y as decodeUnknownEffect, at as optionalKey, et as is, it as optional$2, j as Error$1, k as BooleanLiterals, ot as tag, st as toCodecStringTree, z as String$4 } from "./KeyValueStore.js";
 import { C as runCollect, K as take, T as splitLines, i as decodeText, j as unwrap$1, o as drainFork, w as runDrain, y as mkString } from "./NodeFileSystem.js";
+const empty = () => ({});
+const isEmptyRecord = (self) => Object.keys(self).length === 0;
+const collect = dual(2, (self, f) => {
+	const out = [];
+	for (const key of keys(self)) out.push(f(key, self[key]));
+	return out;
+});
+const toEntries = collect((key, value) => [key, value]);
+const has = dual(2, (self, key) => Object.hasOwn(self, key));
+const get = dual(2, (self, key) => Object.hasOwn(self, key) ? some(self[key]) : none());
+const remove = dual(2, (self, key) => {
+	if (!has(self, key)) return { ...self };
+	const out = { ...self };
+	delete out[key];
+	return out;
+});
+const map$2 = dual(2, (self, f) => {
+	const out = { ...self };
+	for (const key of keys(self)) assignProperty(out, key, f(self[key], key));
+	return out;
+});
+const filter = dual(2, (self, predicate) => {
+	const out = empty();
+	for (const key of keys(self)) {
+		const value = self[key];
+		if (predicate(value, key)) assignProperty(out, key, value);
+	}
+	return out;
+});
+const keys = (self) => Object.keys(self);
+const values = (self) => collect(self, (_, a) => a);
+const set = dual(3, (self, key, value) => {
+	return {
+		...self,
+		[key]: value
+	};
+});
+const isSubrecordBy = (equivalence) => dual(2, (self, that) => {
+	for (const key of keys(self)) if (!has(that, key) || !equivalence(self[key], that[key])) return false;
+	return true;
+});
+const makeEquivalence = (equivalence) => {
+	const is = isSubrecordBy(equivalence);
+	return (self, that) => is(self, that) && is(that, self);
+};
+const TypeId$8 = "~effect/DateTime";
+const TimeZoneTypeId = "~effect/DateTime/TimeZone";
+const Proto$5 = {
+	[TypeId$8]: TypeId$8,
+	pipe() {
+		return pipeArguments(this, arguments);
+	},
+	[NodeInspectSymbol]() {
+		return this.toString();
+	},
+	toJSON() {
+		return toDateUtc(this).toJSON();
+	}
+};
+const ProtoUtc = {
+	...Proto$5,
+	_tag: "Utc",
+	[symbol]() {
+		return number(this.epochMilliseconds);
+	},
+	[symbol$1](that) {
+		return isDateTime(that) && that._tag === "Utc" && this.epochMilliseconds === that.epochMilliseconds;
+	},
+	toString() {
+		return `DateTime.Utc(${toDateUtc(this).toJSON()})`;
+	}
+};
+const ProtoZoned = {
+	...Proto$5,
+	_tag: "Zoned",
+	[symbol]() {
+		return combine$1(number(this.epochMilliseconds))(hash(this.zone));
+	},
+	[symbol$1](that) {
+		return isDateTime(that) && that._tag === "Zoned" && this.epochMilliseconds === that.epochMilliseconds && equals(this.zone, that.zone);
+	},
+	toString() {
+		return `DateTime.Zoned(${formatIsoZoned(this)})`;
+	}
+};
+const ProtoTimeZone = {
+	[TimeZoneTypeId]: TimeZoneTypeId,
+	[NodeInspectSymbol]() {
+		return this.toString();
+	}
+};
+({ ...ProtoTimeZone });
+({ ...ProtoTimeZone });
+const cacheSlot = {
+	value: void 0,
+	enumerable: false,
+	writable: true
+};
+const sealedCaches = new WeakMap();
+const cacheAccessor = (key, slots) => ({
+	get() {
+		return Object.isExtensible(this) ? void 0 : sealedCaches.get(this)?.[key];
+	},
+	set(value) {
+		if (Object.isExtensible(this)) {
+			for (const slot of slots) Object.defineProperty(this, slot, cacheSlot);
+			this[key] = value;
+		} else {
+			let caches = sealedCaches.get(this);
+			if (caches === void 0) {
+				caches = {};
+				sealedCaches.set(this, caches);
+			}
+			caches[key] = value;
+		}
+	}
+});
+const zonedSlots = [
+	"partsUtc",
+	"adjustedEpochMilliseconds",
+	"partsAdjusted"
+];
+Object.defineProperty(ProtoUtc, "partsUtc", cacheAccessor("partsUtc", ["partsUtc"]));
+Object.defineProperties(ProtoZoned, {
+	partsUtc: cacheAccessor("partsUtc", zonedSlots),
+	adjustedEpochMilliseconds: cacheAccessor("adjustedEpochMilliseconds", zonedSlots),
+	partsAdjusted: cacheAccessor("partsAdjusted", zonedSlots)
+});
+const isDateTime = (u) => hasProperty(u, TypeId$8);
+const makeUtc = (epochMillis) => {
+	const self = Object.create(ProtoUtc);
+	self.epochMilliseconds = epochMillis;
+	return self;
+};
+const fromDateUnsafe = (date) => {
+	const epochMillis = date.getTime();
+	if (Number.isNaN(epochMillis)) throw new IllegalArgumentError("Invalid date");
+	return makeUtc(epochMillis);
+};
+const makeUnsafe$1 = (input) => {
+	if (isDateTime(input)) return input;
+	else if (input instanceof Date) return fromDateUnsafe(input);
+	else if (typeof input === "object") {
+		if ("epochMilliseconds" in input) return fromDateUnsafe(new Date(input.epochMilliseconds));
+		const date = new Date(0);
+		setPartsDate(date, input);
+		return fromDateUnsafe(date);
+	} else if (typeof input === "string" && !hasZone(input) && !dateOnlyRegExp.test(input)) {
+		const date = new Date(input + "Z");
+		const utc = isNaN(date.getTime()) ? new Date(input + " UTC") : date;
+		return fromDateUnsafe(utc);
+	}
+	return fromDateUnsafe(new Date(input));
+};
+const dateOnlyRegExp = /^(?:[+-]\d{6}|\d{4})(?:-\d{2}(?:-\d{2})?)?$/;
+const withoutComments = (input) => {
+	const first = input.indexOf("(");
+	if (first === -1) return input;
+	let result = input.slice(0, first) + " ";
+	let depth = 1;
+	for (let i = first + 1; i < input.length; i++) {
+		const c = input[i];
+		if (c === "(") {
+			if (depth++ === 0) result += " ";
+		} else if (depth === 0) result += c;
+		else if (c === ")") depth--;
+	}
+	return result;
+};
+const offsetSignRegExp = /\+|(?<![a-z\d])-|[ap]m-|\d:\D*\d+(?:\.\d+)?-/i;
+const hasZone = (input) => {
+	const text = withoutComments(input).trimEnd();
+	if (text.endsWith("]")) return true;
+	const firstNumber = text.search(/\d/);
+	if (firstNumber === -1) return false;
+	const date = text.slice(firstNumber);
+	return offsetSignRegExp.test(date) || /(?:^|[^a-z])(?:z|gmt|utc?|[ecmp][sd]t)(?![a-z])/i.test(date);
+};
+const now$1 = map$3(currentTimeMillis, makeUtc);
+const toDateUtc = (self) => new Date(self.epochMilliseconds);
+const toDate = (self) => {
+	if (self._tag === "Utc") return new Date(self.epochMilliseconds);
+	else if (self.zone._tag === "Offset") return new Date(self.epochMilliseconds + self.zone.offset);
+	else if (self.adjustedEpochMilliseconds !== void 0) return new Date(self.adjustedEpochMilliseconds);
+	let bc = false;
+	const parts = self.zone.format.formatToParts(self.epochMilliseconds).filter((_) => {
+		if (_.type === "era") {
+			bc = _.value === "BC";
+			return false;
+		}
+		return _.type !== "literal";
+	});
+	const year = Number(parts[2].value);
+	const date = new Date(0);
+	date.setUTCFullYear(bc ? 1 - year : year, Number(parts[0].value) - 1, Number(parts[1].value));
+	date.setUTCHours(Number(parts[3].value), Number(parts[4].value), Number(parts[5].value), parts[6]?.type === "fractionalSecond" ? Number(parts[6].value) : (self.epochMilliseconds % 1e3 + 1e3) % 1e3);
+	self.adjustedEpochMilliseconds = date.getTime();
+	return date;
+};
+const zonedOffset = (self) => {
+	return toDate(self).getTime() - toEpochMillis$1(self);
+};
+const offsetToString = (offset) => {
+	const abs = Math.abs(offset);
+	let hours = Math.floor(abs / 36e5);
+	let minutes = Math.round(abs % 36e5 / 6e4);
+	if (minutes === 60) {
+		hours += 1;
+		minutes = 0;
+	}
+	return `${offset < 0 ? "-" : "+"}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+};
+const zonedOffsetIso = (self) => offsetToString(zonedOffset(self));
+const toEpochMillis$1 = (self) => self.epochMilliseconds;
+const setPartsDate = (date, parts) => {
+	if (parts.year !== void 0 || parts.month !== void 0 || parts.day !== void 0) date.setUTCFullYear(parts.year ?? date.getUTCFullYear(), parts.month !== void 0 ? parts.month - 1 : date.getUTCMonth(), parts.day ?? date.getUTCDate());
+	if (parts.weekDay !== void 0) {
+		const diff = parts.weekDay - date.getUTCDay();
+		date.setUTCDate(date.getUTCDate() + diff);
+	}
+	if (parts.hour !== void 0) date.setUTCHours(parts.hour);
+	if (parts.minute !== void 0) date.setUTCMinutes(parts.minute);
+	if (parts.second !== void 0) date.setUTCSeconds(parts.second);
+	if (parts.millisecond !== void 0) date.setUTCMilliseconds(parts.millisecond);
+};
+const formatIso$1 = (self) => toDateUtc(self).toISOString();
+const formatIsoOffset = (self) => {
+	const date = toDate(self);
+	return self._tag === "Utc" ? date.toISOString() : `${date.toISOString().slice(0, -1)}${zonedOffsetIso(self)}`;
+};
+const formatIsoZoned = (self) => self.zone._tag === "Offset" ? formatIsoOffset(self) : `${formatIsoOffset(self)}[${self.zone.id}]`;
+const makeUnsafe = makeUnsafe$1;
+const now = now$1;
+const toEpochMillis = toEpochMillis$1;
+const formatIso = formatIso$1;
+const redactedRegistry = new WeakMap();
+const value$1 = (self) => {
+	if (redactedRegistry.has(self)) return redactedRegistry.get(self);
+	else throw new Error("Unable to get redacted value" + (self.label ? ` with label: "${self.label}"` : ""));
+};
+const TypeId$7 = "~effect/Redacted";
+const isRedacted = (u) => hasProperty(u, TypeId$7);
+const make$5 = (value, options) => {
+	const self = Object.create(Proto$4);
+	if (options?.label) self.label = options.label;
+	redactedRegistry.set(self, value);
+	return self;
+};
+const Proto$4 = {
+	[TypeId$7]: { _A: (_) => _ },
+	label: void 0,
+	...PipeInspectableProto,
+	toJSON() {
+		return this.toString();
+	},
+	toString() {
+		return `<redacted${isString(this.label) ? ":" + this.label : ""}>`;
+	},
+	[symbol]() {
+		return hash(redactedRegistry.get(this));
+	},
+	[symbol$1](that) {
+		return isRedacted(that) && equals(redactedRegistry.get(this), redactedRegistry.get(that));
+	}
+};
+const value = value$1;
 function nominal() {
 	return Object.assign((input) => input, {
 		option: (input) => some(input),
@@ -328,7 +594,7 @@ const makeTheme = (options) => ({
 	colors: options?.colors ?? detectColors()
 });
 const Theme = Reference("effect/cli/Prompt/Theme", { defaultValue: makeTheme });
-const getTheme = (options) => map$2(Theme, (theme) => ({
+const getTheme = (options) => map$4(Theme, (theme) => ({
 	...theme,
 	...options.theme
 }));
@@ -374,7 +640,7 @@ const Custom = (initialState, ...args) => {
 	op.events = events;
 	return op;
 };
-const Date = (options) => {
+const Date$1 = (options) => {
 	const opts = {
 		initial: new globalThis.Date(),
 		dateMask: "YYYY-MM-DD HH:mm:ss",
@@ -460,7 +726,7 @@ const Int = (options) => {
 	});
 };
 const map$1 = dual(2, (self, f) => flatMap(self, (a) => succeed(f(a))));
-const Password = (options) => basePrompt(options, "password").pipe(map$1(make$6));
+const Password = (options) => basePrompt(options, "password").pipe(map$1(make$5));
 const run$2 = fnUntraced(function* (self) {
 	const terminal = yield* Terminal;
 	const input = yield* cached(terminal.readInput);
@@ -534,11 +800,11 @@ const runLoop = fnUntraced(function* (loop, terminal, input) {
 		yield* orDie(terminal.display(clear + msg));
 		clear = "";
 		if (loop.events) {
-			const takeInput = take(input).pipe(map$2((input) => ({
+			const takeInput = take(input).pipe(map$4((input) => ({
 				_tag: "Input",
 				input
 			})));
-			const result = yield* raceFirst(takeInput, take(loop.events).pipe(map$2((value) => ({
+			const result = yield* raceFirst(takeInput, take(loop.events).pipe(map$4((value) => ({
 				_tag: "Event",
 				value
 			}))));
@@ -572,7 +838,7 @@ const eraseText = (text, columns) => {
 };
 const lines = (prompt, columns) => {
 	const lines = prompt.split(NEWLINE_REGEXP);
-	return columns === 0 ? lines.length : pipe(map$3(lines, (line) => Math.ceil(line.length / columns)), reduce(0, (left, right) => left + right));
+	return columns === 0 ? lines.length : pipe(map$5(lines, (line) => Math.ceil(line.length / columns)), reduce(0, (left, right) => left + right));
 };
 const clearOutputWithError = (outputText, columns, errorText) => {
 	if (errorText !== void 0 && errorText.length > 0) return cursorDown(lines(errorText, columns)) + eraseText(`\n${errorText}`, columns) + eraseText(outputText, columns);
@@ -642,7 +908,7 @@ const renderDateError = (state, pointer, theme) => {
 		const errorLines = state.error.value.split(NEWLINE_REGEXP);
 		if (isReadonlyArrayNonEmpty(errorLines)) {
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$5(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	}
@@ -849,7 +1115,7 @@ const makeDateParts = (dateMask, date, locales) => {
 		if (element.isToken() && lastElement !== void 0 && lastElement.isToken()) lastElement.setValue(element.token);
 		else array.push(element);
 		return array;
-	}, empty());
+	}, empty$1());
 	parts.splice(0, parts.length, ...orderedParts);
 	return parts;
 };
@@ -1045,7 +1311,7 @@ const renderPrompt = (confirm, message, leadingSymbol, trailingSymbol, theme, op
 	return match(message.split(NEWLINE_REGEXP), {
 		onEmpty: () => renderLine(""),
 		onNonEmpty: (promptLines) => {
-			const lines = options?.plain === true ? promptLines : map$3(promptLines, (line) => annotate(theme.colors, line, bold));
+			const lines = options?.plain === true ? promptLines : map$5(promptLines, (line) => annotate(theme.colors, line, bold));
 			return renderLine(lines.join("\n"));
 		}
 	});
@@ -1079,7 +1345,7 @@ const renderNumberError = (state, pointer, theme, renderOptions) => {
 		onNonEmpty: (errorLines) => {
 			if (renderOptions?.plain === true) return separateSymbol(pointer, errorLines.join("\n"));
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$5(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	});
@@ -1357,7 +1623,7 @@ const renderTextError = (nextState, pointer, theme, renderOptions) => {
 		onNonEmpty: (errorLines) => {
 			if (renderOptions?.plain === true) return separateSymbol(pointer, errorLines.join("\n"));
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$5(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	});
@@ -1625,7 +1891,7 @@ const makeSingle = (params) => {
 		description: params.description ?? none(),
 		aliases: params.aliases ?? [],
 		hidden: params.hidden ?? false,
-		annotations: params.annotations ?? empty$1(),
+		annotations: params.annotations ?? empty$2(),
 		parse
 	}, Proto$2);
 };
@@ -1658,7 +1924,7 @@ const withDescription$1 = dual(2, (self, description) => {
 	}));
 });
 const map = dual(2, (self, f) => {
-	const parse = (args) => map$2(self.parse(args), ([operands, value]) => [operands, f(value)]);
+	const parse = (args) => map$4(self.parse(args), ([operands, value]) => [operands, f(value)]);
 	return Object.assign(Object.create(Proto$2), {
 		_tag: "Map",
 		kind: self.kind,
@@ -1681,7 +1947,7 @@ const transform = (self, f, alternatives = [], fallback, preservesValue) => {
 	});
 };
 const optional$1 = (param) => {
-	const parse = (args) => param.parse(args).pipe(map$2(([leftover, value]) => [leftover, some(value)]), catchTags({
+	const parse = (args) => param.parse(args).pipe(map$4(([leftover, value]) => [leftover, some(value)]), catchTags({
 		MissingOption: () => succeed$2([args.arguments, none()]),
 		MissingArgument: () => succeed$2([args.arguments, none()])
 	}));
@@ -1693,12 +1959,12 @@ const optional$1 = (param) => {
 	});
 };
 const withDefault$1 = dual(2, (self, defaultValue) => {
-	if (!isEffect(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$2(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
+	if (!isEffect(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$4(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
 		_tag: "Default",
 		value: defaultValue
 	});
 	return transform(optional$1(self), (parse) => (args) => flatMap$1(parse(args), ([leftover, value]) => match$1(value, {
-		onNone: () => map$2(defaultValue, (b) => [leftover, b]),
+		onNone: () => map$4(defaultValue, (b) => [leftover, b]),
 		onSome: (a) => succeed$2([leftover, a])
 	})), [], { _tag: "DefaultEffect" });
 });
@@ -1944,7 +2210,7 @@ const collectParamMetadata = (param) => matchParam(param, {
 const Formatter = Reference("effect/cli/CliOutput", { defaultValue: () => defaultFormatter() });
 const defaultPresenter = { present: fnUntraced(function* (event) {
 	const context$1 = yield* context();
-	const formatter = getOrUndefined(context$1, Formatter) ?? defaultFormatter({ colors: get(context$1, TerminalCapabilities).canColor });
+	const formatter = getOrUndefined(context$1, Formatter) ?? defaultFormatter({ colors: get$1(context$1, TerminalCapabilities).canColor });
 	switch (event._tag) {
 		case "Help": return yield* log(formatter.formatHelpDoc(event.helpDoc));
 		case "InvalidInvocation":
@@ -2200,7 +2466,7 @@ const makeCommand = (options) => {
 	const config = options.config;
 	const contextConfig = options.contextConfig ?? emptyConfig;
 	const service = options.service ?? Service(`~effect/cli/Command/${options.name}`);
-	const annotations = options.annotations ?? empty$1();
+	const annotations = options.annotations ?? empty$2();
 	const globalFlags = options.globalFlags ?? [];
 	const subcommands = options.subcommands ?? [];
 	const resolveExamples = options.resolveExamples ?? noExamples;
@@ -2246,7 +2512,7 @@ const makeCommand = (options) => {
 			if (visible.length === 0) continue;
 			subcommandDocs.push({
 				group: group.group,
-				commands: map$3(visible, (subcommand) => ({
+				commands: map$5(visible, (subcommand) => ({
 					name: subcommand.name,
 					alias: subcommand.alias,
 					shortDescription: subcommand.shortDescription,
@@ -4065,7 +4331,7 @@ const BuiltIns = [
 ];
 var CliConfig = class extends Reference("effect/cli/CliConfig", { defaultValue: () => defaults }) {};
 const defaults = { builtIns: BuiltIns };
-const resolveFormatter = contextWith((context) => succeed$2(getOrUndefined(context, Formatter) ?? defaultFormatter({ colors: get(context, TerminalCapabilities).canColor })));
+const resolveFormatter = contextWith((context) => succeed$2(getOrUndefined(context, Formatter) ?? defaultFormatter({ colors: get$1(context, TerminalCapabilities).canColor })));
 const run$1 = fnUntraced(function* (command, options) {
 	const commandPath = options?.commandPath ?? [command.name];
 	const selected = getCommandAtPath(command, commandPath);
@@ -4154,7 +4420,7 @@ const promptParam = fnUntraced(function* (param) {
 const promptSingle = (single) => {
 	const message = renderParamMessage(single);
 	switch (single.primitiveType._tag) {
-		case "Boolean": return map$2(run$2(Confirm({
+		case "Boolean": return map$4(run$2(Confirm({
 			message,
 			label: {
 				confirm: "true",
@@ -4167,7 +4433,7 @@ const promptSingle = (single) => {
 		})), (value) => commandLineArg(String(value)));
 		case "Choice": {
 			const choices = getChoiceKeys(single.primitiveType) ?? [];
-			return map$2(run$2(Select({
+			return map$4(run$2(Select({
 				message,
 				choices: choices.map((choice) => ({
 					title: choice,
@@ -4175,11 +4441,11 @@ const promptSingle = (single) => {
 				}))
 			})), commandLineArg);
 		}
-		case "Date": return map$2(run$2(Date({ message })), (date) => commandLineArg(date.toISOString()));
-		case "Finite": return map$2(run$2(Number$1({ message })), (value) => commandLineArg(String(value)));
-		case "Int": return map$2(run$2(Int({ message })), (value) => commandLineArg(String(value)));
-		case "Redacted": return map$2(run$2(Password({ message })), (value$1) => commandLineArg(value(value$1), "<redacted>"));
-		default: return map$2(run$2(String$2({ message })), commandLineArg);
+		case "Date": return map$4(run$2(Date$1({ message })), (date) => commandLineArg(date.toISOString()));
+		case "Finite": return map$4(run$2(Number$1({ message })), (value) => commandLineArg(String(value)));
+		case "Int": return map$4(run$2(Int({ message })), (value) => commandLineArg(String(value)));
+		case "Redacted": return map$4(run$2(Password({ message })), (value$2) => commandLineArg(value(value$2), "<redacted>"));
+		default: return map$4(run$2(String$2({ message })), commandLineArg);
 	}
 };
 const commandLineArg = (value, displayValue = value) => ({
@@ -4393,8 +4659,8 @@ const runWith = (command, config) => {
 			program = provideService(program, flag, value);
 		}
 		const services = match$1(logLevel, {
-			onNone: () => empty$1(),
-			onSome: (level) => make$5(MinimumLogLevel, level)
+			onNone: () => empty$2(),
+			onSome: (level) => make$6(MinimumLogLevel, level)
 		});
 		yield* provideContext(program, services);
 	}, catchFilter((error) => isCliError(error) && error._tag === "ShowHelp" ? succeed$1(error) : fail$1(error), (error) => andThen(showHelp(command, error, config.renderErrors !== false), fail(error))), catchFilter((error) => {
@@ -4421,7 +4687,7 @@ const HandleProto = {
 };
 const makeHandle = (params) => Object.setPrototypeOf({ ...params }, HandleProto);
 const make$1 = (spawn) => {
-	const streamString = (command, options) => spawn(command).pipe(map$2((handle) => decodeText(options?.includeStderr === true ? handle.all : drainFork(handle.stdout, handle.stderr))), unwrap$1);
+	const streamString = (command, options) => spawn(command).pipe(map$4((handle) => decodeText(options?.includeStderr === true ? handle.all : drainFork(handle.stdout, handle.stderr))), unwrap$1);
 	const streamLines = (command, options) => splitLines(streamString(command, options));
 	return ChildProcessSpawner.of({
 		spawn,
@@ -4545,7 +4811,7 @@ const parseTemplate$1 = (texts, values) => {
 	const endWord = () => {
 		if (word.length === 0) return;
 		const value = word.map(unwrap).join("");
-		words.push(word.length === 1 && isRedacted(word[0]) ? word[0] : word.some(isRedacted) ? make$6(value) : value);
+		words.push(word.length === 1 && isRedacted(word[0]) ? word[0] : word.some(isRedacted) ? make$5(value) : value);
 		word = [];
 		plain = true;
 		braceDepth = 0;
@@ -4682,4 +4948,4 @@ const shellScript = (templates, expressions) => {
 	});
 	return script;
 };
-export { make$4 as C, error as E, Stdio as S, makeRunMain as T, isParam as _, pipeTo as a, Terminal as b, ExitCode as c, makeHandle as d, make$2 as f, argumentKind as g, String$1 as h, parseFdName as i, ProcessId as l, run as m, isPipedCommand as n, display as o, provide as p, make as r, ChildProcessSpawner as s, fdName as t, make$1 as u, variadic as v, getErrorReported as w, make$3 as x, QuitError as y };
+export { formatIso as A, map$2 as B, make$4 as C, isRedacted as D, error as E, get as F, set as H, has as I, isEmptyRecord as L, now as M, toEpochMillis as N, make$5 as O, filter as P, keys as R, Stdio as S, makeRunMain as T, toEntries as U, remove as V, values as W, isParam as _, pipeTo as a, Terminal as b, ExitCode as c, makeHandle as d, make$2 as f, argumentKind as g, String$1 as h, parseFdName as i, makeUnsafe as j, value as k, ProcessId as l, run as m, isPipedCommand as n, display as o, provide as p, make as r, ChildProcessSpawner as s, fdName as t, make$1 as u, variadic as v, getErrorReported as w, make$3 as x, QuitError as y, makeEquivalence as z };

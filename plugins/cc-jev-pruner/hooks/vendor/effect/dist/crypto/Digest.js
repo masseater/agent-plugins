@@ -51,10 +51,4 @@ const sha512 = {
 	outputLength: 64,
 	implementation: void 0
 };
-/**
-* Converts a hash name to an algorithm-name suffix: `"SHA-256"` to `"Sha256"`.
-*
-* @internal
-*/
-const nameSuffix = (hash) => hash.name.charAt(0) + hash.name.slice(1).toLowerCase().replace("-", "");
-export { nameSuffix, sha1, sha256, sha384, sha512 };
+export { sha1, sha256, sha384, sha512 };

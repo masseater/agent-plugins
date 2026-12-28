@@ -1,234 +1,8 @@
-import { $n as TracerTimingEnabled$1, $s as isNotUndefined, A as exit, Aa as fromIterable$1, Ai as scope, As as withFiber, B as fnUntraced, Ba as isReadonlyArrayNonEmpty, Bn as Scope, Bs as formatPath, Bt as serviceOption, Cc as hash, Co as add, Cr as combine$1, D as die, Dc as structure, Di as onExitUnsafe, E as contextWith, Ec as string$1, Ei as onExitPrimitive, Eo as getOrUndefined, Fc as dual, Fi as sync, Fr as isDieReason, Fs as NodeInspectSymbol, Gs as hasProperty, Gt as sync$1, Hr as makeFailReason, Ht as succeed$4, Ic as flow, Ii as uninterruptibleMask, It as runSyncExit, J as fromResult, Jn as provide, Js as isError, Ko as isNone, Kt as tap, L as flatMap$1, La as isArrayNonEmpty$1, Lc as identity, Lr as isFailReason, Ls as format$1, M as failCause$1, Mc as constUndefined, Mi as succeed$1, Mo as omit$1, Ms as setStackTraceLimit, N as failCauseSync, Ni as succeedNone, Ns as BaseProto, Nt as runForkWith, Oo as getUnsafe, Or as findErrorOption, Pi as suspend, Pr as isCause, Qi as TaggedError$1, Qo as none, Qs as isNotNullish, R as flatMapEager, Ra as isCanonicalArrayIndex, Rc as memoize, Ri as void_$1, Rt as scoped, Sc as combine, So as Service, T as context, Tc as optimize, Ti as monotonicTimeNanos$1, To as get$2, Tt as provideService, Ua as makeEquivalence$1, Un as close, Uo as fromUndefinedOr, Ur as makeInterruptReason, Us as redact$2, Ut as succeedNone$1, V as forEach, Vi as ParentSpan, Vn as addFinalizer, Vo as fromNullOr, Vr as makeDieReason, Vs as formatPropertyKey, Wa as map$2, Wr as map$4, Ws as symbolRedactable, Wt as suspend$1, Xi as Class$2, Xo as map$3, Xs as isNever$1, Y as gen, Yi as EncodingError, Yr as ClockRef, Ys as isFunction, Z as ignoreCause, Zi as Error$2, Zo as match$2, _c as pipeArguments, _r as succeed$3, _t as onExitPrimitive$1, ac as isPropertyKey, ai as endSpan, an as updateContext$1, ao as all$2, as as String$6, at as makeSpanScoped, b as catchIf, bc as symbol$1, bi as iterateEager, bo as isArrayNonEmpty, br as IllegalArgumentError, bs as args, bt as orDie, c as andThen, cs as isGreaterThanOrEqualTo$1, ct as mapEager, d as asSome$1, ei as asSome, es as some, f as asVoid, fa as seconds, fr as isExit, ft as matchCauseEffect, gc as Prototype, gi as flatMap, go as succeed$2, gs as Prototype$1, gt as onExit, h as catchCause, hc as Class$1, hr as mapError$1, hs as strictEqual, ic as isObjectKeyword, ii as effectIsExit, in as uninterruptibleMask$1, io as makeEquivalence$2, is as Number$5, j as fail$2, ji as scopeAddFinalizer, jo as merge$1, js as getStackTraceLimit, kc as symbol, ki as resolveConcurrency, kn as effect, kr as fromReasons, li as exitVoid, lr as fail$3, ls as isLessThan, lt as mapError, mc as ownEnumerableKeys, mr as isSuccess, ms as make$18, nc as isNumber, nn as undefined_$1, oc as isString$1, oi as endSpanUnsafe, on as useSpan, oo as fail$1, ot as map$6, pc as assignProperty, po as map$5, ps as max$1, qn as makeUnsafe$4, qo as isSome, qr as reasonAnnotations, qs as isBoolean, qt as tapCause, rc as isObject, ri as currentTimeMillis$1, rn as uninterruptible, s as all$1, sa as millis, sc as isTagged, sn as void_$3, so as flatMap$2, ss as isGreaterThan, st as mapBothEager, ti as callbackNoSignal, tn as try_, u as as, ua as nanos, uc as isUnknown, un as withFiber$1, uo as isFailure, ur as failCause, us as isLessThanOrEqualTo, ut as mapErrorEager, v as catchEager, vc as asEquivalence, vi as getCurrentFiber, vo as normalize$1, vr as void_$2, vs as Error$3, vt as onInterrupt, wc as number$1, wi as makeSpanUnsafe, wo as empty$4, wr as die$1, wt as provideContext, xc as array, xo as Reference, yc as equals, yi as iterateConcurrent, ys as PipeInspectableProto, zc as memoizeIdempotent, zi as TracerTimingEnabled, zr as isReason, zs as formatJson } from "./PlatformError.js";
-import { $ as offerUnsafe, N as unwrap$1, S as provideService$1, X as make$19, Y as failCauseUnsafe, d as fromQueue, pt as runIn } from "./NodeFileSystem.js";
-const empty$3 = () => ({});
-const isEmptyRecord = (self) => Object.keys(self).length === 0;
-const fromEntries = Object.fromEntries;
-const collect = dual(2, (self, f) => {
-	const out = [];
-	for (const key of keys(self)) out.push(f(key, self[key]));
-	return out;
-});
-const toEntries = collect((key, value) => [key, value]);
-const has = dual(2, (self, key) => Object.hasOwn(self, key));
-const get$1 = dual(2, (self, key) => Object.hasOwn(self, key) ? some(self[key]) : none());
-const map$1 = dual(2, (self, f) => {
-	const out = { ...self };
-	for (const key of keys(self)) assignProperty(out, key, f(self[key], key));
-	return out;
-});
-const mapKeys = dual(2, (self, f) => {
-	const out = {};
-	for (const key of keys(self)) {
-		const a = self[key];
-		assignProperty(out, f(key, a), a);
-	}
-	return out;
-});
-const filter = dual(2, (self, predicate) => {
-	const out = empty$3();
-	for (const key of keys(self)) {
-		const value = self[key];
-		if (predicate(value, key)) assignProperty(out, key, value);
-	}
-	return out;
-});
-const keys = (self) => Object.keys(self);
-const values = (self) => collect(self, (_, a) => a);
-const isSubrecordBy = (equivalence) => dual(2, (self, that) => {
-	for (const key of keys(self)) if (!has(that, key) || !equivalence(self[key], that[key])) return false;
-	return true;
-});
-const makeEquivalence = (equivalence) => {
-	const is = isSubrecordBy(equivalence);
-	return (self, that) => is(self, that) && is(that, self);
-};
+import { $n as TracerTimingEnabled$1, A as exit, Ai as scope, As as format, B as fnUntraced, Bn as Scope, Bs as isFunction, Bt as serviceOption, Co as getUnsafe, Cr as combine, Cs as withFiber, D as die, Dc as identity, Di as onExitUnsafe, Do as omit$1, E as contextWith, Ec as flow, Ei as onExitPrimitive, Eo as merge, Fa as isReadonlyArrayNonEmpty, Fi as sync, Fr as isDieReason, Go as map$2, Gt as sync$1, Ho as isSome, Hr as makeFailReason, Ht as succeed$3, Ii as uninterruptibleMask, Io as fromNullOr, It as runSyncExit, J as fromResult, Ji as Class$2, Jn as provide, Js as isObject, Ko as match$2, Kt as tap, L as flatMap$1, Lr as isFailReason, Ls as hasProperty, M as failCause$1, Ma as isArrayNonEmpty$1, Mi as succeed$1, Ms as formatPath, N as failCauseSync, Na as isCanonicalArrayIndex, Ni as succeedNone, Ns as formatPropertyKey, Nt as runForkWith, Oc as memoize, Or as findErrorOption, Os as NodeInspectSymbol, Pi as suspend, Pr as isCause, Qo as Number$5, Qs as isTagged, R as flatMapEager, Ri as void_$1, Rs as isBoolean, Rt as scoped, Sc as constUndefined, T as context, Tc as dual, Ti as monotonicTimeNanos$1, Ts as setStackTraceLimit, Tt as provideService, Un as close, Ur as makeInterruptReason, Us as isNotNullish, Ut as succeedNone$1, V as forEach, Vi as ParentSpan, Vn as addFinalizer, Vo as isNone, Vr as makeDieReason, Vs as isNever$1, Wr as map$3, Ws as isNotUndefined, Wt as suspend$1, Xi as TaggedError$1, Xs as isPropertyKey, Y as gen, Yo as some, Yr as ClockRef, Ys as isObjectKeyword, Z as ignoreCause, Zs as isString, _o as Service, _r as succeed$2, _t as onExitPrimitive$1, ac as ownEnumerableKeys, ai as endSpan, an as updateContext$1, ao as isFailure, at as makeSpanScoped, b as catchIf, bi as iterateEager, bo as get, bt as orDie, c as andThen, cc as pipeArguments, co as map$5, ct as mapEager, d as asSome$1, do as succeed$4, ds as Error$2, ei as asSome, eo as all$2, f as asVoid, fr as isExit, fs as PipeInspectableProto, ft as matchCauseEffect, gi as flatMap, go as Reference, gt as onExit, h as catchCause, ho as isArrayNonEmpty, hr as mapError$1, ic as assignProperty, ii as effectIsExit, in as uninterruptibleMask$1, is as isLessThanOrEqualTo, j as fail, ji as scopeAddFinalizer, js as formatJson, kc as memoizeIdempotent, ki as resolveConcurrency, kn as effect, kr as fromReasons, li as exitVoid, lr as fail$1, ls as Prototype$1, lt as mapError, mc as hash, mr as isSuccess, nn as undefined_$1, ns as isGreaterThanOrEqualTo$1, oc as Class$1, oi as endSpanUnsafe, on as useSpan, os as max$1, ot as map$4, po as normalize, ps as args, qn as makeUnsafe$2, qo as none, qr as reasonAnnotations, qs as isNumber, qt as tapCause, ri as currentTimeMillis$1, rn as uninterruptible, rs as isLessThan, s as all$1, sc as Prototype, sn as void_$3, st as mapBothEager, tc as isUnknown, ti as callbackNoSignal, tn as try_, to as fail$2, ts as isGreaterThan, u as as, uc as equals, un as withFiber$1, ur as failCause, ut as mapErrorEager, v as catchEager, vi as getCurrentFiber, vo as add, vr as void_$2, vt as onInterrupt, wi as makeSpanUnsafe, wr as die$1, ws as getStackTraceLimit, wt as provideContext, xo as getOrUndefined, yi as iterateConcurrent, za as map$1, zi as TracerTimingEnabled, zr as isReason, zs as isError } from "./PlatformError.js";
+import { $ as offerUnsafe, N as unwrap, S as provideService$1, X as make$10, Y as failCauseUnsafe, d as fromQueue, pt as runIn } from "./NodeFileSystem.js";
 const Clock = ClockRef;
 const currentTimeMillis = currentTimeMillis$1;
 const monotonicTimeNanos = monotonicTimeNanos$1;
-const TypeId$18 = "~effect/DateTime";
-const TimeZoneTypeId = "~effect/DateTime/TimeZone";
-const Proto$6 = {
-	[TypeId$18]: TypeId$18,
-	pipe() {
-		return pipeArguments(this, arguments);
-	},
-	[NodeInspectSymbol]() {
-		return this.toString();
-	},
-	toJSON() {
-		return toDateUtc$1(this).toJSON();
-	}
-};
-const ProtoUtc = {
-	...Proto$6,
-	_tag: "Utc",
-	[symbol]() {
-		return number$1(this.epochMilliseconds);
-	},
-	[symbol$1](that) {
-		return isDateTime$1(that) && that._tag === "Utc" && this.epochMilliseconds === that.epochMilliseconds;
-	},
-	toString() {
-		return `DateTime.Utc(${toDateUtc$1(this).toJSON()})`;
-	}
-};
-const ProtoZoned = {
-	...Proto$6,
-	_tag: "Zoned",
-	[symbol]() {
-		return combine(number$1(this.epochMilliseconds))(hash(this.zone));
-	},
-	[symbol$1](that) {
-		return isDateTime$1(that) && that._tag === "Zoned" && this.epochMilliseconds === that.epochMilliseconds && equals(this.zone, that.zone);
-	},
-	toString() {
-		return `DateTime.Zoned(${formatIsoZoned(this)})`;
-	}
-};
-const ProtoTimeZone = {
-	[TimeZoneTypeId]: TimeZoneTypeId,
-	[NodeInspectSymbol]() {
-		return this.toString();
-	}
-};
-({ ...ProtoTimeZone });
-({ ...ProtoTimeZone });
-const cacheSlot = {
-	value: void 0,
-	enumerable: false,
-	writable: true
-};
-const sealedCaches = new WeakMap();
-const cacheAccessor = (key, slots) => ({
-	get() {
-		return Object.isExtensible(this) ? void 0 : sealedCaches.get(this)?.[key];
-	},
-	set(value) {
-		if (Object.isExtensible(this)) {
-			for (const slot of slots) Object.defineProperty(this, slot, cacheSlot);
-			this[key] = value;
-		} else {
-			let caches = sealedCaches.get(this);
-			if (caches === void 0) {
-				caches = {};
-				sealedCaches.set(this, caches);
-			}
-			caches[key] = value;
-		}
-	}
-});
-const zonedSlots = [
-	"partsUtc",
-	"adjustedEpochMilliseconds",
-	"partsAdjusted"
-];
-Object.defineProperty(ProtoUtc, "partsUtc", cacheAccessor("partsUtc", ["partsUtc"]));
-Object.defineProperties(ProtoZoned, {
-	partsUtc: cacheAccessor("partsUtc", zonedSlots),
-	adjustedEpochMilliseconds: cacheAccessor("adjustedEpochMilliseconds", zonedSlots),
-	partsAdjusted: cacheAccessor("partsAdjusted", zonedSlots)
-});
-const isDateTime$1 = (u) => hasProperty(u, TypeId$18);
-const makeUtc = (epochMillis) => {
-	const self = Object.create(ProtoUtc);
-	self.epochMilliseconds = epochMillis;
-	return self;
-};
-const fromDateUnsafe = (date) => {
-	const epochMillis = date.getTime();
-	if (Number.isNaN(epochMillis)) throw new IllegalArgumentError("Invalid date");
-	return makeUtc(epochMillis);
-};
-const makeUnsafe$3 = (input) => {
-	if (isDateTime$1(input)) return input;
-	else if (input instanceof Date) return fromDateUnsafe(input);
-	else if (typeof input === "object") {
-		if ("epochMilliseconds" in input) return fromDateUnsafe(new Date(input.epochMilliseconds));
-		const date = new Date(0);
-		setPartsDate(date, input);
-		return fromDateUnsafe(date);
-	} else if (typeof input === "string" && !hasZone(input) && !dateOnlyRegExp.test(input)) {
-		const date = new Date(input + "Z");
-		const utc = isNaN(date.getTime()) ? new Date(input + " UTC") : date;
-		return fromDateUnsafe(utc);
-	}
-	return fromDateUnsafe(new Date(input));
-};
-const dateOnlyRegExp = /^(?:[+-]\d{6}|\d{4})(?:-\d{2}(?:-\d{2})?)?$/;
-const withoutComments = (input) => {
-	const first = input.indexOf("(");
-	if (first === -1) return input;
-	let result = input.slice(0, first) + " ";
-	let depth = 1;
-	for (let i = first + 1; i < input.length; i++) {
-		const c = input[i];
-		if (c === "(") {
-			if (depth++ === 0) result += " ";
-		} else if (depth === 0) result += c;
-		else if (c === ")") depth--;
-	}
-	return result;
-};
-const offsetSignRegExp = /\+|(?<![a-z\d])-|[ap]m-|\d:\D*\d+(?:\.\d+)?-/i;
-const hasZone = (input) => {
-	const text = withoutComments(input).trimEnd();
-	if (text.endsWith("]")) return true;
-	const firstNumber = text.search(/\d/);
-	if (firstNumber === -1) return false;
-	const date = text.slice(firstNumber);
-	return offsetSignRegExp.test(date) || /(?:^|[^a-z])(?:z|gmt|utc?|[ecmp][sd]t)(?![a-z])/i.test(date);
-};
-const toDateUtc$1 = (self) => new Date(self.epochMilliseconds);
-const toDate = (self) => {
-	if (self._tag === "Utc") return new Date(self.epochMilliseconds);
-	else if (self.zone._tag === "Offset") return new Date(self.epochMilliseconds + self.zone.offset);
-	else if (self.adjustedEpochMilliseconds !== void 0) return new Date(self.adjustedEpochMilliseconds);
-	let bc = false;
-	const parts = self.zone.format.formatToParts(self.epochMilliseconds).filter((_) => {
-		if (_.type === "era") {
-			bc = _.value === "BC";
-			return false;
-		}
-		return _.type !== "literal";
-	});
-	const year = Number(parts[2].value);
-	const date = new Date(0);
-	date.setUTCFullYear(bc ? 1 - year : year, Number(parts[0].value) - 1, Number(parts[1].value));
-	date.setUTCHours(Number(parts[3].value), Number(parts[4].value), Number(parts[5].value), parts[6]?.type === "fractionalSecond" ? Number(parts[6].value) : (self.epochMilliseconds % 1e3 + 1e3) % 1e3);
-	self.adjustedEpochMilliseconds = date.getTime();
-	return date;
-};
-const zonedOffset = (self) => {
-	return toDate(self).getTime() - toEpochMillis$1(self);
-};
-const offsetToString = (offset) => {
-	const abs = Math.abs(offset);
-	let hours = Math.floor(abs / 36e5);
-	let minutes = Math.round(abs % 36e5 / 6e4);
-	if (minutes === 60) {
-		hours += 1;
-		minutes = 0;
-	}
-	return `${offset < 0 ? "-" : "+"}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-};
-const zonedOffsetIso = (self) => offsetToString(zonedOffset(self));
-const toEpochMillis$1 = (self) => self.epochMilliseconds;
-const setPartsDate = (date, parts) => {
-	if (parts.year !== void 0 || parts.month !== void 0 || parts.day !== void 0) date.setUTCFullYear(parts.year ?? date.getUTCFullYear(), parts.month !== void 0 ? parts.month - 1 : date.getUTCMonth(), parts.day ?? date.getUTCDate());
-	if (parts.weekDay !== void 0) {
-		const diff = parts.weekDay - date.getUTCDay();
-		date.setUTCDate(date.getUTCDate() + diff);
-	}
-	if (parts.hour !== void 0) date.setUTCHours(parts.hour);
-	if (parts.minute !== void 0) date.setUTCMinutes(parts.minute);
-	if (parts.second !== void 0) date.setUTCSeconds(parts.second);
-	if (parts.millisecond !== void 0) date.setUTCMilliseconds(parts.millisecond);
-};
-const formatIsoOffset = (self) => {
-	const date = toDate(self);
-	return self._tag === "Utc" ? date.toISOString() : `${date.toISOString().slice(0, -1)}${zonedOffsetIso(self)}`;
-};
-const formatIsoZoned = (self) => self.zone._tag === "Offset" ? formatIsoOffset(self) : `${formatIsoOffset(self)}[${self.zone.id}]`;
 const Number$4 = globalThis.Number;
 const multiply = dual(2, (self, that) => self * that);
 const max = max$1(Number$5);
@@ -242,7 +16,6 @@ const round = dual(2, (self, precision) => {
 	const factor = Math.pow(10, precision);
 	return Math.round(self * factor) / factor;
 });
-globalThis.String;
 const toLowerCase = (self) => self.toLowerCase();
 const trim = (self) => self.trim();
 const trimStart = (self) => self.trimStart();
@@ -264,9 +37,9 @@ const lastIndexOf = (a, b, c) => typeof b === "string" ? toIndex(a.lastIndexOf(b
 const toIndex = (i) => i >= 0 ? some(i) : none();
 const match$1 = dual(2, (self, regExp) => fromNullOr(self.match(regExp)));
 const replaceAll = dual(3, (self, searchValue, replaceValue) => self.replaceAll(searchValue, replaceValue));
-const takeLeft = dual(2, (self, n) => self.slice(0, normalize$1(n)));
-const takeRight = dual(2, (self, n) => self.slice(self.length - Math.min(normalize$1(n), self.length), 1e400));
-const makeUnsafe$2 = (permits) => new SemaphoreImpl(permits);
+const takeLeft = dual(2, (self, n) => self.slice(0, normalize(n)));
+const takeRight = dual(2, (self, n) => self.slice(self.length - Math.min(normalize(n), self.length), 1e400));
+const makeUnsafe$1 = (permits) => new SemaphoreImpl(permits);
 const firstAvailableWaiter = (self) => {
 	if (self.free < self.waiterPermitsLowerBound) return void 0;
 	for (const waiter of self.waiters) if (waiter.permits <= self.free) return waiter;
@@ -309,7 +82,7 @@ const takePermits = (self, n, onAcquire, restore = identity, spanName, options) 
 	const loop = flatMap(wait, () => claim);
 	return loop;
 });
-const TypeId$17 = "~effect/Semaphore";
+const TypeId$10 = "~effect/Semaphore";
 const withPermitsImpl = (self, n, spanName, options) => (effect) => uninterruptibleMask((restore) => takePermits(self, n, (fiber) => {
 	onExitUnsafe(fiber, () => {
 		self.releaseUnsafe(fiber, n);
@@ -317,7 +90,7 @@ const withPermitsImpl = (self, n, spanName, options) => (effect) => uninterrupti
 	return restore(effect);
 }, restore, spanName, options));
 var SemaphoreImpl = class {
-	[TypeId$17] = TypeId$17;
+	[TypeId$10] = TypeId$10;
 	waiters = new Set();
 	waiterPermitsLowerBound = 1e400;
 	taken = 0;
@@ -389,131 +162,7 @@ var SemaphoreImpl = class {
 		});
 	}
 };
-const make$15 = (permits) => sync(() => new SemaphoreImpl(permits));
-const TypeId$16 = "~effect/BigDecimal";
-const BigDecimalProto = {
-	[TypeId$16]: TypeId$16,
-	[symbol]() {
-		const normalized = normalize(this);
-		return combine(string$1(String(normalized.value)), number$1(normalized.scale));
-	},
-	[symbol$1](that) {
-		return isBigDecimal(that) && compare(this, that) === 0;
-	},
-	toString() {
-		return `BigDecimal(${format(this)})`;
-	},
-	toJSON() {
-		return {
-			_id: "BigDecimal",
-			value: String(this.value),
-			scale: this.scale
-		};
-	},
-	[NodeInspectSymbol]() {
-		return this.toJSON();
-	},
-	pipe() {
-		return pipeArguments(this, arguments);
-	}
-};
-const isBigDecimal = (u) => hasProperty(u, TypeId$16);
-const make$14 = (value, scale) => {
-	if (!Number.isSafeInteger(scale)) throw new RangeError(`Scale must be a safe integer, got ${scale}`);
-	const o = Object.create(BigDecimalProto);
-	o.value = value;
-	o.scale = scale;
-	return o;
-};
-const setNormalized = (self, normalized) => Object.defineProperty(self, "normalized", {
-	value: normalized,
-	writable: true,
-	configurable: true
-}).normalized;
-const makeNormalized = (value, scale) => {
-	const o = make$14(value, scale);
-	return setNormalized(o, o);
-};
-const bigint0 = BigInt(0);
-const bigint1 = BigInt(1);
-const bigint10 = BigInt(10);
-const zero = makeNormalized(bigint0, 0);
-const normalize = (self) => {
-	if (self.normalized !== void 0) return self.normalized;
-	if (self.value === bigint0) return setNormalized(self, zero);
-	const digits = `${self.value}`;
-	const zeros = trailingZeros(digits);
-	return setNormalized(self, makeNormalized(BigInt(digits.slice(0, digits.length - zeros)), self.scale - zeros));
-};
-const trailingZeros = (digits) => {
-	let end = digits.length;
-	while (digits[end - 1] === "0") end--;
-	return digits.length - end;
-};
-const MAX_COMPARISON_SCALE_ALIGNMENT = 100;
-const comparisonPowersOfTen = [bigint1];
-const compareBigInt = (self, that) => self === that ? 0 : self < that ? -1 : 1;
-const compareMagnitude = (self, that) => {
-	const selfDigits = `${self.value < bigint0 ? -self.value : self.value}`;
-	const thatDigits = `${that.value < bigint0 ? -that.value : that.value}`;
-	const exponentDifference = BigInt(selfDigits.length - thatDigits.length) - BigInt(self.scale) + BigInt(that.scale);
-	if (exponentDifference !== bigint0) return exponentDifference < bigint0 ? -1 : 1;
-	const length = Math.max(selfDigits.length, thatDigits.length);
-	return String$6(selfDigits.padEnd(length, "0"), thatDigits.padEnd(length, "0"));
-};
-const compare = (self, that) => {
-	if (self.scale === that.scale) return compareBigInt(self.value, that.value);
-	const selfSign = sign(self);
-	const thatSign = sign(that);
-	if (selfSign !== thatSign) return selfSign < thatSign ? -1 : 1;
-	if (selfSign === 0) return 0;
-	const scaleDifference = self.scale - that.scale;
-	const absoluteScaleDifference = Math.abs(scaleDifference);
-	if (absoluteScaleDifference > MAX_COMPARISON_SCALE_ALIGNMENT) return selfSign === -1 ? compareMagnitude(that, self) : compareMagnitude(self, that);
-	const powerOfTen = comparisonPowersOfTen[absoluteScaleDifference] ??= bigint10 ** BigInt(absoluteScaleDifference);
-	return scaleDifference > 0 ? compareBigInt(self.value, that.value * powerOfTen) : compareBigInt(self.value * powerOfTen, that.value);
-};
-const sign = (n) => n.value === bigint0 ? 0 : n.value < bigint0 ? -1 : 1;
-const format = (n) => {
-	const normalized = normalize(n);
-	if (Math.abs(normalized.scale) >= 16) return toExponential(normalized);
-	const negative = normalized.value < bigint0;
-	const absolute = `${negative ? -normalized.value : normalized.value}`;
-	const digits = normalized.scale > 0 ? absolute.padStart(normalized.scale + 1, "0") : absolute.padEnd(absolute.length - normalized.scale, "0");
-	const point = digits.length - normalized.scale;
-	const complete = normalized.scale > 0 ? `${digits.slice(0, point)}.${digits.slice(point)}` : digits;
-	return negative ? `-${complete}` : complete;
-};
-const toExponential = (n) => {
-	if (isZero(n)) return "0e+0";
-	const normalized = normalize(n);
-	const digits = `${normalized.value}`;
-	const point = normalized.value < bigint0 ? 2 : 1;
-	const head = digits.slice(0, point);
-	const tail = digits.slice(point);
-	const exp = tail.length - normalized.scale;
-	return `${head}${tail === "" ? "" : `.${tail}`}e${exp >= 0 ? "+" : ""}${exp}`;
-};
-const isZero = (n) => n.value === bigint0;
-const decodeNative = (str, decodedLength, options) => {
-	if (str.length < 128) return void 0;
-	const NativeUint8Array = Uint8Array;
-	if (typeof NativeUint8Array.fromBase64 !== "function") {
-		const Buffer = getBuffer();
-		if (Buffer === void 0) return void 0;
-		const encoding = options?.alphabet ?? "base64";
-		const bytes = new Uint8Array(decodedLength);
-		const buffer = Buffer.from(bytes.buffer);
-		const canonical = options !== void 0 && str.endsWith("=") ? str.slice(0, str.indexOf("=")) : str;
-		return buffer.write(str, encoding) === decodedLength && buffer.toString(encoding) === canonical ? bytes : null;
-	}
-	try {
-		const bytes = NativeUint8Array.fromBase64(str, options);
-		return bytes.length === decodedLength ? bytes : null;
-	} catch {
-		return null;
-	}
-};
+const make$9 = (permits) => sync(() => new SemaphoreImpl(permits));
 const typedArrayGetter = (name) => Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), name).get;
 const typedArrayBuffer = typedArrayGetter("buffer");
 const typedArrayByteOffset = typedArrayGetter("byteOffset");
@@ -583,55 +232,7 @@ const encodeLong = (bytes, alphabetCodes, pad) => {
 };
 const paddingCode = 61;
 const decoder = new TextDecoder();
-const stripCrlf = (str) => str.indexOf("\n") === -1 && str.indexOf("\r") === -1 ? str : str.replace(/[\n\r]/g, "");
-const encode = (input) => encodeBytes(typeof input === "string" ? encoder$1.encode(input) : input);
-const decode = (str) => {
-	const stripped = stripCrlf(str);
-	const length = stripped.length;
-	if (length % 4 !== 0) return fail$1(new EncodingError({
-		kind: "Decode",
-		module: "Base64",
-		input: stripped,
-		message: `Length must be a multiple of 4, but is ${length}`
-	}));
-	const index = stripped.indexOf("=");
-	if (index !== -1 && (index < length - 2 || index === length - 2 && stripped[length - 1] !== "=")) return fail$1(new EncodingError({
-		kind: "Decode",
-		module: "Base64",
-		input: stripped,
-		message: "Found a '=' character, but it is not at the end"
-	}));
-	const missingOctets = stripped.endsWith("==") ? 2 : stripped.endsWith("=") ? 1 : 0;
-	const decodedLength = 3 * (length / 4) - missingOctets;
-	const native = decodeNative(stripped, decodedLength, void 0);
-	if (native) return succeed$2(native);
-	if (native === null) {
-		const invalid = invalidCharacter.exec(stripped);
-		if (invalid !== null) return fail$1(new EncodingError({
-			kind: "Decode",
-			module: "Base64",
-			input: stripped,
-			message: `Invalid character ${invalid[0]}`
-		}));
-	}
-	try {
-		const result = new Uint8Array(decodedLength);
-		for (let i = 0, j = 0; i < length; i += 4, j += 3) {
-			const buffer = getCode(stripped.charCodeAt(i)) << 18 | getCode(stripped.charCodeAt(i + 1)) << 12 | getCode(stripped.charCodeAt(i + 2)) << 6 | getCode(stripped.charCodeAt(i + 3));
-			result[j] = buffer >> 16;
-			result[j + 1] = buffer >> 8 & 255;
-			result[j + 2] = buffer & 255;
-		}
-		return succeed$2(result);
-	} catch (cause) {
-		return fail$1(new EncodingError({
-			kind: "Decode",
-			module: "Base64",
-			input: stripped,
-			message: cause instanceof Error ? cause.message : "Invalid input"
-		}));
-	}
-};
+const encode = (input) => encodeBytes(typeof input === "string" ? encoder.encode(input) : input);
 const encodeBytes = (bytes) => {
 	const length = bytes.length;
 	const toBase64 = Uint8Array.prototype.toBase64;
@@ -642,497 +243,9 @@ const encodeBytes = (bytes) => {
 	}
 	return encodeJs(bytes, alphabet, alphabetCodes, true);
 };
-const encoder$1 = new TextEncoder();
+const encoder = new TextEncoder();
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-const alphabetCodes = encoder$1.encode(alphabet);
-const invalidCharacter = /[^A-Za-z0-9+/=]/;
-const codes = (() => {
-	const codes = new Uint8Array(123).fill(255);
-	for (let i = 0; i < 64; i++) codes[alphabet.charCodeAt(i)] = i;
-	codes["=".charCodeAt(0)] = 0;
-	return codes;
-})();
-const getCode = (charCode) => {
-	if (charCode >= codes.length || codes[charCode] === 255) throw new TypeError(`Invalid character ${String.fromCharCode(charCode)}`);
-	return codes[charCode];
-};
-const makeUnsafe$1 = makeUnsafe$3;
-const toEpochMillis = toEpochMillis$1;
-const TypeId$15 = "~effect/http/Cookies";
-const CookieTypeId = "~effect/http/Cookies/Cookie";
-const Proto$5 = {
-	[TypeId$15]: TypeId$15,
-	...BaseProto,
-	toJSON() {
-		return {
-			_id: "effect/Cookies",
-			cookies: this.cookies.map((cookie) => cookie.toJSON())
-		};
-	},
-	pipe() {
-		return pipeArguments(this, arguments);
-	}
-};
-const make$12 = (cookies) => {
-	const self = Object.create(Proto$5);
-	self.cookies = cookies;
-	return self;
-};
-const fromIterable = (cookies) => setAllCookie(empty$2, cookies);
-const fromSetCookie = (headers) => {
-	const arrayHeaders = typeof headers === "string" ? [headers] : headers;
-	const cookies = [];
-	for (const header of arrayHeaders) {
-		const cookie = parseSetCookie(header.trim());
-		if (cookie) cookies.push(cookie);
-	}
-	return fromIterable(cookies);
-};
-const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
-function parseSetCookie(header) {
-	const parts = header.split(";").map((_) => _.trim()).filter((_) => _ !== "");
-	if (parts.length === 0) return;
-	const firstEqual = parts[0].indexOf("=");
-	if (firstEqual === -1) return;
-	const name = parts[0].slice(0, firstEqual).replace(cookieWhitespaceRegExp, "");
-	if (!cookieNameRegExp.test(name)) return;
-	const valueEncoded = parts[0].slice(firstEqual + 1).replace(cookieWhitespaceRegExp, "");
-	const value = tryDecodeURIComponent(valueEncoded);
-	if (parts.length === 1) return Object.assign(Object.create(CookieProto), {
-		name,
-		value,
-		valueEncoded
-	});
-	const options = {};
-	for (let i = 1; i < parts.length; i++) {
-		const part = parts[i];
-		const equalIndex = part.indexOf("=");
-		const key = equalIndex === -1 ? part : part.slice(0, equalIndex).trim();
-		const value = equalIndex === -1 ? void 0 : part.slice(equalIndex + 1).trim();
-		switch (key.toLowerCase()) {
-			case "domain": {
-				if (value === void 0) break;
-				const domain = value.trim().replace(/^\./, "");
-				if (domain) options.domain = domain;
-				break;
-			}
-			case "expires": {
-				if (value === void 0) break;
-				const date = new Date(value);
-				if (!isNaN(date.getTime())) options.expires = date;
-				break;
-			}
-			case "max-age":
-				if (value === void 0 || !maxAgeRegExp.test(value)) break;
-				options.maxAge = seconds(parseInt(value, 10));
-				break;
-			case "path":
-				if (value === void 0) break;
-				if (value[0] === "/") options.path = value;
-				break;
-			case "priority":
-				if (value === void 0) break;
-				switch (value.toLowerCase()) {
-					case "low":
-						options.priority = "low";
-						break;
-					case "medium":
-						options.priority = "medium";
-						break;
-					case "high": options.priority = "high";
-				}
-				break;
-			case "httponly":
-				options.httpOnly = true;
-				break;
-			case "secure":
-				options.secure = true;
-				break;
-			case "partitioned":
-				options.partitioned = true;
-				break;
-			case "samesite":
-				if (value === void 0) break;
-				switch (value.toLowerCase()) {
-					case "lax":
-						options.sameSite = "lax";
-						break;
-					case "strict":
-						options.sameSite = "strict";
-						break;
-					case "none": options.sameSite = "none";
-				}
-		}
-	}
-	return Object.assign(Object.create(CookieProto), {
-		name,
-		value,
-		valueEncoded,
-		options: Object.keys(options).length > 0 ? options : void 0
-	});
-}
-const empty$2 = make$12([]);
-const cookieNameRegExp = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
-const cookieWhitespaceRegExp = /^[\t ]+|[\t ]+$/g;
-const maxAgeRegExp = /^-?[0-9]+$/;
-const CookieProto = {
-	[CookieTypeId]: CookieTypeId,
-	...BaseProto,
-	toJSON() {
-		return {
-			_id: "effect/Cookies/Cookie",
-			name: this.name,
-			value: this.value,
-			options: this.options
-		};
-	}
-};
-const setAllCookie = dual(2, (self, cookies) => {
-	const result = self.cookies.slice();
-	for (const cookie of cookies) {
-		const domain = cookieDomain(cookie);
-		const path = cookie.options?.path;
-		const index = result.findIndex((existing) => existing.name === cookie.name && existing.options?.path === path && cookieDomain(existing) === domain);
-		if (index !== -1) result.splice(index, 1);
-		result.push(cookie);
-	}
-	return make$12(result);
-});
-const tryDecodeURIComponent = (str) => {
-	try {
-		return decodeURIComponent(str);
-	} catch (_) {
-		return str;
-	}
-};
-const redactedRegistry = new WeakMap();
-const value$1 = (self) => {
-	if (redactedRegistry.has(self)) return redactedRegistry.get(self);
-	else throw new Error("Unable to get redacted value" + (self.label ? ` with label: "${self.label}"` : ""));
-};
-const TypeId$14 = "~effect/Redacted";
-const isRedacted = (u) => hasProperty(u, TypeId$14);
-const make$11 = (value, options) => {
-	const self = Object.create(Proto$4);
-	if (options?.label) self.label = options.label;
-	redactedRegistry.set(self, value);
-	return self;
-};
-const Proto$4 = {
-	[TypeId$14]: { _A: (_) => _ },
-	label: void 0,
-	...PipeInspectableProto,
-	toJSON() {
-		return this.toString();
-	},
-	toString() {
-		return `<redacted${isString$1(this.label) ? ":" + this.label : ""}>`;
-	},
-	[symbol]() {
-		return hash(redactedRegistry.get(this));
-	},
-	[symbol$1](that) {
-		return isRedacted(that) && equals(redactedRegistry.get(this), redactedRegistry.get(that));
-	}
-};
-const value = value$1;
-const TypeId$13 = Symbol.for("~effect/http/Headers");
-const Proto$3 = Object.defineProperties(Object.create(null), {
-	[TypeId$13]: { value: TypeId$13 },
-	[symbolRedactable]: { value(context) {
-		return redact$1(this, get$2(context, CurrentRedactedNames$1));
-	} },
-	toJSON: { value() {
-		return redact$2(this);
-	} },
-	[symbol$1]: { value(that) {
-		return Equivalence$2(this, that);
-	} },
-	[symbol]: { value() {
-		return structure(this);
-	} },
-	toString: { value: BaseProto.toString },
-	[NodeInspectSymbol]: { value: BaseProto[NodeInspectSymbol] }
-});
-const make$10 = (input) => Object.assign(Object.create(Proto$3), input);
-const Equivalence$2 = makeEquivalence(strictEqual());
-const empty$1 = Object.create(Proto$3);
-const fromInput$1 = (input) => {
-	if (input === void 0) return empty$1;
-	else if (Symbol.iterator in input) {
-		const out = Object.create(Proto$3);
-		for (const [k, v] of input) {
-			const key = k.toLowerCase();
-			out[key] = key in out ? `${out[key]}, ${v}` : v;
-		}
-		return out;
-	}
-	const out = Object.create(Proto$3);
-	for (const [k, v] of Object.entries(input)) if (Array.isArray(v)) out[k.toLowerCase()] = v.join(", ");
-	else if (v !== void 0) out[k.toLowerCase()] = v;
-	return out;
-};
-const fromRecordUnsafe = (input) => Object.setPrototypeOf(input, Proto$3);
-const get = dual(2, (self, key) => fromUndefinedOr(self[key.toLowerCase()]));
-const set = dual(3, (self, key, value) => {
-	const out = make$10(self);
-	out[key.toLowerCase()] = value;
-	return out;
-});
-const setAll$1 = dual(2, (self, headers) => make$10({
-	...self,
-	...fromInput$1(headers)
-}));
-const merge = dual(2, (self, headers) => {
-	const out = make$10(self);
-	Object.assign(out, headers);
-	return out;
-});
-const remove = dual(2, (self, key) => {
-	const out = make$10(self);
-	delete out[key.toLowerCase()];
-	return out;
-});
-const redact$1 = dual(2, (self, key) => {
-	const out = { ...self };
-	const modify = (key) => {
-		if (typeof key === "string") {
-			const k = key.toLowerCase();
-			if (k in self) out[k] = make$11(self[k]);
-		} else for (const name in self) if (name.search(key) !== -1) out[name] = make$11(self[name]);
-	};
-	if (Array.isArray(key)) for (let i = 0; i < key.length; i++) modify(key[i]);
-	else modify(key);
-	return out;
-});
-const isRedactedName$1 = (name, patterns) => {
-	for (let i = 0; i < patterns.length; i++) {
-		const pattern = patterns[i];
-		if (typeof pattern === "string" ? equalsIgnoreCase(pattern, name) : name.search(pattern) !== -1) return true;
-	}
-	return false;
-};
-const equalsIgnoreCase = (a, b) => {
-	const length = Math.min(a.length, b.length);
-	for (let i = 0; i < length; i++) {
-		const x = a.charCodeAt(i);
-		const y = b.charCodeAt(i);
-		if (x !== y) {
-			if ((x | y) > 127) return a.toLowerCase() === b.toLowerCase();
-			const lower = x | 32;
-			if (lower !== (y | 32) || lower < 97 || lower > 122) return false;
-		}
-	}
-	return a.length === b.length;
-};
-const CurrentRedactedNames$1 = Reference("effect/Headers/CurrentRedactedNames", { defaultValue: () => [
-	"authorization",
-	"cookie",
-	"set-cookie",
-	"x-api-key"
-] });
-const HeaderParseErrorTypeId = "~effect/http/Headers/HeaderParseError";
-var HeaderParseErrorReason = class extends Error$2 {};
-var HeaderParseError = class HeaderParseError extends TaggedError$1("HeaderParseError") {
-	static fromReason(reason, input) {
-		return new HeaderParseError({ reason: new HeaderParseErrorReason({
-			_tag: reason,
-			input
-		}) });
-	}
-	[HeaderParseErrorTypeId] = HeaderParseErrorTypeId;
-	get message() {
-		return `${this.reason._tag}: ${JSON.stringify(this.reason.input)}`;
-	}
-};
-const monthNames = [
-	"jan",
-	"feb",
-	"mar",
-	"apr",
-	"may",
-	"jun",
-	"jul",
-	"aug",
-	"sep",
-	"oct",
-	"nov",
-	"dec"
-];
-const httpDateFormats = [
-	/^(?:mon|tue|wed|thu|fri|sat|sun), (?<day>\d{2}) (?<month>[a-z]{3}) (?<year>\d{4}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
-	/^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday), (?<day>\d{2})-(?<month>[a-z]{3})-(?<year>\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
-	/^(?:mon|tue|wed|thu|fri|sat|sun) (?<month>[a-z]{3}) (?<day> \d|\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) (?<year>\d{4})$/i
-];
-const httpDateToMillis = (input) => {
-	for (const format of httpDateFormats) {
-		const groups = format.exec(input)?.groups;
-		if (groups === void 0) continue;
-		const month = monthNames.indexOf(groups.month.toLowerCase());
-		const hour = Number(groups.hour);
-		const minute = Number(groups.minute);
-		const second = Number(groups.second);
-		if (month === -1 || hour > 23 || minute > 59 || second > 60) return;
-		let year = Number(groups.year);
-		if (groups.year.length === 2) year += year < 70 ? 2e3 : 1900;
-		const day = Number(groups.day);
-		const date = new Date(0);
-		date.setUTCFullYear(year, month, day);
-		if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return;
-		return date.getTime() + ((hour * 60 + minute) * 60 + second) * 1e3;
-	}
-};
-const retryAfterDateTime = (dateTime) => ({
-	_tag: "DateTime",
-	dateTime
-});
-const wholeSeconds = /^\d+$/;
-const nanosPerSecond = BigInt(1e9);
-const parseRetryAfter = (input) => {
-	const trimmed = input.trim();
-	if (wholeSeconds.test(trimmed)) {
-		const seconds$1 = Number(trimmed);
-		const duration = Number.isSafeInteger(seconds$1 * 1e3) ? seconds(seconds$1) : nanos(BigInt(trimmed) * nanosPerSecond);
-		return succeed$2({
-			_tag: "Duration",
-			duration
-		});
-	}
-	const millis = httpDateToMillis(trimmed);
-	return millis === void 0 ? fail$1(HeaderParseError.fromReason("InvalidRetryAfter", input)) : succeed$2(retryAfterDateTime(makeUnsafe$1(millis)));
-};
-const retryAfterDelay = (self, now) => self._tag === "Duration" ? self.duration : millis(Math.max(0, toEpochMillis(self.dateTime) - now));
-const unwrap = (value$4) => typeof value$4 === "string" ? value$4 : value(value$4);
-const stripSearchAndHash = (url) => {
-	const queryIndex = url.indexOf("?");
-	const hashIndex = url.indexOf("#");
-	if (queryIndex === -1) return hashIndex === -1 ? url : url.slice(0, hashIndex);
-	if (hashIndex === -1) return url.slice(0, queryIndex);
-	return url.slice(0, Math.min(queryIndex, hashIndex));
-};
-const bodyDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
-const fromBody = (bytes) => new URLSearchParams(bodyDecoder.decode(bytes).replace(/^\?/, "%3F"));
-const TypeId$12 = "~effect/http/UrlParams";
-const isUrlParams = (u) => hasProperty(u, TypeId$12);
-const Proto$2 = {
-	...PipeInspectableProto,
-	[TypeId$12]: TypeId$12,
-	[Symbol.iterator]() {
-		return this.params[Symbol.iterator]();
-	},
-	[symbolRedactable](context) {
-		return {
-			_id: "UrlParams",
-			params: Object.fromEntries(redact(this, get$2(context, CurrentRedactedNames)))
-		};
-	},
-	toJSON() {
-		return redact$2(this);
-	},
-	[symbol$1](that) {
-		return Equivalence$1(this, that);
-	},
-	[symbol]() {
-		return array(this.params.flat());
-	}
-};
-const make$9 = (params) => {
-	const self = Object.create(Proto$2);
-	self.params = params;
-	return self;
-};
-const fromInput = (input) => {
-	if (isUrlParams(input)) return input;
-	const parsed = fromInputNested(input);
-	const out = [];
-	for (let i = 0; i < parsed.length; i++) if (Array.isArray(parsed[i][0])) {
-		const [keys, value] = parsed[i];
-		out.push([`${keys[0]}[${keys.slice(1).join("][")}]`, value]);
-	} else out.push(parsed[i]);
-	return make$9(out);
-};
-const fromInputNested = (input) => {
-	const entries = typeof input[Symbol.iterator] === "function" ? fromIterable$1(input) : Object.entries(input);
-	const out = [];
-	for (const [key, value] of entries) if (Array.isArray(value)) {
-		for (let i = 0; i < value.length; i++) if (value[i] !== void 0) out.push([key, coerce(value[i])]);
-	} else if (value !== null && typeof value === "object" && !isRedacted(value)) {
-		const nested = fromInputNested(value);
-		for (const [k, v] of nested) out.push([[key, ...typeof k === "string" ? [k] : k], v]);
-	} else if (value !== void 0) out.push([key, coerce(value)]);
-	return out;
-};
-const coerce = (value) => isRedacted(value) ? value : String(value);
-const Equivalence$1 = make$18((a, b) => arrayEquivalence(a.params, b.params));
-const arrayEquivalence = makeEquivalence$1(makeEquivalence$2([strictEqual(), asEquivalence()]));
-const empty = make$9([]);
-const setAll = dual(2, (self, input) => {
-	const params = fromInput(input).params.slice();
-	const keys = new Set();
-	for (let i = 0; i < params.length; i++) keys.add(params[i][0]);
-	for (let i = 0; i < self.params.length; i++) {
-		if (keys.has(self.params[i][0])) continue;
-		params.push(self.params[i]);
-	}
-	return make$9(params);
-});
-const redact = dual(2, (self, key) => {
-	const patterns = Array.isArray(key) ? key : [key];
-	return self.params.map(([name, value]) => [name, typeof value === "string" && isRedactedName(name, patterns) ? make$11(value) : value]);
-});
-const isRedactedName = isRedactedName$1;
-const redactUrl = (url, redactedNames = currentRedactedNames()) => {
-	if (url.includes("@")) url = redactUserinfo(url);
-	const queryStart = url.indexOf("?");
-	if (queryStart === -1 || redactedNames.length === 0) return url;
-	const hashStart = url.indexOf("#");
-	if (hashStart !== -1 && hashStart < queryStart) return url;
-	const queryEnd = hashStart === -1 ? url.length : hashStart;
-	return url.slice(0, queryStart + 1) + redactQuery(url.slice(queryStart + 1, queryEnd), redactedNames) + url.slice(queryEnd);
-};
-const authorityStart = /^(?:(https?|ftp|wss?):[/\\]*|[a-z][a-z\d+.-]*:\/\/|[/\\]{2,})/i;
-const specialAuthorityEnd = /[/\\?#]/;
-const authorityEnd = /[/?#]/;
-const redactUserinfo = (url) => {
-	let normalized = "";
-	const offsets = [];
-	for (let i = 0; i < url.length; i++) {
-		const code = url.charCodeAt(i);
-		if (code === 9 || code === 10 || code === 13 || normalized === "" && code <= 32) continue;
-		normalized += url[i];
-		offsets.push(i);
-	}
-	const authority = authorityStart.exec(normalized);
-	if (authority === null) return url;
-	const start = authority[0].length;
-	const special = authority[1] !== void 0 || !authority[0].includes(":");
-	const rest = normalized.slice(start);
-	const end = rest.search(special ? specialAuthorityEnd : authorityEnd);
-	const userinfoEnd = (end === -1 ? rest : rest.slice(0, end)).lastIndexOf("@");
-	return userinfoEnd === -1 ? url : url.slice(0, offsets[start]) + "REDACTED:REDACTED" + url.slice(offsets[start + userinfoEnd]);
-};
-const redactQuery = (query, redactedNames) => query.split("&").map((part) => {
-	const index = part.indexOf("=");
-	return index !== -1 && isRedactedName(decodeQueryKey(part.slice(0, index)), redactedNames) ? part.slice(0, index + 1) + "REDACTED" : part;
-}).join("&");
-const decodeQueryKey = (key) => {
-	if (!key.includes("%") && !key.includes("+")) return key;
-	try {
-		return decodeURIComponent(key.replace(/\+/g, " "));
-	} catch {
-		return key;
-	}
-};
-const currentRedactedNames = () => get$2(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$4(), CurrentRedactedNames);
-const CurrentRedactedNames = Reference("effect/http/UrlParams/CurrentRedactedNames", { defaultValue: () => [
-	"X-Amz-Signature",
-	"X-Amz-Credential",
-	"X-Amz-Security-Token",
-	"AWSAccessKeyId",
-	"Signature",
-	"sig",
-	"X-Goog-Signature"
-] });
+const alphabetCodes = encoder.encode(alphabet);
 function resolve$1(ast) {
 	return ast.checks ? ast.checks[ast.checks.length - 1].annotations : ast.annotations;
 }
@@ -1178,21 +291,21 @@ const annotationExcludedKeys = new Set([
 	"toCodecArbitrary"
 ]);
 const missing = Symbol.for("effect/schema/parser/missing");
-const succeed = succeed$3;
+const succeed = succeed$2;
 const missingExit = succeed(missing);
 const sameExit = Object.assign(succeed(missing), { [missing]: true });
 const isSameExit = (result) => result[missing] === true;
 const toOption = (value) => value === missing ? none() : some(value);
 const fromOptionExit = (option) => option._tag === "None" ? missingExit : succeed(option.value);
-const TypeId$11 = "~effect/SchemaIssue/Issue";
+const TypeId$9 = "~effect/SchemaIssue/Issue";
 function isIssue(u) {
-	return hasProperty(u, TypeId$11) && u[TypeId$11] === TypeId$11;
+	return hasProperty(u, TypeId$9) && u[TypeId$9] === TypeId$9;
 }
 function hasInput(issue) {
 	return Object.hasOwn(issue, "input");
 }
 var IssueNodeImpl = class {
-	[TypeId$11] = TypeId$11;
+	[TypeId$9] = TypeId$9;
 	constructor(input, options) {
 		if (options?.reportInput === true && input !== missing) this.input = input;
 	}
@@ -1309,7 +422,7 @@ function makeSingle(out, input, options) {
 function normalizeFilterOutput(ast, out, input, options) {
 	if (Array.isArray(out)) {
 		if (!isReadonlyArrayNonEmpty(out)) return;
-		return out.length === 1 ? makeFilterIssue(out[0], input, options) : new Composite(ast, map$2(out, (entry) => makeFilterIssue(entry, input, options)), input, options);
+		return out.length === 1 ? makeFilterIssue(out[0], input, options) : new Composite(ast, map$1(out, (entry) => makeFilterIssue(entry, input, options)), input, options);
 	}
 	return makeSingle(out, input, options);
 }
@@ -1338,7 +451,7 @@ const defaultLeafHook = (issue) => {
 };
 const defaultCheckHook = (issue) => findMessage(issue) ?? findMessage(issue.issue);
 function formatInput(issue) {
-	return hasInput(issue) ? format$1(issue.input) : void 0;
+	return hasInput(issue) ? format(issue.input) : void 0;
 }
 function findExpected(issue) {
 	const expected = issue.annotations?.expected;
@@ -1402,9 +515,9 @@ function getSchemaIssueOrThrow(cause, message) {
 }
 const runGetter = (self, input, options) => {
 	switch (self._tag) {
-		case "Passthrough": return succeed$4(input);
-		case "Transform": return succeed$4(map$3(input, self.transform));
-		case "TransformOptional": return succeed$4(self.transform(input));
+		case "Passthrough": return succeed$3(input);
+		case "Transform": return succeed$3(map$2(input, self.transform));
+		case "TransformOptional": return succeed$3(self.transform(input));
 		case "TransformEffect": return isNone(input) ? succeedNone$1 : mapEager(self.transform(input.value, options), some);
 		case "TransformOptionalEffect": return self.transform(input, options);
 	}
@@ -1417,12 +530,12 @@ const compose = dual(2, (self, other) => {
 	switch (self._tag) {
 		case "Transform": switch (other._tag) {
 			case "Transform": return transform$1((input) => other.transform(self.transform(input)));
-			case "TransformOptional": return transformOptional((input) => other.transform(map$3(input, self.transform)));
+			case "TransformOptional": return transformOptional((input) => other.transform(map$2(input, self.transform)));
 			case "TransformEffect": return transformEffect$1((input, options) => other.transform(self.transform(input), options));
 			case "TransformOptionalEffect": return composeOptionalEffect(self, other);
 		}
 		case "TransformOptional": switch (other._tag) {
-			case "Transform": return transformOptional((input) => map$3(self.transform(input), other.transform));
+			case "Transform": return transformOptional((input) => map$2(self.transform(input), other.transform));
 			case "TransformOptional": return transformOptional((input) => other.transform(self.transform(input)));
 			case "TransformEffect":
 			case "TransformOptionalEffect": return composeOptionalEffect(self, other);
@@ -1525,13 +638,7 @@ function split(options) {
 	return transform$1((input) => input === "" ? [] : input.split(separator));
 }
 function encodeWithWellFormedString(encode) {
-	return transformEffect$1((input, options) => typeof input === "string" && !isWellFormed(input) ? fail$2(new InvalidValue({ expected: "a well-formed Unicode string" }, input, options)) : succeed$4(encode(input)));
-}
-function encodeBase64() {
-	return encodeWithWellFormedString(encode);
-}
-function decodeBase64() {
-	return transformEffect$1((input, options) => mapErrorEager(fromResult(decode(input)), () => new InvalidValue({ expected: "a valid Base64 string" }, input, options)));
+	return transformEffect$1((input, options) => typeof input === "string" && !isWellFormed(input) ? fail(new InvalidValue({ expected: "a well-formed Unicode string" }, input, options)) : succeed$3(encode(input)));
 }
 function encodeUriComponent() {
 	return encodeWithWellFormedString(encodeURIComponent);
@@ -1539,9 +646,9 @@ function encodeUriComponent() {
 function decodeUriComponent() {
 	return transformEffect$1((input, options) => {
 		try {
-			return succeed$4(globalThis.decodeURIComponent(input));
+			return succeed$3(globalThis.decodeURIComponent(input));
 		} catch {
-			return fail$2(new InvalidValue({ expected: "a valid URI component" }, input, options));
+			return fail(new InvalidValue({ expected: "a valid URI component" }, input, options));
 		}
 	});
 }
@@ -1566,9 +673,9 @@ const Middleware = class extends Class$1 {
 		return new Middleware(this.encode, this.decode);
 	}
 };
-const TypeId$10 = "~effect/SchemaTransformation/Transformation";
+const TypeId$8 = "~effect/SchemaTransformation/Transformation";
 const Transformation = class extends Class$1 {
-	[TypeId$10] = TypeId$10;
+	[TypeId$8] = TypeId$8;
 	_tag = "Transformation";
 	decode;
 	encode;
@@ -1582,7 +689,7 @@ const Transformation = class extends Class$1 {
 	}
 };
 function isTransformation(u) {
-	return hasProperty(u, TypeId$10) && u[TypeId$10] === TypeId$10;
+	return hasProperty(u, TypeId$8) && u[TypeId$8] === TypeId$8;
 }
 const makeTransformation = (options) => {
 	if (isTransformation(options)) return options;
@@ -1612,9 +719,9 @@ const decodeJsonError = (input) => {
 const encodeUnknownAsJson = (input) => {
 	try {
 		const json = formatJson(input);
-		return json === void 0 ? format$1(input) : JSON.parse(json);
+		return json === void 0 ? format(input) : JSON.parse(json);
 	} catch {
-		return format$1(input);
+		return format(input);
 	}
 };
 const encodeJsonError = (input, options, encodeDefect) => {
@@ -1646,10 +753,9 @@ const defectFromJson = (options) => transform({
 	encode: makeEncodeDefect(options)
 });
 const urlFromString = transformEffect({
-	decode: (s, options) => URL.canParse(s) ? succeed$4(new URL(s)) : fail$2(new InvalidValue({ expected: "a valid URL string" }, s, options)),
-	encode: (url) => succeed$4(url.href)
+	decode: (s, options) => URL.canParse(s) ? succeed$3(new URL(s)) : fail(new InvalidValue({ expected: "a valid URL string" }, s, options)),
+	encode: (url) => succeed$3(url.href)
 });
-const uint8ArrayFromBase64String = new Transformation(decodeBase64(), encodeBase64());
 const stringFromUriComponent = new Transformation(decodeUriComponent(), encodeUriComponent());
 function fromJsonString$1(options) {
 	return new Transformation(parseJson(options ?? {}), setContent(stringifyJson(options), {
@@ -1688,14 +794,14 @@ const Context = class {
 		this.annotations = annotations;
 	}
 };
-const TypeId$9 = "~effect/Schema";
+const TypeId$7 = "~effect/Schema";
 var BaseNode = class {
 	toString() {
 		return `<${this._tag}>`;
 	}
 };
 var ASTNodeImpl = class extends BaseNode {
-	[TypeId$9] = TypeId$9;
+	[TypeId$7] = TypeId$7;
 	annotations;
 	checks;
 	encoding;
@@ -1788,8 +894,8 @@ const undefined_ = new Undefined$1();
 const Void$1 = class extends ASTNodeImpl {
 	_tag = "Void";
 	getParser() {
-		const succeed$5 = succeed(void 0);
-		return (input) => input === missing ? missingExit : succeed$5;
+		const succeed$6 = succeed(void 0);
+		return (input) => input === missing ? missingExit : succeed$6;
 	}
 	toCodecJson() {
 		return replaceEncoding(this, [undefinedToNull]);
@@ -1830,7 +936,7 @@ const Unknown$1 = class extends ASTNodeImpl {
 };
 const unknown = new Unknown$1();
 const Literal$1 = class extends BaseNode {
-	[TypeId$9] = TypeId$9;
+	[TypeId$7] = TypeId$7;
 	annotations;
 	checks;
 	encoding;
@@ -1842,7 +948,7 @@ const Literal$1 = class extends BaseNode {
 		this.checks = checks;
 		this.encoding = encoding;
 		this.context = context;
-		if (typeof literal === "number" && !globalThis.Number.isFinite(literal)) throw new Error(`A numeric literal must be finite, got ${format$1(literal)}`);
+		if (typeof literal === "number" && !globalThis.Number.isFinite(literal)) throw new Error(`A numeric literal must be finite, got ${format(literal)}`);
 		this.literal = literal;
 	}
 	getParser() {
@@ -1869,7 +975,7 @@ function literalToString(ast) {
 const String$3 = class extends ASTNodeImpl {
 	_tag = "String";
 	getParser() {
-		return fromRefinement(this, isString$1);
+		return fromRefinement(this, isString);
 	}
 	matchPart(s, options) {
 		const checks = this.checks;
@@ -1964,7 +1070,7 @@ const Arrays = class extends ASTNodeImpl {
 				const failure = addIssue(state, i, unexpected);
 				if (failure) return failure;
 			}
-			if (state.issues) return fail$2(new Composite(ast, state.issues, input, options));
+			if (state.issues) return fail(new Composite(ast, state.issues, input, options));
 			return state.mode === false ? void_$2 : succeed(state.output);
 		};
 		const parse = (input, options, mode) => {
@@ -2008,7 +1114,7 @@ const Arrays = class extends ASTNodeImpl {
 		return (input, options, mode) => {
 			if (input === missing) return missingExit;
 			try {
-				if (!Array.isArray(input)) return fail$2(new InvalidType(ast, input, options));
+				if (!Array.isArray(input)) return fail(new InvalidType(ast, input, options));
 				if (!elements) {
 					elements = ast.elements.map((ast) => ({
 						ast,
@@ -2074,13 +1180,13 @@ function resumeTraversal(state, pending, finish, restart) {
 const wrapPropertyKeyIssue = (s, key, exit) => {
 	if (exit.cause.reasons.length === 0) return exit;
 	const issue = getSchemaIssue(exit.cause);
-	if (issue === void 0) return failCause(map$4(exit.cause, (issue) => new Composite(s.ast, [new Pointer([key], issue)], s.input, s.options)));
+	if (issue === void 0) return failCause(map$3(exit.cause, (issue) => new Composite(s.ast, [new Pointer([key], issue)], s.input, s.options)));
 	return s.mode === false ? exit : addIssue(s, key, issue);
 };
 const addIssue = (s, key, cause) => {
-	if (s.mode === false) return fail$3(cause);
+	if (s.mode === false) return fail$1(cause);
 	const issue = new Pointer([key], cause);
-	if (s.options.errors !== "all") return fail$3(new Composite(s.ast, [issue], s.input, s.options));
+	if (s.options.errors !== "all") return fail$1(new Composite(s.ast, [issue], s.input, s.options));
 	if (s.issues) s.issues.push(issue);
 	else s.issues = [issue];
 };
@@ -2134,7 +1240,7 @@ const IndexSignature = class {
 	}
 };
 const Objects = class extends BaseNode {
-	[TypeId$9] = TypeId$9;
+	[TypeId$7] = TypeId$7;
 	annotations;
 	checks;
 	encoding;
@@ -2251,11 +1357,11 @@ const Objects = class extends BaseNode {
 				}
 				return concurrent(s, pairs, { concurrency });
 			};
-			const finish = (s) => s.issues ? fail$2(new Composite(ast, s.issues, s.input, s.options)) : s.mode === false ? void_$2 : succeed(s.out);
+			const finish = (s) => s.issues ? fail(new Composite(ast, s.issues, s.input, s.options)) : s.mode === false ? void_$2 : succeed(s.out);
 			const parse = (input, options, mode) => {
 				if (input === missing) return missingExit;
 				try {
-					if (!isObject(input)) return fail$2(new InvalidType(ast, input, options));
+					if (!isObject(input)) return fail(new InvalidType(ast, input, options));
 					const props = compileMembers();
 					const state = makeState(input, options, mode);
 					if (options.onExcessProperty === "error") {
@@ -2313,7 +1419,7 @@ const Objects = class extends BaseNode {
 		return (input, options, mode) => {
 			if (input === missing) return missingExit;
 			if (options.errors === "all" || options.onExcessProperty !== void 0 || isConcurrent(options)) return (fallback ??= makeObjectParser())(input, options);
-			if (!isObject(input)) return fail$2(new InvalidType(ast, input, options));
+			if (!isObject(input)) return fail(new InvalidType(ast, input, options));
 			const props = compileMembers();
 			const record = input;
 			const out = mode === false ? void 0 : {};
@@ -2414,9 +1520,6 @@ function struct(fields, checks, annotations) {
 }
 function getAST(self) {
 	return self.ast;
-}
-function tuple(elements, checks) {
-	return new Arrays(false, elements.map(getAST), emptyChildren, void 0, checks);
 }
 function union(members, options, checks) {
 	return new Union$1(members.map(getAST), options, void 0, checks);
@@ -2641,7 +1744,7 @@ function getCandidateIndex(types) {
 	return index;
 }
 const Union$1 = class extends BaseNode {
-	[TypeId$9] = TypeId$9;
+	[TypeId$7] = TypeId$7;
 	annotations;
 	checks;
 	encoding;
@@ -2669,7 +1772,7 @@ const Union$1 = class extends BaseNode {
 		return (input, options) => {
 			if (input === missing) return missingExit;
 			const candidates = (index ??= getCandidateIndex(ast.types))(input, isConstructor);
-			if (candidates.length === 0) return fail$2(new AnyOf(ast, [], input, options));
+			if (candidates.length === 0) return fail(new AnyOf(ast, [], input, options));
 			if (candidates.length === 1) {
 				const result = parser(candidates[0])(input, options);
 				if (result._tag === "Success") return result;
@@ -2720,7 +1823,7 @@ const Union$1 = class extends BaseNode {
 function failSingleUnionCandidate(ast, cause, input, options) {
 	const issue = getSchemaIssue(cause);
 	if (!issue) return failCause(cause);
-	return fail$3(new AnyOf(ast, [issue], input, options));
+	return fail$1(new AnyOf(ast, [issue], input, options));
 }
 function catchSingleUnionCandidate(ast, result, input, options) {
 	return catchCause(result, (cause) => failSingleUnionCandidate(ast, cause, input, options));
@@ -2740,8 +1843,8 @@ function parseUnionCandidates(ast, parser, candidates, input, options) {
 	return completeTraversal(state, eff, finishUnion, parseUnionCandidates.bind(null, ast, parser, candidates));
 }
 function finishUnion(state) {
-	if (state.out) return isSameExit(state.out) ? succeed$4(state.input) : state.out;
-	return fail$2(new AnyOf(state.ast, state.issues ?? [], state.input, state.options));
+	if (state.out) return isSameExit(state.out) ? succeed$3(state.input) : state.out;
+	return fail(new AnyOf(state.ast, state.issues ?? [], state.input, state.options));
 }
 const parseUnion = iterateEager()({
 	onItem(s, i) {
@@ -2756,7 +1859,7 @@ const parseUnion = iterateEager()({
 		} else {
 			if (s.out && s.successes) {
 				s.successes.push(s.ast.types[i]);
-				return fail$3(new OneOf(s.ast, s.successes, s.input, s.options));
+				return fail$1(new OneOf(s.ast, s.successes, s.input, s.options));
 			}
 			s.out = exit;
 			if (s.successes) s.successes.push(s.ast.types[i]);
@@ -2981,7 +2084,7 @@ function annotateKey(ast, annotations) {
 const optionalKey$1 = setContextFlag("isOptional");
 const optional$1 = memoize((ast) => optionalKey$1(new Union$1([ast, undefined_])));
 function tag$1(inner) {
-	const context = new Context(false, false, succeed$4(inner.literal));
+	const context = new Context(false, false, succeed$3(inner.literal));
 	const out = new Literal$1(inner.literal, void 0, void 0, void 0, context);
 	bodyOwners.set(out, inner);
 	return out;
@@ -3156,11 +2259,11 @@ function reverseBody(body, edge) {
 	return out;
 }
 function fromConst(ast, value) {
-	const succeed$6 = succeed(value);
+	const succeed$5 = succeed(value);
 	return (input, options) => {
 		if (input === missing) return missingExit;
-		if (input === value) return succeed$6;
-		return fail$2(new InvalidType(ast, input, options));
+		if (input === value) return succeed$5;
+		return fail(new InvalidType(ast, input, options));
 	};
 }
 const refinements = new WeakMap();
@@ -3168,7 +2271,7 @@ function fromRefinement(ast, refinement) {
 	const parser = (input, options) => {
 		if (input === missing) return missingExit;
 		if (refinement(input)) return sameExit;
-		return fail$2(new InvalidType(ast, input, options));
+		return fail(new InvalidType(ast, input, options));
 	};
 	refinements.set(parser, refinement);
 	return parser;
@@ -3280,7 +2383,7 @@ function isTree(u, isLeaf) {
 function isJson(u) {
 	return isTree(u, isJsonLeaf);
 }
-const Json$1 = new Declaration([], () => (input, ast, options) => isJson(input) ? sameExit : fail$2(new InvalidType(ast, input, options)), {
+const Json$1 = new Declaration([], () => (input, ast, options) => isJson(input) ? sameExit : fail(new InvalidType(ast, input, options)), {
 	representation: {
 		id: "effect/schema/Json",
 		payload: null
@@ -3294,7 +2397,7 @@ const objectKeywordToJson = new Link(new Union$1([new Arrays(false, [], [Json$1]
 function isStringTree(u) {
 	return isTree(u, isStringTreeLeaf);
 }
-const unknownToStringTree = new Link(new Declaration([], () => (input, ast, options) => isStringTree(input) ? sameExit : fail$2(new InvalidType(ast, input, options)), {
+const unknownToStringTree = new Link(new Declaration([], () => (input, ast, options) => isStringTree(input) ? sameExit : fail(new InvalidType(ast, input, options)), {
 	expected: "StringTree",
 	toCodecStringTree: () => void 0
 }), passthrough$1());
@@ -3371,16 +2474,16 @@ function compile(ast, compile, compileField, base, specialize) {
 		const issue = singleCheck.run(value, ast, options);
 		if (!issue) return;
 		const filter = new Filter$1(singleCheck, issue, value, options);
-		return fail$2(new Composite(ast, [filter], value, options));
+		return fail(new Composite(ast, [filter], value, options));
 	} : (input, value, options) => {
 		if (value === missing) return;
 		if (encodingChecks && input !== missing) {
 			const issues = collectIssues(encodingChecks, input, void 0, ast, options);
-			if (issues) return fail$2(new Composite(ast, issues, input, options));
+			if (issues) return fail(new Composite(ast, issues, input, options));
 		}
 		if (checks) {
 			const issues = collectIssues(checks, value, void 0, ast, options);
-			if (issues) return fail$2(new Composite(ast, issues, value, options));
+			if (issues) return fail(new Composite(ast, issues, value, options));
 		}
 	};
 	const parseChecks = checks || encodingChecks ? (input, options) => {
@@ -3388,7 +2491,7 @@ function compile(ast, compile, compileField, base, specialize) {
 		try {
 			if (options.disableChecks) return result;
 			if (result === sameExit) return validate(input, input, options) ?? result;
-			if (!effectIsExit(result)) return flatMap$1(result, (value) => validate(input, value, options) ?? succeed$4(value));
+			if (!effectIsExit(result)) return flatMap$1(result, (value) => validate(input, value, options) ?? succeed$3(value));
 			return result._tag === "Failure" ? result : validate(input, isSameExit(result) ? input : result.value, options) ?? result;
 		} catch (error) {
 			return die(error);
@@ -3500,17 +2603,17 @@ function withParseOptions(parse, options) {
 	} : options);
 }
 const getValue = (value) => {
-	if (value === missing) return fail$2(new InvalidValue());
-	return succeed$4(value);
+	if (value === missing) return fail(new InvalidValue());
+	return succeed$3(value);
 };
 function run(ast, mode, parser) {
 	return (input, options) => {
 		parser ??= resolve(ast).parser;
-		return parserResult(mode !== void 0 && options === void 0 && true ? parser(input, defaultParseOptions, mode) : parser(input, options ?? defaultParseOptions), input);
+		return parserResult(mode !== void 0 && options === void 0 ? parser(input, defaultParseOptions, mode) : parser(input, options ?? defaultParseOptions), input);
 	};
 }
 function parserResult(result, input) {
-	if (isSameExit(result)) return succeed$4(input);
+	if (isSameExit(result)) return succeed$3(input);
 	if (!effectIsExit(result)) return flatMapEager(result, getValue);
 	return result["~effect/Effect/args"] === missing ? getValue(missing) : result;
 }
@@ -3567,10 +2670,10 @@ function makeClassSync(ast, input, options, construct) {
 		throwConstructorDefect(error);
 	}
 }
-const TypeId$8 = "~effect/Schema/Schema";
+const TypeId$6 = "~effect/Schema/Schema";
 const RebuildInput = Symbol();
 const SchemaProto = {
-	[TypeId$8]: TypeId$8,
+	[TypeId$6]: TypeId$6,
 	get make() {
 		const value = make$8(this);
 		Object.defineProperty(this, "make", {
@@ -3657,15 +2760,6 @@ const makeLazyWrapper = makeBuilder((self, state) => {
 const makeArray$1 = makeBuilder((self, value) => {
 	self.value = value;
 	return value;
-});
-function mapElements(f, options) {
-	const elements = f(this.elements);
-	return makeTuple(tuple(elements, options?.unsafePreserveChecks ? this.ast.checks : void 0), elements);
-}
-const makeTuple = makeBuilder((self, elements) => {
-	self.elements = elements;
-	self.mapElements = mapElements;
-	return elements;
 });
 function mapMembers(f, options) {
 	const members = f(this.members);
@@ -3922,7 +3016,6 @@ const isCodecArrayFromSingleLink = (link) => link.transformation === arrayFromSi
 const toCodecStringTreeAST = makeCodecDerivation((ast, recur) => toCodecStringTreeASTStep(ast, recur, (ast) => {
 	throw new globalThis.Error("Missing structural codec for StringTree", { cause: ast });
 }), { stopAt: isCodecArrayFromSingleLink });
-globalThis.RegExp;
 const escape = (string) => string.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&");
 function errorWithPath(message, path) {
 	if (path.length > 0) message += `\n  at ${formatPath(path)}`;
@@ -4089,7 +3182,7 @@ function compileJsonSchema(representations, rootPaths, references, options) {
 	const fallbackDefinitions = new Map();
 	const referenceKeys = Object.keys(references);
 	for (const key of referenceKeys) compileDefinition(key, ["references", key]);
-	const compiledSchemas = map$2(representations, (representation, index) => recur(representation, rootPaths[index], []));
+	const compiledSchemas = map$1(representations, (representation, index) => recur(representation, rootPaths[index], []));
 	for (const { branches, schemas } of pendingOneOf.values()) if (!isExact(branches)) {
 		for (const schema of schemas) if (Array.isArray(schema.oneOf)) {
 			schema.anyOf = schema.oneOf;
@@ -4107,7 +3200,7 @@ function compileJsonSchema(representations, rootPaths, references, options) {
 			else candidates.push(key);
 		} else definitionAliases.set(key, match);
 	}
-	const schemas = map$2(compiledSchemas, finalizeJsonSchema);
+	const schemas = map$1(compiledSchemas, finalizeJsonSchema);
 	const definitions = {};
 	for (const key of referenceKeys) if (!definitionAliases.has(key)) assignProperty(definitions, key, finalizeJsonSchema(compiledDefinitions.get(key).schema));
 	return {
@@ -4572,7 +3665,7 @@ function toRepresentations(asts, options) {
 		else if (candidate.isRecursive) candidate.reference = getReference(`${candidate.ast._tag}_`, "");
 	}
 	return {
-		representations: map$2(asts, recur),
+		representations: map$1(asts, recur),
 		references
 	};
 	function getReference(prefix, separator) {
@@ -4768,7 +3861,7 @@ function toRepresentations(asts, options) {
 				aborted: check.aborted
 			} : {
 				_tag: check._tag,
-				checks: map$2(check.checks, fromCheck)
+				checks: map$1(check.checks, fromCheck)
 			},
 			...fromAnnotations(check.annotations, true)
 		};
@@ -4791,279 +3884,12 @@ const SchemaErrorTypeId = "~effect/Schema/SchemaError";
 function isSchemaError$1(u) {
 	return hasProperty(u, "~effect/Schema/SchemaError") && u["~effect/Schema/SchemaError"] === "~effect/Schema/SchemaError";
 }
-const TypeId$7 = "~effect/net/NetAddress";
-const ipv4Value = (self) => self.value;
-const ipv6Words = (self) => self;
-var NetAddressError = class extends TaggedError$1("NetAddressError") {};
-const isAddress = (u) => hasProperty(u, TypeId$7);
-const isIpv4Address = (u) => isAddress(u) && u._tag === "Ipv4Address";
-const isIpv6Address = (u) => isAddress(u) && u._tag === "Ipv6Address";
-const isInetAddressV4 = (u) => isAddress(u) && u._tag === "InetAddressV4";
-const isInetAddressV6 = (u) => isAddress(u) && u._tag === "InetAddressV6";
-const isUnixPathAddress = (u) => isAddress(u) && u._tag === "UnixPathAddress";
-const Ipv4Proto = {
-	...BaseProto,
-	_tag: "Ipv4Address",
-	[TypeId$7]: TypeId$7,
-	[symbol$1](that) {
-		return isIpv4Address(that) && ipv4Value(this) === ipv4Value(that);
-	},
-	[symbol]() {
-		return optimize(combine(ipv4HashSeed, ipv4Value(this) | 0));
-	},
-	toString() {
-		return formatIp(this);
-	},
-	toJSON() {
-		return this.toString();
-	}
-};
-const Ipv6Proto = {
-	...BaseProto,
-	_tag: "Ipv6Address",
-	[TypeId$7]: TypeId$7,
-	[symbol$1](that) {
-		if (!isIpv6Address(that)) return false;
-		const self = ipv6Words(this);
-		const other = ipv6Words(that);
-		return self.w0 === other.w0 && self.w1 === other.w1 && self.w2 === other.w2 && self.w3 === other.w3;
-	},
-	[symbol]() {
-		const self = ipv6Words(this);
-		let h = combine(ipv6HashSeed, self.w0 | 0);
-		h = combine(h, self.w1 | 0);
-		h = combine(h, self.w2 | 0);
-		return optimize(combine(h, self.w3 | 0));
-	},
-	toString() {
-		return formatIp(this);
-	},
-	toJSON() {
-		return this.toString();
-	}
-};
-({ ...BaseProto });
-const ipv4HashSeed = string$1("Ipv4Address");
-const ipv6HashSeed = string$1("Ipv6Address");
-const makeIpv4 = (value) => {
-	const self = Object.create(Ipv4Proto);
-	self.value = value >>> 0;
-	return Object.freeze(self);
-};
-const makeIpv6 = (w0, w1, w2, w3) => {
-	const self = Object.create(Ipv6Proto);
-	self.w0 = w0 >>> 0;
-	self.w1 = w1 >>> 0;
-	self.w2 = w2 >>> 0;
-	self.w3 = w3 >>> 0;
-	return Object.freeze(self);
-};
-const packOctets = (a, b, c, d) => (a << 24 | b << 16 | c << 8 | d) >>> 0;
-const wordToOctets = (word) => [
-	word >>> 24,
-	word >>> 16 & 255,
-	word >>> 8 & 255,
-	word & 255
-];
-const addressError = (input, message) => fail$1(new NetAddressError({
-	input,
-	message
-}));
-const allIntegersInRange = (values, max) => {
-	for (let i = 0; i < values.length; i++) {
-		const n = values[i];
-		if (!Number.isInteger(n) || n < 0 || n > max) return false;
-	}
-	return true;
-};
-const ipv4FromOctets = (octets) => {
-	if (!allIntegersInRange(octets, 255)) return addressError(octets, "octets must be integers from 0 through 255");
-	return succeed$2(makeIpv4(packOctets(octets[0], octets[1], octets[2], octets[3])));
-};
-const ipv6FromSegments = (segments) => {
-	if (!allIntegersInRange(segments, 65535)) return addressError(segments, "segments must be integers from 0 through 65535");
-	return succeed$2(makeIpv6(segments[0] * 65536 + segments[1], segments[2] * 65536 + segments[3], segments[4] * 65536 + segments[5], segments[6] * 65536 + segments[7]));
-};
-const ipv4FromString = (input) => {
-	const parts = input.split(".");
-	if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) return addressError(input, "expected exactly four decimal octets");
-	if (parts.some((part) => part.length > 1 && part[0] === "0")) return addressError(input, "leading zeroes are not allowed");
-	const octets = parts.map(Number);
-	if (octets.some((part) => part > 255)) return addressError(input, "octets must be at most 255");
-	return ipv4FromOctets([
-		octets[0],
-		octets[1],
-		octets[2],
-		octets[3]
-	]);
-};
-const parseIpv6Segments = (input) => {
-	if (input.includes("[") || input.includes("]") || input.includes("%")) return addressError(input, "brackets and zone identifiers are not valid in a bare IPv6 address");
-	const halves = input.split("::");
-	if (halves.length > 2) return addressError(input, "only one compression marker is allowed");
-	const head = halves[0] === "" ? [] : halves[0].split(":");
-	const tail = halves.length === 2 && halves[1] !== "" ? halves[1].split(":") : [];
-	if (head.some((part) => part === "") || tail.some((part) => part === "")) return addressError(input, "empty segments are only valid in the compression marker");
-	const trailing = tail.length > 0 ? tail[tail.length - 1] : head.length > 0 ? head[head.length - 1] : "";
-	let embedded;
-	if (trailing.includes(".")) {
-		if (halves.length === 2 && tail.length === 0) return addressError(input, "embedded IPv4 syntax must be trailing");
-		const parsed = map$5(ipv4FromString(trailing), (address) => {
-			const value = ipv4Value(address);
-			return [value >>> 16, value & 65535];
-		});
-		if (isFailure(parsed)) return parsed;
-		embedded = parsed.success;
-		if (tail.length > 0) tail.pop();
-		else head.pop();
-	}
-	const explicit = head.length + tail.length + (embedded ? 2 : 0);
-	if (halves.length === 1 ? explicit !== 8 : explicit >= 8) return addressError(input, halves.length === 1 ? "expected eight segments" : "compression must replace at least one segment");
-	const parse = (part) => /^[0-9a-fA-F]{1,4}$/.test(part) ? Number.parseInt(part, 16) : void 0;
-	const parsedHead = head.map(parse);
-	const parsedTail = tail.map(parse);
-	if (parsedHead.some((part) => part === void 0) || parsedTail.some((part) => part === void 0)) return addressError(input, "segments must contain one through four hexadecimal digits");
-	return succeed$2([
-		...parsedHead,
-		...Array(8 - explicit).fill(0),
-		...parsedTail,
-		...embedded ?? []
-	]);
-};
-const ipv6FromString = (input) => {
-	return flatMap$2(parseIpv6Segments(input), (segments) => ipv6FromSegments(segments));
-};
-const ipFromString = (input) => {
-	return input.includes(":") ? ipv6FromString(input) : ipv4FromString(input);
-};
-const ipv4ToOctets = (self) => wordToOctets(ipv4Value(self));
-const ipv6ToSegments = (self) => {
-	const { w0, w1, w2, w3 } = ipv6Words(self);
-	return [
-		w0 >>> 16,
-		w0 & 65535,
-		w1 >>> 16,
-		w1 & 65535,
-		w2 >>> 16,
-		w2 & 65535,
-		w3 >>> 16,
-		w3 & 65535
-	];
-};
-const formatIp = (self) => {
-	if (isIpv4Address(self)) return ipv4ToOctets(self).join(".");
-	const segments = ipv6ToSegments(self);
-	if (isIpv4Mapped(self)) return `::ffff:${segments[6] >> 8}.${segments[6] & 255}.${segments[7] >> 8}.${segments[7] & 255}`;
-	let bestStart = -1;
-	let bestLength = 0;
-	let start = -1;
-	for (let index = 0; index <= 8; index++) if (index < 8 && segments[index] === 0) {
-		if (start === -1) start = index;
-	} else if (start !== -1) {
-		if (index - start > bestLength) {
-			bestStart = start;
-			bestLength = index - start;
-		}
-		start = -1;
-	}
-	if (bestLength < 2) return segments.map((segment) => segment.toString(16)).join(":");
-	return `${segments.slice(0, bestStart).map((segment) => segment.toString(16)).join(":")}::${segments.slice(bestStart + bestLength).map((segment) => segment.toString(16)).join(":")}`;
-};
-const isIpv4Mapped = (self) => {
-	const { w0, w1, w2 } = ipv6Words(self);
-	return w0 === 0 && w1 === 0 && w2 === 65535;
-};
-const InetV4Proto = {
-	...BaseProto,
-	_tag: "InetAddressV4",
-	[TypeId$7]: TypeId$7,
-	[symbol$1](that) {
-		return isInetAddressV4(that) && this.port === that.port && equals(this.address, that.address);
-	},
-	[symbol]() {
-		return combine(hash(this.address), number$1(this.port));
-	},
-	toString() {
-		return formatInet(this);
-	},
-	toJSON() {
-		return this.toString();
-	}
-};
-const InetV6Proto = {
-	...BaseProto,
-	_tag: "InetAddressV6",
-	[TypeId$7]: TypeId$7,
-	[symbol$1](that) {
-		return isInetAddressV6(that) && this.port === that.port && this.scopeId === that.scopeId && equals(this.address, that.address);
-	},
-	[symbol]() {
-		return combine(combine(hash(this.address), number$1(this.port)), number$1(this.scopeId));
-	},
-	toString() {
-		return formatInet(this);
-	},
-	toJSON() {
-		return this.toString();
-	}
-};
-const checkPort = (port) => Number.isInteger(port) && port >= 0 && port <= 65535;
-const inetAddressV4 = (address, port) => {
-	if (!checkPort(port)) return addressError(address, "port must be an integer from 0 through 65535");
-	const self = Object.create(InetV4Proto);
-	self.address = address;
-	self.port = port;
-	return succeed$2(Object.freeze(self));
-};
-const inetAddressV6 = (address, port, options) => {
-	if (!checkPort(port)) return addressError(address, "port must be an integer from 0 through 65535");
-	const scopeId = options?.scopeId ?? 0;
-	if (!Number.isInteger(scopeId) || scopeId < 0 || scopeId > 0xffffffff) return addressError(address, "scopeId must be an unsigned 32-bit integer");
-	const self = Object.create(InetV6Proto);
-	self.address = address;
-	self.port = port;
-	self.scopeId = scopeId;
-	return succeed$2(Object.freeze(self));
-};
-const inetAddress = (address, port) => isIpv4Address(address) ? inetAddressV4(address, port) : inetAddressV6(address, port);
-const inetAddressFromIpString = (address, port) => {
-	return flatMap$2(ipFromString(address), (address) => inetAddress(address, port));
-};
-const formatHost$1 = (self) => formatIp(self.address) + (isInetAddressV6(self) && self.scopeId !== 0 ? `%${self.scopeId}` : "");
-const formatInet = (self) => {
-	const host = formatHost$1(self);
-	return isInetAddressV4(self) ? `${host}:${self.port}` : `[${host}]:${self.port}`;
-};
-const UnixPathProto = {
-	...BaseProto,
-	_tag: "UnixPathAddress",
-	[TypeId$7]: TypeId$7,
-	[symbol$1](that) {
-		return isUnixPathAddress(that) && this.path === that.path;
-	},
-	[symbol]() {
-		return combine(string$1("UnixPathAddress"), string$1(this.path));
-	},
-	toString() {
-		return this.path;
-	},
-	toJSON() {
-		return this.toString();
-	}
-};
-const unixPathAddress = (path) => {
-	const self = Object.create(UnixPathProto);
-	self.path = path;
-	return Object.freeze(self);
-};
-({ ...BaseProto });
-({ ...BaseProto });
-const TypeId$5 = TypeId$8;
+const TypeId$5 = TypeId$6;
 function makeDeclaration(typeParameters, run, annotations, fields) {
 	return makeSchema(new Declaration(typeParameters.map(getAST), (typeParameters) => run(typeParameters.map((ast) => makeSchema(ast))), annotations), fields);
 }
 function declare(is, annotations) {
-	return makeDeclaration([], () => (input, ast, options) => is(input) ? succeed$4(input) : fail$2(new InvalidType(ast, input, options)), annotations);
+	return makeDeclaration([], () => (input, ast, options) => is(input) ? succeed$3(input) : fail(new InvalidType(ast, input, options)), annotations);
 }
 var SchemaError = class extends TaggedError$1("SchemaError") {
 	issue;
@@ -5207,9 +4033,6 @@ function Record$1(key, value) {
 		value
 	});
 }
-function Tuple(elements) {
-	return makeTuple(tuple(elements), elements);
-}
 const noElements = [];
 const ArraySchema = lambda((schema) => makeArray$1(new Arrays(false, noElements, [schema.ast]), schema));
 const NonEmptyArray = lambda((schema) => makeSchema(new Arrays(false, [schema.ast], [schema.ast]), { value: schema }));
@@ -5264,11 +4087,11 @@ const BooleanLiterals = Literals$1([...TrueLiterals.literals, ...FalseLiterals.l
 })));
 function toIssueEffect(self) {
 	if (effectIsExit(self) && self._tag === "Success") return self;
-	return catchCause(self, (cause) => failCauseSync(() => map$4(cause, (error) => error.issue)));
+	return catchCause(self, (cause) => failCauseSync(() => map$3(cause, (error) => error.issue)));
 }
 function withDecodingDefaultKey(defaultValue, options) {
 	const fallback = mapEager(toIssueEffect(defaultValue), some);
-	const decode = transformOptionalEffect((input) => isSome(input) ? succeed$4(input) : fallback);
+	const decode = transformOptionalEffect((input) => isSome(input) ? succeed$3(input) : fallback);
 	const encode = options?.encodingStrategy === "omit" ? omit() : passthrough$2();
 	return (self) => decodeTo(self, {
 		decode,
@@ -5305,7 +4128,7 @@ function makeIsBetween(deriveOptions) {
 	const greaterThan = isGreaterThan(deriveOptions.order);
 	const lessThanOrEqualTo = isLessThanOrEqualTo(deriveOptions.order);
 	const lessThan = isLessThan(deriveOptions.order);
-	const formatter = deriveOptions.formatter ?? format$1;
+	const formatter = deriveOptions.formatter ?? format;
 	return (options, annotations) => {
 		const gte = options.exclusiveMinimum ? greaterThan : greaterThanOrEqualTo;
 		const lte = options.exclusiveMaximum ? lessThan : lessThanOrEqualTo;
@@ -5324,7 +4147,7 @@ function makeIsBetween(deriveOptions) {
 	};
 }
 function encodeNumberPayload(number) {
-	if (!globalThis.Number.isFinite(number)) throw new globalThis.RangeError(`Expected a finite number, got ${format$1(number)}`);
+	if (!globalThis.Number.isFinite(number)) throw new globalThis.RangeError(`Expected a finite number, got ${format(number)}`);
 	return number;
 }
 const isBetween = makeIsBetween({
@@ -5422,22 +4245,9 @@ function fromJsonString(schema, options) {
 	return JsonString.pipe(decodeTo(schema, fromJsonString$1(options)));
 }
 const StringFromUriComponent = String$2.annotate({ expected: "a URI component encoded string that will be decoded as a UTF-8 string" }).pipe(decodeTo(String$2, stringFromUriComponent));
-const Base64String = String$2.annotate({
-	expected: "a base64 encoded string that will be decoded as Uint8Array",
-	format: "byte",
-	contentEncoding: "base64"
-});
-const Uint8Array$1 = declare((u) => u instanceof globalThis.Uint8Array, {
-	representation: {
-		id: "effect/schema/Uint8Array",
-		payload: null
-	},
-	expected: "Uint8Array",
-	toCodecJson: () => link()(Base64String, uint8ArrayFromBase64String)
-});
 function CauseReason(error, defect) {
 	return makeDeclaration([error, defect], ([error, defect]) => (input, ast, options) => {
-		if (!isReason(input)) return fail$2(new InvalidType(ast, input, options));
+		if (!isReason(input)) return fail(new InvalidType(ast, input, options));
 		switch (input._tag) {
 			case "Fail": return mapBothEager(decodeUnknownEffect$1(error)(input.error, options), {
 				onSuccess: makeFailReason,
@@ -5447,7 +4257,7 @@ function CauseReason(error, defect) {
 				onSuccess: makeDieReason,
 				onFailure: (issue) => makeCompositeAtKey(ast, "defect", issue, input, options)
 			});
-			case "Interrupt": return succeed$4(input);
+			case "Interrupt": return succeed$3(input);
 		}
 	}, {
 		representation: {
@@ -5502,7 +4312,7 @@ function Cause(error, defect) {
 	return makeDeclaration([error, defect], ([error, defect]) => {
 		const failures = ArraySchema(CauseReason(error, defect));
 		return (input, ast, options) => {
-			if (!isCause(input)) return fail$2(new InvalidType(ast, input, options));
+			if (!isCause(input)) return fail(new InvalidType(ast, input, options));
 			return mapBothEager(decodeUnknownEffect$1(failures)(input.reasons, options), {
 				onSuccess: fromReasons,
 				onFailure: (issue) => makeCompositeAtKey(ast, "reasons", issue, input, options)
@@ -5531,10 +4341,10 @@ function Exit(value, error, defect) {
 	], ([value, error, defect]) => {
 		const cause = Cause(error, defect);
 		return (input, ast, options) => {
-			if (!isExit(input)) return fail$2(new InvalidType(ast, input, options));
+			if (!isExit(input)) return fail(new InvalidType(ast, input, options));
 			switch (input._tag) {
 				case "Success": return mapBothEager(decodeUnknownEffect$1(value)(input.value, options), {
-					onSuccess: succeed$3,
+					onSuccess: succeed$2,
 					onFailure: (issue) => makeCompositeAtKey(ast, "value", issue, input, options)
 				});
 				case "Failure": return mapBothEager(decodeUnknownEffect$1(cause)(input.cause, options), {
@@ -5556,7 +4366,7 @@ function Exit(value, error, defect) {
 			_tag: Literal("Failure"),
 			cause: Cause(error, defect)
 		})]), transform({
-			decode: (e) => e._tag === "Success" ? succeed$3(e.value) : failCause(e.cause),
+			decode: (e) => e._tag === "Success" ? succeed$2(e.value) : failCause(e.cause),
 			encode: (exit) => isSuccess(exit) ? {
 				_tag: "Success",
 				value: exit.value
@@ -5665,7 +4475,7 @@ function makeClassAST(self, from, identifier, ClassTypeId, annotations) {
 	const isClassValue = (input) => input instanceof self || hasProperty(input, ClassTypeId);
 	const transformation = getClassTransformation(self);
 	return new Declaration([from.ast], () => (input, ast, options) => {
-		return isClassValue(input) ? succeed$4(input) : fail$2(new InvalidType(ast, input, options));
+		return isClassValue(input) ? succeed$3(input) : fail(new InvalidType(ast, input, options));
 	}, {
 		identifier,
 		[CONSTRUCTOR_ANNOTATION_KEY]: ([from]) => ({
@@ -5686,7 +4496,7 @@ const Class = (identifier) => (schema, annotations) => {
 	const struct = isStruct(schema) ? schema : Struct(schema);
 	return makeClass(Class$2, identifier, struct, annotations, (identifier) => ({ toString: {
 		value() {
-			return `${identifier}(${format$1({ ...this })})`;
+			return `${identifier}(${format({ ...this })})`;
 		},
 		writable: true,
 		configurable: true
@@ -5694,7 +4504,7 @@ const Class = (identifier) => (schema, annotations) => {
 };
 const Error$1 = (identifier) => (schema, annotations) => {
 	const struct = isStruct(schema) ? schema : Struct(schema);
-	return makeClass(Error$3, identifier, struct, annotations, (identifier) => ({ name: {
+	return makeClass(Error$2, identifier, struct, annotations, (identifier) => ({ name: {
 		value: identifier,
 		writable: true,
 		configurable: true
@@ -5761,7 +4571,7 @@ function emptyStringAsMissing(value, preserveEmptyStrings) {
 function fromEnvRecord(env, options) {
 	const preserveEmptyStrings = options?.preserveEmptyStrings === true;
 	const trie = buildEnvTrie(env);
-	return make$5((path) => succeed$4(nodeAtEnv(trie, env, path, preserveEmptyStrings)));
+	return make$5((path) => succeed$3(nodeAtEnv(trie, env, path, preserveEmptyStrings)));
 }
 function fromEnv(options) {
 	if (options?.env !== void 0) return fromEnvRecord(options.env, options);
@@ -5838,7 +4648,7 @@ function make$4(evaluator) {
 }
 const evaluateAt = (self, provider, pathPrefix) => self.evaluator(provider, pathPrefix);
 const map = dual(2, (self, f) => {
-	return make$4((provider, pathPrefix) => map$6(evaluateAt(self, provider, pathPrefix), map$5(f)));
+	return make$4((provider, pathPrefix) => map$4(evaluateAt(self, provider, pathPrefix), map$5(f)));
 });
 const orElse = dual(2, (self, that) => {
 	return make$4((provider, pathPrefix) => matchCauseEffect(evaluateAt(self, provider, pathPrefix), {
@@ -5846,7 +4656,7 @@ const orElse = dual(2, (self, that) => {
 			const error = findErrorOption(cause);
 			return isSome(error) && cause.reasons.every(isFailReason) ? evaluateAt(that(error.value), provider, pathPrefix) : failCause$1(cause);
 		},
-		onSuccess: (resolution) => isFailure(resolution) ? evaluateAt(that(resolution.failure), provider, pathPrefix) : succeed$4(resolution)
+		onSuccess: (resolution) => isFailure(resolution) ? evaluateAt(that(resolution.failure), provider, pathPrefix) : succeed$3(resolution)
 	}));
 });
 function all(arg) {
@@ -5854,7 +4664,7 @@ function all(arg) {
 	return make$4((provider, pathPrefix) => globalThis.Array.isArray(configs) ? mapEager(all$1(configs.map((config) => evaluateAt(config, provider, pathPrefix))), all$2) : mapEager(all$1(Object.fromEntries(ownEnumerableKeys(configs).map((key) => [key, evaluateAt(configs[key], provider, pathPrefix)]))), all$2));
 }
 const withDefault = dual(2, (self, defaultValue) => {
-	return make$4((provider, pathPrefix) => mapEager(evaluateAt(self, provider, pathPrefix), (resolution) => isFailure(resolution) ? succeed$2(defaultValue) : resolution));
+	return make$4((provider, pathPrefix) => mapEager(evaluateAt(self, provider, pathPrefix), (resolution) => isFailure(resolution) ? succeed$4(defaultValue) : resolution));
 });
 const option = (self) => self.pipe(map(some), withDefault(none()));
 const isSourceError = (u) => isTagged(u, "SourceError");
@@ -5878,7 +4688,7 @@ function loadChildren(cursor, keys) {
 				return loop(i + 1);
 			});
 		}
-		return succeed$4(out);
+		return succeed$3(out);
 	};
 	return loop(0);
 }
@@ -5931,7 +4741,7 @@ const toConfigCursorAST = memoize((root) => {
 			case "Declaration":
 			case "Any": throw new globalThis.Error("Config.schema does not support opaque StringTree encodings", { cause: ast });
 		}
-		return decodeFromCursor(ast, (cursor) => succeed$4(cursor.node?.value));
+		return decodeFromCursor(ast, (cursor) => succeed$3(cursor.node?.value));
 	});
 	return recur(root);
 });
@@ -5942,13 +4752,13 @@ function schema(codec, path) {
 	const localPath = typeof path === "string" ? [path] : path ?? [];
 	return make$4((provider, pathPrefix) => {
 		const fullPath = [...pathPrefix, ...localPath];
-		return loadCursor(provider, fullPath).pipe(flatMapEager((cursor) => decodeCursor(cursor).pipe(mapEager(succeed$2), catchEager((issue) => {
+		return loadCursor(provider, fullPath).pipe(flatMapEager((cursor) => decodeCursor(cursor).pipe(mapEager(succeed$4), catchEager((issue) => {
 			const error = new ConfigError(new SchemaError(fullPath.length > 0 ? new Pointer(fullPath, issue) : issue));
-			return hasProviderInput(encodedAst, cursor.node) ? fail$2(error) : succeed$4(fail$1(error));
+			return hasProviderInput(encodedAst, cursor.node) ? fail(error) : succeed$3(fail$2(error));
 		}))), mapReasons((reason) => isDieReason(reason) && isSourceError(reason.defect) ? makeFailReason(new ConfigError(reason.defect)).annotate(reasonAnnotations(reason)) : reason));
 	});
 }
-const isPath = (u) => isString$1(u) || globalThis.Array.isArray(u);
+const isPath = (u) => isString(u) || globalThis.Array.isArray(u);
 function String$1(name) {
 	return schema(String$2, name);
 }
@@ -6037,8 +4847,8 @@ const make$3 = sync$1(() => {
 	};
 	const query = (keys, effect) => gen(function* () {
 		const services = yield* context();
-		const scope = get$2(services, Scope);
-		const results = yield* make$19();
+		const scope = get(services, Scope);
+		const results = yield* make$10();
 		const runFork = flow(runForkWith(services), runIn(scope));
 		let running = false;
 		let pending = false;
@@ -6071,7 +4881,7 @@ const make$3 = sync$1(() => {
 		run();
 		return results;
 	});
-	const stream = (tables, effect) => query(tables, effect).pipe(map$6(fromQueue), unwrap$1);
+	const stream = (tables, effect) => query(tables, effect).pipe(map$4(fromQueue), unwrap);
 	const withBatch = (effect) => suspend$1(() => {
 		const pending = new Set();
 		return effect.pipe(provideService(PendingInvalidation, pending), onExit((_) => sync$1(() => runHandlers(pending))));
@@ -6693,18 +5503,18 @@ const StatementProto = {
 	},
 	get stream() {
 		const self = this;
-		return unwrap$1(flatMap$1(withFiber$1((fiber) => makeSpanScoped(fiber.getRef(SpanNameGenerator)(self.spanAttributes), { kind: "client" })), (span) => withStatement(self, span, (statement, fiber) => {
+		return unwrap(flatMap$1(withFiber$1((fiber) => makeSpanScoped(fiber.getRef(SpanNameGenerator)(self.spanAttributes), { kind: "client" })), (span) => withStatement(self, span, (statement, fiber) => {
 			const [sql, params] = statement.compile();
 			for (const [key, value] of self.spanAttributes) span.attribute(key, value);
 			span.attribute(ATTR_SQL_METHOD, "executeStream");
 			span.attribute(ATTR_DB_QUERY_TEXT, sql);
 			const propagate = fiber.cache.tracerEnabled && fiber.getRef(SpanPropagationEnabled);
 			const clock = propagate ? waitClock(fiber) : void 0;
-			const acquire = map$6(self.acquirer, (connection) => {
+			const acquire = map$4(self.acquirer, (connection) => {
 				if (clock !== void 0) recordConnectionWait(span, clock);
 				return connection.executeStream(sql, params, self.transformRows);
 			});
-			return propagate ? succeed$4(provideService$1(unwrap$1(acquire), ParentSpan, span)) : acquire;
+			return propagate ? succeed$3(provideService$1(unwrap(acquire), ParentSpan, span)) : acquire;
 		})));
 	},
 	get values() {
@@ -6756,14 +5566,14 @@ const withStatement = (self, span, f) => withFiber$1((fiber) => {
 	return flatMap$1(applyTransformer(self, transform, fiber, span), (statement) => f(statement, fiber));
 });
 const executeBatch = (statements, acquirer, borrower, spanAttributes) => {
-	if (statements.length === 0) return succeed$4([]);
+	if (statements.length === 0) return succeed$3([]);
 	const isBatch = statements.length > 1;
 	const target = spanTarget(spanAttributes);
 	const name = !isBatch ? spanName(spanAttributes) : target === void 0 ? "BATCH" : `BATCH ${target}`;
 	return useSpan(name, { kind: "client" }, (span) => withFiber$1((fiber) => {
 		const transform = fiber.getRef(CurrentTransformer);
 		const impls = statements;
-		const resolved = transform === void 0 ? succeed$4(impls) : forEach(impls, (statement) => applyTransformer(statement, transform, fiber, span));
+		const resolved = transform === void 0 ? succeed$3(impls) : forEach(impls, (statement) => applyTransformer(statement, transform, fiber, span));
 		return flatMap$1(resolved, (statements) => {
 			const compiled = statements.map((statement) => statement.compile());
 			for (const [key, value] of spanAttributes) span.attribute(key, value);
@@ -6773,7 +5583,7 @@ const executeBatch = (statements, acquirer, borrower, spanAttributes) => {
 				span.attribute(ATTR_DB_OPERATION_BATCH_SIZE, statements.length);
 			}
 			span.attribute(ATTR_DB_QUERY_TEXT, compiled.map(([sql]) => sql).join("; "));
-			return runOnConnection(fiber, span, acquirer, borrower, (connection) => connection.executeBatch === void 0 ? forEach(compiled, ([sql, params], index) => connection.execute(sql, params, statements[index].transformRows)) : map$6(connection.executeBatch(compiled), (results) => results.map((rows, index) => {
+			return runOnConnection(fiber, span, acquirer, borrower, (connection) => connection.executeBatch === void 0 ? forEach(compiled, ([sql, params], index) => connection.execute(sql, params, statements[index].transformRows)) : map$4(connection.executeBatch(compiled), (results) => results.map((rows, index) => {
 				const transformRows = statements[index].transformRows;
 				return transformRows === void 0 ? rows : transformRows(rows);
 			})));
@@ -6831,9 +5641,9 @@ const make$1 = fnUntraced(function* (options) {
 	const isTransaction = options.isTransaction;
 	const endedByDatabase = (conn) => {
 		const open = isTransaction === void 0 || isTransaction(conn);
-		return open === true ? void 0 : open === false ? transactionEnded : fail$2(open);
+		return open === true ? void 0 : open === false ? transactionEnded : fail(open);
 	};
-	const transactionConnection = (transaction) => hasEnded(afterCommitBuffers.get(transaction)) ? transactionEnded : endedByDatabase(transaction[0]) ?? succeed$4(transaction[0]);
+	const transactionConnection = (transaction) => hasEnded(afterCommitBuffers.get(transaction)) ? transactionEnded : endedByDatabase(transaction[0]) ?? succeed$3(transaction[0]);
 	const getConnection = flatMap$1(serviceOption(transactionService), match$2({
 		onNone: () => options.acquirer,
 		onSome: transactionConnection
@@ -6886,7 +5696,7 @@ const make$1 = fnUntraced(function* (options) {
 			client.withoutTransforms = () => client;
 			return client;
 		},
-		reactive: options.reactiveQueue ? (keys, effect) => options.reactiveQueue(keys, effect).pipe(map$6(fromQueue), unwrap$1) : reactivity.stream,
+		reactive: options.reactiveQueue ? (keys, effect) => options.reactiveQueue(keys, effect).pipe(map$4(fromQueue), unwrap) : reactivity.stream,
 		reactiveMailbox: options.reactiveQueue ?? reactivity.query
 	});
 	client.safe = client;
@@ -6905,12 +5715,12 @@ const makeSqliteAcquirers = (options) => {
 		return conn.executeUnprepared("ROLLBACK", [], void 0).pipe(asVoid, catchIf(isNoTransactionError, () => void_$3));
 	};
 	const available = flatMap$1(options.connection, (conn) => {
-		if (poisoned === void 0) return succeed$4(conn);
+		if (poisoned === void 0) return succeed$3(conn);
 		return matchCauseEffect(rollback(conn), {
-			onFailure: (cause) => fail$2(poison(cause)),
+			onFailure: (cause) => fail(poison(cause)),
 			onSuccess: () => {
 				poisoned = void 0;
-				return succeed$4(conn);
+				return succeed$3(conn);
 			}
 		});
 	});
@@ -6934,11 +5744,11 @@ const hasEnded = (buffer) => {
 	for (; buffer !== void 0; buffer = buffer.parent) if (!buffer.open) return true;
 	return false;
 };
-const transactionEnded = suspend$1(() => fail$2(new SqlError({ reason: new UnknownError({
+const transactionEnded = suspend$1(() => fail(new SqlError({ reason: new UnknownError({
 	cause: void 0,
 	message: "SqlClient: the transaction has already ended"
 }) })));
-const activeTransactionConnection = (transaction) => hasEnded(afterCommitBuffers.get(transaction)) ? transactionEnded : succeed$4(transaction[0]);
+const activeTransactionConnection = (transaction) => hasEnded(afterCommitBuffers.get(transaction)) ? transactionEnded : succeed$3(transaction[0]);
 const runAfterCommit = (effect) => ignoreCause(effect, {
 	log: "Unhandled",
 	message: "Unhandled error in SqlClient.afterCommit callback"
@@ -6977,8 +5787,8 @@ const makeWithTransaction = (options) => {
 			return effect;
 		});
 		const parent = getOrUndefined(services, options.transactionService);
-		const scope = parent === void 0 ? makeUnsafe$4() : void 0;
-		const conn = scope === void 0 ? suspend$1(() => activeTransactionConnection(parent)) : provide(options.acquireConnection(restore), scope).pipe(provideService(ParentSpan, span), map$6((conn) => {
+		const scope = parent === void 0 ? makeUnsafe$2() : void 0;
+		const conn = scope === void 0 ? suspend$1(() => activeTransactionConnection(parent)) : provide(options.acquireConnection(restore), scope).pipe(provideService(ParentSpan, span), map$4((conn) => {
 			if (waitedClock !== void 0) recordConnectionWait(span, waitedClock);
 			return conn;
 		}));
@@ -6994,8 +5804,8 @@ const makeWithTransaction = (options) => {
 		const transaction = flatMap$1(conn, (conn) => start(conn).pipe(flatMap$1(() => {
 			const level = [conn, id];
 			afterCommitBuffers.set(level, buffer);
-			const transactionContext = services.pipe(add(options.transactionService, level), add(CurrentTransactionService, options.transactionService), reactivity ? add(Reactivity, deferInvalidations(reactivity)) : identity, add(transactionSemaphore, makeUnsafe$2(1)), add(ParentSpan, span));
-			return onExitPrimitive$1(updateContext$1(restore(effect), (current) => current === services ? transactionContext : merge$1(current, transactionContext)), (exit) => {
+			const transactionContext = services.pipe(add(options.transactionService, level), add(CurrentTransactionService, options.transactionService), reactivity ? add(Reactivity, deferInvalidations(reactivity)) : identity, add(transactionSemaphore, makeUnsafe$1(1)), add(ParentSpan, span));
+			return onExitPrimitive$1(updateContext$1(restore(effect), (current) => current === services ? transactionContext : merge(current, transactionContext)), (exit) => {
 				buffer.open = false;
 				if (hasEnded(buffer.parent)) return isSuccess(exit) ? transactionEnded : exit;
 				let effect;
@@ -7004,7 +5814,7 @@ const makeWithTransaction = (options) => {
 						const onCommitFailure = options.onCommitFailure;
 						const commit = control("COMMIT", options.commit(conn));
 						effect = onCommitFailure ? catchCause(commit, (commitCause) => matchCauseEffect(control("ROLLBACK", onCommitFailure(conn)), {
-							onFailure: (cleanupCause) => failCause$1(failuresToDefects(combine$1(commitCause, cleanupCause))),
+							onFailure: (cleanupCause) => failCause$1(failuresToDefects(combine(commitCause, cleanupCause))),
 							onSuccess: () => failCause$1(commitCause)
 						})) : commit;
 					} else effect = void_$3;
@@ -7043,8 +5853,8 @@ var KeyValueStoreError = class extends TaggedError$1("KeyValueStoreError") {
 const KeyValueStore = Service("effect/persistence/KeyValueStore");
 const make = (options) => KeyValueStore.of({
 	[TypeId]: TypeId,
-	has: (key) => map$6(options.get(key), isNotUndefined),
-	isEmpty: map$6(options.size, (size) => size === 0),
+	has: (key) => map$4(options.get(key), isNotUndefined),
+	isEmpty: map$4(options.size, (size) => size === 0),
 	clearPrefix: (prefix) => prefix.length === 0 ? options.clear : flatMap$1(options.keys, (keys) => forEach(keys, (key) => key.startsWith(prefix) ? options.remove(key) : void_$3, { discard: true })),
 	modify: (key, f) => flatMap$1(options.get(key), (o) => {
 		if (o === void 0) return undefined_$1;
@@ -7142,9 +5952,9 @@ const layerSql = (options = {}) => effect(KeyValueStore)(gen(function* () {
 			if (rows.length === 0) return undefined_$1;
 			const row = rows[0];
 			switch (row.value_type) {
-				case ValueTypeString: return succeed$4(utf8Decoder.decode(row.value));
-				case ValueTypeUint8Array: return succeed$4(encode(row.value));
-				default: return fail$2(new KeyValueStoreError({
+				case ValueTypeString: return succeed$3(utf8Decoder.decode(row.value));
+				case ValueTypeUint8Array: return succeed$3(encode(row.value));
+				default: return fail(new KeyValueStoreError({
 					method: "get",
 					key,
 					message: `Invalid stored value type for key ${key}: ${row.value_type}`
@@ -7160,9 +5970,9 @@ const layerSql = (options = {}) => effect(KeyValueStore)(gen(function* () {
 			if (rows.length === 0) return undefined_$1;
 			const row = rows[0];
 			switch (row.value_type) {
-				case ValueTypeString: return succeed$4(row.value);
-				case ValueTypeUint8Array: return succeed$4(row.value);
-				default: return fail$2(new KeyValueStoreError({
+				case ValueTypeString: return succeed$3(row.value);
+				case ValueTypeUint8Array: return succeed$3(row.value);
+				default: return fail(new KeyValueStoreError({
 					method: "getUint8Array",
 					key,
 					message: `Invalid stored value type for key ${key}: ${row.value_type}`
@@ -7200,12 +6010,12 @@ const layerSql = (options = {}) => effect(KeyValueStore)(gen(function* () {
 			method: "size",
 			message: `Unable to get size`,
 			cause
-		})), map$6((rows) => rows.length === 0 ? 0 : Number(rows[0].count))),
+		})), map$4((rows) => rows.length === 0 ? 0 : Number(rows[0].count))),
 		keys: sql`SELECT id FROM ${table}`.pipe(mapError((cause) => new KeyValueStoreError({
 			method: "keys",
 			message: `Unable to get keys`,
 			cause
-		})), map$6((rows) => rows.map((row) => row.id)))
+		})), map$4((rows) => rows.map((row) => row.id)))
 	});
 }));
 const SchemaStoreTypeId = "~effect/persistence/KeyValueStore/SchemaStore";
@@ -7236,4 +6046,4 @@ const toSchemaStore = dual(2, (self, schema) => {
 		isEmpty: self.isEmpty
 	};
 });
-export { Union as $, encode as $t, BooleanLiterals as A, keys as An, empty as At, Never as B, fromRecordUnsafe as Bt, option as C, Clock as Cn, toJsonSchemaDocument as Ct, Any as D, fromEntries as Dn, defaultParseOptions as Dt, withDefault as E, filter as En, unixPathAddress as Et, FalseLiterals as F, stripSearchAndHash as Ft, String$2 as G, remove as Gt, NullOr as H, isRedactedName$1 as Ht, Finite as I, unwrap as It, TaggedError as J, setAll$1 as Jt, StringFromUriComponent as K, retryAfterDelay as Kt, Int$1 as L, CurrentRedactedNames$1 as Lt, Defect as M, mapKeys as Mn, redactUrl as Mt, Error$1 as N, toEntries as Nn, setAll as Nt, ArraySchema as O, get$1 as On, defaultFormatter as Ot, Exit as P, values as Pn, fromBody as Pt, UndefinedOr as Q, fromSetCookie as Qt, Literal as R, empty$1 as Rt, map as S, sumAll as Sn, toCodecStringTree as St, schema as T, monotonicTimeNanos as Tn, inetAddressFromIpString as Tt, Number$1 as U, merge as Ut, NonEmptyArray as V, get as Vt, Record$1 as W, parseRetryAfter as Wt, Tuple as X, make$11 as Xt, TrueLiterals as Y, isRedacted as Yt, Uint8Array$1 as Z, value as Zt, NonEmptyString as _, trim as _n, makeFilter as _t, SqlClient as a, isEmpty as an, decodeSync as at, URL$1 as b, multiply as bn, tag as bt, defaultTransforms as c, length as cn, encodeEffect as ct, classifySqliteError as d, slice as dn, encodeUnknownOption as dt, make$15 as en, Unknown as et, layer as f, split$1 as fn, fromJsonString as ft, Literals as g, toLowerCase as gn, make$6 as gt, Int as h, takeRight as hn, isSchema as ht, SafeIntegers as i, indexOf as in, decodeEffect as it, Class as j, map$1 as jn, fromInput as jt, Boolean$1 as k, isEmptyRecord as kn, CurrentRedactedNames as kt, makeCompilerSqlite as l, match$1 as ln, encodeSync as lt, Boolean as m, takeLeft as mn, isBetween as mt, layerSql as n, endsWith as nn, check as nt, make$1 as o, isNonEmpty$1 as on, decodeUnknownEffect as ot, Array$1 as p, startsWith as pn, is as pt, Struct as q, set as qt, toSchemaStore as r, includes as rn, declare as rt, makeSqliteAcquirers as s, lastIndexOf as sn, decodeUnknownOption as st, KeyValueStore as t, makeUnsafe$2 as tn, Void as tt, SqlError as u, replaceAll as un, encodeUnknownEffect as ut, Record as v, trimStart as vn, optional as vt, orElse as w, currentTimeMillis as wn, withDecodingDefaultKey as wt, all as x, round as xn, toCodecJson as xt, String$1 as y, max as yn, optionalKey as yt, Literals$1 as z, fromInput$1 as zt };
+export { check as $, BooleanLiterals as A, isEmpty as At, Never as B, takeRight as Bt, option as C, defaultFormatter as Ct, Any as D, endsWith as Dt, withDefault as E, makeUnsafe$1 as Et, FalseLiterals as F, replaceAll as Ft, StringFromUriComponent as G, multiply as Gt, NullOr as H, trim as Ht, Finite as I, slice as It, TrueLiterals as J, Clock as Jt, Struct as K, round as Kt, Int$1 as L, split$1 as Lt, Defect as M, lastIndexOf as Mt, Error$1 as N, length as Nt, ArraySchema as O, includes as Ot, Exit as P, match$1 as Pt, Void as Q, Literal as R, startsWith as Rt, map as S, defaultParseOptions as St, schema as T, make$9 as Tt, Record$1 as U, trimStart as Ut, NonEmptyArray as V, toLowerCase as Vt, String$2 as W, max as Wt, Union as X, monotonicTimeNanos as Xt, UndefinedOr as Y, currentTimeMillis as Yt, Unknown as Z, NonEmptyString as _, tag as _t, SqlClient as a, encodeEffect as at, URL$1 as b, toJsonSchemaDocument as bt, defaultTransforms as c, encodeUnknownOption as ct, classifySqliteError as d, isBetween as dt, declare as et, layer as f, isSchema as ft, Literals as g, optionalKey as gt, Int as h, optional as ht, SafeIntegers as i, decodeUnknownOption as it, Class as j, isNonEmpty$1 as jt, Boolean$1 as k, indexOf as kt, makeCompilerSqlite as l, fromJsonString as lt, Boolean as m, makeFilter as mt, layerSql as n, decodeSync as nt, make$1 as o, encodeSync as ot, Array$1 as p, make$6 as pt, TaggedError as q, sumAll as qt, toSchemaStore as r, decodeUnknownEffect as rt, makeSqliteAcquirers as s, encodeUnknownEffect as st, KeyValueStore as t, decodeEffect as tt, SqlError as u, is as ut, Record as v, toCodecJson as vt, orElse as w, encode as wt, all as x, withDecodingDefaultKey as xt, String$1 as y, toCodecStringTree as yt, Literals$1 as z, takeLeft as zt };

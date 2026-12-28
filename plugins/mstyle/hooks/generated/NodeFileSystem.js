@@ -3,7 +3,7 @@ import * as OS from "node:os";
 import * as Crypto from "node:crypto";
 import * as NFS from "node:fs";
 import * as Path from "node:path";
-import { $a as Service, $o as exitFailCause, A as failCause$2, An as addFinalizer, Ar as callbackNoSignal, B as forever, Bo as mapInput, Br as fiberAwaitAll, Bt as tap, C as context, Co as map$4, Cr as squash, D as ensuring$2, Do as some, E as effectify, Eo as orElse, Es as isNotUndefined, Et as runFork, F as flatMap, Fn as provide, Go as Done, H as forkIn, Hn as doneUnsafe, Hr as fiberJoin, Ht as tapError$2, It as succeed$2, Jo as args, Jt as try_, Kn as makeUnsafe$2, Lr as exitInterrupt$1, Mn as close, Mo as String$1, Nn as forkUnsafe, Nt as scopedWith, Oa as sort, Or as andThen, Ot as runPromise, Pn as makeUnsafe$1, Pt as serviceOption, Qo as exitFail, Qr as makeLatchUnsafe, R as fnUntraced, Rr as exitVoid, Rt as suspend$3, S as catch_, Sa as of, T as die$3, To as none$1, Ur as fiberRunIn, V as forkChild, Vn as _await, Vr as fiberInterrupt, Ws as pipeArguments, Xo as evaluate$1, Ya as normalize$1, Yo as causeFail, Z as isEffect, Zr as makeLatch, Zt as uninterruptibleMask, _a as map$3, _n as isDoneCause, _o as getOrElse, ar as done, b as catchTag, bn as effect, c as andThen$1, cr as fromReasons, dr as isCause, ds as format, dt as onExitPrimitive, en as void_, er as Done$1, es as exitSucceed, f as asVoid, fa as isReadonlyArrayNonEmpty, fc as pipe, gn as doneExitFromCause, gt as promise, h as catchCause, hn as catchDone, ho as fromNullishOr, i as acquireRelease, ic as constTrue, ir as die$2, is as withFiber, jn as addFinalizerExit, k as fail$2, lc as identity, li as suspend$2, ls as NodeInspectSymbol, lt as onError, m as callback$1, mt as orDie, n as badArgument, nn as whileLoop, ns as isExit, oc as constVoid, or as fail$4, ot as matchCauseEffect, po as flatMap$1, pr as isDone, qn as fail$3, qo as PipeInspectableProto, qr as getCurrentFiber, qt as tryPromise, r as systemError, rs as makePrimitive, s as all, sc as dual, si as succeed$1, sn as zipWith, st as matchEffect$1, to as empty$3, tt as map$2, u as as, ui as sync, us as toJson, ut as onExit$1, v as catchIf, vn as matchEffect, vt as provideContext, wo as match$1, xt as raceFirst, y as catchReason, ys as hasProperty, yt as provideService$2, z as forEach$1, zr as exitZipRight, zt as sync$1 } from "./PlatformError.js";
+import { A as failCause$2, An as addFinalizer, Ar as callbackNoSignal, B as forever, Bo as args, Br as fiberAwaitAll, Bt as tap, C as context, Cr as squash, D as ensuring$2, E as effectify, Et as runFork, F as flatMap, Fn as provide, Go as exitFailCause, H as forkIn, Hn as doneUnsafe, Ho as evaluate$1, Hr as fiberJoin, Ht as tapError$2, It as succeed$2, Ja as Service, Jo as isExit, Js as constVoid, Jt as try_, Kn as makeUnsafe$2, Ko as exitSucceed, Ks as constTrue, Lo as Done, Lr as exitInterrupt$1, Mn as close, Mo as mapInput, Nn as forkUnsafe, Nt as scopedWith, Or as andThen, Ot as runPromise, Pn as makeUnsafe$1, Ps as pipeArguments, Pt as serviceOption, Qr as makeLatchUnsafe, R as fnUntraced, Rr as exitVoid, Rt as suspend$3, S as catch_, So as some, T as die$3, To as String$1, Ur as fiberRunIn, V as forkChild, Vn as _await, Vo as causeFail, Vr as fiberInterrupt, Wa as normalize$1, Wo as exitFail, Xa as empty$3, Xo as withFiber, Yo as makePrimitive, Ys as dual, Z as isEffect, Zr as makeLatch, Zs as identity, Zt as uninterruptibleMask, _n as isDoneCause, ar as done, b as catchTag, bn as effect, bo as none$1, c as andThen$1, ca as isReadonlyArrayNonEmpty, co as flatMap$1, cr as fromReasons, dr as isCause, dt as onExitPrimitive, ec as pipe, en as void_, er as Done$1, f as asVoid, fo as getOrElse, gn as doneExitFromCause, gs as isNotUndefined, gt as promise, h as catchCause, hn as catchDone, i as acquireRelease, ir as die$2, jn as addFinalizerExit, k as fail$2, li as suspend$2, lt as onError, m as callback$1, mt as orDie, n as badArgument, nn as whileLoop, ns as toJson, or as fail$4, ot as matchCauseEffect, pa as map$3, pr as isDone, qn as fail$3, qr as getCurrentFiber, qt as tryPromise, r as systemError, rs as format, s as all, si as succeed$1, sn as zipWith, st as matchEffect$1, ts as NodeInspectSymbol, tt as map$2, u as as, ui as sync, uo as fromNullishOr, us as hasProperty, ut as onExit$1, v as catchIf, va as of, vn as matchEffect, vo as map$4, vt as provideContext, wa as sort, xo as orElse, xt as raceFirst, y as catchReason, yo as match$1, yt as provideService$2, z as forEach$1, zo as PipeInspectableProto, zr as exitZipRight, zt as sync$1 } from "./PlatformError.js";
 const awaitAll = fiberAwaitAll;
 const join$1 = fiberJoin;
 const interrupt = fiberInterrupt;
@@ -640,10 +640,10 @@ const fail$1 = (error) => fromPull$1(succeed$2(fail$2(error)));
 const failCause = (cause) => fromPull$1(failCause$2(cause));
 const die$1 = (defect) => failCause(die$2(defect));
 const fromEffect = (effect) => fromPull$1(sync$1(() => {
-	let done$11 = false;
+	let done$10 = false;
 	return suspend$3(() => {
-		if (done$11) return done();
-		done$11 = true;
+		if (done$10) return done();
+		done$10 = true;
 		return effect;
 	});
 }));
@@ -678,7 +678,7 @@ const map$1 = dual(2, (self, f) => transformPull$1(self, (pull) => sync$1(() => 
 	return map$2(pull, (o) => f(o, i++));
 })));
 const mapDone = dual(2, (self, f) => mapDoneEffect(self, (o) => succeed$2(f(o))));
-const mapDoneEffect = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(catchDone(pull, (done$10) => flatMap(f(done$10), done)))));
+const mapDoneEffect = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(catchDone(pull, (done$8) => flatMap(f(done$8), done)))));
 const tapError$1 = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(tapError$2(pull, (err) => isDone(err) ? void_ : asVoid(f(err))))));
 const merge$1 = dual((args) => isChannel(args[0]) && isChannel(args[1]), (left, right, options) => fromTransformBracket(fnUntraced(function* (upstream, _scope, forkedScope) {
 	const strategy = options?.haltStrategy ?? "both";
@@ -707,7 +707,7 @@ const mergeEffect$1 = dual(2, (self, effect) => merge$1(self, fromEffectDrain(ef
 const splitLines$1 = () => fromTransform$1((upstream, _scope) => sync$1(() => {
 	let stringBuilder = "";
 	let midCRLF = false;
-	let done$9 = none$1();
+	let done$11 = none$1();
 	function splitLinesArray(chunk) {
 		const chunkBuilder = [];
 		function pushLine(segment) {
@@ -752,12 +752,12 @@ const splitLines$1 = () => fromTransform$1((upstream, _scope) => sync$1(() => {
 		return isReadonlyArrayNonEmpty(chunkBuilder) ? chunkBuilder : null;
 	}
 	const pullOrFlush = suspend$3(() => {
-		if (done$9._tag === "Some") return done(done$9.value);
+		if (done$11._tag === "Some") return done(done$11.value);
 		return matchEffect(upstream, {
 			onSuccess: loop,
 			onFailure: failCause$2,
 			onDone: (leftover) => {
-				done$9 = some(leftover);
+				done$11 = some(leftover);
 				if (stringBuilder.length > 0) {
 					const last = stringBuilder;
 					stringBuilder = "";
@@ -1877,7 +1877,7 @@ const merge = dual((args) => isStream(args[0]) && isStream(args[1]), (self, that
 const mergeEffect = dual(2, (self, effect) => self.channel.pipe(mergeEffect$1(effect), fromChannel));
 const tapError = dual(2, (self, f) => self.channel.pipe(tapError$1(f), fromChannel));
 const transduce = dual(2, (self, sink) => transformPull(self, (upstream, scope) => sync$1(() => {
-	let done$6;
+	let done$4;
 	let leftover;
 	const upstreamWithLeftover = suspend$3(() => {
 		if (leftover !== void 0) {
@@ -1887,14 +1887,14 @@ const transduce = dual(2, (self, sink) => transformPull(self, (upstream, scope) 
 		}
 		return upstream;
 	}).pipe(catch_((error) => {
-		done$6 = fail$3(error);
+		done$4 = fail$3(error);
 		return done();
 	}));
 	const pull = map$2(suspend$3(() => sink.transform(upstreamWithLeftover, scope)), ([value, leftover_]) => {
 		leftover = leftover_;
 		return of(value);
 	});
-	return suspend$3(() => done$6 ? done$6 : pull);
+	return suspend$3(() => done$4 ? done$4 : pull);
 })));
 const decodeText = dual((args) => isStream(args[0]), (self, options) => self.channel.pipe(pipeTo(decodeText$1(options?.encoding)), fromChannel));
 const splitLines = (self) => self.channel.pipe(pipeTo(splitLines$1()), fromChannel);

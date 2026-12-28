@@ -104,7 +104,24 @@ const Filter = class extends IssueNodeImpl {
 	* The issue that occurred.
 	*/
 	issue;
-	constructor(filter, issue, input, options) {
+	constructor(
+	/**
+	* The filter that failed.
+	*/
+	filter, 
+	/**
+	* The issue that occurred.
+	*/
+	issue, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.filter = filter;
 		this.issue = issue;
@@ -127,7 +144,24 @@ const Encoding = class extends IssueNodeImpl {
 	* The issue that occurred.
 	*/
 	issue;
-	constructor(ast, issue, input, options) {
+	constructor(
+	/**
+	* The schema that caused the issue.
+	*/
+	ast, 
+	/**
+	* The issue that occurred.
+	*/
+	issue, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.ast = ast;
 		this.issue = issue;
@@ -150,7 +184,15 @@ const Pointer = class extends IssueNodeImpl {
 	* The issue that occurred.
 	*/
 	issue;
-	constructor(path, issue) {
+	constructor(
+	/**
+	* The path to the location in the input that caused the issue.
+	*/
+	path, 
+	/**
+	* The issue that occurred.
+	*/
+	issue) {
 		super();
 		this.path = path;
 		this.issue = issue;
@@ -169,7 +211,11 @@ const MissingKey = class extends IssueNodeImpl {
 	* The metadata for the issue.
 	*/
 	annotations;
-	constructor(annotations) {
+	constructor(
+	/**
+	* The metadata for the issue.
+	*/
+	annotations) {
 		super();
 		this.annotations = annotations;
 	}
@@ -187,7 +233,20 @@ const UnexpectedKey = class extends IssueNodeImpl {
 	* The schema that caused the issue.
 	*/
 	ast;
-	constructor(ast, input, options) {
+	constructor(
+	/**
+	* The schema that caused the issue.
+	*/
+	ast, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.ast = ast;
 	}
@@ -209,7 +268,24 @@ const Composite = class extends IssueNodeImpl {
 	* The issues that occurred.
 	*/
 	issues;
-	constructor(ast, issues, input, options) {
+	constructor(
+	/**
+	* The schema that caused the issue.
+	*/
+	ast, 
+	/**
+	* The issues that occurred.
+	*/
+	issues, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.ast = ast;
 		this.issues = issues;
@@ -228,7 +304,20 @@ const InvalidType = class extends IssueNodeImpl {
 	* The schema that caused the issue.
 	*/
 	ast;
-	constructor(ast, input, options) {
+	constructor(
+	/**
+	* The schema that caused the issue.
+	*/
+	ast, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.ast = ast;
 	}
@@ -246,7 +335,20 @@ const InvalidValue = class extends IssueNodeImpl {
 	* The metadata for the issue.
 	*/
 	annotations;
-	constructor(annotations, input, options) {
+	constructor(
+	/**
+	* The metadata for the issue.
+	*/
+	annotations, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.annotations = annotations;
 	}
@@ -268,7 +370,20 @@ const Forbidden = class extends IssueNodeImpl {
 	* The metadata for the issue.
 	*/
 	annotations;
-	constructor(annotations, input, options) {
+	constructor(
+	/**
+	* The metadata for the issue.
+	*/
+	annotations, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.annotations = annotations;
 	}
@@ -290,7 +405,24 @@ const AnyOf = class extends IssueNodeImpl {
 	* The issues that occurred.
 	*/
 	issues;
-	constructor(ast, issues, input, options) {
+	constructor(
+	/**
+	* The schema that caused the issue.
+	*/
+	ast, 
+	/**
+	* The issues that occurred.
+	*/
+	issues, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.ast = ast;
 		this.issues = issues;
@@ -313,7 +445,24 @@ const OneOf = class extends IssueNodeImpl {
 	* The schemas that were successful.
 	*/
 	successes;
-	constructor(ast, successes, input, options) {
+	constructor(
+	/**
+	* The schema that caused the issue.
+	*/
+	ast, 
+	/**
+	* The schemas that were successful.
+	*/
+	successes, 
+	/**
+	* The present input associated with the issue. It is retained only when
+	* `options.reportInput` is `true`.
+	*/
+	input, 
+	/**
+	* The effective parse options controlling input retention.
+	*/
+	options) {
 		super(input, options);
 		this.ast = ast;
 		this.successes = successes;

@@ -7,7 +7,7 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* 	GlobPattern,
 	* 	ParseEntry,
 	* } from './parse' */
-	var CONTROL = "(?:" + [
+	var CONTROL = /** @type {const} */ "(?:" + /** @type {const} */ [
 		"\\|\\|",
 		"\\&(?:\\&|>>?)",
 		";;\\&?",
@@ -20,21 +20,24 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		">[&|(]",
 		"<[&>]",
 		"[&;()|<>]"
-	].join("|") + ")";
+	].join(
+		"|"
+		/** @type {const} */
+	) + /** @type {const} */ ")";
 	var controlRE = new RegExp("^" + CONTROL + "$");
-	var META = "|&;()<> \\t";
-	var SINGLE_QUOTE = "'([^']*?)'";
+	var META = /** @type {const} */ ("|&;()<> \\t");
+	var SINGLE_QUOTE = /** @type {const} */ ("'([^']*?)'");
 	var ANSI_C_BODY = "(?:\\\\[\\s\\S]|[^\\\\'])*?";
 	var ANSI_C_QUOTE = "\\$'" + ANSI_C_BODY + "'";
 	var ansiCAt = new RegExp("\\$'" + ANSI_C_BODY + "(?:(')|\\\\?$)", "g");
 	var ANSI_C_LETTERS = "abeEfnrtv";
 	var ANSI_C_CHARS = "\x07\b\x1B\x1B\f\n\r	\v";
 	var hash = /^#$/;
-	var SQ = "'";
-	var DQ = "\"";
-	var DS = "$";
+	var SQ = /** @type {const} */ ("'");
+	var DQ = /** @type {const} */ ("\"");
+	var DS = /** @type {const} */ ("$");
 	var TOKEN = "";
-	var mult = 4294967296;
+	var mult = /** @type {const} */ (4294967296);
 	for (var i = 0; i < 4; i++) TOKEN += (mult * Math.random()).toString(16);
 	var startsWithToken = new RegExp("^" + TOKEN);
 	/**
@@ -94,7 +97,7 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	*/
 	function closesAnsiC(s, i) {
 		ansiCAt.lastIndex = i;
-		return !!ansiCAt.exec(s)[1];
+		return !!ansiCAt.exec(s) /** @type {RegExpExecArray} */[1];
 	}
 	/**
 	* @param {string} string
@@ -115,7 +118,7 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		return matches.map(function(match) {
 			var s = match[0];
 			if (!s || commented) return;
-			if (controlRE.test(s)) return { op: s };
+			if (controlRE.test(s)) return { op: s } /** @type {ControlOperator} */;
 			/** @type {string | boolean} */
 			var quote = false;
 			var esc = false;
@@ -158,10 +161,15 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 						i = s.length;
 					} else {
 						varname = slicedFromI.slice(0, varend.index);
-						i += varend.index - 1;
+						i += /** @type {number} */ varend.index - 1;
 					}
 				}
-				return getVar(env, "", varname);
+				return getVar(
+					env,
+					"",
+					varname
+					/** @type {NonNullable<typeof env>} */
+				);
 			}
 			function flushRun() {
 				if (pendingNw === null) return;
@@ -197,12 +205,12 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 				} else if (c === DQ || c === SQ) {
 					quote = c;
 					sawQuote = true;
-				} else if (controlRE.test(c)) return { op: s };
+				} else if (controlRE.test(c)) return { op: s } /** @type {ControlOperator} */;
 				else if (hash.test(c)) {
 					commented = true;
 					var commentObj = { comment: string.slice(match.index + i + 1) };
-					if (out.length) return [out, commentObj];
-					return [commentObj];
+					if (out.length) return [out, commentObj] /** @type {const} */;
+					return [commentObj] /** @type {const} */;
 				} else if (c === BS) esc = true;
 				else if (c === DS && s.charAt(i + 1) === SQ && closesAnsiC(s, i)) {
 					flushRun();
@@ -225,7 +233,7 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			if (isGlob) return {
 				op: "glob",
 				pattern: out
-			};
+			} /** @type {GlobPattern} */;
 			if (ifs) {
 				if (pendingNw !== null && pendingNw > 0) {
 					words[words.length] = out;
@@ -236,33 +244,39 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 				return words;
 			}
 			return out;
-		}).reduce(function(prev, arg) {
-			if (typeof arg === "undefined") return prev;
-			/** @type {ParseEntry[]} */ [].concat(arg).forEach(function(entry) {
-				prev[prev.length] = entry;
-			});
-			return prev;
-		}, []);
+		}).reduce(
+			function(prev, arg) {
+				if (typeof arg === "undefined") return prev;
+				/** @type {ParseEntry[]} */ [].concat(arg).forEach(function(entry) {
+					prev[prev.length] = entry;
+				});
+				return prev;
+			} /** @type {ParseEntry[]} */,
+			[]
+		);
 	}
 	/** @type {typeof import('./parse')} */
 	module.exports = function parse(s, env, opts) {
 		var mapped = parseInternal(s, env, opts);
 		if (typeof env !== "function") return mapped;
-		return mapped.reduce(function(acc, s) {
-			if (typeof s === "object") {
-				acc[acc.length] = s;
+		return mapped.reduce(
+			function(acc, s) {
+				if (typeof s === "object") {
+					acc[acc.length] = s;
+					return acc;
+				}
+				var xs = s.split(RegExp("(" + TOKEN + ".*?" + TOKEN + ")", "g"));
+				if (xs.length === 1) {
+					acc[acc.length] = xs[0];
+					return acc;
+				}
+				xs.filter(Boolean).forEach(function(x) {
+					acc[acc.length] = startsWithToken.test(x) ? JSON.parse(x.split(TOKEN)[1]) : x;
+				});
 				return acc;
-			}
-			var xs = s.split(RegExp("(" + TOKEN + ".*?" + TOKEN + ")", "g"));
-			if (xs.length === 1) {
-				acc[acc.length] = xs[0];
-				return acc;
-			}
-			xs.filter(Boolean).forEach(function(x) {
-				acc[acc.length] = startsWithToken.test(x) ? JSON.parse(x.split(TOKEN)[1]) : x;
-			});
-			return acc;
-		}, []);
+			} /** @type {ParseEntry[]} */,
+			[]
+		);
 	};
 }));
 export default require_parse();

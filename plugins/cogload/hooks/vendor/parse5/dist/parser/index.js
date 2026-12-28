@@ -77,7 +77,11 @@ const defaultParserOptions = {
 	onParseError: null
 };
 var Parser = class {
-	constructor(options, document, fragmentContext = null, scriptHandler = null) {
+	constructor(options, document, 
+	/** @internal */
+	fragmentContext = null, 
+	/** @internal */
+	scriptHandler = null) {
 		this.fragmentContext = fragmentContext;
 		this.scriptHandler = scriptHandler;
 		this.currentToken = null;
