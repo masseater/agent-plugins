@@ -28,6 +28,11 @@
       {
         "name": "@effect/language-service",
         "diagnostics": false,
+        "allowedDuplicatedPackages": [
+          "@r_masseater/vpa",
+          "@r_masseater/vpa-lintframe",
+          "@r_masseater/y8"
+        ],
         "allowedExperimentalApis": ["@r_masseater/node-repo/local-state"],
         "allowedUnstableApis": [
           "@effect/platform-node",
