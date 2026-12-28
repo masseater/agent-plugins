@@ -4,7 +4,7 @@ import { McpProtocol, McpServer } from "effect/ai";
 import { Command } from "effect/cli";
 import { Digest } from "effect/crypto";
 
-import { sessionsStore } from "#/hooks/index.ts";
+import { sessionsStore } from "#hooks/index.ts";
 
 import { Handlers } from "./handlers.ts";
 import { SarashinaTools } from "./tools.ts";

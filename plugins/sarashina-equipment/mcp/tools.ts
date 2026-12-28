@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
 
-import { LangSchema, ReasoningEffortSchema, TranslateStyleSchema } from "#/hooks/index.ts";
+import { LangSchema, ReasoningEffortSchema, TranslateStyleSchema } from "#hooks/index.ts";
 
 /** @hime5 sarashina-equipment.mcp-tools.display-action-schema */
 export const DisplayActionSchema = Schema.Enum({
