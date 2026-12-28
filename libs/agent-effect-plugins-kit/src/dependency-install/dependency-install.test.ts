@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { defineHook, definePlugin, pluginFiles } from "@r_masseater/agent-effect-plugins";
-import { updateWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
+import { updateWorkspaceManifest } from "@r_masseater/pnpm-files/pnpm";
 import {
   Array as Arr,
   Effect,

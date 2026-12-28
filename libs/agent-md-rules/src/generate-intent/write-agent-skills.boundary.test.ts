@@ -1,19 +1,9 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { checkRepository } from "@r_masseater/y8";
+import { lintFiles } from "@r_masseater/vpa-lintframe/testing";
+import { y8 } from "@r_masseater/y8";
 import { recommended } from "@r_masseater/y8-rules";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Record as Rec,
-  Result,
-  String as Str,
-  pipe,
-} from "effect";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { Array as Arr, Effect, Option, Record as Rec, Result, String as Str, pipe } from "effect";
 
 import { agentMdRules } from "#/check-agent-documents/index.ts";
 
@@ -55,37 +45,11 @@ interface Expectation {
   readonly problem: string;
 }
 
-const writeFiles = Effect.fn(function* writeFiles(
-  root: string,
-  files: Readonly<Record<string, string>>,
-) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  for (const [name, text] of Rec.toEntries(files)) {
-    const file = path.join(root, name);
-    yield* fileSystem.makeDirectory(path.dirname(file), { recursive: true });
-    yield* fileSystem.writeFileString(file, text);
-  }
-});
-
-const lintFiles = Effect.fn(function* lintFiles(
+const lintDocuments = (
   files: Readonly<Record<string, string>>,
   settings: ReturnType<typeof agentMdRules>,
-) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const root = yield* fileSystem.makeTempDirectoryScoped();
-  yield* spawner.exitCode(ChildProcess.make("git", ["init", "-q"], { cwd: root }));
-  yield* writeFiles(root, files);
-  const { findings } = yield* checkRepository({
-    key: "y8",
-    root,
-    configFiles: [],
-    settings,
-    arguments: [],
-  });
-  return findings;
-}, Effect.scoped);
+): ReturnType<typeof lintFiles<ReturnType<typeof agentMdRules>>> =>
+  lintFiles<ReturnType<typeof agentMdRules>>(y8(), { files, settings });
 
 const failedOf = (expectations: readonly Expectation[]): readonly string[] =>
   pipe(
@@ -96,7 +60,7 @@ const failedOf = (expectations: readonly Expectation[]): readonly string[] =>
 
 const errorsIn =
   (inScope: (path: string) => boolean) =>
-  (diagnostics: Effect.Success<ReturnType<typeof lintFiles>>): readonly string[] =>
+  (diagnostics: Effect.Success<ReturnType<typeof lintDocuments>>): readonly string[] =>
     pipe(
       diagnostics,
       Arr.filter(({ file }) => inScope(file)),
@@ -126,7 +90,7 @@ const packedProblems = (text: string): readonly string[] => {
 
 const gradeSkill = Effect.fn(function* gradeSkill(solution: Files) {
   const files = { ...SKILL_START, ...solution };
-  const diagnostics = yield* lintFiles(files, SKILL_CONFIG);
+  const diagnostics = yield* lintDocuments(files, SKILL_CONFIG);
   const packed = Option.match(Rec.get(files, NEW_SKILL), {
     onNone: () => [`${NEW_SKILL} is missing`],
     onSome: packedProblems,
@@ -139,7 +103,7 @@ const isAgents = (path: string): boolean =>
 
 const gradeAgents = Effect.fn(function* gradeAgents(solution: Files) {
   const files = { ...AGENTS_START, ...solution };
-  const diagnostics = yield* lintFiles(files, AGENTS_CONFIG);
+  const diagnostics = yield* lintDocuments(files, AGENTS_CONFIG);
   const expectations = failedOf([
     { holds: Rec.has(files, AGENTS_FILE), problem: `${AGENTS_FILE} is missing` },
     { holds: Rec.has(files, WORKSPACE_AGENTS), problem: `${WORKSPACE_AGENTS} is missing` },

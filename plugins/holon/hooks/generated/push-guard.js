@@ -1,10 +1,10 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
-import { n as localStore, o as baseName } from "./local-state-dda0a95d.js";
-import { $ as map$2, $a as exists, $i as isArray, Ai as toMillis, Bi as every$1, Ca as zip, Cs as ownEnumerableKeys, Da as fail, Es as pipeArguments, F as fn, Fi as dedupe, Ft as suspend, Gi as flatMap$1, H as fromOption, Hi as findFirst, Ht as transposeOption, Ia as succeed, Ii as drop, Ji as get, Ki as flatten, Ks as pipe, L as forEach, La as try_, Li as dropWhile, M as filterOrFail, Ma as isSuccess, N as flatMap$2, Ni as chunksOf, Nt as succeed$1, Pi as contains, Qa as contains$1, Qi as headNonEmpty, Sa as takeWhile, Ui as findFirstIndex, Us as identity, Vi as filter$1, Vs as dual, W as gen, X as logError, Xi as groupBy, Yi as getSomes, Za as all, Zi as head, _o as toArray, _s as isTruthy, aa as last, ao as fromUndefinedOr, ba as tailNonEmpty, bs as not, ca as map$1, cs as isNotUndefined, da as matchLeft, eo as filter, fa as matchRight, fo as map, fs as isObject, ft as orDie, ga as reduce, go as some, ha as range, ho as orElse$2, hs as isString, ht as provide, ia as join, io as fromNullishOr, ja as isResult, ka as getSuccess, la as mapAccum, lo as isSome, mo as none, na as isReadonlyArrayEmpty, no as flatMap, ns as hasProperty, oa as lastNonEmpty, oo as getOrElse, po as match, pt as orElseSucceed, qi as fromIterable, ra as isReadonlyArrayNonEmpty, ro as flatMapNullishOr, to as firstSomeOf, tt as mapError, uo as liftPredicate, va as some$1, vs as isUndefined, xa as take, xi as fromInputUnsafe, zt as tapError } from "./PlatformError.js";
-import { S as run, h as make, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { i as Path } from "./NodePath.js";
-import { E as values, S as keys, T as toEntries, a as argumentKind, b as get$1, d as Stdio, i as String$2, n as provide$1, o as isParam, s as variadic$1, t as make$1, w as map$3, x as isEmptyRecord, y as filter$2 } from "./Command.js";
-import { $ as encodeEffect, At as toLowerCase, B as Record, Bt as currentTimeMillis, Ct as replace, D as ArraySchema, Dt as startsWith, Et as split, F as Json, Ft as max, I as Literal, J as Unknown, L as Literals, Mt as trimStart, N as Finite, Nt as isGreaterThan, O as Boolean, P as Int, Pt as isLessThan, Q as decodeUnknownOption, R as NonEmptyArray, St as padStart, Tt as slice, U as Struct, V as String$3, W as TaggedError, X as decodeEffect, Y as check, Z as decodeUnknownEffect, _t as includes, a as SqlClient, at as isMaxLength, bt as isNonEmpty, ct as makeFilter, gt as endsWith, ht as codePointAt, it as isEndingWith, jt as trim, lt as optional, nt as is, ot as isPattern, q as Union, r as toSchemaStore, st as isStartingWith, t as KeyValueStore, tt as fromJsonString, ut as optionalKey, vt as indexOf, wt as replaceAll, xt as length, yt as isEmpty, z as NullOr } from "./KeyValueStore.js";
+import { c as sha256Of, n as localStore$1, o as layer, s as reasonOf$1 } from "./local-state-dda0a95d.js";
+import { $ as map$2, $a as exists, $i as isArray, Ai as toMillis, Bi as every$1, Ca as zip, Cs as ownEnumerableKeys, Da as fail, Es as pipeArguments, F as fn, Fi as dedupe, Ft as suspend, Gi as flatMap$1, H as fromOption, Hi as findFirst, Ht as transposeOption, Ia as succeed, Ii as drop, Ji as get, Ki as flatten, Ks as pipe, L as forEach, La as try_, Li as dropWhile, M as filterOrFail, Ma as isSuccess, N as flatMap$2, Ni as chunksOf, Nt as succeed$1, Pi as contains, Qa as contains$1, Qi as headNonEmpty, Sa as takeWhile, Ui as findFirstIndex, Us as identity, Vi as filter$1, Vs as dual, W as gen, X as logError, Xi as groupBy, Yi as getSomes, Za as all, Zi as head, _n as effectContext, _o as toArray, _s as isTruthy, aa as last, ao as fromUndefinedOr, ba as tailNonEmpty, bn as provide$1, bs as not, ca as map$1, cs as isNotUndefined, da as matchLeft, eo as filter, fa as matchRight, fo as map, fs as isObject, ft as orDie, ga as reduce, go as some, ha as range, hn as build, ho as orElse$2, hs as isString, ht as provide, ia as join, io as fromNullishOr, ja as isResult, ka as getSuccess, la as mapAccum, ln as spaced, lo as isSome, mo as none, na as isReadonlyArrayEmpty, no as flatMap, ns as hasProperty, oa as lastNonEmpty, oo as getOrElse, po as match, pt as orElseSucceed, qi as fromIterable, ra as isReadonlyArrayNonEmpty, ro as flatMapNullishOr, to as firstSomeOf, tt as mapError, uo as liftPredicate, va as some$1, vs as isUndefined, wa as zipWith, wn as unwrap, xa as take, xi as fromInputUnsafe, xn as provideMerge, zt as tapError } from "./PlatformError.js";
+import { S as run, h as make, i as decodeText, r as FileSystem, t as layer$1, y as mkString } from "./NodeFileSystem.js";
+import { i as Path, t as layer$2 } from "./NodePath.js";
+import { E as values, S as keys, T as toEntries, a as argumentKind, b as get$1, d as Stdio, i as String$2, n as provide$2, o as isParam, s as variadic$1, t as make$1, w as map$3, x as isEmptyRecord, y as filter$2 } from "./Command.js";
+import { $ as decodeUnknownOption, At as takeRight, B as NullOr, Ct as padStart, Dt as split, Et as slice, F as Int, Ft as isLessThan, G as TaggedError, H as String$3, I as Json, It as max, J as Union, L as Literal, Lt as multiply, Mt as trim, Nt as trimStart, O as ArraySchema, Ot as startsWith, P as Finite, Pt as isGreaterThan, Q as decodeUnknownEffect, R as Literals, St as length, Tt as replaceAll, V as Record, Vt as currentTimeMillis, W as Struct, X as check, Y as Unknown, Z as decodeEffect, _t as endsWith, a as SqlClient, at as isEndingWith, bt as isEmpty, ct as isStartingWith, d as SqlError, dt as optionalKey, et as encodeEffect, f as classifySqliteError, gt as codePointAt, jt as toLowerCase, k as Boolean, kt as takeLeft, lt as makeFilter, n as layerSql, nt as fromJsonString, ot as isMaxLength, r as toSchemaStore, rt as is, st as isPattern, t as KeyValueStore, tt as encodeUnknownOption, u as ConnectionError, ut as optional, v as NonEmptyString, vt as includes, wt as replace, xt as isNonEmpty, yt as indexOf, z as NonEmptyArray, zt as sumAll } from "./KeyValueStore.js";
 import { homedir } from "node:os";
 enableCompileCache();
 setSourceMapsSupport(true, { nodeModules: true });
@@ -818,8 +818,8 @@ const matcherOf$1 = (trigger) => pipe(fromUndefinedOr(trigger.tools), match({
 		onSome: fromMatcher
 	}))
 }));
-const taggedError$1 = TaggedError;
-var HookOutsidePlugin = class extends taggedError$1()("HookOutsidePlugin", {
+const taggedError$2 = TaggedError;
+var HookOutsidePlugin = class extends taggedError$2()("HookOutsidePlugin", {
 	hook: String$3,
 	root: String$3
 }) {};
@@ -1484,8 +1484,8 @@ const EventCall = Struct({
 });
 const eventCallOf = decodeUnknownOption(EventCall);
 const isClaudeInput = is(Struct({ hook_event_name: String$3 }));
-const taggedError = TaggedError;
-var ToolNotListed = class extends taggedError()("ToolNotListed", {
+const taggedError$1 = TaggedError;
+var ToolNotListed = class extends taggedError$1()("ToolNotListed", {
 	event: String$3,
 	tool: String$3
 }) {};
@@ -1504,7 +1504,7 @@ const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap(({ hook_ev
 }));
 const decodeAntigravity = decodeUnknownEffect(AntigravityInputSchema);
 const encodeAntigravity = encodeEffect(fromJsonString(AntigravityOutputSchema));
-const prompts = localStore({
+const prompts = localStore$1({
 	owner: "agent-effect-plugins",
 	name: "pre-invocation"
 });
@@ -1569,7 +1569,7 @@ const handleHook = (hook) => gen(function* handleInput() {
 const UNVERSIONED = { version: "0.0.0" };
 const launchWords = { words: String$1("word").pipe(variadic()) };
 const runHookWithServices = (hook, { serviceName, services }) => {
-	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)).pipe(provide$1(services)) });
+	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)).pipe(provide$2(services)) });
 };
 const ServerSchema = Struct({ args: String$3.pipe(ArraySchema, optionalKey) });
 const LaunchingManifestSchema = Struct({ mcpServers: Record(String$3, ServerSchema).pipe(optionalKey) });
@@ -1597,6 +1597,60 @@ suspend(() => installedPluginsIn(homedir()));
 const Modules = String$3.pipe(ArraySchema, optional);
 const HooksFile = fromJsonString(Struct({ modules: Modules }));
 decodeUnknownOption(HooksFile);
+const disconnected = (cause) => SqlError.make({ reason: ConnectionError.make({
+	cause,
+	operation: "connect"
+}) });
+const databaseAt = (file, options = {}) => unwrap(gen(function* database() {
+	const fs = yield* FileSystem;
+	const path = yield* Path;
+	yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(mapError(disconnected));
+	return layer({
+		...options,
+		filename: file
+	});
+}));
+const CACHE_DIRECTORY = ".cache";
+const UNSAFE_CHARACTERS = /[^\w.@+-]+/gu;
+const REPLACEMENT = "-";
+const UNUSABLE_NAMES = [
+	"",
+	".",
+	".."
+];
+const NAME_LENGTH = 180;
+const MARK_LENGTH = 12;
+const readableOf = (name) => pipe(name, split(UNSAFE_CHARACTERS), filter$1(isNonEmpty), join(REPLACEMENT), takeRight(NAME_LENGTH));
+const segmentOf = (name) => gen(function* segment() {
+	const readable = readableOf(name);
+	if (readable === name && !contains(UNUSABLE_NAMES, name)) return name;
+	const { name: stem, ext } = (yield* Path).parse(readable);
+	const digest = yield* sha256Of(name);
+	return `${stem}${REPLACEMENT}${takeLeft(MARK_LENGTH)(digest)}${ext}`;
+});
+const cacheRoot = gen(function* cacheRoot() {
+	const path = yield* Path;
+	return yield* NonEmptyString("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
+});
+const placeOf = (place) => gen(function* placed() {
+	const path = yield* Path;
+	const name = yield* segmentOf(place.name);
+	if ("in" in place) return path.join(place.in, name);
+	const root = yield* cacheRoot;
+	const owner = yield* segmentOf(place.owner);
+	return path.join(root, owner, name);
+});
+spaced("200 millis");
+const STORE_EXTENSION = ".db";
+const unusable = (file) => ({ reason: { cause, operation } }) => SqlError.make({ reason: classifySqliteError(cause, {
+	message: `the store ${file} cannot be used: ${reasonOf$1(cause)}`,
+	operation
+}) });
+const storeAt = (file) => layerSql().pipe(provideMerge(databaseAt(file)), provide$1([layer$1, layer$2]), build, mapError(unusable(file)), effectContext);
+const localStore = (place) => unwrap(placeOf({
+	...place,
+	name: `${place.name}${STORE_EXTENSION}`
+}).pipe(map$2(storeAt), provide([layer$2])));
 const jsonIn = decodeUnknownOption(fromJsonString(Json));
 const partsOf$1 = (value) => {
 	if (isString(value)) return pipe(jsonIn(value), filter(not(isString)), toArray);
@@ -8403,6 +8457,33 @@ var Parser = class {
 		};
 	}
 };
+const TEST_FILE_MARKER = ".test";
+const SCRIPT_EXTENSIONS = [
+	".ts",
+	".tsx",
+	".mts",
+	".cts",
+	".js",
+	".jsx",
+	".mjs",
+	".cjs"
+];
+const DEPENDENCY_SECTION = {
+	dependencies: "dependencies",
+	devDependencies: "devDependencies",
+	optionalDependencies: "optionalDependencies",
+	peerDependencies: "peerDependencies"
+};
+DEPENDENCY_SECTION.dependencies, DEPENDENCY_SECTION.devDependencies, DEPENDENCY_SECTION.optionalDependencies, DEPENDENCY_SECTION.peerDependencies;
+DEPENDENCY_SECTION.dependencies, DEPENDENCY_SECTION.peerDependencies, DEPENDENCY_SECTION.optionalDependencies;
+TaggedError()("GunzipFailed", { message: String$3 });
+encodeUnknownOption(fromJsonString(Unknown));
+const BACKSLASH = "\\";
+pipe(SCRIPT_EXTENSIONS, map$1((extension) => `${TEST_FILE_MARKER}${extension}`));
+replaceAll(BACKSLASH, "/");
+const segments = (path) => split(path, "/");
+const baseName = (path) => pipe(segments(path), filter$1(isNonEmpty), last, getOrElse(() => ""));
+dual(2, (left, right) => sumAll(zipWith(left, right, multiply)));
 const FIRST_CHARACTER = 0;
 const INDEX_START = "[";
 const APPEND_SIGN = "+";

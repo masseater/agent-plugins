@@ -7,8 +7,8 @@ catalog:
   "@anthropic-ai/claude-code": 2.1.358
   "@commitlint/config-conventional": 21.3.0
   "@r_masseater/agent-effect-plugins": 0.24.0
-  "@r_masseater/msch": 0.211.0
-  "@r_masseater/node-repo": 0.20.1
+  "@r_masseater/msch": 0.211.1
+  "@r_masseater/node-repo": 0.21.0
   fallow: 3.59.1
   rolldown: 1.6.0
   oxc-resolver: 11.25.1
@@ -25,13 +25,13 @@ catalog:
   typescript: 7.1.2
   "@effect/platform-node-shared": 4.2.2
   "@effect/sql-sqlite-node": 4.2.2
-  "@r_masseater/glossary": 0.2.1
-  "@r_masseater/kestrion": 0.2.1
-  "@r_masseater/quinvaro": 0.5.1
-  "@r_masseater/vpa": 0.8.0
-  "@r_masseater/vpa-lintframe": 0.8.0
-  "@r_masseater/y8": 0.34.0
-  "@r_masseater/y8-rules": 0.5.0
+  "@r_masseater/glossary": 0.2.2
+  "@r_masseater/pnpm-files": 0.1.0
+  "@r_masseater/quinvaro": 0.5.3
+  "@r_masseater/vpa": 0.10.0
+  "@r_masseater/vpa-lintframe": 0.14.0
+  "@r_masseater/y8": 0.35.0
+  "@r_masseater/y8-rules": 0.6.0
   "@r_masseater/wism-rules": 0.6.2
   "@tanstack/oracles": 0.0.11
   "@types/mdast": 4.0.4
@@ -120,7 +120,7 @@ permissions:
     skills: true
   "@r_masseater/glossary":
     skills: false
-  "@r_masseater/kestrion":
+  "@r_masseater/pnpm-files":
     skills: false
   "@r_masseater/schema-dsl":
     skills: true

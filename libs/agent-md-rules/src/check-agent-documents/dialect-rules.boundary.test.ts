@@ -1,9 +1,9 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { checkRepository } from "@r_masseater/y8";
+import { testRepository } from "@r_masseater/vpa-lintframe/testing";
+import { y8 } from "@r_masseater/y8";
 import { recommended } from "@r_masseater/y8-rules";
 import { Array as Arr, Effect, FileSystem, Option, Order, Path, Schema, pipe } from "effect";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { expect } from "vite-plus/test";
 
 import { agentMdRules } from "./agent-md-rules-preset.ts";
@@ -32,28 +32,15 @@ const byPlace = Order.combine(
   Order.mapInput(Order.Number, (reported: typeof Reported.Type) => reported.line),
 );
 
-const copyFixture = Effect.fn(function* copyFixture(name: string) {
+const reportsExpected = Effect.fn(function* reportsExpected(name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const root = yield* fs.makeTempDirectoryScoped();
+  const { root, lint } = yield* testRepository(y8(), {});
   yield* fs.copy(path.join(FIXTURES, name), root);
   const text = yield* fs.readFileString(path.join(root, EXPECTED));
   yield* fs.remove(path.join(root, EXPECTED));
   const expected = yield* Schema.decodeEffect(Expected)(text);
-  return { root, expected };
-});
-
-const reportsExpected = Effect.fn(function* reportsExpected(name: string) {
-  const { root, expected } = yield* copyFixture(name);
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  yield* spawner.exitCode(ChildProcess.make("git", ["init", "-q"], { cwd: root }));
-  const { findings } = yield* checkRepository({
-    key: "y8",
-    root,
-    configFiles: [],
-    settings: CONFIG,
-    arguments: [],
-  });
+  const findings = yield* lint(CONFIG);
   const reported = pipe(
     findings,
     Arr.filter(({ rule }) => SHOWN.test(rule)),
