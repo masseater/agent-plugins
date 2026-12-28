@@ -1,0 +1,22 @@
+{
+  "hooks/generated/inbox-notify": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
+      }
+    ]
+  }
+}

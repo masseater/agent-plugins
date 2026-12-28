@@ -1,0 +1,95 @@
+{
+  "name": "@r_masseater/artifact-host",
+  "version": "0.0.0",
+  "description": "Hosts the pages that AI agents make on your own Cloudflare account: fixed URLs with versions, isolated rendering, comments, answers and approvals from people, and an inbox that returns them to the agents over MCP and HTTP.",
+  "keywords": [
+    "agent",
+    "artifacts",
+    "claude-code",
+    "cloudflare-workers",
+    "mcp",
+    "review",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/agent-plugins/tree/main/libs/artifact-host#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/masseater.dev/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/agent-plugins.git",
+    "directory": "libs/artifact-host"
+  },
+  "files": [
+    "LICENSE",
+    "dist/client",
+    "dist/lib",
+    "dist/state",
+    "dist/worker",
+    "drizzle",
+    "skills/deploy-artifact-host"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./notice": "./src/notice/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/lib/index.mjs",
+      "./notice": "./dist/lib/notice.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/cloudflare-runtime": "catalog:",
+    "@cloudflare/workers-types": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-d1": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@expo-google-fonts/noto-sans-jp": "catalog:",
+    "@fontsource-variable/noto-sans-jp": "catalog:",
+    "@modelcontextprotocol/client": "catalog:",
+    "@modelcontextprotocol/server": "catalog:",
+    "@r_masseater/injection-bisect": "catalog:",
+    "@r_masseater/kelvorin": "catalog:",
+    "@r_masseater/plover": "catalog:",
+    "@r_masseater/quinvaro": "catalog:",
+    "@r_masseater/tarnivel": "catalog:",
+    "@r_masseater/workers-otel": "catalog:",
+    "@types/node": "catalog:",
+    "acorn": "catalog:",
+    "alchemy": "catalog:",
+    "drizzle-kit": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:",
+    "jose": "catalog:",
+    "lucide": "catalog:",
+    "micromark": "catalog:",
+    "micromark-extension-gfm": "catalog:",
+    "miniflare": "catalog:",
+    "parse5": "catalog:",
+    "playwright-core": "catalog:",
+    "publint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@alchemy.run/cloudflare": "^2.0.0-beta.88",
+    "alchemy": "^2.0.0-beta.88",
+    "effect": "^4.2.2"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

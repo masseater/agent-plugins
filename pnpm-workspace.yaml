@@ -65,15 +65,41 @@ catalog:
   "@pnpm/workspace.workspace-manifest-writer": 1100.2.13
   parse5: 8.1.1
   playwright: 1.66.1
+  "@alchemy.run/cloudflare": 2.0.0-beta.88
+  "@alchemy.run/cloudflare-runtime": 2.0.0-beta.88
+  "@cloudflare/workers-types": 5.20261223.1
+  "@effect/sql-d1": 4.2.2
+  "@modelcontextprotocol/client": 2.6.0
+  "@modelcontextprotocol/server": 2.6.0
+  "@r_masseater/injection-bisect": 0.19.7
+  "@r_masseater/kelvorin": 0.1.0
+  "@r_masseater/plover": 0.7.1
+  "@r_masseater/tarnivel": 0.1.0
+  "@r_masseater/workers-otel": 0.20.2
+  acorn: 8.19.0
+  alchemy: 2.0.0-beta.88
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
+  jose: 6.3.1
+  lucide: 1.96.0
+  micromark: 4.0.3
+  miniflare: 5.20261217.1
+  playwright-core: 1.66.1
+  "@expo-google-fonts/noto-sans-jp": 0.4.4
+  "@fontsource-variable/noto-sans-jp": 5.3.2
   shiki: 4.8.2
 
 registry: https://npm.flatt.tech/
 
 overrides:
+  workerd: 1.20261223.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261208.1
+  "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000 # exit: unused
   glob@>=9.0.0 <=14.0.1: ^14.0.2 # exit: unused
   minimatch@<11.0.1: ^11.0.1 # exit: unused
 allowBuilds:
+  workerd: true
+  tesseract.js: false
   "@anthropic-ai/claude-code": true
   tree-sitter-go: false
   tree-sitter-python: false
@@ -81,6 +107,8 @@ allowBuilds:
   onnxruntime-node: false
   protobufjs: false
 permissions:
+  "@r_masseater/artifact-host":
+    skills: true
   "@r_masseater/agent-visualize":
     skills: true
   "@r_masseater/agent-md-rules":
@@ -113,6 +141,16 @@ permissions:
     skills: true
   "@r_masseater/quinvaro":
     skills: true
+  "@r_masseater/injection-bisect":
+    skills: true
+  "@r_masseater/kelvorin":
+    skills: true
+  "@r_masseater/plover":
+    skills: true
+  "@r_masseater/tarnivel":
+    skills: true
+  "@r_masseater/workers-otel":
+    skills: true
   "@tanstack/oracles":
     skills: false
   drizzle-kit:
@@ -124,6 +162,9 @@ minimumReleaseAgeExclude:
   - "@r_masseater/*"
   - effect
   - "@effect/*"
+  - alchemy
+  - "@alchemy.run/*"
+  - "@distilled.cloud/*"
   - vite-plus
   - oxlint
   - oxlint-tsgolint
@@ -139,4 +180,6 @@ minimumReleaseAgeExclude:
   - "@tsrs/*"
   - "@vitest/*"
 patchedDependencies:
+  "alchemy@2.0.0-beta.88": patches/alchemy@2.0.0-beta.88.patch # exit: npm:alchemy@>2.0.0-beta.88
+  "@alchemy.run/cloudflare@2.0.0-beta.88": patches/@alchemy.run__cloudflare@2.0.0-beta.88.patch # exit: npm:@alchemy.run/cloudflare@>2.0.0-beta.88
   "effect@^4.2.2": patches/effect.patch # exit: npm:effect@>=4.3.0
