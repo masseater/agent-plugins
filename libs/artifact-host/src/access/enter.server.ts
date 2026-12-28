@@ -1,0 +1,102 @@
+import { Array as Arr, Effect, Option, pipe } from "effect";
+
+import { findArtifact, findRevision } from "#/artifact/index.server.ts";
+import { missing, refused, settings } from "#/host/index.server.ts";
+import type { Host, HostError } from "#/host/index.server.ts";
+import type { Artifact, ArtifactRevision, Database } from "#/store/index.server.ts";
+
+import type { Actor } from "./actor.ts";
+
+/** @hime5 artifact-host.access.enter.role */
+export type Role = "owner" | "member" | "viewer";
+
+/** @hime5 artifact-host.access.enter.entrance */
+export type Entrance = Readonly<{ artifact: Artifact; role: Role; actor: Actor }>;
+
+/** @hime5 artifact-host.access.enter.token-roles */
+const TOKEN_ROLES = { owner: "owner", agent: "member", readonly: "viewer" } as const;
+
+export const isOwner = (actor: Actor): Effect.Effect<boolean, never, Host> =>
+  settings.pipe(
+    Effect.map(({ owners }) => {
+      if (actor.kind === "token") {
+        return actor.scope === "owner";
+      }
+      return actor.kind === "person" && pipe(owners, Arr.contains(actor.email));
+    }),
+  );
+
+const roleOf = (
+  { visibility, allowedEmails }: Artifact,
+  actor: Actor,
+  owns: boolean,
+): Option.Option<Role> => {
+  if (owns) {
+    return Option.some("owner");
+  }
+  if (actor.kind === "token") {
+    return Option.some(TOKEN_ROLES[actor.scope]);
+  }
+  if (visibility === "private") {
+    return Option.none();
+  }
+  if (actor.kind === "person" && pipe(allowedEmails, Arr.contains(actor.email))) {
+    return Option.some("member");
+  }
+  return pipe(
+    Option.some("viewer" as const),
+    Option.filter(() => visibility === "unlisted"),
+  );
+};
+
+export const enter = (
+  slug: string,
+  actor: Actor,
+): Effect.Effect<Entrance, HostError, Database | Host> =>
+  Effect.gen(function* openEntrance() {
+    const artifact = yield* findArtifact(slug);
+    const owns = yield* isOwner(actor);
+    const role = yield* Effect.fromOption(roleOf(artifact, actor, owns)).pipe(
+      Effect.mapError(missing),
+    );
+    return { artifact, role, actor };
+  });
+
+export const enterAsMember = (
+  slug: string,
+  actor: Actor,
+): Effect.Effect<Entrance, HostError, Database | Host> =>
+  enter(slug, actor).pipe(
+    Effect.filterOrFail(
+      ({ role }) => role !== "viewer",
+      () => refused("Only the owner and the invited people can do this."),
+    ),
+  );
+
+export const requireWriter = (actor: Actor): Effect.Effect<void, HostError> => {
+  if (actor.kind === "token" && actor.scope !== "readonly") {
+    return Effect.void;
+  }
+  return Effect.fail(refused("This token can only read."));
+};
+
+const seesEveryRevision = ({ actor, role }: Entrance): boolean =>
+  actor.kind === "token" || role === "owner";
+
+export const revisionFor = (
+  entrance: Entrance,
+  number: Option.Option<number>,
+): Effect.Effect<ArtifactRevision, HostError, Database> => {
+  const { headRevision, pinnedRevision } = entrance.artifact;
+  if (seesEveryRevision(entrance) || pinnedRevision === null) {
+    return findRevision(
+      entrance.artifact,
+      Option.getOrElse(number, () => headRevision),
+    );
+  }
+  const asked = Option.getOrElse(number, () => pinnedRevision);
+  if (asked !== pinnedRevision) {
+    return Effect.fail(missing());
+  }
+  return findRevision(entrance.artifact, pinnedRevision);
+};
