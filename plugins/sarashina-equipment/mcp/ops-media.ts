@@ -9,8 +9,8 @@ import {
   readVision,
   transcribeAudio,
   validateKeywordsAndReadings,
-} from "#/hooks/index.ts";
-import type { TranscribeParams, ValidatedBias } from "#/hooks/index.ts";
+} from "#hooks/index.ts";
+import type { TranscribeParams, ValidatedBias } from "#hooks/index.ts";
 
 import { requireConfig } from "./ops-text.ts";
 import type { ReadVisionArgs, TranscribeAudioArgs } from "./tools.ts";

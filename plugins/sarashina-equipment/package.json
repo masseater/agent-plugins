@@ -4,7 +4,7 @@
   "description": "Sarashina API（無償ベータ）単体で翻訳・検索リランク・関連コード自動注入・図表読解・公開前検査・音声文字起こしを行うプラグイン",
   "type": "module",
   "imports": {
-    "#/*": "./*"
+    "#hooks/*": "./hooks/*"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.2",

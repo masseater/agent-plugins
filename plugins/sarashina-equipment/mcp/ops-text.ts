@@ -25,7 +25,7 @@ import {
   setDisplayOn,
   translateMarkdown,
   translateText,
-} from "#/hooks/index.ts";
+} from "#hooks/index.ts";
 import type {
   EquipmentConfig,
   Lang,
@@ -34,7 +34,7 @@ import type {
   TranslateDirection,
   TranslateRequest,
   TranslateStyle,
-} from "#/hooks/index.ts";
+} from "#hooks/index.ts";
 
 import { DisplayActionSchema, OutputFormatSchema } from "./tools.ts";
 import type {
