@@ -20,7 +20,7 @@ description: claude.ai のメモリやプロジェクト機能、クラウドへ
 
 メモリと指示はコンテキストにすぎず、claude.ai 側にルールを強制する仕組みはない。必ず守らせたいルールはリポジトリの検査や Git フック、CI で縛る。
 
-コーディネーターとスレッドでのフックやツールの挙動は [Claude Projects の挙動](claude-projects.md) に書く。
+コーディネーターとスレッドでのフックやツールの挙動は [Claude Projects の挙動](claude-ai-projects.md) に書く。
 
 ## プラグインの同期
 
