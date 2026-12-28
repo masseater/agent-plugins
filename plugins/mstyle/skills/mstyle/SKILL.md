@@ -36,6 +36,7 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 - [計測が取れているか、適切かを確かめる](usecases/verify-measurement.md)
 - [プロンプトの改善を確かめる](usecases/verify-prompt.md)
 - [新しくプロジェクトを作る](usecases/create-project.md)
+- [AI ツール・連携基盤を構想し、設計へ落とす](usecases/research-ai-tool-design.md)
 - [ドメインと境界を設計する](usecases/domain-design.md)
 - [機能、画面、アプリを作る](usecases/build-feature.md)
 - [一致判定、抽出、パースを書く](usecases/match-input.md)
