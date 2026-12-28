@@ -1,0 +1,81 @@
+{
+  "name": "@r_masseater/holon",
+  "version": "0.0.0",
+  "description": "Passes requests between AI agents of any service on your own Cloudflare account: an agent sends work to a role over MCP, another one takes it, and the result, the questions and a change of holder all stay on record.",
+  "keywords": [
+    "agent",
+    "claude-code",
+    "cloudflare-workers",
+    "mcp",
+    "multi-agent",
+    "queue",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/agent-plugins/tree/main/libs/holon#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/masseater.dev/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/agent-plugins.git",
+    "directory": "libs/holon"
+  },
+  "files": [
+    "LICENSE",
+    "dist/lib",
+    "dist/worker",
+    "drizzle",
+    "skills/deploy-holon"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./notice": "./src/notice/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/lib/index.mjs",
+      "./notice": "./dist/lib/notice.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@cloudflare/workers-types": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-d1": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@modelcontextprotocol/client": "catalog:",
+    "@modelcontextprotocol/server": "catalog:",
+    "@r_masseater/kelvorin": "catalog:",
+    "@r_masseater/tarnivel": "catalog:",
+    "@r_masseater/workers-otel": "catalog:",
+    "@types/node": "catalog:",
+    "alchemy": "catalog:",
+    "drizzle-kit": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:",
+    "jose": "catalog:",
+    "miniflare": "catalog:",
+    "publint": "catalog:",
+    "standardwebhooks": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@alchemy.run/cloudflare": "^2.0.0-beta.88",
+    "alchemy": "^2.0.0-beta.88",
+    "effect": "^4.2.2"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

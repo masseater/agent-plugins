@@ -7,7 +7,7 @@ catalog:
   "@anthropic-ai/claude-code": 2.1.358
   "@commitlint/config-conventional": 21.3.0
   "@r_masseater/agent-effect-plugins": 0.24.0
-  "@r_masseater/msch": 0.210.0
+  "@r_masseater/msch": 0.211.0
   "@r_masseater/node-repo": 0.20.1
   fallow: 3.59.1
   rolldown: 1.6.0
@@ -69,6 +69,7 @@ catalog:
   playwright: 1.66.1
   "@alchemy.run/cloudflare": 2.0.0-beta.88
   "@alchemy.run/cloudflare-runtime": 2.0.0-beta.88
+  standardwebhooks: 1.3.0
   "@cloudflare/workers-types": 5.20261223.1
   "@effect/sql-d1": 4.2.2
   "@modelcontextprotocol/client": 2.6.0
@@ -110,6 +111,8 @@ allowBuilds:
   protobufjs: false
 permissions:
   "@r_masseater/artifact-host":
+    skills: true
+  "@r_masseater/holon":
     skills: true
   "@r_masseater/agent-visualize":
     skills: true

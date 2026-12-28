@@ -36,6 +36,11 @@
       "description": "リポジトリ横断の類似コード検出。セッション開始時に fallow とローカルモデルを用意し、複数のリポジトリにまたがる似た関数を、足りない抽象化として見つける"
     },
     {
+      "name": "holon",
+      "source": "./plugins/holon",
+      "description": "Remembers the request a session took from your holon server, and stops a push once another member may hold that request."
+    },
+    {
       "name": "kogane",
       "source": "./plugins/kogane",
       "description": "Claude Code plugin that suggests existing workspaces and installed dependencies of the current pnpm monorepo for each prompt, ranked with EmbeddingGemma 2 on the user's machine."
