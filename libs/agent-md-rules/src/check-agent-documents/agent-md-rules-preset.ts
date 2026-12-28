@@ -60,11 +60,6 @@ const dialect = (): Y8Settings => ({
   ],
 });
 
-const agentConfig = (): Y8Settings => ({
-  extends: [agnix()],
-  rules: { "agnix/REF-002": "off", "agnix/AS-013": "off" },
-});
-
 /** @hime5 agent-md-rules.agent-md-rules-preset.agent-md-rules-options */
 export interface AgentMdRulesOptions {
   readonly agents?: AgentsMdOptions;
@@ -72,5 +67,5 @@ export interface AgentMdRulesOptions {
 }
 
 export const agentMdRules = (options: AgentMdRulesOptions = {}): Y8Settings => ({
-  extends: [dialect(), agentsMd(options.agents), skillMd(options.skills), agentConfig()],
+  extends: [dialect(), agentsMd(options.agents), skillMd(options.skills), agnix()],
 });
