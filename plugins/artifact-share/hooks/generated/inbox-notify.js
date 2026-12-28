@@ -1,6 +1,6 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { c as sha256Of, n as localStore$1, o as layer, s as reasonOf$1 } from "./local-state-dda0a95d.js";
-import { $a as isSome, $o as isNotUndefined, Bi as filter$1, Bt as tapError, Cn as provideMerge, En as unwrap, F as fn, Fi as dedupe, Ga as firstSomeOf, Gi as flatten, H as fromOption, Ha as all, Hi as findFirstIndex, Ii as drop, It as suspend, Ji as getSomes, Ka as flatMap, L as forEach, Ls as pipe, M as filterOrFail, Ms as dual, N as flatMap$2, Oa as try_, Pi as contains, Pt as succeed, Qa as isNone, Qi as isArray, Si as fromInputUnsafe, Sn as provide$1, Ua as exists, Vi as findFirst, Vt as timeout, W as gen, Wa as filter, Wi as flatMap$1, Wt as transposeOption, X as logDebug, Xa as getOrElse, Xi as head, Ya as fromUndefinedOr, Yi as groupBy, Z as logError, Zi as headNonEmpty, _n as build, ao as orElse, ca as matchLeft, cs as isTruthy, d as asSome, dn as spaced, ds as not, eo as liftPredicate, et as map$2, ft as option, ga as take, gt as provide, ha as tailNonEmpty, io as none, mt as orElseSucceed, na as isReadonlyArrayNonEmpty, no as map, nt as mapError, oa as map$1, oo as some, os as isString, pa as some$1, pt as orDie, qa as flatMapNullishOr, qi as get, qo as hasProperty, ra as join, ro as match, s as all$1, so as toArray, ta as isReadonlyArrayEmpty, to as liftThrowable, xa as getSuccess, yn as effectContext, zi as every } from "./PlatformError.js";
+import { $a as isSome, $o as isNotUndefined, Bi as filter$1, Bt as tapError, Cn as provideMerge, En as unwrap, F as fn, Fi as dedupe, Ga as firstSomeOf, Gi as flatten, H as fromOption, Ha as all, Hi as findFirstIndex, Ii as drop, It as suspend, Ji as getSomes, Ka as flatMap, L as forEach, Ls as pipe, M as filterOrFail, Ms as dual, N as flatMap$2, Oa as try_, Pi as contains, Pt as succeed, Qa as isNone, Qi as isArray, Si as fromInputUnsafe, Sn as provide$1, Ua as exists, Vi as findFirst, Vt as timeout, W as gen, Wa as filter, Wi as flatMap$1, Wt as transposeOption, X as logDebug, Xa as getOrElse, Xi as head, Ya as fromUndefinedOr, Yi as groupBy, Z as logError, Zi as headNonEmpty, _n as build, ao as orElse, ca as matchLeft, cs as isTruthy, d as asSome, ds as not, eo as liftPredicate, et as map$2, ft as option, ga as take, gt as provide, ha as tailNonEmpty, io as none, mt as orElseSucceed, na as isReadonlyArrayNonEmpty, no as map, nt as mapError, oa as map$1, oo as some, os as isString, pa as some$1, pt as orDie, qa as flatMapNullishOr, qi as get, qo as hasProperty, ra as join, ro as match, s as all$1, so as toArray, ta as isReadonlyArrayEmpty, to as liftThrowable, xa as getSuccess, yn as effectContext, zi as every } from "./PlatformError.js";
 import { S as run, h as make, i as decodeText, r as FileSystem, t as layer$1, y as mkString } from "./NodeFileSystem.js";
 import { i as Path, t as layer$2 } from "./NodePath.js";
 import { $ as keys, A as variadic$1, D as String$2, O as argumentKind, P as Stdio, Q as isEmptyRecord, T as provide$2, X as get$1, Y as filter$2, Z as getSomes$1, et as map$3, f as schemaBodyJson, g as post, k as isParam, m as bodyJsonUnsafe, nt as values, p as bearerToken, q as make$2, r as filterStatusOk, t as HttpClient, tt as toEntries, w as make$1 } from "./HttpClient.js";
@@ -1632,10 +1632,10 @@ const segmentOf = (name) => gen(function* segment() {
 	const digest = yield* sha256Of(name);
 	return `${stem}${REPLACEMENT}${takeLeft(MARK_LENGTH)(digest)}${ext}`;
 });
-const cacheRoot = gen(function* cacheRoot() {
+const cacheRoot = (() => gen(function* cacheRoot() {
 	const path = yield* Path;
 	return yield* NonEmptyString("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
-});
+}))();
 const placeOf = (place) => gen(function* placed() {
 	const path = yield* Path;
 	const name = yield* segmentOf(place.name);
@@ -1644,7 +1644,6 @@ const placeOf = (place) => gen(function* placed() {
 	const owner = yield* segmentOf(place.owner);
 	return path.join(root, owner, name);
 });
-spaced("200 millis");
 const STORE_EXTENSION = ".db";
 const unusable = (file) => ({ reason: { cause, operation } }) => SqlError.make({ reason: classifySqliteError(cause, {
 	message: `the store ${file} cannot be used: ${reasonOf$1(cause)}`,
