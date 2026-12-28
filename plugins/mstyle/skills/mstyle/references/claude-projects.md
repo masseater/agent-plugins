@@ -20,10 +20,18 @@ description: Claude Projects のコーディネーターやスレッドで動く
 | compact の直後                   | 最新の指示が会話に入る。SessionStart（`compact`）の時点ではまだ入っていない                                                                                                                                                                     |
 
 - プロジェクトを見分ける ID（`chan_` で始まる）は、UserPromptSubmit の `prompt` から読む。環境変数にもほかのフックの入力にもない。
+- ほかの Claude からの伝言で動いた UserPromptSubmit の `prompt` には、プロジェクトの ID もスレッドの ID もない。
+- スレッドの環境変数には、アカウントを見分ける `CLAUDE_CODE_ACCOUNT_UUID` がある。
 - コーディネーターのフックからは、トランスクリプトのファイルが見えない（[フックのハーネス](hook-harness.md)）。
 - `/mnt/project-files` は、コーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。
 - スレッドの環境変数には `CLAUDE_CODE_PROJECTS_SESSION=1` がある。コーディネーターでは確かめていない。
 - プロジェクトの作成で動くフックは、公式のフック一覧にない。
+- スレッドの PostToolUse には、`memory_read`、`memory_str_replace`、`read_thread` の入力と返り値が切られずに届く。
+- スレッドの resolve は、Claude が `set_thread_resolved` を呼んだときだけ、そのツールの PostToolUse で受け取れる。resolve 専用のフックは公式の一覧にない。
+- スレッドの Stop のフックから、付いているリポジトリへ `git push --dry-run` が通る。Stop の入力に `last_assistant_message` は無かった。持ち主への返事は `post_message` の PostToolUse から取る。
+- 利用上限の 429 を返す偽のサーバーに手元の Claude Code をつなぐと、StopFailure が動く。`error` はどの上限でも `rate_limit` である。
+- 上限の種類と枠の戻る時刻は `last_assistant_message` に入る。例は「You've hit your weekly limit · resets 1:45pm (UTC)」で、5 時間の上限なら「5-hour limit」になる。
+- 入力を開いたままの `--input-format stream-json` なら、StopFailure の 20 秒のフックも HTTP の送信も終わりまで動く。1 回で終わる `claude -p` は、フックを待たずに終わる。
 
 ## 名前や説明、指示を変えたとき
 
@@ -40,6 +48,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - スレッドの UserPromptSubmit と PostToolUse から、`hearthbot` の `list_threads` を呼べた。結果は、UserPromptSubmit では会話に入り、PostToolUse では入らない。
 - スレッドから、持ち主のカスタムコネクターの読み取りツールを呼べた。コーディネーターからは試していない。
 - `memory_write` は「not available to a hook in this session」で拒否される。
+- スレッドの PostToolUse から、`memory` の `memory_list` と `memory_read` を呼べた。`input` の `path` に `${tool_input.path}` と書くと、書いた直後のファイルを読み直せる。全文はトランスクリプトに残り、会話には入らない。
 - `get_project_settings` と `list_projects` は、スレッドから呼ぶと「only the project's channel session can call this tool」で拒否される。
 - フックの `input` に `${tool_response}` と書くと、直前の結果の全文が入る。確かめたのは手元の `claude -p` だけである。
 
@@ -49,6 +58,8 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - 実測: `get_project_settings` は、自分の ID を渡しても名前、説明、指示の全文を返す。アーカイブ済みなら「that project is paused」を返す。版と更新時刻は返さない。
 - 実測: プロジェクトを作るツールは、コーディネーターとスレッドのどちらにもない。
 - 実測: Bash から外へ `curl` を送れるかは、クラウド環境のネットワーク設定で変わる。`example.com` と `workers.dev` への送信は、実験用のプロジェクトでは 403 で止まり、別のプロジェクトのスレッドでは通った。
+
+- 実測: コーディネーターの Bash から、付いていないリポジトリへの push は 403 で断られる。公開リポジトリの読み取りは通る。`add_repo` ツールは無く、`update_project_settings` の `add_repo` で持ち主に足してもらう。
 
 ## プロジェクト間の送信
 
@@ -68,6 +79,8 @@ description: Claude Projects のコーディネーターやスレッドで動く
 ## 確かめていないこと
 
 - コーディネーターのフックから、カスタムコネクターのツールを呼べるか。
+- リポジトリをプロジェクトに付けた後、動いているコーディネーターから push できるか。
+- 本物の利用上限で止まったクラウドのスレッドで、StopFailure のフックが終わりまで動くか。
 - 指示欄に書いた許可を、auto mode の自動判定が持ち主の許可として扱うか。[公式の説明](https://web.archive.org/web/20261224162104/https://code.claude.com/docs/en/auto-mode-config) では、`CLAUDE.md` に書いた許可も数えられないことがある。
 - Claude Duet でプラグインのフックが動くか。公式のヘルプ「Get started with Claude Duet」には、プラグインに対応するとだけ書かれている。
 - 持ち主の最後の発言から 10 分を過ぎた状態で、取り直した `session_id` なら必ず届くか。
