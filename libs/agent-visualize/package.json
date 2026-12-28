@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/agent-visualize",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turns short files that an AI agent writes into pages people read: documentation sites from Markdown or from the skills of npm packages, slide decks with speaker notes, infographics as SVG or PDF, and cards to judge by swiping.",
   "keywords": [
     "agent-skills",
