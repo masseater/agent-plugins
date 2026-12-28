@@ -28,7 +28,7 @@ Claude Code のプラグインではフックやスキルの配置がツール�
 
 Vite の設定ファイルや `bin/` のように Node.js が直接読むコードから使う処理は、UI を巻き込まない `*.server.ts` から公開する。`index.ts` が UI や `import.meta.env` を読み込むからといって、入口を飛ばしてモジュール内部のファイルを直接 import しない。
 
-スタイルは Tailwind v4 のユーティリティで書く。生の CSS は keyframes、複雑なセレクタ、外部部品の上書きに限り、使うモジュールの中に置く。
+画面の見た目の決め方は <skill:mstyle#build-ui> に従う。
 
 ## 列挙で合わせない
 

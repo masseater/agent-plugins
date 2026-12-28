@@ -71,7 +71,7 @@ Claude のスキル、フック、Mod、エージェント、ルールは、特�
 
 公開ライブラリは ecosystems に置き、パッケージ境界は次の 3 段階の優先順位で決める（詳細は [`published-packages`](published-packages.md) を参照）。2 つ以上のプラグインで共有するコードのうち、フックの入出力、プラグインの定義、会話の履歴に関わるものは `agent-effect-plugins` に、それ以外はその処理の領域を持つライブラリに置く。
 
-1. 実行環境と必須 peer 依存の集合で分ける。Node.js・Cloudflare Workers・React・Tauri・`bin` CLI・リンターのエンジンとプリセットは、パッケージ数が増えても必ず別パッケージに分ける。
+1. 実行環境と必須 peer 依存の集合で分ける。Node.js・Cloudflare Workers・Tauri・`bin` CLI・リンターのエンジンとプリセットは、パッケージ数が増えても必ず別パッケージに分ける。
 2. 凝集度と更新周期で分ける。実行環境と peer 依存が同じでも、目的と更新タイミングが異なれば分ける。一部のサブパス専用の重い依存は `optional: true` の peer 依存と動的 `import()` に分離する。
 3. 1 と 2 をともに満たすモジュール群だけを単一パッケージの `exports` サブパスにまとめる。
 
