@@ -11,6 +11,11 @@
       "description": "アート作品の設計を、参考から核の概念を抜き出し、複数案を探り、確定し、参照用の図を作り、チェックする流れで進める。画像は ChatGPT で生成する"
     },
     {
+      "name": "artifact-share",
+      "source": "./plugins/artifact-share",
+      "description": "AI が作ったページを自分の artifact-host の固定 URL で共有し、コメント、回答、承認をセッションに戻す"
+    },
+    {
       "name": "cc-jev-pruner",
       "source": "./plugins/cc-jev-pruner",
       "description": "判定モデルで要らないツール呼び出しと長い Bash 出力を削り、Claude のコンテキストを小さく保つフックと jevgrep MCP サーバー"

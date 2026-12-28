@@ -35,11 +35,15 @@ allowBuilds:
   '@anthropic-ai/claude-code': true
   onnxruntime-node: false
   protobufjs: false
+  tesseract.js: false
   tree-sitter-go: false
   tree-sitter-python: false
   tree-sitter-rust: false
+  workerd: true
 allowUnusedPatches: true
 patchedDependencies:
+  '@alchemy.run/cloudflare@2.0.0-beta.88': patches/-alchemy.run__cloudflare-2.0.0-beta.88.patch
+  alchemy@2.0.0-beta.88: patches/alchemy-2.0.0-beta.88.patch
   effect@^4.2.2: patches/effect.patch
 registry: https://npm.flatt.tech/
 PNPM_WORKSPACE
