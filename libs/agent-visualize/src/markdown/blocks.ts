@@ -68,9 +68,6 @@ const languageOf = (lang: string): Option.Option<string> =>
   Option.liftPredicate(lang, (value) => value !== "");
 
 export const CodeBlock = (lang: string, code: string): Html => {
-  if (lang === "mermaid") {
-    return el("div", { class: "figure" }, el("pre", { class: "mermaid" }, code));
-  }
   const language = languageOf(lang);
   const label = Option.match(language, {
     onNone: () => EMPTY,

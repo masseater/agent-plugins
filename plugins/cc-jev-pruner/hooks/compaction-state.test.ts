@@ -4,7 +4,7 @@ import { fitState } from "./compaction-state.js";
 import { FIT, message, transcript } from "./compaction.test.kit.js";
 import { jsonText } from "./index.js";
 import { runTest } from "./output.test.kit.js";
-import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Effect, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-state-test.tight */

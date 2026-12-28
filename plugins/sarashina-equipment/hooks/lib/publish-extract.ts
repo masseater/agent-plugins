@@ -1,4 +1,4 @@
-import { launchesIn } from "@r_masseater/dravonel";
+import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
 /** @hime5 sarashina-equipment.hooks.lib.publish-extract.extracted-publish */

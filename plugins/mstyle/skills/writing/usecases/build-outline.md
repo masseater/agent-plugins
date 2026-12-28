@@ -71,19 +71,19 @@ LLM の仕組みを説明する例を示す。
 
 ## 出典
 
-- <https://web.archive.org/web/20261207002450/https://doi.org/10.1016/S0022-5371(72)80006-4>
-- <https://web.archive.org/web/20261117002431/https://psycnet.apa.org/doi/10.1037/h0046669>
-- <https://web.archive.org/web/20261207002455/https://linkinghub.elsevier.com/retrieve/pii/S0022537174800034>
-- <https://web.archive.org/web/20261123105711/https://doi.org/10.1017/S0140525X01003922>
-- <https://web.archive.org/web/20261207002448/https://link.springer.com/article/10.1007/s10648-019-09465-5>
-- <https://web.archive.org/web/20261202085946/https://psycnet.apa.org/doi/10.1037/0033-2909.116.1.75>
-- <https://web.archive.org/web/20260807214155/https://pubmed.ncbi.nlm.nih.gov/19619181>
-- <https://web.archive.org/web/20261029114736/https://learninglab.uchicago.edu/Pre-Testing_files/RichlandKornellKao.pdf>
-- <https://web.archive.org/web/20250711114429/https://tecfa.unige.ch/themes/sa2/act-app-dos2-fic-andragog.htm>
-- <https://web.archive.org/web/20261207002712/https://www.instructionaldesign.org/theories/elaboration-theory/>
-- <https://web.archive.org/web/20260809104700/https://www.cambridge.org/core/books/abs/multimedia-learning/pretraining-principle/01791D57F5D4164251269E6DF56A8BF1>
-- <https://web.archive.org/web/20261207002445/https://link.springer.com/article/10.1007/s10648-014-9249-3>
-- <https://web.archive.org/web/20261207002505/https://doi.org/10.1207/s15516709cog0702_3>
-- <https://web.archive.org/web/20261207002608/https://link.springer.com/article/10.3758/s13423-020-01853-1>
-- <https://web.archive.org/web/20261207002544/https://link.springer.com/article/10.1007/s10648-021-09656-z>
-- <https://web.archive.org/web/20261122203712/https://psycnet.apa.org/doi/10.1037/0022-3514.41.5.847>
+- <https://doi.org/10.1016/S0022-5371(72)80006-4>
+- <https://psycnet.apa.org/doi/10.1037/h0046669>
+- <https://linkinghub.elsevier.com/retrieve/pii/S0022537174800034>
+- <https://doi.org/10.1017/S0140525X01003922>
+- <https://link.springer.com/article/10.1007/s10648-019-09465-5>
+- <https://psycnet.apa.org/doi/10.1037/0033-2909.116.1.75>
+- <https://pubmed.ncbi.nlm.nih.gov/19619181>
+- <https://learninglab.uchicago.edu/Pre-Testing_files/RichlandKornellKao.pdf>
+- <https://tecfa.unige.ch/themes/sa2/act-app-dos2-fic-andragog.htm>
+- <https://www.instructionaldesign.org/theories/elaboration-theory/>
+- <https://www.cambridge.org/core/books/abs/multimedia-learning/pretraining-principle/01791D57F5D4164251269E6DF56A8BF1>
+- <https://link.springer.com/article/10.1007/s10648-014-9249-3>
+- <https://doi.org/10.1207/s15516709cog0702_3>
+- <https://link.springer.com/article/10.3758/s13423-020-01853-1>
+- <https://link.springer.com/article/10.1007/s10648-021-09656-z>
+- <https://psycnet.apa.org/doi/10.1037/0022-3514.41.5.847>

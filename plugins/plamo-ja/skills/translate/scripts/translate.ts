@@ -14,11 +14,15 @@ import {
 import { Argument, Command, Flag } from "effect/cli";
 import { Digest } from "effect/crypto";
 
-import { serverCommand, settingsIn } from "#/hooks/lib/config.ts";
-import type { Settings } from "#/hooks/lib/config.ts";
-import { renderLines, splitLines } from "#/hooks/lib/render.ts";
-import { ensureServer } from "#/hooks/lib/server.ts";
-import { translateSources } from "#/hooks/lib/translator.ts";
+import {
+  ensureServer,
+  renderLines,
+  serverCommand,
+  settingsIn,
+  splitLines,
+  translateSources,
+} from "#/hooks/index.ts";
+import type { Settings } from "#/hooks/index.ts";
 
 /** @hime5 plamo-ja.translate.translate.version */
 const VERSION = "0.0.0";

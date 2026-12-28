@@ -47,7 +47,7 @@ export default outline({
 agent-visualize pages outline.ts dist
 ```
 
-Pages are GitHub Flavored Markdown with `> [!NOTE]` callouts and `mermaid` code blocks. The build fails when a page is missing, when a link points at a page or a heading that is not there, or when a code block names no language that can be colored.
+Pages are GitHub Flavored Markdown with `> [!NOTE]` callouts. Show a figure as an SVG image, because a `mermaid` code block fails the build. The build fails when a page is missing, when a link points at a page or a heading that is not there, or when a code block names no language that can be colored.
 
 ## Build a site of agent skills
 

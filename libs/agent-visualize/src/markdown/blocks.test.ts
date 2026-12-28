@@ -18,10 +18,4 @@ describe("CodeBlock", () => {
       '<div class="code"><span class="code-lang">fumx</span><pre><code class="language-fumx">a &lt; b</code></pre></div>',
     );
   });
-
-  it("keeps a mermaid block for the browser to draw", () => {
-    expect(CodeBlock("mermaid", "graph TD; a-->b").html).toBe(
-      '<div class="figure"><pre class="mermaid">graph TD; a--&gt;b</pre></div>',
-    );
-  });
 });

@@ -5,7 +5,9 @@
 /check-worker-startup
 /configure-msch-workspace
 /define-language
+/fit-conversation-history
 /fix-msch-findings
+/install-plugin-dependencies
 /pnpm-@r_masseater+agent-effect-plugins-generate-plugin-files
 /pnpm-@r_masseater+agent-effect-plugins-libs+agent-effect-plugins-generate-plugin-files
 /pnpm-@r_masseater+agent-effect-plugins-libs+agent-effect-plugins-write-plugin-hooks

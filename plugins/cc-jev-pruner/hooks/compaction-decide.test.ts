@@ -5,7 +5,7 @@ import { batchCalls, decideCall } from "./compaction-options.js";
 import type { CallAnswer, CallDecision } from "./compaction-options.js";
 import type { Message, ToolCall } from "./compaction-types.js";
 import { call, result, transcript } from "./compaction.test.kit.js";
-import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-decide-test.none */

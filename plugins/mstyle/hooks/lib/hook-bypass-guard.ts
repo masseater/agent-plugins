@@ -1,5 +1,5 @@
 import { deny } from "@r_masseater/agent-effect-plugins";
-import { launchesIn } from "@r_masseater/dravonel";
+import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import { checkCommand } from "block-no-verify";
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 

@@ -1869,7 +1869,7 @@ function isFinite(annotations) {
 }
 const finite = appendChecks(number, [isFinite()]);
 const numberToJson = new Link(new Union$1([finite, nonFiniteLiterals]), new Transformation(Number$3(), transform$1((n) => globalThis.Number.isFinite(n) ? n : globalThis.String(n))));
-function isPattern(regExp, annotations) {
+function isPattern$1(regExp, annotations) {
 	const copy = new globalThis.RegExp(regExp);
 	const payload = {
 		source: copy.source,
@@ -2219,7 +2219,7 @@ const parameterFromString = applyToSelfOrLastLinkEncodingIdempotent((ast) => {
 const isStringFiniteRegExp = new globalThis.RegExp(`^${FINITE_PATTERN}$`);
 const isStringNumberRegExp = new globalThis.RegExp(`^(?:${FINITE_PATTERN}|Infinity|-Infinity|NaN)$`);
 function isStringFinite(annotations) {
-	return isPattern(isStringFiniteRegExp, {
+	return isPattern$1(isStringFiniteRegExp, {
 		expected: "a string representing a finite number",
 		representation: {
 			id: "effect/schema/isStringFinite",
@@ -2782,6 +2782,7 @@ const isCodecArrayFromSingleLink = (link) => link.transformation === arrayFromSi
 const toCodecStringTreeAST = makeCodecDerivation((ast, recur) => toCodecStringTreeASTStep(ast, recur, (ast) => {
 	throw new globalThis.Error("Missing structural codec for StringTree", { cause: ast });
 }), { stopAt: isCodecArrayFromSingleLink });
+const escape = (string) => string.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&");
 const lambda = (f) => f;
 const SchemaErrorTypeId = "~effect/Schema/SchemaError";
 const TypeId$5 = TypeId$6;
@@ -2963,6 +2964,56 @@ const makeFilter = makeFilter$1;
 function makeFilterByPredicate(predicate, annotations) {
 	return new Filter((input, _, options) => fromBoolean(predicate(input), input, options), annotations);
 }
+function isPattern(regExp, annotations) {
+	const source = regExp.source;
+	const flags = regExp.flags;
+	const canExport = /^[dg]*uy?$/.test(flags);
+	return isPattern$1(regExp, {
+		toJsonSchema: () => canExport ? { pattern: flags.endsWith("y") ? `^(?:${source})` : source } : [{}, true],
+		...annotations
+	});
+}
+function literalToJsonSchema(literal, original, pattern) {
+	if (literal.length === 0) return original.length === 0 ? {} : [{}, true];
+	const constraint = { pattern: new globalThis.RegExp(pattern).source };
+	return literal === original ? constraint : [constraint, true];
+}
+function isStartingWith(startsWith, annotations) {
+	const formatted = JSON.stringify(startsWith);
+	const regExp = new globalThis.RegExp(`^${escape(startsWith)}`);
+	const jsonSchemaLiteral = startsWith.replace(/[\uD800-\uDBFF]$/, "");
+	return makeFilterByPredicate((s) => s.startsWith(startsWith), {
+		expected: `a string starting with ${formatted}`,
+		representation: {
+			id: "effect/schema/isStartingWith",
+			payload: { startsWith }
+		},
+		toJsonSchema: () => literalToJsonSchema(jsonSchemaLiteral, startsWith, `^${escape(jsonSchemaLiteral)}`),
+		arbitraryConstraint: { patterns: [{
+			source: regExp.source,
+			flags: regExp.flags
+		}] },
+		...annotations
+	});
+}
+function isEndingWith(endsWith, annotations) {
+	const formatted = JSON.stringify(endsWith);
+	const regExp = new globalThis.RegExp(`${escape(endsWith)}$`);
+	const jsonSchemaLiteral = endsWith.replace(/^[\uDC00-\uDFFF]/, "");
+	return makeFilterByPredicate((s) => s.endsWith(endsWith), {
+		expected: `a string ending with ${formatted}`,
+		representation: {
+			id: "effect/schema/isEndingWith",
+			payload: { endsWith }
+		},
+		toJsonSchema: () => literalToJsonSchema(jsonSchemaLiteral, endsWith, `${escape(jsonSchemaLiteral)}$`),
+		arbitraryConstraint: { patterns: [{
+			source: regExp.source,
+			flags: regExp.flags
+		}] },
+		...annotations
+	});
+}
 const Finite = makeSchema(finite);
 function makeIsBetween(deriveOptions) {
 	const greaterThanOrEqualTo = isGreaterThanOrEqualTo$1(deriveOptions.order);
@@ -3049,6 +3100,27 @@ function makeIsMinLength(minLength, minCodePoints, annotations) {
 }
 function isNonEmpty(annotations) {
 	return makeIsMinLength(1, 1, annotations);
+}
+function isMaxLength(maxLength, annotations) {
+	maxLength = normalizeCardinality(maxLength);
+	return new Filter((input, _, options) => fromBoolean(input.length <= maxLength, input, options), {
+		expected: `a value with a length of at most ${maxLength}`,
+		representation: {
+			id: "effect/schema/isMaxLength",
+			payload: { maxLength }
+		},
+		toJsonSchema: ({ type }) => type === "string" ? maxLength === 0 ? { maxLength } : [{ maxLength }, true] : type === "array" ? { maxItems: maxLength } : type === void 0 ? [{
+			maxLength,
+			maxItems: maxLength
+		}, true] : [{}, true],
+		[STRUCTURAL_ANNOTATION_KEY]: true,
+		arbitraryConstraint: { maxLength },
+		...annotations
+	});
+}
+function normalizeCardinality(value) {
+	if (!globalThis.Number.isFinite(value)) throw new globalThis.RangeError(`Expected a finite number, got ${value}`);
+	return Math.max(0, Math.floor(value));
 }
 const NonEmptyString$1 = String$2.check(isNonEmpty());
 const getErrorOptionsKey = (options) => (options?.includeStack === true ? 1 : 0) | (options?.excludeCause === true ? 2 : 0);
@@ -4708,4 +4780,4 @@ const layerSql = (options = {}) => effect(KeyValueStore)(gen(function* () {
 		})), map$4((rows) => rows.map((row) => row.id)))
 	});
 }));
-export { is as $, Error$1 as A, round as At, Struct as B, orElse as C, toLowerCase as Ct, Boolean$1 as D, isLessThan as Dt, ArraySchema as E, isGreaterThan as Et, NonEmptyArray as F, Unknown as G, TrueLiterals as H, NullOr as I, decodeUnknownEffect as J, check as K, Record$1 as L, Finite as M, Clock as Mt, Literal as N, monotonicTimeNanos as Nt, BooleanLiterals as O, max as Ot, Literals$1 as P, fromJsonString as Q, String$2 as R, option as S, takeRight as St, withDefault as T, trimStart as Tt, UndefinedOr as U, TaggedError as V, Union as W, encodeEffect as X, decodeUnknownOption as Y, encodeUnknownOption as Z, Record as _, replaceAll as _t, make$1 as a, toCodecStringTree as at, all as b, startsWith as bt, makeCompilerSqlite as c, codePointAt as ct, layer as d, indexOf as dt, isBetween as et, Array$1 as f, isEmpty as ft, NonEmptyString as g, replace as gt, Literals as h, padStart as ht, SqlClient as i, tag as it, FalseLiterals as j, sumAll as jt, Defect as k, multiply as kt, SqlError as l, endsWith as lt, Int as m, length as mt, layerSql as n, optional as nt, makeSqliteAcquirers as o, encode as ot, Boolean as p, isNonEmpty$1 as pt, decodeEffect as q, SafeIntegers as r, optionalKey as rt, defaultTransforms as s, make$9 as st, KeyValueStore as t, makeFilter as tt, classifySqliteError as u, includes as ut, String$1 as v, slice as vt, schema as w, trim as wt, map as x, takeLeft as xt, URL$1 as y, split$1 as yt, StringFromUriComponent as z };
+export { is as $, Error$1 as A, isGreaterThan as At, Struct as B, orElse as C, split$1 as Ct, Boolean$1 as D, toLowerCase as Dt, ArraySchema as E, takeRight as Et, NonEmptyArray as F, sumAll as Ft, Unknown as G, TrueLiterals as H, NullOr as I, Clock as It, decodeUnknownEffect as J, check as K, Record$1 as L, monotonicTimeNanos as Lt, Finite as M, max as Mt, Literal as N, multiply as Nt, BooleanLiterals as O, trim as Ot, Literals$1 as P, round as Pt, fromJsonString as Q, String$2 as R, option as S, slice as St, withDefault as T, takeLeft as Tt, UndefinedOr as U, TaggedError as V, Union as W, encodeEffect as X, decodeUnknownOption as Y, encodeUnknownOption as Z, Record as _, isNonEmpty$1 as _t, make$1 as a, makeFilter as at, all as b, replace as bt, makeCompilerSqlite as c, tag as ct, layer as d, make$9 as dt, isBetween as et, Array$1 as f, codePointAt as ft, NonEmptyString as g, isEmpty as gt, Literals as h, indexOf as ht, SqlClient as i, isStartingWith as it, FalseLiterals as j, isLessThan as jt, Defect as k, trimStart as kt, SqlError as l, toCodecStringTree as lt, Int as m, includes as mt, layerSql as n, isMaxLength as nt, makeSqliteAcquirers as o, optional as ot, Boolean as p, endsWith as pt, decodeEffect as q, SafeIntegers as r, isPattern as rt, defaultTransforms as s, optionalKey as st, KeyValueStore as t, isEndingWith as tt, classifySqliteError as u, encode as ut, String$1 as v, length as vt, schema as w, startsWith as wt, map as x, replaceAll as xt, URL$1 as y, padStart as yt, StringFromUriComponent as z };

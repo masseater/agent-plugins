@@ -55,7 +55,7 @@ const FIGURE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".svelte",
 ]);
 /** @hime5 cogload.hooks.skill-first.slides-build */
-const SLIDES_BUILD = "@r_masseater/calduren slides";
+const SLIDES_BUILD = "@r_masseater/agent-visualize slides";
 /** @hime5 cogload.hooks.skill-first.lp-check */
 const LP_CHECK = "landing-page/scripts/check-lp.ts";
 const matchesExtension =

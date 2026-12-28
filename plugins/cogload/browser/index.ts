@@ -2,19 +2,19 @@ import { createRequire } from "node:module";
 
 import { Config, Effect, FileSystem, Option, Path, Predicate, Schema } from "effect";
 
-/** @hime5 cogload.landing-page.browser.viewport */
+/** @hime5 cogload.browser.viewport */
 export interface Viewport {
   readonly width: number;
   readonly height: number;
 }
 
-/** @hime5 cogload.landing-page.browser.eval-child-node */
+/** @hime5 cogload.browser.eval-child-node */
 export interface EvalChildNode {
   readonly nodeType: number;
   readonly textContent: string | null;
 }
 
-/** @hime5 cogload.landing-page.browser.eval-rect */
+/** @hime5 cogload.browser.eval-rect */
 export interface EvalRect {
   readonly top: number;
   readonly bottom: number;
@@ -22,7 +22,7 @@ export interface EvalRect {
   readonly height: number;
 }
 
-/** @hime5 cogload.landing-page.browser.eval-computed-style */
+/** @hime5 cogload.browser.eval-computed-style */
 export interface EvalComputedStyle {
   readonly display: string;
   readonly visibility: string;
@@ -42,7 +42,7 @@ export interface EvalComputedStyle {
   readonly borderLeftColor: string;
 }
 
-/** @hime5 cogload.landing-page.browser.eval-element */
+/** @hime5 cogload.browser.eval-element */
 export interface EvalElement {
   readonly tagName: string;
   readonly id: string;
@@ -64,7 +64,7 @@ export interface EvalElement {
   };
 }
 
-/** @hime5 cogload.landing-page.browser.browser-locator */
+/** @hime5 cogload.browser.browser-locator */
 export interface BrowserLocator {
   readonly evaluate: <Result, Arg>(
     fn: (element: EvalElement, arg: Arg) => Result,
@@ -72,7 +72,7 @@ export interface BrowserLocator {
   ) => Promise<Result>;
 }
 
-/** @hime5 cogload.landing-page.browser.browser-page */
+/** @hime5 cogload.browser.browser-page */
 export interface BrowserPage {
   readonly goto: (url: string, options: { readonly waitUntil: "networkidle" }) => Promise<unknown>;
   readonly evaluate: (expression: string) => Promise<unknown>;
@@ -84,23 +84,23 @@ export interface BrowserPage {
   }) => Promise<unknown>;
 }
 
-/** @hime5 cogload.landing-page.browser.browser */
+/** @hime5 cogload.browser.browser */
 interface Browser {
   readonly newPage: (options: { readonly viewport?: Viewport }) => Promise<BrowserPage>;
   readonly close: () => Promise<void>;
 }
 
-/** @hime5 cogload.landing-page.browser.launch-options */
+/** @hime5 cogload.browser.launch-options */
 interface LaunchOptions {
   readonly executablePath?: string;
 }
 
-/** @hime5 cogload.landing-page.browser.playwright */
+/** @hime5 cogload.browser.playwright */
 interface Playwright {
   readonly chromium: { readonly launch: (options: LaunchOptions) => Promise<Browser> };
 }
 
-/** @hime5 cogload.landing-page.browser.browsers-path */
+/** @hime5 cogload.browser.browsers-path */
 const browsersPath = Config.option(Config.String("PLAYWRIGHT_BROWSERS_PATH"));
 
 const taggedError = Schema.TaggedError;

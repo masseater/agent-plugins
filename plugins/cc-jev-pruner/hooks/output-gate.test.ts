@@ -18,7 +18,7 @@ import {
   scoringAll,
   trim,
 } from "./output.test.kit.js";
-import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import {
   Array as Arr,
   Effect,

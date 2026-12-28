@@ -1,7 +1,7 @@
 import { n as __exportAll, r as __toESM, t as __commonJSMin } from "./rolldown-runtime.js";
 import { $i as get$1, Bi as dedupe, Bt as tap, Ca as some$1, Co as toArray, Cs as isString, Da as take, Do as flip, Ea as tailNonEmpty, Es as isUndefined, F as flatMap, Fa as getSuccess, Gi as every$1, Ha as succeed$1, Hi as dropWhile, Ht as tapError, It as succeed, Ja as Service, Ji as findFirstIndex, K as gen, Ki as filter$1, Kt as transposeOption, L as fn, La as isResult, Mo as mapInput, Mt as scoped, N as filter$2, Na as fail, Oa as takeWhile, Os as not, P as filterOrFail, Ps as pipeArguments, Qi as fromIterable, Ra as isSuccess, Ri as chunksOf, Rt as suspend, So as some, St as reduce$1, T as die, Ta as sortWith, Ts as isTruthy, Ua as try_, Vi as drop, W as fromOption, Xi as flatMap$2, Ys as dual, Zi as flatten, Zs as identity, _a as matchRight, _t as provide, ao as exists, b as catchTag, ba as range, bn as effect, bo as none, ca as isReadonlyArrayNonEmpty, co as flatMap$1, da as lastNonEmpty, do as fromUndefinedOr, ds as isBoolean, ea as getSomes, ec as pipe, fo as getOrElse, ga as matchLeft, go as liftPredicate, gs as isNotUndefined, gt as promise, ho as isSome, ht as orElseSucceed, ia as isArray, io as contains$1, js as ownEnumerableKeys, ka as zip, la as join, lo as flatMapNullishOr, ma as mapAccum, mo as isNone, mt as orDie, na as head, oo as filter, pa as map$2, pt as option, q as ignore, qa as Reference, qi as findFirst, ra as headNonEmpty, ro as all$1, rt as mapError, sa as isReadonlyArrayEmpty, so as firstSomeOf, ta as groupBy, tt as map, ua as last, uo as fromNullishOr, us as hasProperty, vo as map$1, wo as Number$1, xa as reduce, xi as encode, xo as orElse$2, yo as match, z as forEach, zi as contains, zo as PipeInspectableProto, zt as sync } from "./PlatformError.js";
 import { A as formatIso, B as map$3, E as error, F as get$2, H as set, L as isEmptyRecord, M as now, P as filter$3, R as keys, S as Stdio, U as toEntries, V as remove, W as values, _ as isParam, f as make$1, g as argumentKind, h as String$2, p as provide$1, r as make$2, s as ChildProcessSpawner, v as variadic$1 } from "./ChildProcess.js";
-import { $ as fromJsonString, At as trimEnd$1, C as option$1, Ct as split, D as ArraySchema, Dt as toLowerCase, E as withDefault, F as Literals, Ft as max, G as Union, H as TaggedError, I as NonEmptyArray, J as decodeEffect, K as Unknown, L as NullOr, Mt as clamp, N as Finite, Nt as isGreaterThan, O as Boolean$1, Ot as toUpperCase, P as Literal, Pt as isLessThan, R as Record, S as map$4, St as slice, Tt as takeLeft, V as Struct, X as decodeUnknownOption, Y as decodeUnknownEffect, Z as encodeEffect, _t as lastIndexOf, a as SqlClient, at as optionalKey, bt as replace, ct as withDecodingDefaultKey, dt as codePointAt, et as is, ft as endsWith, gt as isNonEmpty, ht as isEmpty, it as optional, jt as trimStart, kt as trim, mt as indexOf, nt as makeFilter, pt as includes, q as check, r as toSchemaStore, rt as mutable, t as KeyValueStore, vt as length, wt as startsWith, xt as replaceAll, y as String$4, yt as padStart, z as String$3 } from "./KeyValueStore.js";
+import { $ as fromJsonString, C as option$1, Ct as padStart, D as ArraySchema, Dt as split, E as withDefault, Et as slice, F as Literals, Ft as trimStart, G as Union, H as TaggedError, I as NonEmptyArray, It as clamp, J as decodeEffect, K as Unknown, L as NullOr, Lt as isGreaterThan, Mt as toUpperCase, N as Finite, Nt as trim, O as Boolean$1, Ot as startsWith, P as Literal, Pt as trimEnd$1, R as Record, Rt as isLessThan, S as map$4, St as length, Tt as replaceAll, V as Struct, X as decodeUnknownOption, Y as decodeUnknownEffect, Z as encodeEffect, _t as includes, a as SqlClient, at as isStartingWith, bt as isNonEmpty, ct as optional, et as is, ft as withDecodingDefaultKey, gt as endsWith, ht as codePointAt, it as isPattern, jt as toLowerCase, kt as takeLeft, lt as optionalKey, nt as isEndingWith, ot as makeFilter, q as check, r as toSchemaStore, rt as isMaxLength, st as mutable, t as KeyValueStore, vt as indexOf, wt as replace, xt as lastIndexOf, y as String$4, yt as isEmpty, z as String$3, zt as max } from "./KeyValueStore.js";
 import { c as textOf$2, l as withoutLeadingNewline, n as localStore, o as attributeOf, s as baseName$4 } from "./local-state-dda0a95d.js";
 import { L as make$3, S as run, h as make$4, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
 import { i as Path } from "./NodePath.js";
@@ -155,16 +155,6 @@ const findAll = (options) => {
 };
 const String$1 = (name) => String$2(argumentKind, name);
 const variadic = dual((args) => isParam(args[0]), (self, options) => variadic$1(self, options));
-const deny = (reason) => ({ hookSpecificOutput: {
-	hookEventName: "PreToolUse",
-	permissionDecision: "deny",
-	permissionDecisionReason: reason
-} });
-const addContext = (event, text) => ({ hookSpecificOutput: {
-	hookEventName: event,
-	additionalContext: text
-} });
-const defineHook = (hook) => hook;
 const baseFields = {
 	session_id: String$3,
 	transcript_path: String$3,
@@ -273,7 +263,7 @@ const ElicitationAction = Literals([
 const ElicitationMode = Literals(["form", "url"]);
 const JsonObject$1 = Record(String$3, Unknown);
 const CompactTrigger = Literals(["manual", "auto"]);
-const OptionalString$5 = optionalKey(String$3);
+const OptionalString$3 = optionalKey(String$3);
 const OptionalFinite$1 = optionalKey(Finite);
 const event = (name, fields) => Struct({
 	...baseFields,
@@ -291,8 +281,8 @@ const PromptSource = Literals([
 ]).pipe(optionalKey);
 const PromptAttachments = Struct({
 	type: Literals(["image", "document"]),
-	media_type: OptionalString$5,
-	file_path: OptionalString$5
+	media_type: OptionalString$3,
+	file_path: OptionalString$3
 }).pipe(ArraySchema, optionalKey);
 const BatchedToolCall = Struct({
 	tool_name: String$3,
@@ -323,7 +313,7 @@ const modelSwitch = {
 };
 const stopping = {
 	stop_hook_active: Boolean$1,
-	last_assistant_message: OptionalString$5,
+	last_assistant_message: OptionalString$3,
 	background_tasks: BackgroundTaskSummary.pipe(ArraySchema, optionalKey),
 	session_crons: SessionCronSummary.pipe(ArraySchema, optionalKey)
 };
@@ -334,9 +324,9 @@ const subagent = {
 const task = {
 	task_id: String$3,
 	task_subject: String$3,
-	task_description: OptionalString$5,
-	teammate_name: OptionalString$5,
-	team_name: OptionalString$5
+	task_description: OptionalString$3,
+	teammate_name: OptionalString$3,
+	team_name: OptionalString$3
 };
 const subagentStart = Struct({
 	...baseFields,
@@ -366,20 +356,20 @@ const HookInputs = {
 	PostToolBatch: event("PostToolBatch", { tool_calls: ArraySchema(BatchedToolCall) }),
 	Notification: event("Notification", {
 		message: String$3,
-		title: OptionalString$5,
+		title: OptionalString$3,
 		notification_type: String$3
 	}),
 	UserPromptSubmit: event("UserPromptSubmit", {
 		prompt: String$3,
 		source: PromptSource,
-		session_title: OptionalString$5,
+		session_title: OptionalString$3,
 		attachments: PromptAttachments
 	}),
 	UserPromptExpansion: event("UserPromptExpansion", {
 		expansion_type: Literals(["slash_command", "mcp_prompt"]),
 		command_name: String$3,
 		command_args: String$3,
-		command_source: OptionalString$5,
+		command_source: OptionalString$3,
 		prompt: String$3
 	}),
 	SessionStart: event("SessionStart", {
@@ -390,7 +380,7 @@ const HookInputs = {
 			"compact",
 			"fork"
 		]),
-		session_title: OptionalString$5,
+		session_title: OptionalString$3,
 		seconds_since_last_response: OptionalFinite$1,
 		context_tokens: OptionalFinite$1,
 		prompt_cache_likely_expired: optionalKey(Boolean$1),
@@ -420,8 +410,8 @@ const HookInputs = {
 			"max_output_tokens",
 			"cloud_credential_error"
 		]),
-		error_details: OptionalString$5,
-		last_assistant_message: OptionalString$5
+		error_details: OptionalString$3,
+		last_assistant_message: OptionalString$3
 	}),
 	Interrupt: event("Interrupt", {
 		source: Literals([
@@ -486,13 +476,13 @@ const HookInputs = {
 		mcp_server_name: String$3,
 		message: String$3,
 		mode: ElicitationMode.pipe(optionalKey),
-		url: OptionalString$5,
-		elicitation_id: OptionalString$5,
+		url: OptionalString$3,
+		elicitation_id: OptionalString$3,
 		requested_schema: JsonObject$1.pipe(optionalKey)
 	}),
 	ElicitationResult: event("ElicitationResult", {
 		mcp_server_name: String$3,
-		elicitation_id: OptionalString$5,
+		elicitation_id: OptionalString$3,
 		mode: ElicitationMode.pipe(optionalKey),
 		action: ElicitationAction,
 		content: JsonObject$1.pipe(optionalKey)
@@ -505,7 +495,7 @@ const HookInputs = {
 			"policy_settings",
 			"skills"
 		]),
-		file_path: OptionalString$5
+		file_path: OptionalString$3
 	}),
 	WorktreeCreate: event("WorktreeCreate", { name: String$3 }),
 	WorktreeRemove: event("WorktreeRemove", { worktree_path: String$3 }),
@@ -525,8 +515,8 @@ const HookInputs = {
 			"compact"
 		]),
 		globs: String$3.pipe(ArraySchema, optionalKey),
-		trigger_file_path: OptionalString$5,
-		parent_file_path: OptionalString$5
+		trigger_file_path: OptionalString$3,
+		parent_file_path: OptionalString$3
 	}),
 	CwdChanged: event("CwdChanged", {
 		old_cwd: String$3,
@@ -556,7 +546,7 @@ const HookInputs = {
 		tool_input: SkillCommand,
 		tool_use_id: String$3,
 		command_name: String$3,
-		command_source: OptionalString$5,
+		command_source: OptionalString$3,
 		invoked_by: Literals([
 			"user",
 			"claude",
@@ -583,106 +573,6 @@ const matchesOf = (matcher) => {
 		onSome: (names) => (value) => contains(names, value)
 	});
 };
-const JsonObject = Record(String$3, Unknown);
-const PermissionDecision = Literals([
-	PERMISSION_DECISION.allow,
-	PERMISSION_DECISION.deny,
-	PERMISSION_DECISION.ask,
-	PERMISSION_DECISION.defer
-]);
-const specific = (name, fields) => Struct({
-	hookEventName: Literal(name),
-	...fields
-});
-const OptionalString$4 = optionalKey(String$3);
-const OptionalBoolean$2 = optionalKey(Boolean$1);
-const OptionalUnknown = optionalKey(Unknown);
-const OptionalObject = JsonObject.pipe(optionalKey);
-const AllowRequest = Struct({
-	behavior: Literal("allow"),
-	updatedInput: OptionalObject,
-	updatedPermissions: PermissionUpdate.pipe(ArraySchema, optionalKey)
-});
-const DenyRequest = Struct({
-	behavior: Literal("deny"),
-	message: OptionalString$4,
-	interrupt: OptionalBoolean$2
-});
-const context = { additionalContext: OptionalString$4 };
-const watch = { watchPaths: String$3.pipe(ArraySchema, optionalKey) };
-const elicitation = {
-	action: ElicitationAction.pipe(optionalKey),
-	content: OptionalObject
-};
-const OptionalDecision = PermissionDecision.pipe(optionalKey);
-const HookSpecificOutputs = {
-	PreToolUse: specific("PreToolUse", {
-		permissionDecision: OptionalDecision,
-		permissionDecisionReason: OptionalString$4,
-		updatedInput: OptionalObject,
-		...context
-	}),
-	PostToolUse: specific("PostToolUse", {
-		...context,
-		classifierContext: OptionalString$4,
-		updatedToolOutput: OptionalUnknown,
-		updatedMCPToolOutput: OptionalUnknown
-	}),
-	PostToolUseFailure: specific("PostToolUseFailure", context),
-	PostToolBatch: specific("PostToolBatch", context),
-	Notification: specific("Notification", context),
-	UserPromptSubmit: specific("UserPromptSubmit", {
-		...context,
-		sessionTitle: OptionalString$4,
-		suppressOriginalPrompt: OptionalBoolean$2
-	}),
-	UserPromptExpansion: specific("UserPromptExpansion", {
-		...context,
-		suppressOriginalPrompt: OptionalBoolean$2
-	}),
-	SessionStart: specific("SessionStart", {
-		...context,
-		...watch,
-		initialUserMessage: OptionalString$4,
-		sessionTitle: OptionalString$4,
-		reloadSkills: OptionalBoolean$2
-	}),
-	Setup: specific("Setup", context),
-	Stop: specific("Stop", context),
-	SubagentStart: specific("SubagentStart", context),
-	SubagentStop: specific("SubagentStop", context),
-	PreModelSwitch: specific("PreModelSwitch", {
-		permissionDecision: PermissionBehavior.pipe(optionalKey),
-		permissionDecisionReason: OptionalString$4
-	}),
-	PostModelSwitch: specific("PostModelSwitch", context),
-	PermissionRequest: specific("PermissionRequest", { decision: Union([AllowRequest, DenyRequest]) }),
-	PermissionDenied: specific("PermissionDenied", { retry: OptionalBoolean$2 }),
-	Elicitation: specific("Elicitation", elicitation),
-	ElicitationResult: specific("ElicitationResult", elicitation),
-	CwdChanged: specific("CwdChanged", watch),
-	FileChanged: specific("FileChanged", watch),
-	WorktreeCreate: specific("WorktreeCreate", { worktreePath: String$3 }),
-	MessageDisplay: specific("MessageDisplay", { displayContent: OptionalString$4 }),
-	PreSkillShellCommand: specific("PreSkillShellCommand", {
-		permissionDecision: OptionalDecision,
-		permissionDecisionReason: OptionalString$4,
-		updatedInput: OptionalObject
-	})
-};
-const commonFields = {
-	continue: OptionalBoolean$2,
-	suppressOutput: OptionalBoolean$2,
-	stopReason: OptionalString$4,
-	decision: Literals(["approve", "block"]).pipe(optionalKey),
-	systemMessage: OptionalString$4,
-	terminalSequence: OptionalString$4,
-	reason: OptionalString$4
-};
-const HookOutputSchema = Struct({
-	...commonFields,
-	hookSpecificOutput: Union(values(HookSpecificOutputs)).pipe(optionalKey)
-});
 const CommandHandler = Struct({
 	type: Literal("command"),
 	command: String$3,
@@ -716,66 +606,23 @@ const TOOL_EVENT = {
 	PostToolUse: "PostToolUse"
 };
 const TOOL_EVENTS = [TOOL_EVENT.PreToolUse, TOOL_EVENT.PostToolUse];
-const OptionalString$3 = optionalKey(String$3);
-const OptionalBoolean$1 = optionalKey(Boolean$1);
-const AntigravityToolCall = Struct({
-	id: String$3,
-	name: String$3,
-	args: Record(String$3, Unknown).pipe(optionalKey)
-});
-const AntigravityInputSchema = Struct({
-	hookEventName: String$3,
-	conversationId: OptionalString$3,
-	workspacePaths: String$3.pipe(ArraySchema, optionalKey),
-	transcriptPath: OptionalString$3,
-	artifactDirectoryPath: OptionalString$3,
-	modelName: OptionalString$3,
-	lastUserInput: OptionalString$3,
-	cwd: OptionalString$3,
-	toolCall: AntigravityToolCall.pipe(optionalKey),
-	stepIdx: optionalKey(Finite),
-	error: OptionalString$3,
-	invocationNum: optionalKey(Finite),
-	initialNumSteps: optionalKey(Finite),
-	executionNum: optionalKey(Finite),
-	terminationReason: OptionalString$3,
-	fullyIdle: OptionalBoolean$1,
-	continuationActive: OptionalBoolean$1
-});
-const EventCall$1 = Struct({ hookEventName: String$3 });
-const isAntigravityInput = is(EventCall$1);
-const MANIFEST_SCHEMA_URL = "https://antigravity.google/schemas/v1/plugin.json";
-const OptionalString$2 = optionalKey(String$3);
-const Author$1 = Struct({
-	name: OptionalString$2,
-	email: OptionalString$2,
-	url: OptionalString$2
+const MANIFEST_SCHEMA_URL$1 = "https://antigravity.google/schemas/v1/plugin.json";
+const OptionalString$2$1 = optionalKey(String$3);
+const Author$2 = Struct({
+	name: OptionalString$2$1,
+	email: OptionalString$2$1,
+	url: OptionalString$2$1
 });
 const AntigravityManifestSchema = Struct({
-	$schema: Literal(MANIFEST_SCHEMA_URL),
+	$schema: Literal(MANIFEST_SCHEMA_URL$1),
 	name: String$3,
-	description: OptionalString$2,
-	version: OptionalString$2,
-	author: Author$1.pipe(optionalKey),
-	homepage: OptionalString$2,
-	repository: OptionalString$2,
-	license: OptionalString$2,
+	description: OptionalString$2$1,
+	version: OptionalString$2$1,
+	author: Author$2.pipe(optionalKey),
+	homepage: OptionalString$2$1,
+	repository: OptionalString$2$1,
+	license: OptionalString$2$1,
 	keywords: String$3.pipe(ArraySchema, optionalKey)
-});
-const OptionalString$1 = optionalKey(String$3);
-const SystemStep = Struct({ systemMessage: Struct({ systemMessage: String$3 }) });
-const ErrorStep = Struct({ errorMessage: Struct({ userMessage: String$3 }) });
-const InjectSteps = Union([SystemStep, ErrorStep]).pipe(ArraySchema, optionalKey);
-const AntigravityOutputSchema = Struct({
-	injectSteps: InjectSteps,
-	terminationBehavior: Literals(["terminate", ""]).pipe(optionalKey),
-	decision: Literals([
-		PERMISSION_DECISION.allow,
-		PERMISSION_DECISION.deny,
-		PERMISSION_DECISION.ask,
-		PERMISSION_DECISION.continue
-	]).pipe(optionalKey),
-	reason: OptionalString$1
 });
 const MCP_PREFIX = "mcp__";
 const MCP_SEPARATOR = "__";
@@ -843,8 +690,733 @@ const claudeToolInputOf = (tool, args) => {
 		default: return args;
 	}
 };
-const USER_PROMPT_SUBMIT = "UserPromptSubmit";
+const MANIFEST_SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
+const Name = String$3.pipe(check(isMaxLength(64), isPattern(/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/u, { expected: "lowercase letters and digits joined by single hyphens or periods, because clients of Agent Plugins reject a plugin with any other name" })));
+const OptionalString$1$1 = optionalKey(String$3);
+const Author$1 = Struct({
+	name: OptionalString$1$1,
+	email: OptionalString$1$1,
+	url: OptionalString$1$1
+});
+const AgentPluginsManifestSchema = Struct({
+	$schema: Literal(MANIFEST_SCHEMA_URL),
+	name: Name,
+	description: OptionalString$1$1,
+	version: OptionalString$1$1,
+	author: Author$1.pipe(optionalKey),
+	homepage: OptionalString$1$1,
+	repository: OptionalString$1$1,
+	license: OptionalString$1$1,
+	keywords: String$3.pipe(ArraySchema, optionalKey)
+});
+const WIDTH = 100;
+const STEP$4 = 2;
+const AFTER_CLOSE = 1;
+const CLOSING = "]";
+const TRAILING_COMMA = ",";
+const START$1 = 0;
+const indentOf = (line) => length(line) - length(trimStart(line));
+const isPrimitiveAt = (indent) => (line) => indentOf(line) === indent && !endsWith("{")(line) && !endsWith("[")(line);
+const closeOf = (rest, indent) => findFirstIndex(rest, (line) => indentOf(line) === indent && startsWith(CLOSING)(trimStart(line)));
+const withoutTrailingComma = (item) => {
+	const trimmed = trim(item);
+	if (endsWith(TRAILING_COMMA)(trimmed)) return slice(START$1, trimmed.length - 1)(trimmed);
+	return trimmed;
+};
+const inlineOf = (head, rest, close) => {
+	const items = take(rest, close);
+	const itemIndent = indentOf(head) + STEP$4;
+	const closing = pipe(get$1(rest, close), map$1(trim), getOrElse(() => CLOSING));
+	const line = `${head}${pipe(items, map$2(withoutTrailingComma), join(", "))}${closing}`;
+	return liftPredicate(line, () => isReadonlyArrayNonEmpty(items) && pipe(items, every$1(isPrimitiveAt(itemIndent))) && length(line) <= WIDTH);
+};
+const collapsed = (lines) => matchLeft(lines, {
+	onEmpty: () => [],
+	onNonEmpty: (head, rest) => {
+		const inline = pipe(liftPredicate(head, endsWith("[")), flatMap$1(() => closeOf(rest, indentOf(head))), flatMap$1((close) => pipe(inlineOf(head, rest, close), map$1((line) => [line, ...collapsed(drop(rest, close + AFTER_CLOSE))]))));
+		return getOrElse(inline, () => [head, ...collapsed(rest)]);
+	}
+});
+const formatted$1 = (json) => pipe(split(json, "\n"), collapsed, join("\n"));
+const OptionalString$4 = optionalKey(String$3);
+const OptionalBoolean$2 = optionalKey(Boolean$1);
+const OptionalFinite = optionalKey(Finite);
+const DefaultValue = Union([
+	String$3,
+	Finite,
+	Boolean$1,
+	ArraySchema(String$3)
+]);
+const UserConfigOptionSchema = Struct({
+	type: Literals([
+		"string",
+		"number",
+		"boolean",
+		"directory",
+		"file"
+	]),
+	title: String$3,
+	description: String$3,
+	required: OptionalBoolean$2,
+	default: DefaultValue.pipe(optionalKey),
+	options: String$3.pipe(ArraySchema, optionalKey),
+	multiple: OptionalBoolean$2,
+	sensitive: OptionalBoolean$2,
+	min: OptionalFinite,
+	max: OptionalFinite
+});
+const Author = Struct({
+	name: String$3,
+	email: OptionalString$4,
+	url: OptionalString$4
+});
+const Dependency = Union([String$3, Struct({
+	name: String$3,
+	version: OptionalString$4,
+	marketplace: OptionalString$4
+})]);
+const manifestFields = {
+	author: Author.pipe(optionalKey),
+	homepage: OptionalString$4,
+	repository: OptionalString$4,
+	license: OptionalString$4,
+	keywords: String$3.pipe(ArraySchema, optionalKey),
+	types: OptionalString$4,
+	userConfig: Record(String$3, UserConfigOptionSchema).pipe(optionalKey),
+	mcpServers: Record(String$3, Unknown).pipe(optionalKey),
+	dependencies: Dependency.pipe(ArraySchema, optionalKey)
+};
+const ManifestFieldsSchema = Struct(manifestFields);
+const sharedFields = (manifest, { description, version }) => {
+	const { author, homepage, repository, license, keywords } = manifest ?? {};
+	return pipe({
+		description,
+		version,
+		author,
+		homepage,
+		repository,
+		license,
+		keywords
+	}, filter$3(isNotUndefined));
+};
+const PluginManifestSchema = Struct({
+	name: String$3,
+	description: OptionalString$4,
+	version: OptionalString$4,
+	...manifestFields,
+	hooks: OptionalString$4
+});
+const CommandHook = Struct({
+	type: Literal("command"),
+	command: String$3,
+	args: ArraySchema(String$3),
+	timeout: OptionalFinite,
+	async: optionalKey(Literal(true)),
+	onFailure: optionalKey(Literal("block"))
+});
+const HookGroupSchema = Struct({
+	matcher: OptionalString$4,
+	hooks: ArraySchema(CommandHook)
+});
+const HooksFileSchema = Struct({
+	modules: String$3.pipe(ArraySchema, optionalKey),
+	hooks: Record(String$3, ArraySchema(HookGroupSchema))
+});
+const MANIFEST_FILE$1 = "plugin.json";
+const encodeManifest$2 = encodeEffect(fromJsonString(AgentPluginsManifestSchema, { space: 2 }));
+const agentPluginsFiles = fn(function* agentPluginsFiles(plugin, { name, ...described }) {
+	const manifest = yield* encodeManifest$2({
+		$schema: MANIFEST_SCHEMA_URL,
+		name,
+		...sharedFields(plugin.manifest, described)
+	});
+	return [{
+		path: MANIFEST_FILE$1,
+		text: `${formatted$1(manifest)}\n`
+	}];
+});
+const ALL_TOOLS = new Set(["", "*"]);
+const MCP_WORD = "mcp";
+const when = (condition) => liftPredicate(true, () => condition);
+const patternOf = (name) => match(when(contains(ANY_MCP_TOOL, name)), {
+	onNone: () => RegExp.escape(name),
+	onSome: () => name
+});
+const anchored = (names) => pipe(liftPredicate(dedupe(names), isReadonlyArrayNonEmpty), map$1((list) => `^(${pipe(list, map$2(patternOf), join("|"))})$`));
+const EVERY_TOOL = some(none());
+const someMatcher = (names) => map$1(anchored(names), some);
+const fromTools = (tools) => someMatcher(pipe(tools, flatMap$2(antigravityToolsOf)));
+const fromPattern = (matcher) => {
+	const known = pipe(KNOWN_CLAUDE_TOOLS, filter$1(matchesOf(matcher)), flatMap$2(antigravityToolsOf));
+	const hasMcp = pipe(matcher, toLowerCase, includes(MCP_WORD));
+	const mcp = pipe(when(hasMcp), map$1(() => ANY_MCP_TOOL), getOrElse(() => []));
+	return someMatcher([...known, ...mcp]);
+};
+const fromMatcher = (matcher) => {
+	if (ALL_TOOLS.has(matcher)) return EVERY_TOOL;
+	return match(matcherNames(matcher), {
+		onNone: () => fromPattern(matcher),
+		onSome: fromTools
+	});
+};
+const matcherOf$1 = (trigger) => pipe(fromUndefinedOr(trigger.tools), match({
+	onSome: fromTools,
+	onNone: () => pipe(fromUndefinedOr(trigger.matcher), match({
+		onNone: () => EVERY_TOOL,
+		onSome: fromMatcher
+	}))
+}));
+const taggedError$1 = TaggedError;
+var HookOutsidePlugin = class extends taggedError$1()("HookOutsidePlugin", {
+	hook: String$3,
+	root: String$3
+}) {};
+const HOOKS_DIR = "hooks/";
+const PLUGIN_ROOT$1 = `\${CLAUDE_PLUGIN_ROOT}`;
+const HOOKS_DIR_LENGTH = length(HOOKS_DIR);
+const rootOf$1 = (entry) => new URL(".", entry).href;
+const moduleIn = (root, hook) => pipe(liftPredicate(hook.entry, startsWith(root)), map$1(slice(root.length)), fromOption, mapError(() => HookOutsidePlugin.make({
+	hook: hook.entry,
+	root
+})));
+const triggerOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map$1((trigger) => [event, trigger]));
+const triggersOf = (on) => pipe(keys(HookInputs), map$2(triggerOf(on)), getSomes);
+const timeoutOf = (hook, trigger) => firstSomeOf([fromUndefinedOr(trigger.timeout), fromUndefinedOr(hook.timeout)]);
+const fromHooksDir = (module) => pipe(liftPredicate(module, startsWith(HOOKS_DIR)), map$1(slice(HOOKS_DIR_LENGTH)), getOrElse(() => `../${module}`));
+const sessionStartTimeout = (least, timeout) => pipe(timeout, getOrElse(() => least), max(least));
+const startsTheSession = (event) => event === "SessionStart";
+const launchTimeoutOf = ({ sessionStartTimeout: least }, { event, timeout }) => pipe(liftPredicate(event, startsTheSession), match({
+	onNone: () => timeout,
+	onSome: () => some(sessionStartTimeout(least, timeout))
+}));
+const PROCESS_MILLIS_PER_SECOND = 900;
+const millisOf = (seconds) => String(Math.floor(seconds * PROCESS_MILLIS_PER_SECOND));
+const processTimeoutOf = (seconds) => `--process-timeout=${millisOf(seconds)}ms`;
+const withinOf = (seconds) => `--within=${millisOf(seconds)}`;
+const nodeFlagsOf = (hook, timeout) => [...hook.node ?? [], ...pipe(timeout, map$1(processTimeoutOf), toArray)];
+const stopsOnFailure = (hook, event) => hook.onFailure === "block" && !startsTheSession(event);
+const launcherArgsOf = ({ hook, module, event, timeout }) => {
+	const limitOf = match(liftPredicate(event, startsTheSession), {
+		onNone: () => withinOf,
+		onSome: () => processTimeoutOf
+	});
+	return [
+		fromHooksDir(module),
+		...pipe(liftPredicate("--must-run", () => stopsOnFailure(hook, event)), toArray),
+		...hook.node ?? [],
+		...pipe(timeout, map$1(limitOf), toArray)
+	];
+};
+const bundled = (hook) => isSome(fromUndefinedOr(hook.command));
+const launchOf$1 = (module, hook) => match(fromUndefinedOr(hook.command), {
+	onNone: () => ({
+		file: module,
+		args: []
+	}),
+	onSome: (command) => ({
+		file: headNonEmpty(command),
+		args: tailNonEmpty(command)
+	})
+});
+const runOptionsOf = (hook, event) => ({
+	...match(liftPredicate(hook.async, isTruthy), {
+		onNone: () => ({}),
+		onSome: () => ({ async: true })
+	}),
+	...match(liftPredicate(event, (name) => stopsOnFailure(hook, name)), {
+		onNone: () => ({}),
+		onSome: () => ({ onFailure: "block" })
+	})
+});
+const startsSession = (hooks) => pipe(hooks, filter$1(not(bundled)), some$1((hook) => isSome(fromUndefinedOr(hook.on.SessionStart))));
+const launcherOf = (plugin) => fromUndefinedOr(plugin.launcher);
+const launcherAlone = (plugin) => pipe(launcherOf(plugin), filter(() => !startsSession(plugin.hooks ?? [])));
+const perHook = (plugin, build) => {
+	const root = rootOf$1(plugin.entry);
+	const launcher = launcherOf(plugin);
+	return forEach(plugin.hooks ?? [], (hook) => build(root, pipe(launcher, filter(() => !bundled(hook))), hook), { concurrency: 1 });
+};
+const ANTIGRAVITY_MANIFEST_FILE = ".antigravity-plugin/plugin.json";
+const ANTIGRAVITY_HOOKS_FILE = "hooks.json";
+const INDENT$1 = 2;
+const PLAIN_WORD$2 = /^[\w@%+=:,./-]+$/u;
+const GROUP_EXTENSIONS = [
+	".sh",
+	".ts",
+	".tsx",
+	".mts",
+	".mtsx",
+	".cts",
+	".ctsx",
+	".js",
+	".jsx",
+	".mjs",
+	".mjsx",
+	".cjs",
+	".cjsx"
+];
+const START$3 = 0;
+const SINGLE_QUOTE = "'";
+const DOUBLE_QUOTE = "\"";
 const EVENTS$2 = {
+	SessionStart: FLAT_EVENT.SessionStart,
+	PreToolUse: TOOL_EVENT.PreToolUse,
+	PostToolUse: TOOL_EVENT.PostToolUse,
+	UserPromptSubmit: FLAT_EVENT.PreInvocation,
+	Stop: FLAT_EVENT.Stop
+};
+const TOOL_EVENT_SET = new Set(TOOL_EVENTS);
+const quoted$2 = (word) => match(when(PLAIN_WORD$2.test(word)), {
+	onNone: () => `'${replaceAll(SINGLE_QUOTE, String.raw`'\''`)(word)}'`,
+	onSome: () => word
+});
+const commandLine = (words) => pipe(words, map$2(quoted$2), join(" "));
+const handlerOf = (command, timeout) => ({
+	type: "command",
+	command,
+	...match(timeout, {
+		onNone: () => ({}),
+		onSome: (seconds) => ({ timeout: seconds })
+	})
+});
+const FAILURE_REASON = "A hook that guards this failed or did not finish in time, so it was stopped.";
+const ANSWERS_ON_FAILURE = {
+	PreToolUse: `{'decision':'deny','reason':'${FAILURE_REASON}'}`,
+	UserPromptSubmit: `{'injectSteps':[{'errorMessage':{'userMessage':'${FAILURE_REASON}'}}],'terminationBehavior':'terminate'}`
+};
+const answeringOnFailure = ({ hook, event }) => (command) => pipe(fromUndefinedOr(ANSWERS_ON_FAILURE[event]), filter(() => stopsOnFailure(hook, event)), match({
+	onNone: () => command,
+	onSome: (answer) => `${command} || node -p "JSON.stringify(${answer})" || echo ${quoted$2(replaceAll(SINGLE_QUOTE, DOUBLE_QUOTE)(answer))}`
+}));
+const pathOf$1 = ({ script }) => `./${script}`;
+const commandOf$1 = (launcher) => (call) => pipe(match(launcher, {
+	onNone: () => {
+		const { file, args } = launchOf$1(call.module, call.hook);
+		const flags = nodeFlagsOf(call.hook, call.timeout);
+		return commandLine([
+			"node",
+			...flags,
+			`./${file}`,
+			...args
+		]);
+	},
+	onSome: (found) => commandLine([
+		"sh",
+		pathOf$1(found),
+		...launcherArgsOf(call)
+	])
+}), answeringOnFailure(call));
+const entryOf = (event, trigger, handler) => match(when(TOOL_EVENT_SET.has(event)), {
+	onNone: () => some({
+		event,
+		handler,
+		matcher: none()
+	}),
+	onSome: () => map$1(matcherOf$1(trigger), (matcher) => ({
+		event,
+		handler,
+		matcher
+	}))
+});
+const handlersOf = (entries, event) => pipe(entries, filter$1((entry) => entry.event === event), map$2(({ handler }) => handler));
+const matchedOf = (entries, event) => pipe(entries, filter$1((entry) => entry.event === event), map$2(({ handler, matcher }) => ({
+	...match(matcher, {
+		onNone: () => ({}),
+		onSome: (text) => ({ matcher: text })
+	}),
+	hooks: [handler]
+})));
+const present = (items, field) => pipe(liftPredicate(items, isReadonlyArrayNonEmpty), match({
+	onNone: () => ({}),
+	onSome: field
+}));
+const groupOf$1 = (entries) => ({
+	...present(handlersOf(entries, FLAT_EVENT.SessionStart), (list) => ({ SessionStart: list })),
+	...present(matchedOf(entries, TOOL_EVENT.PreToolUse), (list) => ({ PreToolUse: list })),
+	...present(matchedOf(entries, TOOL_EVENT.PostToolUse), (list) => ({ PostToolUse: list })),
+	...present(handlersOf(entries, FLAT_EVENT.PreInvocation), (list) => ({ PreInvocation: list })),
+	...present(handlersOf(entries, FLAT_EVENT.Stop), (list) => ({ Stop: list }))
+});
+const groupNameOf = (module) => pipe(GROUP_EXTENSIONS, findFirst((extension) => endsWith(extension)(module)), match({
+	onNone: () => module,
+	onSome: (extension) => slice(START$3, module.length - extension.length)(module)
+}));
+const DEFAULT_TIMEOUT = 30;
+const limitOf = (hook, event, trigger) => pipe(timeoutOf(hook, trigger), orElse$2(() => liftPredicate(DEFAULT_TIMEOUT, () => stopsOnFailure(hook, event))));
+const entriesOf = (hook, module, launcher) => pipe(triggersOf(hook.on), flatMap$2(([event, trigger]) => pipe(fromUndefinedOr(EVENTS$2[event]), flatMap$1((target) => {
+	const timeout = limitOf(hook, event, trigger);
+	const seconds = match(launcher, {
+		onNone: () => timeout,
+		onSome: (found) => launchTimeoutOf(found, {
+			event,
+			timeout
+		})
+	});
+	const command = commandOf$1(launcher)({
+		hook,
+		module,
+		event,
+		timeout
+	});
+	return entryOf(target, trigger, handlerOf(command, seconds));
+}), toArray)));
+const namedEntriesOf = fn(function* namedEntriesOf(root, launcher, hook) {
+	const module = yield* moduleIn(root, hook);
+	const entries = entriesOf(hook, module, launcher);
+	return [groupNameOf(launchOf$1(module, hook).file), entries];
+});
+const launcherEntries = (plugin) => pipe(launcherAlone(plugin), map$1((launcher) => [groupNameOf(launcher.script), [{
+	event: FLAT_EVENT.SessionStart,
+	handler: handlerOf(commandLine(["sh", pathOf$1(launcher)]), some(launcher.sessionStartTimeout)),
+	matcher: none()
+}]]), toArray);
+const hooksFileOf$1 = fn(function* hooksFileOf(plugin) {
+	const named = yield* perHook(plugin, namedEntriesOf);
+	return pipe([...launcherEntries(plugin), ...named], groupBy(([name]) => name), map$3(flatMap$2(([, entries]) => entries)), filter$3(isReadonlyArrayNonEmpty), map$3(groupOf$1));
+});
+const encodeManifest$1 = encodeEffect(fromJsonString(AntigravityManifestSchema, { space: INDENT$1 }));
+const encodeHooks$1 = encodeEffect(fromJsonString(AntigravityHooksFileSchema, { space: INDENT$1 }));
+const manifestOf$1 = (plugin, { name, ...described }) => ({
+	$schema: MANIFEST_SCHEMA_URL$1,
+	name,
+	...sharedFields(plugin.manifest, described)
+});
+const antigravityFiles = fn(function* antigravityFiles(plugin, fields) {
+	const manifest = yield* encodeManifest$1(manifestOf$1(plugin, fields)).pipe(orDie);
+	const hooks = yield* hooksFileOf$1(plugin);
+	const hooksText = yield* pipe(liftPredicate(hooks, (file) => !isEmptyRecord(file)), map$1((file) => encodeHooks$1(file).pipe(orDie)), transposeOption);
+	return [{
+		path: ANTIGRAVITY_MANIFEST_FILE,
+		text: `${formatted$1(manifest)}\n`
+	}, ...match(hooksText, {
+		onNone: () => [],
+		onSome: (text) => [{
+			path: ANTIGRAVITY_HOOKS_FILE,
+			text: `${formatted$1(text)}\n`
+		}]
+	})];
+});
+const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
+const MANIFEST_FILE = ".claude-plugin/plugin.json";
+const INDENT = 2;
+const EXACT_CHARACTERS = new Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-");
+const isExact = (tool) => pipe(tool, split(""), every$1((character) => EXACT_CHARACTERS.has(character)));
+const escapedMatcher = (tools) => `^(${pipe(tools, map$2((tool) => RegExp.escape(tool)), join("|"))})$`;
+const toolsMatcher = (tools) => pipe(liftPredicate(tools, every$1(isExact)), match({
+	onNone: () => escapedMatcher(tools),
+	onSome: join("|")
+}));
+const matcherOf = (trigger) => pipe(fromUndefinedOr(trigger.tools), map$1(toolsMatcher), orElse$2(() => fromUndefinedOr(trigger.matcher)));
+const nodeCommand = ({ hook, module, event, timeout }) => {
+	const { file, args } = launchOf$1(module, hook);
+	return {
+		command: "node",
+		args: [
+			...nodeFlagsOf(hook, timeout),
+			`${PLUGIN_ROOT$1}/${file}`,
+			...args
+		],
+		timeout,
+		options: runOptionsOf(hook, event)
+	};
+};
+const pathOf = ({ script }) => `${PLUGIN_ROOT$1}/${script}`;
+const launcherCommand = (launcher, call) => ({
+	command: "sh",
+	args: [pathOf(launcher), ...launcherArgsOf(call)],
+	timeout: pipe(call.timeout, flatMap$1(() => launchTimeoutOf(launcher, call))),
+	options: runOptionsOf(call.hook, call.event)
+});
+const groupOf = (trigger, { command, args, timeout, options }) => {
+	const entry = {
+		type: "command",
+		command,
+		args,
+		...match(timeout, {
+			onNone: () => ({}),
+			onSome: (seconds) => ({ timeout: seconds })
+		}),
+		...options
+	};
+	return {
+		...match(matcherOf(trigger), {
+			onNone: () => ({}),
+			onSome: (text) => ({ matcher: text })
+		}),
+		hooks: [entry]
+	};
+};
+const groupsOf = fn(function* groupsOf(root, launcher, hook) {
+	const module = yield* moduleIn(root, hook);
+	return pipe(triggersOf(hook.on), map$2(([event, trigger]) => {
+		const call = {
+			hook,
+			module,
+			event,
+			timeout: timeoutOf(hook, trigger)
+		};
+		const command = match(launcher, {
+			onNone: () => nodeCommand(call),
+			onSome: (found) => launcherCommand(found, call)
+		});
+		return [event, groupOf(trigger, command)];
+	}));
+});
+const launcherOnly = (plugin) => pipe(launcherAlone(plugin), map$1((launcher) => ["SessionStart", { hooks: [{
+	type: "command",
+	command: "sh",
+	args: [pathOf(launcher)]
+}] }]), toArray);
+const modulesOf = (plugin) => pipe(fromUndefinedOr(plugin.modules), filter(isReadonlyArrayNonEmpty), match({
+	onNone: () => ({}),
+	onSome: (modules) => ({ modules })
+}));
+const hooksFileOf = fn(function* hooksFileOf(plugin) {
+	const entries = yield* perHook(plugin, groupsOf);
+	return pipe([launcherOnly(plugin), ...entries], flatten, groupBy(([event]) => event), map$3(map$2(([, group]) => group)), (grouped) => ({
+		...modulesOf(plugin),
+		hooks: grouped
+	}));
+});
+const encodeManifest = encodeEffect(fromJsonString(PluginManifestSchema, { space: INDENT }));
+const encodeHooks = encodeEffect(fromJsonString(HooksFileSchema, { space: INDENT }));
+const manifestOf = (plugin, { name, description, version }, named) => ({
+	name,
+	...pipe({
+		description,
+		version
+	}, filter$3(isNotUndefined)),
+	...plugin.manifest,
+	...match(named, {
+		onNone: () => ({}),
+		onSome: (path) => ({ hooks: `./${path}` })
+	})
+});
+const hasHooksFile = (plugin) => isReadonlyArrayNonEmpty(plugin.hooks ?? []) || isReadonlyArrayNonEmpty(plugin.modules ?? []) || isSome(launcherOf(plugin));
+const claudeFiles = fn(function* claudeFiles(plugin, fields) {
+	const writesHooks = hasHooksFile(plugin);
+	const hooksPath = plugin.hooksFile ?? "hooks/hooks.json";
+	const named = pipe(liftPredicate(hooksPath, () => writesHooks), filter((path) => path !== DEFAULT_HOOKS_FILE));
+	const manifest = yield* encodeManifest(manifestOf(plugin, fields, named)).pipe(orDie);
+	const hooksText = yield* pipe(liftPredicate(plugin, () => writesHooks), map$1((data) => hooksFileOf(data).pipe(flatMap((file) => encodeHooks(file).pipe(orDie)))), transposeOption);
+	return [{
+		path: MANIFEST_FILE,
+		text: `${formatted$1(manifest)}\n`
+	}, ...match(hooksText, {
+		onNone: () => [],
+		onSome: (text) => [{
+			path: hooksPath,
+			text: `${formatted$1(text)}\n`
+		}]
+	})];
+});
+const Matcher = String$3.pipe(check(makeFilter(isMatcher, { expected: "a list of names or a valid regular expression, because Claude Code never runs a hook whose matcher it cannot read" })));
+const TriggerSchema = Struct({
+	timeout: optionalKey(Finite),
+	tools: String$3.pipe(NonEmptyArray, optionalKey),
+	matcher: Matcher.pipe(optionalKey)
+});
+const optionalTrigger = () => optionalKey(TriggerSchema);
+const TriggersSchema = Struct(pipe(HookInputs, map$3(optionalTrigger)));
+const HookDataSchema = Struct({
+	entry: String$3,
+	on: TriggersSchema,
+	timeout: optionalKey(Finite),
+	node: String$3.pipe(ArraySchema, optionalKey),
+	command: String$3.pipe(NonEmptyArray, optionalKey),
+	async: optionalKey(Boolean$1),
+	onFailure: optionalKey(Literal("block"))
+});
+const LauncherScript = String$3.pipe(check(isStartingWith(HOOKS_DIR), isEndingWith(".sh")));
+const LauncherSchema = Struct({
+	script: LauncherScript,
+	sessionStartTimeout: Finite
+});
+const PluginFileSchema = Struct({
+	path: String$3,
+	text: String$3
+});
+const PluginDataSchema = Struct({
+	entry: String$3,
+	hooks: HookDataSchema.pipe(ArraySchema, optionalKey),
+	hooksFile: optionalKey(String$3),
+	modules: String$3.pipe(ArraySchema, optionalKey),
+	launcher: optionalKey(LauncherSchema),
+	files: PluginFileSchema.pipe(ArraySchema, optionalKey),
+	manifest: optionalKey(ManifestFieldsSchema)
+});
+const PluginModuleSchema = Struct({ plugin: PluginDataSchema });
+const pluginFiles = fn(function* pluginFiles(plugin, fields) {
+	const claude = yield* claudeFiles(plugin, fields);
+	const antigravity = yield* antigravityFiles(plugin, fields);
+	const portable = yield* agentPluginsFiles(plugin, fields);
+	return [
+		...claude,
+		...antigravity,
+		...portable,
+		...plugin.files ?? []
+	];
+});
+const decodeModule = decodeUnknownEffect(PluginModuleSchema);
+fn(function* moduleFiles(loaded, fields) {
+	const plugin = yield* decodeModule(loaded);
+	return yield* pluginFiles(plugin.plugin, fields);
+});
+const deny = (reason) => ({ hookSpecificOutput: {
+	hookEventName: "PreToolUse",
+	permissionDecision: "deny",
+	permissionDecisionReason: reason
+} });
+const addContext = (event, text) => ({ hookSpecificOutput: {
+	hookEventName: event,
+	additionalContext: text
+} });
+const defineHook = (hook) => hook;
+const JsonObject = Record(String$3, Unknown);
+const PermissionDecision = Literals([
+	PERMISSION_DECISION.allow,
+	PERMISSION_DECISION.deny,
+	PERMISSION_DECISION.ask,
+	PERMISSION_DECISION.defer
+]);
+const specific = (name, fields) => Struct({
+	hookEventName: Literal(name),
+	...fields
+});
+const OptionalString$2 = optionalKey(String$3);
+const OptionalBoolean$1 = optionalKey(Boolean$1);
+const OptionalUnknown = optionalKey(Unknown);
+const OptionalObject = JsonObject.pipe(optionalKey);
+const AllowRequest = Struct({
+	behavior: Literal("allow"),
+	updatedInput: OptionalObject,
+	updatedPermissions: PermissionUpdate.pipe(ArraySchema, optionalKey)
+});
+const DenyRequest = Struct({
+	behavior: Literal("deny"),
+	message: OptionalString$2,
+	interrupt: OptionalBoolean$1
+});
+const context = { additionalContext: OptionalString$2 };
+const watch = { watchPaths: String$3.pipe(ArraySchema, optionalKey) };
+const elicitation = {
+	action: ElicitationAction.pipe(optionalKey),
+	content: OptionalObject
+};
+const OptionalDecision = PermissionDecision.pipe(optionalKey);
+const HookSpecificOutputs = {
+	PreToolUse: specific("PreToolUse", {
+		permissionDecision: OptionalDecision,
+		permissionDecisionReason: OptionalString$2,
+		updatedInput: OptionalObject,
+		...context
+	}),
+	PostToolUse: specific("PostToolUse", {
+		...context,
+		classifierContext: OptionalString$2,
+		updatedToolOutput: OptionalUnknown,
+		updatedMCPToolOutput: OptionalUnknown
+	}),
+	PostToolUseFailure: specific("PostToolUseFailure", context),
+	PostToolBatch: specific("PostToolBatch", context),
+	Notification: specific("Notification", context),
+	UserPromptSubmit: specific("UserPromptSubmit", {
+		...context,
+		sessionTitle: OptionalString$2,
+		suppressOriginalPrompt: OptionalBoolean$1
+	}),
+	UserPromptExpansion: specific("UserPromptExpansion", {
+		...context,
+		suppressOriginalPrompt: OptionalBoolean$1
+	}),
+	SessionStart: specific("SessionStart", {
+		...context,
+		...watch,
+		initialUserMessage: OptionalString$2,
+		sessionTitle: OptionalString$2,
+		reloadSkills: OptionalBoolean$1
+	}),
+	Setup: specific("Setup", context),
+	Stop: specific("Stop", context),
+	SubagentStart: specific("SubagentStart", context),
+	SubagentStop: specific("SubagentStop", context),
+	PreModelSwitch: specific("PreModelSwitch", {
+		permissionDecision: PermissionBehavior.pipe(optionalKey),
+		permissionDecisionReason: OptionalString$2
+	}),
+	PostModelSwitch: specific("PostModelSwitch", context),
+	PermissionRequest: specific("PermissionRequest", { decision: Union([AllowRequest, DenyRequest]) }),
+	PermissionDenied: specific("PermissionDenied", { retry: OptionalBoolean$1 }),
+	Elicitation: specific("Elicitation", elicitation),
+	ElicitationResult: specific("ElicitationResult", elicitation),
+	CwdChanged: specific("CwdChanged", watch),
+	FileChanged: specific("FileChanged", watch),
+	WorktreeCreate: specific("WorktreeCreate", { worktreePath: String$3 }),
+	MessageDisplay: specific("MessageDisplay", { displayContent: OptionalString$2 }),
+	PreSkillShellCommand: specific("PreSkillShellCommand", {
+		permissionDecision: OptionalDecision,
+		permissionDecisionReason: OptionalString$2,
+		updatedInput: OptionalObject
+	})
+};
+const commonFields = {
+	continue: OptionalBoolean$1,
+	suppressOutput: OptionalBoolean$1,
+	stopReason: OptionalString$2,
+	decision: Literals(["approve", "block"]).pipe(optionalKey),
+	systemMessage: OptionalString$2,
+	terminalSequence: OptionalString$2,
+	reason: OptionalString$2
+};
+const HookOutputSchema = Struct({
+	...commonFields,
+	hookSpecificOutput: Union(values(HookSpecificOutputs)).pipe(optionalKey)
+});
+const OptionalString$1 = optionalKey(String$3);
+const OptionalBoolean = optionalKey(Boolean$1);
+const AntigravityToolCall = Struct({
+	id: String$3,
+	name: String$3,
+	args: Record(String$3, Unknown).pipe(optionalKey)
+});
+const AntigravityInputSchema = Struct({
+	hookEventName: String$3,
+	conversationId: OptionalString$1,
+	workspacePaths: String$3.pipe(ArraySchema, optionalKey),
+	transcriptPath: OptionalString$1,
+	artifactDirectoryPath: OptionalString$1,
+	modelName: OptionalString$1,
+	lastUserInput: OptionalString$1,
+	cwd: OptionalString$1,
+	toolCall: AntigravityToolCall.pipe(optionalKey),
+	stepIdx: optionalKey(Finite),
+	error: OptionalString$1,
+	invocationNum: optionalKey(Finite),
+	initialNumSteps: optionalKey(Finite),
+	executionNum: optionalKey(Finite),
+	terminationReason: OptionalString$1,
+	fullyIdle: OptionalBoolean,
+	continuationActive: OptionalBoolean
+});
+const EventCall$1 = Struct({ hookEventName: String$3 });
+const isAntigravityInput = is(EventCall$1);
+const OptionalString = optionalKey(String$3);
+const SystemStep = Struct({ systemMessage: Struct({ systemMessage: String$3 }) });
+const ErrorStep = Struct({ errorMessage: Struct({ userMessage: String$3 }) });
+const InjectSteps = Union([SystemStep, ErrorStep]).pipe(ArraySchema, optionalKey);
+const AntigravityOutputSchema = Struct({
+	injectSteps: InjectSteps,
+	terminationBehavior: Literals(["terminate", ""]).pipe(optionalKey),
+	decision: Literals([
+		PERMISSION_DECISION.allow,
+		PERMISSION_DECISION.deny,
+		PERMISSION_DECISION.ask,
+		PERMISSION_DECISION.continue
+	]).pipe(optionalKey),
+	reason: OptionalString
+});
+const USER_PROMPT_SUBMIT = "UserPromptSubmit";
+const EVENTS$1 = {
 	[FLAT_EVENT.SessionStart]: FLAT_EVENT.SessionStart,
 	[TOOL_EVENT.PreToolUse]: TOOL_EVENT.PreToolUse,
 	[TOOL_EVENT.PostToolUse]: TOOL_EVENT.PostToolUse,
@@ -859,7 +1431,7 @@ const DECISIONS = {
 	ask: "ask",
 	defer: "allow"
 };
-const claudeEventOf = (event) => get$2(EVENTS$2, event);
+const claudeEventOf = (event) => get$2(EVENTS$1, event);
 const nonEmpty = (text) => pipe(text, filter(isNonEmpty));
 const fieldOf = (key, value) => match(value, {
 	onNone: () => ({}),
@@ -949,23 +1521,23 @@ const decodeJson$1 = decodeEffect(fromJsonString(Unknown));
 const readInput = Stdio.pipe(flatMap((stdio) => stdio.stdin.pipe(decodeText, mkString, orDie)), flatMap(decodeJson$1));
 const writeAnswer = (text) => Stdio.pipe(flatMap((stdio) => make$4(text).pipe(run(stdio.stdout()), orDie)));
 const schemaOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map$1(() => HookInputs[event]));
-const EVENTS$1 = keys(HookInputs);
+const EVENTS = keys(HookInputs);
 const inputSchemaOf = (on) => {
 	const pick = schemaOf(on);
-	return Union(pipe(EVENTS$1, map$2(pick), getSomes));
+	return Union(pipe(EVENTS, map$2(pick), getSomes));
 };
 const answerOf = (output) => output;
 const SILENT = "{}";
 const encodeAnswer = encodeEffect(fromJsonString(HookOutputSchema));
 const EventCall = Struct({
-	hook_event_name: Literals(EVENTS$1),
+	hook_event_name: Literals(EVENTS),
 	tool_name: optionalKey(String$3),
 	source: optionalKey(String$3)
 });
 const eventCallOf = decodeUnknownOption(EventCall);
 const isClaudeInput = is(Struct({ hook_event_name: String$3 }));
-const taggedError$1 = TaggedError;
-var ToolNotListed = class extends taggedError$1()("ToolNotListed", {
+const taggedError = TaggedError;
+var ToolNotListed = class extends taggedError()("ToolNotListed", {
 	event: String$3,
 	tool: String$3
 }) {};
@@ -1054,677 +1626,6 @@ const runHook = (hook, serviceName) => {
 const runHookWithServices = (hook, { serviceName, services }) => {
 	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)).pipe(provide$1(services)) });
 };
-const ALL_TOOLS = new Set(["", "*"]);
-const MCP_WORD = "mcp";
-const when = (condition) => liftPredicate(true, () => condition);
-const patternOf = (name) => match(when(contains(ANY_MCP_TOOL, name)), {
-	onNone: () => RegExp.escape(name),
-	onSome: () => name
-});
-const anchored = (names) => pipe(liftPredicate(dedupe(names), isReadonlyArrayNonEmpty), map$1((list) => `^(${pipe(list, map$2(patternOf), join("|"))})$`));
-const EVERY_TOOL = some(none());
-const someMatcher = (names) => map$1(anchored(names), some);
-const fromTools = (tools) => someMatcher(pipe(tools, flatMap$2(antigravityToolsOf)));
-const fromPattern = (matcher) => {
-	const known = pipe(KNOWN_CLAUDE_TOOLS, filter$1(matchesOf(matcher)), flatMap$2(antigravityToolsOf));
-	const hasMcp = pipe(matcher, toLowerCase, includes(MCP_WORD));
-	const mcp = pipe(when(hasMcp), map$1(() => ANY_MCP_TOOL), getOrElse(() => []));
-	return someMatcher([...known, ...mcp]);
-};
-const fromMatcher = (matcher) => {
-	if (ALL_TOOLS.has(matcher)) return EVERY_TOOL;
-	return match(matcherNames(matcher), {
-		onNone: () => fromPattern(matcher),
-		onSome: fromTools
-	});
-};
-const matcherOf$1 = (trigger) => pipe(fromUndefinedOr(trigger.tools), match({
-	onSome: fromTools,
-	onNone: () => pipe(fromUndefinedOr(trigger.matcher), match({
-		onNone: () => EVERY_TOOL,
-		onSome: fromMatcher
-	}))
-}));
-const taggedError = TaggedError;
-var HookOutsidePlugin = class extends taggedError()("HookOutsidePlugin", {
-	hook: String$3,
-	root: String$3
-}) {};
-const HOOKS_DIR = "hooks/";
-const HOOKS_DIR_LENGTH = length(HOOKS_DIR);
-const rootOf$1 = (entry) => new URL(".", entry).href;
-const moduleIn = (root, hook) => pipe(liftPredicate(hook.entry, startsWith(root)), map$1(slice(root.length)), fromOption, mapError(() => HookOutsidePlugin.make({
-	hook: hook.entry,
-	root
-})));
-const triggerOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map$1((trigger) => [event, trigger]));
-const triggersOf = (on) => pipe(keys(HookInputs), map$2(triggerOf(on)), getSomes);
-const timeoutOf = (hook, trigger) => firstSomeOf([fromUndefinedOr(trigger.timeout), fromUndefinedOr(hook.timeout)]);
-const fromHooksDir = (module) => pipe(liftPredicate(module, startsWith(HOOKS_DIR)), map$1(slice(HOOKS_DIR_LENGTH)), getOrElse(() => `../${module}`));
-const sessionStartTimeout = (timeout) => some(pipe(timeout, getOrElse(() => 120), max(120)));
-const startsTheSession = (event) => event === "SessionStart";
-const installTimeoutOf = (event, timeout) => pipe(liftPredicate(event, startsTheSession), match({
-	onNone: () => timeout,
-	onSome: () => sessionStartTimeout(timeout)
-}));
-const PROCESS_MILLIS_PER_SECOND = 900;
-const millisOf = (seconds) => String(Math.floor(seconds * PROCESS_MILLIS_PER_SECOND));
-const processTimeoutOf = (seconds) => `--process-timeout=${millisOf(seconds)}ms`;
-const withinOf = (seconds) => `--within=${millisOf(seconds)}`;
-const nodeFlagsOf = (hook, timeout) => [...hook.node ?? [], ...pipe(timeout, map$1(processTimeoutOf), toArray)];
-const stopsOnFailure = (hook, event) => hook.onFailure === "block" && !startsTheSession(event);
-const installerArgsOf = ({ hook, module, event, timeout }) => {
-	const limitOf = match(liftPredicate(event, startsTheSession), {
-		onNone: () => withinOf,
-		onSome: () => processTimeoutOf
-	});
-	return [
-		fromHooksDir(module),
-		...pipe(liftPredicate("--must-run", () => stopsOnFailure(hook, event)), toArray),
-		...hook.node ?? [],
-		...pipe(timeout, map$1(limitOf), toArray)
-	];
-};
-const bundled = (hook) => isSome(fromUndefinedOr(hook.command));
-const launchOf$1 = (module, hook) => match(fromUndefinedOr(hook.command), {
-	onNone: () => ({
-		file: module,
-		args: []
-	}),
-	onSome: (command) => ({
-		file: headNonEmpty(command),
-		args: tailNonEmpty(command)
-	})
-});
-const runOptionsOf = (hook, event) => ({
-	...match(liftPredicate(hook.async, isTruthy), {
-		onNone: () => ({}),
-		onSome: () => ({ async: true })
-	}),
-	...match(liftPredicate(event, (name) => stopsOnFailure(hook, name)), {
-		onNone: () => ({}),
-		onSome: () => ({ onFailure: "block" })
-	})
-});
-const startsSession = (hooks) => pipe(hooks, filter$1(not(bundled)), some$1((hook) => isSome(fromUndefinedOr(hook.on.SessionStart))));
-const installsDependencies = (plugin) => plugin.installDependencies === true;
-const needsInstallOnly = (plugin) => installsDependencies(plugin) && !startsSession(plugin.hooks ?? []);
-const perHook = (plugin, build) => {
-	const root = rootOf$1(plugin.entry);
-	const installs = installsDependencies(plugin);
-	return forEach(plugin.hooks ?? [], (hook) => build(root, installs && !bundled(hook), hook), { concurrency: 1 });
-};
-const INSTALL_DEPS_FILE = "hooks/install-deps.sh";
-const INSTALL_PATCHES_DIRECTORY = "hooks/patches";
-const INSTALLED_PATCHES_DIRECTORY = "patches";
-const SCRIPT_HEAD = `#!/bin/sh
-set -u
-root="\${CLAUDE_PLUGIN_ROOT:-\${PLUGIN_ROOT:-$(dirname "$(dirname "$0")")}}"
-data="\${CLAUDE_PLUGIN_DATA:-\${PLUGIN_DATA:-}}"
-link="$root/node_modules"
-wait_seconds="\${HOOK_DEPS_WAIT_SECONDS:-8}"
-export NODE_COMPILE_CACHE="\${NODE_COMPILE_CACHE:-\${data:-$root}/compile-cache}" NODE_USE_ENV_PROXY=1
-export NO_PROXY="localhost,127.0.0.1\${NO_PROXY:+,$NO_PROXY}"
-spent=0
-must_run=""
-for word in "$@"; do
-  [ "$word" = "--must-run" ] && must_run=1
-done
-
-inputs() {
-  cat "$root/package.json" "$root/${INSTALL_DEPS_FILE}" "$root"/${INSTALL_PATCHES_DIRECTORY}/* 2>/dev/null
-}
-
-skip() {
-  if [ -n "$must_run" ]; then
-    echo "The hooks of the plugin in $root could not start: $1" >&2
-    exit 1
-  fi
-  message="The hooks of the plugin in $root were skipped, so nothing they add or guard is active: $1"
-  echo "$message" >&2
-  if [ -n "\${CLAUDE_PLUGIN_ROOT:-}" ]; then
-    echo "$message"
-  fi
-  exit 0
-}
-
-`;
-const SCRIPT_TAIL = `installed() {
-  [ -d "$packages/node_modules" ]
-}
-
-install() {
-  staging="$data/packages/.staging-$$"
-  rm -rf "$staging"
-  mkdir -p "$staging"
-  cp "$root/package.json" "$staging/package.json"
-  workspace > "$staging/pnpm-workspace.yaml"
-  if [ -d "$root/${INSTALL_PATCHES_DIRECTORY}" ]; then
-    cp -R "$root/${INSTALL_PATCHES_DIRECTORY}" "$staging/${INSTALLED_PATCHES_DIRECTORY}"
-  fi
-  if pnpm install --prod --no-frozen-lockfile --dir "$staging" >"$data/install.log" 2>&1; then
-    installed || mv "$staging" "$packages"
-    find "$data/packages" -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
-    find "$data/node_modules" -maxdepth 0 -mtime +14 -exec rm -rf {} + 2>/dev/null
-  else
-    echo "installing their packages failed. Tell the user. It is tried again 5 minutes after the failure. $data/install.log ends with: $(tail -n 3 "$data/install.log")" > "$failed"
-  fi
-  rm -rf "$staging"
-}
-
-abandoned() {
-  [ -n "$(find "$lock" -maxdepth 0 -mmin +3 2>/dev/null)" ] && return 0
-  holder="$(cat "$lock/pid" 2>/dev/null)"
-  [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null
-}
-
-failed_lately() {
-  [ -n "$(find "$failed" -mmin -5 2>/dev/null)" ]
-}
-
-provide() {
-  installed && return 0
-  lock="$packages.lock"
-  failed="$packages.failed"
-  if ! failed_lately; then
-    mkdir -p "$data/packages"
-    abandoned && rm -rf "$lock"
-    if mkdir "$lock" 2>/dev/null; then
-      echo "$$" > "$lock/pid"
-      installed || install
-      rm -rf "$lock"
-    else
-      tries=$((wait_seconds * 5))
-      while [ "$tries" -gt 0 ] && [ -d "$lock" ] && ! installed; do
-        sleep 0.2
-        tries=$((tries - 1))
-      done
-    fi
-  fi
-  installed && return 0
-  reason="another process was still installing their packages after $wait_seconds seconds."
-  failed_lately && reason="$(cat "$failed")"
-  return 1
-}
-
-links_to_data() {
-  case "$(readlink "$link" 2>/dev/null)" in
-    "$data"/*) [ -n "$data" ] ;;
-    *) return 1 ;;
-  esac
-}
-
-if [ ! -e "$link" ] || links_to_data; then
-  [ -n "$data" ] || skip "the agent gave no directory to install their packages in."
-  packages="$data/packages/$(inputs | cksum | tr ' ' '-')"
-  if [ ! -e "$link" ] || [ "$(readlink "$link")" != "$packages/node_modules" ]; then
-    started="$(date +%s)"
-    provide || skip "$reason"
-    spent=$(($(date +%s) - started))
-    if [ -L "$link" ]; then
-      ln -sfn "$packages/node_modules" "$link" 2>/dev/null
-    else
-      ln -sn "$packages/node_modules" "$link" 2>/dev/null
-    fi
-    [ "$(readlink "$link")" = "$packages/node_modules" ] || skip "$link could not be linked to $packages/node_modules."
-  fi
-fi
-
-[ "$#" -gt 0 ] || exit 0
-script="$1"
-shift
-left="$#"
-while [ "$left" -gt 0 ]; do
-  word="$1"
-  shift
-  left=$((left - 1))
-  case "$word" in
-    --must-run) ;;
-    --within=*)
-      millis=$((\${word#--within=} - spent * 1000))
-      [ "$millis" -gt 0 ] || millis=1
-      set -- "$@" "--process-timeout=\${millis}ms"
-      ;;
-    *) set -- "$@" "$word" ;;
-  esac
-done
-exec node "$@" "$root/hooks/$script"
-`;
-const installDepsScript = (workspace) => `${SCRIPT_HEAD}workspace() {
-  cat <<'PNPM_WORKSPACE'
-${workspace}PNPM_WORKSPACE
-}
-
-${SCRIPT_TAIL}`;
-const WIDTH = 100;
-const STEP$4 = 2;
-const AFTER_CLOSE = 1;
-const CLOSING = "]";
-const TRAILING_COMMA = ",";
-const START$1 = 0;
-const indentOf = (line) => length(line) - length(trimStart(line));
-const isPrimitiveAt = (indent) => (line) => indentOf(line) === indent && !endsWith("{")(line) && !endsWith("[")(line);
-const closeOf = (rest, indent) => findFirstIndex(rest, (line) => indentOf(line) === indent && startsWith(CLOSING)(trimStart(line)));
-const withoutTrailingComma = (item) => {
-	const trimmed = trim(item);
-	if (endsWith(TRAILING_COMMA)(trimmed)) return slice(START$1, trimmed.length - 1)(trimmed);
-	return trimmed;
-};
-const inlineOf = (head, rest, close) => {
-	const items = take(rest, close);
-	const itemIndent = indentOf(head) + STEP$4;
-	const closing = pipe(get$1(rest, close), map$1(trim), getOrElse(() => CLOSING));
-	const line = `${head}${pipe(items, map$2(withoutTrailingComma), join(", "))}${closing}`;
-	return liftPredicate(line, () => isReadonlyArrayNonEmpty(items) && pipe(items, every$1(isPrimitiveAt(itemIndent))) && length(line) <= WIDTH);
-};
-const collapsed = (lines) => matchLeft(lines, {
-	onEmpty: () => [],
-	onNonEmpty: (head, rest) => {
-		const inline = pipe(liftPredicate(head, endsWith("[")), flatMap$1(() => closeOf(rest, indentOf(head))), flatMap$1((close) => pipe(inlineOf(head, rest, close), map$1((line) => [line, ...collapsed(drop(rest, close + AFTER_CLOSE))]))));
-		return getOrElse(inline, () => [head, ...collapsed(rest)]);
-	}
-});
-const formatted$1 = (json) => pipe(split(json, "\n"), collapsed, join("\n"));
-const ANTIGRAVITY_MANIFEST_FILE = ".antigravity-plugin/plugin.json";
-const ANTIGRAVITY_HOOKS_FILE = "hooks.json";
-const INDENT$1 = 2;
-const INSTALLER$1 = `./${INSTALL_DEPS_FILE}`;
-const INSTALL_GROUP = "hooks/install-deps";
-const PLAIN_WORD$2 = /^[\w@%+=:,./-]+$/u;
-const MODULE_EXTENSIONS = [
-	".ts",
-	".tsx",
-	".mts",
-	".mtsx",
-	".cts",
-	".ctsx",
-	".js",
-	".jsx",
-	".mjs",
-	".mjsx",
-	".cjs",
-	".cjsx"
-];
-const START$3 = 0;
-const SINGLE_QUOTE = "'";
-const DOUBLE_QUOTE = "\"";
-const EVENTS = {
-	SessionStart: FLAT_EVENT.SessionStart,
-	PreToolUse: TOOL_EVENT.PreToolUse,
-	PostToolUse: TOOL_EVENT.PostToolUse,
-	UserPromptSubmit: FLAT_EVENT.PreInvocation,
-	Stop: FLAT_EVENT.Stop
-};
-const TOOL_EVENT_SET = new Set(TOOL_EVENTS);
-const quoted$2 = (word) => match(when(PLAIN_WORD$2.test(word)), {
-	onNone: () => `'${replaceAll(SINGLE_QUOTE, String.raw`'\''`)(word)}'`,
-	onSome: () => word
-});
-const commandLine = (words) => pipe(words, map$2(quoted$2), join(" "));
-const handlerOf = (command, timeout) => ({
-	type: "command",
-	command,
-	...match(timeout, {
-		onNone: () => ({}),
-		onSome: (seconds) => ({ timeout: seconds })
-	})
-});
-const FAILURE_REASON = "A hook that guards this failed or did not finish in time, so it was stopped.";
-const ANSWERS_ON_FAILURE = {
-	PreToolUse: `{'decision':'deny','reason':'${FAILURE_REASON}'}`,
-	UserPromptSubmit: `{'injectSteps':[{'errorMessage':{'userMessage':'${FAILURE_REASON}'}}],'terminationBehavior':'terminate'}`
-};
-const answeringOnFailure = ({ hook, event }) => (command) => pipe(fromUndefinedOr(ANSWERS_ON_FAILURE[event]), filter(() => stopsOnFailure(hook, event)), match({
-	onNone: () => command,
-	onSome: (answer) => `${command} || node -p "JSON.stringify(${answer})" || echo ${quoted$2(replaceAll(SINGLE_QUOTE, DOUBLE_QUOTE)(answer))}`
-}));
-const commandOf$1 = (installs) => (call) => pipe(match(when(installs), {
-	onNone: () => {
-		const { file, args } = launchOf$1(call.module, call.hook);
-		const flags = nodeFlagsOf(call.hook, call.timeout);
-		return commandLine([
-			"node",
-			...flags,
-			`./${file}`,
-			...args
-		]);
-	},
-	onSome: () => commandLine([
-		"sh",
-		INSTALLER$1,
-		...installerArgsOf(call)
-	])
-}), answeringOnFailure(call));
-const entryOf = (event, trigger, handler) => match(when(TOOL_EVENT_SET.has(event)), {
-	onNone: () => some({
-		event,
-		handler,
-		matcher: none()
-	}),
-	onSome: () => map$1(matcherOf$1(trigger), (matcher) => ({
-		event,
-		handler,
-		matcher
-	}))
-});
-const handlersOf = (entries, event) => pipe(entries, filter$1((entry) => entry.event === event), map$2(({ handler }) => handler));
-const matchedOf = (entries, event) => pipe(entries, filter$1((entry) => entry.event === event), map$2(({ handler, matcher }) => ({
-	...match(matcher, {
-		onNone: () => ({}),
-		onSome: (text) => ({ matcher: text })
-	}),
-	hooks: [handler]
-})));
-const present = (items, field) => pipe(liftPredicate(items, isReadonlyArrayNonEmpty), match({
-	onNone: () => ({}),
-	onSome: field
-}));
-const groupOf$1 = (entries) => ({
-	...present(handlersOf(entries, FLAT_EVENT.SessionStart), (list) => ({ SessionStart: list })),
-	...present(matchedOf(entries, TOOL_EVENT.PreToolUse), (list) => ({ PreToolUse: list })),
-	...present(matchedOf(entries, TOOL_EVENT.PostToolUse), (list) => ({ PostToolUse: list })),
-	...present(handlersOf(entries, FLAT_EVENT.PreInvocation), (list) => ({ PreInvocation: list })),
-	...present(handlersOf(entries, FLAT_EVENT.Stop), (list) => ({ Stop: list }))
-});
-const groupNameOf = (module) => pipe(MODULE_EXTENSIONS, findFirst((extension) => endsWith(extension)(module)), match({
-	onNone: () => module,
-	onSome: (extension) => slice(START$3, module.length - extension.length)(module)
-}));
-const DEFAULT_TIMEOUT = 30;
-const limitOf = (hook, event, trigger) => pipe(timeoutOf(hook, trigger), orElse$2(() => liftPredicate(DEFAULT_TIMEOUT, () => stopsOnFailure(hook, event))));
-const entriesOf = (hook, module, installs) => pipe(triggersOf(hook.on), flatMap$2(([event, trigger]) => pipe(fromUndefinedOr(EVENTS[event]), flatMap$1((target) => {
-	const timeout = limitOf(hook, event, trigger);
-	const seconds = match(when(installs), {
-		onNone: () => timeout,
-		onSome: () => installTimeoutOf(event, timeout)
-	});
-	const command = commandOf$1(installs)({
-		hook,
-		module,
-		event,
-		timeout
-	});
-	return entryOf(target, trigger, handlerOf(command, seconds));
-}), toArray)));
-const namedEntriesOf = fn(function* namedEntriesOf(root, installs, hook) {
-	const module = yield* moduleIn(root, hook);
-	const entries = entriesOf(hook, module, installs);
-	return [groupNameOf(launchOf$1(module, hook).file), entries];
-});
-const installEntries = (plugin) => pipe(when(needsInstallOnly(plugin)), map$1(() => [INSTALL_GROUP, [{
-	event: FLAT_EVENT.SessionStart,
-	handler: handlerOf(commandLine(["sh", INSTALLER$1]), some(120)),
-	matcher: none()
-}]]), toArray);
-const hooksFileOf$1 = fn(function* hooksFileOf(plugin) {
-	const named = yield* perHook(plugin, namedEntriesOf);
-	return pipe([...installEntries(plugin), ...named], groupBy(([name]) => name), map$3(flatMap$2(([, entries]) => entries)), filter$3(isReadonlyArrayNonEmpty), map$3(groupOf$1));
-});
-const encodeManifest$1 = encodeEffect(fromJsonString(AntigravityManifestSchema, { space: INDENT$1 }));
-const encodeHooks$1 = encodeEffect(fromJsonString(AntigravityHooksFileSchema, { space: INDENT$1 }));
-const manifestOf$1 = (plugin, { name, description, version }) => {
-	const { author, homepage, repository, license, keywords } = plugin.manifest ?? {};
-	const optional = pipe({
-		description,
-		version,
-		author,
-		homepage,
-		repository,
-		license,
-		keywords
-	}, filter$3(isNotUndefined));
-	return {
-		$schema: MANIFEST_SCHEMA_URL,
-		name,
-		...optional
-	};
-};
-const antigravityFiles = fn(function* antigravityFiles(plugin, fields) {
-	const manifest = yield* encodeManifest$1(manifestOf$1(plugin, fields)).pipe(orDie);
-	const hooks = yield* hooksFileOf$1(plugin);
-	const hooksText = yield* pipe(liftPredicate(hooks, (file) => !isEmptyRecord(file)), map$1((file) => encodeHooks$1(file).pipe(orDie)), transposeOption);
-	return [{
-		path: ANTIGRAVITY_MANIFEST_FILE,
-		text: `${formatted$1(manifest)}\n`
-	}, ...match(hooksText, {
-		onNone: () => [],
-		onSome: (text) => [{
-			path: ANTIGRAVITY_HOOKS_FILE,
-			text: `${formatted$1(text)}\n`
-		}]
-	})];
-});
-const OptionalString = optionalKey(String$3);
-const OptionalBoolean = optionalKey(Boolean$1);
-const OptionalFinite = optionalKey(Finite);
-const DefaultValue = Union([
-	String$3,
-	Finite,
-	Boolean$1,
-	ArraySchema(String$3)
-]);
-const UserConfigOptionSchema = Struct({
-	type: Literals([
-		"string",
-		"number",
-		"boolean",
-		"directory",
-		"file"
-	]),
-	title: String$3,
-	description: String$3,
-	required: OptionalBoolean,
-	default: DefaultValue.pipe(optionalKey),
-	options: String$3.pipe(ArraySchema, optionalKey),
-	multiple: OptionalBoolean,
-	sensitive: OptionalBoolean,
-	min: OptionalFinite,
-	max: OptionalFinite
-});
-const Author = Struct({
-	name: String$3,
-	email: OptionalString,
-	url: OptionalString
-});
-const Dependency = Union([String$3, Struct({
-	name: String$3,
-	version: OptionalString,
-	marketplace: OptionalString
-})]);
-const manifestFields = {
-	author: Author.pipe(optionalKey),
-	homepage: OptionalString,
-	repository: OptionalString,
-	license: OptionalString,
-	keywords: String$3.pipe(ArraySchema, optionalKey),
-	types: OptionalString,
-	userConfig: Record(String$3, UserConfigOptionSchema).pipe(optionalKey),
-	mcpServers: Record(String$3, Unknown).pipe(optionalKey),
-	dependencies: Dependency.pipe(ArraySchema, optionalKey)
-};
-const ManifestFieldsSchema = Struct(manifestFields);
-const PluginManifestSchema = Struct({
-	name: String$3,
-	description: OptionalString,
-	version: OptionalString,
-	...manifestFields,
-	hooks: OptionalString
-});
-const CommandHook = Struct({
-	type: Literal("command"),
-	command: String$3,
-	args: ArraySchema(String$3),
-	timeout: OptionalFinite,
-	async: optionalKey(Literal(true)),
-	onFailure: optionalKey(Literal("block"))
-});
-const HookGroupSchema = Struct({
-	matcher: OptionalString,
-	hooks: ArraySchema(CommandHook)
-});
-const HooksFileSchema = Struct({
-	modules: String$3.pipe(ArraySchema, optionalKey),
-	hooks: Record(String$3, ArraySchema(HookGroupSchema))
-});
-const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
-const MANIFEST_FILE = ".claude-plugin/plugin.json";
-const PLUGIN_ROOT$1 = `\${CLAUDE_PLUGIN_ROOT}`;
-const INDENT = 2;
-const INSTALLER = `${PLUGIN_ROOT$1}/${INSTALL_DEPS_FILE}`;
-const EXACT_CHARACTERS = new Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-");
-const isExact = (tool) => pipe(tool, split(""), every$1((character) => EXACT_CHARACTERS.has(character)));
-const escapedMatcher = (tools) => `^(${pipe(tools, map$2((tool) => RegExp.escape(tool)), join("|"))})$`;
-const toolsMatcher = (tools) => pipe(liftPredicate(tools, every$1(isExact)), match({
-	onNone: () => escapedMatcher(tools),
-	onSome: join("|")
-}));
-const matcherOf = (trigger) => pipe(fromUndefinedOr(trigger.tools), map$1(toolsMatcher), orElse$2(() => fromUndefinedOr(trigger.matcher)));
-const nodeCommand = ({ hook, module, event, timeout }) => {
-	const { file, args } = launchOf$1(module, hook);
-	return {
-		command: "node",
-		args: [
-			...nodeFlagsOf(hook, timeout),
-			`${PLUGIN_ROOT$1}/${file}`,
-			...args
-		],
-		timeout,
-		options: runOptionsOf(hook, event)
-	};
-};
-const installerCommand = (call) => ({
-	command: "sh",
-	args: [INSTALLER, ...installerArgsOf(call)],
-	timeout: pipe(call.timeout, flatMap$1(() => installTimeoutOf(call.event, call.timeout))),
-	options: runOptionsOf(call.hook, call.event)
-});
-const groupOf = (trigger, { command, args, timeout, options }) => {
-	const entry = {
-		type: "command",
-		command,
-		args,
-		...match(timeout, {
-			onNone: () => ({}),
-			onSome: (seconds) => ({ timeout: seconds })
-		}),
-		...options
-	};
-	return {
-		...match(matcherOf(trigger), {
-			onNone: () => ({}),
-			onSome: (text) => ({ matcher: text })
-		}),
-		hooks: [entry]
-	};
-};
-const groupsOf = fn(function* groupsOf(root, installs, hook) {
-	const module = yield* moduleIn(root, hook);
-	return pipe(triggersOf(hook.on), map$2(([event, trigger]) => {
-		const call = {
-			hook,
-			module,
-			event,
-			timeout: timeoutOf(hook, trigger)
-		};
-		const command = match(liftPredicate(installs, Boolean), {
-			onNone: () => nodeCommand(call),
-			onSome: () => installerCommand(call)
-		});
-		return [event, groupOf(trigger, command)];
-	}));
-});
-const installOnly = (plugin) => pipe(liftPredicate(plugin, needsInstallOnly), map$1(() => ["SessionStart", { hooks: [{
-	type: "command",
-	command: "sh",
-	args: [INSTALLER]
-}] }]), toArray);
-const modulesOf = (plugin) => pipe(fromUndefinedOr(plugin.modules), filter(isReadonlyArrayNonEmpty), match({
-	onNone: () => ({}),
-	onSome: (modules) => ({ modules })
-}));
-const hooksFileOf = fn(function* hooksFileOf(plugin) {
-	const entries = yield* perHook(plugin, groupsOf);
-	return pipe([installOnly(plugin), ...entries], flatten, groupBy(([event]) => event), map$3(map$2(([, group]) => group)), (grouped) => ({
-		...modulesOf(plugin),
-		hooks: grouped
-	}));
-});
-const encodeManifest = encodeEffect(fromJsonString(PluginManifestSchema, { space: INDENT }));
-const encodeHooks = encodeEffect(fromJsonString(HooksFileSchema, { space: INDENT }));
-const manifestOf = (plugin, { name, description, version }, named) => ({
-	name,
-	...pipe({
-		description,
-		version
-	}, filter$3(isNotUndefined)),
-	...plugin.manifest,
-	...match(named, {
-		onNone: () => ({}),
-		onSome: (path) => ({ hooks: `./${path}` })
-	})
-});
-const hasHooksFile = (plugin) => isReadonlyArrayNonEmpty(plugin.hooks ?? []) || isReadonlyArrayNonEmpty(plugin.modules ?? []) || plugin.installDependencies === true;
-const claudeFiles = fn(function* claudeFiles(plugin, fields) {
-	const writesHooks = hasHooksFile(plugin);
-	const hooksPath = plugin.hooksFile ?? "hooks/hooks.json";
-	const named = pipe(liftPredicate(hooksPath, () => writesHooks), filter((path) => path !== DEFAULT_HOOKS_FILE));
-	const manifest = yield* encodeManifest(manifestOf(plugin, fields, named)).pipe(orDie);
-	const hooksText = yield* pipe(liftPredicate(plugin, () => writesHooks), map$1((data) => hooksFileOf(data).pipe(flatMap((file) => encodeHooks(file).pipe(orDie)))), transposeOption);
-	return [{
-		path: MANIFEST_FILE,
-		text: `${formatted$1(manifest)}\n`
-	}, ...match(hooksText, {
-		onNone: () => [],
-		onSome: (text) => [{
-			path: hooksPath,
-			text: `${formatted$1(text)}\n`
-		}]
-	})];
-});
-const Matcher = String$3.pipe(check(makeFilter(isMatcher, { expected: "a list of names or a valid regular expression, because Claude Code never runs a hook whose matcher it cannot read" })));
-const TriggerSchema = Struct({
-	timeout: optionalKey(Finite),
-	tools: String$3.pipe(NonEmptyArray, optionalKey),
-	matcher: Matcher.pipe(optionalKey)
-});
-const optionalTrigger = () => optionalKey(TriggerSchema);
-const TriggersSchema = Struct(pipe(HookInputs, map$3(optionalTrigger)));
-const HookDataSchema = Struct({
-	entry: String$3,
-	on: TriggersSchema,
-	timeout: optionalKey(Finite),
-	node: String$3.pipe(ArraySchema, optionalKey),
-	command: String$3.pipe(NonEmptyArray, optionalKey),
-	async: optionalKey(Boolean$1),
-	onFailure: optionalKey(Literal("block"))
-});
-const PluginDataSchema = Struct({
-	entry: String$3,
-	hooks: HookDataSchema.pipe(ArraySchema, optionalKey),
-	hooksFile: optionalKey(String$3),
-	modules: String$3.pipe(ArraySchema, optionalKey),
-	installDependencies: optionalKey(Boolean$1),
-	manifest: optionalKey(ManifestFieldsSchema)
-});
-const PluginModuleSchema = Struct({ plugin: PluginDataSchema });
-const installerOf = (plugin, install) => pipe(liftPredicate(plugin.installDependencies === true, Boolean), map$1(() => [{
-	path: INSTALL_DEPS_FILE,
-	text: installDepsScript(install.workspace)
-}, ...install.patches]), getOrElse(() => []));
-const pluginFiles = fn(function* pluginFiles(plugin, fields, install) {
-	const claude = yield* claudeFiles(plugin, fields);
-	const antigravity = yield* antigravityFiles(plugin, fields);
-	return [
-		...claude,
-		...antigravity,
-		...installerOf(plugin, install)
-	];
-});
-const decodeModule = decodeUnknownEffect(PluginModuleSchema);
-fn(function* moduleFiles(loaded, fields, install) {
-	const plugin = yield* decodeModule(loaded);
-	return yield* pluginFiles(plugin.plugin, fields, install);
-});
 const ServerSchema = Struct({ args: String$3.pipe(ArraySchema, optionalKey) });
 const LaunchingManifestSchema = Struct({ mcpServers: Record(String$3, ServerSchema).pipe(optionalKey) });
 decodeUnknownOption(HooksFileSchema);

@@ -14,10 +14,10 @@ import { toString } from "mdast-util-to-string";
 import { frontmatter } from "micromark-extension-frontmatter";
 import { parse } from "yaml";
 
-/** @hime5 cogload.skill-reach.frontmatter.groups */
+/** @hime5 cogload.frontmatter.groups */
 export type Groups = Readonly<Record<string, string>>;
 
-/** @hime5 cogload.skill-reach.frontmatter.spaces */
+/** @hime5 cogload.frontmatter.spaces */
 const SPACES = /\s+/gu;
 
 const noGroups = (): Groups => ({});
@@ -29,7 +29,7 @@ export const headingOf = (line: string): Option.Option<string> =>
     Option.map((node) => toString(node)),
   );
 
-/** @hime5 cogload.skill-reach.frontmatter.frontmatter */
+/** @hime5 cogload.frontmatter.frontmatter */
 export interface Frontmatter {
   readonly fields: Groups;
   readonly body: string;

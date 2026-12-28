@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mstyle",
+  "description": "masseater のリポジトリで共通に使うエージェントスキル",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/agent-plugins",
+  "repository": "https://github.com/masseater/agent-plugins"
+}

@@ -8,7 +8,8 @@ import {
   pipe,
 } from "effect";
 
-import { frontmatterOf, headingOf } from "./frontmatter.ts";
+import { frontmatterOf, headingOf } from "#/frontmatter/index.ts";
+
 import type { Index } from "./retrieval.ts";
 
 /** @hime5 cogload.skill-reach.reach.entry-overhead */

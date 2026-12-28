@@ -1,4 +1,4 @@
-import { outline } from "@r_masseater/calduren";
+import { outline } from "@r_masseater/agent-visualize/site";
 
 export default outline({
   title: "1 枚 1 ページのスライド",

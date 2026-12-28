@@ -13,7 +13,7 @@ import type { Message, ToolCall } from "./compaction-types.js";
 import { now } from "./engine.js";
 import { noulOf } from "./jev.js";
 import type { Answers, Ask, JevFailed, Questions } from "./jev.js";
-import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import {
   Array as Arr,
   Effect,

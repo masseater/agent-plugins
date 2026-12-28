@@ -1,4 +1,5 @@
 import { defineConfig } from "@r_masseater/msch";
+import { moduleTree, structure } from "@r_masseater/wism-rules";
 
 /** @hime5 agent-plugins.vite-config.setup */
 const SETUP = "src/vitest.setup.ts";
@@ -24,6 +25,7 @@ export default defineConfig({
       },
     ],
   },
+  wism: { extends: [structure({ kinds: [moduleTree({ paths: ["."] })] })] },
   fallow: { boundaries: { rules: [{ from: "plugins", allow: ["libs"] }] } },
   textlint: { filters: { allowlist: { allow: ["個人情報保護法", "電気通信事業法"] } } },
   run: {

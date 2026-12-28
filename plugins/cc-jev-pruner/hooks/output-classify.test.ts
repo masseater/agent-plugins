@@ -15,7 +15,7 @@ import {
   splitLines,
   trim,
 } from "./output.test.kit.js";
-import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-classify-test.min-tokens */

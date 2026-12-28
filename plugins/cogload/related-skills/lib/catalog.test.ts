@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
 import { Array as Arr, Effect, FileSystem, Option, Order, Path, pipe } from "effect";
 
-import { frontmatterOf } from "#frontmatter";
+import { frontmatterOf } from "#/frontmatter/index.ts";
 
 import { findSkills, matchListing, rootsOf } from "./catalog.ts";
 

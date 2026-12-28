@@ -6,7 +6,7 @@ argument-hint: "[作るサーバーや使いたい機能]"
 
 # mcp
 
-MCP の仕様は、[基本プロトコル、バージョンの扱い、メッセージのやり取りの型だけを必須とし、ほかは実装しなくてもよい](https://web.archive.org/web/20261210113125/https://modelcontextprotocol.io/specification/2026-07-28/basic/index)と定めている。そのため、仕様に載っている機能でも、多くのクライアントは対応していない。AI は仕様書を読んでどの機能も使えるものとして設計し、つないだ後で、依頼が届かない、ファイルを渡せないといった形で動かないことに気づく。
+MCP の仕様は、[基本プロトコル、バージョンの扱い、メッセージのやり取りの型だけを必須とし、ほかは実装しなくてもよい](https://modelcontextprotocol.io/specification/2026-07-28/basic/index)と定めている。そのため、仕様に載っている機能でも、多くのクライアントは対応していない。AI は仕様書を読んでどの機能も使えるものとして設計し、つないだ後で、依頼が届かない、ファイルを渡せないといった形で動かないことに気づく。
 
 どの機能も、対応していないクライアントからは代わりの手段で同じ目的を果たせる状態を保つ。
 
@@ -34,13 +34,13 @@ MCP の仕様は、[基本プロトコル、バージョンの扱い、メッセ
 | `structuredContent`（型のある結果）        | Gemini Tasks                                                                              | 同じ内容を JSON の文字列にして、文字の結果にも入れる                                                                                                                                             |
 | OAuth Client Credentials（人のいない認証） | Claude、ChatGPT、Cursor                                                                   | 固定の認証ヘッダーを受け付ける                                                                                                                                                                   |
 
-Sampling、Roots、Logging、HTTP+SSE は[廃止予定](https://web.archive.org/web/20261203081834/https://modelcontextprotocol.io/specification/2026-07-28/deprecated)なので、新しく使わない。Sampling はモデルの API を直接呼ぶ形、Roots はツールの引数、Logging は OpenTelemetry、HTTP+SSE は Streamable HTTP に置き換える。
+Sampling、Roots、Logging、HTTP+SSE は[廃止予定](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)なので、新しく使わない。Sampling はモデルの API を直接呼ぶ形、Roots はツールの引数、Logging は OpenTelemetry、HTTP+SSE は Streamable HTTP に置き換える。
 
 MCP サーバーを直接追加できない相手には、同じ口を CLI から呼ばせる。口の分け方は <skill:mstyle#mstyle> の `research-ai-tool-design` に従う。
 
 ## サーバーの作り
 
-- 呼び出しをまたぐ状態は、サーバーが発行した番号をツールの引数で受け取って引き当てる。接続ごとのセッションは[仕様から無くなった](https://web.archive.org/web/20261223091442/https://modelcontextprotocol.io/specification/2026-07-28/changelog)ので当てにしない。
+- 呼び出しをまたぐ状態は、サーバーが発行した番号をツールの引数で受け取って引き当てる。接続ごとのセッションは[仕様から無くなった](https://modelcontextprotocol.io/specification/2026-07-28/changelog)ので当てにしない。
 - 呼び出しごとに版を宣言する新しい仕様と、`initialize` で始まる古い仕様の両方に応える。どちらを使うかはクライアントによって違う。
 - 1 回の呼び出しは、最も短い制限時間の中で終わらせる。長い結果は分けて返し、続きを読む引数を用意する。
 - 書き込むツールは、同じ依頼を 2 度受けても 1 度だけ実行する。応答が途中で切れると、クライアントは同じ呼び出しを送り直す。

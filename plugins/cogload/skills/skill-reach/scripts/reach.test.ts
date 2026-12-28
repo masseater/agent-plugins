@@ -1,7 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Option, String as Str } from "effect";
 
-import { frontmatterOf } from "./frontmatter.ts";
+import { frontmatterOf } from "#/frontmatter/index.ts";
+
 import {
   budgetOf,
   chunkLinesOf,

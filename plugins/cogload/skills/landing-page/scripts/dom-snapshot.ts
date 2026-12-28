@@ -1,5 +1,7 @@
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
+import type { EvalRect } from "#/browser/index.ts";
+
 import type {
   ColoredNode,
   ContrastFailure,
@@ -7,7 +9,6 @@ import type {
   ViewportKind,
   ViewportSnapshot,
 } from "./audit.ts";
-import type { EvalRect } from "./browser.ts";
 import { compositeLayers, contrastRatio, cssPx, parseRgba, toHex } from "./color.ts";
 import type { Rgba } from "./color.ts";
 

@@ -1,4 +1,5 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
+import { dependencyInstall } from "@r_masseater/agent-effect-plugins-kit/dependency-install";
 
 import {
   codeReview,
@@ -11,10 +12,13 @@ import {
   stopSessionCheck,
 } from "./hooks/index.ts";
 
+/** @hime5 cc-jev-teacher.plugin.install */
+const install = await dependencyInstall(import.meta.url);
+
 /** @hime5 cc-jev-teacher.plugin.plugin */
 export const plugin = definePlugin({
   entry: import.meta.url,
-  installDependencies: true,
+  ...install,
   hooks: [
     scriptEdit,
     searchBeforeBuild,

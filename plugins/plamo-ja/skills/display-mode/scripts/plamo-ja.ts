@@ -3,12 +3,17 @@ import { Console, Duration, Effect, Layer, Option, Runtime, Schema } from "effec
 import { Command, Flag } from "effect/cli";
 import { Digest } from "effect/crypto";
 
-import { serverCommand, serverUrl } from "#/hooks/lib/config.ts";
-import { isActive } from "#/hooks/lib/hook.ts";
-import { isServerUp } from "#/hooks/lib/plamo.ts";
-import { installRuntime } from "#/hooks/lib/runtime.ts";
-import { ensureServer } from "#/hooks/lib/server.ts";
-import { clearHistory, sessions, setOn } from "#/hooks/lib/store.ts";
+import {
+  clearHistory,
+  ensureServer,
+  installRuntime,
+  isActive,
+  isServerUp,
+  serverCommand,
+  serverUrl,
+  sessions,
+  setOn,
+} from "#/hooks/index.ts";
 
 /** @hime5 plamo-ja.display-mode.plamo-ja.version */
 const VERSION = "0.0.0";

@@ -1,4 +1,4 @@
-import { fitHistory } from "@r_masseater/agent-effect-plugins/history";
+import { fitHistory } from "@r_masseater/agent-effect-plugins-kit/history";
 import { Array as Arr, Effect } from "effect";
 
 /** @hime5 cc-jev-teacher.hooks-lib-session-history.limits */

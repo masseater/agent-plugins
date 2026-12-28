@@ -221,10 +221,12 @@ layer(services)("code block languages", (test) => {
     Effect.gen(function* uncolored() {
       const unnamed = yield* failureOf("```\nconst a = 1;\n```");
       const unknown = yield* failureOf("- item\n\n  ```fumx\n  a\n  ```");
+      const mermaid = yield* failureOf("```mermaid\ngraph TD; a-->b\n```");
       const plain = yield* failureOf("```text\na\n```\n\n```ts\nconst a = 1;\n```");
 
       expect(mentions(unnamed, "a.md has a code block without a language")).toBe(true);
       expect(mentions(unknown, "a.md has a code block in fumx")).toBe(true);
+      expect(mentions(mermaid, "Draw the figure as an SVG file")).toBe(true);
       expect(plain).toBe("");
     }),
   );

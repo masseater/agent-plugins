@@ -30,6 +30,6 @@ masseater/agent-plugins のプラグインは、claude.ai のアカウントの�
 - 実測では、取り込みの後に立てたスレッドには最初から新しい版が入った。動いているコーディネーターには約 10 分では届かず、約 30 分の間が空いて次に起きたときに届いた。きっかけは分かっていない。
 - private リポジトリのプラグインも、コーディネーターとスレッドの両方に届く。スキルを持たず、フックと Markdown だけのプラグインで確かめた。
 - マーケットプレイスのリポジトリを改名すると同期が止まる。改名後の名前で登録し直すと再開する。
-- 最上位に `bin/` を持つプラグインは同期で弾かれるため、プラグインの `bin/` は使えない（[org-sync](https://web.archive.org/web/20261030105229/https://claude.com/docs/plugins/org-sync#keep-executables-out-of-the-top-level-bin-directory)）。
+- 最上位に `bin/` を持つプラグインは同期で弾かれるため、プラグインの `bin/` は使えない（[org-sync](https://claude.com/docs/plugins/org-sync#keep-executables-out-of-the-top-level-bin-directory)）。
 - 同期されていないプラグインを依存に書くと、クラウドではそのプラグインが「unmet dependency」で丸ごと読み込まれない。`cloudflare@cloudflare` を mstyle-principles の依存にしたところ、mstyle と mstyle-principles が読み込まれなくなった（[#783](https://github.com/masseater/agent-plugins/pull/783) で依存を外した）。
 - 持ち主の決定: Cloudflare 公式プラグインはコピーや取り込みをせず依存で使いたいが、claude.ai には入れない。依存にするのは同期の仕組みが変わってからにする。Effect-TS/skills はプラグインになっていないので依存にせず、外部リポジトリを指す項目をマーケットプレイスに足すこともしない。

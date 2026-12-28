@@ -4,7 +4,7 @@ description: Cloudflare Workers でトレースや Issues の測定を設定す�
 
 # Cloudflare での測定
 
-[Workers tracing](https://web.archive.org/web/20261122023741/https://developers.cloudflare.com/workers/observability/traces/) は SDK なしで外向き `fetch`、KV・R2・D1、Durable Objects、他 Worker への呼び出しをスパンにする。[Workers Issues](https://web.archive.org/web/20261116063517/https://developers.cloudflare.com/workers/observability/issues/) は未捕捉の例外、5xx レスポンス、エラーログを issue にまとめる。Issues は既定で無効で、有効化後のトラフィックしか残らないため最初から有効にする。plover アプリのエラーは `worker-logs` の `issues` で読む。捕捉したエラーは Effect のログに cause 付きで書き、`console.error` は足さない。構造化ログの中のスタックの文字列は Issues に検出されないので、plover の website の Worker の Issues に入るのは Worker 自身の未捕捉の例外と 5xx だけになる。
+[Workers tracing](https://developers.cloudflare.com/workers/observability/traces/) は SDK なしで外向き `fetch`、KV・R2・D1、Durable Objects、他 Worker への呼び出しをスパンにする。[Workers Issues](https://developers.cloudflare.com/workers/observability/issues/) は未捕捉の例外、5xx レスポンス、エラーログを issue にまとめる。Issues は既定で無効で、有効化後のトラフィックしか残らないため最初から有効にする。plover アプリのエラーは `worker-logs` の `issues` で読む。捕捉したエラーは Effect のログに cause 付きで書き、`console.error` は足さない。構造化ログの中のスタックの文字列は Issues に検出されないので、plover の website の Worker の Issues に入るのは Worker 自身の未捕捉の例外と 5xx だけになる。
 
 Effect のアプリには [`@r_masseater/workers-otel`](github:masseater/plover/libs/workers-otel) を入れ（`plover` アプリは組み込み済み）、Effect はすべて付属の `run` か `runner` で実行する。Effect のスパンがプラットフォーム標準のスパンと 1 本のトレースにまとまるので、トレーサーやスパン用ミドルウェアを自作しない。
 
@@ -27,14 +27,14 @@ CI のスパン検証には自前の sink を使わず、[`@r_masseater/workers-
 
 ## Analytics Engine と R2 アーカイブの使い分け
 
-| 用途                                                                     | 手段                                                                                                                                                                        | 特徴                                                                                                                        |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 定型メトリクス（ルート・ステータス・所要時間・キャッシュ成否・bot 区分） | `@r_masseater/workers-otel/analytics-engine` 経由で Workers Analytics Engine（`writeDataPoint`）へ書く                                                                      | Observability の枠を消費せず母集団 100% で集計できる（3 か月保持）                                                          |
-| 全量トレース・生ログの 7 日超保持                                        | `observability.traces.persist: false` で標準保持を切り、`@r_masseater/workers-otel/r2-archive` で R2 へ Gzip NDJSON をバッチ保存                                            | 直近 7 日の Telemetry Query API と R2 アーカイブを plover の `worker-logs`（`tools/cloudflare-logs`）で同じ条件で検索できる |
-| 外部 OTLP バックエンドへの転送のみ                                       | [export destinations](https://web.archive.org/web/20261002111705/https://developers.cloudflare.com/workers/observability/exporting-opentelemetry-data/) と `persist: false` | ダッシュボード側に控えを残さず送れる（有料の Workers プランが必要で、メトリクスはエクスポートできない）                     |
+| 用途                                                                     | 手段                                                                                                                             | 特徴                                                                                                                        |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 定型メトリクス（ルート・ステータス・所要時間・キャッシュ成否・bot 区分） | `@r_masseater/workers-otel/analytics-engine` 経由で Workers Analytics Engine（`writeDataPoint`）へ書く                           | Observability の枠を消費せず母集団 100% で集計できる（3 か月保持）                                                          |
+| 全量トレース・生ログの 7 日超保持                                        | `observability.traces.persist: false` で標準保持を切り、`@r_masseater/workers-otel/r2-archive` で R2 へ Gzip NDJSON をバッチ保存 | 直近 7 日の Telemetry Query API と R2 アーカイブを plover の `worker-logs`（`tools/cloudflare-logs`）で同じ条件で検索できる |
+| 外部 OTLP バックエンドへの転送のみ                                       | [export destinations](https://developers.cloudflare.com/workers/observability/exporting-opentelemetry-data/) と `persist: false` | ダッシュボード側に控えを残さず送れる（有料の Workers プランが必要で、メトリクスはエクスポートできない）                     |
 
 ## ランタイムと分析の補足
 
 - Workers のランタイムは I/O 発生時にしかクロックを進めないため、所要時間が 0 と出るスパンがある。サービスバインディング越しや Durable Objects への呼び出しは別トレースになる。
-- D1 の分析には [GraphQL Analytics API](https://web.archive.org/web/20261108043040/https://developers.cloudflare.com/d1/observability/metrics-analytics/) の `d1QueriesAdaptiveGroups` でクエリごとの所要時間と読み書き行数を取る。CLI では `wrangler d1 insights`（実験的でオプションは変わりうる）。
+- D1 の分析には [GraphQL Analytics API](https://developers.cloudflare.com/d1/observability/metrics-analytics/) の `d1QueriesAdaptiveGroups` でクエリごとの所要時間と読み書き行数を取る。CLI では `wrangler d1 insights`（実験的でオプションは変わりうる）。
 - 実際の訪問者の体感値は Cloudflare Web Analytics で見る。

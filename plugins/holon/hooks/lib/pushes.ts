@@ -1,4 +1,4 @@
-import { launchesIn } from "@r_masseater/dravonel";
+import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 holon-plugin.hooks.lib.pushes.options-with-value */

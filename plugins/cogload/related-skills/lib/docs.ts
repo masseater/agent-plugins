@@ -9,7 +9,7 @@ import {
   pipe,
 } from "effect";
 
-import { frontmatterOf } from "#frontmatter";
+import { frontmatterOf } from "#/frontmatter/index.ts";
 
 /** @hime5 cogload.related-skills.lib.docs.skill */
 export interface Skill {

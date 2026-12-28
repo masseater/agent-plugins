@@ -1,7 +1,7 @@
 import type {
   fitHistory,
   finishedCalls,
-} from "./vendor/_r_masseater/agent-effect-plugins/history.js";
+} from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Option } from "./vendor/effect.js";
 import type { Effect } from "./vendor/effect.js";
 

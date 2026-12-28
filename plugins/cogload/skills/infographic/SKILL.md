@@ -11,7 +11,7 @@ AI に図を作らせると文書と同じように上から箱を積んで文�
 
 ## 主役と場面の設計
 
-主役を 1 つ決め、縮小しても最初から目立つ大きさで中央に据える。関わりの深い要素は主役の近くに置く。主役のそばには要点を短い句で添え（要点把握率が約 2.5 倍になる。[Ajani ら 2021 の要約](https://web.archive.org/web/20261010221846/https://insight.kellogg.northwestern.edu/article/do-people-understand-your-data-visualizations)）、数字が主役なら目標値や基準値をすぐ横に並べる。ただし複数案を並べて合意形成する資料では、結論の押し付けに見えないよう特定の 1 案を主役にせず、すべての案で描き方、色、縮尺を揃える。長い経緯は主要な転機だけを構図にし、細部は文字で添える。
+主役を 1 つ決め、縮小しても最初から目立つ大きさで中央に据える。関わりの深い要素は主役の近くに置く。主役のそばには要点を短い句で添え（要点把握率が約 2.5 倍になる。[Ajani ら 2021 の要約](https://insight.kellogg.northwestern.edu/article/do-people-understand-your-data-visualizations)）、数字が主役なら目標値や基準値をすぐ横に並べる。ただし複数案を並べて合意形成する資料では、結論の押し付けに見えないよう特定の 1 案を主役にせず、すべての案で描き方、色、縮尺を揃える。長い経緯は主要な転機だけを構図にし、細部は文字で添える。
 
 示す関係は [FT の Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/befb9cba21849432a4029d0cfdda938819ae733f/visual-vocabulary/README.md) が挙げる偏差、相関、順位、分布、時間変化、大きさ、全体と部分、流れ、空間の 9 種から 1 つ選ぶ。その関係がそのまま空間上の位置になる場面を 1 枚につき 1 つだけ組む。切り取って縦に並べ替えても意味が変わらないカード格子や表は場面にならない。ゲージなども別図として横に並べず、場面の中に組み込む。流れは左から右に統一し、戻りは下側を回る曲線で描く。異なる単位の量を同じ横幅で上下に並べず、比較する対象は必ず共通の目盛りで描く。
 
@@ -26,7 +26,7 @@ AI に図を作らせると文書と同じように上から箱を積んで文�
 
 ## 文字、線、要素の描き分け
 
-視線の往復を防ぐため、凡例、記号の説明、読み方の案内、タイトル直下の注記は一切置かない（[Datawrapper](https://web.archive.org/web/20261203075037/https://www.datawrapper.de/blog/text-in-data-visualizations)）。凡例なしで見分けられないなら構図から描き直す。図と文字の切り分けは [figure-or-text.md](references/figure-or-text.md) を読むこと。
+視線の往復を防ぐため、凡例、記号の説明、読み方の案内、タイトル直下の注記は一切置かない（[Datawrapper](https://www.datawrapper.de/blog/text-in-data-visualizations)）。凡例なしで見分けられないなら構図から描き直す。図と文字の切り分けは [figure-or-text.md](references/figure-or-text.md) を読むこと。
 
 名前、数値、状態名は部位や矢印のすぐ横に直接書く。太さや面積で量を示す場合も、数値を併記する。路線図や川などの見立てを使う場合も、「駅」「支流」ではなく実際の中身の語を書く。孤立した札や箇条書きだけの区画は置かず、すべての要素を線と矢印で結ぶ。
 
@@ -51,9 +51,9 @@ AI に図を作らせると文書と同じように上から箱を積んで文�
 
 画像生成 AI と、Mermaid などの自動配置は使わない。HTML とインライン SVG で書き、Playwright の Chromium で明暗両方の PNG に書き出す。文字は `<text>` で書き、折り返しが要る長文は HTML 要素を重ねる。`role="img"` と 1 文の `aria-label` を付ける。一画面で見渡せない縦長は避け、比率を変えるときは並べ替えで済ませず構図から描き直す。
 
-フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は [tako の theme.typ](https://github.com/masseater/ecosystems/blob/9a065038e8f4e6f63f45883d71456fb61c411de9/libs/tako/typ/theme.typ) の値を使う。
+フォントは Noto Sans JP か Noto Sans CJK JP を使い、色は [agent-visualize の theme.typ](https://github.com/masseater/agent-plugins/blob/acde69135ebba8ac815b96b2dce20016952447e9/libs/agent-visualize/typ/theme.typ) の値を使う。
 
-描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://web.archive.org/web/20261204084313/https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://web.archive.org/web/20261204084641/https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンや絵文字を外し、意味のない 3 列カードをやめる。彩度の高いベタ塗りや、影、グラデーションの装飾も省き、要素を分けずに黒一色で描くことも避ける。
+描き終えたら、AI が生成した図と見抜かれる特徴を消す（[Colecandoo](https://colecandoo.com/2026/02/07/stop-making-ai-slop-for-social-media-clout/) と [noqode](https://www.noqode.fr/en/blog/design-ia-generique)）。文言と無関係な飾りのアイコンや絵文字を外し、意味のない 3 列カードをやめる。彩度の高いベタ塗りや、影、グラデーションの装飾も省き、要素を分けずに黒一色で描くことも避ける。
 
 そのうえで、書き出した PNG 画像そのものを目で見て確かめる。文字と線の重なりやはみ出しを直し、縮小表示で主役の目立ち方と密度の偏りを見る。不自然な余白は、無意味な装飾で埋めずに次の順で詰める。
 
@@ -64,6 +64,6 @@ AI に図を作らせると文書と同じように上から箱を積んで文�
 
 ## ユースケース
 
-- [`draw-with-tako`](usecases/draw-with-tako.md)。対応部品がある型を tako で描画する
+- [`draw-with-parts`](usecases/draw-with-parts.md)。対応部品がある型を部品で描画する
 
 選んだ手順も読むこと。
