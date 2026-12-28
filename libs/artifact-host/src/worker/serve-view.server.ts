@@ -35,8 +35,13 @@ const inside = (request: Request): Request => {
   return inner;
 };
 
-const isPage = ({ method, headers }: Request): boolean =>
-  method === "GET" && pipe(headers.get("accept") ?? "", Str.includes("text/html"));
+const isPage = ({ headers }: Response): boolean =>
+  pipe(headers.get("content-type") ?? "", Str.startsWith("text/html"));
+
+const isFile = (request: Request, pathname: string): boolean => {
+  const accept = request.headers.get("accept") ?? "";
+  return pipe(pathname, Str.includes(".")) && !pipe(accept, Str.includes("text/html"));
+};
 
 const framing = (policy: string, contentDomain: Option.Option<string>): string =>
   Option.match(contentDomain, {
@@ -89,12 +94,13 @@ export const serveView = (
   if (pathname === BRIDGE_PATH) {
     return bridgeAnswer(assets, request);
   }
-  const shown = answered(viewer, inside(request));
-  if (isPage(request)) {
-    return shown.pipe(Effect.flatMap((answer) => pageAnswer(request, answer)));
-  }
-  if (pipe(pathname, Str.includes("."))) {
+  if (isFile(request, pathname)) {
     return answered(assets, request);
   }
-  return shown;
+  return answered(viewer, inside(request)).pipe(
+    Effect.filterOrElse(
+      (answer) => !isPage(answer),
+      (answer) => pageAnswer(request, answer),
+    ),
+  );
 };

@@ -99,7 +99,7 @@ const layerFrom = (bindings: WorkerBindings): Layer.Layer<Database | Host> => {
 };
 
 /** @hime5 artifact-host.live.unbound */
-const UNBOUND = new Error("This Worker has no bindings. Deploy it with createArtifactHostStack.");
+const UNBOUND = new Error("This Worker has no bindings. Deploy it with artifactHost.");
 
 const isBound = (found: object): found is WorkerBindings => Predicate.isObject(found);
 

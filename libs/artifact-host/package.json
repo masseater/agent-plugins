@@ -23,9 +23,12 @@
   },
   "files": [
     "LICENSE",
-    "dist",
+    "dist/client",
+    "dist/lib",
+    "dist/state",
+    "dist/worker",
     "drizzle",
-    "skills"
+    "skills/deploy-artifact-host"
   ],
   "type": "module",
   "sideEffects": false,

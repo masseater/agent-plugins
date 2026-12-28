@@ -26,7 +26,7 @@ const workerParts = {
 export default defineConfig({
   run: {
     tasks: {
-      test: { command: "vp test run", cache: lockedCache() },
+      test: { command: "vp test run", dependsOn: ["build"], cache: lockedCache() },
       build: { command: ["vp build", "vp pack"], cache: lockedCache() },
     },
   },
@@ -40,6 +40,7 @@ export default defineConfig({
       dts: false,
       minify: true,
       plugins: [workerParts],
+      copy: { from: "node_modules/@r_masseater/plover/migrations/state", to: "dist" },
       deps: { alwaysBundle: [/^(?!cloudflare:)/u] },
       inputOptions: {
         resolve: {
