@@ -6,7 +6,7 @@ description: Cloudflare Workers でトレースや Issues の測定を設定す�
 
 [Workers tracing](https://web.archive.org/web/20261122023741/https://developers.cloudflare.com/workers/observability/traces/) は SDK なしで外向き `fetch`、KV・R2・D1、Durable Objects、他 Worker への呼び出しをスパンにする。[Workers Issues](https://web.archive.org/web/20261116063517/https://developers.cloudflare.com/workers/observability/issues/) は未捕捉の例外、5xx レスポンス、エラーログを issue にまとめる。Issues は既定で無効で、有効化後のトラフィックしか残らないため最初から有効にする。plover アプリのエラーは `worker-logs` の `issues` で読む。捕捉したエラーは Effect のログに cause 付きで書き、`console.error` は足さない。構造化ログの中のスタックの文字列は Issues に検出されないので、plover の website の Worker の Issues に入るのは Worker 自身の未捕捉の例外と 5xx だけになる。
 
-Effect のアプリには [`@r_masseater/workers-otel`](github:masseater/ecosystems/libs/workers-otel) を入れ（`plover` アプリは組み込み済み）、Effect はすべて付属の `run` か `runner` で実行する。Effect のスパンがプラットフォーム標準のスパンと 1 本のトレースにまとまるので、トレーサーやスパン用ミドルウェアを自作しない。
+Effect のアプリには [`@r_masseater/workers-otel`](github:masseater/plover/libs/workers-otel) を入れ（`plover` アプリは組み込み済み）、Effect はすべて付属の `run` か `runner` で実行する。Effect のスパンがプラットフォーム標準のスパンと 1 本のトレースにまとまるので、トレーサーやスパン用ミドルウェアを自作しない。
 
 Alchemy スタックではプロバイダーへ `withWorkersTracing` を渡す。トレース、`issues.enabled: true`、構造化ログが有効になり、`invocationLogs` は `false` になる。各 Worker に個別の `observability` や互換性日付を書かなければ、後から足した Worker も自動でトレースされる。`telemetry-sink` のような受信 Worker は自己ループを避けるため `traces.enabled` と `invocationLogs` を `false` にし、`issues.enabled: true` だけ残す。
 
@@ -23,7 +23,7 @@ Alchemy スタックではプロバイダーへ `withWorkersTracing` を渡す�
 
 ブラウザのスパンとログ（Web Vitals やクリックなど）は、OpenTelemetry Browser SDK の OTLP JSON エクスポーターからアプリ自身の Worker へ送る。Worker は `workers-otel` の `browserSpans` と `browserLogs` で受けて Workers Logs に書く。受信ルート自体はトレース対象から外す。Workers のトレースはリモートの親スパンを受け付けないため、Worker 側のリクエストスパンの `http.request.header.traceparent` 属性でブラウザのトレースと結ぶ。
 
-CI のスパン検証には自前の sink を使わず、[`@r_masseater/workers-tracing`](github:masseater/ecosystems/libs/workers-tracing) の `workers-traces` を各デプロイ後に回す。引数は `--request <url> --expect <span> --wait <seconds>` である。検証マーカー付きリクエストは強制的に出される。そのため `head_sampling_rate < 1` の Worker でも、届くはずのスパンが途絶えた時点でデプロイジョブを落とせる。Telemetry Query API（`POST /accounts/{account_id}/workers/observability/telemetry/query`）を直接叩くときは `view: "events"` と `parameters: { datasets: ["otel"] }` の両方が要る。
+CI のスパン検証には自前の sink を使わず、[`@r_masseater/workers-tracing`](github:masseater/plover/libs/workers-tracing) の `workers-traces` を各デプロイ後に回す。引数は `--request <url> --expect <span> --wait <seconds>` である。検証マーカー付きリクエストは強制的に出される。そのため `head_sampling_rate < 1` の Worker でも、届くはずのスパンが途絶えた時点でデプロイジョブを落とせる。Telemetry Query API（`POST /accounts/{account_id}/workers/observability/telemetry/query`）を直接叩くときは `view: "events"` と `parameters: { datasets: ["otel"] }` の両方が要る。
 
 ## Analytics Engine と R2 アーカイブの使い分け
 

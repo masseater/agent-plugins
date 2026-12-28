@@ -1,6 +1,6 @@
 ---
 name: lessons-msch
-description: msch や vp run verify で push が止められたとき、検査がまとめて「Bus error」や「Linting could not start」で落ちたとき、msch の指摘で Effect.fn の名前を消すとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすとき、ベンチや計測のスクリプトをリポジトリに置こうとするときに読む。
+description: msch や vp run verify で push が止められたとき、検査がまとめて「Bus error」や「Linting could not start」で落ちたとき、msch の指摘で Effect.fn の名前を消すとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすとき、npm から取っていたパッケージを workspace の中へ移したあとにテストを流すとき、ベンチや計測のスクリプトをリポジトリに置こうとするときに読む。
 ---
 
 # lessons-msch
@@ -76,3 +76,12 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 原因       | msch は TypeScript のモジュールを `src/` の中にだけ置かせ、`src/` の中にはテストかテストから以外も使われるモジュールしか置かせない。                                                                         |
 | 避け方     | 計測のスクリプトはリポジトリの外（claude.ai Project のプロジェクトファイルなど）に置き、計測の条件、コマンド、結果はコミットメッセージと PR に書く。リポジトリに残すのは、出力の一致を確かめるテストにする。 |
 | 根拠       | https://github.com/masseater/vpa/pull/93                                                                                                                                                                     |
+
+## 依存を npm から workspace へ変えても、`vp test run --since-last-run` はそれを使うテストを選ばない
+
+| 項目       | 内容                                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | 8 つのパッケージの依存を npm の版から `workspace:*` へ変えたあとに流すと、`related to 0 changed files` と出て、前に落ちたテストだけが動いた。 |
+| 原因       | 変わったのが `package.json` とロックファイルだけで、テストが読み込むソースとしては数えられなかった（推測）。                                  |
+| 避け方     | 依存の向き先を変えたときは、絞り込まずに `vp test run` を流す。                                                                               |
+| 根拠       | https://github.com/masseater/plover/pull/112 の作業。                                                                                         |
