@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, Redacted, pipe } from "effect";
 
 import { contentRoute } from "./content-route.ts";
 import { COMPATIBILITY, WORKER_FIRST, fileOf } from "./files.ts";
@@ -30,7 +30,7 @@ export const artifactHost = Effect.fn(function* artifactHost(props: ArtifactHost
     ...(yield* secretsOf(props)),
     ...(yield* signInBindings(props, signIn)),
     APP_URL: url,
-    OWNER_EMAILS: pipe(owners, Arr.join(",")),
+    OWNER_EMAILS: pipe(owners, Arr.join(","), Redacted.make),
     ...Rec.getSomes({
       CONTENT_DOMAIN: Option.fromUndefinedOr(contentDomain).pipe(Option.map((at) => at.name)),
       EVENT_WEBHOOK_URL: Option.fromUndefinedOr(webhook).pipe(Option.map((to) => to.url)),
