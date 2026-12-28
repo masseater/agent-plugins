@@ -22,6 +22,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - プロジェクトを見分ける ID（`chan_` で始まる）は、UserPromptSubmit の `prompt` から読む。環境変数にもほかのフックの入力にもない。
 - コーディネーターのフックからは、トランスクリプトのファイルが見えない（[フックのハーネス](hook-harness.md)）。
 - `/mnt/project-files` は、コーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。
+- スレッドの環境変数には `CLAUDE_CODE_PROJECTS_SESSION=1` がある。コーディネーターでは確かめていない。
 - プロジェクトの作成で動くフックは、公式のフック一覧にない。
 
 ## 名前や説明、指示を変えたとき
@@ -33,8 +34,9 @@ description: Claude Projects のコーディネーターやスレッドで動く
 
 ## `mcp_tool` 型のフック
 
-モデルを使わずに MCP のツールを呼べる。すべて実測である。
+モデルを使わずに MCP のツールを呼べる。断りのない項目は実測である。
 
+- 公式: 起動時と再開時の SessionStart では、MCP サーバーの準備が済んでいないので飛ばされる。`/clear` と compact の後の SessionStart では動く（[フックのドキュメント](https://web.archive.org/web/20261228102245/https://code.claude.com/docs/en/hooks)）。
 - スレッドの UserPromptSubmit と PostToolUse から、`hearthbot` の `list_threads` を呼べた。結果は、UserPromptSubmit では会話に入り、PostToolUse では入らない。
 - スレッドから、持ち主のカスタムコネクターの読み取りツールを呼べた。コーディネーターからは試していない。
 - `memory_write` は「not available to a hook in this session」で拒否される。
@@ -46,7 +48,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - 実測: `list_projects` には、自分のプロジェクトとアーカイブ済みのプロジェクトが出ない。`resolve_project_session` を引数なしで呼ぶと、`list_projects` に出ないプロジェクトも返ることがある。
 - 実測: `get_project_settings` は、自分の ID を渡しても名前、説明、指示の全文を返す。アーカイブ済みなら「that project is paused」を返す。版と更新時刻は返さない。
 - 実測: プロジェクトを作るツールは、コーディネーターとスレッドのどちらにもない。
-- 実測: コーディネーターとスレッドの Bash から `example.com` と `workers.dev` へ `curl` を送ると、403 で止まった。
+- 実測: Bash から外へ `curl` を送れるかは、クラウド環境のネットワーク設定で変わる。`example.com` と `workers.dev` への送信は、実験用のプロジェクトでは 403 で止まり、別のプロジェクトのスレッドでは通った。
 
 ## プロジェクト間の送信
 
