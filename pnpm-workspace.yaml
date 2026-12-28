@@ -142,7 +142,7 @@ permissions:
     skills: false
   "@r_masseater/msch":
     skills: true
-  "@r_masseater/morvexa":
+  "@r_masseater/local-rpc-server":
     skills: true
   "@r_masseater/mcp2cli":
     skills: true
