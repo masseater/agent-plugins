@@ -54,6 +54,9 @@ description: Claude Projects のコーディネーターやスレッドで動く
 
 - 公式: 初めて送る相手には、持ち主の許可が要る。「Always allow」を選ぶと、以後はその 2 つのプロジェクトが互いに送れる。一時停止中のプロジェクトは、メッセージ、新しいスレッド、定期タスクを受け付けない。
 - 許可のカードの出し方は <skill:mstyle#project-operations> の「別のプロジェクトへ送る」に従う。
+- 実測: コーディネーターの `session_id` は、持ち主が何もしなくても入れ替わる。最後の動作から約 10 分後に起きたとき、古いセッションがアーカイブされて新しい ID になっていた。約 11 分空いても替わらなかった回があり、替わる条件は分かっていない。公開 issue の [#120742](https://github.com/anthropics/claude-code/issues/120742) と [#100714](https://github.com/anthropics/claude-code/issues/100714) でも、同じ現象が報告されている。
+- 拒否文: 「only within ten minutes of a message that they sent you from their app」で拒否されることがある。この時間の条件は、公式のドキュメントと公開 issue では見つからなかった。一方で、持ち主の最後の発言から約 40 分後に別のプロジェクトへ届いた例もある。
+- 推測: 10 分の条件で拒否されるのは、入れ替わる前の `session_id` を渡したときである。拒否された直後に持ち主が発言してから同じ ID で送ると、宛先の情報が古いという別の文で拒否され、取り直した ID では届いた。
 - 実測: Claude Duet への送信は「limited to the user's trusted devices」で拒否された。原因は分かっていない。
 
 ## 待機中のセッションを起こす
@@ -67,4 +70,5 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - コーディネーターのフックから、カスタムコネクターのツールを呼べるか。
 - 指示欄に書いた許可を、auto mode の自動判定が持ち主の許可として扱うか。[公式の説明](https://web.archive.org/web/20261224162104/https://code.claude.com/docs/en/auto-mode-config) では、`CLAUDE.md` に書いた許可も数えられないことがある。
 - Claude Duet でプラグインのフックが動くか。公式のヘルプ「Get started with Claude Duet」には、プラグインに対応するとだけ書かれている。
+- 持ち主の最後の発言から 10 分を過ぎた状態で、取り直した `session_id` なら必ず届くか。
 - プロジェクトを削除したときの `get_project_settings` の返り値。

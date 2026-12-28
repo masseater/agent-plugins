@@ -47,8 +47,8 @@ argument-hint: "[運用の種類と追加の指示]"
 
 許可のカードを出すとき、`ask_to_message_session` の `session_id` にはプロジェクトの ID（`chan_…`）を渡す。`session_…` は渡さない。`session_…` を渡すと「常に許可」が選べず、持ち主が送信のたびに許可を求められる。
 
-1. `resolve_project_session` で宛先を調べる。`project_id`（`chan_…`）と `session_id`（`session_…`）の両方が返る。
-2. `send_message` を、`session_id` に `session_…`、`session_title` にプロジェクト名を渡して試す。許可済みのプロジェクトにはカードなしで届く。
+1. 送るたびに、その直前に `resolve_project_session` で宛先を調べる。`project_id`（`chan_…`）と `session_id`（`session_…`）の両方が返る。`session_id` は途中で入れ替わるため、前に調べた値を使い回さない。
+2. `send_message` を、`session_id` に `session_…`、`session_title` にプロジェクト名を渡して試す。許可済みのプロジェクトにはカードなしで届く。10 分の条件か、宛先の情報が古いことを理由に拒否されたら、手順 1 からもう一度だけやり直す。それでも拒否されたら、持ち主の次の発言を待って送る。
 3. 許可がなくて送れなければ、`ask_to_message_session` に `session_id`（`chan_…`）、`session_title`（プロジェクト名）、`message`（本文）だけを渡してカードを出す。持ち主が「常に許可」を選べば、次からは手順 2 で届く。
 
 カードが出ている間に持ち主がチャットへ書き込むと、カードは閉じて送信されない。出し直す前に `read_project_chat` で相手のチャットを読み、届いていないことを確かめる。
