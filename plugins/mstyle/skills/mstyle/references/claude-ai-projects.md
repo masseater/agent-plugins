@@ -6,7 +6,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 
 公式ドキュメントにない挙動が多く、変わりやすい。設計の前提にする項目は、作る前に実物で確かめ直す。
 
-「実測」は実験用のプロジェクトで確かめたことで、Claude Code の版はスレッドが 2.1.358、コーディネーターが 2.1.359-ccs である。使った設計は [masseater.dev #2570](https://github.com/masseater/masseater.dev/issues/2570) にある。「公式」は [Projects のドキュメント](https://web.archive.org/web/20261228010433/https://code.claude.com/docs/en/projects) に書かれていることを指す。
+「実測」は実験用のプロジェクトで確かめたことで、Claude Code の版はスレッドが 2.1.358、コーディネーターが 2.1.359-ccs である。使った設計は [masseater.dev #2570](https://github.com/masseater/masseater.dev/issues/2570) にある。「公式」は [Projects のドキュメント](https://code.claude.com/docs/en/projects) に書かれていることを指す。
 
 ## フックが動く順番と読めるもの
 
@@ -44,7 +44,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 
 モデルを使わずに MCP のツールを呼べる。断りのない項目は実測である。
 
-- 公式: 起動時と再開時の SessionStart では、MCP サーバーの準備が済んでいないので飛ばされる。`/clear` と compact の後の SessionStart では動く（[フックのドキュメント](https://web.archive.org/web/20261228102245/https://code.claude.com/docs/en/hooks)）。
+- 公式: 起動時と再開時の SessionStart では、MCP サーバーの準備が済んでいないので飛ばされる。`/clear` と compact の後の SessionStart では動く（[フックのドキュメント](https://code.claude.com/docs/en/hooks)）。
 - スレッドの UserPromptSubmit と PostToolUse から、`hearthbot` の `list_threads` を呼べた。結果は、UserPromptSubmit では会話に入り、PostToolUse では入らない。
 - スレッドから、持ち主のカスタムコネクターの読み取りツールを呼べた。コーディネーターからは試していない。
 - `memory_write` は「not available to a hook in this session」で拒否される。
@@ -81,7 +81,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - コーディネーターのフックから、カスタムコネクターのツールを呼べるか。
 - リポジトリをプロジェクトに付けた後、動いているコーディネーターから push できるか。
 - 本物の利用上限で止まったクラウドのスレッドで、StopFailure のフックが終わりまで動くか。
-- 指示欄に書いた許可を、auto mode の自動判定が持ち主の許可として扱うか。[公式の説明](https://web.archive.org/web/20261224162104/https://code.claude.com/docs/en/auto-mode-config) では、`CLAUDE.md` に書いた許可も数えられないことがある。
+- 指示欄に書いた許可を、auto mode の自動判定が持ち主の許可として扱うか。[公式の説明](https://code.claude.com/docs/en/auto-mode-config) では、`CLAUDE.md` に書いた許可も数えられないことがある。
 - Claude Duet でプラグインのフックが動くか。公式のヘルプ「Get started with Claude Duet」には、プラグインに対応するとだけ書かれている。
 - 持ち主の最後の発言から 10 分を過ぎた状態で、取り直した `session_id` なら必ず届くか。
 - プロジェクトを削除したときの `get_project_settings` の返り値。

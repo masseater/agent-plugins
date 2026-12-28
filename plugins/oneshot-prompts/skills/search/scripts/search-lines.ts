@@ -1,6 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { Prompt } from "#/lib/prompts.ts";
+import type { Prompt } from "#/lib/index.ts";
 
 /** @hime5 oneshot-prompts.search.search-lines.preview-length */
 const PREVIEW_LENGTH = 60;

@@ -10,7 +10,7 @@ description: エディトリアルのデータ図を設計するときに読む�
 
 時系列は横軸に時間を取り、左から右へ並べる。棒グラフは必ず 0 を基点にする。集計途中の値や期間が欠けた値を通常と同じ塗りで描くと減少したように誤読されるため、塗りつぶさず点線で描き、「月曜の 1 日分」のように内訳を文字で添える。
 
-生活費、上限、目標などのしきい値は軸上に線を引き、すぐ横に名前と数値を書く（[data.europa.eu](https://web.archive.org/web/20261021161913/https://data.europa.eu/apps/data-visualisation-guide/visual-annotations-highlights)）。値が未確定のしきい値を推測の位置で引かない。単位と集計単位はタイトルに含める（「main へのコミット数（週ごと）」）。
+生活費、上限、目標などのしきい値は軸上に線を引き、すぐ横に名前と数値を書く（[data.europa.eu](https://data.europa.eu/apps/data-visualisation-guide/visual-annotations-highlights)）。値が未確定のしきい値を推測の位置で引かない。単位と集計単位はタイトルに含める（「main へのコミット数（週ごと）」）。
 
 ## 向かない場面
 

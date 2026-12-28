@@ -16,7 +16,7 @@ import {
 } from "effect";
 import { Command, Flag } from "effect/cli";
 
-import { ensureRuntime } from "#/hooks/lib/runtime.ts";
+import { ensureRuntime } from "#/hooks/index.ts";
 
 import { strongestFirst } from "./report.ts";
 import type { Pair } from "./report.ts";

@@ -22,7 +22,7 @@ Claude が上記の作業を受けたとき、対象 issue に `## 設計` 節�
 - <skill:mstyle-principles#principle-build-only-for-owner>
 - <skill:mstyle-principles#principle-find-before-build>
 - <skill:mstyle-principles#principle-split-on-facts>
-- <skill:mstyle-principles#principle-estimate-worst-case>
+- 費用を見積もるとき：<skill:mstyle-principles#principle-estimate-worst-case>
 - <skill:mstyle-principles#principle-one-place>
 
 ## 手順

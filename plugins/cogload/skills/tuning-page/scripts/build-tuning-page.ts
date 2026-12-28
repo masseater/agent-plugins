@@ -11,8 +11,8 @@ import {
 } from "effect";
 import { Argument, Command } from "effect/cli";
 
-import type { BrowserPage } from "#/skills/landing-page/scripts/browser.ts";
-import { browserCall, pageScoped } from "#/skills/landing-page/scripts/browser.ts";
+import type { BrowserPage } from "#/browser/index.ts";
+import { browserCall, pageScoped } from "#/browser/index.ts";
 
 import { buildPage } from "./build.ts";
 import { filesIn, removeByExtension } from "./files.ts";

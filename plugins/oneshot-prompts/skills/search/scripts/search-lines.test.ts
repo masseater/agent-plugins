@@ -1,7 +1,7 @@
 import { Option, String as Str } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import type { Prompt } from "#/lib/prompts.ts";
+import type { Prompt } from "#/lib/index.ts";
 
 import { previewOf, searchLines } from "./search-lines.ts";
 

@@ -16,7 +16,7 @@ AI や複数エージェントが絡むツールを構想するとき、思い�
 - <skill:mstyle-principles#principle-build-only-for-owner>
 - <skill:mstyle-principles#principle-split-on-facts>
 - <skill:mstyle-principles#principle-one-place>
-- <skill:mstyle-principles#principle-measure>
+- 仕様や上限を確かめるとき：<skill:mstyle-principles#principle-measure>
 
 ## 手順
 

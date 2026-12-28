@@ -288,6 +288,9 @@ catalogs:
     '@r_masseater/vpa-lintframe':
       specifier: 0.8.0
       version: 0.8.0
+    '@r_masseater/wism-rules':
+      specifier: 0.6.2
+      version: 0.6.2
     '@r_masseater/workers-otel':
       specifier: 0.20.2
       version: 0.20.2
@@ -492,6 +495,9 @@ importers:
       '@r_masseater/msch':
         specifier: 'catalog:'
         version: 0.210.0(0eed92ce40f72c297062d44a8010b9f2)
+      '@r_masseater/wism-rules':
+        specifier: 'catalog:'
+        version: 0.6.2(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(@r_masseater/glossary@0.2.1)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(minimatch@11.0.28))(@r_masseater/vpa-lintframe@0.8.0(0976e7d374c215e5f5ed2e14840f8545))(@r_masseater/wism@0.27.2(e94431fe2b169cb9cb0fa2538ca99142))(effect@4.2.2(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -5603,11 +5609,6 @@ packages:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
       acorn: ^6.0.0 || ^7.0.0 || ^8.0.0
-
-  acorn@8.19.0:
-    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
-    engines: {node: '>=0.4.0'}
-    hasBin: true
 
   acorn@8.19.2:
     resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
@@ -12588,11 +12589,9 @@ snapshots:
       mime-types: 3.0.2
       negotiator: 1.1.0
 
-  acorn-jsx@5.3.2(acorn@8.19.0):
+  acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:
-      acorn: 8.19.0
-
-  acorn@8.19.0: {}
+      acorn: 8.19.2
 
   acorn@8.19.2: {}
 
@@ -13236,8 +13235,8 @@ snapshots:
 
   espree@11.2.0:
     dependencies:
-      acorn: 8.19.0
-      acorn-jsx: 5.3.2(acorn@8.19.0)
+      acorn: 8.19.2
+      acorn-jsx: 5.3.2(acorn@8.19.2)
       eslint-visitor-keys: 5.0.1
 
   esprima@4.0.1: {}

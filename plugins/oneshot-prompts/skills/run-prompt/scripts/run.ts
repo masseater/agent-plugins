@@ -5,7 +5,7 @@ import { reasonOf } from "@r_masseater/quinvaro";
 import { Console, Effect, Stream } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { ScriptFailed, findPrompt, loadPrompts } from "#/lib/prompts.ts";
+import { ScriptFailed, findPrompt, loadPrompts } from "#/lib/index.ts";
 
 import { Effort, Permission, runOptions } from "./run-args.ts";
 import type { RunRequest } from "./run-args.ts";

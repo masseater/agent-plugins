@@ -12,7 +12,8 @@ import {
 } from "effect";
 import type { PlatformError } from "effect";
 
-import { frontmatterOf } from "./frontmatter.ts";
+import { frontmatterOf } from "#/frontmatter/index.ts";
+
 import { chunkLinesOf, describedUnder, uniqueChunks } from "./reach.ts";
 import type { Chunk, Context, Entry, SkillText } from "./reach.ts";
 import { indexOf } from "./retrieval.ts";

@@ -28,6 +28,7 @@
     "@effect/tsgo": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/msch": "catalog:",
+    "@r_masseater/wism-rules": "catalog:",
     "@types/node": "catalog:",
     "fallow": "catalog:",
     "fallow-type-aware": "catalog:",

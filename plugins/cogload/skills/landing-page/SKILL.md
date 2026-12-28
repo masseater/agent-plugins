@@ -47,5 +47,5 @@ node ${CLAUDE_SKILL_DIR}/scripts/check-lp.ts <HTML ファイルまたは URL> <�
 
 ## 出典
 
-- [AI Design Slop: 16 Patterns That Mark a Site as Vibe-Coded](https://web.archive.org/web/20260915160515/https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it)
-- [Prompts Without AI Slop: 6 Mistakes and DESIGN.md](https://web.archive.org/web/20261216030127/https://stefcheva.com/en/ai-slop-prompts/)
+- [AI Design Slop: 16 Patterns That Mark a Site as Vibe-Coded](https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it)
+- [Prompts Without AI Slop: 6 Mistakes and DESIGN.md](https://stefcheva.com/en/ai-slop-prompts/)

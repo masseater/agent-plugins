@@ -18,6 +18,9 @@ env:
 
 jobs:
   archive:
+    name: archive
+    concurrency:
+      group: archive-${{ inputs.repository }}-${{ inputs.ref }}
     if: inputs.page == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -27,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@c4ec1f0c338663c2d5926bd6443a740c4426ca78
+      - uses: masseater/ecosystems/.github/shared-actions/setup@99d67c0aca1c07fee654cbff1ed014ba87c1f5f8
         with:
           cache: "true"
           toolchain: "none"
@@ -40,6 +43,9 @@ jobs:
       - run: vp dlx @r_masseater/agent-md-rules archive archive-target
 
   save-page:
+    name: save-page
+    concurrency:
+      group: archive-${{ inputs.page }}
     if: inputs.page != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10

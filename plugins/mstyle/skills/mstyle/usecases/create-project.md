@@ -14,7 +14,7 @@ metadata:
 
 - <skill:mstyle-principles#principle-build-only-for-owner>
 - <skill:mstyle-principles#principle-split-on-facts>
-- <skill:mstyle-principles#principle-naming>
+- 名前を付けるとき：<skill:mstyle-principles#principle-naming>
 - <skill:mstyle-principles#principle-find-before-build>
 - <skill:cogload#landing-page>
 

@@ -15,6 +15,7 @@ env:
 
 jobs:
   verify:
+    name: verify
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -48,6 +49,9 @@ jobs:
           suffix: ""
 
   release:
+    name: release
+    concurrency:
+      group: release-start
     needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

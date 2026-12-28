@@ -1,8 +1,9 @@
 import { Effect } from "effect";
 
+import type { BrowserPage, EvalElement, Viewport } from "#/browser/index.ts";
+import { browserCall } from "#/browser/index.ts";
+
 import type { ViewportKind } from "./audit.ts";
-import type { BrowserPage, EvalElement, Viewport } from "./browser.ts";
-import { browserCall } from "./browser.ts";
 import type { RawDomNode } from "./dom-snapshot.ts";
 import { snapshotFromDom } from "./dom-snapshot.ts";
 
