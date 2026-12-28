@@ -167,20 +167,33 @@ const packed = (
 export const binsOf = (counted: readonly Counted[], capacity: number): readonly Bin[] =>
   packed(Arr.sort(counted, byCount), [], capacity);
 
-export const groupsOf = (bins: readonly Bin[]): readonly (readonly Unit[])[] => {
-  if (bins.length <= NEXT) {
+const besideEach = (left: Bin, rights: readonly Bin[]): readonly (readonly Unit[])[] =>
+  pipe(
+    rights,
+    Arr.map((right) => Arr.appendAll(left.units, right.units)),
+  );
+
+const everyPairOf = (bins: readonly Bin[]): readonly (readonly Unit[])[] =>
+  pipe(
+    bins,
+    Arr.flatMap((left, index) => besideEach(left, Arr.drop(bins, index + NEXT))),
+  );
+
+export const groupsOf = (
+  targets: readonly Bin[],
+  others: readonly Bin[],
+): readonly (readonly Unit[])[] => {
+  if (targets.length <= NEXT && Arr.isReadonlyArrayEmpty(others)) {
     return pipe(
-      bins,
+      targets,
       Arr.map((bin) => bin.units),
     );
   }
-  return pipe(
-    bins,
-    Arr.flatMap((left, index) =>
-      pipe(
-        Arr.drop(bins, index + NEXT),
-        Arr.map((right) => Arr.appendAll(left.units, right.units)),
-      ),
+  return [
+    ...everyPairOf(targets),
+    ...pipe(
+      targets,
+      Arr.flatMap((target) => besideEach(target, others)),
     ),
-  );
+  ];
 };

@@ -22,13 +22,13 @@ import { strongestFirst } from "./report.ts";
 import type { Pair } from "./report.ts";
 import { compareGroup, countOf, warm } from "./runs.ts";
 import type { Counter, Work } from "./runs.ts";
-import { binsOf, groupsOf, sourceFiles, unitName, warmTargets } from "./units.ts";
+import { checkTarget, groupsFor } from "./target.ts";
+import type { Target } from "./target.ts";
+import { sourceFiles, unitName, warmTargets } from "./units.ts";
 import type { Unit } from "./units.ts";
 
 /** @hime5 cross-similar-code.similar-code-sweep.default-budget-minutes */
 const DEFAULT_BUDGET_MINUTES = 150;
-/** @hime5 cross-similar-code.similar-code-sweep.bin-functions */
-const BIN_FUNCTIONS = 700;
 /** @hime5 cross-similar-code.similar-code-sweep.one */
 const ONE = 1;
 /** @hime5 cross-similar-code.similar-code-sweep.none */
@@ -232,6 +232,7 @@ interface Options {
   readonly repos: string;
   readonly out: string;
   readonly budgetMinutes: number;
+  readonly target: Target;
 }
 
 const startRun = Effect.fn(function* startRun({ out, budgetMinutes }: Options) {
@@ -249,11 +250,11 @@ const startRun = Effect.fn(function* startRun({ out, budgetMinutes }: Options) {
   return { out: path.resolve(out), startedAt, deadline, state } satisfies Run;
 });
 
-const workFor = Effect.fn(function* workFor(clones: Clones) {
+const workFor = Effect.fn(function* workFor(clones: Clones, target: Target) {
   const dir = yield* localDirectory({ owner: "cross-similar-code", name: "work" });
   const bin = yield* ensureRuntime();
   const counter = yield* Ref.make(NONE);
-  return { dir, bin, counter, clones } satisfies Work;
+  return { dir, bin, counter, clones, target } satisfies Work;
 });
 
 const unitsOf = Effect.fn(function* unitsOf(clones: Clones) {
@@ -273,7 +274,8 @@ const prepare = Effect.fn(function* prepare(options: Options) {
   const sweeping = yield* startRun(options);
   const clones = yield* clonesIn(path.resolve(options.repos));
   const units = yield* unitsOf(clones);
-  const work = yield* workFor(clones);
+  yield* checkTarget(options, units);
+  const work = yield* workFor(clones, options.target);
   const counts = yield* Ref.make<ReadonlyMap<string, number>>(new Map());
   return { sweeping, units, work, counter: { work, counts } satisfies Counter };
 });
@@ -283,7 +285,7 @@ const sweep = Effect.fn(function* sweep(options: Options) {
   yield* save(sweeping);
   const targets = yield* warmAll(sweeping, counter, units);
   const counted = yield* countedAll(counter, targets);
-  yield* sweepAll(sweeping, work, groupsOf(binsOf(counted, BIN_FUNCTIONS)));
+  yield* sweepAll(sweeping, work, groupsFor(options.target, counted));
   yield* record(sweeping, (state) => ({ ...state, finished: true }));
   return yield* Ref.get(sweeping.state).pipe(
     Effect.filterOrFail(isComplete, () => SweepIncomplete.make({ out: sweeping.out })),
@@ -299,6 +301,12 @@ const command = Command.make(
     budgetMinutes: Flag.Finite("budget-minutes").pipe(
       Flag.withDescription("Minutes to spend before skipping the rest"),
       Flag.withDefault(DEFAULT_BUDGET_MINUTES),
+    ),
+    target: Flag.String("target").pipe(
+      Flag.withDescription(
+        "The checkout to compare with itself and the others (default: all pairs)",
+      ),
+      Flag.optional,
     ),
   },
   sweep,

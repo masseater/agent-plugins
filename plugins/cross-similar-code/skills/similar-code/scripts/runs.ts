@@ -15,6 +15,8 @@ import type { ChildProcessSpawner } from "effect/process";
 
 import { readCompletion, readPairs } from "./report.ts";
 import type { Completion } from "./report.ts";
+import { targetFiles } from "./target.ts";
+import type { Target } from "./target.ts";
 import { unitName } from "./units.ts";
 import type { Unit } from "./units.ts";
 
@@ -63,6 +65,7 @@ export interface Work {
   readonly bin: string;
   readonly counter: Ref.Ref<number>;
   readonly clones: Clones;
+  readonly target: Target;
 }
 
 const materialize = Effect.fn(function* materialize(work: Work, units: readonly Unit[]) {
@@ -139,7 +142,7 @@ const runEmbedded = (
 /** @internal */
 export const compareGroup = Effect.fn(function* compareGroup(work: Work, units: readonly Unit[]) {
   yield* materialize(work, units);
-  const { completion, report } = yield* runEmbedded(work, [], ONE);
+  const { completion, report } = yield* runEmbedded(work, targetFiles(work.target, units), ONE);
   const where = pipe(
     units,
     Arr.map((unit) => unitName(unit)),
