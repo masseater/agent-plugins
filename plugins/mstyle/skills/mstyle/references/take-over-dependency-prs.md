@@ -34,9 +34,26 @@ description: 依存更新 PR や放置 PR を引き取ってリリースまで�
 
 ### Renovate の PR
 
-Renovate は朝 4 時台に全部の更新を 1 つの PR（`all dependencies`）にまとめ、待ち合わせが要る組（msch・fallow・`@effect/tsgo` と tsrs）だけを別の PR にする。設定は `masseater/msch` の `libs/msch/renovate.json` のプリセットにある。Renovate 自身は自動マージせず、手元の `verify` も回さず、`verify-renovate` を通ったものをキューが入れる。壊れたら、バージョンを戻さずに main で直す。
+Renovate は 0〜15 時（JST）の枠で更新を 1 つの PR（`all dependencies`）にまとめ、自スコープの `@r_masseater/**` は待機期間なしで `msch` 組にまとめる。`fallow`・`oxlint and effect-tsgo`・`effect and alchemy` の各組も別の PR に分ける。設定は `masseater/msch` の `libs/msch/renovate.json` のプリセットにある。Renovate 自身は自動マージせず、手元の `verify` も回さず、`verify-renovate` を通ったものをキューが入れる。壊れたら、バージョンを戻さずに main で直す。
 
 検査が落ちて止まった Renovate の PR は、`main` から作ったブランチに `git merge --squash origin/renovate/all` で差分だけを当て、差し替え PR にする。コミットごと取り込んだ PR は、キューが Renovate の PR に積んだものと見なし、元の PR が閉じるまで入れない。
+
+### 赤い PR と公開失敗の上流順点検
+
+非アーカイブ・非フォークの全リポジトリを対象に、赤で止まったオープン PR（Renovate や `chore(release)` や放置分）と、デフォルトブランチ最新コミットで失敗中の `release`・`publish` ワークフローを列挙する。
+
+失敗原因が `own-peer-version` または `bin-standalone-install` だけのオープン PR があるときは、食い違っている `@r_masseater/*` パッケージの上流リポジトリを確認する。未マージの更新 PR か `chore(release)` PR、または実行中・失敗中の `publish` ワークフローがあれば公開波の途中とみなし、下流 PR には触れず待機理由だけを記録する。
+
+修正が要るリポジトリは、次の依存順で上流から扱う。同じ層のリポジトリは並列で進める。
+
+1. `masseater/ecosystems`（`mdlct` 以外の基盤パッケージ）
+2. `masseater/vpa`
+3. `masseater/fu4`・`masseater/h56m`・`masseater/hime5`・`masseater/wism`・`masseater/y8`・`masseater/oxlint-typed-rules`・`masseater/oxlint-plugin-decision`
+4. `masseater/ecosystems`（`y8` を optional peer に固定する `mdlct` の再公開が要るとき）
+5. `masseater/msch`
+6. `masseater/plover`・`masseater/agent-plugins`・`masseater/masseater.dev` とその他のアプリやサイト
+
+定期タスク `daily-red-pulls` の点検スレッドとして起動されたときは、点検スレッド自身でファイルを書き換えない。修正が要る上流リポジトリごとに具体的な失敗原因と PR・ワークフローの URL を添え、`message_coordinator`（2,000 字以内の日本語）でリポジトリ単位の修正スレッド作成を依頼する。修正スレッドはこの手順に従い、`main` から切った差し替え PR のマージと公開完了まで進める。
 
 ### 更新でパッチが使われなくなった PR
 
