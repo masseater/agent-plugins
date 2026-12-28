@@ -1,0 +1,4 @@
+[
+  { "rule": "agent-md/document-frontmatter", "file": "skills/pkg-h/skills/inner/references/framed.md", "line": 1 },
+  { "rule": "agent-md/unreachable-document", "file": "skills/pkg-h/skills/inner/references/orphan.md", "line": 1 }
+]

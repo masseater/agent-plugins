@@ -1,0 +1,7 @@
+[
+  { "rule": "agent-md/reference-form", "file": "skills/pointer/SKILL.md", "line": 8 },
+  { "rule": "agent-md/reference-form", "file": "skills/pointer/SKILL.md", "line": 9 },
+  { "rule": "agent-md/reference-target", "file": "skills/pointer/SKILL.md", "line": 10 },
+  { "rule": "agent-md/reference-form", "file": "skills/pointer/usecases/steps.md", "line": 7 },
+  { "rule": "agent-md/reference-target", "file": "skills/pointer/usecases/steps.md", "line": 8 }
+]

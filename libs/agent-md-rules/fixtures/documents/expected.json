@@ -1,0 +1,11 @@
+[
+  { "rule": "agent-md/heading-form", "file": "skills/guide/references/misspelled.md", "line": 7 },
+  { "rule": "agent-md/heading-form", "file": "skills/guide/references/misspelled.md", "line": 9 },
+  { "rule": "agent-md/empty-prerequisites", "file": "skills/guide/references/nested/usecases/empty.md", "line": 7 },
+  { "rule": "agent-md/unreachable-document", "file": "skills/guide/references/orphan.md", "line": 1 },
+  { "rule": "agent-md/document-frontmatter", "file": "skills/guide/references/undescribed.md", "line": 1 },
+  { "rule": "agent-md/document-frontmatter", "file": "skills/guide/usecases/bare.md", "line": 1 },
+  { "rule": "agent-md/document-frontmatter", "file": "skills/guide/usecases/extra-metadata.md", "line": 1 },
+  { "rule": "agent-md/document-frontmatter", "file": "skills/guide/usecases/named.md", "line": 1 },
+  { "rule": "agent-md/document-frontmatter", "file": "skills/guide/usecases/undescribed.md", "line": 1 }
+]

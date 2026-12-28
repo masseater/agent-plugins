@@ -1,0 +1,12 @@
+[
+  { "rule": "agent-md/absolute-path", "file": "skills/broken/SKILL.md", "line": 8 },
+  { "rule": "docs/link-target-exists", "file": "skills/broken/SKILL.md", "line": 9 },
+  { "rule": "agent-md/unpinned-url", "file": "skills/broken/SKILL.md", "line": 10 },
+  { "rule": "agent-md/unpinned-url", "file": "skills/broken/SKILL.md", "line": 11 },
+  { "rule": "agent-md/unarchived-url", "file": "skills/broken/SKILL.md", "line": 12 },
+  { "rule": "agent-md/unpinned-url", "file": "skills/broken/SKILL.md", "line": 14 },
+  { "rule": "agent-md/absolute-path", "file": "skills/broken/references/notes.md", "line": 7 },
+  { "rule": "agent-md/unpinned-url", "file": "skills/broken/references/notes.md", "line": 8 },
+  { "rule": "agent-md/unarchived-url", "file": "skills/broken/references/notes.md", "line": 9 },
+  { "rule": "docs/link-target-exists", "file": "skills/broken/references/notes.md", "line": 10 }
+]
