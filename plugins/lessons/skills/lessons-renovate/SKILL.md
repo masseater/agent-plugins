@@ -1,6 +1,6 @@
 ---
 name: lessons-renovate
-description: Renovate のプリセットを書くとき、renovate.json の継承設定（extends）にプリセットを足すとき、gitIgnoredAuthors などの配列設定をプリセットとリポジトリの両方に書くとき、Renovate の PR が時間の枠の中で出ないとき、更新の PR で Cargo.lock や pnpm-lock.yaml が古いまま検査が落ちるとき、patchedDependencies の鍵を書くときに読む。
+description: Renovate のプリセットを書くとき、renovate.json の継承設定（extends）にプリセットを足すとき、gitIgnoredAuthors などの配列設定をプリセットとリポジトリの両方に書くとき、Renovate の PR が時間の枠の中で出ないとき、更新の PR で Cargo.lock や pnpm-lock.yaml が古いまま検査が落ちるとき、patchedDependencies の鍵を書くとき、同じ版で出る npm パッケージとクレートや Git タグをそろえて上げるときに読む。
 ---
 
 # lessons-renovate
@@ -40,3 +40,12 @@ description: Renovate のプリセットを書くとき、renovate.json の継�
 | 原因       | Renovate は 1 つのブランチの中で cargo を pnpm より先に動かす。pnpm がクレートを展開する前なので、cargo が `Cargo.toml` を読めずに止まる。同じ巡回で先に処理したブランチがクレートを展開していたときだけ通る。クレートを配る npm パッケージの更新は npm の更新として扱われ、`Cargo.lock` は作り直しの対象にならない。 |
 | 避け方     | `main` から作ったブランチに更新の差分を当て、`vp install` でクレートを展開する。リポジトリ直下の `.pnpm/crates/config.toml` を退けて `cargo update --workspace` を流し、ファイルを戻す。`pnpm install` は、既にある `Cargo.lock` を作り直さない。                                                                     |
 | 根拠       | https://github.com/masseater/fushi/pull/29 、https://pnpm.io/cargo 、https://github.com/renovatebot/renovate/blob/main/lib/workers/repository/update/branch/index.ts の `getUpdatedPackageFiles` と `getAdditionalFiles` の順番                                                                                       |
+
+## 同じ版の npm パッケージと Git タグを 1 つの組で上げても、公開の直後は片方だけが上がる
+
+| 項目       | 内容                                                                                                                                                                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | npm の `@r_masseater/vpa-lintframe` と、`Cargo.toml` の `tag = "vpa-lintframe-v…"` を同じ `groupName` で上げていた fu4 で、npm だけが 0.11.1 に上がり、タグが 0.11.0 のまま残って main のテストが落ちた。Renovate が走ったのは、タグができて 11 分後だった。                                                    |
+| 原因       | Renovate は npm の版の一覧を 15 分、GitHub のタグの一覧を 30 分、別々にキャッシュする。`groupName` は見つかった更新を 1 つの PR にまとめるだけで、版がそろうことは保証しない。                                                                                                                                  |
+| 避け方     | 片方の `packageRules` に `overrideDatasource` と `overridePackageName` を書き、両方の版を 1 つのデータソースから決める。タグの接頭辞は `versionCompatibility` で外す。タグが npm より後にできるなら、両方に同じ `minimumReleaseAge` を付けて待つ。直したプリセットは msch の `libs/msch/renovate.json` にある。 |
+| 根拠       | https://github.com/masseater/fu4/pull/58 、https://github.com/masseater/msch/pull/164 、Renovate 45.47.1 の `lib/modules/datasource/index.ts` と `lib/util/github/graphql/datasource-fetcher.ts`                                                                                                                |
