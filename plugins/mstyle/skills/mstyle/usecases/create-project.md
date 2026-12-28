@@ -21,7 +21,7 @@ metadata:
 ## 手順
 
 1. [リポジトリの役割](../references/repositories.md) に照らして置き場所を決める。既定では新しいリポジトリを作らず、`masseater.dev`（複数リポジトリが npm で使うなら `ecosystems`・Claude 拡張なら `agent-plugins`）のワークスペースに置く。共有できるコードが残っておらず実測の負担も効いている例外だけ [リポジトリを作る](create-repo.md) を設計に含める。
-2. 新しいプロダクト名・公開パッケージ名・概念名を付けるときは、<skill:mstyle-principles#principle-naming> に沿った造語を選ぶ。既存名と衝突しないことと `@r_masseater/<name>` が空いていることを確かめる。
+2. 新しいプロダクト名・公開パッケージ名・概念名を付けるときは、<skill:mstyle-principles#principle-naming> に沿って選ぶ。既存名と衝突しないことと `@r_masseater/<name>` が空いていることを確かめる。
 3. [ドメインと境界を設計する](domain-design.md) に従い、後から変えるとリソース再作成や URL 破壊になる初期境界を確定させる。次の 4 点を固めて `masseater/masseater.dev` の issue に `project` ラベル付きで書き、Claude Projects へ引き渡す。
    - ログインなしの静的ページは `masseater.dev/<名前>/` の `Website.StaticSite` に置き、セッションを持つアプリは `<名前>.masseater.dev` に分離して全ページ・API の公開範囲を分類する。
    - [`cloudflare`](../references/cloudflare.md) に従い、データの正本（1 か所）と日本リージョン指定、`APP_NAME`・スタック名、復旧手段を決める。

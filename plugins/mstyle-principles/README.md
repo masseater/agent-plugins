@@ -25,7 +25,7 @@ masseater の原則を収めたプラグインである。
 | `/mstyle-principles:principle-knowledge-placement [学んだこと、整理の指示、または移行するストア]` | 学んだことや持ち主の決定を、手近なメモリやファイルに書き留めたくなったときに読む。                               |                 |
 | `/mstyle-principles:principle-make-reproducible`                                                  | 手作業や注意書きで済ませたり、独自の検査コマンドを作ったり、機械判定を諦めてモデル任せにしたくなったときに読む。 |                 |
 | `/mstyle-principles:principle-measure [測定すべきもの、答えるべき問い、あるいは振り返るべきPR]`   | 推測で決めたくなったときに読む。                                                                                 |                 |
-| `/mstyle-principles:principle-naming`                                                             | プロダクトや概念に新しい名前を付けたくなったときに読む。                                                         |                 |
+| `/mstyle-principles:principle-naming`                                                             | プロダクト、npm の部品、概念に新しい名前を付けたくなったときに読む。                                             |                 |
 | `/mstyle-principles:principle-one-place`                                                          | 同じものを 2 か所目に置きたくなったときに読む。                                                                  |                 |
 | `/mstyle-principles:principle-proceed-without-asking`                                             | 持ち主に確認を取りたくなったときに読む。                                                                         |                 |
 | `/mstyle-principles:principle-read-structure-not-pattern`                                         | 正規表現や生文字列のパターンで一致・抽出・置換を書きたくなったときに読む。                                       |                 |
