@@ -17,6 +17,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       id-token: write
     concurrency:
@@ -29,11 +30,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@a5f525a9943befdf2ecef2ee8a4cc12998369a51
+      - uses: masseater/ecosystems/.github/shared-actions/setup@c5575a651f42958103a80f01b224b2ae95cadcbf
         with:
           cache: "true"
           toolchain: tools
-      - uses: masseater/ecosystems/.github/shared-actions/verify@a5f525a9943befdf2ecef2ee8a4cc12998369a51
+      - uses: masseater/ecosystems/.github/shared-actions/verify@c5575a651f42958103a80f01b224b2ae95cadcbf
         timeout-minutes: 30
         with:
           full-history: "true"
@@ -42,7 +43,7 @@ jobs:
           shards: "1"
           task: ci
       - if: always()
-        uses: masseater/ecosystems/.github/shared-actions/telemetry-files@a5f525a9943befdf2ecef2ee8a4cc12998369a51
+        uses: masseater/ecosystems/.github/shared-actions/telemetry-files@c5575a651f42958103a80f01b224b2ae95cadcbf
         with:
           suffix: ""
 
@@ -52,4 +53,4 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: masseater/ecosystems/.github/workflows/finished.yml@a5f525a9943befdf2ecef2ee8a4cc12998369a51
+    uses: masseater/ecosystems/.github/workflows/finished.yml@c5575a651f42958103a80f01b224b2ae95cadcbf
