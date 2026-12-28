@@ -59,6 +59,15 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 避け方     | `toolchain` と同じ版を `dependencies` で入れ、`node_modules/.bin/blood` を使う。上げるときは `toolchain` と `dependencies` を同じ変更で上げ、`blood rewrite` で直す。 |
 | 根拠       | https://github.com/anomalyco/blood#readme 、https://github.com/masseater/vpa/pull/91                                                                                  |
 
+## git の依存を持つパッケージを CI で `blood test` にかけると、取りに行かずに断られる
+
+| 項目       | 内容                                                                                                                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | git の依存を持つパッケージの `blood test` が、手元では通り、CI では `missing or invalid package provenance receipt for vpa_lintframe; run blood pkg fetch` で断られ、main の verify が赤くなった。 |
+| 原因       | `blood test` は依存を自分では取りに行かない。手元では `blood pkg lock` が取った控えがキャッシュに残っていた。                                                                                      |
+| 避け方     | テストのタスクを `blood pkg fetch && blood test <モジュール>` にする。main に入れる前に、`BLOOD_CACHE_DIR` を空のディレクトリに向けて流し、CI と同じ状態で確かめる。                               |
+| 根拠       | https://github.com/masseater/fumx/actions/runs/52261159121 、https://github.com/masseater/fumx/pull/52                                                                                             |
+
 ## 同じチェックアウトで blood を 2 つ同時に動かすと、先に始めた方が `superseded by a newer owner` で落ちる
 
 | 項目       | 内容                                                                                                                                                                                                                                                                                                                                      |
@@ -85,3 +94,12 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 原因       | Rust の標準ライブラリで部分文字列を探す処理は SIMD を使わない。                                                                                                                                                                                                                                       |
 | 避け方     | 関数ごとの命令数を callgrind で比べ、差が標準ライブラリにあれば Rust 側は `memchr::memmem` のような専用のクレートに替えてから比べ直す。vpa では書き戻した Rust 版が Blood 版より速くなった。                                                                                                          |
 | 根拠       | https://github.com/masseater/vpa/pull/93                                                                                                                                                                                                                                                              |
+
+## 同じ項目名を繰り返す JSON では、serde_json が Blood の std.json より 2 倍以上遅い
+
+| 項目       | 内容                                                                                                                                                                                                                                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | 13 項目のオブジェクトが 6,200 個並ぶ 1.25 MB の JSON で、同じ検査が Rust 3.58 ms、Blood 1.44 ms だった。Rust の命令数は、文字列の終わり探し、UTF-8 の検査、項目名の照合が大半を占めた。                                                                                                                                                       |
+| 原因       | serde_json はオブジェクトごとに項目名を走査して UTF-8 を検査する。Blood の導出した読み取りは、宣言の順に次の項目名を予想し、生のバイトで比べる。                                                                                                                                                                                              |
+| 避け方     | 両側を自分で書いているなら、オブジェクトの列をやめ、項目ごとに 1 本のリストで渡す（`{"midi": [...], "start": [...]}`）。Rust は 1.53 ms になった。リストの長さがそろうことを `#[serde(try_from)]` で確かめ、1 件ずつの読み出しは手書きになるので、全項目に違う値を入れたテストを置く。形を変えずに sonic-rs へ替えただけでは 2.83 ms だった。 |
+| 根拠       | https://github.com/masseater/fumx/pull/53                                                                                                                                                                                                                                                                                                     |
