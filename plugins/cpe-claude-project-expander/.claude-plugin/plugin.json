@@ -1,0 +1,11 @@
+{
+  "name": "cpe-claude-project-expander",
+  "description": "Claude Projects のメモリ、ファイル、会話とツールコールのログを private リポジトリに残し、別のアカウントのプロジェクトで続きから始める",
+  "author": {
+    "name": "masseater",
+    "url": "https://github.com/masseater"
+  },
+  "homepage": "https://github.com/masseater/agent-plugins",
+  "repository": "https://github.com/masseater/agent-plugins",
+  "license": "AGPL-3.0-only"
+}

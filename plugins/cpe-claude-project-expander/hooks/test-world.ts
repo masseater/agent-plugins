@@ -1,0 +1,152 @@
+import { run } from "@r_masseater/node-repo/process";
+import { toJson } from "@r_masseater/quinvaro";
+import {
+  Array as Arr,
+  ConfigProvider,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Stdio,
+  pipe,
+} from "effect";
+
+import type { Continuation } from "./lib/index.ts";
+import { publishHook } from "./publish.ts";
+import { sessionHook } from "./session.ts";
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.repository */
+const REPOSITORY = "owner/store";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.own */
+const OWN = ".cpe-claude-project-expander";
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.settings */
+type Settings = Readonly<Record<string, string>>;
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.place */
+export interface Place {
+  readonly project: string;
+  readonly files: string;
+  readonly settings: Settings;
+}
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.session */
+export const session = {
+  cwd: "/",
+  permission_mode: "default",
+  session_id: "session",
+  transcript_path: "",
+} as const;
+
+export const inside =
+  ({ settings }: Place) =>
+  <Value, Failure, Requirements>(
+    effect: Effect.Effect<Value, Failure, Requirements>,
+  ): Effect.Effect<Value, Failure, Requirements> =>
+    Effect.provideService(
+      effect,
+      ConfigProvider.ConfigProvider,
+      ConfigProvider.fromEnvRecord(settings),
+    );
+
+export const withSettings = (place: Place, more: Settings): Place => ({
+  ...place,
+  settings: { ...place.settings, ...more },
+});
+
+/** @internal */
+export const write = Effect.fn(function* write({ files }: Place, name: string, text: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const file = path.join(files, name);
+  yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+  yield* fs.writeFileString(file, text);
+});
+
+/** @internal */
+export const read = Effect.fn(function* read({ files }: Place, name: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  return yield* fs.readFileString(path.join(files, name)).pipe(Effect.option);
+});
+
+/** @internal */
+export const register = Effect.fn(function* register(place: Place) {
+  const { project } = place;
+  yield* write(place, `${OWN}/storage`, REPOSITORY);
+  yield* write(place, `${OWN}/home.json`, toJson({ project, self: project }));
+});
+
+/** @internal */
+export const failure = Effect.fn(function* failure(place: Place) {
+  const text = yield* read(place, `${OWN}/failures.json`);
+  return Option.getOrElse(text, () => "");
+});
+
+/** @internal */
+export const continuation = (project: string, { project: self }: Place): Continuation => ({
+  project,
+  self,
+  repository: REPOSITORY,
+});
+
+const prepare = Effect.fn(function* prepare(remote: string) {
+  const fs = yield* FileSystem.FileSystem;
+  yield* fs.makeDirectory(remote, { recursive: true });
+  yield* run("git", ["init", "--quiet", "--bare", "--initial-branch=main", remote]);
+  yield* run("git", ["-C", remote, "config", "uploadpack.allowFilter", "true"]);
+  yield* run("git", ["-C", remote, "config", "uploadpack.allowAnySHA1InWant", "true"]);
+});
+
+/** @internal */
+export const makeWorld = Effect.fn(function* makeWorld() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "cpe-claude-project-expander-test-" });
+  const remotes = path.join(root, "remote");
+  const remote = path.join(remotes, `${REPOSITORY}.git`);
+  yield* prepare(remote);
+  const placeOf = (project: string, container = "one"): Place => {
+    const files = path.join(root, project);
+    const settings = {
+      HOME: path.join(root, `home-${project}-${container}`),
+      CLAUDE_CODE_PROJECTS_SESSION: "1",
+      CLAUDE_PROJECT_EXPANDER_FILES: files,
+      CLAUDE_PROJECT_EXPANDER_GIT: `file://${remotes}`,
+    };
+    return { project, files, settings };
+  };
+  const stored = Effect.fn(function* stored(branch: string, file: string) {
+    return yield* run("git", ["-C", remote, "show", `${branch}:${file}`]).pipe(Effect.option);
+  });
+  return { placeOf, stored };
+});
+
+/** @internal */
+export const stop = Effect.fn(function* stop(place: Place, lines: readonly unknown[]) {
+  const fs = yield* FileSystem.FileSystem;
+  const work = yield* fs.makeTempFileScoped();
+  const text = pipe(
+    lines,
+    Arr.map((line) => toJson(line)),
+    Arr.join("\n"),
+  );
+  yield* fs.writeFileString(work, text);
+  yield* publishHook
+    .run({ ...session, hook_event_name: "Stop", transcript_path: work, stop_hook_active: false })
+    .pipe(inside(place));
+}, Effect.scoped);
+
+/** @internal */
+export const ask = Effect.fn(function* ask(
+  place: Place,
+  prompt: string,
+  given: readonly string[] = [REPOSITORY],
+) {
+  const stdio = yield* Stdio.Stdio;
+  const args = Effect.succeed(given);
+  const output = yield* sessionHook
+    .run({ ...session, hook_event_name: "UserPromptSubmit", prompt })
+    .pipe(inside(place), Effect.provideService(Stdio.Stdio, { ...stdio, args }));
+  return toJson([output]);
+});

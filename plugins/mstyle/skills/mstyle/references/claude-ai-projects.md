@@ -24,10 +24,12 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - スレッドの環境変数には、アカウントを見分ける `CLAUDE_CODE_ACCOUNT_UUID` がある。
 - コーディネーターのフックからは、トランスクリプトのファイルが見えない（[フックのハーネス](hook-harness.md)）。
 - `/mnt/project-files` は、コーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。
-- スレッドの環境変数には `CLAUDE_CODE_PROJECTS_SESSION=1` がある。コーディネーターでは確かめていない。
+- コーディネーターとスレッドのどちらの環境変数にも `CLAUDE_CODE_PROJECTS_SESSION=1` がある。`CLAUDE_CODE_TERMINAL_MCP_TOOLS` に `mcp__hearthbot__start_thread` があれば、コーディネーターである。
+- PATH の先頭にある Node.js は、[セットアップスクリプト](cloud-session.md)が Node 26 を入れた環境では 26、入れていない環境では 22 である。
 - プロジェクトの作成で動くフックは、公式のフック一覧にない。
 - スレッドの PostToolUse には、`memory_read`、`memory_str_replace`、`read_thread` の入力と返り値が切られずに届く。
 - スレッドの resolve は、Claude が `set_thread_resolved` を呼んだときだけ、そのツールの PostToolUse で受け取れる。resolve 専用のフックは公式の一覧にない。
+- `memory_read` と `memory_write` が返す版は、本文の SHA-256 の先頭 12 桁である。書き換えの前後の版から、記録の順番と中身が正しいかを計算で確かめられる。
 - スレッドの Stop のフックから、付いているリポジトリへ `git push --dry-run` が通る。Stop の入力に `last_assistant_message` は無かった。持ち主への返事は `post_message` の PostToolUse から取る。
 - 利用上限の 429 を返す偽のサーバーに手元の Claude Code をつなぐと、StopFailure が動く。`error` はどの上限でも `rate_limit` である。
 - 上限の種類と枠の戻る時刻は `last_assistant_message` に入る。例は「You've hit your weekly limit · resets 1:45pm (UTC)」で、5 時間の上限なら「5-hour limit」になる。
@@ -59,7 +61,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - 実測: プロジェクトを作るツールは、コーディネーターとスレッドのどちらにもない。
 - 実測: Bash から外へ `curl` を送れるかは、クラウド環境のネットワーク設定で変わる。`example.com` と `workers.dev` への送信は、実験用のプロジェクトでは 403 で止まり、別のプロジェクトのスレッドでは通った。
 
-- 実測: コーディネーターの Bash から、付いていないリポジトリへの push は 403 で断られる。公開リポジトリの読み取りは通る。`add_repo` ツールは無く、`update_project_settings` の `add_repo` で持ち主に足してもらう。
+- 実測: コーディネーターの Bash から、付いていないリポジトリへの push は 403 で断られる。公開リポジトリの読み取りは通る。`add_repo` ツールは無く、`update_project_settings` の `add_repo` で持ち主に足してもらう。スレッドには `list_repos` と `add_repo` があり、`save_to_project: true` を渡すとプロジェクトにも付く。
 
 ## プロジェクト間の送信
 

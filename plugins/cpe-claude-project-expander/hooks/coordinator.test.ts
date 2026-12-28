@@ -1,0 +1,79 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer, vi } from "@effect/vitest";
+import { Effect, Option } from "effect";
+
+import { recordHook } from "./record.ts";
+import { sessionHook } from "./session.ts";
+import { chatWakeOf, heard } from "./test-lines.ts";
+import type { Place } from "./test-world.ts";
+import { ask, inside, makeWorld, register, session, stop, withSettings } from "./test-world.ts";
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.coordinator-test.project */
+const PROJECT = "chan_first";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.coordinator-test.timeout */
+const TIMEOUT = 60_000;
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.coordinator-test.coordinator */
+const COORDINATOR = { CLAUDE_CODE_TERMINAL_MCP_TOOLS: "Bash,mcp__hearthbot__start_thread" };
+
+vi.stubEnv("GIT_ALLOW_PROTOCOL", "file");
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.coordinator-test.post */
+const POST = {
+  ...session,
+  hook_event_name: "PostToolUse",
+  tool_name: "mcp__hearthbot__post_message",
+  tool_use_id: "call",
+  tool_input: { text: "答え" },
+  tool_response: "ok",
+} as const;
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.coordinator-test.stop */
+const STOP = { ...session, hook_event_name: "Stop", stop_hook_active: false } as const;
+
+const chat = Effect.fn(function* chat(place: Place) {
+  yield* ask(place, chatWakeOf(place, "相談"));
+  yield* recordHook.run(POST).pipe(inside(place));
+  yield* sessionHook.run(STOP).pipe(inside(place));
+});
+
+layer(nodeServices, { excludeTestServices: true })("a coordinator", (test) => {
+  test.effect("is told how to register a project that is not registered", () =>
+    Effect.gen(function* asks() {
+      const { placeOf } = yield* makeWorld();
+      const place = withSettings(placeOf(PROJECT), COORDINATOR);
+      const told = yield* ask(place, chatWakeOf(place, "相談"));
+
+      expect(told).toContain("register-project");
+      expect(told).toContain("owner/store");
+    }),
+  );
+
+  test.effect("is told when the plugin was given no repository", () =>
+    Effect.gen(function* lacks() {
+      const { placeOf } = yield* makeWorld();
+      const place = withSettings(placeOf(PROJECT), COORDINATOR);
+      const told = yield* ask(place, chatWakeOf(place, "相談"), []);
+
+      expect(told).toContain("prepare-storage");
+    }),
+  );
+
+  test.effect(
+    "leaves its chat for the next thread that stops",
+    () =>
+      Effect.gen(function* collects() {
+        const { placeOf, stored } = yield* makeWorld();
+        const thread = placeOf(PROJECT);
+        const place = withSettings(thread, COORDINATOR);
+        yield* register(place);
+        yield* chat(place);
+        const at = "2026-12-28T01:00:00.000Z";
+        yield* stop(thread, heard(thread, { at, thread: "cmsg_a", text: "作って" }));
+        const log = yield* stored(`project/${PROJECT}`, "threads/chat/log.md");
+
+        expect(Option.getOrThrow(log)).toContain("相談");
+        expect(Option.getOrThrow(log)).toContain("答え");
+      }),
+    TIMEOUT,
+  );
+});

@@ -1,0 +1,147 @@
+import {
+  Array as Arr,
+  Boolean as Bool,
+  Effect,
+  Option,
+  Order,
+  Predicate,
+  Record as Rec,
+  Schema,
+  pipe,
+} from "effect";
+
+import type { Draft } from "./draft.ts";
+import { inputText, isTool } from "./event.ts";
+import type { Event, ToolEvent } from "./event.ts";
+import { jsonLineIn } from "./histories.ts";
+import { pretty } from "./state.ts";
+import { CHAT, addressOf } from "./wake.ts";
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.file */
+const FILE = "threads.json";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.chat-title */
+const CHAT_TITLE = "コーディネーターとの会話";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.rename */
+const RENAME = "mcp__hearthbot__rename_thread";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.resolve */
+const RESOLVE = "mcp__hearthbot__set_thread_resolved";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.list */
+const LIST = "mcp__hearthbot__list_threads";
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.thread-schema */
+const ThreadSchema = Schema.Struct({
+  title: Schema.String,
+  resolved: Schema.Boolean,
+  updated: Schema.String,
+  logged: Schema.Boolean,
+});
+export type Thread = typeof ThreadSchema.Type;
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.threads */
+type Threads = Readonly<Record<string, Thread>>;
+
+const decodeThreads = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Record(Schema.String, ThreadSchema)),
+);
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.listed-schema */
+const ListedSchema = Schema.Struct({
+  thread_id: Schema.String,
+  title: Schema.String,
+  last_activity_at: Schema.String,
+  resolved: Schema.optionalKey(Schema.Boolean),
+});
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.list-schema */
+const ListSchema = Schema.Struct({ sessions: Schema.Array(ListedSchema) });
+const decodeList = Schema.decodeUnknownOption(Schema.fromJsonString(ListSchema));
+
+const later = Order.max(Order.String);
+
+/** @internal */
+export const readThreads = Effect.fn(function* readThreads(draft: Draft) {
+  const text = yield* draft.read(FILE);
+  return pipe(
+    text,
+    Option.flatMap((found) => decodeThreads(found)),
+    Option.getOrElse((): Threads => ({})),
+  );
+});
+
+const threadIn = (threads: Threads, thread: string): Thread =>
+  pipe(
+    Rec.get(threads, thread),
+    Option.getOrElse(() => ({ title: thread, resolved: false, updated: "", logged: false })),
+  );
+
+const titleIn = (event: Event): Option.Option<string> => {
+  if (Predicate.isTagged(event, "Prompt")) {
+    return Option.flatMap(addressOf(event.text), ({ title }) => title);
+  }
+  return pipe(
+    Option.liftPredicate(event, isTool),
+    Option.filter(({ name }) => name === RENAME),
+    Option.flatMap((tool) => inputText(tool, "title")),
+  );
+};
+
+const resolvedIn = (event: Event): Option.Option<boolean> => {
+  if (Predicate.isTagged(event, "Prompt")) {
+    return Option.some(false);
+  }
+  return pipe(
+    Option.liftPredicate(event, isTool),
+    Option.filter(({ name }) => name === RESOLVE),
+    Option.flatMap(({ input }) => Option.liftPredicate(input["resolved"], Predicate.isBoolean)),
+  );
+};
+
+const lastOf = <Value>(
+  events: readonly Event[],
+  find: (event: Event) => Option.Option<Value>,
+): Option.Option<Value> => pipe(events, Arr.map(find), Arr.getSomes, Arr.last);
+
+/** @internal */
+export const applyThread = Effect.fn(function* applyThread(
+  draft: Draft,
+  thread: string,
+  events: readonly Event[],
+) {
+  const threads = yield* readThreads(draft);
+  const before = threadIn(threads, thread);
+  const updated = lastOf(events, ({ at }) => Option.some(at));
+  const after: Thread = {
+    title: Bool.match(thread === CHAT, {
+      onTrue: () => CHAT_TITLE,
+      onFalse: () => Option.getOrElse(lastOf(events, titleIn), () => before.title),
+    }),
+    resolved: Option.getOrElse(lastOf(events, resolvedIn), () => before.resolved),
+    updated: later(
+      Option.getOrElse(updated, () => ""),
+      before.updated,
+    ),
+    logged: true,
+  };
+  yield* draft.set(FILE, pretty({ ...threads, [thread]: after }));
+});
+
+/** @internal */
+export const applyThreadList = Effect.fn(function* applyThreadList(draft: Draft, event: ToolEvent) {
+  const sessions = pipe(
+    Option.liftPredicate(event, ({ name }) => name === LIST),
+    Option.map(jsonLineIn),
+    Option.flatMap(Arr.findFirst((line) => decodeList(line))),
+    Option.map((list) => list.sessions),
+  );
+  if (Option.isNone(sessions)) {
+    return;
+  }
+  const threads = yield* readThreads(draft);
+  const listed = pipe(
+    sessions.value,
+    Arr.map(({ thread_id: id, title, last_activity_at: active, resolved = false }) => {
+      const before = threadIn(threads, id);
+      const updated = later(before.updated, active);
+      return [id, { ...before, title, resolved, updated }] as const;
+    }),
+  );
+  yield* draft.set(FILE, pretty({ ...threads, ...Rec.fromEntries(listed) }));
+});

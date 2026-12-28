@@ -1,0 +1,38 @@
+---
+name: register-project
+description: 今の Claude プロジェクトを保存先の private リポジトリに登録する。フックが「まだ保存されていない」と知らせたとき、プロジェクトの保存を頼まれたときに使う。
+---
+
+# register-project
+
+今のプロジェクトを保存先に結び付ける。登録した後は、スレッドのターンが終わるたびにフックが保存するため、Claude がすることは無い。
+
+登録は依頼を待たせない。カードの返事を待つ間も、依頼の作業を進める。
+
+- `/mnt/project-files/.cpe-claude-project-expander/home.json` が既にあれば、登録は済んでいる。書き換えない。
+- 依頼が別のプロジェクトの続きなら、登録せずに <skill:cpe-claude-project-expander#continue-project> を使う。登録すると別の仕事として残る。
+
+## コーディネーター: 今あるものを見せ、スレッドに頼む
+
+1. 次を呼ぶ。返り値はフックが残すので、書き写したり、まとめたりしない。
+   - `get_project_settings`
+   - `memory_list` で出た全ファイルの `memory_read`
+   - `list_threads`
+   - `read_project_chat`
+2. 次の節をスレッドに頼む。リポジトリを付けるツールは、コーディネーターには無い。依頼のために立てるスレッドがあれば、同じスレッドへ一緒に渡す。
+3. 終わっていないスレッドの登録前のログも要るときは、`read_thread` を `full_bodies: true` で呼ぶ。
+
+## スレッド: 保存先を付ける
+
+保存先の名前は `/mnt/project-files/.cpe-claude-project-expander/storage` にある。フックがプラグインの引数から書いたものなので、ほかのリポジトリを使わない。ファイルが無ければ、<skill:cpe-claude-project-expander#prepare-storage> で保存先を決める。
+
+1. `add_repo` に、その名前と `access: push`、`save_to_project: true` を渡す。このスレッドと、以後に始まるスレッドが push できるようになる。
+2. 登録する。`--self` には、自分に届いたメッセージの `<project id="…">` の値（`chan_…`）を渡す。
+
+   ```bash
+   export CLAUDE_PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}" CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}"
+   sh "$CLAUDE_PLUGIN_ROOT/hooks/install-deps.sh"
+   node "$CLAUDE_PLUGIN_ROOT/skills/continue-project/scripts/projects.ts" register --self <今のプロジェクト>
+   ```
+
+このスレッドのターンが終わると、ここまでの全部が保存先へ入る。登録したことは 1 行で伝え、ブランチ `project/<プロジェクト ID>` へのリンクを添える。

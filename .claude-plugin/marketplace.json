@@ -31,6 +31,11 @@
       "description": "人間の認知負荷を下げる"
     },
     {
+      "name": "cpe-claude-project-expander",
+      "source": "./plugins/cpe-claude-project-expander",
+      "description": "Claude Projects のメモリ、ファイル、会話とツールコールのログを private リポジトリに残し、別のアカウントのプロジェクトで続きから始める"
+    },
+    {
       "name": "cross-similar-code",
       "source": "./plugins/cross-similar-code",
       "description": "リポジトリ横断の類似コード検出。セッション開始時に fallow とローカルモデルを用意し、複数のリポジトリにまたがる似た関数を、足りない抽象化として見つける"

@@ -37,6 +37,7 @@
     "artifact-share@masseater": true,
     "cc-jev-pruner@masseater": true,
     "cc-jev-teacher@masseater": true,
+    "cpe-claude-project-expander@masseater": true,
     "cogload@masseater": true,
     "cross-similar-code@masseater": true,
     "holon@masseater": true,

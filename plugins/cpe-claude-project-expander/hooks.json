@@ -1,0 +1,51 @@
+{
+  "hooks/install-deps": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh",
+        "timeout": 120
+      }
+    ]
+  },
+  "hooks/generated/session": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/generated/session.js"
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/generated/session.js"
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/generated/session.js"
+      }
+    ]
+  },
+  "hooks/generated/record": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/generated/record.js"
+          }
+        ]
+      }
+    ]
+  },
+  "hooks/publish": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/install-deps.sh publish.ts"
+      }
+    ]
+  }
+}
