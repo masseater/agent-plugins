@@ -18,12 +18,15 @@ import {
   ChatCompletionResponseSchema,
   EmbeddingRequestSchema,
   EmbeddingResponseSchema,
+  ErrorBodySchema,
+  GuardRequestSchema,
+  ModelsResponseSchema,
   RerankRequestSchema,
   RerankResponseSchema,
-  ReasoningEffortSchema,
   SARASHINA_BASE_URL,
   TranslateRequestSchema,
   TranslateResponseSchema,
+  VisionRequestSchema,
   apiError,
   configError,
   parseError,
@@ -32,10 +35,12 @@ import type {
   AsrVerboseResponse,
   EmbeddingTaskType,
   GuardVerdict,
-  ReasoningEffort,
+  RerankItem,
   RerankRequest,
-  TranslateRequest,
   SarashinaError,
+  TranscribeParams,
+  TranslateRequest,
+  VisionParams,
 } from "./schema.ts";
 import { API_OUTCOME, recordApiCall } from "./telemetry.ts";
 import type { ApiOutcome } from "./telemetry.ts";
@@ -89,6 +94,8 @@ const RERANK_ENDPOINT = "/v1/rerank";
 const CHAT_ENDPOINT = "/v1/chat/completions";
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.asr-endpoint */
 const ASR_ENDPOINT = "/v1/audio/transcriptions";
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.models-endpoint */
+const MODELS_ENDPOINT = "/v1/models";
 
 const isOkStatus = Num.between({ minimum: HTTP_OK_MIN, maximum: HTTP_OK_MAX });
 const decodeTranslate = Schema.decodeUnknownEffect(TranslateResponseSchema);
@@ -96,69 +103,14 @@ const decodeEmbedding = Schema.decodeUnknownEffect(EmbeddingResponseSchema);
 const decodeRerank = Schema.decodeUnknownEffect(RerankResponseSchema);
 const decodeChat = Schema.decodeUnknownEffect(ChatCompletionResponseSchema);
 const decodeAsr = Schema.decodeUnknownEffect(AsrVerboseResponseSchema);
+const decodeModels = Schema.decodeUnknownEffect(ModelsResponseSchema);
 const encodeStringList = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(Schema.String)));
-/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.error-body-schema */
-const ErrorBodySchema = Schema.Struct({ message: Schema.String });
 const decodeErrorMessage = Schema.decodeUnknownOption(Schema.fromJsonString(ErrorBodySchema));
-
-/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.vision-text-part-schema */
-const VisionTextPartSchema = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
-/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.vision-image-url-schema */
-const VisionImageUrlSchema = Schema.Struct({ url: Schema.String });
-/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.vision-image-part-schema */
-const VisionImagePartSchema = Schema.Struct({
-  type: Schema.Literal("image_url"),
-  image_url: VisionImageUrlSchema,
-});
-/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.vision-content-part-schema */
-const VisionContentPartSchema = Schema.Union([VisionTextPartSchema, VisionImagePartSchema]);
-/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.vision-message-schema */
-const VisionMessageSchema = Schema.Struct({
-  role: Schema.Literal("user"),
-  content: Schema.Array(VisionContentPartSchema),
-});
-
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.vision-request-schema */
-const VisionRequestSchema = Schema.Struct({
-  model: Schema.Literal("sarashina3.2v-nano-thinking"),
-  reasoning_effort: ReasoningEffortSchema,
-  messages: Schema.Array(VisionMessageSchema),
-});
-
-/** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.guard-message-schema */
-const GuardMessageSchema = Schema.Struct({ role: Schema.Literal("user"), content: Schema.String });
-
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.guard-request-schema */
-const GuardRequestSchema = Schema.Struct({
-  model: Schema.Literal("sarashina3-guard"),
-  messages: Schema.Array(GuardMessageSchema),
-});
 
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.call-options */
 export interface SarashinaCallOptions {
   readonly apiKey: Option.Option<string>;
   readonly timeout?: Duration.Duration;
-}
-
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.rerank-item */
-export interface RerankItem {
-  readonly documentId: number;
-  readonly score: number;
-}
-
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.vision-params */
-export interface VisionParams {
-  readonly imageDataUrl: string;
-  readonly prompt: string;
-  readonly effort: ReasoningEffort;
-}
-
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.transcribe-params */
-export interface TranscribeParams {
-  readonly wav: Uint8Array;
-  readonly keywords?: readonly string[];
-  readonly keywordReadings?: readonly string[];
-  readonly biasingThreshold?: number;
 }
 
 /** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.sarashina.http-call-meta */
@@ -583,4 +535,27 @@ export const transcribeAudio = Effect.fn(function* transcribeAudio(
   const response = yield* executeWithRetry({ client, request, meta });
   const json = yield* parseJsonBody(ASR_ENDPOINT, response);
   return yield* decodePayload(ASR_ENDPOINT, decodeAsr, json);
+});
+
+/** @internal */
+export const listModels = Effect.fn(function* listModels(
+  options: SarashinaCallOptions,
+): Effect.fn.Return<readonly string[], SarashinaError, HttpClient.HttpClient> {
+  const client = yield* HttpClient.HttpClient;
+  const key = yield* requireKey(options.apiKey);
+  const request = HttpClientRequest.get(`${SARASHINA_BASE_URL}${MODELS_ENDPOINT}`).pipe(
+    HttpClientRequest.bearerToken(key),
+  );
+  const meta: HttpCallMeta = {
+    endpoint: MODELS_ENDPOINT,
+    model: "models",
+    timeout: timeoutOf(options),
+  };
+  const response = yield* executeWithRetry({ client, request, meta });
+  const json = yield* parseJsonBody(MODELS_ENDPOINT, response);
+  const decoded = yield* decodePayload(MODELS_ENDPOINT, decodeModels, json);
+  return pipe(
+    decoded.data,
+    Arr.map((entry) => entry.id),
+  );
 });
