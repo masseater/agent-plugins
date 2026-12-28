@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { findArtifact, findRevision } from "#/artifact/index.server.ts";
+import { findArtifact, findRevision, listRevisions } from "#/artifact/index.server.ts";
 import { missing, refused, settings } from "#/host/index.server.ts";
 import type { Host, HostError } from "#/host/index.server.ts";
 import type { Artifact, ArtifactRevision, Database } from "#/store/index.server.ts";
@@ -80,15 +80,24 @@ export const requireWriter = (actor: Actor): Effect.Effect<void, HostError> => {
   return Effect.fail(refused("This token can only read."));
 };
 
-const seesEveryRevision = ({ actor, role }: Entrance): boolean =>
-  actor.kind === "token" || role === "owner";
+const seesEveryRevision = ({ actor, role, artifact }: Entrance): boolean =>
+  actor.kind === "token" || role === "owner" || artifact.pinnedRevision === null;
+
+export const revisionsFor = (
+  entrance: Entrance,
+): Effect.Effect<readonly ArtifactRevision[], never, Database> => {
+  if (seesEveryRevision(entrance)) {
+    return listRevisions(entrance.artifact);
+  }
+  return Effect.succeed([]);
+};
 
 export const revisionFor = (
   entrance: Entrance,
   number: Option.Option<number>,
 ): Effect.Effect<ArtifactRevision, HostError, Database> => {
   const { headRevision, pinnedRevision } = entrance.artifact;
-  if (seesEveryRevision(entrance) || pinnedRevision === null) {
+  if (pinnedRevision === null || seesEveryRevision(entrance)) {
     return findRevision(
       entrance.artifact,
       Option.getOrElse(number, () => headRevision),

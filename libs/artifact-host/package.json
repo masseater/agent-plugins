@@ -39,8 +39,8 @@
   },
   "publishConfig": {
     "exports": {
-      ".": "./dist/index.mjs",
-      "./contract": "./dist/contract.mjs",
+      ".": "./dist/lib/index.mjs",
+      "./contract": "./dist/lib/contract.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
@@ -71,6 +71,7 @@
     "effect": "catalog:",
     "fast-check": "catalog:",
     "jose": "catalog:",
+    "lucide": "catalog:",
     "micromark": "catalog:",
     "micromark-extension-gfm": "catalog:",
     "miniflare": "catalog:",

@@ -75,12 +75,13 @@ catalog:
   "@r_masseater/kelvorin": 0.1.0
   "@r_masseater/plover": 0.7.1
   "@r_masseater/tarnivel": 0.1.0
-  "@r_masseater/workers-otel": 0.20.5
+  "@r_masseater/workers-otel": 0.20.2
   acorn: 8.19.0
   alchemy: 2.0.0-beta.88
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6
   jose: 6.3.1
+  lucide: 1.96.0
   micromark: 4.0.3
   miniflare: 5.20261217.1
   playwright-core: 1.66.1

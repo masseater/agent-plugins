@@ -119,12 +119,12 @@ const isDirectoryPage = ({ path }: RawPlace, found: FoundFile): boolean =>
 
 /** @hime5 artifact-host.delivery.serve-raw.expired-page */
 const EXPIRED_PAGE =
-  '<!doctype html><title>Expired</title><script>parent.postMessage({ artifact: "expired" }, "*")</script>';
+  '<!doctype html><meta name="color-scheme" content="light dark"><title>Expired</title><p>This view has expired. Reload the page.</p>';
 
 /** @hime5 artifact-host.delivery.serve-raw.expired-answer */
 const EXPIRED_ANSWER = {
   status: 404,
-  headers: { "content-type": HTML_TYPE, "content-security-policy": "sandbox allow-scripts" },
+  headers: { "content-type": HTML_TYPE, "content-security-policy": "sandbox" },
 };
 
 export const serveRaw = (

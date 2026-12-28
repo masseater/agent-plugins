@@ -84,7 +84,10 @@ const push = (name: string, update: RefUpdate): Effect.Effect<void, HostError, H
     const report = yield* Effect.promise(() => response.text());
     yield* Option.match(refusalIn(report), {
       onNone: () => Effect.void,
-      onSome: (reason) => Effect.fail(rejected(`The version was not saved: ${reason}`)),
+      onSome: (reason) =>
+        Effect.fail(
+          rejected(`The version was not saved (HTTP ${response.status.toString()}): ${reason}`),
+        ),
     });
   });
 

@@ -49,3 +49,4 @@ export {
   UnreadOutput,
   WakeNotice,
 } from "./inbox.ts";
+export { FrameNews, FrameOrders, Rect } from "./frame.ts";

@@ -1,5 +1,6 @@
 import {
   Array as Arr,
+  Clock,
   Duration,
   Effect,
   Number as Num,
@@ -19,11 +20,19 @@ const PassContent = Schema.Struct({ slug: Schema.String, revision: Schema.Finite
 /** @hime5 artifact-host.delivery.raw-place.view-pass */
 export const viewPass = sealing("view", PassContent);
 
-/** @hime5 artifact-host.delivery.raw-place.pass-minutes */
-const PASS_MINUTES = 10;
+/** @hime5 artifact-host.delivery.raw-place.pass-hours */
+const PASS_HOURS = 6;
 
-/** @hime5 artifact-host.delivery.raw-place.pass-ttl */
-const PASS_TTL = Duration.minutes(PASS_MINUTES);
+/** @hime5 artifact-host.delivery.raw-place.pass-window */
+const PASS_WINDOW = Duration.toMillis(Duration.hours(PASS_HOURS));
+
+/** @hime5 artifact-host.delivery.raw-place.pass-windows */
+const PASS_WINDOWS = 2;
+
+/** @hime5 artifact-host.delivery.raw-place.pass-expiry */
+const passExpiry = Clock.currentTimeMillis.pipe(
+  Effect.map((now) => (Math.floor(now / PASS_WINDOW) + PASS_WINDOWS) * PASS_WINDOW),
+);
 
 /** @hime5 artifact-host.delivery.raw-place.pass-mark */
 const PASS_MARK = "~";
@@ -57,7 +66,8 @@ export const frameUrl = (
 ): Effect.Effect<string, never, Host> =>
   Effect.gen(function* signUrl() {
     const root = yield* rootUrl(slug, number);
-    const pass = yield* viewPass.seal({ slug, revision: number }, PASS_TTL);
+    const expiresAt = yield* passExpiry;
+    const pass = yield* viewPass.sealUntil({ slug, revision: number }, expiresAt);
     return `${root}${PASS_MARK}${pass}/`;
   });
 
