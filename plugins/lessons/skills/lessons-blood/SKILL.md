@@ -1,6 +1,6 @@
 ---
 name: lessons-blood
-description: Blood でパッケージやテストを書くとき、Blood の cdylib を Node.js のアドオンにするとき、blood をクラウドセッションや CI に入れるとき、Blood の静的ライブラリを cargo の build.rs から組んで Rust に入れるとき、Blood 版と Rust 版の速さを比べるときに読む。
+description: Blood でパッケージやテストを書くとき、Blood の cdylib を Node.js のアドオンにするとき、blood をクラウドセッションや CI、Windows に入れるとき、Blood の静的ライブラリを cargo の build.rs から組んで Rust に入れるとき、Blood 版と Rust 版の速さを比べるときに読む。
 ---
 
 # lessons-blood
@@ -59,14 +59,14 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 避け方     | `toolchain` と同じ版を `dependencies` で入れ、`node_modules/.bin/blood` を使う。上げるときは `toolchain` と `dependencies` を同じ変更で上げ、`blood rewrite` で直す。 |
 | 根拠       | https://github.com/anomalyco/blood#readme 、https://github.com/masseater/vpa/pull/91                                                                                  |
 
-## git の依存を持つパッケージを CI で `blood test` にかけると、取りに行かずに断られる
+## 固定した依存を持つパッケージを CI で `blood test` や `blood build` にかけると、取りに行かずに断られる
 
-| 項目       | 内容                                                                                                                                                                                               |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 起きたこと | git の依存を持つパッケージの `blood test` が、手元では通り、CI では `missing or invalid package provenance receipt for vpa_lintframe; run blood pkg fetch` で断られ、main の verify が赤くなった。 |
-| 原因       | `blood test` は依存を自分では取りに行かない。手元では `blood pkg lock` が取った控えがキャッシュに残っていた。                                                                                      |
-| 避け方     | テストのタスクを `blood pkg fetch && blood test <モジュール>` にする。main に入れる前に、`BLOOD_CACHE_DIR` を空のディレクトリに向けて流し、CI と同じ状態で確かめる。                               |
-| 根拠       | https://github.com/masseater/fumx/actions/runs/52261159121 、https://github.com/masseater/fumx/pull/52                                                                                             |
+| 項目       | 内容                                                                                                                                                                                                                                                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | git の依存を持つパッケージの `blood test` が、手元では通り、CI では `missing or invalid package provenance receipt for vpa_lintframe; run blood pkg fetch` で断られ、main の verify が赤くなった。公式の依存（`source: .Blood`）でも、`blood build` が `official dependency toml is not cached … run blood pkg fetch` で止まる。 |
+| 原因       | `blood test` と `blood build` は依存を自分では取りに行かない。手元では `blood pkg lock` が取った控えがキャッシュに残っていた。                                                                                                                                                                                                   |
+| 避け方     | テストのタスクを `blood pkg fetch && blood test <モジュール>` にする。取得済みなら fetch は 0.004 秒で終わるので毎回呼んでよい。vpa-lintframe は 0.12.0 から組む前に自分で呼ぶ。main に入れる前に、`BLOOD_CACHE_DIR` を空のディレクトリに向けて流し、CI と同じ状態で確かめる。                                                   |
+| 根拠       | https://github.com/masseater/fumx/actions/runs/52261159121 、https://github.com/masseater/fumx/pull/52 、https://github.com/masseater/vpa/pull/106                                                                                                                                                                               |
 
 ## 同じチェックアウトで blood を 2 つ同時に動かすと、先に始めた方が `superseded by a newer owner` で落ちる
 
@@ -157,3 +157,12 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 原因       | 実文書には、まれな記号の並びや設定の組み合わせが出てこない。                                                                                                                                                                       |
 | 避け方     | 記号と空白の断片を種から並べた文書を、規則ごとの設定の全通りで 2 つの版に渡し、差が出た文書を縮めて Rust の回帰テストに入れる。どちらが正しいか分からない差は、元になった実装（y8 なら markdownlint）と比べて決める。              |
 | 根拠       | https://github.com/masseater/y8/pull/88                                                                                                                                                                                            |
+
+## Windows で blood を動かすと、起動、`blood test`、組み直しがそれぞれ別の理由で落ちる
+
+| 項目       | 内容                                                                                                                                                                                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | windows-latest で 3 つ起きた。シェルなしで `blood` を起動すると NotFound になる。C の橋渡しを持つパッケージの `blood test` は `lld-link: error: undefined symbol: blood_last_trap_msg` で組めない。読み込んだままの `.node` に同じ名前で組み直すと `native link failed … errno 13` で落ちる。 |
+| 原因       | `node_modules/.bin` には `blood.cmd` だけがある。`blood test` が作る実行ファイルには、Linux では実行時に見つかるシンボルが Windows のリンクの時点で要る（推測）。Windows は使用中の DLL への上書きを許さない。                                                                                |
+| 避け方     | `cmd.exe /d /c blood …` で起動する。`blood test` は Linux で回し、Windows では cdylib を組んで Node.js から読むところまでを確かめる。組み直すなら、読み込んだプロセスを終えてからにする。                                                                                                     |
+| 根拠       | https://github.com/masseater/vpa/pull/106 、https://github.com/masseater/vpa/actions/runs/52277646131 、https://github.com/masseater/vpa/actions/runs/52278899362                                                                                                                             |
