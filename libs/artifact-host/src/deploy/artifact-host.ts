@@ -1,4 +1,3 @@
-import { Worker } from "@alchemy.run/cloudflare/Workers";
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
 import { contentRoute } from "./content-route.ts";
@@ -24,6 +23,7 @@ const OBSERVABILITY = {
  */
 export const artifactHost = Effect.fn(function* artifactHost(props: ArtifactHostProps) {
   const { name, domain, owners, webhook, contentDomain, signIn, placement, cpuMs = CPU_MS } = props;
+  const { Worker } = yield* Effect.promise(() => import("@alchemy.run/cloudflare/Workers"));
   const url = `https://${domain}`;
   const env = {
     ...(yield* storage(props)),
