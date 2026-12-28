@@ -34,6 +34,7 @@
   "enabledPlugins": {
     "watashi@masseater-dev": true,
     "art-workflow@masseater": true,
+    "artifact-share@masseater": true,
     "cc-jev-pruner@masseater": true,
     "cc-jev-teacher@masseater": true,
     "cogload@masseater": true,

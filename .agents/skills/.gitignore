@@ -1,4 +1,8 @@
 # pnpm
+/add-injection-input-format
+/assert-telemetry-in-tests
+/check-alchemy-names
+/check-worker-startup
 /configure-msch-workspace
 /define-language
 /fit-conversation-history
@@ -8,10 +12,19 @@
 /pnpm-@r_masseater+agent-effect-plugins-libs+agent-effect-plugins-generate-plugin-files
 /pnpm-@r_masseater+agent-effect-plugins-libs+agent-effect-plugins-write-plugin-hooks
 /pnpm-@r_masseater+agent-effect-plugins-write-plugin-hooks
+/query-d1-with-drizzle
 /read-path-strings
 /read-shell-commands
+/receive-browser-telemetry
 /release-msch-workspace
 /reuse-portable-helpers
 /run-local-server
+/screen-prompt-injection
+/search-d1-with-like
+/secure-site-headers
 /set-up-msch-repository
+/start-plover-app
+/test-with-d1
+/trace-vitest-runs
+/trace-workers-requests
 # pnpm end

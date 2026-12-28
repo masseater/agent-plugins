@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
+          }
+        ]
+      }
+    ]
+  }
+}
