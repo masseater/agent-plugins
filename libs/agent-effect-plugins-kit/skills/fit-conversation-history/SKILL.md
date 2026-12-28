@@ -55,4 +55,4 @@ The model gets broken JSON, and the newest messages, which decide the answer, ar
 ## 出典
 
 - [the stages](../../src/history/stages.ts) and [their tests](../../src/history/history.test.ts)
-- [the task check](../../tests/skills/fit-conversation-history/task.md)
+- [the task check](evals/small-model-session/prompt.md)

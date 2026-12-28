@@ -137,4 +137,4 @@ A comment in the draft can turn an Oxlint rule off. Run `checkDraft` or the comm
 - [README](../../README.md)
 - [the language](../../src/language/index.ts), [the check](../../src/draft/index.ts), [the forms that a draft may use](../../src/draft/read.ts)
 - [the command](../../src/cli/index.ts), [the Oxlint plugin](../../src/lint-plugin/index.ts)
-- [the task check](../../tests/skills/define-language/task.md)
+- [the task check](evals/duplicate-dish/prompt.md)

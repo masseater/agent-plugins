@@ -1,0 +1,1 @@
+Write the Alchemy stack that deploys an artifact host at `pages.example.com`, where two owners sign in with Cloudflare Access. Agents must reach the MCP server and git with a key, and people must open a shared page without signing in.
