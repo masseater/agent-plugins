@@ -1,6 +1,6 @@
 ---
 name: lessons-msch
-description: msch や vp run verify で push が止められたとき、検査がまとめて「Bus error」や「Linting could not start」で落ちたとき、msch の指摘で Effect.fn の名前を消すとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすときに読む。
+description: msch や vp run verify で push が止められたとき、検査がまとめて「Bus error」や「Linting could not start」で落ちたとき、msch の指摘で Effect.fn の名前を消すとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすとき、ベンチや計測のスクリプトをリポジトリに置こうとするときに読む。
 ---
 
 # lessons-msch
@@ -67,3 +67,12 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 原因       | ディスクの空きが無くなっていた。`compat` の検査は、公開パッケージごとに仮のプロジェクトを `/tmp` に作る。plover では 4 つ同時に作られ、合わせて約 7 GB になる。途中で落ちた検査の分は消えずに残り、次に流すときの空きも減らす。 |
 | 避け方     | 「Bus error」が出たら、コードを疑う前に `df -h /` で空きを見る。落ちた検査が残した `/tmp/??????/consumer` のあるディレクトリと、作り直せる `target` と `node_modules/.vite` を消し、10 GB 空けてから流し直す。                  |
 | 根拠       | クラウドセッションで確認した。                                                                                                                                                                                                  |
+
+## ベンチや計測のスクリプトをリポジトリに置くと、msch が置き場所で弾く
+
+| 項目       | 内容                                                                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 起きたこと | vpa-lintframe の Rust 版と Blood 版を比べるベンチを `bench/` に置くと `structure/placement` で、`src/` に置くと `allowed-src-files` と `no-test-only-internal-modules` で verify が落ちた。                  |
+| 原因       | msch は TypeScript のモジュールを `src/` の中にだけ置かせ、`src/` の中にはテストかテストから以外も使われるモジュールしか置かせない。                                                                         |
+| 避け方     | 計測のスクリプトはリポジトリの外（claude.ai Project のプロジェクトファイルなど）に置き、計測の条件、コマンド、結果はコミットメッセージと PR に書く。リポジトリに残すのは、出力の一致を確かめるテストにする。 |
+| 根拠       | https://github.com/masseater/vpa/pull/93                                                                                                                                                                     |
