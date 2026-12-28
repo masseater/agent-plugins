@@ -2,7 +2,7 @@
 
 無償ベータ版の Sarashina API（`https://api.sarashina.ai`）単体で完結し、翻訳・関連コード自動注入・検索リランキング・図表読解・公開前の安全性検査・用語バイアス付き文字起こしを提供するプラグインである。
 
-`/plugin install sarashina-equipment@masseater` で導入できる。API キーと各装備の有効化は、`~/.claude/settings.json` の `pluginConfigs["sarashina-equipment@masseater"].options` で個別に切り替える。`/plugin configure sarashina-equipment@masseater` でも設定できる。API キーは環境変数 `SARASHINA_API_KEY` からも読み込める。
+`/plugin install sarashina-equipment@masseater` で導入すると、`sarashina_api_key` の入力が求められる。`https://sarashina.ai` の API Keys 画面で発行した Secret Key を入力する。フックと同梱 MCP サーバー `sarashina` の両方が同じ `userConfig` を参照し、API キーは資格情報ストアへ安全に保存される。各装備の有効化と文体は `/plugin configure sarashina-equipment@masseater` で変更できる。`~/.claude/settings.json` の `pluginConfigs["sarashina-equipment@masseater"].options` でも設定できる。環境変数 `SARASHINA_API_KEY` も参照する。
 
 無償ベータ版では利用規約上、入出力データがモデル改善に使われ、日本国外 IP からは `403 Forbidden` になる。フックは API エラー・`429`・`403`・タイムアウト時にセッションを止めず無介入で通過させる。
 

@@ -35,9 +35,9 @@ export const plugin = definePlugin({
         type: "string",
         title: "Sarashina API key",
         description:
-          "https://sarashina.ai で発行した API キー。未設定時は環境変数 SARASHINA_API_KEY を参照する",
+          "https://sarashina.ai の API Keys 画面で発行した Secret Key（管理用の Tracking ID ではない）。未設定時は環境変数 SARASHINA_API_KEY を参照する",
         sensitive: true,
-        required: false,
+        required: true,
       },
       enable_display_translate: {
         type: "boolean",
@@ -71,6 +71,21 @@ export const plugin = definePlugin({
         description:
           "PR・Issue・リリース作成や外部投稿の直前に sarashina3-guard で有害・誤情報を検査する",
         default: true,
+      },
+    },
+    mcpServers: {
+      sarashina: {
+        command: "sh",
+        args: [`\${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`, "../mcp/server.ts"],
+        env: {
+          CLAUDE_PLUGIN_OPTION_SARASHINA_API_KEY: `\${user_config.sarashina_api_key}`,
+          CLAUDE_PLUGIN_OPTION_ENABLE_DISPLAY_TRANSLATE: `\${user_config.enable_display_translate}`,
+          CLAUDE_PLUGIN_OPTION_TRANSLATE_STYLE: `\${user_config.translate_style}`,
+          CLAUDE_PLUGIN_OPTION_ENABLE_CONTEXT_INJECT: `\${user_config.enable_context_inject}`,
+          CLAUDE_PLUGIN_OPTION_ENABLE_SEARCH_RERANK: `\${user_config.enable_search_rerank}`,
+          CLAUDE_PLUGIN_OPTION_ENABLE_PUBLISH_GUARD: `\${user_config.enable_publish_guard}`,
+          CLAUDE_PROJECT_DIR: `\${CLAUDE_PROJECT_DIR}`,
+        },
       },
     },
   },

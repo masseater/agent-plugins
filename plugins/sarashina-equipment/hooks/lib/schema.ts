@@ -257,3 +257,66 @@ export const inputError = (message: string): SarashinaError =>
     retryAfterSeconds: Option.none(),
     raw: Option.none(),
   });
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.model-entry-schema */
+const ModelEntrySchema = Schema.Struct({ id: Schema.String });
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.models-response-schema */
+export const ModelsResponseSchema = Schema.Struct({ data: Schema.Array(ModelEntrySchema) });
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.vision-text-part-schema */
+const VisionTextPartSchema = Schema.Struct({ type: Schema.Literal("text"), text: Schema.String });
+/** @hime5 sarashina-equipment.hooks.lib.schema.vision-image-url-schema */
+const VisionImageUrlSchema = Schema.Struct({ url: Schema.String });
+/** @hime5 sarashina-equipment.hooks.lib.schema.vision-image-part-schema */
+const VisionImagePartSchema = Schema.Struct({
+  type: Schema.Literal("image_url"),
+  image_url: VisionImageUrlSchema,
+});
+/** @hime5 sarashina-equipment.hooks.lib.schema.vision-content-part-schema */
+const VisionContentPartSchema = Schema.Union([VisionTextPartSchema, VisionImagePartSchema]);
+/** @hime5 sarashina-equipment.hooks.lib.schema.vision-message-schema */
+const VisionMessageSchema = Schema.Struct({
+  role: Schema.Literal("user"),
+  content: Schema.Array(VisionContentPartSchema),
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.vision-request-schema */
+export const VisionRequestSchema = Schema.Struct({
+  model: Schema.Literal("sarashina3.2v-nano-thinking"),
+  reasoning_effort: ReasoningEffortSchema,
+  messages: Schema.Array(VisionMessageSchema),
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.guard-message-schema */
+const GuardMessageSchema = Schema.Struct({ role: Schema.Literal("user"), content: Schema.String });
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.guard-request-schema */
+export const GuardRequestSchema = Schema.Struct({
+  model: Schema.Literal("sarashina3-guard"),
+  messages: Schema.Array(GuardMessageSchema),
+});
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.error-body-schema */
+export const ErrorBodySchema = Schema.Struct({ message: Schema.String });
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.rerank-item */
+export interface RerankItem {
+  readonly documentId: number;
+  readonly score: number;
+}
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.vision-params */
+export interface VisionParams {
+  readonly imageDataUrl: string;
+  readonly prompt: string;
+  readonly effort: ReasoningEffort;
+}
+
+/** @hime5 sarashina-equipment.hooks.lib.schema.transcribe-params */
+export interface TranscribeParams {
+  readonly wav: Uint8Array;
+  readonly keywords?: readonly string[];
+  readonly keywordReadings?: readonly string[];
+  readonly biasingThreshold?: number;
+}

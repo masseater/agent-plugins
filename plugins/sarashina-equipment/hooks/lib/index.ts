@@ -1,18 +1,48 @@
-export { formatGuardCategories } from "./cli-helpers.ts";
+export {
+  DEFAULT_BIASING_THRESHOLD,
+  collectRepoKeywords,
+  prepareAudioChunks,
+  validateKeywordsAndReadings,
+} from "./audio-prep.ts";
+export type { ValidatedBias } from "./audio-prep.ts";
+export { formatGuardCategories, parseLineEntries } from "./cli-helpers.ts";
 export { loadConfig } from "./config.ts";
+export type { EquipmentConfig } from "./config.ts";
 export { activeDisplayConfig } from "./display-guard.ts";
+export { prepareImageDataUrl } from "./image-prep.ts";
 export { translateMarkdown } from "./markdown-chunks.ts";
 export { shouldTranslateLine } from "./markdown-syntax.ts";
 export { extractPublishContent } from "./publish-extract.ts";
 export { failOpenWithTimeout, rerankToContext } from "./rerank-format.ts";
-export { embedText, guardText, translateText } from "./sarashina.ts";
+export {
+  embedText,
+  guardText,
+  listModels,
+  readVision,
+  rerankDocuments,
+  transcribeAudio,
+  translateText,
+} from "./sarashina.ts";
 export {
   LangSchema,
+  ReasoningEffortSchema,
   RewriteSchema,
   TranslateDirectionSchema,
+  TranslateStyleSchema,
   emptyDisplayState,
 } from "./schema.ts";
-export type { DisplayState, GuardVerdict, RewriteMode, TranslateStyle } from "./schema.ts";
+export type {
+  DisplayState,
+  GuardVerdict,
+  Lang,
+  RerankRequest,
+  RewriteMode,
+  SarashinaError,
+  TranscribeParams,
+  TranslateDirection,
+  TranslateRequest,
+  TranslateStyle,
+} from "./schema.ts";
 export {
   MAX_RERANK_CANDIDATES,
   MIN_RERANK_CANDIDATES,

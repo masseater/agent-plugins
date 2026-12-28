@@ -1,8 +1,7 @@
 ---
 name: display-mode
-description: 日本語表示モードを切り替える。オンの間、Claude は英語で書き、フックが Sarashina3.2 translate で訳した日本語を画面と AskUserQuestion などのツール入力に出す。
+description: 日本語表示モードを切り替える。応答や UI ツール入力を Sarashina3.2 translate で日本語翻訳表示したいとき、状態確認やオフに戻すときに使う。
 argument-hint: "[on|off|status]"
-allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/display-mode.ts *)
 ---
 
 # display-mode
@@ -11,17 +10,13 @@ transcript とコンテキストを英語に保ったまま、利用者の目に
 
 ## モードの切り替え
 
-引数: `$ARGUMENTS`（空なら `on`）。次のコマンドを実行し、出力を利用者に伝える。
+引数: `$ARGUMENTS`（空なら `on`）。同梱 MCP サーバー `sarashina` の `display_mode` ツールを呼び、`action` に `on` / `off` / `status`、`session` に `${CLAUDE_SESSION_ID}` を渡して結果を伝える。API キーの疎通を確認したいときは `check_auth` ツールを使う。
 
-```bash
-node ${CLAUDE_SKILL_DIR}/scripts/display-mode.ts <on|off|status> --session ${CLAUDE_SESSION_ID}
-```
-
-| サブコマンド | 動作                                                       |
-| ------------ | ---------------------------------------------------------- |
-| `on`         | セッションの日本語表示モードを有効化し、API キーを確認する |
-| `off`        | セッションの日本語表示モードを無効化する                   |
-| `status`     | 現在のモード、翻訳文体、API キー設定状態を表示する         |
+| `action` | 動作                                                       |
+| -------- | ---------------------------------------------------------- |
+| `on`     | セッションの日本語表示モードを有効化し、API キーを確認する |
+| `off`    | セッションの日本語表示モードを無効化する                   |
+| `status` | 現在のモード、翻訳文体、API キー設定状態を表示する         |
 
 ## オンの間の書き方
 
@@ -33,4 +28,4 @@ node ${CLAUDE_SKILL_DIR}/scripts/display-mode.ts <on|off|status> --session ${CLA
 
 フック側で引数を直接書き換えられない環境では、フックが一度呼び出しを拒否して翻訳済み入力を返すため、その入力で同じツールを呼び直す。
 
-API キーは `userConfig` の `sarashina_api_key` または環境変数 `SARASHINA_API_KEY` から読み込む。既定の有効化状態と文体（`auto` / `plain` / `polite`）は `settings.json` の `pluginConfigs` で変えられる。
+API キーは `userConfig` の `sarashina_api_key` または環境変数 `SARASHINA_API_KEY` から読み込む。既定の有効化状態と文体（`auto` / `plain` / `polite`）は `/plugin configure sarashina-equipment@masseater` で変えられる。`settings.json` の `pluginConfigs` での指定にも対応している。
