@@ -1,6 +1,6 @@
 import { K as take } from "./NodeFileSystem.js";
-import { $ as map$3, $a as exists, $t as withFiber$1, Bs as constVoid, C as context, Cs as ownEnumerableKeys, Ct as runFork, D as ensuring, Da as fail$1, Es as pipeArguments, Ft as suspend, Ga as get$1, Ha as Service, Hi as findFirst, Ho as withFiber, I as fnUntraced, Ia as succeed$2, Is as symbol, It as sync$1, Ja as make$4, Ka as getOrUndefined, Kn as isSuccess, Ks as pipe, Ms as hash, N as flatMap$1, Nt as succeed$1, Oo as Prototype, Os as equals, Pn as MinimumLogLevel, Ri as empty$1, Rt as tapCause, Ss as assignProperty, Ui as findFirstIndex, Us as identity, Va as Reference, Vs as dual, W as gen, Wa as empty$2, Wi as findLast, X as logError, Xt as void_, Y as isEffect, Yo as format, _ as catchFilter, _t as provideService, ai as sync, ao as fromUndefinedOr, b as catchTag, bi as taggedEnum, c as andThen, ca as map$4, co as isNone, cs as isNotUndefined, ft as orDie, ga as reduce, go as some, gt as provideContext, hs as isString, ht as provide$1, jo as PipeInspectableProto, k as fail, ks as symbol$1, kt as scoped, lo as isSome, mo as none, ns as hasProperty, oo as getOrElse, or as hasInterruptsOnly, p as cached, po as match$1, ps as isObjectKeyword, q as interrupt, ra as isReadonlyArrayNonEmpty, rt as match$2, so as getOrUndefined$1, tt as mapError, ua as match, vr as reasonAnnotations, w as contextWith, x as catchTags, xr as ConsoleRef, yr as squash, yt as raceFirst } from "./PlatformError.js";
-import { A as BooleanLiterals, G as TaggedError, H as String$4, J as Union, K as TrueLiterals, L as Literal, M as Error$1, N as FalseLiterals, O as ArraySchema, Q as decodeUnknownEffect, Rt as round, dt as optionalKey, ft as tag, j as Defect, pt as toCodecStringTree, rt as is, ut as optional$2 } from "./KeyValueStore.js";
+import { $ as map$3, $a as exists, $t as withFiber$1, Bs as constVoid, C as context, Cs as ownEnumerableKeys, Ct as runFork, D as ensuring, Da as fail$1, Es as pipeArguments, Ft as suspend, Ga as get$1, Ha as Service, Hi as findFirst, Ho as withFiber, I as fnUntraced, Ia as succeed$2, Is as symbol, It as sync$1, Ja as make$4, Ka as getOrUndefined, Kn as isSuccess, Ks as pipe, Ms as hash, N as flatMap$1, Nt as succeed$1, Oo as Prototype, Os as equals, Pn as MinimumLogLevel, Ri as empty$1, Rt as tapCause, So as isLessThan$1, Ss as assignProperty, To as max$1, Ui as findFirstIndex, Us as identity, Va as Reference, Vs as dual, W as gen, Wa as empty$2, Wi as findLast, X as logError, Xt as void_, Y as isEffect, Yo as format, _ as catchFilter, _t as provideService, ai as sync, ao as fromUndefinedOr, b as catchTag, bi as taggedEnum, bo as isGreaterThan$1, c as andThen, ca as map$4, co as isNone, cs as isNotUndefined, ft as orDie, ga as reduce, go as some, gt as provideContext, hs as isString, ht as provide$1, jo as PipeInspectableProto, k as fail, ks as symbol$1, kt as scoped, lo as isSome, mo as none, ns as hasProperty, oo as getOrElse, or as hasInterruptsOnly, p as cached, po as match$1, ps as isObjectKeyword, q as interrupt, ra as isReadonlyArrayNonEmpty, rt as match$2, so as getOrUndefined$1, tt as mapError, ua as match, vo as Number$3, vr as reasonAnnotations, w as contextWith, x as catchTags, xr as ConsoleRef, yr as squash, yt as raceFirst } from "./PlatformError.js";
+import { A as BooleanLiterals, G as TaggedError, H as String$4, J as Union, K as TrueLiterals, L as Literal, M as Error$1, N as FalseLiterals, O as ArraySchema, Q as decodeUnknownEffect, dt as optionalKey, ft as tag, j as Defect, pt as toCodecStringTree, rt as is, ut as optional$2 } from "./KeyValueStore.js";
 const empty = () => ({});
 const isEmptyRecord = (self) => Object.keys(self).length === 0;
 const collect = dual(2, (self, f) => {
@@ -34,6 +34,22 @@ const makeEquivalence = (equivalence) => {
 	const is = isSubrecordBy(equivalence);
 	return (self, that) => is(self, that) && is(that, self);
 };
+const Number$2 = globalThis.Number;
+const multiply = dual(2, (self, that) => self * that);
+const Order = Number$3;
+const isLessThan = isLessThan$1(Order);
+const isGreaterThan = isGreaterThan$1(Order);
+const max = max$1(Order);
+const sumAll = (collection) => {
+	let out = 0;
+	for (const n of collection) out += n;
+	return out;
+};
+const round = dual(2, (self, precision) => {
+	if (precision > 0 && Number$2.isInteger(precision) && Number$2.isInteger(self)) return self;
+	const factor = Math.pow(10, precision);
+	return Math.round(self * factor) / factor;
+});
 const redactedRegistry = new WeakMap();
 const value$1 = (self) => {
 	if (redactedRegistry.has(self)) return redactedRegistry.get(self);
@@ -4463,4 +4479,4 @@ const runWith = (command, config) => {
 		});
 	}, ({ error, userMessage }) => andThen(showUserError(error, userMessage), fail(error))), catchFilter((e) => isQuitError(e) ? succeed$2(e) : fail$1(e), (_) => interrupt));
 };
-export { makeEquivalence as C, values as E, keys as S, toEntries as T, make$3 as _, argumentKind as a, get as b, QuitError as c, Stdio as d, make$2 as f, isRedacted as g, error as h, String$1 as i, Terminal as l, makeRunMain as m, provide as n, isParam as o, getErrorReported as p, run as r, variadic as s, make as t, make$1 as u, value as v, map$2 as w, isEmptyRecord as x, filter as y };
+export { toEntries as A, sumAll as C, keys as D, isEmptyRecord as E, makeEquivalence as O, multiply as S, get as T, make$3 as _, argumentKind as a, isLessThan as b, QuitError as c, Stdio as d, make$2 as f, isRedacted as g, error as h, String$1 as i, values as j, map$2 as k, Terminal as l, makeRunMain as m, provide as n, isParam as o, getErrorReported as p, run as r, variadic as s, make as t, make$1 as u, value as v, filter as w, max as x, isGreaterThan as y };

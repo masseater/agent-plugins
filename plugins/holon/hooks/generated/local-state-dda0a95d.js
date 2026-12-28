@@ -1,5 +1,5 @@
-import { $ as map$1, $t as withFiber$1, Ai as toMillis, Ci as isFinite, Cr as FiberImpl, Di as minutes, Dr as contextWith, Es as pipeArguments, Fo as exitDie, Ft as suspend, G as ignore, Ga as get$2, Ha as Service, Ho as withFiber, It as sync, Ja as make$2, Jo as toJson, Kn as isSuccess, Ks as pipe, Lr as fiberInterrupt, Mr as exitHasInterrupts, Ms as hash, N as flatMap, Nt as succeed$1, Os as equals, Pi as contains, Qr as onExitUnsafe, Rr as fiberJoin, Si as infinity, St as retry, Ua as add, Us as identity, Ut as tryPromise, Vi as filter, Vs as dual, W as gen, Wt as try_, Ya as merge, Yo as format, Zr as onExitPrimitive, Zt as when, _n as effectContext, a as acquireUseRelease, bn as provide, br as ClockRef, bt as repeat, c as andThen, ca as map, ci as void_, co as isNone, f as asVoid, ft as orDie, gi as encode, go as some, gr as pretty, gs as isTagged, gt as provideContext, hn as build, hs as isString, ht as provide$1, i as acquireRelease, ia as join, ji as zero, jo as PipeInspectableProto, ki as seconds, kt as scoped, ln as spaced, lo as isSome, mo as none, mt as promise, ni as succeed, ns as hasProperty, oo as getOrElse, po as match, pt as orElseSucceed, qo as NodeInspectSymbol, rr as findErrorOption, si as updateContext, so as getOrUndefined, sr as isCause, tt as mapError, u as as, v as catchIf, vs as isUndefined, wa as zipWith, wi as isZero, wn as unwrap, xi as fromInputUnsafe, xn as provideMerge } from "./PlatformError.js";
-import { At as takeRight, Dt as split, G as TaggedError, H as String$1, Ht as monotonicTimeNanos, Lt as multiply, Tt as replaceAll, Y as Unknown, a as SqlClient, c as defaultTransforms, d as SqlError, f as classifySqliteError, ht as make$3, i as SafeIntegers, kt as takeLeft, l as makeCompilerSqlite, n as layerSql, nt as fromJsonString, o as make$4, p as layer$1, s as makeSqliteAcquirers, tt as encodeUnknownOption, v as NonEmptyString, xt as isNonEmpty, zt as sumAll } from "./KeyValueStore.js";
+import { $ as map$1, $t as withFiber$1, Ai as toMillis, Ci as isFinite, Cr as FiberImpl, Di as minutes, Dr as contextWith, Es as pipeArguments, Fo as exitDie, Ft as suspend, G as ignore, Ga as get$2, Ha as Service, Ho as withFiber, It as sync, Ja as make$2, Jo as toJson, Kn as isSuccess, Ks as pipe, Lr as fiberInterrupt, Mr as exitHasInterrupts, Ms as hash, N as flatMap, Nt as succeed$1, Os as equals, Pi as contains, Qr as onExitUnsafe, Rr as fiberJoin, Si as infinity, St as retry, Ua as add, Us as identity, Ut as tryPromise, Vi as filter, Vs as dual, W as gen, Wt as try_, Ya as merge, Yo as format, Zr as onExitPrimitive, Zt as when, _n as effectContext, a as acquireUseRelease, bn as provide, br as ClockRef, bt as repeat, c as andThen, ca as map, ci as void_, co as isNone, f as asVoid, ft as orDie, gi as encode, go as some, gr as pretty, gs as isTagged, gt as provideContext, hn as build, hs as isString, ht as provide$1, i as acquireRelease, ia as join, ji as zero, jo as PipeInspectableProto, ki as seconds, kt as scoped, ln as spaced, lo as isSome, mo as none, mt as promise, ni as succeed, ns as hasProperty, oo as getOrElse, po as match, pt as orElseSucceed, qo as NodeInspectSymbol, rr as findErrorOption, si as updateContext, so as getOrUndefined, sr as isCause, tt as mapError, u as as, v as catchIf, vs as isUndefined, wi as isZero, wn as unwrap, xi as fromInputUnsafe, xn as provideMerge } from "./PlatformError.js";
+import { At as takeRight, Dt as split, G as TaggedError, H as String$1, It as monotonicTimeNanos, a as SqlClient, c as defaultTransforms, d as SqlError, f as classifySqliteError, ht as make$3, i as SafeIntegers, kt as takeLeft, l as makeCompilerSqlite, n as layerSql, o as make$4, p as layer$1, s as makeSqliteAcquirers, v as NonEmptyString, xt as isNonEmpty } from "./KeyValueStore.js";
 import { a as die, r as FileSystem, t as layer$2 } from "./NodeFileSystem.js";
 import { i as Path, t as layer$3 } from "./NodePath.js";
 import { DatabaseSync, backup } from "node:sqlite";
@@ -224,25 +224,6 @@ const getImpl = (self, key, fiber, isRead = true) => {
 	}
 	return oentry.value;
 };
-const TEST_FILE_MARKER = ".test";
-const SCRIPT_EXTENSIONS = [
-	".ts",
-	".tsx",
-	".mts",
-	".cts",
-	".js",
-	".jsx",
-	".mjs",
-	".cjs"
-];
-const DEPENDENCY_SECTION = {
-	dependencies: "dependencies",
-	devDependencies: "devDependencies",
-	optionalDependencies: "optionalDependencies",
-	peerDependencies: "peerDependencies"
-};
-DEPENDENCY_SECTION.dependencies, DEPENDENCY_SECTION.devDependencies, DEPENDENCY_SECTION.optionalDependencies, DEPENDENCY_SECTION.peerDependencies;
-DEPENDENCY_SECTION.dependencies, DEPENDENCY_SECTION.peerDependencies, DEPENDENCY_SECTION.optionalDependencies;
 const messageOf = (failure) => {
 	if (isString(failure)) return failure;
 	if (hasProperty(failure, "message") && isString(failure.message)) return failure.message;
@@ -256,7 +237,6 @@ const reasonOf = (failure) => {
 	}));
 	return messageOf(failure);
 };
-TaggedError()("GunzipFailed", { message: String$1 });
 const isUnshared = (bytes) => bytes.buffer instanceof ArrayBuffer;
 const unshared = (bytes) => {
 	if (isUnshared(bytes)) return bytes;
@@ -268,11 +248,6 @@ const bytesOf = (input) => {
 	return promise(() => new Blob(pipe(input, map(unshared))).arrayBuffer());
 };
 const sha256Of = (input) => bytesOf(input).pipe(flatMap((bytes) => promise(() => crypto.subtle.digest("SHA-256", bytes))), map$1((digest) => encode(new Uint8Array(digest))));
-encodeUnknownOption(fromJsonString(Unknown));
-const BACKSLASH = "\\";
-pipe(SCRIPT_EXTENSIONS, map((extension) => `${TEST_FILE_MARKER}${extension}`));
-replaceAll(BACKSLASH, "/");
-dual(2, (left, right) => sumAll(zipWith(left, right, multiply)));
 const ATTR_DB_SYSTEM_NAME = "db.system.name";
 const MAX_BUSY_TIMEOUT = 0x7fffffff;
 const NANOS_PER_MILLI = BigInt(1e6);
