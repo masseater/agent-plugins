@@ -1,17 +1,8 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { checkRepository } from "@r_masseater/y8";
+import { lintFiles } from "@r_masseater/vpa-lintframe/testing";
+import { y8 } from "@r_masseater/y8";
 import { recommended } from "@r_masseater/y8-rules";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  ManagedRuntime,
-  Path,
-  Record as Rec,
-  String as Str,
-  pipe,
-} from "effect";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { Array as Arr, Effect, ManagedRuntime, Record as Rec, String as Str, pipe } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
 import { agentMdRules } from "./agent-md-rules-preset.ts";
@@ -37,44 +28,14 @@ const RECOMMENDED: ReturnType<typeof agentMdRules> = {
   ],
 };
 
-const writeFiles = Effect.fn(function* writeFiles(
-  root: string,
-  files: Readonly<Record<string, string>>,
-) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  for (const [name, text] of Rec.toEntries(files)) {
-    const file = path.join(root, name);
-    yield* fileSystem.makeDirectory(path.dirname(file), { recursive: true });
-    yield* fileSystem.writeFileString(file, text);
-  }
-});
-
-const lintFiles = Effect.fn(function* lintFiles(
-  files: Readonly<Record<string, string>>,
-  settings: Y8Settings,
-) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const root = yield* fileSystem.makeTempDirectoryScoped();
-  yield* spawner.exitCode(ChildProcess.make("git", ["init", "-q"], { cwd: root }));
-  yield* writeFiles(root, files);
-  const { findings } = yield* checkRepository({
-    key: "y8",
-    root,
-    configFiles: [],
-    settings,
-    arguments: [],
-  });
-  return findings;
-}, Effect.scoped);
-
 const lintRepository = (
   files: Readonly<Record<string, string>>,
-  config: ReturnType<typeof agentMdRules> = RECOMMENDED,
-): ReturnType<typeof lintFiles> => lintFiles(files, config);
+  settings: ReturnType<typeof agentMdRules> = RECOMMENDED,
+): ReturnType<typeof lintFiles<Y8Settings>> => lintFiles<Y8Settings>(y8(), { files, settings });
 
-const errorsOf = (diagnostics: Effect.Success<ReturnType<typeof lintFiles>>): readonly string[] =>
+const errorsOf = (
+  diagnostics: Effect.Success<ReturnType<typeof lintRepository>>,
+): readonly string[] =>
   pipe(
     diagnostics,
     Arr.map(({ file, rule }) => `${file} ${rule}`),
@@ -327,7 +288,7 @@ const filesOf = (
 ): Readonly<Record<string, string>> => pipe(cases, Arr.map(entryOf), Rec.fromEntries);
 
 const observed = Effect.fn(function* observed(rule: string, cases: readonly Case[]) {
-  const findings = yield* lintFiles(
+  const findings = yield* lintRepository(
     {
       ...filesOf(cases, (given, index) => [fileOf(index), textOf(given, index)]),
       ...filesOf(cases, (_given, index) => [`${directoryOf(index)}/usecases/a.md`, "# a\n"]),
