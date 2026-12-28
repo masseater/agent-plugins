@@ -257,6 +257,7 @@ const differingLaunchers = Effect.gen(function* differingLaunchers() {
   const shared = yield* fs.readFileString(path.join(import.meta.dirname, "./install-deps.sh"));
   const owners = pipe(
     hooks,
+    Arr.filter(isLaunched),
     Arr.map((hook) => hook.plugin),
     Arr.dedupe,
   );
@@ -309,7 +310,7 @@ layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {
       }),
     );
 
-    it.effect("ship the install-deps.sh of mstyle unchanged", () =>
+    it.effect("ship the install-deps.sh of mstyle unchanged when they start through it", () =>
       Effect.gen(function* sameLauncher() {
         const found = yield* findings;
 
