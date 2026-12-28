@@ -1,0 +1,32 @@
+{
+  "hooks/generated/push-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "^(\\x72un_command)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/generated/push-guard.js"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(call_mcp_tool|mcp_.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/generated/push-guard.js"
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/generated/push-guard.js"
+      }
+    ]
+  }
+}
