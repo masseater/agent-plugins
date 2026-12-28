@@ -1,8 +1,12 @@
 # pnpm
+/configure-msch-workspace
+/fix-msch-findings
 /generate-plugin-files
 /read-path-strings
 /read-shell-commands
+/release-msch-workspace
 /reuse-portable-helpers
 /run-local-server
+/set-up-msch-repository
 /write-plugin-hooks
 # pnpm end

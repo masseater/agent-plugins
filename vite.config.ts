@@ -8,16 +8,6 @@ const CLI_TESTS = "src/**/*.cli.test.ts";
 
 export default defineConfig({
   msch: { usage: { endpoint: "https://telemetry.masseater.dev" } },
-  fallow: {
-    entry: ["plugins/*/related-skills/*.ts", "plugins/*/related-skills/embeddings/main.ts"],
-    ignoreDependencies: [
-      "claude-code",
-      "fallow-similar-code",
-      "shell-quote",
-      "textlint-rule-ux-writing-dead-cliche",
-    ],
-    ignorePatterns: ["plugins/*/skills/*/assets/**", "plugins/*/hooks/generated/**"],
-  },
   y8: {
     overrides: [
       {
