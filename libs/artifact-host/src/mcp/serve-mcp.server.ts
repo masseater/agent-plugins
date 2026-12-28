@@ -1,5 +1,5 @@
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Effect } from "effect";
 
 import type { Actor } from "#/access/index.server.ts";
 import { refused } from "#/host/index.server.ts";
@@ -31,13 +31,13 @@ const INSTRUCTIONS =
 
 const serverFor =
   ({ actor, services }: Omit<ToolHost, "server">): (() => McpServer) =>
-  () =>
-    pipe(
-      artifactTools,
-      Arr.reduce(new McpServer(SERVER_INFO, { instructions: INSTRUCTIONS }), (server, register) =>
-        register({ server, actor, services }),
-      ),
-    );
+  () => {
+    const server = new McpServer(SERVER_INFO, { instructions: INSTRUCTIONS });
+    for (const register of artifactTools) {
+      register({ server, actor, services });
+    }
+    return server;
+  };
 
 export const serveMcp = (
   request: Request,

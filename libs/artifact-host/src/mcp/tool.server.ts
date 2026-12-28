@@ -45,7 +45,7 @@ const inputSchemaOf = (input: Schema.Codec<unknown, unknown>): StandardSchemaWit
 
 export const tool =
   <Input>({ name, description, input, readOnly, run }: ToolSpec<Input>) =>
-  ({ server, actor, services }: ToolHost): McpServer => {
+  ({ server, actor, services }: ToolHost): void => {
     const work = (given: unknown): Publishing<unknown> =>
       Schema.decodeUnknownEffect(input)(given).pipe(
         Effect.mapError(({ message }) => rejected(message)),
@@ -64,5 +64,4 @@ export const tool =
         return runTraced(answer.pipe(Effect.provideContext(services)));
       },
     );
-    return server;
   };
