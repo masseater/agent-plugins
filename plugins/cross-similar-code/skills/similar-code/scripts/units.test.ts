@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr, Effect, pipe } from "effect";
 
 import { binsOf, groupsOf, sourceFiles, split, unitName, warmTargets } from "./units.ts";
-import type { Unit } from "./units.ts";
+import type { Bin, Unit } from "./units.ts";
 
 const unit = (repo: string, files: readonly string[], dir = ""): Unit => ({
   repo,
@@ -104,17 +104,6 @@ const third = unit("c", ["r/1.ts"]);
 /** @hime5 cross-similar-code.similar-code-units-test.capacity */
 const CAPACITY = 10;
 
-const reposOf = (groups: readonly (readonly Unit[])[]): readonly (readonly string[])[] =>
-  pipe(
-    groups,
-    Arr.map((group) =>
-      pipe(
-        group,
-        Arr.map((part) => part.repo),
-      ),
-    ),
-  );
-
 describe("binsOf", () => {
   it("packs the largest units first into the first bin they fit", () => {
     const bins = binsOf(
@@ -155,24 +144,51 @@ describe("binsOf", () => {
   });
 });
 
+/** @hime5 cross-similar-code.similar-code-units-test.fourth */
+const fourth = unit("d", ["s/1.ts"]);
+
+const aloneInBins = (units: readonly Unit[]): readonly Bin[] =>
+  pipe(
+    units,
+    Arr.map((part) => ({ units: [part], count: FEW })),
+  );
+
+const reposCompared = (
+  targets: readonly Unit[],
+  others: readonly Unit[],
+): readonly (readonly string[])[] => {
+  const groups = groupsOf(aloneInBins(targets), aloneInBins(others));
+  return pipe(
+    groups,
+    Arr.map((group) =>
+      pipe(
+        group,
+        Arr.map((part) => part.repo),
+      ),
+    ),
+  );
+};
+
 describe("groupsOf", () => {
   it("compares a single bin with itself", () => {
-    expect(groupsOf([{ units: [first, second], count: FEW }])).toStrictEqual([[first, second]]);
+    expect(groupsOf([{ units: [first, second], count: FEW }], [])).toStrictEqual([[first, second]]);
   });
 
-  it("compares every pair of bins once", () => {
-    expect(
-      reposOf(
-        groupsOf([
-          { units: [first], count: FEW },
-          { units: [second], count: FEW },
-          { units: [third], count: FEW },
-        ]),
-      ),
-    ).toStrictEqual([
+  it("compares every pair of bins once when there are only targets", () => {
+    expect(reposCompared([first, second, third], [])).toStrictEqual([
       ["a", "b"],
       ["a", "c"],
       ["b", "c"],
+    ]);
+  });
+
+  it("compares the targets with each other and with the others, never the others alone", () => {
+    expect(reposCompared([first, second], [third, fourth])).toStrictEqual([
+      ["a", "b"],
+      ["a", "c"],
+      ["a", "d"],
+      ["b", "c"],
+      ["b", "d"],
     ]);
   });
 });
