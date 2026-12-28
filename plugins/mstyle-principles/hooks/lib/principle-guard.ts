@@ -31,24 +31,24 @@ const GITHUB_WRITE_SUFFIXES: readonly string[] = [
   "__push_files",
 ];
 
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.shell-mutators */
-const SHELL_MUTATORS: ReadonlySet<string> = new Set([
-  "rm",
-  "mv",
-  "cp",
-  "tee",
-  "ln",
-  "truncate",
-  "dd",
-  "install",
-  "unlink",
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.interpreters */
+const INTERPRETERS: ReadonlySet<string> = new Set([
   "python",
   "python3",
   "node",
-  "perl",
   "ruby",
   "bun",
   "deno",
+]);
+
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.git-options-with-value */
+const GIT_OPTIONS_WITH_VALUE: ReadonlySet<string> = new Set([
+  "-C",
+  "-c",
+  "--config-env",
+  "--git-dir",
+  "--namespace",
+  "--work-tree",
 ]);
 
 /** @hime5 mstyle-principles.hooks.lib.principle-guard.git-mutators */
@@ -152,23 +152,23 @@ const isPrinciplePath = (path: string): boolean => {
   return hasPrincipleSkillSegment(segments);
 };
 
-const isSedInPlace = (args: readonly string[]): boolean =>
+const gitSubcommand = (args: readonly string[]): Option.Option<string> =>
   pipe(
-    args,
-    Arr.some(
-      (arg) => Str.startsWith("-")(arg) && !Str.startsWith("--")(arg) && Str.includes("i")(arg),
-    ),
+    Arr.head(args),
+    Option.flatMap((arg) => {
+      if (GIT_OPTIONS_WITH_VALUE.has(arg)) {
+        return gitSubcommand(Arr.drop(args, TWO));
+      }
+      if (Str.startsWith("-")(arg)) {
+        return gitSubcommand(Arr.drop(args, ONE));
+      }
+      return Option.some(arg);
+    }),
   );
 
-const mutates = ({ program, args }: Launch): boolean => {
-  if (SHELL_MUTATORS.has(program)) {
-    return true;
-  }
-  if (program === "sed") {
-    return isSedInPlace(args);
-  }
-  return program === "git" && Option.exists(Arr.head(args), (sub) => GIT_MUTATORS.has(sub));
-};
+const mayWrite = ({ program, args }: Launch): boolean =>
+  INTERPRETERS.has(program) ||
+  (program === "git" && Option.exists(gitSubcommand(args), (sub) => GIT_MUTATORS.has(sub)));
 
 const tokenTouchesPrinciple = (token: string): boolean => {
   if (isPrinciplePath(token)) {
@@ -182,8 +182,8 @@ const tokenTouchesPrinciple = (token: string): boolean => {
 };
 
 const launchTouchesPrinciple = (launch: Launch): boolean =>
-  pipe(launch.redirects, Arr.some(isPrinciplePath)) ||
-  (mutates(launch) && pipe(launch.words, Arr.some(tokenTouchesPrinciple)));
+  pipe(launch.written, Arr.some(isPrinciplePath)) ||
+  (mayWrite(launch) && pipe(launch.words, Arr.some(tokenTouchesPrinciple)));
 
 const shellTouches = (command: string): boolean =>
   Arr.some(launchesIn(command), launchTouchesPrinciple);

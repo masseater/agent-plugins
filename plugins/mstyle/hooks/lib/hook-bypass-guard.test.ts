@@ -5,6 +5,9 @@ import { hookBypassGuard, REASON_HEAD } from "./hook-bypass-guard.ts";
 
 type Output = ReturnType<typeof hookBypassGuard>;
 
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.substituted */
+const SUBSTITUTED = ["`$", "{f(x)}`"].join("");
+
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.test.repository */
 const REPOSITORY = "/home/user/agent-plugins";
 
@@ -45,6 +48,13 @@ describe("hookBypassGuard: skipping hooks with git flags is denied", () => {
     "git commit -anm x",
     `git merge ${NO_VERIFY} main`,
     `bash -c 'git push ${NO_VERIFY}'`,
+    `/usr/bin/git commit ${NO_VERIFY} -m x`,
+    "git -c core.hooksPath=$(mktemp -d) commit -m x",
+    `echo "$(git commit ${NO_VERIFY} -m x)"`,
+    `args=(${NO_VERIFY} -m x); git commit "\${args[@]}"`,
+    `git commit ${Str.replace("verify", "{verify,edit}")(NO_VERIFY)} -m x`,
+    `git commit ${NO_VERIFY} -F - <<'EOF'\nfix: x\nEOF`,
+    `python3 - <<'EOF'\nimport os\nos.system("git commit ${NO_VERIFY}")\nEOF`,
   ])("denies %s", (command) => {
     expectDenied(bash(command));
   });
@@ -107,6 +117,11 @@ const WRITES = [
   "sed -i s/a/b/ TARGET",
   "perl -pi -e s/a/b/ TARGET",
   "echo x | tee TARGET",
+  "sed --in-place=.bak s/a/b/ TARGET",
+  "sed s/a/b/ TARGET -i",
+  "cp -t TARGET notes.txt",
+  "curl -fsSo TARGET https://example.com",
+  "env - rm TARGET",
   "find TARGET -type f -delete",
   "find . -path 'TARGET' -exec rm {} +",
   String.raw`printf '%s\n' TARGET | xargs -n 1 rm -f`,
@@ -158,6 +173,13 @@ describe("hookBypassGuard: a shell write names its file however it is launched",
         Arr.filter((command) => !isDenied(command)),
       ),
     ).toStrictEqual([]);
+  });
+
+  it("follows cd to the directory of the hooks", () => {
+    expectDenied(bash("cd .vite-hooks && rm -f pre-push"));
+    expectDenied(bash("cd .git && cd hooks && chmod -x pre-push"));
+
+    expect(isDenied("cd .vite-hooks; cd ..; rm -f notes.txt")).toBe(false);
   });
 
   it("denies a write through a variable assigned earlier", () => {
@@ -223,6 +245,27 @@ describe("hookBypassGuard: editing the generated hook runtime is denied", () => 
   ])("denies Write and Edit to %s", (file_path) => {
     expectDenied(tool("Write", { file_path, content: "exit 0" }));
     expectDenied(tool("Edit", { file_path, old_string: "a", new_string: "b" }));
+  });
+});
+
+describe("hookBypassGuard: text that only mentions a bypass is let through", () => {
+  it.each([
+    "sed -n 1,5p .vite-hooks/pre-push",
+    "sed 's/a/b/' .vite-hooks/pre-push > /tmp/x",
+    "perl -ne print .vite-hooks/pre-push",
+    "cp .vite-hooks/pre-push /tmp/x",
+    "sed -i 's#.vite-hooks/pre-push#.vite-hooks/pre-commit#' README.md",
+    "grep -rn VP_GIT_HOOKS=0 .",
+    "echo VP_GIT_HOOKS=0",
+    "git config core.hooksPath 2>/dev/null",
+    "hooks=$(git config core.hooksPath); ls $hooks",
+    `git commit -F - <<'EOF'\nfix: ${NO_VERIFY} を止める\nEOF`,
+    `cat > notes.md <<'EOF'\ngit commit ${NO_VERIFY}\nEOF`,
+    "printf 'git commit -m x' > notes.txt; sed -n 's/a/b/p' notes.txt",
+    `cat > a.ts <<'EOF'\nconst a = ${SUBSTITUTED};\nEOF`,
+    `node -e 'console.log(${SUBSTITUTED})'`,
+  ])("lets %s through", (command) => {
+    expect(isDenied(command)).toBe(false);
   });
 });
 

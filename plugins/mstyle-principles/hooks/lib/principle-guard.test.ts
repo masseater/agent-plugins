@@ -13,6 +13,15 @@ const TARGET = "TARGET";
 const bash = (command: string): boolean =>
   touchesPrinciple({ toolName: "Bash", toolInput: { command } });
 
+describe("touchesPrinciple on a directory entered with cd", () => {
+  it.each(["cd skills/principle-measure && rm -f *", "cd libs/msch; sed -i s/a/b/ PRINCIPLE.md"])(
+    "catches %s",
+    (command) => {
+      expect(bash(command)).toBe(true);
+    },
+  );
+});
+
 describe("touchesPrinciple on file tools", () => {
   it.each([
     ["Edit", PRINCIPLE],
@@ -83,6 +92,11 @@ const WRITES = [
   "echo x > TARGET",
   "printf x >> TARGET",
   "sed -i s/a/b/ TARGET",
+  "sed --in-place s/a/b/ TARGET",
+  "chmod 000 TARGET",
+  "env - rm TARGET",
+  "git -C . rm -r TARGET",
+  "git --no-pager restore TARGET",
   "perl -pi -e s/a/b/ TARGET",
   "python3 edit.py TARGET",
   "node edit.js TARGET",
@@ -163,10 +177,14 @@ describe("touchesPrinciple on a shell write, however it is launched", () => {
     ).toStrictEqual([]);
   });
 
-  it.each([`cat ${PRINCIPLE}`, `sed -n 1,5p ${PRINCIPLE}`, "grep -rn x plugins/mstyle-principles"])(
-    "leaves the read %s alone",
-    (command) => {
-      expect(bash(command)).toBe(false);
-    },
-  );
+  it.each([
+    `cat ${PRINCIPLE}`,
+    `sed -n 1,5p ${PRINCIPLE}`,
+    `cp ${PRINCIPLE} /tmp/x`,
+    `perl -ne print ${PRINCIPLE}`,
+    "grep -rn x plugins/mstyle-principles",
+    "sed -i 's#skills/principle-a/SKILL.md#skills/principle-b/SKILL.md#' README.md",
+  ])("leaves the read %s alone", (command) => {
+    expect(bash(command)).toBe(false);
+  });
 });
