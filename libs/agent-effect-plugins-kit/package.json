@@ -1,0 +1,81 @@
+{
+  "name": "@r_masseater/agent-effect-plugins-kit",
+  "version": "0.1.0",
+  "description": "What several agent plugins written with @r_masseater/agent-effect-plugins need beyond the plugin formats: an installer that gives installed hooks their npm packages, a reader that lists every program a shell command would start, and a shortener that fits a conversation into the token limit of another model.",
+  "keywords": [
+    "agent-plugin",
+    "antigravity",
+    "bash",
+    "claude-code",
+    "effect",
+    "hooks",
+    "shell",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/agent-plugins/tree/main/libs/agent-effect-plugins-kit#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/masseater.dev/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/agent-plugins.git",
+    "directory": "libs/agent-effect-plugins-kit"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./dependency-install": "./src/dependency-install/index.ts",
+    "./history": "./src/history/index.ts",
+    "./shell": "./src/shell/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./dependency-install": "./dist/dependency-install.mjs",
+      "./history": "./dist/history.mjs",
+      "./shell": "./dist/shell.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@r_masseater/glossary": "catalog:",
+    "@r_masseater/quinvaro": "catalog:",
+    "unbash": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@npmcli/package-json": "catalog:",
+    "@pnpm/workspace.root-finder": "catalog:",
+    "@pnpm/workspace.workspace-manifest-reader": "catalog:",
+    "@pnpm/workspace.workspace-manifest-writer": "catalog:",
+    "@r_masseater/agent-effect-plugins": "workspace:*",
+    "@r_masseater/kestrion": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "publint": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@effect/platform-node-shared": "^4.2.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
+    "@r_masseater/agent-effect-plugins": "workspace:*",
+    "effect": "^4.2.0"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

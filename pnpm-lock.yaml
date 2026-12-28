@@ -183,6 +183,9 @@ settings:
 
 catalogs:
   default:
+    '@anthropic-ai/claude-agent-sdk':
+      specifier: 0.3.358
+      version: 0.3.358
     '@anthropic-ai/claude-code':
       specifier: 2.1.358
       version: 2.1.358
@@ -216,6 +219,18 @@ catalogs:
     '@npmcli/package-json':
       specifier: 8.0.1
       version: 8.0.1
+    '@pnpm/workspace.root-finder':
+      specifier: 1100.1.8
+      version: 1100.1.8
+    '@pnpm/workspace.workspace-manifest-reader':
+      specifier: 1100.3.4
+      version: 1100.3.4
+    '@pnpm/workspace.workspace-manifest-writer':
+      specifier: 1100.2.13
+      version: 1100.2.13
+    '@r_masseater/agent-effect-plugins':
+      specifier: 0.23.1
+      version: 0.23.1
     '@r_masseater/glossary':
       specifier: 0.2.1
       version: 0.2.1
@@ -370,6 +385,9 @@ importers:
 
   .:
     dependencies:
+      '@r_masseater/agent-effect-plugins':
+        specifier: 'catalog:'
+        version: 0.23.1(@anthropic-ai/claude-agent-sdk@0.3.358(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.28))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
       '@r_masseater/node-repo':
         specifier: 'catalog:'
         version: 0.20.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.28))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
@@ -422,6 +440,101 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
+
+  libs/agent-effect-plugins:
+    dependencies:
+      '@r_masseater/glossary':
+        specifier: 'catalog:'
+        version: 0.2.1
+      '@r_masseater/node-repo':
+        specifier: 'catalog:'
+        version: 0.20.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.28))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
+    devDependencies:
+      '@anthropic-ai/claude-agent-sdk':
+        specifier: 'catalog:'
+        version: 0.3.358(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7)
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.3.1(@opentelemetry/api@1.10.0))
+      '@effect/platform-node-shared':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
+      '@effect/sql-sqlite-node':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vitest@5.1.2)
+      '@tanstack/oracles':
+        specifier: 'catalog:'
+        version: 0.0.11(fast-check@4.11.1)(vitest@5.1.2)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.1
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
+
+  libs/agent-effect-plugins-kit:
+    dependencies:
+      '@r_masseater/glossary':
+        specifier: 'catalog:'
+        version: 0.2.1
+      '@r_masseater/quinvaro':
+        specifier: 'catalog:'
+        version: 0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.28)
+      unbash:
+        specifier: 'catalog:'
+        version: 6.0.6
+    devDependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.3.1(@opentelemetry/api@1.10.0))
+      '@effect/platform-node-shared':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
+      '@effect/sql-sqlite-node':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vitest@5.1.2)
+      '@npmcli/package-json':
+        specifier: 'catalog:'
+        version: 8.0.1
+      '@pnpm/workspace.root-finder':
+        specifier: 'catalog:'
+        version: 1100.1.8
+      '@pnpm/workspace.workspace-manifest-reader':
+        specifier: 'catalog:'
+        version: 1100.3.4
+      '@pnpm/workspace.workspace-manifest-writer':
+        specifier: 'catalog:'
+        version: 1100.2.13
+      '@r_masseater/agent-effect-plugins':
+        specifier: workspace:*
+        version: link:../agent-effect-plugins
+      '@r_masseater/kestrion':
+        specifier: 'catalog:'
+        version: 0.2.1(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/glossary@0.2.1)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.28))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
       vite-plus:
         specifier: 'catalog:'
         version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
@@ -873,7 +986,7 @@ importers:
   plugins/lessons:
     devDependencies:
       '@r_masseater/agent-effect-plugins':
-        specifier: 0.23.1
+        specifier: 'catalog:'
         version: 0.23.1(@anthropic-ai/claude-agent-sdk@0.3.358(@anthropic-ai/sdk@1.15.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.28))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
 
   plugins/mstyle:
@@ -2720,6 +2833,10 @@ packages:
     engines: {node: '>=22.13'}
     peerDependencies:
       '@pnpm/logger': ^1100.0.0
+
+  '@pnpm/workspace.root-finder@1100.1.8':
+    resolution: {integrity: sha512-kr31Bb/QDiuSDNrj/UAGrMlUy/aQNn3kSircS48oa/TwxCXNh7LoHUj45JYgNQRtRNDQDgnq9sOC3TvvTydSuA==}
+    engines: {node: '>=22.13'}
 
   '@pnpm/workspace.workspace-manifest-reader@1100.3.4':
     resolution: {integrity: sha512-Ky0hT/Kb5SXtGXAdJfAKsZw7Mk+3czVBHhvG+bUz3U6nGMtKdmm5gy12fGcGQNTclAKTPhncqcPDD+6CGEcs/A==}
@@ -8592,6 +8709,14 @@ snapshots:
       '@pnpm/workspace.project-manifest-reader': 1100.1.8(@pnpm/logger@1100.0.0)
       p-filter: 4.1.0
       tinyglobby: 0.2.17
+
+  '@pnpm/workspace.root-finder@1100.1.8':
+    dependencies:
+      '@pnpm/constants': 1102.0.1
+      '@pnpm/error': 1100.2.3
+      '@pnpm/workspace.package-patterns': 1100.0.2
+      '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
+      empathic: 2.1.0
 
   '@pnpm/workspace.workspace-manifest-reader@1100.3.4':
     dependencies:

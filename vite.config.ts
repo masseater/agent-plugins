@@ -19,6 +19,7 @@ export default defineConfig({
       },
     ],
   },
+  fallow: { boundaries: { rules: [{ from: "plugins", allow: ["libs"] }] } },
   textlint: { filters: { allowlist: { allow: ["個人情報保護法", "電気通信事業法"] } } },
   run: {
     cache: { remote: { url: "https://task-cache.masseater.dev/projects" } },

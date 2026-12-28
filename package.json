@@ -14,6 +14,7 @@
     "prepare": "vp config --no-agent && msch --prepare && vp run mod-types"
   },
   "dependencies": {
+    "@r_masseater/agent-effect-plugins": "catalog:",
     "@r_masseater/node-repo": "catalog:",
     "effect": "catalog:",
     "oxc-resolver": "catalog:",

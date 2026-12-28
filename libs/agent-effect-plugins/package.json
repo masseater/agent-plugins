@@ -1,0 +1,82 @@
+{
+  "name": "@r_masseater/agent-effect-plugins",
+  "version": "0.23.4",
+  "description": "Write agent plugin hooks with Effect for Claude Code and Antigravity: typed input for every hook event and tool, typed answers, one hook body that runs under both agents, and the plugin.json and hooks.json of Claude Code, Antigravity and the Agent Plugins standard generated from the same definitions.",
+  "keywords": [
+    "agent-plugin",
+    "agent-plugins",
+    "antigravity",
+    "claude-code",
+    "effect",
+    "hooks",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/agent-plugins/tree/main/libs/agent-effect-plugins#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/masseater.dev/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/agent-plugins.git",
+    "directory": "libs/agent-effect-plugins"
+  },
+  "bin": {
+    "agent-effect-plugins": "./bin/agent-effect-plugins.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "bin": {
+      "agent-effect-plugins": "./dist/agent-effect-plugins.mjs"
+    },
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@r_masseater/glossary": "catalog:",
+    "@r_masseater/node-repo": "catalog:"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@tanstack/oracles": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "fast-check": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
+    "@effect/platform-node-shared": "^4.2.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
+    "effect": "^4.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}
