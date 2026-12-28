@@ -86,7 +86,7 @@ const PACKAGE = `{ "name": "@scope/demo", "files": ["dist"] }`;
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.readme */
 const README =
-  "# @scope/demo\n\nDemo does one thing.\n\n```sh\nnpm i @scope/demo\n```\n\nThe package ships agent skills for coding agents.\n";
+  '# @scope/demo\n\nDemo does one thing.\n\n```sh\nnpm i @scope/demo\n```\n\nThe package ships agent skills. Add `permissions: { "@scope/demo": { skills: true } }` to `pnpm-workspace.yaml` to load them.\n';
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.root-agents */
 const ROOT_AGENTS =
@@ -146,8 +146,6 @@ test("each file kind gets its own rules", () =>
       "pkg/AGENTS.md agents-md/no-skill-names",
       "pkg/AGENTS.md agents-md/workspace-shape",
       "skills/demo/SKILL.md agent-md/frontmatter",
-      "skills/demo/SKILL.md agnix/AS-004",
-      "skills/demo/SKILL.md agnix/AS-017",
       "skills/demo/SKILL.md skill-md/description-person",
       "skills/demo/SKILL.md skill-md/no-when-section",
       "skills/demo/SKILL.md skill-md/title",
@@ -219,12 +217,7 @@ test("a skill may reach its references through a chain of links", () =>
       "dist/index.js": "",
     });
 
-    expect(
-      pipe(
-        diagnostics,
-        Arr.filter(({ rule }) => rule === "agnix/AS-013"),
-      ),
-    ).toStrictEqual([]);
+    expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
 test("skills and agent instructions carry no wording that expires", () =>
