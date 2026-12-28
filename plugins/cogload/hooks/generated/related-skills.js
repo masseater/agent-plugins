@@ -4093,10 +4093,10 @@ const makeSocketProtocol = gen(function* () {
 const ENDPOINT_FILE = "endpoint.json";
 const HOST = "127.0.0.1";
 const TOKEN_PARAMETER = "token";
-const ServerEndpoint = Struct({
+const ServerEndpoint = (() => Struct({
 	port: Int,
 	token: String$3
-}).annotate({ identifier: "ServerEndpoint" });
+}).annotate({ identifier: "ServerEndpoint" }))();
 const CONTRACT = {
 	file: ENDPOINT_FILE,
 	host: HOST,
@@ -4104,10 +4104,9 @@ const CONTRACT = {
 	schema: ServerEndpoint
 };
 const endpointContract = () => CONTRACT;
-const decodeEndpoint = decodeUnknownEffect(fromJsonString(ServerEndpoint));
+const decodeEndpoint = (() => decodeUnknownEffect(fromJsonString(ServerEndpoint)))();
 const urlOf = ({ port, token }) => `ws://${HOST}:${port.toString()}/?${TOKEN_PARAMETER}=${encodeURIComponent(token)}`;
 const urlIn = (text) => decodeEndpoint(text).pipe(map(urlOf));
-fromInputUnsafe("1 second");
 const protocolLayer = (url, { retryTransientErrors, ...open }) => layerProtocolSocket({ retryTransientErrors }).pipe(provide$2(layerJsonRpc()), provide$2(layerWebSocket$1(url, open)), provide$2(layerWebSocketConstructorGlobal));
 const clientOf = (rpcs, protocol) => build(protocol).pipe(flatMap$3((context) => make$2(rpcs).pipe(provideContext(context))));
 const connectOnce = (rpcs, url, openTimeout) => clientOf(rpcs, protocolLayer(url, {
@@ -6702,24 +6701,23 @@ const layerWebSocket = flow$2(fnUntraced(function* (options) {
 		run
 	});
 }), effect(SocketServer));
-fromInputUnsafe("2 seconds");
 const TOKEN_BYTES = 32;
 const QUERY_MARK = "?";
-var ServerToken = class extends Service()("@r_masseater/morvexa/serve-rpcs/token/ServerToken") {};
-const encoder = new TextEncoder();
+var ServerToken = class extends (() => Service()("@r_masseater/local-rpc-server/serve-rpcs/token/ServerToken"))() {};
+const encoder = (() => new TextEncoder())();
 const tokenIn = (target) => pipe(target, indexOf$1(QUERY_MARK), map$2((start) => new URLSearchParams(pipe(target, slice(start)))), flatMapNullishOr((query) => query.get(endpointContract().tokenParameter)));
-const serverTokenLayer = sync$1(ServerToken, () => {
+const serverTokenLayer = (() => sync$1(ServerToken, () => {
 	const token = encode(crypto.getRandomValues(new Uint8Array(TOKEN_BYTES)));
 	const expected = encoder.encode(token);
 	return ServerToken.of({
 		token: make$14(token),
 		presentedBy: ({ req: { url } }) => pipe(fromUndefinedOr(url), flatMap$1(tokenIn), exists((given) => timingSafeEqual(encoder.encode(given), expected)))
 	});
-});
+}))();
 const OWNER_ONLY = 384;
-const portOf = type().pipe(tag("UnixPathAddress", () => none()), orElse(({ port }) => some(port)));
-const encodeEndpoint = encodeEffect(fromJsonString(ServerEndpoint));
-const endpointText = gen(function* endpointText() {
+const portOf = (() => type().pipe(tag("UnixPathAddress", () => none()), orElse(({ port }) => some(port))))();
+const encodeEndpoint = (() => encodeEffect(fromJsonString(ServerEndpoint)))();
+const endpointText = (() => gen(function* endpointText() {
 	const { address } = yield* SocketServer;
 	const { token } = yield* ServerToken;
 	const port = yield* fromOption(portOf(address));
@@ -6727,7 +6725,7 @@ const endpointText = gen(function* endpointText() {
 		port,
 		token: value$1(token)
 	});
-}).pipe(orDie);
+}).pipe(orDie))();
 const endpointFileLayer = (directory) => effectDiscard(gen(function* endpointFile() {
 	const path = yield* Path;
 	const fs = yield* FileSystem;
@@ -6740,14 +6738,14 @@ const endpointFileLayer = (directory) => effectDiscard(gen(function* endpointFil
 	yield* acquireRelease(fs.writeFileString(file, text, { mode: OWNER_ONLY }), () => removeOwn);
 }).pipe(orDie));
 const ANY_PORT = 0;
-const socketServerLayer = unwrap(gen(function* socketServer() {
+const socketServerLayer = (() => unwrap(gen(function* socketServer() {
 	const { presentedBy } = yield* ServerToken;
 	return layerWebSocket({
 		host: HOST,
 		port: ANY_PORT,
 		verifyClient: presentedBy
 	});
-})).pipe(orDie$1);
+})).pipe(orDie$1))();
 const transportLayer = (directory) => mergeAll(layerProtocolSocketServer, endpointFileLayer(directory)).pipe(provide$2(layerJsonRpc()), provide$2(socketServerLayer), provide$2(serverTokenLayer));
 const serveIn = ({ directory, rpcs, handlers, until }) => gen(function* serving() {
 	const transport = yield* build(transportLayer(directory));
@@ -6755,7 +6753,7 @@ const serveIn = ({ directory, rpcs, handlers, until }) => gen(function* serving(
 	const server = layer(rpcs).pipe(provide$2(handlers), provide$2(succeed$2(Protocol, protocol)));
 	yield* launch$1(server).pipe(raceFirst(stopped));
 }).pipe(scoped);
-const LONGEST_CHECK = fromInputUnsafe("1 minute");
+const LONGEST_CHECK = (() => fromInputUnsafe("1 minute"))();
 const NOBODY = 0;
 const watchedProtocol = (protocol) => gen(function* watched() {
 	const started = yield* currentTimeMillis;
@@ -6783,7 +6781,7 @@ const untilIdle = (stopAfter) => ({ protocol, lastAsked }) => {
 	}), asVoid);
 };
 const NO_PACKAGE = "";
-const encodeIdentity = encodeEffect(fromJsonString(Unknown));
+const encodeIdentity = (() => encodeEffect(fromJsonString(Unknown)))();
 const isDescribed = (rpc) => "payloadSchema" in rpc;
 const shapesOf = (schema) => {
 	if (isStreamSchema(schema)) return [...shapesOf(schema.success), ...shapesOf(schema.error)];
@@ -6813,22 +6811,22 @@ const nameOf = (main, rpcs) => gen(function* name() {
 	});
 	return `${string$2(version).toString()} ${file}`;
 }).pipe(orDie);
-const RETRY_INTERVAL = fromInputUnsafe("200 millis");
+const RETRY_INTERVAL = (() => fromInputUnsafe("200 millis"))();
 const TRIES_PER_START = 10;
-const LONGEST_OPENING = fromInputUnsafe("1 second");
+const LONGEST_OPENING = (() => fromInputUnsafe("1 second"))();
 const OPENING_SHARE = 2;
-const RETRIES = {
+const RETRIES = (() => ({
 	schedule: spaced(RETRY_INTERVAL),
 	times: TRIES_PER_START,
 	until: (answer) => isSome(answer)
-};
+}))();
 const isUnreachable = (failure) => isTagged(failure, "RpcClientError");
-const addressIn = fn(function* addressIn(directory) {
+const addressIn = (() => fn(function* addressIn(directory) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
 	const text = yield* fs.readFileString(path.join(directory, ENDPOINT_FILE));
 	return yield* urlIn(text);
-});
+}))();
 const openingWithin = (within) => fromInputUnsafe(within).pipe(divideUnsafe(OPENING_SHARE), min$1(LONGEST_OPENING));
 const askedIn = (directory, rpcs, { question, within }) => addressIn(directory).pipe(option, flatMap$3(match({
 	onNone: () => succeedNone,
@@ -6847,7 +6845,7 @@ const localServer = ({ owner, rpcs, main, stopAfter }) => {
 	return {
 		serve: (handlers) => gen(function* serve() {
 			const place = yield* placed;
-			const served = yield* localDirectory(place).pipe(orDie);
+			const served = yield* localDirectory(place);
 			yield* once(place, serveIn({
 				directory: served,
 				rpcs,

@@ -1,4 +1,4 @@
-import { localServer } from "@r_masseater/morvexa";
+import { localServer } from "@r_masseater/local-rpc-server";
 
 import { EmbeddingRpcs } from "./rpcs.ts";
 
