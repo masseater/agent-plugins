@@ -37,6 +37,9 @@ const SKILL_FILE = "SKILL.md";
 const NO_VERSION = "No version specified";
 /** @hime5 agent-plugins.plugin-manifests-test.no-description */
 const NO_DESCRIPTION = "description: No marketplace description";
+/** @hime5 agent-plugins.plugin-manifests-test.owner-chosen-name */
+const OWNER_CHOSEN_NAME =
+  'name: Plugin name "cpe-claude-project-expander" reads as one of Anthropic\'s own.';
 /** @hime5 agent-plugins.plugin-manifests-test.listed */
 const LISTED = /^\s*\S+ \(\d+\)\s*/u;
 
@@ -161,6 +164,9 @@ const inSandbox = Effect.fn(function* inSandbox(args: readonly string[]) {
   return yield* claude(args, { cwd: repo, env });
 });
 
+const isExpected = (warning: string): boolean =>
+  Str.includes(NO_VERSION)(warning) || Str.includes(OWNER_CHOSEN_NAME)(warning);
+
 const warningsOf = Effect.fn(function* warningsOf(ran: Ran) {
   expect(ran.status, ran.output).toBe(PASSED);
 
@@ -249,7 +255,7 @@ const pluginWarnings = Effect.fn(function* pluginWarnings(plugin: LocalPlugin) {
   const warnings = yield* warningsOf(ran);
   return pipe(
     warnings,
-    Arr.filter((warning) => !Str.includes(NO_VERSION)(warning)),
+    Arr.filter((warning) => !isExpected(warning)),
     Arr.map((warning) => `${plugin.name} ${warning}`),
   );
 });
@@ -260,9 +266,7 @@ const marketplaceValidates = Effect.gen(function* marketplaceValidates() {
   const warnings = yield* warningsOf(ran);
   const unexpected = pipe(
     warnings,
-    Arr.filter(
-      (warning) => !Str.startsWith(NO_DESCRIPTION)(warning) && !Str.includes(NO_VERSION)(warning),
-    ),
+    Arr.filter((warning) => !Str.startsWith(NO_DESCRIPTION)(warning) && !isExpected(warning)),
   );
 
   expect(unexpected, ran.output).toStrictEqual([]);
@@ -297,13 +301,13 @@ const pluginsInstall = Effect.gen(function* pluginsInstall() {
 layer(SandboxLive, { timeout: Duration.minutes(CLI_MINUTES) })("plugin manifests", (it) => {
   describe("marketplace", () => {
     it.effect(
-      "passes claude plugin validate with no warning but the description msch does not generate and the version plugins leave out",
+      "passes claude plugin validate with no warning but the description msch does not generate, the version plugins leave out and the name the owner chose",
       () => marketplaceValidates,
       CLI_TIMEOUT,
     );
 
     it.effect(
-      "validates every local plugin with no warning but the missing version",
+      "validates every local plugin with no warning but the missing version and the name the owner chose",
       () => pluginsValidate,
       CLI_TIMEOUT,
     );
