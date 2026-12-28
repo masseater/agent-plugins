@@ -52,7 +52,7 @@ export default outline({
 agent-visualize pages outline.ts dist
 ```
 
-Start each page with `# Title`. Its `##` and `###` headings become the table of contents. Use GitHub Flavored Markdown with footnotes and task lists, `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` and `> [!CAUTION]` callouts, and `mermaid` code blocks. Link to another page with a relative path to its `.md` file, which becomes the link to its HTML file. A `#heading` link uses the heading ids of GitHub: a second `## Setup` is `#setup-1`.
+Start each page with `# Title`. Its `##` and `###` headings become the table of contents. Use GitHub Flavored Markdown with footnotes and task lists, `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` and `> [!CAUTION]` callouts. Draw a figure as an SVG file and show it with `![what it shows](figure.svg)`; a `mermaid` code block fails the build. Link to another page with a relative path to its `.md` file, which becomes the link to its HTML file. A `#heading` link uses the heading ids of GitHub: a second `## Setup` is `#setup-1`.
 
 ### Build a slide deck
 

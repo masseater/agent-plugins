@@ -99,8 +99,6 @@ h1 { margin: 0 0 28px; font-size: 2rem; line-height: 1.35; font-weight: 700; let
 .prose .code code { padding: 0; background: none; font: inherit; }
 .code { --code-foreground: var(--fg); --code-token-keyword: var(--keyword); --code-token-string: var(--tip); --code-token-string-expression: var(--tip); --code-token-constant: var(--warning); --code-token-function: var(--note); --code-token-parameter: var(--fg); --code-token-comment: var(--muted); --code-token-punctuation: var(--muted); --code-token-link: var(--accent); }
 .code-lang { position: absolute; top: 4px; right: 10px; color: var(--muted); font: 11px/1.6 var(--font-mono); }
-.figure { margin: 0 0 1.2em; overflow-x: auto; }
-.figure pre.mermaid { margin: 0; background: none; text-align: center; }
 .table { margin: 0 0 1.2em; overflow-x: auto; }
 .table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
 .table th, .table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
