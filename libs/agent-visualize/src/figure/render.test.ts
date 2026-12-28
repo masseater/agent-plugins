@@ -54,7 +54,11 @@ it.effect("the PDF output starts with the PDF header", () =>
 it.effect("a kind that does not exist fails with its position", () =>
   Effect.gen(function* unknownKind() {
     const failure = yield* Effect.flip(
-      render(source("../../tests/skills/draw-infographic/unknown-kind.txt"), "light", "svg"),
+      render(
+        source("../../skills/draw-infographic/evals/admission-figure/unknown-kind.txt"),
+        "light",
+        "svg",
+      ),
     );
 
     expect(failure.message).toContain("unknown-kind.txt:");

@@ -80,4 +80,4 @@ This is `true` for `echo rm` and `git commit -m "rm unused files"`, and `false` 
 - [launchesIn](../../src/shell/index.ts) and [its tests](../../src/shell/shell.test.ts)
 - [the wrappers](../../src/shell/launch.ts)
 - [the rules of this package](../../AGENTS.md)
-- [the task check](../../tests/skills/read-shell-commands/task.md)
+- [the task check](evals/file-removal-command/prompt.md)

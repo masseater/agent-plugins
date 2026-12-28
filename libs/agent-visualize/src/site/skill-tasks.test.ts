@@ -48,7 +48,8 @@ const CHECKS: readonly { readonly problem: Problem; readonly fails: (site: Site)
 const siteOf = Effect.fn(function* siteOf(name: string) {
   const fs = yield* FileSystem.FileSystem;
   const out = yield* fs.makeTempDirectoryScoped({ prefix: "agent-visualize-skill-" });
-  const folder = new URL("../../tests/skills/build-document/", import.meta.url).pathname;
+  const folder = new URL("../../skills/build-document/evals/handbook-site/", import.meta.url)
+    .pathname;
   const written = yield* writeSite(`${folder}${name}.txt`, out);
   const index = yield* fs.readFileString(written.file_path);
   return { names: Rec.keys(written.files), index } satisfies Site;

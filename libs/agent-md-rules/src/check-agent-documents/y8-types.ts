@@ -17,9 +17,6 @@ export type Report = Parameters<RuleContext["report"]>[0];
 export type MarkdownNode = RuleContext["root"];
 
 /** @internal */
-export type Frontmatter = NonNullable<RuleContext["frontmatter"]>;
-
-/** @internal */
 export type Heading = ReturnType<typeof headingsOf>[number];
 
 /** @internal */

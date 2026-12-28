@@ -43,7 +43,8 @@ const PROBLEM = {
 type Problem = (typeof PROBLEM)[keyof typeof PROBLEM];
 
 const admission = (name: string): string =>
-  new URL(`../../tests/skills/draw-infographic/${name}.txt`, import.meta.url).pathname;
+  new URL(`../../skills/draw-infographic/evals/admission-figure/${name}.txt`, import.meta.url)
+    .pathname;
 
 const svgOf = (file: string, theme: Theme): Effect.Effect<string, RenderError> =>
   attempt(() => renderFigure({ file, theme, format: "svg" })).pipe(

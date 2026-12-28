@@ -1,0 +1,1 @@
+`issues-cli` is a CLI for our issue tracker's MCP server. Write the command a shell script runs to read issue `12345` with the `issue_get` tool and print it, so that the script fails when the tool reports an error.
