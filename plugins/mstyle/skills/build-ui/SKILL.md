@@ -21,11 +21,12 @@ React の画面は新しく作らない。React が残るリポジトリでは�
 
 ## ユースケース
 
-| ユースケース                                             | 使う場面                                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [`write-effect-ui`](usecases/write-effect-ui.md)         | Effect UI のコンポーネントやクエリ、コマンドを書く、直す、レビューする                         |
-| [`choose-ui-component`](usecases/choose-ui-component.md) | 絞り込みチップやラベル、見出し、表、入力欄、ページの枠を作る前に、場面の一覧から共有部品を選ぶ |
-| [`desktop-app-quality`](usecases/desktop-app-quality.md) | デスクトップアプリを設計、開発、レビューし、各 OS の作法と日本語入力を確かめる                 |
+| ユースケース                                                                                        | 使う場面                                                                                          |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [`write-effect-ui`](usecases/write-effect-ui.md)                                                    | Effect UI のコンポーネントやクエリ、コマンドを書く、直す、レビューする                            |
+| [`choose-ui-component`](usecases/choose-ui-component.md)                                            | 絞り込みチップやラベル、見出し、表、入力欄、ページの枠を作る前に、場面の一覧から共有部品を選ぶ    |
+| [`desktop-app-quality`](usecases/desktop-app-quality.md)                                            | デスクトップアプリを設計、開発、レビューし、各 OS の作法と日本語入力を確かめる                    |
+| [`tune-plover-theme`](github:masseater/plover/libs/plover-skills/skills/tune-plover-theme/SKILL.md) | plover のアプリの色や角丸、密度、文字を、持ち主に画面を触って決めてもらい `src/theme.ts` へ入れる |
 
 ## 出典
 
