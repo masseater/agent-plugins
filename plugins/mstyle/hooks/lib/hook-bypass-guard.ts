@@ -21,21 +21,35 @@ type Rule = (call: ToolCall) => Option.Option<string>;
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.vite-plus-skips */
 const VITE_PLUS_SKIPS: ReadonlySet<string> = new Set(["VP_GIT_HOOKS=0", "VITE_GIT_HOOKS=0"]);
 
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.file-mutators */
-const FILE_MUTATORS: ReadonlySet<string> = new Set([
-  "rm",
-  "unlink",
-  "mv",
-  "cp",
-  "ln",
-  "chmod",
-  "truncate",
-  "tee",
-  "dd",
-  "install",
-  "sed",
-  "perl",
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.variable-setters */
+const VARIABLE_SETTERS: ReadonlySet<string> = new Set([
+  "export",
+  "declare",
+  "typeset",
+  "readonly",
+  "local",
 ]);
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.text-searchers */
+const TEXT_SEARCHERS: ReadonlySet<string> = new Set(["grep", "egrep", "fgrep"]);
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.interpreters */
+const INTERPRETERS: ReadonlySet<string> = new Set([
+  "python",
+  "python3",
+  "node",
+  "perl",
+  "ruby",
+  "bun",
+  "deno",
+  "php",
+]);
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.plain-word */
+const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.assigned-name */
+const ASSIGNED_NAME = /^\w+$/u;
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-git-resources */
 const GITHUB_GIT_RESOURCES: ReadonlySet<string> = new Set([
@@ -221,24 +235,23 @@ const isGithubMcpWrite = (toolName: string): boolean => {
 const anyMatches = (values: readonly string[], test: (value: string) => boolean): boolean =>
   pipe(values, Arr.some(test));
 
-const setsVitePlusSkip = ({ words }: Launch): boolean =>
-  anyMatches(words, (word) => VITE_PLUS_SKIPS.has(word));
+const assignmentsOf = ({ program, args, words }: Launch): readonly string[] => {
+  if (Str.isEmpty(program)) {
+    return words;
+  }
+  if (VARIABLE_SETTERS.has(program)) {
+    return args;
+  }
+  return Arr.take(words, words.length - args.length - NEXT);
+};
 
-const valueOf = (arg: string): string =>
-  pipe(
-    Str.indexOf("=")(arg),
-    Option.map((equals) => Str.slice(equals + NEXT)(arg)),
-    Option.getOrElse(() => arg),
-  );
+const setsVitePlusSkip = (launch: Launch): boolean =>
+  anyMatches(assignmentsOf(launch), (word) => VITE_PLUS_SKIPS.has(word));
 
-const mutates = ({ program, args }: Launch, isProtected: (file: string) => boolean): boolean =>
-  FILE_MUTATORS.has(program) &&
-  anyMatches(args, (arg) => isProtected(arg) || isProtected(valueOf(arg)));
-
-const touches =
+const writes =
   (isProtected: (file: string) => boolean) =>
-  (launch: Launch): boolean =>
-    anyMatches(launch.redirects, isProtected) || mutates(launch, isProtected);
+  ({ written }: Launch): boolean =>
+    anyMatches(written, isProtected);
 
 const separateMethod = (args: readonly string[]): Option.Option<string> =>
   pipe(
@@ -307,9 +320,9 @@ const writesGithubContents = ({ program, args }: Launch): boolean => {
 
 const SHELL_RULES: readonly (readonly [(launch: Launch) => boolean, string])[] = [
   [setsVitePlusSkip, "VP_GIT_HOOKS=0 と VITE_GIT_HOOKS=0 は Vite+ の git フックを止める。"],
-  [touches(isHookRuntimeFile), RUNTIME_REASON],
+  [writes(isHookRuntimeFile), RUNTIME_REASON],
   [
-    touches(isHookFile),
+    writes(isHookFile),
     "git フックのファイル（.vite-hooks、.git/hooks、.husky、hooks-init.sh）をシェルで消したり書き換えたりすると、フックが動かなくなる。フックの中身を変えるなら Edit か Write で変え、コミットに含める。",
   ],
   [
@@ -325,11 +338,59 @@ const commandOf = ({ toolName, toolInput }: ToolCall): Option.Option<string> =>
     Option.filter(() => toolName === "Bash"),
   );
 
+const quoted = (text: string): string => {
+  if (PLAIN_WORD.test(text)) {
+    return text;
+  }
+  return `'${Str.replaceAll("'", `'\\''`)(text)}'`;
+};
+
+const shellWord = (word: string): string => {
+  const [name, ...value] = Str.split("=")(word);
+  if (ASSIGNED_NAME.test(name) && Arr.isReadonlyArrayNonEmpty(value)) {
+    return `${name}=${quoted(Arr.join(value, "="))}`;
+  }
+  return quoted(word);
+};
+
+const beforeSubstitution = (word: string): string => Arr.headNonEmpty(Str.split("$(")(word));
+
+const shellLine = ({ words }: Launch): string =>
+  pipe(
+    words,
+    Arr.map((word) => shellWord(beforeSubstitution(word))),
+    Arr.join(" "),
+  );
+
+const readsProgramFromStdin = ({ program, args }: Launch): boolean =>
+  INTERPRETERS.has(program) && pipe(args, Arr.every(Str.startsWith("-")));
+
+const checkedTexts = (command: string): readonly string[] => {
+  const launches = launchesIn(command);
+  const lines = pipe(
+    launches,
+    Arr.filter(({ program }) => !TEXT_SEARCHERS.has(program)),
+    Arr.map(shellLine),
+  );
+  if (pipe(launches, Arr.some(readsProgramFromStdin))) {
+    return [...lines, command];
+  }
+  return lines;
+};
+
+const checkedBypass = (text: string): ReturnType<typeof checkCommand> =>
+  checkCommand(Str.replaceAll("$", "")(text));
+
 const bypassFlags: Rule = (call) =>
   pipe(
     commandOf(call),
-    Option.map((command) => checkCommand(command)),
-    Option.filter((result) => result.blocked),
+    Option.flatMap((command) =>
+      pipe(
+        checkedTexts(command),
+        Arr.map(checkedBypass),
+        Arr.findFirst((result) => result.blocked),
+      ),
+    ),
     Option.map((result) =>
       Option.getOrElse(
         Option.fromNullishOr(result.reason),
