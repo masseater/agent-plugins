@@ -28,10 +28,10 @@ catalog:
   "@r_masseater/glossary": 0.2.1
   "@r_masseater/kestrion": 0.2.1
   "@r_masseater/quinvaro": 0.5.1
-  "@r_masseater/vpa": 0.6.2
-  "@r_masseater/vpa-lintframe": 0.6.2
-  "@r_masseater/y8": 0.31.2
-  "@r_masseater/y8-rules": 0.3.2
+  "@r_masseater/vpa": 0.8.0
+  "@r_masseater/vpa-lintframe": 0.8.0
+  "@r_masseater/y8": 0.34.0
+  "@r_masseater/y8-rules": 0.5.0
   "@tanstack/oracles": 0.0.11
   "@types/mdast": 4.0.4
   "@types/validate-npm-package-name": 4.0.2
