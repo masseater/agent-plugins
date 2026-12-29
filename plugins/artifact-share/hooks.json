@@ -6,6 +6,17 @@
         "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "^(call_mcp_tool|mcp_.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
+          }
+        ]
+      }
+    ],
     "PreInvocation": [
       {
         "type": "command",

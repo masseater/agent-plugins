@@ -45,29 +45,31 @@ export default Stack(
 vp exec alchemy deploy
 ```
 
-It creates one Worker, two D1 databases, an R2 bucket, an Artifacts namespace and a Cloudflare Access application in front of `/login` only. The databases and the bucket are protected: `alchemy destroy` refuses to delete them.
+It creates one Worker, two D1 databases, an R2 bucket, an Artifacts namespace and two Cloudflare Access applications: one in front of `/login` for people, and one in front of `/mcp` that signs agents in with OAuth. The databases and the bucket are protected: `alchemy destroy` refuses to delete them.
 
-| Option             | Meaning                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `name`             | Name of the Worker and prefix of the other resources, 2 to 50 characters                                                                         |
-| `domain`           | Host of the viewer, MCP and git, in a zone of the account                                                                                        |
-| `owners`           | Email addresses of the owners, who see and manage everything. The Worker gets them as a secret                                                   |
-| `signIn`           | `teamDomain` of Cloudflare Zero Trust. `identityProviders` limits how people sign in, and `audience` uses an Access application you already have |
-| `contentDomain`    | `{ name, zoneId }` of a second zone, which gives each version its own host                                                                       |
-| `webhook`          | `{ url, secret }` that receives a signed request when a person answers                                                                           |
-| `openRouterApiKey` | Screens text from other people for prompt injection before an agent reads it                                                                     |
-| `ownerToken`       | A fixed owner token, for a script that cannot sign in                                                                                            |
-| `location`         | Where the databases and the bucket are placed, `apac` by default                                                                                 |
-| `placement`        | Placement of the Worker                                                                                                                          |
-| `cpuMs`            | CPU limit of one request, 1000 by default                                                                                                        |
+| Option             | Meaning                                                                                                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`             | Name of the Worker and prefix of the other resources, 2 to 50 characters                                                                                                                                                                                                       |
+| `domain`           | Host of the viewer, MCP and git, in a zone of the account                                                                                                                                                                                                                      |
+| `owners`           | Email addresses of the owners, who see and manage everything. The Worker gets them as a secret                                                                                                                                                                                 |
+| `signIn`           | `teamDomain` of Cloudflare Zero Trust. `identityProviders` limits how people sign in. `agentCallbacks` adds OAuth callback URLs of agents other than claude.ai and local ones. `audience` for `/login` and `agentAudience` for `/mcp` use Access applications you already have |
+| `contentDomain`    | `{ name, zoneId }` of a second zone, which gives each version its own host                                                                                                                                                                                                     |
+| `webhook`          | `{ url, secret }` that receives a signed request when a person answers                                                                                                                                                                                                         |
+| `openRouterApiKey` | Screens text from other people for prompt injection before an agent reads it                                                                                                                                                                                                   |
+| `ownerToken`       | A fixed owner token, for a script that cannot sign in                                                                                                                                                                                                                          |
+| `location`         | Where the databases and the bucket are placed, `apac` by default                                                                                                                                                                                                               |
+| `placement`        | Placement of the Worker                                                                                                                                                                                                                                                        |
+| `cpuMs`            | CPU limit of one request, 1000 by default                                                                                                                                                                                                                                      |
 
 Secrets are `Redacted` values. Read them with `Config.redacted` inside `Effect.gen` and pass the result to `artifactHost`.
 
 ## Connect an agent
 
-Open `https://<domain>/keys`, sign in as an owner and create a key. Then add the MCP server `https://<domain>/mcp` to the agent with the header `Authorization: Bearer <key>`. An `agent` key publishes, comments and reads, but cannot delete an artifact or change who sees it.
+Add the MCP server `https://<domain>/mcp` to the agent and sign in as an owner. In claude.ai that is a custom connector with this URL. There is nothing else to set: git remotes and file transfers get short-lived passwords from the tools. The agent publishes, comments and reads, but cannot delete an artifact or change who sees it.
 
-The `artifact_guide` tool tells the agent how to write a page. In Claude Code and Antigravity, the `artifact-share` plugin of [masseater/agent-plugins](https://github.com/masseater/agent-plugins) also shows unread events inside the session.
+For an agent that cannot open a browser, create a key at `https://<domain>/keys` and send it to `https://<domain>/api/mcp` as `Authorization: Bearer <key>`.
+
+The `artifact_guide` tool tells the agent how to write a page. In Claude Code and Antigravity, the `artifact-share` plugin of [masseater/agent-plugins](https://github.com/masseater/agent-plugins) also shows unread events inside the session. Its hook reads them with a key that `artifact_listen` returns, which opens the inbox of that session only.
 
 ## Publish
 

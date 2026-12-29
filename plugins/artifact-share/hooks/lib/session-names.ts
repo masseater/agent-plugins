@@ -11,6 +11,8 @@ import {
 } from "effect";
 import { KeyValueStore } from "effect/persistence";
 
+import { Listening } from "./listening.ts";
+import type { HostListening } from "./listening.ts";
 import { placeIn } from "./project-place.ts";
 import { filled } from "./settings.ts";
 
@@ -30,11 +32,12 @@ const START_THREAD = "mcp__hearthbot__start_thread";
 const Remembered = Schema.Struct({
   project: Schema.optionalKey(Schema.String),
   thread: Schema.optionalKey(Schema.String),
-  introduced: Schema.optionalKey(Schema.String),
+  introduced: Schema.optionalKey(Schema.Boolean),
+  listening: Schema.optionalKey(Listening),
 });
 
 /** @hime5 artifact-share.hooks.lib.session-names.names */
-export type Names = Readonly<{ consumerId: string; notify: Option.Option<string> }>;
+type Names = Readonly<{ consumerId: string; notify: Option.Option<string> }>;
 
 /** @hime5 artifact-share.hooks.lib.session-names.home */
 const Home = Schema.fromJsonString(Schema.Struct({ project: Schema.NonEmptyString }));
@@ -102,8 +105,7 @@ const memberOf = Effect.fn(function* memberOf(
   );
 });
 
-/** @internal */
-export const namesOf = Effect.fn(function* namesOf(sessionId: string) {
+const namesOf = Effect.fn(function* namesOf(sessionId: string) {
   const known = yield* recall(sessionId);
   const project = yield* projectOf(known);
   const member = yield* memberOf(sessionId, known);
@@ -121,20 +123,50 @@ const introduction = ({ consumerId, notify }: Names): string => {
     notify,
     Option.match({ onNone: () => "", onSome: (name) => ` and notify "${name}"` }),
   );
-  return `artifact-share: when you call the artifact_* tools, pass consumerId "${consumerId}"${also}. Comments, answers and approvals then come back to this session.`;
+  return `artifact-share: call artifact_listen once with consumerId "${consumerId}"${also}, with slugs of the artifacts you already published here, and return its whole result. Comments, answers and approvals then come back to this session. Pass the same names to the other artifact_* tools.`;
 };
 
-/** @internal */
-export const introduce = Effect.fn(function* introduce(
+const introduced = Effect.fn(function* introduced(
   sessionId: string,
-  names: Names,
-  again: boolean,
+  isDue: (known: typeof Remembered.Type) => boolean,
 ) {
   const known = yield* recall(sessionId);
-  if (!again && known.introduced === names.consumerId) {
+  if (!isDue(known)) {
     return Option.none<string>();
   }
   const store = yield* storeOf;
-  yield* store.set(sessionId, { ...known, introduced: names.consumerId });
+  yield* store.set(sessionId, { ...known, introduced: true });
+  const names = yield* namesOf(sessionId);
   return Option.some(introduction(names));
+});
+
+/** @internal */
+export const introduce = (sessionId: string): ReturnType<typeof introduced> =>
+  introduced(sessionId, (known) => known.introduced !== true);
+
+/** @internal */
+export const introduceAgain = (sessionId: string): ReturnType<typeof introduced> =>
+  introduced(sessionId, (known) => known.introduced === true);
+
+/** @internal */
+export const listeningOf = Effect.fn(function* listeningOf(sessionId: string) {
+  const { listening } = yield* recall(sessionId);
+  return Option.fromUndefinedOr(listening);
+});
+
+/** @internal */
+export const rememberListening = Effect.fn(function* rememberListening(
+  sessionId: string,
+  listening: HostListening,
+) {
+  const known = yield* recall(sessionId);
+  const store = yield* storeOf;
+  yield* store.set(sessionId, { ...known, introduced: true, listening });
+});
+
+/** @internal */
+export const stopListening = Effect.fn(function* stopListening(sessionId: string) {
+  const { introduced: _introduced, listening: _listening, ...known } = yield* recall(sessionId);
+  const store = yield* storeOf;
+  yield* store.set(sessionId, known);
 });

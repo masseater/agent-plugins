@@ -45,7 +45,7 @@ export const serveMcp = (
 ): Effect.Effect<Response, HostError, Database | Host> =>
   Effect.gen(function* serve() {
     if (actor.kind !== "token") {
-      return yield* refused("Send an access token as a Bearer token.");
+      return yield* refused("Sign in as an owner, or send a key as a Bearer token to /api/mcp.");
     }
     const services = yield* Effect.context<Database | Host>();
     const handler = createMcpHandler(serverFor({ actor, services }), {

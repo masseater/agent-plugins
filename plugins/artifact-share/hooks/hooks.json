@@ -1,5 +1,17 @@
 {
   "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*(?:artifact_[a-z_]+|codemode_execute)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [

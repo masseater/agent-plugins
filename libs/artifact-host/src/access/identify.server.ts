@@ -20,6 +20,9 @@ const ACCESS_HEADER = "cf-access-jwt-assertion";
 /** @hime5 artifact-host.access.identify.access-cookie */
 const ACCESS_COOKIE = "CF_Authorization=";
 
+/** @hime5 artifact-host.access.identify.owners-agent */
+const OWNERS_AGENT: Actor = { kind: "token", scope: "agent", id: "signed-in" };
+
 /** @hime5 artifact-host.access.identify.unknown-token */
 const unknownToken = refused("The access token is not valid.");
 
@@ -101,3 +104,30 @@ export const identify = (headers: Headers): Effect.Effect<Actor, HostError, Data
   }
   return personOf(headers);
 };
+
+const ownersAgent = (headers: Headers): Effect.Effect<Option.Option<Actor>, never, Host> =>
+  Effect.gen(function* readOwnersAgent() {
+    const { agentAccess, owners } = yield* settings;
+    const claim = Option.all({
+      gate: agentAccess,
+      token: Option.fromNullishOr(headers.get(ACCESS_HEADER)),
+    });
+    if (Option.isNone(claim)) {
+      return Option.none();
+    }
+    const email = yield* verifiedEmail(claim.value.gate, claim.value.token);
+    return email.pipe(
+      Option.filter((address) => pipe(owners, Arr.contains(address))),
+      Option.as(OWNERS_AGENT),
+    );
+  });
+
+export const identifyAgent = (headers: Headers): Effect.Effect<Actor, HostError, Database | Host> =>
+  ownersAgent(headers).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: () => identify(headers),
+        onSome: (agent) => Effect.succeed(agent),
+      }),
+    ),
+  );

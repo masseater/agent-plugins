@@ -8,7 +8,7 @@ export const PAGE_GUIDE = `# Writing pages for this host
 - Several files, or anything large: artifact_mint_git, then git push to the branch main. The entry page is index.html. Links between files must be relative.
 - One binary file up to 25 MiB: artifact_mint_blob, then HTTP PUT the bytes to transferUrl.
 
-A new artifact is private. Only the owner token or the owner on the page can share or delete it.
+A new artifact is private. Only the owner can share or delete it, on its page.
 
 ## Network
 

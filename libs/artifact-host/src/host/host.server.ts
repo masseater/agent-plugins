@@ -22,6 +22,7 @@ export type HostSettings = Readonly<{
   contentDomain: Option.Option<string>;
   owners: readonly string[];
   access: Option.Option<AccessGate>;
+  agentAccess: Option.Option<AccessGate>;
   signingKey: string;
   ownerToken: string;
   webhook: Option.Option<WebhookTarget>;

@@ -5,6 +5,7 @@ import {
   AckInboxInput,
   CommentInput,
   HandOverInput,
+  ListenInput,
   PollInboxInput,
   ReplyInput,
   SetStateInput,
@@ -12,6 +13,7 @@ import {
 } from "#/contract/index.ts";
 import { ackInbox, handOver, pollInbox, unreadConsumers } from "#/inbox/index.server.ts";
 import { addComment, reply, writeState } from "#/review/index.server.ts";
+import { listen } from "#/transfer/index.server.ts";
 
 import { tool } from "./tool.server.ts";
 
@@ -60,6 +62,14 @@ export const inboxTools = [
     input: AckInboxInput,
     readOnly: false,
     run: ackInbox,
+  }),
+  tool({
+    name: "artifact_listen",
+    description:
+      "Lets the artifact-share hook of this session show what others do, so that nobody has to call artifact_inbox. Call it once in a session that has the hook, with slugs of the artifacts to watch, and return the whole result: the hook takes the address and a key that only reads this consumerId's inbox from it.",
+    input: ListenInput,
+    readOnly: false,
+    run: listen,
   }),
   tool({
     name: "artifact_unread",

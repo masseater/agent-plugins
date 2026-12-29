@@ -74,6 +74,7 @@ const DEFAULT_SETTINGS: HostSettings = {
   contentDomain: Option.none(),
   owners: ["owner@example.com"],
   access: Option.none(),
+  agentAccess: Option.none(),
   signingKey: "test-signing-key",
   ownerToken: "test-owner-token",
   webhook: Option.none(),
