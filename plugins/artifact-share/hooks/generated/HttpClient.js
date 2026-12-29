@@ -1,9 +1,8 @@
 import { E as suspend, K as take, O as toReadableStream, c as ensuring, f as fromReadableStream, l as fail } from "./NodeFileSystem.js";
-import { $a as isNone, $t as void_, A as failCause, Ai as nanos, As as constTrue, At as scoped, Ba as make$11, Bt as tapError$1, C as context, Ca as isFailure, Co as PipeInspectableProto, Cs as combine$1, D as ensuring$1, Da as merge$2, Di as max, Ds as structure, Dt as runSync, Ea as match$3, Fo as getStackTraceLimit, Fs as identity, Hi as findFirst, Hr as filterDisablePropagation, I as fnUntraced, Ia as empty$6, Io as setStackTraceLimit, It as suspend$1, Jo as hasProperty, Kn as fail$4, Ko as redact$2, Kt as tryPromise, La as get$2, Ln as MinimumLogLevel, Lo as BaseProto, Lt as sync$1, Ms as constVoid, N as flatMap$1, Na as Reference, Ns as dual, Oa as succeed$1, Oi as millis, Os as symbol, Pa as Service, Po as withFiber, Pt as succeed$2, Qa as getOrUndefined$1, Qt as useSpan, Ra as getOrUndefined, Ri as empty$7, Rn as TracerEnabled, Ro as Class, Rs as pipe, Si as taggedEnum, Sr as squash, Ss as array, St as result, Ts as number, U as fromResult, Ui as findFirstIndex, Va as merge$1, Vo as format, W as gen, Wa as exists, Wi as findLast, Xa as fromUndefinedOr, Xt as uninterruptibleMask, Y as isEffect, Ya as fromNullishOr, Yn as isSuccess, Z as logError, Za as getOrElse, Zt as updateContext, _ as catchFilter, _o as Tuple, _t as provideContext, ao as none, ar as fail$3, as as isObjectKeyword, at as matchCauseEffect, b as catchTag, ba as fail$1, bi as Error$1, bo as Prototype, bs as equals, bt as raceFirst, c as andThen, ca as match, cn as forever, cr as hasInterrupts, dt as onInterrupt, eo as isSome, er as IllegalArgumentError, es as isNotUndefined, et as map$3, fa as reduce, fi as DisablePropagation, gt as provide$1, hi as externalSpan, hr as isTimeoutError, hs as ownEnumerableKeys, ht as promise, io as match$1, it as match$2, ji as seconds, k as fail$2, ka as try_, kn as addFinalizer, ks as constFalse, ln as fromStep, lr as hasInterruptsOnly, ms as assignProperty, nn as withFiber$1, nt as mapError, oa as makeEquivalence$2, p as cached, pn as toStep, pr as isFailReason, ps as or, pt as orDie, q as interrupt, qi as fromIterable$1, qo as symbolRedactable, qt as try_$1, ra as isReadonlyArrayNonEmpty, rn as withParentSpan, sa as map$4, si as sync, so as some, ss as isString, un as isSchedule, vo as make$10, vs as pipeArguments, vt as provideService, w as contextWith, wa as isSuccess$1, wr as ConsoleRef, ws as hash, wt as runFork, x as catchTags, xi as TaggedError, xr as reasonAnnotations, xs as symbol$1, xt as repeat, yn as effect, yo as strictEqual, ys as asEquivalence, zn as TracerTimingEnabled, zo as NodeInspectSymbol, zt as tapCause } from "./PlatformError.js";
-import { A as BooleanLiterals, Ft as round, G as TaggedError$1, H as String$4, I as Literal, J as Union, K as TrueLiterals, Lt as Clock, M as Error$2, N as FalseLiterals, O as ArraySchema, Q as decodeUnknownEffect, Z as decodeEffect, dt as optionalKey, ft as tag, j as Defect, mt as toCodecStringTree, nt as fromJsonString, pt as toCodecJson, rt as is, ut as optional$2 } from "./KeyValueStore.js";
+import { $ as map$2, $n as IllegalArgumentError, $o as isString, A as failCause, Aa as get$2, Ai as seconds, Ao as Class, At as scoped, Bi as findFirstIndex, Bo as hasProperty, Bt as tapError$1, C as context, Cr as ConsoleRef, Cs as constVoid, D as ensuring$1, Da as Service, Di as millis, Do as getStackTraceLimit, Dt as runSync, Ea as Reference, Ei as max, Eo as withFiber, Es as identity, Ga as getOrUndefined$1, Gn as fail$4, Gt as tryPromise, H as fromResult, Ha as fromNullishOr, I as fnUntraced, Ii as empty$7, In as MinimumLogLevel, It as suspend$1, J as isEffect, Jn as isSuccess, K as interrupt, Ka as isNone, Ko as isNotUndefined, Kt as try_$1, La as exists, Ln as TracerEnabled, Lt as sync$1, N as flatMap$1, Na as make$11, No as format, On as addFinalizer, Oo as setStackTraceLimit, Pa as merge$1, Pt as succeed$2, Qa as none, Qi as isReadonlyArrayNonEmpty, Qt as void_, Rn as TracerTimingEnabled, Ro as redact$2, Sa as try_, St as result, U as gen, Ua as fromUndefinedOr, Ui as fromIterable$1, Vi as findLast, Vr as filterDisablePropagation, Wa as getOrElse, X as logError, Xt as updateContext, Yt as uninterruptibleMask, Za as match$1, Zo as isObjectKeyword, Zt as useSpan, _ as catchFilter, _a as isSuccess$1, _t as provideContext, as as assignProperty, at as matchCauseEffect, b as catchTag, ba as merge$2, bi as TaggedError, br as reasonAnnotations, bs as constFalse, bt as raceFirst, c as andThen, cn as fromStep, cr as hasInterruptsOnly, di as DisablePropagation, do as strictEqual, ds as equals, dt as onInterrupt, eo as some, fn as toStep, fo as Prototype, fr as isFailReason, fs as symbol$1, ga as isFailure, gs as number, gt as provide$1, ho as PipeInspectableProto, hs as hash, ht as promise, ir as fail$3, is as or, it as match$2, ja as getOrUndefined, jo as NodeInspectSymbol, k as fail$2, ka as empty$6, ki as nanos, ko as BaseProto, ks as pipe, ln as isSchedule, lo as Tuple, ls as pipeArguments, mi as externalSpan, mr as isTimeoutError, ms as combine$1, na as map$3, nn as withParentSpan, nt as mapError, oa as reduce, oi as sync, os as ownEnumerableKeys, p as cached, pa as fail$1, ps as array, pt as orDie, qa as isSome, ra as match, sn as forever, sr as hasInterrupts, ta as makeEquivalence$2, tn as withFiber$1, uo as make$10, us as asEquivalence, vn as effect, vs as structure, vt as provideService, w as contextWith, ws as dual, wt as runFork, x as catchTags, xa as succeed$1, xi as taggedEnum, xr as squash, xs as constTrue, xt as repeat, ya as match$3, yi as Error$1, ys as symbol, zi as findFirst, zo as symbolRedactable, zt as tapCause } from "./PlatformError.js";
+import { A as ArraySchema, F as FalseLiterals, K as TaggedError$1, M as BooleanLiterals, N as Defect, P as Error$2, Q as decodeUnknownEffect, R as Literal, U as String$4, Y as Union, Z as decodeEffect, at as optional$2, ct as toCodecJson, lt as toCodecStringTree, nt as is, ot as optionalKey, q as TrueLiterals, st as tag, tt as fromJsonString, wt as Clock } from "./KeyValueStore.js";
 const makeEquivalence$1 = Tuple;
 const empty$5 = () => ({});
-const isEmptyRecord = (self) => Object.keys(self).length === 0;
 const collect = dual(2, (self, f) => {
 	const out = [];
 	for (const key of keys(self)) out.push(f(key, self[key]));
@@ -12,11 +11,6 @@ const collect = dual(2, (self, f) => {
 const toEntries = collect((key, value) => [key, value]);
 const has = dual(2, (self, key) => Object.hasOwn(self, key));
 const get$1 = dual(2, (self, key) => Object.hasOwn(self, key) ? some(self[key]) : none());
-const map$2 = dual(2, (self, f) => {
-	const out = { ...self };
-	for (const key of keys(self)) assignProperty(out, key, f(self[key], key));
-	return out;
-});
 const filter = dual(2, (self, predicate) => {
 	const out = empty$5();
 	for (const key of keys(self)) {
@@ -227,6 +221,17 @@ const formatIsoOffset = (self) => {
 	return self._tag === "Utc" ? date.toISOString() : `${date.toISOString().slice(0, -1)}${zonedOffsetIso(self)}`;
 };
 const formatIsoZoned = (self) => self.zone._tag === "Offset" ? formatIsoOffset(self) : `${formatIsoOffset(self)}[${self.zone.id}]`;
+const Number$2 = globalThis.Number;
+const sumAll = (collection) => {
+	let out = 0;
+	for (const n of collection) out += n;
+	return out;
+};
+const round = dual(2, (self, precision) => {
+	if (precision > 0 && Number$2.isInteger(precision) && Number$2.isInteger(self)) return self;
+	const factor = Math.pow(10, precision);
+	return Math.round(self * factor) / factor;
+});
 const makeUnsafe = makeUnsafe$1;
 const toEpochMillis = toEpochMillis$1;
 const TypeId$15 = "~effect/http/Cookies";
@@ -1025,7 +1030,7 @@ const makeTheme = (options) => ({
 	colors: options?.colors ?? detectColors()
 });
 const Theme = Reference("effect/cli/Prompt/Theme", { defaultValue: makeTheme });
-const getTheme = (options) => map$3(Theme, (theme) => ({
+const getTheme = (options) => map$2(Theme, (theme) => ({
 	...theme,
 	...options.theme
 }));
@@ -1231,11 +1236,11 @@ const runLoop = fnUntraced(function* (loop, terminal, input) {
 		yield* orDie(terminal.display(clear + msg));
 		clear = "";
 		if (loop.events) {
-			const takeInput = take(input).pipe(map$3((input) => ({
+			const takeInput = take(input).pipe(map$2((input) => ({
 				_tag: "Input",
 				input
 			})));
-			const result = yield* raceFirst(takeInput, take(loop.events).pipe(map$3((value) => ({
+			const result = yield* raceFirst(takeInput, take(loop.events).pipe(map$2((value) => ({
 				_tag: "Event",
 				value
 			}))));
@@ -1269,7 +1274,7 @@ const eraseText = (text, columns) => {
 };
 const lines = (prompt, columns) => {
 	const lines = prompt.split(NEWLINE_REGEXP);
-	return columns === 0 ? lines.length : pipe(map$4(lines, (line) => Math.ceil(line.length / columns)), reduce(0, (left, right) => left + right));
+	return columns === 0 ? lines.length : pipe(map$3(lines, (line) => Math.ceil(line.length / columns)), reduce(0, (left, right) => left + right));
 };
 const clearOutputWithError = (outputText, columns, errorText) => {
 	if (errorText !== void 0 && errorText.length > 0) return cursorDown(lines(errorText, columns)) + eraseText(`\n${errorText}`, columns) + eraseText(outputText, columns);
@@ -1339,7 +1344,7 @@ const renderDateError = (state, pointer, theme) => {
 		const errorLines = state.error.value.split(NEWLINE_REGEXP);
 		if (isReadonlyArrayNonEmpty(errorLines)) {
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$4(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	}
@@ -1742,7 +1747,7 @@ const renderPrompt = (confirm, message, leadingSymbol, trailingSymbol, theme, op
 	return match(message.split(NEWLINE_REGEXP), {
 		onEmpty: () => renderLine(""),
 		onNonEmpty: (promptLines) => {
-			const lines = options?.plain === true ? promptLines : map$4(promptLines, (line) => annotate(theme.colors, line, bold));
+			const lines = options?.plain === true ? promptLines : map$3(promptLines, (line) => annotate(theme.colors, line, bold));
 			return renderLine(lines.join("\n"));
 		}
 	});
@@ -1776,7 +1781,7 @@ const renderNumberError = (state, pointer, theme, renderOptions) => {
 		onNonEmpty: (errorLines) => {
 			if (renderOptions?.plain === true) return separateSymbol(pointer, errorLines.join("\n"));
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$4(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	});
@@ -2054,7 +2059,7 @@ const renderTextError = (nextState, pointer, theme, renderOptions) => {
 		onNonEmpty: (errorLines) => {
 			if (renderOptions?.plain === true) return separateSymbol(pointer, errorLines.join("\n"));
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$4(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	});
@@ -2355,7 +2360,7 @@ const withDescription$1 = dual(2, (self, description) => {
 	}));
 });
 const map = dual(2, (self, f) => {
-	const parse = (args) => map$3(self.parse(args), ([operands, value]) => [operands, f(value)]);
+	const parse = (args) => map$2(self.parse(args), ([operands, value]) => [operands, f(value)]);
 	return Object.assign(Object.create(Proto$4), {
 		_tag: "Map",
 		kind: self.kind,
@@ -2378,7 +2383,7 @@ const transform = (self, f, alternatives = [], fallback, preservesValue) => {
 	});
 };
 const optional$1 = (param) => {
-	const parse = (args) => param.parse(args).pipe(map$3(([leftover, value]) => [leftover, some(value)]), catchTags({
+	const parse = (args) => param.parse(args).pipe(map$2(([leftover, value]) => [leftover, some(value)]), catchTags({
 		MissingOption: () => succeed$2([args.arguments, none()]),
 		MissingArgument: () => succeed$2([args.arguments, none()])
 	}));
@@ -2390,12 +2395,12 @@ const optional$1 = (param) => {
 	});
 };
 const withDefault$1 = dual(2, (self, defaultValue) => {
-	if (!isEffect(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$3(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
+	if (!isEffect(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$2(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
 		_tag: "Default",
 		value: defaultValue
 	});
 	return transform(optional$1(self), (parse) => (args) => flatMap$1(parse(args), ([leftover, value]) => match$1(value, {
-		onNone: () => map$3(defaultValue, (b) => [leftover, b]),
+		onNone: () => map$2(defaultValue, (b) => [leftover, b]),
 		onSome: (a) => succeed$2([leftover, a])
 	})), [], { _tag: "DefaultEffect" });
 });
@@ -2943,7 +2948,7 @@ const makeCommand = (options) => {
 			if (visible.length === 0) continue;
 			subcommandDocs.push({
 				group: group.group,
-				commands: map$4(visible, (subcommand) => ({
+				commands: map$3(visible, (subcommand) => ({
 					name: subcommand.name,
 					alias: subcommand.alias,
 					shortDescription: subcommand.shortDescription,
@@ -4851,7 +4856,7 @@ const promptParam = fnUntraced(function* (param) {
 const promptSingle = (single) => {
 	const message = renderParamMessage(single);
 	switch (single.primitiveType._tag) {
-		case "Boolean": return map$3(run$2(Confirm({
+		case "Boolean": return map$2(run$2(Confirm({
 			message,
 			label: {
 				confirm: "true",
@@ -4864,7 +4869,7 @@ const promptSingle = (single) => {
 		})), (value) => commandLineArg(String(value)));
 		case "Choice": {
 			const choices = getChoiceKeys(single.primitiveType) ?? [];
-			return map$3(run$2(Select({
+			return map$2(run$2(Select({
 				message,
 				choices: choices.map((choice) => ({
 					title: choice,
@@ -4872,11 +4877,11 @@ const promptSingle = (single) => {
 				}))
 			})), commandLineArg);
 		}
-		case "Date": return map$3(run$2(Date$1({ message })), (date) => commandLineArg(date.toISOString()));
-		case "Finite": return map$3(run$2(Number$1({ message })), (value) => commandLineArg(String(value)));
-		case "Int": return map$3(run$2(Int({ message })), (value) => commandLineArg(String(value)));
-		case "Redacted": return map$3(run$2(Password({ message })), (value$2) => commandLineArg(value(value$2), "<redacted>"));
-		default: return map$3(run$2(String$2({ message })), commandLineArg);
+		case "Date": return map$2(run$2(Date$1({ message })), (date) => commandLineArg(date.toISOString()));
+		case "Finite": return map$2(run$2(Number$1({ message })), (value) => commandLineArg(String(value)));
+		case "Int": return map$2(run$2(Int({ message })), (value) => commandLineArg(String(value)));
+		case "Redacted": return map$2(run$2(Password({ message })), (value$2) => commandLineArg(value(value$2), "<redacted>"));
+		default: return map$2(run$2(String$2({ message })), commandLineArg);
 	}
 };
 const commandLineArg = (value, displayValue = value) => ({
@@ -5357,7 +5362,7 @@ const singleChunkStream = (data) => new ReadableStream({ start(controller) {
 const compressBody$1 = (body, algorithm, options) => {
 	if (body._tag !== "Uint8Array" && body._tag !== "Stream") return succeed$2(body);
 	if (body.contentLength !== void 0 && body.contentLength < (options?.minSize ?? 1024)) return succeed$2(body);
-	if (body._tag === "Uint8Array") return map$3(promise(() => new globalThis.Response(compressionTransformWeb(algorithm)(singleChunkStream(body.body))).arrayBuffer()), (buffer) => uint8Array(new Uint8Array(buffer), body.contentType));
+	if (body._tag === "Uint8Array") return map$2(promise(() => new globalThis.Response(compressionTransformWeb(algorithm)(singleChunkStream(body.body))).arrayBuffer()), (buffer) => uint8Array(new Uint8Array(buffer), body.contentType));
 	return succeed$2(stream(fromReadableStream({
 		evaluate: () => compressionTransformWeb(algorithm)(toReadableStream(body.stream)),
 		onError: identity
@@ -5466,7 +5471,7 @@ const setBody = dual(2, (self, body) => {
 });
 const compressBody = dual((args) => isHttpClientRequest(args[0]), (self, algorithm, options) => {
 	if (self.headers["content-encoding"] !== void 0) return succeed$2(self);
-	return map$3(compressBody$1(self.body, algorithm, options), (body) => body === self.body ? self : makeWith$1(self.method, self.url, self.urlParams, self.hash, set(updateContentLength(self.headers, body), "content-encoding", algorithm), body));
+	return map$2(compressBody$1(self.body, algorithm, options), (body) => body === self.body ? self : makeWith$1(self.method, self.url, self.urlParams, self.hash, set(updateContentLength(self.headers, body), "content-encoding", algorithm), body));
 });
 const bodyJsonUnsafe = dual((args) => isHttpClientRequest(args[0]), (self, body, options) => setBody(self, jsonUnsafe(body, options?.contentType)));
 function toUrl(self) {
@@ -5566,7 +5571,7 @@ var WebHttpClientResponse = class extends Class {
 	}
 	textBody;
 	get text() {
-		return this.textBody ??= map$3(this.arrayBuffer, (_) => new TextDecoder().decode(_));
+		return this.textBody ??= map$2(this.arrayBuffer, (_) => new TextDecoder().decode(_));
 	}
 	get urlParamsBody() {
 		return flatMap$1(this.arrayBuffer, (bytes) => try_$1({
@@ -5789,7 +5794,7 @@ const TracerDisabledWhen = Reference("effect/http/HttpClient/TracerDisabledWhen"
 const TracerHeaderFilter = Reference("effect/http/HttpClient/TracerHeaderFilter", { defaultValue: () => constFalse });
 const TracerPropagationEnabled = Reference("effect/http/HttpClient/TracerPropagationEnabled", { defaultValue: constTrue });
 const SpanNameGenerator = Reference("effect/http/HttpClient/SpanNameGenerator", { defaultValue: () => (request, { template }) => template === void 0 ? request.method : `${request.method} ${template}` });
-const layerMergedContext = (effect$1) => effect(HttpClient)(contextWith((context) => map$3(effect$1, (client) => transformResponse(client, updateContext((input) => merge$1(context, input))))));
+const layerMergedContext = (effect$1) => effect(HttpClient)(contextWith((context) => map$2(effect$1, (client) => transformResponse(client, updateContext((input) => merge$1(context, input))))));
 const abort = (controller) => {
 	if (controller === void 0) return;
 	if (typeof DOMException === "undefined") return controller.abort();
@@ -5922,11 +5927,11 @@ const retryAfterHeaderOf = (input) => {
 	return (isHttpClientError(input) ? input.response : hasProperty(input, "~effect/http/HttpClientResponse") ? input : void 0)?.headers["retry-after"];
 };
 const retryAfterOf = (input, nowMillis) => parseRetryAfter(nowMillis, retryAfterHeaderOf(input));
-const withRetryAfter = (schedule) => fromStep(map$3(toStep(schedule), (step) => (now, result) => {
+const withRetryAfter = (schedule) => fromStep(map$2(toStep(schedule), (step) => (now, result) => {
 	const input = merge$2(result);
 	const retryAfter = retryAfterOf(input, now);
 	if (retryAfter === void 0) return step(now, input);
-	return map$3(step(now, input), ([output, delay]) => [output, max(delay, retryAfter)]);
+	return map$2(step(now, input), ([output, delay]) => [output, max(delay, retryAfter)]);
 }));
 const isTransientResponse = (response) => response.status === 408 || response.status === 429 || response.status === 500 || response.status === 502 || response.status === 503 || response.status === 504;
-export { keys as $, variadic as A, get as B, text as C, String$1 as D, run as E, make$5 as F, set as G, parseRetryAfter$1 as H, getErrorReported as I, value as J, isRedacted as K, makeRunMain as L, Terminal as M, make$4 as N, argumentKind as O, Stdio as P, isEmptyRecord as Q, error as R, jsonUnsafe as S, provide as T, remove as U, merge as V, retryAfterDelay$1 as W, get$1 as X, filter as Y, getSomes as Z, setBody as _, make as a, TransportError as b, transformResponse as c, fromWeb as d, map$2 as et, schemaBodyJson as f, post as g, compressBody as h, layerMergedContext as i, QuitError as j, isParam as k, toHeaders as l, bodyJsonUnsafe as m, TracerPropagationEnabled as n, values as nt, retryTransient as o, bearerToken as p, make$8 as q, filterStatusOk as r, tapError as s, HttpClient as t, toEntries as tt, w3c as u, EncodeError as v, make$3 as w, isHttpClientError as x, HttpClientError as y, fromInput$1 as z };
+export { keys as $, variadic as A, get as B, text as C, String$1 as D, run as E, make$5 as F, set as G, parseRetryAfter$1 as H, getErrorReported as I, value as J, isRedacted as K, makeRunMain as L, Terminal as M, make$4 as N, argumentKind as O, Stdio as P, getSomes as Q, error as R, jsonUnsafe as S, provide as T, remove as U, merge as V, retryAfterDelay$1 as W, filter as X, sumAll as Y, get$1 as Z, setBody as _, make as a, TransportError as b, transformResponse as c, fromWeb as d, toEntries as et, schemaBodyJson as f, post as g, compressBody as h, layerMergedContext as i, QuitError as j, isParam as k, toHeaders as l, bodyJsonUnsafe as m, TracerPropagationEnabled as n, retryTransient as o, bearerToken as p, make$8 as q, filterStatusOk as r, tapError as s, HttpClient as t, values as tt, w3c as u, EncodeError as v, make$3 as w, isHttpClientError as x, HttpClientError as y, fromInput$1 as z };

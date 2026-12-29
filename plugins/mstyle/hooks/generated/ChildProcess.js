@@ -1,8 +1,7 @@
-import { $a as getUnsafe, $o as BaseProto, As as assignProperty, Bs as hash, C as context, Cr as squash, Cs as isString, D as ensuring, Et as runFork, F as flatMap$1, Ha as succeed$1, Io as Prototype, Is as equals, It as succeed$2, Ja as Service, Ji as findFirstIndex, Js as constVoid, K as gen, Ls as symbol$1, Mt as scoped, Na as fail$1, Pa as getOrThrow, Ps as pipeArguments, Q as logError, Qa as getOrUndefined, R as fnUntraced, Rn as MinimumLogLevel, Rt as suspend, So as some, Sr as reasonAnnotations, Ti as taggedEnum, Tr as ConsoleRef, Ui as empty$1, Vs as number, Vt as tapCause, Ws as symbol, Xa as empty$2, Xn as isSuccess, Xo as withFiber, Y as interrupt, Yi as findLast, Ys as dual, Z as isEffect, Za as get$1, Zs as identity, _ as catchFilter, _t as provide$1, ao as exists, at as match$2, b as catchTag, bo as none, c as andThen, ca as isReadonlyArrayNonEmpty, ct as never, do as fromUndefinedOr, ec as pipe, ei as map$3, en as void_, eo as make$6, fo as getOrElse, gs as isNotUndefined, ha as match, ho as isSome, js as ownEnumerableKeys, k as fail, mo as isNone, mt as orDie, p as cached, pa as map$5, po as getOrUndefined$1, qa as Reference, qi as findFirst, rn as withFiber$1, rs as format, rt as mapError, tr as IllegalArgumentError, ts as NodeInspectSymbol, tt as map$4, ui as sync, ur as hasInterruptsOnly, us as hasProperty, vt as provideContext, w as contextWith, wi as TaggedError, x as catchTags, xa as reduce, xs as isObjectKeyword, xt as raceFirst, yo as match$1, yt as provideService, zo as PipeInspectableProto, zs as combine$1, zt as sync$1 } from "./PlatformError.js";
-import { A as Defect, D as ArraySchema, G as Union, H as TaggedError$1, M as FalseLiterals, P as Literal, U as TrueLiterals, Vt as round, Wt as currentTimeMillis, Y as decodeUnknownEffect, ct as optional$2, dt as toCodecStringTree, et as is, j as Error$1, k as BooleanLiterals, lt as optionalKey, ut as tag, z as String$4 } from "./KeyValueStore.js";
+import { $a as make$6, $o as NodeInspectSymbol, $r as map$3, $t as void_, C as context, Ci as TaggedError, Co as Number$3, D as ensuring, Do as isGreaterThan$1, Ds as assignProperty, Et as runFork, F as flatMap$1, G as gen, Gs as constVoid, Hi as empty$1, Is as combine$1, It as succeed$2, J as interrupt, Ji as findLast, Jo as withFiber, Js as identity, Ka as Reference, Ki as findFirst, Ks as dual, Ln as MinimumLogLevel, Lo as PipeInspectableProto, Ls as hash, Ma as fail$1, Mt as scoped, Na as getOrThrow, Ns as equals, Os as ownEnumerableKeys, Po as Prototype, Ps as symbol$1, Qa as getUnsafe, R as fnUntraced, Rs as number, Rt as suspend, Sr as squash, To as clamp$1, Va as succeed$1, Vs as symbol, Vt as tapCause, X as isEffect, Xa as get$1, Ya as empty$2, Yn as isSuccess, Z as logError, Za as getOrUndefined, Zo as BaseProto, Zs as pipe, _ as catchFilter, _t as provide$1, at as match$2, b as catchTag, ba as reduce, c as andThen, cs as hasProperty, ct as never, do as getOrElse, er as IllegalArgumentError, et as map$4, fa as map$5, fo as getOrUndefined$1, io as exists, js as pipeArguments, k as fail, ko as isLessThan$1, li as sync, lr as hasInterruptsOnly, ma as match, mo as isSome, ms as isNotUndefined, mt as orDie, nn as withFiber$1, p as cached, po as isNone, qa as Service, qi as findFirstIndex, rt as mapError, sa as isReadonlyArrayNonEmpty, ts as format, uo as fromUndefinedOr, vo as match$1, vt as provideContext, w as contextWith, wi as taggedEnum, wr as ConsoleRef, x as catchTags, xo as some, xr as reasonAnnotations, xs as isString, xt as raceFirst, yo as none, ys as isObjectKeyword, yt as provideService, zt as sync$1 } from "./PlatformError.js";
+import { A as ArraySchema, F as FalseLiterals, G as TrueLiterals, L as Literal, M as BooleanLiterals, N as Defect, P as Error$1, V as String$4, W as TaggedError$1, X as decodeUnknownEffect, at as tag, et as is, it as optionalKey, jt as currentTimeMillis, ot as toCodecStringTree, q as Union, rt as optional$2 } from "./KeyValueStore.js";
 import { C as runCollect, K as take, T as splitLines, i as decodeText, j as unwrap$1, o as drainFork, w as runDrain, y as mkString } from "./NodeFileSystem.js";
 const empty = () => ({});
-const isEmptyRecord = (self) => Object.keys(self).length === 0;
 const collect = dual(2, (self, f) => {
 	const out = [];
 	for (const key of keys(self)) out.push(f(key, self[key]));
@@ -232,6 +231,21 @@ const formatIsoOffset = (self) => {
 	return self._tag === "Utc" ? date.toISOString() : `${date.toISOString().slice(0, -1)}${zonedOffsetIso(self)}`;
 };
 const formatIsoZoned = (self) => self.zone._tag === "Offset" ? formatIsoOffset(self) : `${formatIsoOffset(self)}[${self.zone.id}]`;
+const Number$2 = globalThis.Number;
+const Order = Number$3;
+const isLessThan = isLessThan$1(Order);
+const isGreaterThan = isGreaterThan$1(Order);
+const clamp = clamp$1(Order);
+const sumAll = (collection) => {
+	let out = 0;
+	for (const n of collection) out += n;
+	return out;
+};
+const round = dual(2, (self, precision) => {
+	if (precision > 0 && Number$2.isInteger(precision) && Number$2.isInteger(self)) return self;
+	const factor = Math.pow(10, precision);
+	return Math.round(self * factor) / factor;
+});
 const makeUnsafe = makeUnsafe$1;
 const now = now$1;
 const toEpochMillis = toEpochMillis$1;
@@ -4948,4 +4962,4 @@ const shellScript = (templates, expressions) => {
 	});
 	return script;
 };
-export { formatIso as A, map$2 as B, make$4 as C, isRedacted as D, error as E, get as F, set as H, has as I, isEmptyRecord as L, now as M, toEpochMillis as N, make$5 as O, filter as P, keys as R, Stdio as S, makeRunMain as T, toEntries as U, remove as V, values as W, isParam as _, pipeTo as a, Terminal as b, ExitCode as c, makeHandle as d, make$2 as f, argumentKind as g, String$1 as h, parseFdName as i, makeUnsafe as j, value as k, ProcessId as l, run as m, isPipedCommand as n, display as o, provide as p, make as r, ChildProcessSpawner as s, fdName as t, make$1 as u, variadic as v, getErrorReported as w, make$3 as x, QuitError as y, makeEquivalence as z };
+export { formatIso as A, has as B, make$4 as C, isRedacted as D, error as E, isGreaterThan as F, set as G, makeEquivalence as H, isLessThan as I, toEntries as K, sumAll as L, now as M, toEpochMillis as N, make$5 as O, clamp as P, filter as R, Stdio as S, makeRunMain as T, map$2 as U, keys as V, remove as W, isParam as _, pipeTo as a, Terminal as b, ExitCode as c, makeHandle as d, make$2 as f, argumentKind as g, String$1 as h, parseFdName as i, makeUnsafe as j, value as k, ProcessId as l, run as m, isPipedCommand as n, display as o, provide as p, values as q, make as r, ChildProcessSpawner as s, fdName as t, make$1 as u, variadic as v, getErrorReported as w, make$3 as x, QuitError as y, get as z };

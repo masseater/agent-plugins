@@ -70,7 +70,7 @@ Claude のスキル、フック、Mod、エージェント、ルールは、特�
 
 全リポジトリに共通する原則は `mstyle-principles` に置き、特定のディレクトリに閉じる原則はそのディレクトリの `PRINCIPLE.md` に書く。全リポジトリの原則と異なる決まりを設ける場合も、対象ディレクトリの `PRINCIPLE.md` に書き、`AGENTS.md` には書かない。読ませて守らせる仕組みは agent-plugins のプラグインに置く。
 
-公開ライブラリは、AI エージェント向けのものを agent-plugins の `libs/` に、それ以外を ecosystems に置く。パッケージ境界は次の 3 段階の優先順位で決める（詳細は [`published-packages`](published-packages.md) を参照）。2 つ以上のプラグインで共有するコードのうち、Claude Code、Antigravity、Agent Plugins の仕様に則る部分は `agent-effect-plugins` に置く。会話の履歴、シェルコマンドの読み取り、依存の導入のような便利機能は `agent-effect-plugins-kit` に、それ以外はその処理の領域を持つライブラリに置く。
+公開ライブラリは AI エージェント向けのものを agent-plugins の `libs/` に、それ以外を ecosystems に置く。パッケージ境界は次の 3 段階の優先順位で決める（詳細は [`published-packages`](published-packages.md) を参照）。2 つ以上のプラグインで共有するコードのうち、Claude Code、Antigravity、Agent Plugins の仕様に則る部分は `agent-effect-plugins` に置く。会話の履歴、シェルコマンドの読み取り、依存の導入のような便利機能は `agent-effect-plugins-kit` に、それ以外はその処理の領域を持つライブラリに置く。
 
 1. 実行環境と必須 peer 依存の集合で分ける。Node.js・Cloudflare Workers・Tauri・`bin` CLI・リンターのエンジンとプリセットは、パッケージ数が増えても必ず別パッケージに分ける。
 2. 凝集度と更新周期で分ける。実行環境と peer 依存が同じでも、目的と更新タイミングが異なれば分ける。一部のサブパス専用の重い依存は `optional: true` の peer 依存と動的 `import()` に分離する。
@@ -80,7 +80,7 @@ Claude のスキル、フック、Mod、エージェント、ルールは、特�
 
 新しいリポジトリの作り方と、設定や公開、アーカイブの管理は [リポジトリを作る](../usecases/create-repo.md) に従う。
 
-公開リポジトリには、非公開リポジトリの名前（リポジトリ ID で指す）、持ち主のメールアドレス、歌や元映像のような他人の著作物を置かない。著作物は、他人の作品を引用するために存在すると自分の `AGENTS.md` に書いたワークスペースだけが例外である。
+公開リポジトリには非公開リポジトリの名前（リポジトリ ID で指す）、持ち主のメールアドレス、歌や元映像のような他人の著作物を置かない。著作物は他人の作品を引用するために存在すると自分の `AGENTS.md` に書いたワークスペースだけが例外である。
 
 依存の向きは、masseater.dev と切り出したアプリから ecosystems と切り出したツールへの片方向である。ecosystems とツールのリポジトリは masseater.dev に依存しない。agent-plugins の `libs/` は ecosystems に依存し、ecosystems は agent-plugins に依存しない。masseater.dev のものをそれらから使いたくなったら、ecosystems か使う側のツールへ移す。
 

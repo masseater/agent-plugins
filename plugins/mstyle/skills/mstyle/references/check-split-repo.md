@@ -4,7 +4,7 @@ description: masseater.dev や ecosystems から切り出したリポジトリ�
 
 # 切り出したリポジトリを点検する
 
-切り出しは、足場を写して `verify` が通った時点で終わったように見える。しかし元のリポジトリを指す参照、移す途中で緩めた設定、古いまま止まった依存、公開し損ねたパッケージは、CI が緑のままでも残る。下の 7 観点を 1 リポジトリずつ実物で確かめる。
+切り出しは足場を写して `verify` が通った時点で終わったように見える。しかし元のリポジトリを指す参照、移す途中で緩めた設定、古いまま止まった依存、公開し損ねたパッケージは、CI が緑のままでも残る。下の 7 観点を 1 リポジトリずつ実物で確かめる。
 
 判定は [設計項目の点検](check-project.md) の 4 区分（充足・不足・未確認・対象外）を使い、点検の途中では直さない。コマンドが拒まれた項目は推測で埋めず、拒まれたコマンドと応答を添えて未確認にする。
 
@@ -131,7 +131,7 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
 2. 差のある項目ごとに、最新版の公開日時を `curl -s https://registry.npmjs.org/<名前> | jq -r '.time["<最新版>"]'` で引く。待機の長さは、`renovate.json` が extends するプリセットの `minimumReleaseAge` と、`pnpm-workspace.yaml` の `minimumReleaseAge` から読む。待機より新しい版は、待機中として充足にする。待機の除外にある名前は、公開から 1 日以内だけを待機中とみなす。
 3. Renovate が待たずに上げるパッケージを、pnpm も待たずに入れるかを確かめる。共有プリセットの規則のうち `minimumReleaseAge` が `null` のものに当たり、`pnpm-lock.yaml` にあるパッケージを挙げる。`pnpm-workspace.yaml` の `minimumReleaseAgeExclude` に無ければ不足にする。公開から 1 日たたない版へ上げる PR は、CI のインストールが `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` で落ちる。
 4. `renovate.json` の `packageRules` に `allowedVersions` と理由の `description` がある据え置きは充足にする。
-5. 上流の固定 peer で上げられないものは、上流の `peerDependencies` を `curl` で示せれば充足にする。例は、msch が `@r_masseater/node-repo` を固定の版で要求する場合である。
+5. 上流の固定 peer で上げられないものは、上流の `peerDependencies` を `curl` で示せれば充足にする。例は msch が `@r_masseater/node-repo` を固定の版で要求する場合である。
 6. 残りは不足にし、上げる先の版を修正案に書く。
 7. Renovate が動いているかを確かめる。リポジトリを作ってから 1 日経っても、次の出力にマージされた PR が 1 本も無ければ不足にする。PR が出ない原因と出し方は <skill:lessons#lessons-renovate> にある。開いたまま 1 日を過ぎた Renovate の PR も、落ちているチェックを添えて不足にする。
 
@@ -141,7 +141,7 @@ SHA=$(gh api repos/$R/commits/main --jq .sha)
 
 ## 5. 検査を元と同じだけ回しているか
 
-1. ルートの `vite.config.ts` と `pnpm-workspace.yaml` を元の最新と比べる。元にあって新しいリポジトリに無い検査や設定と、元がもう消した設定を挙げる。前者は、対象のファイルやパッケージが新しいリポジトリに無いと示せなければ不足にする。後者は、残す理由を示せなければ不足にする。切り出したあとに元へ入った変更は切り出し先のどの PR にも出ないので、切り出した時点では無かった差もここで見つける。
+1. ルートの `vite.config.ts` と `pnpm-workspace.yaml` を元の最新と比べる。元にあって新しいリポジトリに無い検査や設定と、元がもう消した設定を挙げる。前者は対象のファイルやパッケージが新しいリポジトリに無いと示せなければ不足にする。後者は残す理由を示せなければ不足にする。切り出したあとに元へ入った変更は切り出し先のどの PR にも出ないので、切り出した時点では無かった差もここで見つける。
 
    ```sh
    for f in vite.config.ts pnpm-workspace.yaml; do diff <(git -C <元> show FETCH_HEAD:$f) $f; done

@@ -10,7 +10,7 @@ description: ファイル分割やエクスポートなどモジュール構成�
 
 ## module-tree
 
-層を置かない。`src/` の下のディレクトリが 1 つのモジュールで、外からはその入口だけを通して import する。入口は TypeScript では `index.*`、Rust では `mod.rs` か `<module>.rs` である。`src/` の直下に Feature-Sliced Design の層の名前（`app`・`pages`・`widgets`・`features`・`entities`・`shared`）のディレクトリを置くと、wism が `layered-tree` を報告する。`model`・`ui`・`lib` のようなセグメントの名前のディレクトリも置かない。shadcn が生成する部品は `components.json` の `ui` エイリアスの先に置き、そこだけはこの限りでない。中身は、それぞれの働きを名前にしたディレクトリとして `src/` の直下へ上げる。
+層を置かない。`src/` の下のディレクトリが 1 つのモジュールで、外からはその入口だけを通して import する。入口は TypeScript では `index.*`、Rust では `mod.rs` か `<module>.rs` である。`src/` の直下に Feature-Sliced Design の層の名前（`app`・`pages`・`widgets`・`features`・`entities`・`shared`）のディレクトリを置くと、wism が `layered-tree` を報告する。`model`・`ui`・`lib` のようなセグメントの名前のディレクトリも置かない。shadcn が生成する部品は `components.json` の `ui` エイリアスの先に置き、そこだけはこの限りでない。中身はそれぞれの働きを名前にしたディレクトリとして `src/` の直下へ上げる。
 
 複数のモジュールから使うものは `src/` の直下に置き、1 か所だけで使うものは使う場所の隣に置く。1 画面や 1 操作に要る UI、ロジック、スタイル、テスト、`plover` の `.server.ts` は同じディレクトリに同居させる。`plover` アプリの決まったファイル（`app.ts`・`entry.server.ts`・`styles.css`・`icon.svg`・`generated/`）も `src/` の直下に置く。
 

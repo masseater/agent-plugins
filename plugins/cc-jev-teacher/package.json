@@ -9,9 +9,9 @@
   "dependencies": {
     "@effect/platform-node": "4.2.2",
     "@effect/sql-sqlite-node": "4.2.2",
-    "@r_masseater/agent-effect-plugins": "0.24.0",
-    "@r_masseater/agent-effect-plugins-kit": "0.1.0",
-    "@r_masseater/quinvaro": "0.5.1",
+    "@r_masseater/agent-effect-plugins": "0.26.0",
+    "@r_masseater/agent-effect-plugins-kit": "0.3.0",
+    "@r_masseater/quinvaro": "0.5.5",
     "@typesafe-ai/sdk": "0.7.0",
     "effect": "4.2.2",
     "textlint-rule-ux-writing-dead-cliche": "0.23.3"

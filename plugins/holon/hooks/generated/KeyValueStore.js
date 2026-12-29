@@ -1,18 +1,15 @@
 import { H as make$10, U as offerUnsafe, V as failCauseUnsafe, d as fromQueue, j as unwrap, tt as runIn, x as provideService } from "./NodeFileSystem.js";
-import { $ as map$4, $n as combine, $r as resolveConcurrency, $t as withFiber$1, A as failCause$1, Aa as isFailure, An as makeUnsafe$2, Ao as Error$2, Ar as endSpan, Ba as isArrayNonEmpty, C as context, Co as isLessThanOrEqualTo, Cs as ownEnumerableKeys, Da as fail$2, Dt as runSyncExit, Ea as all$2, En as addFinalizer, Er as callbackNoSignal, Es as pipeArguments, Ft as suspend$1, Ga as get, Gr as iterateEager, Gs as memoizeIdempotent, Gt as undefined_$1, Ha as Service, Ho as withFiber, Hs as flow, I as fnUntraced, Ia as succeed$4, In as TracerTimingEnabled$1, It as sync$1, Jn as succeed$2, Jt as updateContext$1, K as ignoreCause, Ka as getOrUndefined, Kn as isSuccess, Kt as uninterruptible, L as forEach, Lt as tap, Mo as args, Ms as hash, N as flatMap$1, Na as map$5, Nt as succeed$3, O as exit, On as close, Oo as Prototype$1, Or as currentTimeMillis$1, P as flatMapEager, Pr as exitVoid, Pt as succeedNone$1, Q as makeSpanScoped, Qo as formatPropertyKey, Qr as onExitUnsafe, Ra as normalize, Rt as tapCause, So as isLessThan, Ss as assignProperty, T as die, Tn as Scope, Tr as asSome, Ts as Prototype, U as fromResult, Ua as add, Un as fail$1, Uo as getStackTraceLimit, Ur as getCurrentFiber, Us as identity, Va as Reference, Vr as flatMap, Vs as dual, W as gen, Wn as failCause, Wo as setStackTraceLimit, Wr as iterateConcurrent, Ws as memoize, Wt as try_, Xa as omit, Xo as formatJson, Xr as monotonicTimeNanos$1, Xt as void_$2, Ya as merge, Yn as void_$1, Yo as format, Yr as makeSpanUnsafe, Yt as useSpan, Zo as formatPath, Zr as onExitPrimitive, _t as provideService$1, ai as sync, ao as fromUndefinedOr, as as isFunction, bo as isGreaterThan, br as ClockRef, c as andThen, ca as map$1, ci as void_, co as isNone, cr as isDieReason, cs as isNotUndefined, ct as onExit, d as asSome$1, di as ParentSpan, ds as isNumber, ea as isArrayNonEmpty$1, ei as scope, er as die$1, et as mapEager, f as asVoid, fo as map$2, fs as isObject, ft as orDie, g as catchEager, gn as effect, go as some, gs as isTagged, gt as provideContext, h as catchCause, hr as map$3, hs as isString, ii as suspend, ir as fromReasons, is as isError, it as matchCauseEffect, jn as provide, jo as PipeInspectableProto, jr as endSpanUnsafe, jt as serviceOption, k as fail, kr as effectIsExit, kt as scoped, li as TracerTimingEnabled, lo as isSome, lt as onExitPrimitive$1, mo as none, mr as makeFailReason, ms as isPropertyKey, ni as succeed$1, ns as hasProperty, nt as mapErrorEager, oi as uninterruptibleMask, po as match$1, pr as makeDieReason, ps as isObjectKeyword, qa as getUnsafe, qo as NodeInspectSymbol, qt as uninterruptibleMask$1, ra as isReadonlyArrayNonEmpty, ri as succeedNone, rr as findErrorOption, rs as isBoolean, s as all$1, ss as isNotNullish, ta as isCanonicalArrayIndex, ti as scopeAddFinalizer, tt as mapError, u as as, ur as isFailReason, ut as onInterrupt, v as catchIf, vo as Number$4, vr as reasonAnnotations, w as contextWith, ws as Class, wt as runForkWith, xo as isGreaterThanOrEqualTo$1, yi as TaggedError$1, ys as isUnknown, zs as constUndefined } from "./PlatformError.js";
+import { $i as isArrayNonEmpty$1, $n as die$1, $r as scope, A as failCause$1, An as provide, Ao as args, Ar as endSpanUnsafe, Ba as Reference, Bo as withFiber, Br as flatMap, Bs as identity, C as context, Cs as pipeArguments, Dn as close, Dr as currentTimeMillis$1, Dt as runSyncExit, Ea as fail$2, Eo as Prototype$1, Fa as succeed$4, Fn as TracerTimingEnabled$1, Ft as suspend$1, G as ignoreCause, Ga as getOrUndefined, Gn as isSuccess, Go as NodeInspectSymbol, Gt as uninterruptible, H as fromResult, Ha as add, Hn as fail$1, Ho as setStackTraceLimit, Hr as getCurrentFiber, Hs as memoizeIdempotent, I as fnUntraced, Is as constUndefined, It as sync$1, J as isEffect, Ja as merge, Jn as void_$1, Jo as formatJson, Jr as makeSpanUnsafe, Jt as useSpan, Ka as getUnsafe, Kt as uninterruptibleMask$1, L as forEach, La as normalize, Lt as tap, Ma as map$4, N as flatMap$1, Nr as exitVoid, Nt as succeed$3, O as exit, Oo as Error$2, Or as effectIsExit, P as flatMapEager, Pt as succeedNone$1, Q as map$3, Qn as combine, Qr as resolveConcurrency, Qt as withFiber$1, Rs as dual, Rt as tapCause, So as isLessThanOrEqualTo, Ss as Prototype, T as die, Ta as all$2, Tn as addFinalizer, Tr as callbackNoSignal, U as gen, Un as failCause, Ur as iterateConcurrent, Ut as try_, Va as Service, Vo as getStackTraceLimit, Vs as memoize, Wa as get, Wr as iterateEager, Wt as undefined_$1, Xo as formatPropertyKey, Xr as onExitPrimitive, Ya as omit, Yo as formatPath, Yr as monotonicTimeNanos$1, Yt as void_$2, Z as makeSpanScoped, Zr as onExitUnsafe, _o as Number$4, _r as reasonAnnotations, _t as provideService$1, ai as uninterruptibleMask, as as isNotNullish, bo as isGreaterThanOrEqualTo$1, bs as ownEnumerableKeys, c as andThen, ci as TracerTimingEnabled, co as isSome, ct as onExit, d as asSome$1, do as map$1, ds as isObjectKeyword, ea as isCanonicalArrayIndex, ei as scopeAddFinalizer, es as hasProperty, et as mapEager, f as asVoid, fo as match$1, fr as makeDieReason, fs as isPropertyKey, ft as orDie, g as catchEager, gs as isUnknown, gt as provideContext, h as catchCause, hn as effect, ho as some, ii as sync, io as fromUndefinedOr, it as matchCauseEffect, jt as serviceOption, k as fail, ka as isFailure, kn as makeUnsafe$2, ko as PipeInspectableProto, kr as endSpan, ks as hash, kt as scoped, lr as isFailReason, ls as isNumber, lt as onExitPrimitive$1, mr as map$2, ms as isTagged, ni as succeedNone, nr as findErrorOption, ns as isError, nt as mapErrorEager, os as isNotUndefined, po as none, pr as makeFailReason, ps as isString, qn as succeed$2, qo as format, qt as updateContext$1, ri as suspend, rr as fromReasons, rs as isFunction, s as all$1, si as void_, so as isNone, sr as isDieReason, ti as succeed$1, ts as isBoolean, tt as mapError, u as as, ui as ParentSpan, us as isObject, ut as onInterrupt, v as catchIf, vi as TaggedError$1, w as contextWith, wn as Scope, wr as asSome, wt as runForkWith, xo as isLessThan, xs as Class, yo as isGreaterThan, yr as ClockRef, ys as assignProperty, za as isArrayNonEmpty, zs as flow } from "./PlatformError.js";
 const Clock = ClockRef;
 const currentTimeMillis = currentTimeMillis$1;
 const monotonicTimeNanos = monotonicTimeNanos$1;
-const toLowerCase = (self) => self.toLowerCase();
 const replace = dual(3, (self, searchValue, replaceValue) => self.replace(searchValue, replaceValue));
 const trim = (self) => self.trim();
-const trimStart = (self) => self.trimStart();
 const slice = (a, b, c) => typeof a === "string" ? a.slice(b, c) : (self) => self.slice(a, b);
 const isEmpty = (self) => self.length === 0;
 const isNonEmpty$1 = (self) => self.length > 0;
 const loneSurrogate = /[\uD800-\uDFFF]/u;
 const isWellFormed = (self) => self.isWellFormed?.() ?? !loneSurrogate.test(self);
-const length = (self) => self.length;
 const split$1 = dual(2, (self, separator) => {
 	const out = self.split(separator);
 	return isArrayNonEmpty(out) ? out : [self];
@@ -357,26 +354,8 @@ const OneOf = class extends IssueNodeImpl {
 		this.successes = successes;
 	}
 };
-function makeFilterIssue(entry, input, options) {
-	if (isIssue(entry)) return entry;
-	if (typeof entry === "string") return new InvalidValue({ message: entry }, input, options);
-	const inner = typeof entry.issue === "string" ? new InvalidValue({ message: entry.issue }, input, options) : entry.issue;
-	return new Pointer(entry.path, inner);
-}
 function fromBoolean(out, input, options) {
 	return out ? void 0 : new InvalidValue(void 0, input, options);
-}
-function makeSingle(out, input, options) {
-	if (out === void 0) return;
-	if (typeof out === "boolean") return fromBoolean(out, input, options);
-	return makeFilterIssue(out, input, options);
-}
-function normalizeFilterOutput(ast, out, input, options) {
-	if (Array.isArray(out)) {
-		if (!isReadonlyArrayNonEmpty(out)) return;
-		return out.length === 1 ? makeFilterIssue(out[0], input, options) : new Composite(ast, map$1(out, (entry) => makeFilterIssue(entry, input, options)), input, options);
-	}
-	return makeSingle(out, input, options);
 }
 const defaultLeafHook = (issue) => {
 	const message = findMessage(issue);
@@ -468,7 +447,7 @@ function getSchemaIssueOrThrow(cause, message) {
 const runGetter = (self, input, options) => {
 	switch (self._tag) {
 		case "Passthrough": return succeed$3(input);
-		case "Transform": return succeed$3(map$2(input, self.transform));
+		case "Transform": return succeed$3(map$1(input, self.transform));
 		case "TransformOptional": return succeed$3(self.transform(input));
 		case "TransformEffect": return isNone(input) ? succeedNone$1 : mapEager(self.transform(input.value, options), some);
 		case "TransformOptionalEffect": return self.transform(input, options);
@@ -482,12 +461,12 @@ const compose = dual(2, (self, other) => {
 	switch (self._tag) {
 		case "Transform": switch (other._tag) {
 			case "Transform": return transform$1((input) => other.transform(self.transform(input)));
-			case "TransformOptional": return transformOptional((input) => other.transform(map$2(input, self.transform)));
+			case "TransformOptional": return transformOptional((input) => other.transform(map$1(input, self.transform)));
 			case "TransformEffect": return transformEffect$1((input, options) => other.transform(self.transform(input), options));
 			case "TransformOptionalEffect": return composeOptionalEffect(self, other);
 		}
 		case "TransformOptional": switch (other._tag) {
-			case "Transform": return transformOptional((input) => map$2(self.transform(input), other.transform));
+			case "Transform": return transformOptional((input) => map$1(self.transform(input), other.transform));
 			case "TransformOptional": return transformOptional((input) => other.transform(self.transform(input)));
 			case "TransformEffect":
 			case "TransformOptionalEffect": return composeOptionalEffect(self, other);
@@ -1092,7 +1071,7 @@ function resumeTraversal(state, pending, finish, restart) {
 const wrapPropertyKeyIssue = (s, key, exit) => {
 	if (exit.cause.reasons.length === 0) return exit;
 	const issue = getSchemaIssue(exit.cause);
-	if (issue === void 0) return failCause(map$3(exit.cause, (issue) => new Composite(s.ast, [new Pointer([key], issue)], s.input, s.options)));
+	if (issue === void 0) return failCause(map$2(exit.cause, (issue) => new Composite(s.ast, [new Pointer([key], issue)], s.input, s.options)));
 	return s.mode === false ? exit : addIssue(s, key, issue);
 };
 const addIssue = (s, key, cause) => {
@@ -1837,9 +1816,6 @@ const FilterGroup = class extends Class {
 		return new FilterGroup([this, other], annotations);
 	}
 };
-function makeFilter$1(filter, annotations, aborted = false) {
-	return new Filter((input, ast, options) => normalizeFilterOutput(ast, filter(input, ast, options), input, options), annotations, aborted);
-}
 function isFinite(annotations) {
 	return new Filter((n, _, options) => fromBoolean(globalThis.Number.isFinite(n), n, options), {
 		expected: "a finite number",
@@ -1854,7 +1830,7 @@ function isFinite(annotations) {
 }
 const finite = appendChecks(number, [isFinite()]);
 const numberToJson = new Link(new Union$1([finite, nonFiniteLiterals]), new Transformation(Number$3(), transform$1((n) => globalThis.Number.isFinite(n) ? n : globalThis.String(n))));
-function isPattern$1(regExp, annotations) {
+function isPattern(regExp, annotations) {
 	const copy = new globalThis.RegExp(regExp);
 	const payload = {
 		source: copy.source,
@@ -2204,7 +2180,7 @@ const parameterFromString = applyToSelfOrLastLinkEncodingIdempotent((ast) => {
 const isStringFiniteRegExp = new globalThis.RegExp(`^${FINITE_PATTERN}$`);
 const isStringNumberRegExp = new globalThis.RegExp(`^(?:${FINITE_PATTERN}|Infinity|-Infinity|NaN)$`);
 function isStringFinite(annotations) {
-	return isPattern$1(isStringFiniteRegExp, {
+	return isPattern(isStringFiniteRegExp, {
 		expected: "a string representing a finite number",
 		representation: {
 			id: "effect/schema/isStringFinite",
@@ -2494,9 +2470,6 @@ function decodeUnknownOption$1(schema, options) {
 }
 function encodeUnknownEffect$1(schema, options) {
 	return withParseOptions(run(flip(schema.ast)), options);
-}
-function encodeUnknownOption$1(schema, options) {
-	return asOption(syncParser(flip(schema.ast), options));
 }
 function withParseOptions(parse, options) {
 	return options === void 0 ? parse : (input, overrides) => parse(input, overrides ? {
@@ -2811,7 +2784,6 @@ const isCodecArrayFromSingleLink = (link) => link.transformation === arrayFromSi
 const toCodecStringTreeAST = makeCodecDerivation((ast, recur) => toCodecStringTreeASTStep(ast, recur, (ast) => {
 	throw new globalThis.Error("Missing structural codec for StringTree", { cause: ast });
 }), { stopAt: isCodecArrayFromSingleLink });
-const escape = (string) => string.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&");
 const lambda = (f) => f;
 const SchemaErrorTypeId = "~effect/Schema/SchemaError";
 const TypeId$5 = TypeId$6;
@@ -2869,7 +2841,6 @@ function encodeUnknownEffect(schema, options) {
 	};
 }
 const encodeEffect = encodeUnknownEffect;
-const encodeUnknownOption = encodeUnknownOption$1;
 const make$6 = make$7;
 function isSchema(u) {
 	return hasProperty(u, TypeId$5) && u[TypeId$5] === TypeId$5;
@@ -2919,7 +2890,6 @@ function Record$1(key, value) {
 }
 const noElements = [];
 const ArraySchema = lambda((schema) => makeArray$1(new Arrays(false, noElements, [schema.ast]), schema));
-const NonEmptyArray = lambda((schema) => makeSchema(new Arrays(false, [schema.ast], [schema.ast]), { value: schema }));
 function Union(members, options) {
 	return makeUnion(union(members, options), members);
 }
@@ -2940,9 +2910,6 @@ function mapLiterals(f) {
 }
 const NullOr = lambda((self) => Union([self, Null]));
 const UndefinedOr = lambda((self) => Union([self, Undefined]));
-function check(...checks) {
-	return (self) => self.check(...checks);
-}
 function decodeTo(to, transformation) {
 	return (from) => {
 		return makeDecodeTo(decodeTo$1(from.ast, to.ast, transformation ? makeTransformation(transformation) : passthrough$1()), {
@@ -2989,59 +2956,8 @@ function link() {
 		return new Link(encodeTo.ast, makeTransformation(transformation));
 	};
 }
-const makeFilter = makeFilter$1;
 function makeFilterByPredicate(predicate, annotations) {
 	return new Filter((input, _, options) => fromBoolean(predicate(input), input, options), annotations);
-}
-function isPattern(regExp, annotations) {
-	const source = regExp.source;
-	const flags = regExp.flags;
-	const canExport = /^[dg]*uy?$/.test(flags);
-	return isPattern$1(regExp, {
-		toJsonSchema: () => canExport ? { pattern: flags.endsWith("y") ? `^(?:${source})` : source } : [{}, true],
-		...annotations
-	});
-}
-function literalToJsonSchema(literal, original, pattern) {
-	if (literal.length === 0) return original.length === 0 ? {} : [{}, true];
-	const constraint = { pattern: new globalThis.RegExp(pattern).source };
-	return literal === original ? constraint : [constraint, true];
-}
-function isStartingWith(startsWith, annotations) {
-	const formatted = JSON.stringify(startsWith);
-	const regExp = new globalThis.RegExp(`^${escape(startsWith)}`);
-	const jsonSchemaLiteral = startsWith.replace(/[\uD800-\uDBFF]$/, "");
-	return makeFilterByPredicate((s) => s.startsWith(startsWith), {
-		expected: `a string starting with ${formatted}`,
-		representation: {
-			id: "effect/schema/isStartingWith",
-			payload: { startsWith }
-		},
-		toJsonSchema: () => literalToJsonSchema(jsonSchemaLiteral, startsWith, `^${escape(jsonSchemaLiteral)}`),
-		arbitraryConstraint: { patterns: [{
-			source: regExp.source,
-			flags: regExp.flags
-		}] },
-		...annotations
-	});
-}
-function isEndingWith(endsWith, annotations) {
-	const formatted = JSON.stringify(endsWith);
-	const regExp = new globalThis.RegExp(`${escape(endsWith)}$`);
-	const jsonSchemaLiteral = endsWith.replace(/^[\uDC00-\uDFFF]/, "");
-	return makeFilterByPredicate((s) => s.endsWith(endsWith), {
-		expected: `a string ending with ${formatted}`,
-		representation: {
-			id: "effect/schema/isEndingWith",
-			payload: { endsWith }
-		},
-		toJsonSchema: () => literalToJsonSchema(jsonSchemaLiteral, endsWith, `${escape(jsonSchemaLiteral)}$`),
-		arbitraryConstraint: { patterns: [{
-			source: regExp.source,
-			flags: regExp.flags
-		}] },
-		...annotations
-	});
 }
 const Finite = makeSchema(finite);
 function makeIsBetween(deriveOptions) {
@@ -3129,27 +3045,6 @@ function makeIsMinLength(minLength, minCodePoints, annotations) {
 }
 function isNonEmpty(annotations) {
 	return makeIsMinLength(1, 1, annotations);
-}
-function isMaxLength(maxLength, annotations) {
-	maxLength = normalizeCardinality(maxLength);
-	return new Filter((input, _, options) => fromBoolean(input.length <= maxLength, input, options), {
-		expected: `a value with a length of at most ${maxLength}`,
-		representation: {
-			id: "effect/schema/isMaxLength",
-			payload: { maxLength }
-		},
-		toJsonSchema: ({ type }) => type === "string" ? maxLength === 0 ? { maxLength } : [{ maxLength }, true] : type === "array" ? { maxItems: maxLength } : type === void 0 ? [{
-			maxLength,
-			maxItems: maxLength
-		}, true] : [{}, true],
-		[STRUCTURAL_ANNOTATION_KEY]: true,
-		arbitraryConstraint: { maxLength },
-		...annotations
-	});
-}
-function normalizeCardinality(value) {
-	if (!globalThis.Number.isFinite(value)) throw new globalThis.RangeError(`Expected a finite number, got ${value}`);
-	return Math.max(0, Math.floor(value));
 }
 const NonEmptyString$1 = String$2.check(isNonEmpty());
 const getErrorOptionsKey = (options) => (options?.includeStack === true ? 1 : 0) | (options?.excludeCause === true ? 2 : 0);
@@ -3355,9 +3250,18 @@ function makeProvider(load, mapInput) {
 function makeSource(get, transform) {
 	return makeProvider((path) => get(transform(path)), (f) => makeSource(get, (path) => f(transform(path))));
 }
+function makeOrElse(first, second) {
+	return makeProvider((path) => flatMap$1(first.load(path), (node) => node !== void 0 ? succeed$3(node) : second.load(path)), (f) => makeOrElse(first.mapInput(f), second.mapInput(f)));
+}
 function make$5(get) {
 	return makeSource(get, identityPath);
 }
+const orElse$1 = dual(2, (self, that) => makeOrElse(self, that));
+const layerAdd = (self, options) => effect(ConfigProvider)(gen(function* () {
+	const current = yield* ConfigProvider;
+	const configProvider = isEffect(self) ? yield* self : self;
+	return options?.asPrimary ? orElse$1(configProvider, current) : orElse$1(current, configProvider);
+}));
 function emptyStringAsMissing(value, preserveEmptyStrings) {
 	return value === "" && !preserveEmptyStrings ? void 0 : value;
 }
@@ -3441,7 +3345,7 @@ function make$4(evaluator) {
 }
 const evaluateAt = (self, provider, pathPrefix) => self.evaluator(provider, pathPrefix);
 const map = dual(2, (self, f) => {
-	return make$4((provider, pathPrefix) => map$4(evaluateAt(self, provider, pathPrefix), map$5(f)));
+	return make$4((provider, pathPrefix) => map$3(evaluateAt(self, provider, pathPrefix), map$4(f)));
 });
 const orElse = dual(2, (self, that) => {
 	return make$4((provider, pathPrefix) => matchCauseEffect(evaluateAt(self, provider, pathPrefix), {
@@ -3674,7 +3578,7 @@ const make$3 = sync$1(() => {
 		run();
 		return results;
 	});
-	const stream = (tables, effect) => query(tables, effect).pipe(map$4(fromQueue), unwrap);
+	const stream = (tables, effect) => query(tables, effect).pipe(map$3(fromQueue), unwrap);
 	const withBatch = (effect) => suspend$1(() => {
 		const pending = new Set();
 		return effect.pipe(provideService$1(PendingInvalidation, pending), onExit((_) => sync$1(() => runHandlers(pending))));
@@ -4303,7 +4207,7 @@ const StatementProto = {
 			span.attribute(ATTR_DB_QUERY_TEXT, sql);
 			const propagate = fiber.cache.tracerEnabled && fiber.getRef(SpanPropagationEnabled);
 			const clock = propagate ? waitClock(fiber) : void 0;
-			const acquire = map$4(self.acquirer, (connection) => {
+			const acquire = map$3(self.acquirer, (connection) => {
 				if (clock !== void 0) recordConnectionWait(span, clock);
 				return connection.executeStream(sql, params, self.transformRows);
 			});
@@ -4376,7 +4280,7 @@ const executeBatch = (statements, acquirer, borrower, spanAttributes) => {
 				span.attribute(ATTR_DB_OPERATION_BATCH_SIZE, statements.length);
 			}
 			span.attribute(ATTR_DB_QUERY_TEXT, compiled.map(([sql]) => sql).join("; "));
-			return runOnConnection(fiber, span, acquirer, borrower, (connection) => connection.executeBatch === void 0 ? forEach(compiled, ([sql, params], index) => connection.execute(sql, params, statements[index].transformRows)) : map$4(connection.executeBatch(compiled), (results) => results.map((rows, index) => {
+			return runOnConnection(fiber, span, acquirer, borrower, (connection) => connection.executeBatch === void 0 ? forEach(compiled, ([sql, params], index) => connection.execute(sql, params, statements[index].transformRows)) : map$3(connection.executeBatch(compiled), (results) => results.map((rows, index) => {
 				const transformRows = statements[index].transformRows;
 				return transformRows === void 0 ? rows : transformRows(rows);
 			})));
@@ -4489,7 +4393,7 @@ const make$1 = fnUntraced(function* (options) {
 			client.withoutTransforms = () => client;
 			return client;
 		},
-		reactive: options.reactiveQueue ? (keys, effect) => options.reactiveQueue(keys, effect).pipe(map$4(fromQueue), unwrap) : reactivity.stream,
+		reactive: options.reactiveQueue ? (keys, effect) => options.reactiveQueue(keys, effect).pipe(map$3(fromQueue), unwrap) : reactivity.stream,
 		reactiveMailbox: options.reactiveQueue ?? reactivity.query
 	});
 	client.safe = client;
@@ -4581,7 +4485,7 @@ const makeWithTransaction = (options) => {
 		});
 		const parent = getOrUndefined(services, options.transactionService);
 		const scope = parent === void 0 ? makeUnsafe$2() : void 0;
-		const conn = scope === void 0 ? suspend$1(() => activeTransactionConnection(parent)) : provide(options.acquireConnection(restore), scope).pipe(provideService$1(ParentSpan, span), map$4((conn) => {
+		const conn = scope === void 0 ? suspend$1(() => activeTransactionConnection(parent)) : provide(options.acquireConnection(restore), scope).pipe(provideService$1(ParentSpan, span), map$3((conn) => {
 			if (waitedClock !== void 0) recordConnectionWait(span, waitedClock);
 			return conn;
 		}));
@@ -4646,8 +4550,8 @@ var KeyValueStoreError = class extends TaggedError$1("KeyValueStoreError") {
 const KeyValueStore = Service("effect/persistence/KeyValueStore");
 const make = (options) => KeyValueStore.of({
 	[TypeId]: TypeId,
-	has: (key) => map$4(options.get(key), isNotUndefined),
-	isEmpty: map$4(options.size, (size) => size === 0),
+	has: (key) => map$3(options.get(key), isNotUndefined),
+	isEmpty: map$3(options.size, (size) => size === 0),
 	clearPrefix: (prefix) => prefix.length === 0 ? options.clear : flatMap$1(options.keys, (keys) => forEach(keys, (key) => key.startsWith(prefix) ? options.remove(key) : void_$2, { discard: true })),
 	modify: (key, f) => flatMap$1(options.get(key), (o) => {
 		if (o === void 0) return undefined_$1;
@@ -4803,12 +4707,12 @@ const layerSql = (options = {}) => effect(KeyValueStore)(gen(function* () {
 			method: "size",
 			message: `Unable to get size`,
 			cause
-		})), map$4((rows) => rows.length === 0 ? 0 : Number(rows[0].count))),
+		})), map$3((rows) => rows.length === 0 ? 0 : Number(rows[0].count))),
 		keys: sql`SELECT id FROM ${table}`.pipe(mapError((cause) => new KeyValueStoreError({
 			method: "keys",
 			message: `Unable to get keys`,
 			cause
-		})), map$4((rows) => rows.map((row) => row.id)))
+		})), map$3((rows) => rows.map((row) => row.id)))
 	});
 }));
 const SchemaStoreTypeId = "~effect/persistence/KeyValueStore/SchemaStore";
@@ -4839,4 +4743,4 @@ const toSchemaStore = dual(2, (self, schema) => {
 		isEmpty: self.isEmpty
 	};
 });
-export { decodeUnknownOption as $, BooleanLiterals as A, takeRight as At, NullOr as B, map as C, padStart as Ct, withDefault as D, split$1 as Dt, schema as E, slice as Et, Int$1 as F, currentTimeMillis as Ft, TaggedError as G, String$2 as H, Json as I, monotonicTimeNanos as It, Union as J, TrueLiterals as K, Literal as L, Error$1 as M, trim as Mt, FalseLiterals as N, trimStart as Nt, ArraySchema as O, startsWith as Ot, Finite as P, Clock as Pt, decodeUnknownEffect as Q, Literals$1 as R, all as S, length as St, orElse as T, replaceAll as Tt, StringFromUriComponent as U, Record$1 as V, Struct as W, check as X, Unknown as Y, decodeEffect as Z, Literals as _, endsWith as _t, SqlClient as a, isEndingWith as at, String$1 as b, isEmpty as bt, defaultTransforms as c, isStartingWith as ct, SqlError as d, optionalKey as dt, encodeEffect as et, classifySqliteError as f, tag as ft, Int as g, codePointAt as gt, Boolean as h, make$9 as ht, SafeIntegers as i, isBetween as it, Defect as j, toLowerCase as jt, Boolean$1 as k, takeLeft as kt, makeCompilerSqlite as l, makeFilter as lt, Array$1 as m, encode as mt, layerSql as n, fromJsonString as nt, make$1 as o, isMaxLength as ot, layer as p, toCodecStringTree as pt, UndefinedOr as q, toSchemaStore as r, is as rt, makeSqliteAcquirers as s, isPattern as st, KeyValueStore as t, encodeUnknownOption as tt, ConnectionError as u, optional as ut, NonEmptyString as v, includes as vt, option as w, replace as wt, URL$1 as x, isNonEmpty$1 as xt, Record as y, indexOf as yt, NonEmptyArray as z };
+export { decodeUnknownOption as $, ArraySchema as A, Literals$1 as B, map as C, takeRight as Ct, withDefault as D, monotonicTimeNanos as Dt, schema as E, currentTimeMillis as Et, FalseLiterals as F, Struct as G, Record$1 as H, Finite as I, UndefinedOr as J, TaggedError as K, Int$1 as L, BooleanLiterals as M, Defect as N, fromEnv as O, Error$1 as P, decodeUnknownEffect as Q, Json as R, all as S, takeLeft as St, orElse as T, Clock as Tt, String$2 as U, NullOr as V, StringFromUriComponent as W, Unknown as X, Union as Y, decodeEffect as Z, Literals as _, replace as _t, SqlClient as a, optionalKey as at, String$1 as b, split$1 as bt, defaultTransforms as c, encode as ct, SqlError as d, endsWith as dt, encodeEffect as et, classifySqliteError as f, includes as ft, Int as g, padStart as gt, Boolean as h, isNonEmpty$1 as ht, SafeIntegers as i, optional as it, Boolean$1 as j, layerAdd as k, makeCompilerSqlite as l, make$9 as lt, Array$1 as m, isEmpty as mt, layerSql as n, is as nt, make$1 as o, tag as ot, layer as p, indexOf as pt, TrueLiterals as q, toSchemaStore as r, isBetween as rt, makeSqliteAcquirers as s, toCodecStringTree as st, KeyValueStore as t, fromJsonString as tt, ConnectionError as u, codePointAt as ut, NonEmptyString as v, replaceAll as vt, option as w, trim as wt, URL$1 as x, startsWith as xt, Record as y, slice as yt, Literal as z };

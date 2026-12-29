@@ -12,7 +12,7 @@ metadata:
 
 ## 手順
 
-1. 原則（mstyle-principles）は、持ち主が `/do-principle enable` で編集を解禁したセッションでのみ、[原則の書き方](../references/principle-authoring.md) に従って変更する。それ以外のセッションでは書き換えず、食い違う事実は <skill:lessons#record-lesson> に従って記録する。
+1. 原則（mstyle-principles）は持ち主が `/do-principle enable` で編集を解禁したセッションでのみ、[原則の書き方](../references/principle-authoring.md) に従って変更する。それ以外のセッションでは書き換えず、食い違う事実は <skill:lessons#record-lesson> に従って記録する。
 2. 原則に対応する手順や手段の不足に気づいたときは、`usecases/` か `references/` に書き足して自分で main へ入れる。
 
 ## 返事

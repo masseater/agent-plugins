@@ -27,7 +27,7 @@ description: 今の Claude プロジェクトを保存先の private リポジ�
 保存先の名前は `/mnt/project-files/.cpe-claude-project-expander/storage` にある。フックがプラグインの引数から書いたものなので、ほかのリポジトリを使わない。ファイルが無ければ、<skill:cpe-claude-project-expander#prepare-storage> で保存先を決める。
 
 1. `add_repo` に、その名前と `access: push`、`save_to_project: true` を渡す。このスレッドと、以後に始まるスレッドが push できるようになる。
-2. 登録する。`--self` には、自分に届いたメッセージの `<project id="…">` の値（`chan_…`）を渡す。
+2. 登録する。`--self` には自分に届いたメッセージの `<project id="…">` の値（`chan_…`）を渡す。
 
    ```bash
    export CLAUDE_PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}" CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}"
