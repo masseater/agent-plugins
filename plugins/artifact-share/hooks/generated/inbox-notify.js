@@ -1,6 +1,6 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { c as sha256Of, n as localStore$1, o as layer, s as reasonOf$1 } from "./local-state-dda0a95d.js";
-import { $a as isNone, $i as isArray, Bi as every, Bt as tapError, Ci as fromInputUnsafe, Cn as provide$1, Dn as unwrap, F as fn, Fi as contains, Ga as filter, Gi as flatMap$1, Gt as transposeOption, H as fromOption, Hi as findFirst, Ht as timeout, Ii as dedupe, It as suspend, Ja as flatMapNullishOr, Ji as get, Jo as hasProperty, Ka as firstSomeOf, Ki as flatten, L as forEach, Li as drop, Lt as sync, M as filterOrFail, N as flatMap$2, Ns as dual, Pt as succeed, Qi as headNonEmpty, Rs as pipe, Sa as getSuccess, Ua as all, Ui as findFirstIndex, Vi as filter$1, Vt as tapErrorTag, W as gen, Wa as exists, X as logDebug, Xa as fromUndefinedOr, Xi as groupBy, Yi as getSomes, Z as logError, Za as getOrElse, Zi as head, _a as take, ao as none, bn as effectContext, co as toArray, d as asSome, en as when$1, eo as isSome, es as isNotUndefined, et as map$2, fs as not, ft as option, ga as tailNonEmpty, gt as provide, ia as join, io as match, is as isObject, ka as try_, la as matchLeft, ls as isTruthy, ma as some$1, mt as orElseSucceed, na as isReadonlyArrayEmpty, nt as mapError, oo as orElse, pt as orDie, qa as flatMap, ra as isReadonlyArrayNonEmpty, ro as map, sa as map$1, so as some, ss as isString, to as liftPredicate, vn as build, wn as provideMerge } from "./PlatformError.js";
+import { $a as isNone, $i as isArray, Bi as every, Bt as tapError, Ci as fromInputUnsafe, Cn as provide$1, Dn as unwrap, F as fn, Fi as contains, Ga as filter, Gi as flatMap$1, Gt as transposeOption, H as fromOption, Hi as findFirst, Ht as timeout, Ii as dedupe, It as suspend, Ja as flatMapNullishOr, Ji as get, Jo as hasProperty, Ka as firstSomeOf, Ki as flatten, L as forEach, Li as drop, Lt as sync, M as filterOrFail, N as flatMap$2, Ns as dual, Pt as succeed, Qi as headNonEmpty, Rs as pipe, Sa as getSuccess, Ua as all, Ui as findFirstIndex, Vi as filter$1, Vt as tapErrorTag, W as gen, Wa as exists, X as logDebug, Xa as fromUndefinedOr, Xi as groupBy, Yi as getSomes, Z as logError, Za as getOrElse, Zi as head, _a as take, ao as none, bn as effectContext, co as toArray, d as asSome, en as when$1, eo as isSome, es as isNotUndefined, et as map$2, fs as not, ft as option, ga as tailNonEmpty, gt as provide, ia as join, io as match, ka as try_, la as matchLeft, ls as isTruthy, ma as some$1, mt as orElseSucceed, na as isReadonlyArrayEmpty, nt as mapError, oo as orElse, pt as orDie, qa as flatMap, ra as isReadonlyArrayNonEmpty, ro as map, sa as map$1, so as some, ss as isString, to as liftPredicate, vn as build, wn as provideMerge } from "./PlatformError.js";
 import { S as run, h as make, i as decodeText, r as FileSystem, t as layer$1, y as mkString } from "./NodeFileSystem.js";
 import { i as Path, t as layer$2 } from "./NodePath.js";
 import { $ as keys, A as variadic$1, D as String$2, O as argumentKind, P as Stdio, Q as isEmptyRecord, T as provide$2, X as get$1, Y as filter$2, Z as getSomes$1, et as map$3, f as schemaBodyJson, g as post, k as isParam, m as bodyJsonUnsafe, nt as values, p as bearerToken, r as filterStatusOk, t as HttpClient, tt as toEntries, w as make$1 } from "./HttpClient.js";
@@ -1591,14 +1591,10 @@ const Listening = Struct({
 });
 const Answer = Struct({ listening: Listening });
 const answerIn = decodeUnknownOption(Answer);
+const manyIn = decodeUnknownOption(ArraySchema(Unknown));
+const fieldsIn = decodeUnknownOption(Record(String$3, Unknown));
 const jsonIn = decodeUnknownOption(fromJsonString(Json));
-const partsOf = (value) => {
-	if (isString(value)) return pipe(jsonIn(value), filter(not(isString)), toArray);
-	if (isArray(value)) return value;
-	if (isObject(value)) return values({ ...value });
-	return [];
-};
-const listeningIn = (response) => answerIn(response).pipe(map(({ listening }) => listening), orElse(() => pipe(partsOf(response), map$1(listeningIn), firstSomeOf)));
+const listeningIn = (response) => answerIn(response).pipe(map(({ listening }) => listening), orElse(() => jsonIn(response).pipe(flatMap(listeningIn))), orElse(() => manyIn(response).pipe(orElse(() => fieldsIn(response).pipe(map(values))), map(map$1(listeningIn)), flatMap(firstSomeOf))));
 const Code = Struct({ code: String$3 });
 const codeIn = decodeUnknownOption(Code);
 const calls = (tool, input, wanted) => pipe(tool, includes(wanted)) || codeIn(input).pipe(exists(({ code }) => pipe(code, includes(wanted))));

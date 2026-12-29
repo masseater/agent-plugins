@@ -29,7 +29,7 @@ The environment variable `ARTIFACT_SHARE_PROJECT` names the sessions of one proj
 
 | 呼び出し                         | 使う場面                                                                                                                                                                                                                                    | 本体のスキル |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `/artifact-share:connect-host`   | Use when the artifact-share plugin has no host yet, when the artifact_* tools are missing or answer that the key is wrong, or when comments and approvals do not come back to the session.                                                  |              |
+| `/artifact-share:connect-host`   | Use when the artifact-share plugin has no host yet, when the artifact_* tools are missing or refuse the sign-in, or when comments and approvals do not come back to the session.                                                            |              |
 | `/artifact-share:share-artifact` | Use when a person should look at, comment on, choose from or approve something an agent made, such as a report, mock-up, comparison or dashboard, through the artifact_* tools, or when another agent must read such a page or its answers. |              |
 
 <!-- /skills:generated -->

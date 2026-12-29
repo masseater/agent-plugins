@@ -1,12 +1,4 @@
-import {
-  Array as Arr,
-  Option,
-  Predicate,
-  Record as Rec,
-  Schema,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
 /** @hime5 artifact-share.hooks.lib.listening.listening */
 export const Listening = Schema.Struct({
@@ -15,7 +7,6 @@ export const Listening = Schema.Struct({
   key: Schema.NonEmptyString,
 });
 
-/** @hime5 artifact-share.hooks.lib.listening.host-listening */
 export type HostListening = typeof Listening.Type;
 
 /** @hime5 artifact-share.hooks.lib.listening.answer */
@@ -23,26 +14,24 @@ const Answer = Schema.Struct({ listening: Listening });
 
 const answerIn = Schema.decodeUnknownOption(Answer);
 
-const jsonIn = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Json));
+const manyIn = Schema.decodeUnknownOption(Schema.Array(Schema.Unknown));
 
-const partsOf = (value: unknown): readonly unknown[] => {
-  if (Predicate.isString(value)) {
-    return pipe(jsonIn(value), Option.filter(Predicate.not(Predicate.isString)), Option.toArray);
-  }
-  if (Arr.isArray(value)) {
-    return value;
-  }
-  if (Predicate.isObject(value)) {
-    return Rec.values({ ...value });
-  }
-  return [];
-};
+const fieldsIn = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
+
+const jsonIn = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Json));
 
 /** @internal */
 export const listeningIn = (response: unknown): Option.Option<HostListening> =>
   answerIn(response).pipe(
     Option.map(({ listening }) => listening),
-    Option.orElse(() => pipe(partsOf(response), Arr.map(listeningIn), Option.firstSomeOf)),
+    Option.orElse(() => jsonIn(response).pipe(Option.flatMap(listeningIn))),
+    Option.orElse(() =>
+      manyIn(response).pipe(
+        Option.orElse(() => fieldsIn(response).pipe(Option.map(Rec.values))),
+        Option.map(Arr.map(listeningIn)),
+        Option.flatMap(Option.firstSomeOf),
+      ),
+    ),
   );
 
 /** @hime5 artifact-share.hooks.lib.listening.code */
