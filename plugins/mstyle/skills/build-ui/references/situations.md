@@ -4,7 +4,7 @@ description: 画面の場面ごとに適切な UI 部品を選ぶときに読む
 
 # 場面と部品
 
-plover のアプリは、plover のデザインシステム（[`@r_masseater/plover/ui`](github:masseater/plover/libs/plover-ui/src/design-system)）の部品だけで描く。素の HTML の操作部品や `class` 名、インライン style、スタイルシートはビルドが拒否する。plover を使わないデスクトップアプリ用の部品は ecosystems の [desktop-shell](github:masseater/ecosystems/libs/desktop-shell) に置く。
+plover のアプリは、plover のデザインシステム（[`@r_masseater/plover/ui`](github:masseater/plover/libs/plover-ui/src/design-system)）の部品だけで描く。素の HTML の操作部品や `class` 名、インライン style、スタイルシートはビルドが拒否する。
 
 ## 操作
 
@@ -49,7 +49,6 @@ plover のアプリは、plover のデザインシステム（[`@r_masseater/plo
 
 ## ページの枠
 
-| 場面                                                 | 部品                                                                                                                                                  | 理由・使い方                                                             |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| ページ全体の枠                                       | [Main](github:masseater/plover/libs/plover-ui/src/design-system/layout.ts#Main)（幅 `sm`・`md`・`lg`・`xl`・`full` と `gap`・`padding` を指定できる） | サイト全体の余白や最大幅、`main` の構造を揃える                          |
-| メディア区間に印やコメントを付けるデスクトップアプリ | desktop-shell の [media-notes](github:masseater/ecosystems/libs/desktop-shell/src/desktop-media-notes.ts) の各部品                                    | 共通部品をページ側で並べ、アプリ固有のノート保存フォームと一覧だけを足す |
+| 場面           | 部品                                                                                                                                                  | 理由・使い方                                    |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| ページ全体の枠 | [Main](github:masseater/plover/libs/plover-ui/src/design-system/layout.ts#Main)（幅 `sm`・`md`・`lg`・`xl`・`full` と `gap`・`padding` を指定できる） | サイト全体の余白や最大幅、`main` の構造を揃える |
