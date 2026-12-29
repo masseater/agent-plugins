@@ -1,5 +1,5 @@
 import { n as __exportAll, r as __toESM, t as __commonJSMin } from "./rolldown-runtime.js";
-import { $i as getSomes, Bi as drop, Bt as tap, Co as Number$1, Cs as isUndefined, Da as takeWhile, Ea as take, Eo as flip, F as flatMap, G as gen, Gi as filter$1, Ha as try_, Ht as tapError, Ia as isResult, It as succeed, Js as identity, K as ignore, Ka as Reference, Ki as findFirst, Ks as dual, L as fn, La as isSuccess, Li as chunksOf, Lo as PipeInspectableProto, Ma as fail, Mt as scoped, N as filter$2, Oa as zip, Os as ownEnumerableKeys, P as filterOrFail, Pa as getSuccess, Qi as get$1, Ri as contains, Rt as suspend, Sa as some$1, So as toArray, St as reduce$1, T as die, Va as succeed$1, Vi as dropWhile, Wi as every$1, Xi as flatten, Yi as flatMap$2, Zi as fromIterable, Zs as pipe, _o as map$1, _t as provide, ao as filter, b as catchTag, ba as reduce, bi as encode, bo as orElse$2, ca as join, co as flatMapNullishOr, cs as hasProperty, do as getOrElse, et as map, fa as map$2, ga as matchRight, gt as promise, ha as matchLeft, ho as liftPredicate, ht as orElseSucceed, io as exists, jo as mapInput, js as pipeArguments, la as last, lo as fromNullishOr, ls as isBoolean, mo as isSome, ms as isNotUndefined, mt as orDie, na as headNonEmpty, no as all$1, oa as isReadonlyArrayEmpty, oo as firstSomeOf, pa as mapAccum, po as isNone, pt as option, qa as Service, qi as findFirstIndex, ra as isArray, ro as contains$1, sa as isReadonlyArrayNonEmpty, so as flatMap$1, ta as head, ua as lastNonEmpty, uo as fromUndefinedOr, vo as match, wa as sortWith, xo as some, xs as isString, ya as range, yn as effect, yo as none, z as forEach, zi as dedupe, zt as sync } from "./PlatformError.js";
+import { $i as getSomes, Bi as drop, Bt as tap, Ca as some$1, Co as toArray, Da as take, Do as flip, F as flatMap, Fa as getSuccess, G as gen, Gi as filter$1, Ha as succeed$1, Ht as tapError, It as succeed, Ja as Service, K as ignore, Ki as findFirst, L as fn, La as isResult, Li as chunksOf, Mo as mapInput, Ms as pipeArguments, Mt as scoped, N as filter$2, Na as fail, Oa as takeWhile, P as filterOrFail, Qi as get$1, Qs as pipe, Ra as isSuccess, Ri as contains, Ro as PipeInspectableProto, Rt as suspend, So as some, Ss as isString, St as reduce$1, T as die, Ta as sortWith, Ua as try_, Vi as dropWhile, Wi as every$1, Xi as flatten, Yi as flatMap$2, Ys as identity, Zi as fromIterable, _a as matchRight, _t as provide, ao as exists, b as catchTag, ba as range, bi as encode, bo as none, ca as isReadonlyArrayNonEmpty, co as flatMap$1, da as lastNonEmpty, do as fromUndefinedOr, et as map, fo as getOrElse, ga as matchLeft, go as liftPredicate, gt as promise, ho as isSome, hs as isNotUndefined, ht as orElseSucceed, ia as isArray, io as contains$1, ka as zip, ks as ownEnumerableKeys, la as join, lo as flatMapNullishOr, ls as hasProperty, ma as mapAccum, mo as isNone, mt as orDie, na as headNonEmpty, oo as filter, pa as map$2, pt as option, qa as Reference, qi as findFirstIndex, qs as dual, ro as all$1, sa as isReadonlyArrayEmpty, so as firstSomeOf, ta as head, ua as last, uo as fromNullishOr, us as isBoolean, vo as map$1, wo as Number$1, ws as isUndefined, xa as reduce, xo as orElse$2, yn as effect, yo as match, z as forEach, zi as dedupe, zt as sync } from "./PlatformError.js";
 import { A as formatIso, E as error, F as isGreaterThan, G as set, I as isLessThan, K as toEntries, M as now, P as clamp, R as filter$3, S as Stdio, U as map$3, V as keys, W as remove, _ as isParam, f as make$1, g as argumentKind, h as String$2, p as provide$1, q as values, r as make$2, s as ChildProcessSpawner, v as variadic$1, z as get$2 } from "./ChildProcess.js";
 import { $ as fromJsonString, A as ArraySchema, B as Record, C as map$4, Ct as takeLeft, D as withDefault, Dt as trim, Et as toUpperCase, I as Finite, J as Unknown, L as Literal, Ot as trimEnd$1, Q as encodeEffect, R as Literals, St as startsWith, Tt as toLowerCase, U as Struct, V as String$3, W as TaggedError, X as decodeUnknownEffect, Y as decodeEffect, Z as decodeUnknownOption, _t as padStart, a as SqlClient, b as String$4, bt as slice, dt as endsWith, et as is, ft as includes, gt as lastIndexOf, ht as isNonEmpty, it as optionalKey, j as Boolean$1, kt as trimStart, mt as isEmpty, nt as mutable, pt as indexOf, q as Union, r as toSchemaStore, st as withDecodingDefaultKey, t as KeyValueStore, ut as codePointAt, vt as replace, w as option$1, xt as split, yt as replaceAll, z as NullOr } from "./KeyValueStore.js";
 import { c as textOf$2, l as withoutLeadingNewline, n as localStore, o as attributeOf, s as baseName$4 } from "./local-state-dda0a95d.js";
@@ -23524,6 +23524,22 @@ const isCoordinator = fn(function* isCoordinator() {
 	const tools = yield* String$4(TERMINAL_TOOLS).pipe(withDefault(""));
 	return startsThreads(tools);
 });
+const FILE_TOOLS$1 = new Set([
+	"Write",
+	"Edit",
+	"MultiEdit",
+	"NotebookEdit"
+]);
+const resolvedSegments = (segments) => {
+	const resolved = [];
+	for (const segment of segments) if (segment === ".." && exists(last(resolved), (last) => last !== "..")) resolved.pop();
+	else if (segment !== ".") resolved.push(segment);
+	return resolved;
+};
+const pathSegments = (file) => pipe(file, replaceAll("\\", "/"), split("/"), filter$1(isNonEmpty), resolvedSegments);
+const commandOf = ({ toolName, toolInput }) => pipe(get$2(toolInput, "command"), filter(isString), filter(() => toolName === "Bash"));
+const filePathOf = (toolInput) => pipe(get$2(toolInput, "file_path"), orElse$2(() => get$2(toolInput, "notebook_path")), filter(isString));
+const editedFile = ({ toolName, toolInput }) => pipe(filePathOf(toolInput), filter(() => FILE_TOOLS$1.has(toolName)));
 const GIT_COMMANDS_WITH_NO_VERIFY = [
 	"commit",
 	"push",
@@ -26231,19 +26247,6 @@ const GITHUB_MCP_WRITE_SUFFIXES = [
 	"__delete_file",
 	"__push_files"
 ];
-const FILE_TOOLS$1 = new Set([
-	"Write",
-	"Edit",
-	"MultiEdit",
-	"NotebookEdit"
-]);
-const resolvedSegments = (segments) => {
-	const resolved = [];
-	for (const segment of segments) if (segment === ".." && exists(last(resolved), (last) => last !== "..")) resolved.pop();
-	else if (segment !== ".") resolved.push(segment);
-	return resolved;
-};
-const pathSegments = (file) => pipe(file, replaceAll("\\", "/"), split("/"), filter$1(isNonEmpty), resolvedSegments);
 const TAIL_SEGMENTS = 2;
 const SECOND_LAST = -2;
 const LAST = -1;
@@ -26324,7 +26327,6 @@ const SHELL_RULES = [
 	[writes(isHookFile), "git \u30D5\u30C3\u30AF\u306E\u30D5\u30A1\u30A4\u30EB\uFF08.vite-hooks\u3001.git/hooks\u3001.husky\u3001hooks-init.sh\uFF09\u3092\u30B7\u30A7\u30EB\u3067\u6D88\u3057\u305F\u308A\u66F8\u304D\u63DB\u3048\u305F\u308A\u3059\u308B\u3068\u3001\u30D5\u30C3\u30AF\u304C\u52D5\u304B\u306A\u304F\u306A\u308B\u3002\u30D5\u30C3\u30AF\u306E\u4E2D\u8EAB\u3092\u5909\u3048\u308B\u306A\u3089 Edit \u304B Write \u3067\u5909\u3048\u3001\u30B3\u30DF\u30C3\u30C8\u306B\u542B\u3081\u308B\u3002"],
 	[writesGithubContents, "GitHub API \u3067\u30D5\u30A1\u30A4\u30EB\u3084 ref \u3092\u76F4\u63A5\u66F8\u304D\u8FBC\u3080\u3068\u3001\u30ED\u30FC\u30AB\u30EB\u306E pre-commit \u3068 pre-push \u3092\u901A\u3089\u306A\u3044\u3002git \u3067\u30B3\u30DF\u30C3\u30C8\u3057\u3066 push \u3059\u308B\u3053\u3068\u3002"]
 ];
-const commandOf = ({ toolName, toolInput }) => pipe(get$2(toolInput, "command"), filter(isString), filter(() => toolName === "Bash"));
 const quoted = (text) => {
 	if (PLAIN_WORD.test(text)) return text;
 	return `'${replaceAll("'", `'\\''`)(text)}'`;
@@ -26347,8 +26349,7 @@ const checkedBypass = (text) => checkCommand(replaceAll("$", "")(text));
 const bypassFlags = (call) => pipe(commandOf(call), flatMap$1((command) => pipe(checkedTexts(command), map$2(checkedBypass), findFirst((result) => result.blocked))), map$1((result) => getOrElse(fromNullishOr(result.reason), () => "git \u30D5\u30C3\u30AF\u3092\u8FC2\u56DE\u3059\u308B\u30B3\u30DE\u30F3\u30C9\u3067\u3042\u308B\u3002")));
 const brokenRule = (launches) => pipe(findFirst(SHELL_RULES, ([test]) => pipe(launches, some$1((launch) => test(launch)))), map$1(([, reason]) => reason));
 const shellRules = (call) => pipe(commandOf(call), map$1(launchesIn), flatMap$1(brokenRule));
-const filePathOf = (toolInput) => pipe(get$2(toolInput, "file_path"), orElse$2(() => get$2(toolInput, "notebook_path")), filter(isString));
-const hookRuntimeWrite = ({ toolName, toolInput }) => liftPredicate(RUNTIME_REASON, () => FILE_TOOLS$1.has(toolName) && exists(filePathOf(toolInput), isHookRuntimeFile));
+const hookRuntimeWrite = (call) => liftPredicate(RUNTIME_REASON, () => exists(editedFile(call), isHookRuntimeFile));
 const githubMcpWrite = ({ toolName }) => liftPredicate("GitHub \u306E MCP \u30C4\u30FC\u30EB\u3067\u30D5\u30A1\u30A4\u30EB\u3092\u76F4\u63A5\u66F8\u304D\u8FBC\u3080\u3068\u3001\u30ED\u30FC\u30AB\u30EB\u306E pre-commit \u3068 pre-push \u3092\u901A\u3089\u306A\u3044\u3002git \u3067\u30B3\u30DF\u30C3\u30C8\u3057\u3066 push \u3059\u308B\u3053\u3068\u3002", () => isGithubMcpWrite(toolName));
 const RULES = [
 	bypassFlags,
@@ -26906,4 +26907,4 @@ const readTranscriptReads = fn(function* readTranscriptReads(transcript) {
 	const text = yield* (yield* FileSystem).readFileString(transcript);
 	return readsInTranscript(text);
 }, orElseSucceed(() => NOTHING_READ));
-export { make as $, OPERATIONS_INSTRUCTION as A, targetIn as B, dropSent as C, nowIso as D, writeCursor as E, contextOf as F, launchesIn as G, completeLines as H, planSteps as I, deny as J, addContext as K, staleSkills as L, isCoordinator as M, CONTEXT_LIMIT as N, quietly as O, afterSteps as P, get as Q, keyOf as R, append as S, readSpool as T, destination as U, batchUrl as V, toolEvent as W, runHook as X, installedPlugins as Y, runHookWithServices as Z, blocksWithoutPrinciples as _, readsUsecaseNow as a, readFrom as b, styleRequirement as c, STYLE_SKILL as d, layerWebCrypto as et, loadReads as f, MISSING as g, saveReads as h, startOutput as i, OPERATIONS_SKILL as j, hookBypassGuard as k, fieldsOf as l, readsChanged as m, entrySkillFile as n, usecaseRequirement as o, mergeReads as p, defineHook as q, readEntry as r, readsStyleNow as s, readTranscriptReads as t, toolCallOf as u, principlesPresent as v, readCursor as w, recordInjected as x, withInvokedSkills as y, batchEvents as z };
+export { runHook as $, commandOf as A, staleSkills as B, dropSent as C, nowIso as D, writeCursor as E, isCoordinator as F, completeLines as G, batchEvents as H, CONTEXT_LIMIT as I, launchesIn as J, destination as K, afterSteps as L, pathSegments as M, OPERATIONS_INSTRUCTION as N, quietly as O, OPERATIONS_SKILL as P, installedPlugins as Q, contextOf as R, append as S, readSpool as T, targetIn as U, keyOf as V, batchUrl as W, defineHook as X, addContext as Y, deny as Z, blocksWithoutPrinciples as _, readsUsecaseNow as a, readFrom as b, styleRequirement as c, STYLE_SKILL as d, runHookWithServices as et, loadReads as f, MISSING as g, saveReads as h, startOutput as i, editedFile as j, hookBypassGuard as k, fieldsOf as l, readsChanged as m, entrySkillFile as n, make as nt, usecaseRequirement as o, mergeReads as p, toolEvent as q, readEntry as r, layerWebCrypto as rt, readsStyleNow as s, readTranscriptReads as t, get as tt, toolCallOf as u, principlesPresent as v, readCursor as w, recordInjected as x, withInvokedSkills as y, planSteps as z };

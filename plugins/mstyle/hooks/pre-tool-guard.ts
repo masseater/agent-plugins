@@ -3,6 +3,7 @@ import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import {
   gatewayGuard,
+  generatedGuard,
   hookBypassGuard,
   MISSING,
   blocksWithoutPrinciples,
@@ -21,7 +22,7 @@ const principlesGuard = Effect.fn(function* principlesGuard(call: ToolCall, cwd:
 
 const decided = Effect.fn(function* decided(call: ToolCall, cwd: string) {
   const pure = pipe(
-    [hookBypassGuard, gatewayGuard],
+    [hookBypassGuard, gatewayGuard, generatedGuard],
     Arr.findFirst((guard) => guard(call)),
   );
   if (Option.isSome(pure)) {
