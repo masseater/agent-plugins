@@ -4,7 +4,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { ORIGIN, SIGN_IN_SOLUTIONS, coveredPages, plan } from "./fixture/index.ts";
 
-test("puts the sign-in in front of the login page only and serves versions on their own hosts", () =>
+test("puts the sign-in for people in front of the login page and serves versions on their own hosts", () =>
   Effect.gen(function* declared() {
     const { ArtifactHost: worker, ArtifactHostSignIn: signIn } = yield* plan;
 
@@ -16,6 +16,20 @@ test("puts the sign-in in front of the login page only and serves versions on th
       domain: "pages.example.com",
       routes: [{ pattern: "*.content.example.net/*" }],
       env: { APP_URL: ORIGIN, OWNER_EMAILS: Redacted.make("owner@example.com,second@example.com") },
+    });
+  }).pipe(Effect.runPromise));
+
+test("lets the agents of the owners sign in at the MCP server", () =>
+  Effect.gen(function* declared() {
+    const { ArtifactHostAgentSignIn: signIn } = yield* plan;
+
+    expect(signIn).toStrictEqual({
+      domain: "pages.example.com/mcp",
+      policies: [{ include: [{ email: "owner@example.com" }, { email: "second@example.com" }] }],
+      oauthConfiguration: {
+        enabled: true,
+        dynamicClientRegistration: { allowedUris: ["https://claude.ai/api/mcp/auth_callback"] },
+      },
     });
   }).pipe(Effect.runPromise));
 
@@ -31,12 +45,12 @@ test("carries the files that the stack names", () =>
   }).pipe(Effect.provide(fileSystem), Effect.runPromise));
 
 describe("skill task: deploy-artifact-host", () => {
-  test("covers the login page only, so agents and people with a link get in", () =>
+  test("covers the login page and MCP only, so git and people with a link get in", () =>
     Effect.gen(function* covers() {
       const correct = yield* coveredPages(SIGN_IN_SOLUTIONS.correct);
       const mistaken = yield* coveredPages(SIGN_IN_SOLUTIONS.coversTheWholeHost);
 
-      expect(correct).toStrictEqual(["pages.example.com/login"]);
-      expect(mistaken).toStrictEqual(["pages.example.com"]);
+      expect(correct).toStrictEqual(["pages.example.com/login", "pages.example.com/mcp"]);
+      expect(mistaken).toStrictEqual(["pages.example.com", "pages.example.com/mcp"]);
     }).pipe(Effect.runPromise));
 });

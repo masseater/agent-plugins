@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, String as Str, flow, pipe } from "effect";
 
-import { GUEST, identify } from "#/access/index.server.ts";
+import { GUEST, identify, identifyAgent } from "#/access/index.server.ts";
 import type { Publishing } from "#/artifact/index.server.ts";
 import { placeOnApp, placeOnContentDomain, serveRaw } from "#/delivery/index.server.ts";
 import { missing, settings } from "#/host/index.server.ts";
@@ -10,12 +10,16 @@ import type { Database } from "#/store/index.server.ts";
 import { gitOperationAt, receiveBlob, relayGit, uploadPassAt } from "#/transfer/index.server.ts";
 
 import { serveApi } from "./api.server.ts";
+import { listeningAt } from "./listen.server.ts";
 
 /** @hime5 artifact-host.http.serve.found */
 const FOUND = 302;
 
 /** @hime5 artifact-host.http.serve.statuses */
 const STATUSES = { missing: 404, refused: 401, rejected: 400 } as const;
+
+/** @hime5 artifact-host.http.serve.mcp-paths */
+const MCP_PATHS = ["/mcp", "/api/mcp"] as const;
 
 /** @hime5 artifact-host.http.serve.route */
 type Route = (request: Request, url: URL) => Option.Option<Publishing<Response>>;
@@ -52,11 +56,19 @@ const rawRoute: Route = (request, url) =>
 
 const mcpRoute: Route = (request, { pathname }) =>
   Option.some(pathname).pipe(
-    Option.filter((path) => path === "/mcp"),
+    Option.filter((path) =>
+      pipe(
+        MCP_PATHS,
+        Arr.some((served) => served === path),
+      ),
+    ),
     Option.map(() =>
-      identify(request.headers).pipe(Effect.flatMap((actor) => serveMcp(request, actor))),
+      identifyAgent(request.headers).pipe(Effect.flatMap((actor) => serveMcp(request, actor))),
     ),
   );
+
+const listenRoute: Route = (request, { pathname }) =>
+  listeningAt(pathname).pipe(Option.map((serve) => serve(request)));
 
 const apiRoute: Route = (request, { pathname }) =>
   Option.some(pathname).pipe(
@@ -77,7 +89,15 @@ const loginRoute: Route = (_request, { pathname, searchParams, origin }) =>
   );
 
 /** @hime5 artifact-host.http.serve.routes */
-const ROUTES = [gitRoute, uploadRoute, rawRoute, mcpRoute, apiRoute, loginRoute] as const;
+const ROUTES = [
+  gitRoute,
+  uploadRoute,
+  rawRoute,
+  mcpRoute,
+  listenRoute,
+  apiRoute,
+  loginRoute,
+] as const;
 
 const contentRoute = (request: Request, url: URL, domain: string): Publishing<Response> =>
   Option.match(placeOnContentDomain(url, domain), {

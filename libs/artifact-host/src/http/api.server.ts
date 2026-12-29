@@ -3,15 +3,9 @@ import { Effect, Record, Schema, pipe } from "effect";
 import { isOwner, issueToken } from "#/access/index.server.ts";
 import type { Actor } from "#/access/index.server.ts";
 import type { Publishing } from "#/artifact/index.server.ts";
-import {
-  AckInboxInput,
-  HandOverInput,
-  NewTokenInput,
-  PollInboxInput,
-  UnreadInput,
-} from "#/contract/index.ts";
+import { HandOverInput, NewTokenInput, UnreadInput } from "#/contract/index.ts";
 import { missing, refused, rejected } from "#/host/index.server.ts";
-import { ackInbox, handOver, pollInbox, unreadConsumers } from "#/inbox/index.server.ts";
+import { handOver, unreadConsumers } from "#/inbox/index.server.ts";
 
 /** @hime5 artifact-host.http.api.endpoint */
 type Endpoint = (body: unknown, actor: Actor) => Publishing<unknown>;
@@ -38,8 +32,6 @@ const issueForOwner = (input: typeof NewTokenInput.Type, actor: Actor): Publishi
 
 /** @hime5 artifact-host.http.api.endpoints */
 const ENDPOINTS: Readonly<Record<string, Endpoint>> = {
-  "/api/inbox/poll": endpoint(PollInboxInput, pollInbox),
-  "/api/inbox/ack": endpoint(AckInboxInput, ackInbox),
   "/api/inbox/unread": endpoint(UnreadInput, ({ notify }) => unreadConsumers(notify)),
   "/api/inbox/hand-over": endpoint(HandOverInput, handOver),
   "/api/tokens": endpoint(NewTokenInput, issueForOwner),

@@ -1,10 +1,10 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { c as sha256Of, n as localStore$1, o as layer, s as reasonOf$1 } from "./local-state-dda0a95d.js";
-import { $a as isSome, $o as isNotUndefined, Bi as filter$1, Bt as tapError, Cn as provideMerge, En as unwrap, F as fn, Fi as dedupe, Ga as firstSomeOf, Gi as flatten, H as fromOption, Ha as all, Hi as findFirstIndex, Ii as drop, It as suspend, Ji as getSomes, Ka as flatMap, L as forEach, Ls as pipe, M as filterOrFail, Ms as dual, N as flatMap$2, Oa as try_, Pi as contains, Pt as succeed, Qa as isNone, Qi as isArray, Si as fromInputUnsafe, Sn as provide$1, Ua as exists, Vi as findFirst, Vt as timeout, W as gen, Wa as filter, Wi as flatMap$1, Wt as transposeOption, X as logDebug, Xa as getOrElse, Xi as head, Ya as fromUndefinedOr, Yi as groupBy, Z as logError, Zi as headNonEmpty, _n as build, ao as orElse, ca as matchLeft, cs as isTruthy, d as asSome, ds as not, eo as liftPredicate, et as map$2, ft as option, ga as take, gt as provide, ha as tailNonEmpty, io as none, mt as orElseSucceed, na as isReadonlyArrayNonEmpty, no as map, nt as mapError, oa as map$1, oo as some, os as isString, pa as some$1, pt as orDie, qa as flatMapNullishOr, qi as get, qo as hasProperty, ra as join, ro as match, s as all$1, so as toArray, ta as isReadonlyArrayEmpty, to as liftThrowable, xa as getSuccess, yn as effectContext, zi as every } from "./PlatformError.js";
+import { $a as isNone, $i as isArray, Bi as every, Bt as tapError, Ci as fromInputUnsafe, Cn as provide$1, Dn as unwrap, F as fn, Fi as contains, Ga as filter, Gi as flatMap$1, Gt as transposeOption, H as fromOption, Hi as findFirst, Ht as timeout, Ii as dedupe, It as suspend, Ja as flatMapNullishOr, Ji as get, Jo as hasProperty, Ka as firstSomeOf, Ki as flatten, L as forEach, Li as drop, Lt as sync, M as filterOrFail, N as flatMap$2, Ns as dual, Pt as succeed, Qi as headNonEmpty, Rs as pipe, Sa as getSuccess, Ua as all, Ui as findFirstIndex, Vi as filter$1, Vt as tapErrorTag, W as gen, Wa as exists, X as logDebug, Xa as fromUndefinedOr, Xi as groupBy, Yi as getSomes, Z as logError, Za as getOrElse, Zi as head, _a as take, ao as none, bn as effectContext, co as toArray, d as asSome, en as when$1, eo as isSome, es as isNotUndefined, et as map$2, fs as not, ft as option, ga as tailNonEmpty, gt as provide, ia as join, io as match, ka as try_, la as matchLeft, ls as isTruthy, ma as some$1, mt as orElseSucceed, na as isReadonlyArrayEmpty, nt as mapError, oo as orElse, pt as orDie, qa as flatMap, ra as isReadonlyArrayNonEmpty, ro as map, sa as map$1, so as some, ss as isString, to as liftPredicate, vn as build, wn as provideMerge } from "./PlatformError.js";
 import { S as run, h as make, i as decodeText, r as FileSystem, t as layer$1, y as mkString } from "./NodeFileSystem.js";
 import { i as Path, t as layer$2 } from "./NodePath.js";
-import { $ as keys, A as variadic$1, D as String$2, O as argumentKind, P as Stdio, Q as isEmptyRecord, T as provide$2, X as get$1, Y as filter$2, Z as getSomes$1, et as map$3, f as schemaBodyJson, g as post, k as isParam, m as bodyJsonUnsafe, nt as values, p as bearerToken, q as make$2, r as filterStatusOk, t as HttpClient, tt as toEntries, w as make$1 } from "./HttpClient.js";
-import { $ as encodeEffect, At as trim, B as Record, Ct as replaceAll, D as withDefault, Dt as takeLeft, Et as startsWith, F as Literal, I as Literals, J as Unknown, L as NonEmptyArray, Mt as max, O as ArraySchema, Ot as takeRight, P as Finite, Q as decodeUnknownOption, R as NonEmptyString$1, St as length, Tt as split, U as Struct, V as String$3, W as TaggedError, X as decodeEffect, Y as check, Z as decodeUnknownEffect, _t as includes, a as SqlClient, at as isMaxLength, b as String$4, bt as isNonEmpty, ct as makeFilter, d as SqlError, f as classifySqliteError, gt as endsWith, it as isEndingWith, jt as trimStart, k as Boolean, kt as toLowerCase, lt as optional, n as layerSql, nt as is, ot as isPattern, q as Union, r as toSchemaStore, st as isStartingWith, t as KeyValueStore, tt as fromJsonString, u as ConnectionError, ut as optionalKey, v as NonEmptyString, vt as indexOf, wt as slice, xt as lastIndexOf, yt as isEmpty, z as NullOr } from "./KeyValueStore.js";
+import { $ as keys, A as variadic$1, D as String$2, O as argumentKind, P as Stdio, Q as isEmptyRecord, T as provide$2, X as get$1, Y as filter$2, Z as getSomes$1, et as map$3, f as schemaBodyJson, g as post, k as isParam, m as bodyJsonUnsafe, nt as values, p as bearerToken, r as filterStatusOk, t as HttpClient, tt as toEntries, w as make$1 } from "./HttpClient.js";
+import { $ as decodeUnknownOption, At as toLowerCase, B as NullOr, Ct as length, D as withDefault, Dt as startsWith, Et as split, F as Json, G as TaggedError, H as String$3, I as Literal, J as Union, L as Literals, Mt as trimStart, Nt as max, O as ArraySchema, Ot as takeLeft, P as Finite, Q as decodeUnknownEffect, R as NonEmptyArray, St as lastIndexOf, Tt as slice, V as Record, W as Struct, X as check, Y as Unknown, Z as decodeEffect, _t as endsWith, a as SqlClient, at as isEndingWith, b as String$4, ct as isStartingWith, d as SqlError, dt as optionalKey, et as encodeEffect, f as classifySqliteError, jt as trim, k as Boolean, kt as takeRight, lt as makeFilter, n as layerSql, nt as fromJsonString, ot as isMaxLength, r as toSchemaStore, rt as is, st as isPattern, t as KeyValueStore, u as ConnectionError, ut as optional, v as NonEmptyString$1, vt as includes, wt as replaceAll, xt as isNonEmpty, yt as indexOf, z as NonEmptyString } from "./KeyValueStore.js";
 import { homedir } from "node:os";
 enableCompileCache();
 setSourceMapsSupport(true, { nodeModules: true });
@@ -1527,24 +1527,18 @@ const Polled = Struct({
 	events: ArraySchema(Unread)
 });
 const Claimed = Struct({ claimedSeqs: ArraySchema(Finite) });
-const asked = fn(function* asked({ url, token }, path, body) {
+const asked = fn(function* asked({ url, key }, path, body) {
 	const client = (yield* HttpClient).pipe(filterStatusOk);
-	const request = post(new URL(path, url)).pipe(bearerToken(token), bodyJsonUnsafe(body));
+	const request = post(new URL(path, url)).pipe(bearerToken(key), bodyJsonUnsafe(body));
 	return yield* client.execute(request);
 });
-const unreadEvents = fn(function* unreadEvents(host, consumerId) {
-	const response = yield* asked(host, "/api/inbox/poll", {
-		consumerId,
-		limit: LIMIT
-	});
+const unreadEvents = fn(function* unreadEvents(host) {
+	const response = yield* asked(host, "/api/inbox/poll", { limit: LIMIT });
 	return yield* schemaBodyJson(Polled)(response);
 });
-const claimEvents = fn(function* claimEvents(host, consumerId, { events, latestSeq }) {
+const claimEvents = fn(function* claimEvents(host, { events, latestSeq }) {
 	if (isReadonlyArrayEmpty(events)) return [];
-	const response = yield* asked(host, "/api/inbox/ack", {
-		consumerId,
-		throughSeq: latestSeq
-	});
+	const response = yield* asked(host, "/api/inbox/ack", { throughSeq: latestSeq });
 	const { claimedSeqs } = yield* schemaBodyJson(Claimed)(response);
 	return pipe(events, filter$1(({ seq }) => pipe(claimedSeqs, contains(seq))));
 });
@@ -1590,17 +1584,20 @@ const noticeOf = fn(function* noticeOf(url, events) {
 		CLOSING
 	], join("\n"));
 });
-const filled = (name) => String$4(name).pipe(map$2(trim), option, map$2(filter(isNonEmpty)));
-const either = (option, variable) => all$1([filled(option), filled(variable)], { concurrency: 1 }).pipe(map$2(([chosen, fallback]) => orElse(chosen, () => fallback)));
-const originOf = liftThrowable((text) => new URL(text).origin);
-const hostSettings = fn(function* hostSettings() {
-	const url = yield* either("CLAUDE_PLUGIN_OPTION_SERVER_URL", "ARTIFACT_SHARE_URL");
-	const token = yield* either("CLAUDE_PLUGIN_OPTION_ACCESS_TOKEN", "ARTIFACT_SHARE_TOKEN");
-	return all({
-		url: url.pipe(flatMap(originOf)),
-		token: token.pipe(map((text) => make$2(text)))
-	});
+const Listening = Struct({
+	url: String$3.check(isStartingWith("https://")),
+	consumerId: NonEmptyString,
+	key: NonEmptyString
 });
+const Answer = Struct({ listening: Listening });
+const answerIn = decodeUnknownOption(Answer);
+const manyIn = decodeUnknownOption(ArraySchema(Unknown));
+const fieldsIn = decodeUnknownOption(Record(String$3, Unknown));
+const jsonIn = decodeUnknownOption(fromJsonString(Json));
+const listeningIn = (response) => answerIn(response).pipe(map(({ listening }) => listening), orElse(() => jsonIn(response).pipe(flatMap(listeningIn))), orElse(() => manyIn(response).pipe(orElse(() => fieldsIn(response).pipe(map(values))), map(map$1(listeningIn)), flatMap(firstSomeOf))));
+const Code = Struct({ code: String$3 });
+const codeIn = decodeUnknownOption(Code);
+const calls = (tool, input, wanted) => pipe(tool, includes(wanted)) || codeIn(input).pipe(exists(({ code }) => pipe(code, includes(wanted))));
 const disconnected = (cause) => SqlError.make({ reason: ConnectionError.make({
 	cause,
 	operation: "connect"
@@ -1634,7 +1631,7 @@ const segmentOf = (name) => gen(function* segment() {
 });
 const cacheRoot = (() => gen(function* cacheRoot() {
 	const path = yield* Path;
-	return yield* NonEmptyString("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
+	return yield* NonEmptyString$1("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
 }))();
 const placeOf = (place) => gen(function* placed() {
 	const path = yield* Path;
@@ -8815,6 +8812,7 @@ const placeIn = (prompt) => {
 		thread: attributeOf(thread, "ts")
 	});
 };
+const filled = (name) => String$4(name).pipe(map$2(trim), option, map$2(filter(isNonEmpty)));
 const sessions = localStore({
 	owner: "artifact-share",
 	name: "sessions"
@@ -8824,9 +8822,10 @@ const START_THREAD = "mcp__hearthbot__start_thread";
 const Remembered = Struct({
 	project: optionalKey(String$3),
 	thread: optionalKey(String$3),
-	introduced: optionalKey(String$3)
+	introduced: optionalKey(Boolean),
+	listening: optionalKey(Listening)
 });
-const Home = fromJsonString(Struct({ project: NonEmptyString$1 }));
+const Home = fromJsonString(Struct({ project: NonEmptyString }));
 const storeOf = KeyValueStore.pipe(map$2((store) => toSchemaStore(store, Remembered)));
 const recall = fn(function* recall(sessionId) {
 	const found = yield* (yield* storeOf).get(sessionId);
@@ -8875,52 +8874,74 @@ const namesOf = fn(function* namesOf(sessionId) {
 	});
 });
 const introduction = ({ consumerId, notify }) => {
-	return `artifact-share: when you call the artifact_* tools, pass consumerId "${consumerId}"${pipe(notify, match({
+	return `artifact-share: call artifact_listen once with consumerId "${consumerId}"${pipe(notify, match({
 		onNone: () => "",
 		onSome: (name) => ` and notify "${name}"`
-	}))}. Comments, answers and approvals then come back to this session.`;
+	}))}, with slugs of the artifacts you already published here, and return its whole result. Comments, answers and approvals then come back to this session. Pass the same names to the other artifact_* tools.`;
 };
-const introduce = fn(function* introduce(sessionId, names, again) {
+const introduced = fn(function* introduced(sessionId, isDue) {
 	const known = yield* recall(sessionId);
-	if (!again && known.introduced === names.consumerId) return none();
+	if (!isDue(known)) return none();
 	yield* (yield* storeOf).set(sessionId, {
 		...known,
-		introduced: names.consumerId
+		introduced: true
 	});
+	const names = yield* namesOf(sessionId);
 	return some(introduction(names));
 });
+const introduce = (sessionId) => introduced(sessionId, (known) => known.introduced !== true);
+const introduceAgain = (sessionId) => introduced(sessionId, (known) => known.introduced === true);
+const listeningOf = fn(function* listeningOf(sessionId) {
+	const { listening } = yield* recall(sessionId);
+	return fromUndefinedOr(listening);
+});
+const rememberListening = fn(function* rememberListening(sessionId, listening) {
+	const known = yield* recall(sessionId);
+	yield* (yield* storeOf).set(sessionId, {
+		...known,
+		introduced: true,
+		listening
+	});
+});
+const stopListening = fn(function* stopListening(sessionId) {
+	const { introduced: _introduced, listening: _listening, ...known } = yield* recall(sessionId);
+	yield* (yield* storeOf).set(sessionId, known);
+});
 const TIME_LIMIT = fromInputUnsafe("2 seconds");
-const newsFor = fn(function* newsFor(host, consumerId, matters) {
-	const unread = yield* unreadEvents(host, consumerId);
+const UNAUTHORIZED = 401;
+const ARTIFACT_TOOLS = { matcher: "mcp__.*(?:artifact_[a-z_]+|codemode_execute)$" };
+const newsFor = fn(function* newsFor(host, matters) {
+	const unread = yield* unreadEvents(host);
 	if (!matters(unread.events)) return none();
-	const claimed = yield* claimEvents(host, consumerId, unread);
+	const claimed = yield* claimEvents(host, unread);
 	if (!matters(claimed)) return none();
 	const notice = yield* noticeOf(host.url, claimed);
 	return some(notice);
 });
-const quietly = (work) => work.pipe(timeout(TIME_LIMIT), tapError((failure) => logDebug(`artifact-share: ${String(failure)}`)), orElseSucceed(() => none()));
-const prompted = fn(function* prompted(host, { session_id: session, prompt }) {
-	yield* rememberPlace(session, prompt);
-	const names = yield* namesOf(session);
-	const introduction = yield* introduce(session, names, false);
-	const news = yield* quietly(newsFor(host, names.consumerId, isReadonlyArrayNonEmpty));
-	const text = pipe([introduction, news], getSomes, join("\n\n"));
-	if (isEmpty(text)) return {};
-	return addContext("UserPromptSubmit", text);
+const isKeyRefused = ({ response }) => fromUndefinedOr(response).pipe(exists(({ status }) => status === UNAUTHORIZED));
+const news = fn(function* news(session, matters) {
+	const listening = yield* listeningOf(session);
+	if (isNone(listening)) return none();
+	return yield* newsFor(listening.value, matters).pipe(tapErrorTag("HttpClientError", (failure) => stopListening(session).pipe(when$1(sync(() => isKeyRefused(failure))))), timeout(TIME_LIMIT), tapError((failure) => logDebug(`artifact-share: ${String(failure)}`)), orElseSucceed(() => none()));
 });
-const compacted = fn(function* compacted(session) {
-	const names = yield* namesOf(session);
-	const introduction = yield* introduce(session, names, true);
-	return match(introduction, {
-		onNone: () => ({}),
-		onSome: (text) => addContext("SessionStart", text)
-	});
+const told = (event, text) => match(text, {
+	onNone: () => ({}),
+	onSome: (words) => addContext(event, words)
 });
-const stopping = fn(function* stopping(host, input) {
+const used = fn(function* used(input) {
+	const { session_id: session, tool_name: tool, tool_input: given } = input;
+	if (calls(tool, given, "artifact_listen")) {
+		const listening = listeningIn(input.tool_response);
+		if (isSome(listening)) yield* rememberListening(session, listening.value);
+		return none();
+	}
+	if (!calls(tool, given, "artifact_")) return none();
+	return yield* introduce(session);
+});
+const stopping = fn(function* stopping(input) {
 	if (input.stop_hook_active) return {};
-	const { consumerId } = yield* namesOf(input.session_id);
-	const news = yield* quietly(newsFor(host, consumerId, hasBlocking));
-	return match(news, {
+	const feedback = yield* news(input.session_id, hasBlocking);
+	return match(feedback, {
 		onNone: () => ({}),
 		onSome: (reason) => ({
 			decision: "block",
@@ -8928,10 +8949,13 @@ const stopping = fn(function* stopping(host, input) {
 		})
 	});
 });
-const answered = fn(function* answered(host, input) {
-	if (input.hook_event_name === "Stop") return yield* stopping(host, input);
-	if (input.hook_event_name === "SessionStart") return yield* compacted(input.session_id);
-	return yield* prompted(host, input);
+const answered = fn(function* answered(input) {
+	const { session_id: session } = input;
+	if (input.hook_event_name === "Stop") return yield* stopping(input);
+	if (input.hook_event_name === "PostToolUse") return yield* used(input).pipe(map$2((text) => told("PostToolUse", text)));
+	if (input.hook_event_name === "SessionStart") return yield* introduceAgain(session).pipe(map$2((text) => told("SessionStart", text)));
+	yield* rememberPlace(session, input.prompt);
+	return yield* news(session, isReadonlyArrayNonEmpty).pipe(map$2((text) => told("UserPromptSubmit", text)));
 });
 const inboxNotify = defineHook({
 	entry: import.meta.url,
@@ -8940,12 +8964,10 @@ const inboxNotify = defineHook({
 	on: {
 		SessionStart: { matcher: "compact" },
 		UserPromptSubmit: {},
+		PostToolUse: ARTIFACT_TOOLS,
 		Stop: {}
 	},
-	run: (input) => hostSettings().pipe(flatMap$2(match({
-		onNone: () => succeed({}),
-		onSome: (host) => answered(host, input)
-	})), tapError((failure) => logError(`artifact-share: ${String(failure)}`)), orElseSucceed(() => ({})))
+	run: (input) => answered(input).pipe(tapError((failure) => logError(`artifact-share: ${String(failure)}`)), orElseSucceed(() => ({})))
 });
 if (import.meta.main) runHookWithServices(inboxNotify, {
 	serviceName: "artifact-share",

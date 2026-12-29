@@ -24,6 +24,7 @@ export type WorkerBindings = Readonly<{
   CONTENT_DOMAIN?: string;
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUDIENCE?: string;
+  ACCESS_AGENT_AUDIENCE?: string;
   EVENT_WEBHOOK_URL?: string;
   EVENT_WEBHOOK_SECRET?: string;
   OPENROUTER_API_KEY?: string;
@@ -32,11 +33,11 @@ export type WorkerBindings = Readonly<{
 const given = (value: string | undefined): Option.Option<string> =>
   pipe(Option.fromUndefinedOr(value), Option.filter(Str.isNonEmpty));
 
-const accessOf = ({
-  ACCESS_TEAM_DOMAIN,
-  ACCESS_AUDIENCE,
-}: WorkerBindings): HostSettings["access"] =>
-  Option.all({ team: given(ACCESS_TEAM_DOMAIN), audience: given(ACCESS_AUDIENCE) }).pipe(
+const gateOf = (
+  teamDomain: string | undefined,
+  audienceTag: string | undefined,
+): HostSettings["access"] =>
+  Option.all({ team: given(teamDomain), audience: given(audienceTag) }).pipe(
     Option.map(({ team, audience }) => {
       const issuer = `https://${team}`;
       return {
@@ -71,7 +72,8 @@ const settingsOf = (bindings: WorkerBindings): HostSettings => ({
     Arr.filter(Str.isNonEmpty),
     Arr.map(Str.toLowerCase),
   ),
-  access: accessOf(bindings),
+  access: gateOf(bindings.ACCESS_TEAM_DOMAIN, bindings.ACCESS_AUDIENCE),
+  agentAccess: gateOf(bindings.ACCESS_TEAM_DOMAIN, bindings.ACCESS_AGENT_AUDIENCE),
   signingKey: textOf(bindings.SIGNING_KEY),
   ownerToken: textOf(bindings.OWNER_TOKEN),
   webhook: Option.all({

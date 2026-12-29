@@ -1,36 +1,40 @@
 ---
 name: connect-host
-description: Use when the artifact-share plugin has no host yet, when the artifact_* tools are missing or answer that the key is wrong, or when comments and approvals do not come back to the session. Covers choosing or deploying a host of @r_masseater/artifact-host, creating a key, adding the MCP server, and giving the plugin the address and the key. Not for publishing a page.
+description: Use when the artifact-share plugin has no host yet, when the artifact_* tools are missing or refuse the sign-in, or when comments and approvals do not come back to the session. Covers choosing or deploying a host of @r_masseater/artifact-host, adding its MCP server with a sign-in, and letting the plugin's hook listen. Not for publishing a page.
 ---
 
 # connect-host
 
-The plugin needs a host and a key. The MCP server publishes pages, and the plugin's hook reads what people answered. Both use the same key.
+The agent needs the MCP server of a host. The person signs in once, and nothing else has to be set: git and file transfers get short-lived passwords from the tools, and the hook gets its key from `artifact_listen`.
 
 ## Find the host
 
-Ask the person whether they already run a host. If they do not, deploy one to their own Cloudflare account with <skill:@r_masseater/artifact-host#deploy-artifact-host>, which the npm package carries.
+Look for tools named `artifact_put` and `artifact_listen` first, also behind an MCP portal or a tool search. If they are there, the host is connected.
 
-## Create the key
+Otherwise ask the person whether they already run a host. If they do not, deploy one to their own Cloudflare account with <skill:@r_masseater/artifact-host#deploy-artifact-host>, which the npm package carries.
 
-Ask the person to open `https://<host>/keys`, sign in as an owner and create a key with the `agent` scope, named after the service that uses it. They enter it themselves in the places below. Never ask for the key in the chat, print it or commit it.
+## Add the MCP server
 
-## Give the key to the agent
+| Where the agent runs                        | What the person does                                                                                             |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| claude.ai, its projects and cloud sessions  | adds a custom connector with the URL `https://<host>/mcp` and signs in as an owner                               |
+| Claude Code on a computer                   | runs `claude mcp add --transport http artifacts https://<host>/mcp`, then signs in at `/mcp`                     |
+| An MCP portal that all their agents share   | adds `https://<host>/mcp` as one of its servers                                                                  |
+| An agent that cannot sign in with a browser | creates a key at `https://<host>/keys` and sends it to `https://<host>/api/mcp` as `Authorization: Bearer <key>` |
 
-| Where the agent runs      | MCP server                                                                                                 | Hook                                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Claude Code on a computer | `claude mcp add --transport http artifact-share https://<host>/mcp --header "Authorization: Bearer <key>"` | the options of this plugin in `/plugin`                                                           |
-| Claude Code in the cloud  | a custom connector for `https://<host>/mcp` with the header `Authorization: Bearer <key>`                  | `ARTIFACT_SHARE_URL` and `ARTIFACT_SHARE_TOKEN` in the environment, whose network allows the host |
-| Antigravity               | an entry in `mcp_config.json` with `serverUrl` and `headers`                                               | `ARTIFACT_SHARE_URL` and `ARTIFACT_SHARE_TOKEN` in the environment                                |
+The person enters a key where the agent keeps its secrets. Never ask for it in the chat, print it or commit it.
 
-Without the hook's settings the plugin stays silent, and the tools still work.
+## Listen
+
+After the first use of an artifact tool, the hook tells the session which `consumerId` and `notify` to pass and asks it to call `artifact_listen`. The hook reads the address and the key from the result, so return the result whole, also from code that runs behind a portal. The key reads and acknowledges one inbox and nothing else, and it ends after 30 days. The hook then asks again.
+
+Antigravity does not show results of tools to hooks. Read `artifact_inbox` there at the start of a turn.
 
 ## Names
 
-The hook tells each session which `consumerId` and `notify` to pass. In a claude.ai project the names are the project's id and the thread's id. When a project moves to another account and gets a new id, the first id stays in use: the hook reads it from `/mnt/project-files/.claude-project-expander/home.json`, or from the environment variable `ARTIFACT_SHARE_PROJECT`, which wins. Outside a project the session's own id is the name.
+In a claude.ai project the names are the project's id and the thread's id. When a project moves to another account and gets a new id, the first id stays in use: the hook reads it from `/mnt/project-files/.claude-project-expander/home.json`, or from the environment variable `ARTIFACT_SHARE_PROJECT`, which wins. Outside a project the session's own id is the name.
 
 ## Completion
 
-- `artifact_search` without arguments returns a list.
-- The first prompt of a new session shows a line that starts with `artifact-share:`.
-- A comment that the person sends to the AI on a page appears in the session at the next prompt.
+- `artifact_search` without arguments returns a list, followed by a line that starts with `artifact-share:`.
+- After `artifact_listen`, a comment on a page of this session appears at the next prompt.

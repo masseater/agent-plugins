@@ -96,6 +96,16 @@ export const PollInboxOutput = Schema.Struct({
 export const AckInboxInput = Schema.Struct({ consumerId: Address, throughSeq: Schema.Finite });
 
 /**
+ * @hime5 artifact-host.contract.inbox.listen-input
+ * @stability experimental
+ */
+export const ListenInput = Schema.Struct({
+  consumerId: Address,
+  notify: Schema.optionalKey(Address),
+  slugs: Schema.Array(ArtifactSlug).pipe(Schema.optionalKey),
+});
+
+/**
  * @hime5 artifact-host.contract.inbox.unread-input
  * @stability experimental
  */

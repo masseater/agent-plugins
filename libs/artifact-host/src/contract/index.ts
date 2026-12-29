@@ -29,6 +29,7 @@ export {
 export {
   AckInboxInput,
   HandOverInput,
+  ListenInput,
   InboxEvent,
   InboxEventPayload,
   PollInboxInput,

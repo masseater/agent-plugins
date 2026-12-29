@@ -52,7 +52,7 @@ type MintedUrl = Pick<BlobGrant, "method" | "transferUrl"> & Readonly<{ artifact
 /** @hime5 artifact-host.transfer.mint.blob-ttl */
 const BLOB_TTL = Duration.minutes(BLOB_MINUTES);
 
-const expiryOf = (ttl: Duration.Duration): Effect.Effect<string> =>
+export const expiryOf = (ttl: Duration.Duration): Effect.Effect<string> =>
   DateTime.now.pipe(Effect.map(DateTime.addDuration(ttl)), Effect.map(DateTime.formatIso));
 
 /** @hime5 artifact-host.transfer.mint.unnamed */

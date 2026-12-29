@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Schema, pipe } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 
-import type { HostSettings } from "./settings.ts";
+import type { HostListening } from "./listening.ts";
 
 /** @hime5 artifact-share.hooks.lib.inbox.limit */
 const LIMIT = 20;
@@ -42,37 +42,33 @@ const Polled = Schema.Struct({
 const Claimed = Schema.Struct({ claimedSeqs: Schema.Array(Schema.Finite) });
 
 const asked = Effect.fn(function* asked(
-  { url, token }: HostSettings,
+  { url, key }: HostListening,
   path: string,
-  body: Readonly<Record<string, number | string>>,
+  body: Readonly<Record<string, number>>,
 ) {
   const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
   const request = HttpClientRequest.post(new URL(path, url)).pipe(
-    HttpClientRequest.bearerToken(token),
+    HttpClientRequest.bearerToken(key),
     HttpClientRequest.bodyJsonUnsafe(body),
   );
   return yield* client.execute(request);
 });
 
 /** @internal */
-export const unreadEvents = Effect.fn(function* unreadEvents(
-  host: HostSettings,
-  consumerId: string,
-) {
-  const response = yield* asked(host, "/api/inbox/poll", { consumerId, limit: LIMIT });
+export const unreadEvents = Effect.fn(function* unreadEvents(host: HostListening) {
+  const response = yield* asked(host, "/api/inbox/poll", { limit: LIMIT });
   return yield* HttpClientResponse.schemaBodyJson(Polled)(response);
 });
 
 /** @internal */
 export const claimEvents = Effect.fn(function* claimEvents(
-  host: HostSettings,
-  consumerId: string,
+  host: HostListening,
   { events, latestSeq }: typeof Polled.Type,
 ) {
   if (Arr.isReadonlyArrayEmpty(events)) {
     return [];
   }
-  const response = yield* asked(host, "/api/inbox/ack", { consumerId, throughSeq: latestSeq });
+  const response = yield* asked(host, "/api/inbox/ack", { throughSeq: latestSeq });
   const { claimedSeqs } = yield* HttpClientResponse.schemaBodyJson(Claimed)(response);
   return pipe(
     events,

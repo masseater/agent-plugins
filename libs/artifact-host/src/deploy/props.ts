@@ -14,6 +14,8 @@ export type SignIn = Readonly<{
   teamDomain: Input<string>;
   audience?: Input<string>;
   identityProviders?: readonly Input<string>[];
+  agentAudience?: Input<string>;
+  agentCallbacks?: readonly string[];
 }>;
 
 /**

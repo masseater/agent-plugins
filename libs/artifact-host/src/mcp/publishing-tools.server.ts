@@ -33,7 +33,9 @@ const changePolicy = (input: typeof SetPolicyInput.Type, actor: Actor): Publishi
   Effect.gen(function* change() {
     const owns = yield* isOwner(actor);
     if (!owns) {
-      return yield* refused("Only the owner token can change who sees an artifact or delete it.");
+      return yield* refused(
+        "Only the owner can change who sees an artifact or delete it. The owner does both on its page.",
+      );
     }
     return yield* setPolicy(input);
   });

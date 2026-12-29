@@ -1,32 +1,42 @@
 import { addContext, defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Duration, Effect, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Duration, Effect, Option } from "effect";
+import type { HttpClientError } from "effect/http";
 
 import {
+  calls,
   claimEvents,
   hasBlocking,
-  hostSettings,
   introduce,
-  namesOf,
+  introduceAgain,
+  listeningIn,
+  listeningOf,
   noticeOf,
+  rememberListening,
   rememberPlace,
   sessions,
+  stopListening,
   unreadEvents,
 } from "./lib/index.ts";
-import type { HostSettings, InboxEvent } from "./lib/index.ts";
+import type { HostListening, InboxEvent } from "./lib/index.ts";
 
 /** @hime5 artifact-share.hooks.inbox-notify.time-limit */
 const TIME_LIMIT = Duration.fromInputUnsafe("2 seconds");
 
+/** @hime5 artifact-share.hooks.inbox-notify.unauthorized */
+const UNAUTHORIZED = 401;
+
+/** @hime5 artifact-share.hooks.inbox-notify.artifact-tools */
+const ARTIFACT_TOOLS = { matcher: "mcp__.*(?:artifact_[a-z_]+|codemode_execute)$" };
+
 const newsFor = Effect.fn(function* newsFor(
-  host: HostSettings,
-  consumerId: string,
+  host: HostListening,
   matters: (events: readonly InboxEvent[]) => boolean,
 ) {
-  const unread = yield* unreadEvents(host, consumerId);
+  const unread = yield* unreadEvents(host);
   if (!matters(unread.events)) {
     return Option.none<string>();
   }
-  const claimed = yield* claimEvents(host, consumerId, unread);
+  const claimed = yield* claimEvents(host, unread);
   if (!matters(claimed)) {
     return Option.none<string>();
   }
@@ -34,28 +44,25 @@ const newsFor = Effect.fn(function* newsFor(
   return Option.some(notice);
 });
 
-const quietly = <Value, Failure, Requirements>(
-  work: Effect.Effect<Option.Option<Value>, Failure, Requirements>,
-): Effect.Effect<Option.Option<Value>, never, Requirements> =>
-  work.pipe(
+const isKeyRefused = ({ response }: HttpClientError.HttpClientError): boolean =>
+  Option.fromUndefinedOr(response).pipe(Option.exists(({ status }) => status === UNAUTHORIZED));
+
+const news = Effect.fn(function* news(
+  session: string,
+  matters: (events: readonly InboxEvent[]) => boolean,
+) {
+  const listening = yield* listeningOf(session);
+  if (Option.isNone(listening)) {
+    return Option.none<string>();
+  }
+  return yield* newsFor(listening.value, matters).pipe(
+    Effect.tapErrorTag("HttpClientError", (failure) =>
+      stopListening(session).pipe(Effect.when(Effect.sync(() => isKeyRefused(failure)))),
+    ),
     Effect.timeout(TIME_LIMIT),
     Effect.tapError((failure) => Effect.logDebug(`artifact-share: ${String(failure)}`)),
-    Effect.orElseSucceed(() => Option.none()),
+    Effect.orElseSucceed(() => Option.none<string>()),
   );
-
-const prompted = Effect.fn(function* prompted(
-  host: HostSettings,
-  { session_id: session, prompt }: Readonly<{ session_id: string; prompt: string }>,
-) {
-  yield* rememberPlace(session, prompt);
-  const names = yield* namesOf(session);
-  const introduction = yield* introduce(session, names, false);
-  const news = yield* quietly(newsFor(host, names.consumerId, Arr.isReadonlyArrayNonEmpty));
-  const text = pipe([introduction, news], Arr.getSomes, Arr.join("\n\n"));
-  if (Str.isEmpty(text)) {
-    return {};
-  }
-  return addContext("UserPromptSubmit", text);
 });
 
 type Input = Parameters<
@@ -63,43 +70,64 @@ type Input = Parameters<
     typeof defineHook<{
       SessionStart: Readonly<{ matcher?: string }>;
       UserPromptSubmit: Readonly<{ matcher?: string }>;
+      PostToolUse: Readonly<{ matcher: string }>;
       Stop: Readonly<{ matcher?: string }>;
     }>
   >["run"]
 >[0];
 
-const compacted = Effect.fn(function* compacted(session: string) {
-  const names = yield* namesOf(session);
-  const introduction = yield* introduce(session, names, true);
-  return Option.match(introduction, {
-    onNone: () => ({}),
-    onSome: (text) => addContext("SessionStart", text),
-  });
+type On<Name extends Input["hook_event_name"]> = Extract<
+  Input,
+  Readonly<{ hook_event_name: Name }>
+>;
+
+const told = (
+  event: "PostToolUse" | "SessionStart" | "UserPromptSubmit",
+  text: Option.Option<string>,
+): ReturnType<typeof addContext> | Readonly<Record<string, never>> =>
+  Option.match(text, { onNone: () => ({}), onSome: (words) => addContext(event, words) });
+
+const used = Effect.fn(function* used(input: On<"PostToolUse">) {
+  const { session_id: session, tool_name: tool, tool_input: given } = input;
+  if (calls(tool, given, "artifact_listen")) {
+    const listening = listeningIn(input.tool_response);
+    if (Option.isSome(listening)) {
+      yield* rememberListening(session, listening.value);
+    }
+    return Option.none<string>();
+  }
+  if (!calls(tool, given, "artifact_")) {
+    return Option.none<string>();
+  }
+  return yield* introduce(session);
 });
 
-const stopping = Effect.fn(function* stopping(
-  host: HostSettings,
-  input: Readonly<{ session_id: string; stop_hook_active: boolean }>,
-) {
+const stopping = Effect.fn(function* stopping(input: On<"Stop">) {
   if (input.stop_hook_active) {
     return {};
   }
-  const { consumerId } = yield* namesOf(input.session_id);
-  const news = yield* quietly(newsFor(host, consumerId, hasBlocking));
-  return Option.match(news, {
+  const feedback = yield* news(input.session_id, hasBlocking);
+  return Option.match(feedback, {
     onNone: () => ({}),
     onSome: (reason) => ({ decision: "block" as const, reason }),
   });
 });
 
-const answered = Effect.fn(function* answered(host: HostSettings, input: Input) {
+const answered = Effect.fn(function* answered(input: Input) {
+  const { session_id: session } = input;
   if (input.hook_event_name === "Stop") {
-    return yield* stopping(host, input);
+    return yield* stopping(input);
+  }
+  if (input.hook_event_name === "PostToolUse") {
+    return yield* used(input).pipe(Effect.map((text) => told("PostToolUse", text)));
   }
   if (input.hook_event_name === "SessionStart") {
-    return yield* compacted(input.session_id);
+    return yield* introduceAgain(session).pipe(Effect.map((text) => told("SessionStart", text)));
   }
-  return yield* prompted(host, input);
+  yield* rememberPlace(session, input.prompt);
+  return yield* news(session, Arr.isReadonlyArrayNonEmpty).pipe(
+    Effect.map((text) => told("UserPromptSubmit", text)),
+  );
 });
 
 /**
@@ -110,15 +138,14 @@ export const inboxNotify = defineHook({
   entry: import.meta.url,
   command: ["hooks/generated/inbox-notify.js"],
   node: ["--use-env-proxy"],
-  on: { SessionStart: { matcher: "compact" }, UserPromptSubmit: {}, Stop: {} },
+  on: {
+    SessionStart: { matcher: "compact" },
+    UserPromptSubmit: {},
+    PostToolUse: ARTIFACT_TOOLS,
+    Stop: {},
+  },
   run: (input) =>
-    hostSettings().pipe(
-      Effect.flatMap(
-        Option.match({
-          onNone: () => Effect.succeed({}),
-          onSome: (host) => answered(host, input),
-        }),
-      ),
+    answered(input).pipe(
       Effect.tapError((failure) => Effect.logError(`artifact-share: ${String(failure)}`)),
       Effect.orElseSucceed(() => ({})),
     ),

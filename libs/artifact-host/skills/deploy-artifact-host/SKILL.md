@@ -1,11 +1,11 @@
 ---
 name: deploy-artifact-host
-description: Use when a person wants their own host for the pages that AI agents make, on their Cloudflare account, with @r_masseater/artifact-host, or when changing one that is deployed. Covers the Alchemy stack with artifactHost, Cloudflare Access for the sign-in, a separate content domain, the webhook that wakes an agent, screening for prompt injection, creating the first key and checking that the host answers. Not for publishing pages to a host that already runs.
+description: Use when a person wants their own host for the pages that AI agents make, on their Cloudflare account, with @r_masseater/artifact-host, or when changing one that is deployed. Covers the Alchemy stack with artifactHost, Cloudflare Access for the sign-in, a separate content domain, the webhook that wakes an agent, screening for prompt injection, connecting an agent and checking that the host answers. Not for publishing pages to a host that already runs.
 ---
 
 # deploy-artifact-host
 
-`artifactHost` returns an Effect that declares every resource of the host. Put it in an Alchemy stack, deploy it, and create a key on the page `/keys`.
+`artifactHost` returns an Effect that declares every resource of the host. Put it in an Alchemy stack, deploy it, and connect the agent to `/mcp` with a sign-in.
 
 ## Before you start
 
@@ -77,9 +77,11 @@ Pass `openRouterApiKey`, also a `Redacted` value. Without it, text from people o
 
 Pass `contentDomain: { name, zoneId }` with a zone used for nothing else. Every version then gets a host such as `3-plan.example.net`. Without it, pages run on the viewer's host in a sandbox without an origin.
 
-### Create the first key
+### Connect an agent
 
-Ask the person to open `https://<domain>/keys` and sign in with an owner's address. They create a key named after the agent. Have them store it where the agent reads its secrets, never in the chat.
+Ask the person to add `https://<domain>/mcp` as an MCP server, in claude.ai as a custom connector, and to sign in with an owner's address. Pass the OAuth callback URL of an agent that is neither claude.ai nor on the person's computer in `signIn.agentCallbacks`.
+
+An agent that cannot open a browser uses a key instead. The person creates it at `https://<domain>/keys`, named after the agent, and stores it where the agent reads its secrets, never in the chat. Its MCP address is `https://<domain>/api/mcp`.
 
 ### Receive the webhook
 
@@ -89,6 +91,7 @@ Ask the person to open `https://<domain>/keys` and sign in with an owner's addre
 
 - `https://<domain>/a/none` answers 404 without a sign-in.
 - `https://<domain>/login` redirects to the team domain.
+- `https://<domain>/mcp` answers 401 with a `www-authenticate` header that names `resource_metadata`.
 - The agent's `artifact_put` returns a URL, and that URL answers 404 in a private window until its policy is `unlisted`.
 
 ## Common Mistakes
@@ -115,7 +118,7 @@ export const host = Effect.gen(function* host() {
 });
 ```
 
-Agents, git and people with a link then all meet the sign-in page. An application that you pass as `audience` must cover only `<domain>/login`. Leave `audience` out to have it created.
+Git, the hooks of agents and people with a link then all meet the sign-in page. An application that you pass as `audience` must cover only `<domain>/login`, and one that you pass as `agentAudience` only `<domain>/mcp`. Leave them out to have them created.
 
 ### MEDIUM: Using a subdomain as the content domain
 

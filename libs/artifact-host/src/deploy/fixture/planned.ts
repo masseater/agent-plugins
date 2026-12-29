@@ -33,6 +33,19 @@ const SignIn = Schema.Struct({
   destinations: Schema.Array(Schema.Struct({ uri: Schema.String })),
 });
 
+/** @hime5 artifact-host.deploy.fixture.planned.registration */
+const Registration = Schema.Struct({ allowedUris: Schema.Array(Schema.String) });
+
+/** @hime5 artifact-host.deploy.fixture.planned.agent-sign-in */
+const AgentSignIn = Schema.Struct({
+  domain: Schema.String,
+  policies: Schema.Array(Schema.Struct({ include: Schema.Unknown })),
+  oauthConfiguration: Schema.Struct({
+    enabled: Schema.Boolean,
+    dynamicClientRegistration: Registration,
+  }),
+});
+
 /** @hime5 artifact-host.deploy.fixture.planned.covering */
 const Covering = Schema.Struct({ type: Schema.Literal("self_hosted"), domain: Schema.String });
 
@@ -42,6 +55,7 @@ const Declared = Schema.Struct({
   ArtifactHostData: Database,
   ArtifactHostViewerState: Database,
   ArtifactHostSignIn: SignIn,
+  ArtifactHostAgentSignIn: AgentSignIn,
 });
 
 const planOf = Effect.fn(function* planOf(declare: ReturnType<typeof artifactHost>) {

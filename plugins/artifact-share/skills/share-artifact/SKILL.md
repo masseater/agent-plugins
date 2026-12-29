@@ -11,7 +11,7 @@ The page stays at one URL. Keep its slug for every update, so that links, commen
 
 - Search with `artifact_search` for a page on the same subject, and update it instead of making a second one.
 - Read `artifact_guide` once in a session before writing a page that keeps state or asks a question.
-- Pass the `consumerId` and `notify` that the line `artifact-share: …` in the session names. Without them no answer comes back. If the line is missing, run <skill:artifact-share#connect-host>.
+- After the first artifact tool, a line `artifact-share: …` names the `consumerId` and `notify` of the session. Call `artifact_listen` as it says and pass the names from then on. Without them no answer comes back. If the tools or the line are missing, follow <skill:artifact-share#connect-host>.
 - Pass `project` with the project's name or id, so that other sessions find the page.
 
 ## Choose how to send it
@@ -55,4 +55,4 @@ The hook shows new events at each prompt, and continues a turn that was about to
 
 ## Who can see the page
 
-A new page is private to the owner. An `agent` key cannot share or delete it: ask the owner to change it on the page itself. Do not put keys, private addresses or other people's personal data on a page that will be shared by link.
+A new page is private to the owner. You cannot share or delete it: ask the owner to do that on the page itself. Do not put keys, private addresses or other people's personal data on a page that will be shared by link.
