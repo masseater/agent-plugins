@@ -1,6 +1,6 @@
 ---
 name: lessons-pnpm
-description: pnpm-workspace.yaml の Cargo 連携や configDependencies を設定するとき、Cargo のパス依存を node_modules の中へ向けるとき、Rust クレート同梱のパッケージを扱うとき、新規クローンで初回インストールするときに読む。
+description: pnpm-workspace.yaml の Cargo 連携や configDependencies を設定するとき、Cargo のパス依存を node_modules の中へ向けるとき、Rust クレート同梱のパッケージを扱うとき、新規クローンで初回インストールするとき、公開した直後の版を入れようとして見つからないと言われたときに読む。
 ---
 
 # lessons-pnpm
@@ -13,3 +13,12 @@ description: pnpm-workspace.yaml の Cargo 連携や configDependencies を設�
 | 原因       | `cargo.enabled: true` の pnpm 12 は、npm パッケージを展開する前に Cargo ワークスペースを読み込み、ワークスペース外のパス依存まで解決しようとする。`Cargo.lock` があっても同じ。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 避け方     | クレートを同梱した npm パッケージを `pnpm-workspace.yaml` の `configDependencies` にも登録し、パス依存を `node_modules/.pnpm-config/<パッケージ>/...` へ向ける。pnpm は `configDependencies` を Cargo より先に展開する。`configDependencies` は `dependencies` を持つパッケージを入れられないため、peer 依存のみのパッケージに限る。版は `catalog` の側に YAML のアンカーを付けて `&desktop-shell 0.14.2` と書き、`configDependencies` からは `*desktop-shell` で指す。`configDependencies` は `catalog:` を受け付けず、Renovate も読まないので、版を 2 か所に書くとクレートだけが古い版に残る。`pnpm update` は `*desktop-shell` を版の数字へ書き戻すので、流したあとに直す。`cargo.enabled: false` にすると msch の `cargo-outside-pnpm` に弾かれ、pnpm も `.pnpm/rust` を作らない。 |
 | 根拠       | https://github.com/pnpm/pnpm/blob/main/pnpm/docs/cargo.md の「What an install does」、https://github.com/pnpm/pnpm/blob/main/pnpm/docs/config-dependencies.md 、https://github.com/renovatebot/renovate/blob/main/lib/modules/manager/npm/schema.ts の `PnpmWorkspaceFile`、https://github.com/masseater/fushi/pull/33、手元での再現（node_modules を消して `vp install`）                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+## 公開した直後の版は、`curl` では中継サーバーに見えても、pnpm では `ERR_PNPM_NO_MATCHING_VERSION` になる
+
+| 項目       | 内容                                                                                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | npm に出た 2 分後に版を上げると、`npm view` と `npm.flatt.tech` への `curl` は新しい版を返すのに、`vp install` は約 10 分のあいだ古い版が最新だと言い続けた。pnpm のキャッシュを消しても変わらなかった。 |
+| 原因       | 中継サーバーは `Accept` ヘッダーごとに別の応答を覚えている。pnpm の `Accept` に対する応答だけが古いまま返っていた。                                                                                      |
+| 避け方     | 登録先を替えたりキャッシュを消したりせずに待つ。届いたかは `curl -H 'Accept: application/vnd.npm.install-v1+json; q=1.0, application/json; q=0.8, */*'` に新しい版があるかで確かめる。                   |
+| 根拠       | `@r_masseater/msch` 0.216.4 と `@r_masseater/plover` 0.11.1 で起きた。同じ URL の `etag` が `Accept` によって違った。                                                                                    |
