@@ -1,31 +1,22 @@
 {
-  "hooks/generated/push-guard": {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^(\\x72un_command)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ./hooks/generated/push-guard.js"
-          }
-        ]
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/push-guard.js"]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "^(call_mcp_tool|mcp_.*)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ./hooks/generated/push-guard.js"
-          }
-        ]
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/push-guard.js"]
       }
     ],
-    "PreInvocation": [
+    "UserPromptSubmit": [
       {
-        "type": "command",
-        "command": "node ./hooks/generated/push-guard.js"
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/push-guard.js"]
       }
     ]
   }

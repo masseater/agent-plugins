@@ -6,6 +6,7 @@ import {
   existing,
   readText,
   preToolTeacher,
+  withTranscript,
   toolFields,
   THRESHOLD,
   systemOne,
@@ -86,7 +87,7 @@ const changed = Effect.fn(function* changed(toolName: string, fields: Fields) {
 export const configRelax = preToolTeacher(
   "config-relax",
   { entry: import.meta.url, matcher: String.raw`^(Write|Edit)$` },
-  ({ input, jev }) =>
+  withTranscript(({ input, jev }) =>
     Effect.gen(function* configRelaxRun() {
       const change = yield* changed(input.tool_name, toolFields(input));
       if (Option.isNone(change)) {
@@ -102,6 +103,7 @@ export const configRelax = preToolTeacher(
         `${path} の変更で設定や検査ルール、制限を無効化または緩和しています。ユーザーから緩和を指示されていない限り設定は変えず、検出された原因の側を直してください。`,
       );
     }),
+  ),
 );
 
 if (import.meta.main) {

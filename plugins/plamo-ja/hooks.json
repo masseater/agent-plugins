@@ -1,36 +1,22 @@
 {
-  "hooks/session-start": {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
     "SessionStart": [
       {
-        "type": "command",
-        "command": "sh ./hooks/install-deps.sh session-start.ts",
-        "timeout": 120
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh", "session-start.ts"]
       }
-    ]
-  },
-  "hooks/translate-tool-input": {
+    ],
     "PreToolUse": [
       {
-        "matcher": "^(\\x61sk_question|call_mcp_tool|\\x6dcp_hearthbot_post_message|\\x6dcp_hearthbot_edit_message|\\x6dcp_hearthbot_update_progress_checklist)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh ./hooks/install-deps.sh translate-tool-input.ts"
-          }
-        ]
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh", "translate-tool-input.ts"]
       }
-    ]
-  },
-  "hooks/record-tool-input": {
+    ],
     "PostToolUse": [
       {
-        "matcher": "^(\\x61sk_question|call_mcp_tool|\\x6dcp_hearthbot_post_message|\\x6dcp_hearthbot_edit_message|\\x6dcp_hearthbot_update_progress_checklist)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh ./hooks/install-deps.sh record-tool-input.ts"
-          }
-        ]
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh", "record-tool-input.ts"]
       }
     ]
   }

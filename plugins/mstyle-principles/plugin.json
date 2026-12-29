@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "mstyle-principles",
   "description": "masseater の原則と、ディレクトリごとの PRINCIPLE.md。持ち主が /do-principle で始めたセッションの外では、どちらも変えられない",
   "author": {

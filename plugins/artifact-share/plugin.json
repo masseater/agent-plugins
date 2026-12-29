@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "artifact-share",
   "description": "Shares the pages an agent makes at fixed URLs on your own artifact host, and brings the comments, answers and approvals of people back into the session.",
   "author": {

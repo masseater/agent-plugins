@@ -28,8 +28,6 @@ The person enters a key where the agent keeps its secrets. Never ask for it in t
 
 After the first use of an artifact tool, the hook tells the session which `consumerId` and `notify` to pass and asks it to call `artifact_listen`. The hook reads the address and the key from the result, so return the result whole, also from code that runs behind a portal. The key reads and acknowledges one inbox and nothing else, and it ends after 30 days. The hook then asks again.
 
-Antigravity does not show results of tools to hooks. Read `artifact_inbox` there at the start of a turn.
-
 ## Names
 
 In a claude.ai project the names are the project's id and the thread's id. When a project moves to another account and gets a new id, the first id stays in use: the hook reads it from `/mnt/project-files/.cpe-claude-project-expander/home.json`, or from the environment variable `ARTIFACT_SHARE_PROJECT`, which wins. Outside a project the session's own id is the name.

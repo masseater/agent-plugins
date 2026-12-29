@@ -3,6 +3,7 @@ import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import {
   stopTeacher,
+  withTranscript,
   systemOne,
   hitOf,
   pendingOf,
@@ -28,30 +29,34 @@ const reportIn = (input: StopUse): Option.Option<string> =>
  * @hime5 cc-jev-teacher.hooks-stop-report-check.stop-report-check
  * @internal
  */
-export const stopReportCheck = stopTeacher("stop-report-check", import.meta.url, ({ input, jev }) =>
-  Effect.gen(function* stopReportCheckRun() {
-    const report = reportIn(input);
-    if (Option.isNone(report)) {
-      return Option.none<string>();
-    }
-    const entries = yield* entriesOf(input.transcript_path);
-    const state = {
-      instruction: instructionOf(entries),
-      report: report.value,
-      tool_calls: toolCallsOf(toolUsesOf(entries)),
-    };
-    const { answers } = yield* systemOne(jev, state, reportQuestions);
-    const hit = hitOf(answers);
-    const given = stopFeedbackOf(entries);
-    return reportOf(
-      pipe(
-        reportChecks,
-        Arr.filter((check) => pendingOf(check, given) && check.failed(hit)),
-        Arr.map((check) => `- ${check.reason}`),
-      ),
-      "",
-    );
-  }),
+export const stopReportCheck = stopTeacher(
+  "stop-report-check",
+  import.meta.url,
+  withTranscript(({ input, jev }) =>
+    Effect.gen(function* stopReportCheckRun() {
+      const report = reportIn(input);
+      if (Option.isNone(report)) {
+        return Option.none<string>();
+      }
+      const entries = yield* entriesOf(input.transcript_path);
+      const state = {
+        instruction: instructionOf(entries),
+        report: report.value,
+        tool_calls: toolCallsOf(toolUsesOf(entries)),
+      };
+      const { answers } = yield* systemOne(jev, state, reportQuestions);
+      const hit = hitOf(answers);
+      const given = stopFeedbackOf(entries);
+      return reportOf(
+        pipe(
+          reportChecks,
+          Arr.filter((check) => pendingOf(check, given) && check.failed(hit)),
+          Arr.map((check) => `- ${check.reason}`),
+        ),
+        "",
+      );
+    }),
+  ),
 );
 
 if (import.meta.main) {

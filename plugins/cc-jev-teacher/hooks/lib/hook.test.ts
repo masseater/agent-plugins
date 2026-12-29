@@ -3,7 +3,7 @@ import { expect, layer } from "@effect/vitest";
 import { ConfigProvider, Effect } from "effect";
 import type { Layer } from "effect";
 
-import { preToolTeacher, stopTeacher } from "./hook.ts";
+import { preToolTeacher, stopTeacher, withTranscript } from "./hook.ts";
 
 /** @hime5 cc-jev-teacher.test.hook.input */
 const INPUT = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };
@@ -15,6 +15,13 @@ const pre = preToolTeacher("pre", { entry: import.meta.url, matcher: "^Bash$" },
 
 /** @hime5 cc-jev-teacher.test.hook.stop */
 const stop = stopTeacher("stop", import.meta.url, () => Effect.succeedSome("Review the change."));
+
+/** @hime5 cc-jev-teacher.test.hook.reader */
+const reader = stopTeacher(
+  "reader",
+  import.meta.url,
+  withTranscript(() => Effect.succeedSome("Review the session.")),
+);
 
 /** @hime5 cc-jev-teacher.test.hook.denied */
 const denied = pre.run({
@@ -59,5 +66,16 @@ layer(nodeServices)("a teacher", (it) => {
 
       expect(answer).toStrictEqual({});
     }).pipe(Effect.provide([withKey("")])),
+  );
+
+  it.effect("leaves out a check that reads the session when the client gives no transcript", () =>
+    Effect.gen(function* withoutTranscript() {
+      const stopping = { ...INPUT, hook_event_name: "Stop", stop_hook_active: false } as const;
+      const told = yield* reader.run(stopping);
+      const untold = yield* reader.run({ ...stopping, transcript_path: "" });
+
+      expect(told).toStrictEqual({ decision: "block", reason: "Review the session." });
+      expect(untold).toStrictEqual({});
+    }).pipe(Effect.provide([withKey("key")])),
   );
 });

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "lessons",
   "description": "作業中に AI が見つけた落とし穴と経緯の置き場。AI が自分で書き足し、レビューを待たずに main へ入れる",
   "author": {

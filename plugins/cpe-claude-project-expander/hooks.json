@@ -1,50 +1,36 @@
 {
-  "hooks/install-deps": {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
     "SessionStart": [
       {
-        "type": "command",
-        "command": "sh ./hooks/install-deps.sh",
-        "timeout": 120
-      }
-    ]
-  },
-  "hooks/generated/session": {
-    "SessionStart": [
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh"]
+      },
       {
-        "type": "command",
-        "command": "node ./hooks/generated/session.js"
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/session.js"]
       }
     ],
-    "PreInvocation": [
+    "UserPromptSubmit": [
       {
-        "type": "command",
-        "command": "node ./hooks/generated/session.js"
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/session.js"]
       }
     ],
     "Stop": [
       {
-        "type": "command",
-        "command": "node ./hooks/generated/session.js"
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/session.js"]
+      },
+      {
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh", "publish.ts"]
       }
-    ]
-  },
-  "hooks/generated/record": {
+    ],
     "PostToolUse": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ./hooks/generated/record.js"
-          }
-        ]
-      }
-    ]
-  },
-  "hooks/publish": {
-    "Stop": [
-      {
-        "type": "command",
-        "command": "sh ./hooks/install-deps.sh publish.ts"
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/record.js"]
       }
     ]
   }
