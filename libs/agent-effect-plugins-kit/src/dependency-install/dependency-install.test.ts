@@ -64,7 +64,7 @@ const textAt = (files: DependencyInstall["files"], wanted: string): string =>
 /** @hime5 agent-effect-plugins-kit.test.dependency-install.installer-calls */
 const INSTALLER_CALLS = {
   "hooks/hooks.json": `"\${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh", "guard.ts"`,
-  "hooks.json": "sh ./hooks/install-deps.sh guard.ts",
+  "hooks.json": `"\${PLUGIN_ROOT}/hooks/install-deps.sh", "guard.ts"`,
 };
 
 const startsThroughTheInstaller = (files: DependencyInstall["files"]): boolean =>
