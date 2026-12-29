@@ -1,7 +1,7 @@
 import { D as tap, S as run$1, h as make, i as decodeText$1, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { $i as flatten, Aa as fail, Ao as max, B as forEach, Ba as try_, Bt as sync, Ca as tailNonEmpty, Co as String$2, Ea as zip, Et as retry, F as flatMap$2, Fa as isSuccess, G as fromOption, Hi as dedupe, Ji as filter$1, Lt as succeed$1, M as filter$2, Ma as getSuccess, N as filterOrFail, Ns as equals, Nt as scoped, P as findFirst$1, Pa as isResult, Qi as flatMap$1, Qs as pipe, R as fn, Rt as succeedNone, Sa as sortBy, So as Number$1, Ss as isTagged$1, Ta as takeWhile, Ui as dedupeWith, Ut as tapError, Vi as contains, Wi as difference, Wt as timeout, Yi as findFirst, Ys as identity, _o as none, _s as isObject, _t as orElseSucceed, aa as isArray, ao as flatMap, b as catchTag, ba as some$1, bo as toArray, bs as isReadonlyObject, c as andThen, ca as isReadonlyArrayEmpty, co as fromUndefinedOr, cs as isBoolean, d as asSome, da as last, do as isNone, ea as fromIterable, en as void_, eo as all, fo as isSome, go as match$1, gt as orDie, ho as map, ht as option, io as firstSomeOf, js as pipeArguments, k as fail$1, ki as fromInputUnsafe, ko as mapInput, la as isReadonlyArrayNonEmpty, ln as exponential, lo as getOrElse, na as groupBy, no as exists, nt as map$2, oo as flatMapNullishOr, pa as map$1, pn as jittered, po as liftPredicate, ps as isNotUndefined, q as gen, qi as ensure, qs as dual, ra as head, ro as filter, s as all$1, ss as hasProperty, ta as getSomes, to as contains$1, ts as formatJson, ua as join, v as catchIf, vo as orElse$2, wa as takeRight, wo as flip, xo as zipWith, xs as isString, yo as some, yt as provide, za as succeed } from "./PlatformError.js";
-import { $ as decodeUnknownOption, A as Boolean, B as NullOr, Bt as values, Dt as trimStart, E as withDefault, Et as trimEnd, F as Finite, Ft as keys, G as TaggedError, H as String$3, I as Int, K as TaggedStruct, L as Literal, Lt as map$3, Mt as fromEntries, Nt as get, Pt as isEmptyReadonlyRecord, Q as decodeUnknownEffect, R as Literals, Rt as size, Tt as trim, V as Record, W as Struct, X as Unknown, Y as Union, Z as decodeEffect, _t as replace, bt as split, dt as endsWith, et as encodeEffect, ft as includes, gt as repeat, ht as isNonEmpty, i as SqlClient, jt as filter$3, k as ArraySchema, lt as get$1, mt as isEmpty, nt as fromJsonString, ot as optionalKey, pt as indexOf, rt as is, t as KeyValueStore, vt as replaceAll, wt as toUpperCase, xt as startsWith, y as String$4, yt as slice, z as NonEmptyString, zt as toEntries } from "./KeyValueStore.js";
-import { A as make$3, M as now, N as subtract, _ as variadic$1, f as make$1, g as isParam, h as argumentKind, j as makeUnsafe, k as formatIso, m as String$5, r as make$2, s as ChildProcessSpawner, x as Stdio } from "./ChildProcess.js";
+import { $i as flatten, $s as pipe, Ao as mapInput, B as forEach, Ba as succeed, Bt as sync, Ca as tailNonEmpty, Co as Number$1, Cs as isTagged$1, Da as zip, Ea as unfold, Et as retry, F as flatMap$2, Fa as isResult, G as fromOption, Hi as dedupe, Ia as isSuccess, Ji as filter$1, Js as dual, Lt as succeed$1, M as filter$2, Ms as pipeArguments, N as filterOrFail, Na as getSuccess, Nt as scoped, P as findFirst$1, Qi as flatMap$1, R as fn, Rt as succeedNone, Sa as sortBy, So as zipWith, Ss as isString, Ta as takeWhile, To as flip, Ui as dedupeWith, Ut as tapError, Va as try_, Vi as contains, Wi as difference, Wt as timeout, Xs as identity, Yi as findFirst, Ys as flow, _o as match$1, _t as orElseSucceed, aa as isArray, ao as firstSomeOf, b as catchTag, ba as some$1, bo as some, c as andThen, ca as isReadonlyArrayEmpty, cs as hasProperty, d as asSome, da as last, ea as fromIterable, en as void_, fo as isNone, go as map, gt as orDie, ht as option, io as filter, ja as fail, jo as max, k as fail$1, ki as fromInputUnsafe, la as isReadonlyArrayNonEmpty, ln as exponential, lo as fromUndefinedOr, ls as isBoolean, mo as liftPredicate, ms as isNotUndefined, na as groupBy, no as contains$1, ns as formatJson, nt as map$2, oo as flatMap, pa as map$1, pn as jittered, po as isSome, q as gen, qi as ensure, ra as head, ro as exists, s as all$1, so as flatMapNullishOr, ta as getSomes, to as all, ua as join, uo as getOrElse, v as catchIf, vo as none, vs as isObject, wa as takeRight, wo as String$2, xo as toArray, xs as isReadonlyObject, yo as orElse$2, yt as provide } from "./PlatformError.js";
+import { $ as decodeUnknownOption, A as Boolean, B as NullOr, Bt as size, Ct as startsWith, Dt as trim, E as withDefault, Et as toUpperCase, F as Finite, Ft as get, G as TaggedError, H as String$3, Ht as values, I as Int, It as isEmptyReadonlyRecord, K as TaggedStruct, L as Literal, Lt as keys, Nt as filter$3, Ot as trimEnd, Pt as fromEntries, Q as decodeUnknownEffect, R as Literals, St as split, V as Record, Vt as toEntries, W as Struct, X as Unknown, Y as Union, Z as decodeEffect, _t as padStart, bt as replaceAll, dt as endsWith, et as encodeEffect, ft as includes, gt as lastIndexOf, ht as isNonEmpty, i as SqlClient, k as ArraySchema, kt as trimStart, lt as get$1, mt as isEmpty, nt as fromJsonString, ot as optionalKey, pt as indexOf, rt as is, t as KeyValueStore, vt as repeat, xt as slice, y as String$4, yt as replace, z as NonEmptyString, zt as map$3 } from "./KeyValueStore.js";
+import { A as make$3, F as increment, M as now, N as subtract, _ as variadic$1, f as make$1, g as isParam, h as argumentKind, j as makeUnsafe, k as formatIso, m as String$5, r as make$2, s as ChildProcessSpawner, x as Stdio } from "./ChildProcess.js";
 import { c as markdownTable, d as textOf$1, f as toJson, l as sha256Of, n as localStore, o as attributeOf, s as isElement, u as stringsIn } from "./local-state-dda0a95d.js";
 import { i as Path } from "./NodePath.js";
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
@@ -986,7 +986,7 @@ const claudeInputsOf = (input) => pipe(FIELDS$1[input.hook_event_name](input), m
 const explained = (reason) => pipe(nonEmpty(reason), getOrElse(() => UNEXPLAINED));
 const explainedBy = (output) => explained(some(reasonOf(output)));
 const added = (text) => ({ additional_context: text });
-const joined = (texts) => pipe(liftPredicate(texts, isReadonlyArrayNonEmpty), map(join(CONTEXT_SEPARATOR)), map(added));
+const joined$1 = (texts) => pipe(liftPredicate(texts, isReadonlyArrayNonEmpty), map(join(CONTEXT_SEPARATOR)), map(added));
 const contextAnswer$1 = (output) => map(contextOf(output), added);
 const permissionAnswer = (output) => {
 	const decision = getOrElse(specificField(output, "permissionDecision"), () => "");
@@ -1007,7 +1007,7 @@ const promptAnswer = (output, input) => {
 	return contextAnswer$1(output, input);
 };
 const blockReasonOf = (output) => pipe(liftPredicate(output, ({ decision }) => decision === "block"), map(explainedBy));
-const resultAnswer = (output) => joined(getSomes([contextOf(output), blockReasonOf(output)]));
+const resultAnswer = (output) => joined$1(getSomes([contextOf(output), blockReasonOf(output)]));
 const stopAnswer$1 = (output, input) => pipe(blockReasonOf(output), filter(() => input.continuation_active !== true), map((reason) => ({
 	decision: "continue",
 	reason
@@ -1029,7 +1029,7 @@ const combinedAnswer = (answers) => {
 	const contexts = pipe(given, map$1(contextIn), getSomes);
 	return firstSomeOf([
 		findFirst(given, (output) => "reason" in output),
-		joined(contexts),
+		joined$1(contexts),
 		pipe(liftPredicate(given, ({ length }) => length === answers.length), flatMap(head))
 	]);
 };
@@ -1457,6 +1457,7 @@ const withoutEnvironment = (environment) => (text) => {
 };
 const PROJECT_FILES = "/mnt/project-files";
 const OWN_FOLDER = ".cpe-claude-project-expander";
+const FILES = "files";
 const WAITING_FILE = "waiting-memory.json";
 const FAILURES_FILE = "failures.json";
 const STORAGE_FILE = "storage";
@@ -1534,7 +1535,7 @@ const PUNCTUATION = [
 	":",
 	"."
 ];
-const START$4 = 0;
+const START$5 = 0;
 const compact = (at) => pipe(fromIterable(at), difference(PUNCTUATION), join(""));
 const safeLines = fn(function* safeLines(events) {
 	const environment = yield* sync(() => ({ ...env }));
@@ -1554,7 +1555,7 @@ const waitingIn = fn(function* waitingIn(outbox, thread, name) {
 	return {
 		file,
 		thread,
-		turn: slice(START$4, -6)(name),
+		turn: slice(START$5, -6)(name),
 		text: getOrElse(text, () => "")
 	};
 });
@@ -1599,7 +1600,8 @@ const INDENT = 2;
 const StateSchema = Struct({
 	active: String$3,
 	projects: ArraySchema(String$3),
-	name: String$3
+	name: String$3,
+	copied: optionalKey(String$3)
 });
 const decodeState = decodeUnknownOption(fromJsonString(StateSchema));
 const pretty = (value) => `${formatJson(value, { space: INDENT })}\n`;
@@ -1878,6 +1880,44 @@ const mentionedFiles = fn(function* mentionedFiles(events) {
 	const root = yield* projectFiles;
 	return pipe(events, filter$1(isTool), filter$1(({ failed }) => !failed), flatMap$1(({ input }) => stringsIn(input)), flatMap$1(namesInText(root)), map$1((name) => path.relative(root, path.join(root, name))), filter$1(isNonEmpty), filter$1((name) => !startsWith(PARENT)(name) && !startsWith(".cpe-claude-project-expander")(name)), dedupe);
 });
+const SUFFIX = ".cpe-parts";
+const WHOLE_UNTIL = 0xa00000;
+const PART_SIZE = 4194304;
+const NEWLINE = 10;
+const DIGITS = 4;
+const START$4 = 0;
+const bytesOf = (content) => {
+	if (isString(content)) return new TextEncoder().encode(content);
+	return content;
+};
+const endOfPart = (bytes, start) => {
+	const limit = start + PART_SIZE;
+	if (bytes.length <= limit) return bytes.length;
+	const newline = bytes.lastIndexOf(NEWLINE, limit);
+	if (newline < start) return limit;
+	return increment(newline);
+};
+const cut = (bytes) => unfold(START$4, (start) => {
+	if (start >= bytes.length) return none();
+	const end = endOfPart(bytes, start);
+	return some([bytes.subarray(start, end), end]);
+});
+const partName = (name, order) => `${name}${SUFFIX}/${pipe(String(order), padStart(DIGITS, "0"))}`;
+const stored = ([name, content]) => {
+	const bytes = pipe(content, map(bytesOf));
+	if (!exists(bytes, ({ length }) => length > WHOLE_UNTIL)) return [[name, content]];
+	return pipe(toArray(bytes), flatMap$1(cut), map$1((part, order) => [partName(name, order), some(part)]));
+};
+const wholeName = (name) => pipe(lastIndexOf(`${SUFFIX}/`)(name), match$1({
+	onNone: () => name,
+	onSome: (end) => slice(START$4, end)(name)
+}));
+const splitLarge = fn(function* splitLarge(tree, files) {
+	const known = yield* namesUnder(tree, FILES);
+	const outdated = pipe(known, filter$1((name) => files.has(wholeName(name))), map$1((name) => [name, none()]));
+	return new Map([...outdated, ...pipe(fromIterable(files), flatMap$1(stored))]);
+});
+const wholeFiles = flow(sortBy(String$2), groupBy(wholeName));
 const SKIPPED_FILE = "skipped.json";
 const decodeSkipped = decodeUnknownOption(fromJsonString(Record(String$3, Finite)));
 const isIgnored = (ignored) => (name) => pipe(ignored, some$1((left) => name === left || startsWith(`${left}/`)(name)));
@@ -1891,8 +1931,7 @@ const addSkipped = fn(function* addSkipped(draft, found, ignored = []) {
 	if (!isEmptyReadonlyRecord(found) || size(skipped) !== size(before)) yield* draft.set(SKIPPED_FILE, pretty(skipped));
 	return skipped;
 });
-const FILES$1 = "files";
-const LARGEST$1 = 0xa00000;
+const LARGEST$1 = 0x6400000;
 const CLOCK_DIFFERENCE = { minutes: 1 };
 const NOT_COPIED$1 = [
 	OWN_FOLDER,
@@ -1928,10 +1967,11 @@ const copyFile = fn(function* copyFile(draft, root, name) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
 	const bytes = yield* option(fs.readFile(path.join(root, name)));
-	if (isSome(bytes)) yield* draft.set(`${FILES$1}/${name}`, bytes.value);
+	if (isSome(bytes)) yield* draft.set(`${FILES}/${name}`, bytes.value);
 });
 const removeSaved = fn(function* removeSaved(draft, name) {
-	const files = yield* namesUnder(draft.tree, `${FILES$1}/${name}`);
+	const saved = yield* namesUnder(draft.tree, FILES);
+	const files = pipe(saved, filter$1((file) => isIgnored([`${FILES}/${name}`])(wholeName(file))));
 	yield* forEach(files, (file) => draft.remove(file), {
 		concurrency: 1,
 		discard: true
@@ -1943,11 +1983,19 @@ const removeMissing = fn(function* removeMissing(draft, root, name) {
 	if (yield* fs.exists(path.join(root, name))) return;
 	yield* removeSaved(draft, name);
 });
-const copyAll = fn(function* copyAll(draft, names, { since, ignored }) {
+const sinceOf = (copied) => pipe(copied, flatMap((at) => make$3(at)), map((at) => at.pipe(subtract(CLOCK_DIFFERENCE), formatIso)), getOrElse(() => ""));
+const changedFiles = fn(function* changedFiles(draft, { copied, ignored }) {
 	const root = yield* projectFiles;
-	const found = yield* forEach(names, (name) => filesUnder(root, name, ignored), { concurrency: 4 });
-	const known = yield* namesUnder(draft.tree, FILES$1);
-	const changed = pipe(flatten(found), filter$1(({ name, modified }) => modified >= since || !contains(known, `${FILES$1}/${name}`)), dedupeWith((left, right) => left.name === right.name));
+	const names = yield* namesIn$1(root);
+	const found = yield* forEach(difference(names, NOT_COPIED$1), (name) => filesUnder(root, name, ignored), { concurrency: 4 });
+	const saved = yield* namesUnder(draft.tree, FILES);
+	const known = new Set(pipe(saved, map$1(wholeName)));
+	const since = sinceOf(copied);
+	return pipe(flatten(found), filter$1(({ name, modified }) => modified >= since || !known.has(`files/${name}`)));
+});
+const copyChanged = fn(function* copyChanged(draft, copying) {
+	const root = yield* projectFiles;
+	const changed = yield* changedFiles(draft, copying);
 	const small = pipe(changed, filter$1(({ size }) => size <= LARGEST$1));
 	yield* forEach(small, ({ name }) => copyFile(draft, root, name), {
 		concurrency: 8,
@@ -1955,34 +2003,17 @@ const copyAll = fn(function* copyAll(draft, names, { since, ignored }) {
 	});
 	return pipe(changed, filter$1(({ size }) => size > LARGEST$1), map$1(({ name, size }) => [name, size]), fromEntries);
 });
-const copyEverything = fn(function* copyEverything(draft, ignored) {
-	const root = yield* projectFiles;
-	const names = yield* namesIn$1(root);
-	return yield* copyAll(draft, difference(names, NOT_COPIED$1), {
-		since: "",
-		ignored
-	});
-});
-const copyMentioned = fn(function* copyMentioned(draft, { events, ignored }) {
+const removeDeleted = fn(function* removeDeleted(draft, events) {
 	const root = yield* projectFiles;
 	const names = yield* mentionedFiles(events);
-	const since = pipe(head(events), flatMap(({ at }) => make$3(at)), map((start) => start.pipe(subtract(CLOCK_DIFFERENCE), formatIso)), getOrElse(() => ""));
-	const large = yield* copyAll(draft, names, {
-		since,
-		ignored
-	});
 	yield* forEach(names, (name) => removeMissing(draft, root, name), {
 		concurrency: 1,
 		discard: true
 	});
-	return large;
-});
-const copyChanged = fn(function* copyChanged(draft, copying) {
-	if (copying.first) return yield* copyEverything(draft, copying.ignored);
-	return yield* copyMentioned(draft, copying);
 });
 const copyFiles = fn(function* copyFiles(draft, copying) {
 	const large = yield* copyChanged(draft, copying);
+	yield* removeDeleted(draft, copying.events);
 	yield* forEach(copying.ignored, (name) => removeSaved(draft, name), {
 		concurrency: 1,
 		discard: true
@@ -9716,14 +9747,18 @@ const stateAfter = fn(function* stateAfter(known, job) {
 const fill = fn(function* fill(draft, job) {
 	const known = yield* readState(draft);
 	const state = yield* stateAfter(known, job);
-	yield* writeState(draft, state);
+	const copied = yield* nowIso;
+	yield* writeState(draft, {
+		...state,
+		copied
+	});
 	const turned = yield* applyWaiting(draft, {
 		since: getOrElse(fromUndefinedOr(job.home.since), () => ""),
 		withheld: job.withheld
 	});
 	const skipped = yield* copyFiles(draft, {
 		...job,
-		first: isNone(known)
+		copied: fromUndefinedOr(state.copied)
 	});
 	const waiting = yield* waitingPages(draft);
 	yield* putPatches(draft, {
@@ -9750,7 +9785,8 @@ const attempt = fn(function* attempt(directory, job) {
 	const tree = yield* fetchTree(directory, branch);
 	const draft = makeDraft(tree);
 	const filled = yield* fill(draft, job);
-	const files = yield* job.redact(draft.changed());
+	const redacted = yield* job.redact(draft.changed());
+	const files = yield* splitLarge(tree, redacted);
 	const commit = yield* commitFiles(tree, files, `${job.thread} \u306E\u52D5\u304D\u3092\u6B8B\u3059`);
 	yield* push(directory, commit, branch);
 	yield* discard(filled.turned);
@@ -9949,7 +9985,6 @@ const claimProject = fn(function* claimProject(directory, continuation) {
 	return yield* claim(directory, continuation).pipe(retry(retryRejected));
 });
 const TURNS = "turns";
-const FILES = "files";
 const GIT_FOLDER = ".git";
 const checkedOut = fn(function* checkedOut(directory, project) {
 	const fs = yield* FileSystem;
@@ -9978,12 +10013,17 @@ const filesIn = fn(function* filesIn(folder) {
 	const names = yield* orElseSucceed(fs.readDirectory(folder, { recursive: true }), () => []);
 	return yield* filter$2(names, (name) => map$2(fs.stat(path.join(folder, name)), ({ type }) => type === "File"), { concurrency: 8 });
 });
+const joined = fn(function* joined(files) {
+	const fs = yield* FileSystem;
+	const parts = yield* forEach(files, (file) => fs.readFile(file), { concurrency: 4 });
+	return Buffer.concat(parts);
+});
 const putFile = fn(function* putFile(from, to, spare) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
-	const bytes = yield* fs.readFile(from);
+	const bytes = yield* joined(from);
 	const before = yield* option(fs.readFile(to));
-	if (isSome(before) && !equals([...before.value], [...bytes])) {
+	if (isSome(before) && !bytes.equals(before.value)) {
 		yield* fs.makeDirectory(path.dirname(spare), { recursive: true });
 		yield* fs.writeFile(spare, before.value);
 	}
@@ -9997,7 +10037,8 @@ const restoreFiles = fn(function* restoreFiles(copy) {
 	const spare = yield* inHome(REPLACED_FOLDER);
 	const from = path.join(copy, FILES);
 	const names = yield* filesIn(from);
-	yield* forEach(names, (name) => putFile(path.join(from, name), path.join(root, name), path.join(spare, name)), {
+	const files = toEntries(wholeFiles(names));
+	yield* forEach(files, ([name, parts]) => putFile(pipe(parts, map$1((part) => path.join(from, part))), path.join(root, name), path.join(spare, name)), {
 		concurrency: 8,
 		discard: true
 	});
@@ -10005,7 +10046,7 @@ const restoreFiles = fn(function* restoreFiles(copy) {
 		recursive: true,
 		force: true
 	});
-	return names.length;
+	return files.length;
 });
 const layOut = fn(function* layOut(copy) {
 	const fs = yield* FileSystem;
@@ -10017,7 +10058,7 @@ const layOut = fn(function* layOut(copy) {
 		recursive: true,
 		force: true
 	});
-	yield* forEach(names, (name) => putFile(path.join(copy, name), path.join(target, name), path.join(target, name)), {
+	yield* forEach(names, (name) => putFile([path.join(copy, name)], path.join(target, name), path.join(target, name)), {
 		concurrency: 8,
 		discard: true
 	});

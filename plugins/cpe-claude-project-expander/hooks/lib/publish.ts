@@ -6,6 +6,7 @@ import { Moved, fill } from "./fill.ts";
 import type { Job } from "./fill.ts";
 import { openRepository, push, retryRejected } from "./git.ts";
 import { discard } from "./outbox.ts";
+import { splitLarge } from "./parts.ts";
 import { WAITING_FILE, inHome, writeHome, writeText } from "./place.ts";
 import type { Home } from "./place.ts";
 import { pretty } from "./state.ts";
@@ -31,7 +32,8 @@ const attempt = Effect.fn(function* attempt<Failure, Requirements>(
   const tree = yield* fetchTree(directory, branch);
   const draft = makeDraft(tree);
   const filled = yield* fill(draft, job);
-  const files = yield* job.redact(draft.changed());
+  const redacted = yield* job.redact(draft.changed());
+  const files = yield* splitLarge(tree, redacted);
   const commit = yield* commitFiles(tree, files, `${job.thread} の動きを残す`);
   yield* push(directory, commit, branch);
   yield* discard(filled.turned);

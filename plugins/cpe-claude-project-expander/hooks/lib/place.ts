@@ -16,6 +16,8 @@ import {
 const PROJECT_FILES = "/mnt/project-files";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.own-folder */
 export const OWN_FOLDER = ".cpe-claude-project-expander";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.files */
+export const FILES = "files";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.waiting-file */
 export const WAITING_FILE = "waiting-memory.json";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.failures-file */
