@@ -149,7 +149,10 @@ const hooksOfPlugin = Effect.fn(function* hooksOfPlugin(plugin: string) {
 const commandHooks = Effect.gen(function* commandHooks() {
   const path = yield* Path.Path;
   const directories = yield* pluginsWith(ROOT, MANIFEST);
-  const plugins = Arr.map(directories, (directory) => path.basename(directory));
+  const plugins = pipe(
+    directories,
+    Arr.map((directory) => path.basename(directory)),
+  );
   const hooks = yield* Effect.forEach(plugins, hooksOfPlugin, {
     concurrency: "unbounded",
   });
