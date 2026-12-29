@@ -1,5 +1,5 @@
 import { defineHook, deny } from "@r_masseater/agent-effect-plugins";
-import { Effect, Option, Schema } from "effect";
+import { Effect, Option, Schema, String as Str } from "effect";
 import type { Config, FileSystem, Path } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
@@ -43,6 +43,18 @@ export type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.C
 export type Teach<Input, Failure> = (
   teaching: Teaching<Input>,
 ) => Effect.Effect<Option.Option<string>, Failure, Services>;
+
+/** @internal */
+export const withTranscript =
+  <Input extends Readonly<{ transcript_path: string }>, Failure>(
+    run: Teach<Input, Failure>,
+  ): Teach<Input, Failure> =>
+  (teaching) => {
+    if (Str.isEmpty(teaching.input.transcript_path)) {
+      return Effect.succeedNone;
+    }
+    return run(teaching);
+  };
 
 const asFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
 

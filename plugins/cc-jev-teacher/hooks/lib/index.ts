@@ -2,7 +2,14 @@ export { SKILL, checksFor } from "./document-checks.ts";
 export { reviewOf } from "./document-lines.ts";
 export { isProseFile, documentStateOf } from "./document-state.ts";
 export { existing, matchingSections, readText, sectionsOf } from "./files.ts";
-export { postToolTeacher, preToolTeacher, stopTeacher, toolField, toolFields } from "./hook.ts";
+export {
+  postToolTeacher,
+  preToolTeacher,
+  stopTeacher,
+  withTranscript,
+  toolField,
+  toolFields,
+} from "./hook.ts";
 export type { StopUse } from "./hook.ts";
 export { THRESHOLD, checkOf, failedOf, systemOne } from "./jev.ts";
 export type { Checks } from "./jev.ts";

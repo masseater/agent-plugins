@@ -19,7 +19,7 @@ Node.js 26 or later is required. Connect the MCP server of the host, `https://<h
 | The end of a turn after that      | Feedback that needs work, which continues the turn once                                                                          |
 | The host is slow                  | Nothing. It waits two seconds at most.                                                                                           |
 
-A session that uses no artifact tool gets nothing. An event is shown to one session only and only once. Text that looks like a prompt injection is left out. Antigravity does not show the results of tools to hooks, so its sessions read `artifact_inbox` themselves.
+A session that uses no artifact tool gets nothing. An event is shown to one session only and only once. Text that looks like a prompt injection is left out.
 
 The environment variable `ARTIFACT_SHARE_PROJECT` names the sessions of one project together, in place of the id of the claude.ai project.
 

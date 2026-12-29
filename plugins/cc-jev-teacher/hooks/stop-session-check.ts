@@ -5,6 +5,7 @@ import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from
 
 import {
   stopTeacher,
+  withTranscript,
   checkOf,
   failedOf,
   reportOf,
@@ -51,7 +52,7 @@ const changedIn = (entries: readonly Fields[]): boolean =>
 export const stopSessionCheck = stopTeacher(
   "stop-session-check",
   import.meta.url,
-  ({ input, jev }) =>
+  withTranscript(({ input, jev }) =>
     Effect.gen(function* stopSessionCheckRun() {
       const entries = yield* entriesOf(input.transcript_path);
       const given = stopFeedbackOf(entries);
@@ -68,6 +69,7 @@ export const stopSessionCheck = stopTeacher(
       const failed = yield* failedOf(jev, state, pending);
       return reportOf(failed, "セッション全体を見直してください。");
     }),
+  ),
 );
 
 if (import.meta.main) {

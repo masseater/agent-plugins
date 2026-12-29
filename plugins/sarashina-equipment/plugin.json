@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "sarashina-equipment",
   "description": "Sarashina API（無償ベータ）単体で翻訳・検索リランク・関連コード自動注入・図表読解・公開前検査・音声文字起こしを行うプラグイン",
   "author": {

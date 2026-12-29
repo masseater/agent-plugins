@@ -179,7 +179,7 @@ layer(services)("tools called from code", (it) => {
   );
 });
 
-layer(services)("Antigravity, which shows no answers", (it) => {
+layer(services)("a client that hands the hook no answers", (it) => {
   it.effect("learns the request from the report itself", () =>
     Effect.gen(function* withoutAnswers() {
       yield* reasonAfter(answered("holon__report_request", reportOf("working"), {}));

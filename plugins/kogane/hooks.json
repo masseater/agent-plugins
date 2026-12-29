@@ -1,18 +1,16 @@
 {
-  "hooks/install-deps": {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
     "SessionStart": [
       {
-        "type": "command",
-        "command": "sh ./hooks/install-deps.sh",
-        "timeout": 120
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh"]
       }
-    ]
-  },
-  "hooks/prompt": {
-    "PreInvocation": [
+    ],
+    "UserPromptSubmit": [
       {
-        "type": "command",
-        "command": "sh ./hooks/install-deps.sh prompt.ts"
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh", "prompt.ts"]
       }
     ]
   }

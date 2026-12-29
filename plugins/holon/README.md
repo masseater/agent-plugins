@@ -18,5 +18,3 @@ Node.js 26 or later is required. The plugin has no settings: connect the server'
 | has not reported its request for longer                                | is stopped, and the agent is told to report it first       |
 | was refused, because the request was handed over, canceled or finished | is stopped until the next prompt or until it takes another |
 | could not reach the server when it reported                            | goes through                                               |
-
-In Antigravity the hook learns a request from its first report, not when it is taken.

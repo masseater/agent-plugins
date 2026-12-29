@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "cpe-claude-project-expander",
   "description": "Claude Projects のメモリ、ファイル、会話とツールコールのログを private リポジトリに残し、別のアカウントのプロジェクトで続きから始める",
   "author": {

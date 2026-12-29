@@ -1,32 +1,28 @@
 {
-  "hooks/generated/inbox-notify": {
-    "SessionStart": [
-      {
-        "type": "command",
-        "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
-      }
-    ],
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
     "PostToolUse": [
       {
-        "matcher": "^(call_mcp_tool|mcp_.*)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
-          }
-        ]
+        "command": "node",
+        "args": ["--use-env-proxy", "${PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
       }
     ],
-    "PreInvocation": [
+    "UserPromptSubmit": [
       {
-        "type": "command",
-        "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
+        "command": "node",
+        "args": ["--use-env-proxy", "${PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
+      }
+    ],
+    "SessionStart": [
+      {
+        "command": "node",
+        "args": ["--use-env-proxy", "${PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
       }
     ],
     "Stop": [
       {
-        "type": "command",
-        "command": "node --use-env-proxy ./hooks/generated/inbox-notify.js"
+        "command": "node",
+        "args": ["--use-env-proxy", "${PLUGIN_ROOT}/hooks/generated/inbox-notify.js"]
       }
     ]
   }

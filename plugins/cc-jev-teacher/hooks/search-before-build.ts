@@ -5,6 +5,7 @@ import { Effect, Option } from "effect";
 import {
   existing,
   preToolTeacher,
+  withTranscript,
   toolField,
   checkOf,
   failedOf,
@@ -33,7 +34,7 @@ const checks = {
 export const searchBeforeBuild = preToolTeacher(
   "search-before-build",
   { entry: import.meta.url, matcher: String.raw`^Write$` },
-  ({ input, jev }) =>
+  withTranscript(({ input, jev }) =>
     Effect.gen(function* searchBeforeBuildRun() {
       const path = toolField(input, "file_path");
       const present = yield* existing(path);
@@ -49,6 +50,7 @@ export const searchBeforeBuild = preToolTeacher(
       const failed = yield* failedOf(jev, state, checks);
       return reportOf(failed, "");
     }),
+  ),
 );
 
 if (import.meta.main) {

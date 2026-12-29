@@ -1,37 +1,29 @@
 {
-  "hooks/install-deps": {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
     "SessionStart": [
       {
-        "type": "command",
-        "command": "sh ./hooks/install-deps.sh",
-        "timeout": 120
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh"]
       }
-    ]
-  },
-  "hooks/generated/pre-tool-guard": {
+    ],
     "PreToolUse": [
       {
-        "matcher": "^(\\x72un_command|\\x77rite_file|\\x65dit_file|call_mcp_tool|mcp_.*)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node --process-timeout=27000ms ./hooks/generated/pre-tool-guard.js || node -p \"JSON.stringify({'decision':'deny','reason':'A hook that guards this failed or did not finish in time, so it was stopped.'})\" || echo '{\"decision\":\"deny\",\"reason\":\"A hook that guards this failed or did not finish in time, so it was stopped.\"}'",
-            "timeout": 30
-          }
+        "command": "sh",
+        "args": [
+          "-c",
+          "if answer=\"$(\"$@\")\"; then printf '%s' \"$answer\"; else printf '%s' '{\"decision\":\"deny\",\"reason\":\"A hook that guards this failed or did not finish in time, so it was stopped.\"}'; fi",
+          "sh",
+          "node",
+          "--process-timeout=27000ms",
+          "${PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"
         ]
       }
-    ]
-  },
-  "hooks/principle-loader": {
+    ],
     "PostToolUse": [
       {
-        "matcher": "^(\\x72ead_file|\\x77rite_file|\\x65dit_file)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh ./hooks/install-deps.sh principle-loader.ts"
-          }
-        ]
+        "command": "sh",
+        "args": ["${PLUGIN_ROOT}/hooks/install-deps.sh", "principle-loader.ts"]
       }
     ]
   }
