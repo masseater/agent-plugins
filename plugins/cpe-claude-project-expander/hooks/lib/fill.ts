@@ -25,6 +25,7 @@ export interface Job {
   readonly events: readonly Event[];
   readonly directories: readonly string[];
   readonly withheld: readonly string[];
+  readonly ignored: readonly string[];
 }
 
 const stateAfter = Effect.fn(function* stateAfter(known: Option.Option<State>, job: Job) {
@@ -49,7 +50,7 @@ export const fill = Effect.fn(function* fill(draft: Draft, job: Job) {
     since: Option.getOrElse(Option.fromUndefinedOr(job.home.since), () => ""),
     withheld: job.withheld,
   });
-  const skipped = yield* copyFiles(draft, job.events, Option.isNone(known));
+  const skipped = yield* copyFiles(draft, { ...job, first: Option.isNone(known) });
   const waiting = yield* waitingPages(draft);
   yield* putPatches(draft, { ...job, except: job.home.repository });
   yield* writeReadme(draft, state, skipped);

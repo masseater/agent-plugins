@@ -1,6 +1,6 @@
 import { Effect, Schema } from "effect";
 
-import { listProject, withheldTools } from "./catalog.ts";
+import { leftOut, listProject } from "./catalog.ts";
 import { makeDraft } from "./draft.ts";
 import { Moved, fill } from "./fill.ts";
 import type { Job } from "./fill.ts";
@@ -12,7 +12,7 @@ import { pretty } from "./state.ts";
 import { branchOf, commitFiles, fetchTree } from "./store.ts";
 import type { Files } from "./store.ts";
 
-type Saving<Failure, Requirements> = Omit<Job, "withheld"> &
+type Saving<Failure, Requirements> = Omit<Job, "withheld" | "ignored"> &
   Readonly<{ redact: (files: Files) => Effect.Effect<Files, Failure, Requirements> }>;
 
 const isMoved = Schema.is(Moved);
@@ -44,8 +44,8 @@ export const publish = Effect.fn(function* publish<Failure, Requirements>(
 ) {
   const { home } = session;
   const directory = yield* openRepository(home.repository);
-  const withheld = yield* withheldTools(directory);
-  const job = { ...session, withheld };
+  const left = yield* leftOut(directory);
+  const job = { ...session, ...left };
   const { state, listed, waiting } = yield* attempt(directory, job).pipe(
     Effect.retry(retryRejected),
     Effect.tapError((failure) => rememberMove(home, failure)),

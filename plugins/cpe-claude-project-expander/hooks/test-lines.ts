@@ -44,6 +44,35 @@ export const called = ({ at, name, input, result }: Call): readonly unknown[] =>
   },
 ];
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-lines.shortened */
+interface Shortened {
+  readonly at: string;
+  readonly name: string;
+  readonly whole: string;
+}
+
+export const shortened = ({ at, name, whole }: Shortened): readonly unknown[] => [
+  {
+    type: "assistant",
+    timestamp: at,
+    message: { content: [{ type: "tool_use", id: name, name, input: {} }] },
+  },
+  {
+    type: "user",
+    timestamp: at,
+    message: {
+      content: [
+        {
+          type: "tool_result",
+          tool_use_id: name,
+          content: `<persisted-output>\nOutput too large.\n</persisted-output>`,
+        },
+      ],
+    },
+    toolUseResult: [{ type: "text", text: whole }],
+  },
+];
+
 export const remembered = (at: string, text: string): readonly unknown[] =>
   called({
     at,
