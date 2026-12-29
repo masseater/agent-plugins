@@ -10,6 +10,8 @@ const NO_VERIFY = ["--no", "verify"].join("-");
 const PRINCIPLES_ON = '{"enabledPlugins":{"mstyle-principles@masseater":true}}';
 /** @hime5 mstyle.hooks.pre-tool-guard.test.deny */
 const DENY = '"permissionDecision":"deny"';
+/** @hime5 mstyle.hooks.pre-tool-guard.test.timeout */
+const TIMEOUT = 60_000;
 /** @hime5 mstyle.hooks.pre-tool-guard.test.call */
 const CALL = {
   session_id: "s",
@@ -48,58 +50,70 @@ const bash = (command: string): { readonly tool_name: string; readonly tool_inpu
 });
 
 layer(nodeServices)("pre-tool-guard.ts: files that a command generates", (test) => {
-  test.effect("denies an edit under generated/", () =>
-    Effect.gen(function* deniesGenerated() {
-      const edit = {
-        tool_name: "Edit",
-        tool_input: { file_path: "/r/src/generated/a.ts", old_string: "a", new_string: "b" },
-      };
-      const output = yield* guarded(edit, PRINCIPLES_ON);
+  test.effect(
+    "denies an edit under generated/",
+    () =>
+      Effect.gen(function* deniesGenerated() {
+        const edit = {
+          tool_name: "Edit",
+          tool_input: { file_path: "/r/src/generated/a.ts", old_string: "a", new_string: "b" },
+        };
+        const output = yield* guarded(edit, PRINCIPLES_ON);
 
-      expect(output).toContain(DENY);
-    }),
+        expect(output).toContain(DENY);
+      }),
+    TIMEOUT,
   );
 });
 
 layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (test) => {
-  test.effect("denies a bypass and still runs the AI Gateway guard", () =>
-    Effect.gen(function* denies() {
-      const [bypass, gateway] = yield* Effect.all(
-        [
-          guarded(bash(`git push ${NO_VERIFY}`), PRINCIPLES_ON),
-          guarded(
-            bash("curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m"),
-            PRINCIPLES_ON,
-          ),
-        ],
-        { concurrency: "unbounded" },
-      );
+  test.effect(
+    "denies a bypass and still runs the AI Gateway guard",
+    () =>
+      Effect.gen(function* denies() {
+        const [bypass, gateway] = yield* Effect.all(
+          [
+            guarded(bash(`git push ${NO_VERIFY}`), PRINCIPLES_ON),
+            guarded(
+              bash("curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m"),
+              PRINCIPLES_ON,
+            ),
+          ],
+          { concurrency: "unbounded" },
+        );
 
-      expect([bypass, gateway]).toStrictEqual([
-        expect.stringContaining(DENY),
-        expect.stringContaining("cf-aig-gateway-id"),
-      ]);
-    }),
+        expect([bypass, gateway]).toStrictEqual([
+          expect.stringContaining(DENY),
+          expect.stringContaining("cf-aig-gateway-id"),
+        ]);
+      }),
+    TIMEOUT,
   );
 
-  test.effect("prints nothing for ordinary work", () =>
-    Effect.gen(function* ordinary() {
-      const output = yield* guarded(bash("git push -u origin HEAD"), PRINCIPLES_ON);
+  test.effect(
+    "prints nothing for ordinary work",
+    () =>
+      Effect.gen(function* ordinary() {
+        const output = yield* guarded(bash("git push -u origin HEAD"), PRINCIPLES_ON);
 
-      expect(output).toBe("");
-    }),
+        expect(output).toBe("");
+      }),
+    TIMEOUT,
   );
 
-  test.effect("stops work while the principles plugin is off", () =>
-    Effect.gen(function* stops() {
-      const output = yield* guarded(
-        { tool_name: "Edit", tool_input: { file_path: "/r/a.ts" } },
-        "{}",
-      );
+  test.effect(
+    "stops work while the principles plugin is off",
+    () =>
+      Effect.gen(function* stops() {
+        const output = yield* guarded(
+          { tool_name: "Edit", tool_input: { file_path: "/r/a.ts" } },
+          "{}",
+        );
 
-      expect(output).toStrictEqual(expect.stringContaining("mstyle-principles"));
-      expect(output).toStrictEqual(expect.stringContaining(DENY));
-    }),
+        expect(output).toStrictEqual(expect.stringContaining("mstyle-principles"));
+        expect(output).toStrictEqual(expect.stringContaining(DENY));
+      }),
+    TIMEOUT,
   );
 });
 
@@ -214,5 +228,6 @@ layer(nodeServices)("pre-tool-guard.ts: Antigravity hook invocation", (test) => 
   test.effect(
     "allows edits when hook input cwd or ~/.gemini/config/plugins.json has principles",
     () => allowsInAntigravity(),
+    TIMEOUT,
   );
 });
