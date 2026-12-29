@@ -33,6 +33,8 @@ const FIRST = 1;
 const SECOND_GENERATION = 2;
 /** @hime5 mstyle.hooks.skill-refresh.test.ask */
 const ASK = "Skill ツールで呼び直して";
+/** @hime5 mstyle.hooks.skill-refresh.test.timeout */
+const TIMEOUT = 60_000;
 
 /** @hime5 mstyle.hooks.skill-refresh.test.place */
 interface Place {
