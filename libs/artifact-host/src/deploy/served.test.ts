@@ -1,84 +1,16 @@
 import { layer as fileSystem } from "@effect/platform-node/NodeFileSystem";
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { drizzle } from "drizzle-orm/d1";
-import { migrate } from "drizzle-orm/d1/migrator";
-import { Effect, FileSystem } from "effect";
-import type { PlatformError, Scope } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import type { HttpClientError } from "effect/http";
-import { Miniflare } from "miniflare";
 import { expect, test } from "vite-plus/test";
 
-import { TOKEN, plan } from "./fixture/index.ts";
-import type { Worker } from "./fixture/index.ts";
+import { commentOn, openedByOwner, published } from "./fixture/index.ts";
+
+/** @hime5 artifact-host.deploy.served-test.provided */
+const provided = Layer.merge(fileSystem, FetchHttpClient.layer);
 
 /** @hime5 artifact-host.deploy.served-test.not-found */
 const NOT_FOUND = 404;
-
-/** @hime5 artifact-host.deploy.served-test.entry */
-const ENTRY = "index.js";
-
-const started = (
-  worker: typeof Worker.Type,
-): Effect.Effect<Miniflare, PlatformError.PlatformError, FileSystem.FileSystem | Scope.Scope> =>
-  Effect.gen(function* start() {
-    const fs = yield* FileSystem.FileSystem;
-    const contents = yield* fs.readFileString(worker.main);
-    return yield* Effect.acquireRelease(
-      Effect.sync(
-        () =>
-          new Miniflare({
-            workers: [
-              {
-                config: {
-                  name: "pages",
-                  compatibilityDate: worker.compatibility.date,
-                  compatibilityFlags: [...worker.compatibility.flags],
-                  manifest: { mainModule: ENTRY, modules: { [ENTRY]: { type: "esm", contents } } },
-                  assets: {
-                    directory: worker.assets.directory,
-                    runWorkerFirst: [...worker.assets.runWorkerFirst],
-                    hasUserWorker: true,
-                  },
-                  env: {
-                    ASSETS: { type: "assets" },
-                    DB: { type: "d1", id: "data" },
-                    PLOVER_STATE: { type: "d1", id: "state" },
-                    BLOBS: { type: "r2", name: "blobs" },
-                    ARTIFACTS: { type: "artifacts", namespace: "pages" },
-                    APP_URL: { type: "text", value: worker.env.APP_URL },
-                    OWNER_TOKEN: { type: "text", value: TOKEN },
-                    SIGNING_KEY: { type: "text", value: "test-signing-key" },
-                  },
-                },
-              },
-            ],
-          }),
-      ),
-      (miniflare) => Effect.promise(() => miniflare.dispose()),
-    );
-  });
-
-/** @hime5 artifact-host.deploy.served-test.address */
-const address = Effect.gen(function* deployed() {
-  const { ArtifactHost, ArtifactHostData } = yield* plan;
-  const miniflare = yield* started(ArtifactHost);
-  const database = yield* Effect.promise(() => miniflare.getD1Database("DB"));
-  yield* Effect.promise(() =>
-    migrate(drizzle(database), { migrationsFolder: ArtifactHostData.migrations }),
-  );
-  return yield* Effect.promise(() => miniflare.ready);
-});
-
-const agentOf = (url: URL): Effect.Effect<Client> =>
-  Effect.gen(function* connect() {
-    const client = new Client({ name: "test", version: "1.0.0" });
-    const transport = new StreamableHTTPClientTransport(new URL("/mcp", url), {
-      requestInit: { headers: { authorization: `Bearer ${TOKEN}` } },
-    });
-    yield* Effect.promise(() => client.connect(transport));
-    return client;
-  });
 
 const opened = (
   path: string,
@@ -96,10 +28,8 @@ const opened = (
 
 test("starts from the published files and shows a page to people only after it is shared", () =>
   Effect.gen(function* served() {
-    const url = yield* address;
-    const agent = yield* agentOf(url);
     const draft = { slug: "plan", title: "Plan", content: "<p>Plan</p>" };
-    yield* Effect.promise(() => agent.callTool({ name: "artifact_put", arguments: draft }));
+    const { url, agent } = yield* published(draft);
     const [hidden] = yield* opened("/a/plan", url);
     const policy = { slug: "plan", visibility: "unlisted" };
     yield* Effect.promise(() => agent.callTool({ name: "artifact_set_policy", arguments: policy }));
@@ -107,4 +37,36 @@ test("starts from the published files and shows a page to people only after it i
 
     expect(hidden).toBe(NOT_FOUND);
     expect(page).toContain("<iframe");
-  }).pipe(Effect.scoped, Effect.provide([fileSystem, FetchHttpClient.layer]), Effect.runPromise));
+  }).pipe(Effect.scoped, Effect.provide(provided), Effect.runPromise));
+
+/** @hime5 artifact-host.deploy.served-test.threads */
+const Threads = Schema.Struct({ threads: Schema.Unknown });
+
+/** @hime5 artifact-host.deploy.served-test.feedback */
+const Feedback = Schema.Tuple([Schema.Struct({ text: Schema.fromJsonString(Threads) })]);
+
+/** @hime5 artifact-host.deploy.served-test.steps */
+const STEPS = "<ul><li><b>Choose a color</b></li><li>Paint the wall</li></ul>";
+
+test("lets the owner comment on the text they select, without another mode first", () =>
+  Effect.gen(function* commented() {
+    const draft = { slug: "steps", title: "Steps", content: STEPS };
+    const { miniflare, agent } = yield* published(draft);
+    const page = yield* openedByOwner(miniflare, "/a/steps");
+    yield* commentOn(page, "Choose a color", "Which one?");
+    const { content } = yield* Effect.promise(() =>
+      agent.callTool({ name: "artifact_read_feedback", arguments: { slug: "steps" } }),
+    );
+
+    const [{ text }] = yield* Schema.decodeUnknownEffect(Feedback)(content);
+
+    expect(text.threads).toMatchObject([
+      {
+        anchor: {
+          quote: "Choose a color",
+          selector: "body > ul:nth-of-type(1) > li:nth-of-type(1) > b:nth-of-type(1)",
+        },
+        comments: [{ body: "Which one?" }],
+      },
+    ]);
+  }).pipe(Effect.scoped, Effect.provide(provided), Effect.runPromise));

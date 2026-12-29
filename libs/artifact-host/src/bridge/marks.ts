@@ -20,7 +20,28 @@ const FIRST = 1;
 /** @hime5 artifact-host.bridge.marks.edge */
 const EDGE = 20;
 
-const at = (node: HTMLElement, { x, y }: Pick<DOMRect, "x" | "y">): void => {
+/** @hime5 artifact-host.bridge.marks.apart */
+const APART = 32;
+
+/** @hime5 artifact-host.bridge.marks.point */
+type Point = Pick<DOMRect, "x" | "y">;
+
+const isNear =
+  (point: Point) =>
+  ({ x, y }: Point): boolean =>
+    Math.abs(x - point.x) < APART && Math.abs(y - point.y) < APART;
+
+const freeOf = (taken: readonly Point[], point: Point): Point =>
+  pipe(
+    taken,
+    Arr.findFirst(isNear(point)),
+    Option.match({
+      onNone: () => point,
+      onSome: ({ y }) => freeOf(taken, { x: point.x, y: y + APART }),
+    }),
+  );
+
+const at = (node: HTMLElement, { x, y }: Point): void => {
   node.style.left = `${x + scrollX}px`;
   node.style.top = `${y + scrollY}px`;
 };
@@ -32,33 +53,42 @@ const open = (threadId: string, place: Element): void => {
 
 type Mark = Orders["marks"][number];
 
+/** @hime5 artifact-host.bridge.marks.drawn */
+type Drawn = Readonly<{ button: HTMLElement; point: Point }>;
+
 const markButton = (
+  taken: readonly Point[],
   { threadId, anchor, label, resolved }: Mark,
   number: number,
-): Arr.NonEmptyArray<HTMLElement> | [] =>
+): Option.Option<Drawn> =>
   pipe(
     placeOf(anchor),
-    Option.match({
-      onNone: () => [],
-      onSome: (place) => {
-        const attributes = {
-          type: "button",
-          "aria-label": label,
-          "data-resolved": String(resolved),
-        };
-        const button = make("button", attributes, String(number + FIRST));
-        const { right, top } = place.getBoundingClientRect();
-        at(button, {
-          x: pipe(right, Num.clamp({ minimum: EDGE, maximum: innerWidth - EDGE })),
-          y: Math.max(top, EDGE - scrollY),
-        });
-        button.addEventListener("click", () => {
-          open(threadId, place);
-        });
-        return [button];
-      },
+    Option.map((place) => {
+      const attributes = { type: "button", "aria-label": label, "data-resolved": String(resolved) };
+      const button = make("button", attributes, String(number + FIRST));
+      const { right, top } = place.getBoundingClientRect();
+      const x = pipe(right, Num.clamp({ minimum: EDGE, maximum: innerWidth - EDGE }));
+      const point = freeOf(taken, { x, y: Math.max(top, EDGE - scrollY) });
+      at(button, point);
+      button.addEventListener("click", () => {
+        open(threadId, place);
+      });
+      return { button, point };
     }),
   );
+
+const markButtons = (marks: Orders["marks"]): readonly HTMLElement[] => {
+  const points: Point[] = [];
+  const buttons: HTMLElement[] = [];
+  for (const [number, mark] of marks.entries()) {
+    const drawn = markButton(points, mark, number);
+    if (Option.isSome(drawn)) {
+      points.push(drawn.value.point);
+      buttons.push(drawn.value.button);
+    }
+  }
+  return buttons;
+};
 
 /** @hime5 artifact-host.bridge.marks.middle */
 const MIDDLE = 2;
@@ -86,7 +116,7 @@ export const drawingMarks = (): ((orders: Orders) => void) => {
   const root = shade(host, CSS_TEXT);
   const shown = MutableRef.make<Orders["marks"]>([]);
   const draw = (): void => {
-    root.replaceChildren(...pipe(shown.current, Arr.flatMap(markButton)));
+    root.replaceChildren(...markButtons(shown.current));
   };
   for (const change of REDRAWS) {
     addEventListener(change, draw, { capture: true, passive: true });

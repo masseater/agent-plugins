@@ -8,6 +8,7 @@ import type { KeptState } from "./kept-state.ts";
 import { drawingMarks, openFromList } from "./marks.ts";
 import { outlining } from "./outline.ts";
 import { pointing } from "./pointing.ts";
+import { selecting } from "./selecting.ts";
 import { onOrders, tell } from "./wire.ts";
 import type { Orders } from "./wire.ts";
 
@@ -18,7 +19,7 @@ declare global {
 
 /** @hime5 artifact-host.bridge.unanswerable */
 const UNANSWERABLE: Orders = {
-  words: { freeText: "", send: "" },
+  words: { freeText: "", send: "", comment: "" },
   state: {},
   answers: [],
   canAnswer: false,
@@ -30,7 +31,7 @@ const UNANSWERABLE: Orders = {
 };
 
 const followOrders = (state: KeptState, cards: AskCards): void => {
-  const followers = [drawingMarks(), pointing(), outlining(), cards.receive];
+  const followers = [drawingMarks(), pointing(), selecting(), outlining(), cards.receive];
   const shown = MutableRef.make("");
   onOrders((orders) => {
     state.receive(orders.state);

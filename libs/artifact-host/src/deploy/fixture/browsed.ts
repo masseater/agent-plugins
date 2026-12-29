@@ -1,0 +1,70 @@
+import { launchedBrowser } from "@r_masseater/plover/harness";
+import { Effect, Record as Rec, Schedule } from "effect";
+import type { Miniflare } from "miniflare";
+import type { Page, Route } from "playwright-core";
+
+import { ORIGIN, TOKEN } from "./planned.ts";
+
+/** @hime5 artifact-host.deploy.fixture.browsed.as-owner */
+const AS_OWNER = { authorization: `Bearer ${TOKEN}` };
+
+const credentialsFor = (url: string): Partial<typeof AS_OWNER> => {
+  if (new URL(url).origin === ORIGIN) {
+    return AS_OWNER;
+  }
+  return {};
+};
+
+const answeredBy =
+  (miniflare: Miniflare) =>
+  (route: Route): Promise<void> =>
+    Effect.gen(function* answered() {
+      const request = route.request();
+      const response = yield* Effect.promise(() =>
+        miniflare.dispatchFetch(request.url(), {
+          method: request.method(),
+          headers: { ...request.headers(), ...credentialsFor(request.url()) },
+          body: request.postDataBuffer(),
+          redirect: "manual",
+        }),
+      );
+      const body = yield* Effect.promise(() => response.text());
+      const headers = Rec.fromEntries(response.headers);
+      yield* Effect.promise(() => route.fulfill({ status: response.status, headers, body }));
+    }).pipe(Effect.runPromise);
+
+export const openedByOwner = Effect.fn(function* openedByOwner(miniflare: Miniflare, path: string) {
+  const browser = yield* launchedBrowser;
+  const context = yield* Effect.promise(() => browser.newContext({ locale: "en" }));
+  yield* Effect.promise(() => context.route("**/*", answeredBy(miniflare)));
+  const page: Page = yield* Effect.promise(() => context.newPage());
+  yield* Effect.promise(() => page.goto(new URL(path, ORIGIN).href));
+  return page;
+});
+
+/** @hime5 artifact-host.deploy.fixture.browsed.below */
+const BELOW = 24;
+
+/** @hime5 artifact-host.deploy.fixture.browsed.middle */
+const MIDDLE = 2;
+
+const isOffered = (element: Element, [middle, below]: readonly [number, number]): boolean => {
+  const { x, width, bottom } = element.getBoundingClientRect();
+  const found = document.elementFromPoint(x + width / middle, bottom + below);
+  return found instanceof Element && found.matches("[data-artifact-own] *");
+};
+
+export const commentOn = Effect.fn(function* commentOn(page: Page, words: string, comment: string) {
+  const text = page.frameLocator("iframe").getByText(words);
+  yield* Effect.promise(() => text.click({ clickCount: 3 }));
+  yield* Effect.promise(() => text.evaluate(isOffered, [MIDDLE, BELOW] as const)).pipe(
+    Effect.repeat({ until: (offered) => offered, schedule: Schedule.spaced("50 millis") }),
+  );
+  const { x, y, width, height } = yield* Effect.promise(() => text.boundingBox()).pipe(
+    Effect.flatMap(Effect.fromNullishOr),
+  );
+  yield* Effect.promise(() => page.mouse.click(x + width / MIDDLE, y + height + BELOW));
+  yield* Effect.promise(() => page.getByRole("dialog").getByRole("textbox").fill(comment));
+  yield* Effect.promise(() => page.getByRole("button", { name: "Send", exact: true }).click());
+  yield* Effect.promise(() => page.getByRole("dialog").waitFor({ state: "detached" }));
+});
