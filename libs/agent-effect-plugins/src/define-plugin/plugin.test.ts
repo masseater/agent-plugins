@@ -13,6 +13,9 @@ const ROOT = "file:///repo/plugins/guard/";
 /** @hime5 agent-effect-plugins.test.plugin.plugin-root */
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
 
+/** @hime5 agent-effect-plugins.test.plugin.json-files */
+const JSON_FILES = 2;
+
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
 /** @hime5 agent-effect-plugins.test.plugin.guard */
@@ -59,13 +62,7 @@ const writesBothFiles = Effect.gen(function* writesBothFiles() {
       files,
       Arr.map(({ path }) => path),
     ),
-  ).toStrictEqual([
-    ".claude-plugin/plugin.json",
-    "hooks/hooks.json",
-    ".antigravity-plugin/plugin.json",
-    "hooks.json",
-    "plugin.json",
-  ]);
+  ).toStrictEqual([".claude-plugin/plugin.json", "hooks/hooks.json", "plugin.json", "hooks.json"]);
   expect(manifest).toStrictEqual({ name: "guard", description: "Guards", license: "MIT" });
   expect(hooks).toStrictEqual({
     hooks: {
@@ -119,7 +116,7 @@ const writesOnlyTheManifestWithoutHooks = Effect.gen(function* writesOnlyTheMani
       files,
       Arr.map(({ path }) => path),
     ),
-  ).toStrictEqual([".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json", "plugin.json"]);
+  ).toStrictEqual([".claude-plugin/plugin.json", "plugin.json"]);
 });
 
 /** @hime5 agent-effect-plugins.test.plugin.writes-the-version-it-is-given */
@@ -128,14 +125,43 @@ const writesTheVersionItIsGiven = Effect.gen(function* writesTheVersionItIsGiven
     name: "guard",
     version: "1.2.0",
   });
-  const [claude, antigravity, portable] = yield* contentsOf(files);
+  const [claude, portable] = yield* contentsOf(files);
 
   expect(claude).toStrictEqual({ name: "guard", version: "1.2.0" });
-  expect(antigravity).toMatchObject({ name: "guard", version: "1.2.0" });
+  expect(portable).toStrictEqual({
+    $schema: "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+    name: "guard",
+    version: "1.2.0",
+  });
+});
+
+/** @hime5 agent-effect-plugins.test.plugin.writes-antigravitys-own-format-on-request */
+const writesAntigravitysOwnFormatOnRequest = Effect.gen(function* writesAntigravitysOwnFormat() {
+  const plugin = definePlugin({
+    entry: `${ROOT}plugin.ts`,
+    hooks: [telemetry],
+    rootHooks: "antigravity",
+  });
+  const files = yield* pluginFiles(plugin, { name: "guard" });
+  const [antigravity, rootHooks, portable] = yield* contentsOf(Arr.drop(files, JSON_FILES));
+
+  expect(
+    pipe(
+      files,
+      Arr.map(({ path }) => path),
+    ),
+  ).toStrictEqual([
+    ".claude-plugin/plugin.json",
+    "hooks/hooks.json",
+    ".antigravity-plugin/plugin.json",
+    "hooks.json",
+    "plugin.json",
+  ]);
+  expect(antigravity).toMatchObject({ name: "guard" });
+  expect(rootHooks).toHaveProperty("hooks/telemetry");
   expect(portable).toStrictEqual({
     $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     name: "guard",
-    version: "1.2.0",
   });
 });
 
@@ -169,9 +195,6 @@ const LAUNCHER: Launcher = { script: "hooks/start.sh", sessionStartTimeout: 120 
 
 /** @hime5 agent-effect-plugins.test.plugin.launcher-path */
 const LAUNCHER_PATH = `${PLUGIN_ROOT}/${LAUNCHER.script}`;
-
-/** @hime5 agent-effect-plugins.test.plugin.json-files */
-const JSON_FILES = 2;
 
 /** @hime5 agent-effect-plugins.test.plugin.launched-guard */
 const launchedGuard = {
@@ -363,6 +386,11 @@ describe("pluginFiles", () => {
   it.effect(
     "writes only plugin.json for a plugin without hooks",
     () => writesOnlyTheManifestWithoutHooks,
+  );
+
+  it.effect(
+    "writes Antigravity's own format when the plugin asks for it",
+    () => writesAntigravitysOwnFormatOnRequest,
   );
 
   it.effect("adds the files it is given after the generated ones", () => addsTheFilesItIsGiven);

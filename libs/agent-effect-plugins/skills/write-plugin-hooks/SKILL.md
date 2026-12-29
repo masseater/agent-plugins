@@ -1,6 +1,6 @@
 ---
 name: write-plugin-hooks
-description: Use when writing or changing the code of a Claude Code or Antigravity plugin hook in TypeScript with Effect and @r_masseater/agent-effect-plugins, such as a guard that denies or allows a tool call, a hook that adds context at session start or on each prompt, a Stop hook that keeps the agent working, a hook that needs files, HTTP or its own services, typed input for an MCP tool, a unit test of a hook, or one hook body that must behave the same under Antigravity. For listing hooks in plugin.json and hooks.json and keeping those files in sync, use generate-plugin-files.
+description: Use when writing or changing the code of a Claude Code or Antigravity plugin hook in TypeScript with Effect and @r_masseater/agent-effect-plugins, such as a guard that denies or allows a tool call, a hook that adds context at session start or on each prompt, a Stop hook that keeps the agent working, a hook that needs files, HTTP or its own services, typed input for an MCP tool, a unit test of a hook, or one hook body that must behave the same in Antigravity and other clients of Agent Plugins. For listing hooks in plugin.json and hooks.json and keeping those files in sync, use generate-plugin-files.
 ---
 
 # write-plugin-hooks
@@ -14,6 +14,7 @@ A hook is one module under the plugin root that exports the value of `defineHook
 - [answers](../../src/claude/answers.ts) and [the answer schema](../../src/claude/outputs.ts)
 - [tool input types](../../src/claude/tools.ts)
 - [runHook and handleHook](../../src/define-hook/run-hook.ts) and [their tests](../../src/define-hook/run-hook.test.ts)
+- [the Agent Plugins translation](../../src/define-hook/agent-plugins.ts) and [its tool names](../../src/agent-plugins/tools.ts)
 - [the Antigravity translation](../../src/define-hook/antigravity.ts) and [its tool names](../../src/antigravity/tools.ts)
 
 ## Setup
@@ -172,9 +173,9 @@ declare module "@r_masseater/agent-effect-plugins" {
 
 Shorten it to that model's limit with `fitHistory` of `@r_masseater/agent-effect-plugins-kit`, as <skill:@r_masseater/agent-effect-plugins-kit#fit-conversation-history> describes.
 
-### Run under Antigravity
+### Run in Agent Plugins and Antigravity
 
-The same file runs in Antigravity without changes: `runHook` recognizes Antigravity's input, gives `run` the Claude Code input it stands for, and translates the answer back. Only `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse` and `Stop` exist there. Before relying on a hook in Antigravity, read [the Antigravity translation](references/antigravity.md).
+The same file runs in the clients of Agent Plugins, such as Antigravity, without changes: `runHook` recognizes their input, gives `run` the Claude Code input it stands for, and translates the answer back. Only `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse` and `Stop` exist there. Before relying on a hook there, read [the Agent Plugins translation](references/agent-plugins.md), or [the translation of Antigravity's own format](references/antigravity.md) when `plugin.ts` sets `rootHooks: "antigravity"`.
 
 ## Common Mistakes
 
@@ -200,7 +201,7 @@ A thrown error or `Effect.die` exits with code 1, which Claude Code reports as a
 
 ### MEDIUM: Expecting every Claude Code tool name in Antigravity
 
-Antigravity has no counterpart of `Glob`, `Grep`, `NotebookEdit` or `WebFetch`, so a hook that lists only those never runs there, and Antigravity searches files through `Bash`. Read [the Antigravity translation](references/antigravity.md) for the full mapping and the fields that `tool_input` carries.
+Antigravity has no counterpart of `Glob`, `Grep`, `NotebookEdit` or `WebFetch`, so a hook that lists only those never answers there, and Antigravity searches files through `Bash`. Read [the Agent Plugins translation](references/agent-plugins.md) for the full mapping and the fields that `tool_input` carries.
 
 ## Completion
 
