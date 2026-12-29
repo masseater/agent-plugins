@@ -18,11 +18,11 @@ import type { Mod } from "#/mods.ts";
 import { vendorFiles } from "./vendor-build.ts";
 import { importedNames, vendorPackageOf } from "./vendor-imports.ts";
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.vendor */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.vendor */
 const VENDOR = "vendor";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.node-modules */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.node-modules */
 const NODE_MODULES = "node_modules";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.source-extensions */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.source-extensions */
 const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".js",
   ".jsx",
@@ -33,25 +33,25 @@ const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".cjs",
   ".cts",
 ]);
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.current-dir */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.current-dir */
 const CURRENT_DIR = "./";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.parent-dir */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.parent-dir */
 const PARENT_DIR = "../";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.file-limit */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.file-limit */
 const FILE_LIMIT = 1_048_576;
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.total-limit */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.total-limit */
 const TOTAL_LIMIT = 8_388_608;
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.declaration */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.declaration */
 const DECLARATION = ".d.ts";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.concurrency */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.concurrency */
 const CONCURRENCY = 4;
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.empty */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.empty */
 const EMPTY = "";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.separator */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.separator */
 const SEPARATOR = "/";
 
 /**
- * @hime5 agent-plugins.mod-vendor-mod-vendor.vendor-problem
+ * @hime5 plugin-checks.mod-vendor-mod-vendor.vendor-problem
  * @internal
  */
 export interface VendorProblem {
@@ -59,15 +59,15 @@ export interface VendorProblem {
   readonly message: string;
 }
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.wanted-names */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.wanted-names */
 interface WantedNames {
   readonly names: readonly string[];
   readonly types: readonly string[];
 }
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.wanted */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.wanted */
 type Wanted = Readonly<Record<string, WantedNames>>;
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.vendored-mod */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.vendored-mod */
 interface VendoredMod {
   readonly vendor: string;
   readonly sources: readonly string[];
@@ -190,7 +190,7 @@ const sizeProblems = (mod: VendoredMod, expected: Files): readonly VendorProblem
   return [...fileProblems(mod, sizes), ...totalProblems(mod, sizes)];
 };
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor.rewritten */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.rewritten */
 const REWRITTEN =
   "A mod imports packages only as files of its own, so this check bundles the names the mod imports from vendor/<package>.js out of the installed package, unminified. It rewrote the vendor directory; commit the result.";
 

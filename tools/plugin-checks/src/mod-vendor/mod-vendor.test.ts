@@ -15,12 +15,12 @@ import { checkModVendor } from "./mod-vendor.ts";
 
 const { repositoryWithMod } = skillsTest;
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.register */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.register */
 const REGISTER =
   'import { Option } from "./vendor/effect.js";\nexport const register = () => Option.none();\n';
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.vendor */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.vendor */
 const VENDOR = "plugins/mod/hooks/vendor";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.one */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.one */
 const ONE = 1;
 
 const withEffect = Effect.fn(function* withEffect(register: string) {
@@ -74,7 +74,7 @@ const vendoredEffect = Effect.fn(function* vendoredEffect(root: string) {
   };
 });
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.bundles-once */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.bundles-once */
 const bundlesOnce = Effect.gen(function* bundlesOnce() {
   const root = yield* withEffect(REGISTER);
   const first = yield* checkModVendor(root);
@@ -96,7 +96,7 @@ const bundlesOnce = Effect.gen(function* bundlesOnce() {
   expect(second).toStrictEqual([]);
 });
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.removes-stale */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.removes-stale */
 const removesStale = Effect.gen(function* removesStale() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -115,7 +115,7 @@ const removesStale = Effect.gen(function* removesStale() {
   expect(left).toStrictEqual([]);
 });
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.store-files */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.store-files */
 const STORE_FILES: Readonly<Record<string, string>> = {
   "outer/package.json":
     '{ "name": "outer", "type": "module", "types": "./index.d.ts", "exports": "./index.js" }\n',
@@ -127,9 +127,9 @@ const STORE_FILES: Readonly<Record<string, string>> = {
   "inner/index.d.ts": "export type Inner = string;\n",
   "inner/index.js": 'export const inner = () => "\u200B";\n',
 };
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.version */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.version */
 const VERSION = "1.0.0";
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.next-version */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.next-version */
 const NEXT_VERSION = "1.0.1";
 
 const withStoredPackage = Effect.fn(function* withStoredPackage(version: string) {
@@ -155,7 +155,7 @@ const withStoredPackage = Effect.fn(function* withStoredPackage(version: string)
   return root;
 });
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.names-by-package */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.names-by-package */
 const namesByPackage = Effect.gen(function* namesByPackage() {
   const root = yield* withStoredPackage(VERSION);
   yield* checkModVendor(root);
@@ -197,7 +197,7 @@ const vendoredFrom = Effect.fn(function* vendoredFrom(version: string) {
   return Rec.fromEntries(texts);
 });
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.keeps-same-code */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.keeps-same-code */
 const keepsSameCode = Effect.gen(function* keepsSameCode() {
   const before = yield* vendoredFrom(VERSION);
   const after = yield* vendoredFrom(NEXT_VERSION);
@@ -205,7 +205,7 @@ const keepsSameCode = Effect.gen(function* keepsSameCode() {
   expect(after).toStrictEqual(before);
 });
 
-/** @hime5 agent-plugins.mod-vendor-mod-vendor-test.reports-missing */
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.reports-missing */
 const reportsMissing = Effect.gen(function* reportsMissing() {
   const root = yield* repositoryWithMod(REGISTER);
   const problems = yield* checkModVendor(root);

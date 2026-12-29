@@ -14,18 +14,16 @@ import { modsIn } from "#/mods.ts";
 
 import { embeddedTypes } from "./embedded-types.ts";
 
-/** @hime5 agent-plugins.mod-types-mod-types.claude-code */
-const CLAUDE_CODE = "node_modules/@anthropic-ai/claude-code";
-/** @hime5 agent-plugins.mod-types-mod-types.binary */
+/** @hime5 plugin-checks.mod-types-mod-types.binary */
 const BINARY = "bin/claude.exe";
-/** @hime5 agent-plugins.mod-types-mod-types.types-file */
+/** @hime5 plugin-checks.mod-types-mod-types.types-file */
 const TYPES_FILE = ".claude-plugin/types/claude-code/index.d.ts";
-/** @hime5 agent-plugins.mod-types-mod-types.concurrency */
+/** @hime5 plugin-checks.mod-types-mod-types.concurrency */
 const CONCURRENCY = 4;
 
 const stampOf = (version: string): string => `// Written by Claude Code ${version}.`;
 
-/** @hime5 agent-plugins.mod-types-mod-types.manifest */
+/** @hime5 plugin-checks.mod-types-mod-types.manifest */
 const Manifest = Schema.fromJsonString(Schema.Struct({ version: Schema.String }));
 const decodeManifest = Schema.decodeUnknownOption(Manifest);
 
@@ -95,15 +93,13 @@ const writeAll = Effect.fn(function* writeAll(
 });
 
 /** @internal */
-export const writeModTypes = Effect.fn(function* writeModTypes(root: string) {
-  const path = yield* Path.Path;
+export const writeModTypes = Effect.fn(function* writeModTypes(root: string, directory: string) {
   const mods = yield* modsIn(root);
   const plugins = pipe(
     mods,
     Arr.map(({ plugin }) => plugin),
     Arr.dedupe,
   );
-  const directory = path.join(root, CLAUDE_CODE);
   const version = yield* installedVersion(directory);
   if (Arr.isReadonlyArrayEmpty(plugins) || Option.isNone(version)) {
     return;

@@ -3,7 +3,7 @@ import { Command } from "effect/cli";
 
 import { checkHookBundle } from "./hook-bundle.ts";
 
-/** @hime5 agent-plugins.hook-bundle-command.failed */
+/** @hime5 plugin-checks.hook-bundle-command.failed */
 const FAILED = 1;
 
 const taggedError = Schema.TaggedError;
@@ -18,7 +18,7 @@ class HookBundleChanged extends taggedError<HookBundleChanged, { readonly brand:
 
 const hookBundle = Effect.fn(function* hookBundle() {
   const path = yield* Path.Path;
-  const root = path.resolve(".");
+  const root = path.resolve("../..");
   const problems = yield* checkHookBundle(root);
   yield* Effect.forEach(
     problems,
@@ -32,7 +32,7 @@ const hookBundle = Effect.fn(function* hookBundle() {
 });
 
 /**
- * @hime5 agent-plugins.hook-bundle-command.hook-bundle-command
+ * @hime5 plugin-checks.hook-bundle-command.hook-bundle-command
  * @internal
  */
 export const hookBundleCommand = Command.make("hook-bundle", {}, hookBundle);

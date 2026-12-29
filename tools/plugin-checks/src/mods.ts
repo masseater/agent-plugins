@@ -3,15 +3,15 @@ import { Array as Arr, Effect, FileSystem, Option, Path, pipe } from "effect";
 
 import { pluginsWith } from "./plugin-directories.ts";
 
-/** @hime5 agent-plugins.mods.plugin-file */
+/** @hime5 plugin-checks.mods.plugin-file */
 const PLUGIN_FILE = ".claude-plugin/plugin.json";
-/** @hime5 agent-plugins.mods.hooks-file-2 */
+/** @hime5 plugin-checks.mods.hooks-file-2 */
 const HOOKS_FILE = "hooks/hooks.json";
-/** @hime5 agent-plugins.mods.concurrency */
+/** @hime5 plugin-checks.mods.concurrency */
 const CONCURRENCY = 4;
 
 /**
- * @hime5 agent-plugins.mods.mod
+ * @hime5 plugin-checks.mods.mod
  * @internal
  */
 export interface Mod {

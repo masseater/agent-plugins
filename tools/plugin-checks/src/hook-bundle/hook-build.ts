@@ -9,7 +9,7 @@ import { bundleErrorDetail } from "#/bundle-error.ts";
 
 import type { BundledPlugin } from "./bundled-hooks.ts";
 
-/** @hime5 agent-plugins.hook-bundle-hook-build.concurrency */
+/** @hime5 plugin-checks.hook-bundle-hook-build.concurrency */
 const CONCURRENCY = 4;
 
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>

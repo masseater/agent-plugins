@@ -6,7 +6,7 @@ import { modsIn } from "./mods.ts";
 
 const { repositoryWithMod } = skillsTest;
 
-/** @hime5 agent-plugins.mods-test.lists-only-mods */
+/** @hime5 plugin-checks.mods-test.lists-only-mods */
 const listsOnlyMods = Effect.gen(function* listsOnlyMods() {
   const path = yield* Path.Path;
   const root = yield* repositoryWithMod("export const register = () => 1;\n");

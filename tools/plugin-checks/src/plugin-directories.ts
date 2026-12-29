@@ -1,8 +1,8 @@
 import { Array as Arr, Effect, FileSystem, Order, Path, pipe } from "effect";
 
-/** @hime5 agent-plugins.plugin-directories.plugins */
+/** @hime5 plugin-checks.plugin-directories.plugins */
 const PLUGINS = "plugins";
-/** @hime5 agent-plugins.plugin-directories.concurrency */
+/** @hime5 plugin-checks.plugin-directories.concurrency */
 const CONCURRENCY = 4;
 
 /** @internal */

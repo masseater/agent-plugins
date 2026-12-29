@@ -6,14 +6,14 @@ import { bundledPlugins } from "./bundled-hooks.ts";
 import type { BundledPlugin } from "./bundled-hooks.ts";
 import { hookFiles } from "./hook-build.ts";
 
-/** @hime5 agent-plugins.hook-bundle-hook-bundle.concurrency */
+/** @hime5 plugin-checks.hook-bundle-hook-bundle.concurrency */
 const CONCURRENCY = 2;
-/** @hime5 agent-plugins.hook-bundle-hook-bundle.rewritten */
+/** @hime5 plugin-checks.hook-bundle-hook-bundle.rewritten */
 const REWRITTEN =
   "A hook whose command starts a file in hooks/generated/ runs without installed packages, so this check bundles it with everything it imports. It rewrote the directory; commit the result.";
 
 /**
- * @hime5 agent-plugins.hook-bundle-hook-bundle.bundle-problem
+ * @hime5 plugin-checks.hook-bundle-hook-bundle.bundle-problem
  * @internal
  */
 export interface BundleProblem {

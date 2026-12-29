@@ -3,7 +3,7 @@ import { Command } from "effect/cli";
 
 import { checkModVendor } from "./mod-vendor.ts";
 
-/** @hime5 agent-plugins.mod-vendor-command.failed */
+/** @hime5 plugin-checks.mod-vendor-command.failed */
 const FAILED = 1;
 
 const taggedError = Schema.TaggedError;
@@ -18,7 +18,7 @@ class ModVendorChanged extends taggedError<ModVendorChanged, { readonly brand: u
 
 const modVendor = Effect.fn(function* modVendor() {
   const path = yield* Path.Path;
-  const root = path.resolve(".");
+  const root = path.resolve("../..");
   const problems = yield* checkModVendor(root);
   yield* Effect.forEach(
     problems,
@@ -32,7 +32,7 @@ const modVendor = Effect.fn(function* modVendor() {
 });
 
 /**
- * @hime5 agent-plugins.mod-vendor-command.mod-vendor-command
+ * @hime5 plugin-checks.mod-vendor-command.mod-vendor-command
  * @internal
  */
 export const modVendorCommand = Command.make("mod-vendor", {}, modVendor);

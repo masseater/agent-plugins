@@ -9,16 +9,16 @@ const { claude } = skillsTest;
 
 type Ran = Readonly<Effect.Success<ReturnType<typeof claude>>>;
 
-/** @hime5 agent-plugins.distributed-mods-test.passed */
+/** @hime5 plugin-checks.distributed-mods-test.passed */
 const PASSED = 0;
-/** @hime5 agent-plugins.distributed-mods-test.cli-minutes */
+/** @hime5 plugin-checks.distributed-mods-test.cli-minutes */
 const CLI_MINUTES = 10;
-/** @hime5 agent-plugins.distributed-mods-test.cli-timeout */
+/** @hime5 plugin-checks.distributed-mods-test.cli-timeout */
 const CLI_TIMEOUT = Duration.toMillis(Duration.minutes(CLI_MINUTES));
-/** @hime5 agent-plugins.distributed-mods-test.mod-parts */
+/** @hime5 plugin-checks.distributed-mods-test.mod-parts */
 const MOD_PARTS = [".claude-plugin", "hooks", "types", "tsconfig.json", "package.json"];
 
-/** @hime5 agent-plugins.distributed-mods-test.failed */
+/** @hime5 plugin-checks.distributed-mods-test.failed */
 interface Failed {
   readonly mod: string;
   readonly output: string;
@@ -77,7 +77,7 @@ const failuresOf = <Failure, Needs>(
 > =>
   Effect.gen(function* runEach() {
     const path = yield* Path.Path;
-    const mods = yield* modsIn(path.resolve(import.meta.dirname, ".."));
+    const mods = yield* modsIn(path.resolve(import.meta.dirname, "../../.."));
     const plugins = pipe(
       mods,
       Arr.map(({ plugin }) => plugin),

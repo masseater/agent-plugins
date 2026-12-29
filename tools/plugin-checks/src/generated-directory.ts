@@ -9,13 +9,13 @@ import {
   pipe,
 } from "effect";
 
-/** @hime5 agent-plugins.generated-directory.concurrency */
+/** @hime5 plugin-checks.generated-directory.concurrency */
 const CONCURRENCY = 4;
-/** @hime5 agent-plugins.generated-directory.separator */
+/** @hime5 plugin-checks.generated-directory.separator */
 const SEPARATOR = "/";
 
 /**
- * @hime5 agent-plugins.generated-directory.files
+ * @hime5 plugin-checks.generated-directory.files
  * @internal
  */
 export type Files = Readonly<Record<string, string>>;

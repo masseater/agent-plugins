@@ -6,12 +6,12 @@ import { writeModTypes } from "./mod-types.ts";
 
 const { repositoryWithMod, TYPES, binaryWith } = skillsTest;
 
-/** @hime5 agent-plugins.mod-types-mod-types-test.written */
+/** @hime5 plugin-checks.mod-types-mod-types-test.written */
 const WRITTEN = `// Written by Claude Code 2.1.0.\n${TYPES}`;
-/** @hime5 agent-plugins.mod-types-mod-types-test.types-file */
+/** @hime5 plugin-checks.mod-types-mod-types-test.types-file */
 const TYPES_FILE = ".claude-plugin/types/claude-code/index.d.ts";
 
-/** @hime5 agent-plugins.mod-types-mod-types-test.with-claude-code */
+/** @hime5 plugin-checks.mod-types-mod-types-test.with-claude-code */
 const withClaudeCode = Effect.gen(function* withClaudeCode() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -21,15 +21,15 @@ const withClaudeCode = Effect.gen(function* withClaudeCode() {
   yield* fs.writeFileString(path.join(cli, "package.json"), '{ "version": "2.1.0" }\n');
   const binary = yield* binaryWith([TYPES]);
   yield* fs.writeFile(path.join(cli, "bin/claude.exe"), binary);
-  return root;
+  return { root, cli };
 });
 
-/** @hime5 agent-plugins.mod-types-mod-types-test.writes-types */
+/** @hime5 plugin-checks.mod-types-mod-types-test.writes-types */
 const writesTypes = Effect.gen(function* writesTypes() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const root = yield* withClaudeCode;
-  yield* writeModTypes(root);
+  const { root, cli } = yield* withClaudeCode;
+  yield* writeModTypes(root, cli);
   const written = yield* fs.readFileString(path.join(root, "plugins/mod", TYPES_FILE));
   const plain = yield* fs.exists(path.join(root, "plugins/plain", TYPES_FILE));
 

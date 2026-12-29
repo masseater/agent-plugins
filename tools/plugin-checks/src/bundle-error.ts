@@ -2,15 +2,15 @@ import { stripVTControlCharacters } from "node:util";
 
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-/** @hime5 agent-plugins.bundle-error.shown-errors */
+/** @hime5 plugin-checks.bundle-error.shown-errors */
 const SHOWN_ERRORS = 3;
-/** @hime5 agent-plugins.bundle-error.header */
+/** @hime5 plugin-checks.bundle-error.header */
 const HEADER = "Build failed";
-/** @hime5 agent-plugins.bundle-error.no-detail */
+/** @hime5 plugin-checks.bundle-error.no-detail */
 const NO_DETAIL = "Run the bundle to see the error.";
-/** @hime5 agent-plugins.bundle-error.open-bracket */
+/** @hime5 plugin-checks.bundle-error.open-bracket */
 const OPEN_BRACKET = "[";
-/** @hime5 agent-plugins.bundle-error.close-bracket */
+/** @hime5 plugin-checks.bundle-error.close-bracket */
 const CLOSE_BRACKET = "]";
 
 const isCodeChar = (char: string): boolean => (char >= "A" && char <= "Z") || char === "_";

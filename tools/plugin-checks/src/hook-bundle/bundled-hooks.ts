@@ -13,28 +13,28 @@ import {
 
 import { pluginsWith } from "#/plugin-directories.ts";
 
-/** @hime5 agent-plugins.hook-bundle-bundled-hooks.plugin-module */
+/** @hime5 plugin-checks.hook-bundle-bundled-hooks.plugin-module */
 const PLUGIN_MODULE = "plugin.ts";
-/** @hime5 agent-plugins.hook-bundle-bundled-hooks.generated */
+/** @hime5 plugin-checks.hook-bundle-bundled-hooks.generated */
 const GENERATED = "hooks/generated/";
-/** @hime5 agent-plugins.hook-bundle-bundled-hooks.extension */
+/** @hime5 plugin-checks.hook-bundle-bundled-hooks.extension */
 const EXTENSION = ".js";
-/** @hime5 agent-plugins.hook-bundle-bundled-hooks.concurrency */
+/** @hime5 plugin-checks.hook-bundle-bundled-hooks.concurrency */
 const CONCURRENCY = 4;
 
-/** @hime5 agent-plugins.hook-bundle-bundled-hooks.hook */
+/** @hime5 plugin-checks.hook-bundle-bundled-hooks.hook */
 const Hook = Schema.Struct({
   entry: Schema.String,
   command: Schema.String.pipe(Schema.Array, Schema.optional),
 });
-/** @hime5 agent-plugins.hook-bundle-bundled-hooks.plugin-exports */
+/** @hime5 plugin-checks.hook-bundle-bundled-hooks.plugin-exports */
 const PluginExports = Schema.Struct({
   plugin: Schema.Struct({ hooks: Hook.pipe(Schema.Array, Schema.optional) }),
 });
 const decodePlugin = Schema.decodeUnknownEffect(PluginExports);
 
 /**
- * @hime5 agent-plugins.hook-bundle-bundled-hooks.bundled-plugin
+ * @hime5 plugin-checks.hook-bundle-bundled-hooks.bundled-plugin
  * @internal
  */
 export interface BundledPlugin {
