@@ -1,6 +1,6 @@
 ---
 name: lessons-github
-description: GitHub の PR をマージするとき、gh api で PR を操作するとき、クラウドセッションの自動判定で GitHub の操作が止められたとき、main に入れる前の変更を GitHub Actions で確かめたいとき、公開リポジトリのコードやコミット、PR で非公開リポジトリに触れるときに読む。
+description: GitHub の PR をマージするとき、gh api で PR を操作するとき、クラウドセッションの自動判定で GitHub の操作が止められたとき、main に入れる前の変更を GitHub Actions で確かめたいとき、main の verify がいつまでも終わらないとき、公開リポジトリのコードやコミット、PR で非公開リポジトリに触れるときに読む。
 ---
 
 # lessons-github
@@ -41,3 +41,12 @@ description: GitHub の PR をマージするとき、gh api で PR を操作す
 | 原因       | マージキューは draft でない PR をすべて入れる。PR が原則の更新かどうかは見ない。                                                                                                                   |
 | 避け方     | 原則の更新 PR は draft で開く。持ち主が ready にした時点でキューが入れる。                                                                                                                         |
 | 根拠       | https://github.com/masseater/agent-plugins/pull/803 、masseater.dev の `infra/repositories/src/land-queued-pulls/model/batch.ts`（draft を除く判定）                                               |
+
+## main の verify が 1 つの手順で進まないと、後の push の verify も npm への公開もすべて待つ
+
+| 項目       | 内容                                                                                                                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | `playwright-core install --with-deps` の apt の取得が 47 分かかり、その間に入った 8 件の変更の verify が 1 件も始まらず、公開も出なかった。                                                                           |
+| 原因       | verify は push ごとに同じ concurrency の組に入り、前の実行が終わるまで待つ。GitHub の実行機のうち Azure にあるものは `azure.archive.ubuntu.com` を使い、遅い日は 300 kB/s ほどしか出なかった。                        |
+| 避け方     | `gh api -X POST repos/{owner}/{repo}/actions/workflows/verify.yml/dispatches -f ref=main` で走らせる。組が別なので待たされず、最新の main を確かめて公開まで進む。外から取得する手順には `timeout-minutes` を付ける。 |
+| 根拠       | https://github.com/masseater/plover/actions/runs/52564476670 、https://github.com/masseater/plover/pull/192                                                                                                           |
