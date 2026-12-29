@@ -1,6 +1,6 @@
 # The Agent Plugins translation
 
-`runHook` treats an input that has `hook_event_name` and no `transcript_path` as one of [Agent Plugins 1.1.0](https://github.com/agentplugins/agent-plugins-spec/blob/main/spec/1.1.0.md). It turns that input into the Claude Code input of the same event, runs the hook, and turns the answer back. The hook code never branches on the client.
+`runHook` treats an input that has `hook_event_name` and no `transcript_path` as one of [Agent Plugins 1.1.0](https://github.com/agentplugins/agent-plugins-spec/blob/3d00b03add3144cf21697ece5b233cb2af41d886/spec/1.1.0.md). It turns that input into the Claude Code input of the same event, runs the hook, and turns the answer back. The hook code never branches on the client.
 
 ## Events
 
@@ -20,14 +20,14 @@ A client goes on when a hook fails or runs out of time. For a hook with `onFailu
 
 The hook receives the Claude Code name and fields that the call's `tool_profile` stands for, on top of the client's own fields:
 
-| Profile       | Name the hook receives                                                              | Fields in `tool_input`                                                                                   |
-| ------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `shell`       | `Bash`                                                                              | `command`                                                                                                |
-| `file.read`   | `Read`                                                                              | `file_path`                                                                                              |
-| `file.modify` | `Write` for a written file and the new path of a moved one, `Edit` for the others   | `file_path`; `content`, `old_string` and `new_string` are empty unless the client's own fields give them |
-| `web.fetch`   | `WebFetch`                                                                          | `url`                                                                                                    |
-| `web.search`  | `WebSearch`                                                                         | `query`                                                                                                  |
-| `mcp`         | the client's own name if it starts with `mcp__`, or else `mcp__<that name>__<tool>` | the arguments of the tool                                                                                |
+| Profile                 | Name the hook receives                                                              | Fields in `tool_input`                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `shell`                 | `Bash`                                                                              | `command`                                                                                                |
+| `file.read`             | `Read`                                                                              | `file_path`                                                                                              |
+| `file.modify`           | `Write` for a written file and the new path of a moved one, `Edit` for the others   | `file_path`; `content`, `old_string` and `new_string` are empty unless the client's own fields give them |
+| `web.fetch`             | `WebFetch`                                                                          | `url`                                                                                                    |
+| `web.search`            | `WebSearch`                                                                         | `query`                                                                                                  |
+| a tool of an MCP server | the client's own name if it starts with `mcp__`, or else `mcp__<that name>__<tool>` | the arguments of the tool                                                                                |
 
 The profile of an MCP tool does not name its server, so match such a tool by the end of its name, such as `mcp__.*push_files$`.
 

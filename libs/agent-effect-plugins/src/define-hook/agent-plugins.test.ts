@@ -2,11 +2,13 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
+import type { PortableEvent } from "#/agent-plugins/index.ts";
 import { addContext, allow, defineHook, deny } from "#/claude/index.ts";
 import type { HookOutput } from "#/claude/index.ts";
 
-import { written } from "./run-hook.test.fixture.ts";
 import { handleHook } from "./run-hook.ts";
+
+const { written } = hookTest;
 
 /** @hime5 agent-effect-plugins.test.agent-plugins.base */
 const base = { session_id: "s", cwd: "/repo" };
@@ -159,13 +161,10 @@ const readsEachToolProfile = Effect.gen(function* readsEachToolProfile() {
   );
 });
 
-/** @hime5 agent-effect-plugins.test.agent-plugins.answered-event */
-type Answered = "SessionStart" | "UserPromptSubmit" | "PreToolUse" | "PostToolUse" | "Stop";
-
 /** @hime5 agent-effect-plugins.test.agent-plugins.answer-case */
 type AnswerCase = Readonly<{
-  event: Answered;
-  output: HookOutput<Answered>;
+  event: PortableEvent;
+  output: HookOutput<PortableEvent>;
   fields?: object;
   answer: Option.Option<object>;
 }>;

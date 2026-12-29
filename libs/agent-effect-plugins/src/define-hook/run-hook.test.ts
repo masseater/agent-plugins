@@ -15,8 +15,9 @@ import {
 import { addContext, defineHook, deny } from "#/claude/index.ts";
 import type { InputOf } from "#/claude/index.ts";
 
-import { written } from "./run-hook.test.fixture.ts";
 import { handleHook as handle } from "./run-hook.ts";
+
+const { written } = hookTest;
 
 /** @hime5 agent-effect-plugins.test.run-hook.base */
 const base = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };

@@ -5,8 +5,7 @@ const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 const stdinOf = (text: string): Stdio.Stdio["stdin"] => Stream.make(new TextEncoder().encode(text));
 
-/** @internal */
-export const written = Effect.fn(function* written<Failure>(
+const written = Effect.fn(function* written<Failure>(
   input: object,
   program: Effect.Effect<void, Failure, Stdio.Stdio | FileSystem.FileSystem | Path.Path>,
 ) {
@@ -24,3 +23,12 @@ export const written = Effect.fn(function* written<Failure>(
   const all = yield* Ref.get(chunks);
   return Arr.join(all, "");
 });
+
+/** @hime5 agent-effect-plugins.vitest-setup.hook-test */
+const environment = { written } as const;
+
+declare global {
+  var hookTest: typeof environment;
+}
+
+globalThis.hookTest = environment;

@@ -1,15 +1,16 @@
 import { Schema } from "effect";
 
+import { FLAT_EVENT, TOOL_EVENTS } from "#/antigravity/index.ts";
+
 /** @hime5 agent-effect-plugins.agent-plugins-hooks-file.schema-url */
 export const HOOKS_SCHEMA_URL = "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json";
 
 /** @hime5 agent-effect-plugins.agent-plugins-hooks-file.events */
 export const PORTABLE_EVENTS = [
-  "SessionStart",
+  FLAT_EVENT.SessionStart,
   "UserPromptSubmit",
-  "PreToolUse",
-  "PostToolUse",
-  "Stop",
+  ...TOOL_EVENTS,
+  FLAT_EVENT.Stop,
 ] as const;
 
 export type PortableEvent = (typeof PORTABLE_EVENTS)[number];

@@ -8,6 +8,7 @@ import {
   PortableHooksFileSchema,
 } from "#/agent-plugins/index.ts";
 import type { PortableHandler } from "#/agent-plugins/index.ts";
+import { FLAT_EVENT, TOOL_EVENT } from "#/antigravity/index.ts";
 import type { HookEvent } from "#/claude/index.ts";
 
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
@@ -45,9 +46,6 @@ const PLUGIN_ROOT = `\${PLUGIN_ROOT}`;
 /** @hime5 agent-effect-plugins.agent-plugins-files.event-set */
 const EVENT_SET: ReadonlySet<HookEvent> = new Set(PORTABLE_EVENTS);
 
-/** @hime5 agent-effect-plugins.agent-plugins-files.deniable-events */
-const DENIABLE_EVENTS: ReadonlySet<HookEvent> = new Set(["UserPromptSubmit", "PreToolUse"]);
-
 /** @hime5 agent-effect-plugins.agent-plugins-files.deny-on-failure-script */
 const DENY_ON_FAILURE = Arr.join(
   [
@@ -75,8 +73,11 @@ const wordsOf = (
     onSome: (found) => ["sh", pathOf(found), ...launcherArgsOf(call)],
   });
 
+const canDeny = (event: HookEvent): boolean =>
+  event !== TOOL_EVENT.PostToolUse && event !== FLAT_EVENT.Stop;
+
 const deniesOnFailure = ({ hook, event }: HookCall): boolean =>
-  stopsOnFailure(hook, event) && DENIABLE_EVENTS.has(event);
+  stopsOnFailure(hook, event) && canDeny(event);
 
 const handlerOf = (launcher: Option.Option<Launcher>, call: HookCall): PortableHandler => {
   const words = wordsOf(launcher, call);
