@@ -23,6 +23,8 @@ import type { HookEvent } from "#/claude/index.ts";
 import { matcherOf, when } from "./antigravity-matcher.ts";
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import {
+  DEFAULT_TIMEOUT,
+  FAILURE_REASON,
   launchOf,
   launchTimeoutOf,
   launcherAlone,
@@ -116,10 +118,6 @@ const handlerOf = (command: string, timeout: Option.Option<number>): Antigravity
   ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
 });
 
-/** @hime5 agent-effect-plugins.antigravity-files.failure-reason */
-const FAILURE_REASON =
-  "A hook that guards this failed or did not finish in time, so it was stopped.";
-
 /** @hime5 agent-effect-plugins.antigravity-files.answers-on-failure */
 const ANSWERS_ON_FAILURE: Readonly<Partial<Record<HookEvent, string>>> = {
   PreToolUse: `{'decision':'deny','reason':'${FAILURE_REASON}'}`,
@@ -212,9 +210,6 @@ const groupNameOf = (module: string): string =>
       onSome: (extension) => Str.slice(START, module.length - extension.length)(module),
     }),
   );
-
-/** @hime5 agent-effect-plugins.antigravity-files.default-timeout */
-const DEFAULT_TIMEOUT = 30;
 
 const limitOf = (hook: HookData, event: HookEvent, trigger: TriggerData): Option.Option<number> =>
   pipe(

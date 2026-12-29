@@ -33,7 +33,7 @@ const FrameMark = Schema.Struct({
  * @stability experimental
  */
 export const FrameOrders = Schema.Struct({
-  words: Schema.Struct({ freeText: Schema.String, send: Schema.String }),
+  words: Schema.Struct({ freeText: Schema.String, send: Schema.String, comment: Schema.String }),
   state: Schema.Record(Schema.String, Schema.Unknown),
   answers: Schema.Array(FrameAnswer),
   canAnswer: Schema.Boolean,

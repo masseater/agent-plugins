@@ -15,7 +15,6 @@ const NONE = 0;
 const FailuresSchema = Schema.Struct({
   count: Schema.Finite,
   reason: Schema.String,
-  told: Schema.Boolean,
 });
 type Failures = typeof FailuresSchema.Type;
 
@@ -27,15 +26,15 @@ const readFailures = Effect.fn(function* readFailures() {
   return pipe(
     text,
     Option.flatMap((found) => decodeFailures(found)),
-    Option.getOrElse((): Failures => ({ count: NONE, reason: "", told: false })),
+    Option.getOrElse((): Failures => ({ count: NONE, reason: "" })),
   );
 });
 
 /** @internal */
 export const countFailure = Effect.fn(function* countFailure(reason: string) {
-  const { count, told } = yield* readFailures();
+  const { count } = yield* readFailures();
   const file = yield* inHome(FAILURES_FILE);
-  yield* writeText(file, pretty({ count: count + ONE, reason, told }));
+  yield* writeText(file, pretty({ count: count + ONE, reason }));
 });
 
 /** @internal */
@@ -45,12 +44,12 @@ export const forgetFailures = Effect.fn(function* forgetFailures() {
 });
 
 /** @internal */
-export const untoldFailure = Effect.fn(function* untoldFailure() {
+export const repeatedFailure = Effect.fn(function* repeatedFailure() {
   const failures = yield* readFailures();
-  if (failures.told || failures.count < REPEATED) {
+  if (failures.count < REPEATED) {
     return Option.none<string>();
   }
   const file = yield* inHome(FAILURES_FILE);
-  yield* writeText(file, pretty({ ...failures, told: true }));
+  yield* writeText(file, pretty({ ...failures, count: NONE }));
   return Option.some(failures.reason);
 });

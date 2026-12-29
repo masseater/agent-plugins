@@ -5,11 +5,13 @@ import { Effect, Option, Predicate, Schema } from "effect";
 import {
   countFailure,
   forgetFailures,
+  lacksAccess,
   publish,
   readHome,
   recorded,
   sessionKind,
 } from "./lib/index.ts";
+import { addMapMethods } from "./map-methods.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.publish.plugin */
 const PLUGIN = "cpe-claude-project-expander";
@@ -26,13 +28,16 @@ class NoRedaction extends taggedError<NoRedaction, { readonly brand: unique symb
 ) {}
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.publish.load-redaction */
-const loadRedaction = Effect.tryPromise({
-  try: () => import("./redact.ts"),
-  catch: (cause) =>
-    NoRedaction.make({
-      message: `鍵を伏せる検査を ${process.version} の Node.js で読み込めない。Node.js 26 を入れる。${String(cause)}`,
-    }),
-});
+const loadRedaction = Effect.andThen(
+  addMapMethods,
+  Effect.tryPromise({
+    try: () => import("./redact.ts"),
+    catch: (cause) =>
+      NoRedaction.make({
+        message: `鍵を伏せる検査を ${process.version} の Node.js で読み込めない。Node.js 26 を入れる。${String(cause)}`,
+      }),
+  }),
+);
 
 const published = Effect.fn(function* published(input: Input) {
   const kind = yield* sessionKind();
@@ -59,6 +64,10 @@ export const publishHook = defineHook({
   on: ON,
   run: (input) =>
     published(input).pipe(
+      Effect.catchIf(
+        (failure) => lacksAccess(reasonOf(failure)),
+        () => Effect.void,
+      ),
       Effect.tapError((failure) => countFailure(reasonOf(failure))),
       Effect.tapError((failure) => Effect.logError(`${PLUGIN} publish: ${String(failure)}`)),
       Effect.ignore,

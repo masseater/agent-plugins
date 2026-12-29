@@ -47,6 +47,20 @@ const bash = (command: string): { readonly tool_name: string; readonly tool_inpu
   tool_input: { command },
 });
 
+layer(nodeServices)("pre-tool-guard.ts: files that a command generates", (test) => {
+  test.effect("denies an edit under generated/", () =>
+    Effect.gen(function* deniesGenerated() {
+      const edit = {
+        tool_name: "Edit",
+        tool_input: { file_path: "/r/src/generated/a.ts", old_string: "a", new_string: "b" },
+      };
+      const output = yield* guarded(edit, PRINCIPLES_ON);
+
+      expect(output).toContain(DENY);
+    }),
+  );
+});
+
 layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (test) => {
   test.effect("denies a bypass and still runs the AI Gateway guard", () =>
     Effect.gen(function* denies() {

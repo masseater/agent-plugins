@@ -93,28 +93,54 @@ const closestElement = (node: Node): Element => {
   return node.parentElement ?? document.body;
 };
 
-export const selectedAnchor = (): Option.Option<readonly [Anchor, DOMRect]> => {
-  const selection = getSelection();
-  if (selection === null || selection.isCollapsed) {
-    return Option.none();
+const squeezed = Str.replaceAll(/\s+/gu, "");
+
+const holds =
+  (quote: string) =>
+  ({ textContent }: Element): boolean =>
+    pipe(squeezed(textContent), Str.includes(squeezed(quote)));
+
+const holderOf = (element: Element, quote: string): Element => {
+  if (holds(quote)(element) || element.parentElement === null) {
+    return element;
   }
-  const quote = pipe(selection.toString(), Str.trim);
-  if (quote === "") {
-    return Option.none();
-  }
-  const range = selection.getRangeAt(selection.rangeCount - ALONE);
-  const selector = selectorOf(closestElement(range.commonAncestorContainer));
-  return Option.some([
-    { kind: "text", ...target(), quote, selector },
-    range.getBoundingClientRect(),
-  ] as const);
+  return holderOf(element.parentElement, quote);
 };
 
-const quoted = (quote: string): Option.Option<Element> =>
+/** @hime5 artifact-host.bridge.anchor.no-width */
+const NO_WIDTH = 0;
+
+const lastLineOf = (range: Range): DOMRect =>
   pipe(
-    Arr.fromIterable(document.body.querySelectorAll("*")),
-    Arr.findLast(({ textContent }) => pipe(textContent, Str.includes(quote))),
+    Arr.fromIterable(range.getClientRects()),
+    Arr.findLast(({ width }) => width > NO_WIDTH),
+    Option.getOrElse(() => range.getBoundingClientRect()),
   );
+
+/** @hime5 artifact-host.bridge.anchor.fields */
+const FIELDS = "input:focus, textarea:focus, select:focus";
+
+const isWriting = (): boolean => document.querySelector(FIELDS) !== null;
+
+const anchorIn = (range: Range, quote: string): Anchor => {
+  const holder = holderOf(closestElement(range.startContainer), quote);
+  return { kind: "text", ...target(), quote, selector: selectorOf(holder) };
+};
+
+export const selectedAnchor = (): Option.Option<readonly [Anchor, DOMRect]> =>
+  pipe(
+    Option.fromNullOr(getSelection()),
+    Option.filter((selection) => !selection.isCollapsed && !isWriting()),
+    Option.map((selection) => {
+      const quote = pipe(selection.toString(), Str.trim);
+      return [quote, selection.getRangeAt(selection.rangeCount - ALONE)] as const;
+    }),
+    Option.filter(([quote]) => Str.isNonEmpty(quote)),
+    Option.map(([quote, range]) => [anchorIn(range, quote), lastLineOf(range)] as const),
+  );
+
+const quoted = (quote: string): Option.Option<Element> =>
+  pipe(Arr.fromIterable(document.body.querySelectorAll("*")), Arr.findLast(holds(quote)));
 
 const selected = (selector: string): Option.Option<Element> =>
   Option.liftThrowable(() => document.querySelector(selector))().pipe(
@@ -130,7 +156,7 @@ const elementAt = (anchor: Anchor): Option.Option<Element> => {
   }
   return Option.fromUndefinedOr(anchor.selector).pipe(
     Option.flatMap(selected),
-    Option.filter(({ textContent }) => pipe(textContent, Str.includes(anchor.quote))),
+    Option.filter(holds(anchor.quote)),
     Option.orElse(() => quoted(anchor.quote)),
   );
 };

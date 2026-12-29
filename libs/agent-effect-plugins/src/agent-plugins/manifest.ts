@@ -1,7 +1,10 @@
 import { Schema } from "effect";
 
 /** @hime5 agent-effect-plugins.agent-plugins-manifest.schema-url */
-export const MANIFEST_SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
+export const MANIFEST_SCHEMA_URL = {
+  withoutHooks: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  withHooks: "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+} as const;
 
 /** @hime5 agent-effect-plugins.agent-plugins-manifest.max-name-length */
 const MAX_NAME_LENGTH = 64;
@@ -28,7 +31,7 @@ const Author = Schema.Struct({ name: OptionalString, email: OptionalString, url:
 
 /** @hime5 agent-effect-plugins.agent-plugins-manifest.manifest-schema */
 export const AgentPluginsManifestSchema = Schema.Struct({
-  $schema: Schema.Literal(MANIFEST_SCHEMA_URL),
+  $schema: Schema.Literals([MANIFEST_SCHEMA_URL.withoutHooks, MANIFEST_SCHEMA_URL.withHooks]),
   name: Name,
   description: OptionalString,
   version: OptionalString,

@@ -2,11 +2,11 @@ import { Effect, Schema } from "effect";
 
 import type { AnyHook } from "#/claude/index.ts";
 
-import { agentPluginsFiles } from "./agent-plugins-files.ts";
+import { agentPluginsFiles, agentPluginsManifestFile } from "./agent-plugins-files.ts";
 import { antigravityFiles } from "./antigravity-files.ts";
 import { claudeFiles } from "./claude-files.ts";
 import { PluginModuleSchema } from "./definition.ts";
-import type { PluginData } from "./definition.ts";
+import type { PluginData, RootHooks } from "./definition.ts";
 import type { Launcher } from "./launcher.ts";
 import type { ManifestFields } from "./manifest.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
@@ -19,19 +19,28 @@ export type PluginDefinition = Readonly<{
   modules?: readonly string[];
   launcher?: Launcher;
   files?: readonly PluginFile[];
+  rootHooks?: RootHooks;
   manifest?: ManifestFields;
 }>;
 
 export const definePlugin = (plugin: PluginDefinition): PluginDefinition => plugin;
+
+const rootFiles = Effect.fn(function* rootFiles(plugin: PluginData, fields: PackageFields) {
+  if (plugin.rootHooks !== "antigravity") {
+    return yield* agentPluginsFiles(plugin, fields);
+  }
+  const antigravity = yield* antigravityFiles(plugin, fields);
+  const manifest = yield* agentPluginsManifestFile(plugin, fields, "withoutHooks");
+  return [...antigravity, manifest];
+});
 
 export const pluginFiles = Effect.fn(function* pluginFiles(
   plugin: PluginData,
   fields: PackageFields,
 ) {
   const claude = yield* claudeFiles(plugin, fields);
-  const antigravity = yield* antigravityFiles(plugin, fields);
-  const portable = yield* agentPluginsFiles(plugin, fields);
-  return [...claude, ...antigravity, ...portable, ...(plugin.files ?? [])];
+  const root = yield* rootFiles(plugin, fields);
+  return [...claude, ...root, ...(plugin.files ?? [])];
 });
 
 const decodeModule = Schema.decodeUnknownEffect(PluginModuleSchema);

@@ -9,7 +9,7 @@ description: Claude Projects の保存先にする private リポジトリを作
 
 保存先のリポジトリを持ち主専用のマーケットプレイスにし、名前を書くだけの小さなプラグイン `cpe-storage` を置く。持ち主がこれを有効にすると、そのアカウントの全プロジェクトに名前が届く。claude.ai の同期はマーケットプレイスの項目に書いた `hooks` や `userConfig` を捨てるので、名前はプラグインの中に書く。
 
-保存先は 1 人に 1 つで、全プロジェクトが共有する。先に持ち主へ「保存先を前に作ったことがあるか」を確かめる。あれば新しく作らず、そのリポジトリの `cpe-storage` を今のアカウントで有効にしてもらう。
+保存先は 1 人に 1 つで、全プロジェクトが共有する。先に持ち主へ「保存先を前に作ったことがあるか」を確かめる。あれば新しく作らず、「保存先を作る」の手順 3 だけをする。
 
 ## 保存先を作る
 
@@ -19,7 +19,9 @@ description: Claude Projects の保存先にする private リポジトリを作
    gh api user/repos -f name=<名前> -F private=true -F auto_init=true -f description='Claude Projects の保存先'
    ```
 
-2. 次の 3 ファイルを、ブランチと PR で `main` に入れる。`main` へ直接 push すると、claude.ai に取り込まれないことがある。
+   クラウドのセッションでは、続けて `add_repo` に `access: push` を渡して付ける。付けられなければ、Claude GitHub App をこのリポジトリにも入れてもらう。
+
+2. 次の 3 ファイルをブランチに置き、PR を作ってマージする。`main` へ直接 push すると、claude.ai に取り込まれないことがある。
 
    `.claude-plugin/marketplace.json`
 
@@ -56,10 +58,7 @@ description: Claude Projects の保存先にする private リポジトリを作
    }
    ```
 
-3. 持ち主に、アカウントごとの操作を頼む。claude.ai の「Customize」の「Plugins」で、次の 2 つを有効にする。
-
-   - マーケットプレイス `<持ち主>/<名前>` の `cpe-storage`
-   - マーケットプレイス `masseater/agent-plugins` の `cpe-claude-project-expander`
+3. [README](../../README.md) の「アカウントごとに設定する」を、`<持ち主>/<名前>` を実際の名前に置き換えて持ち主に渡す。claude.ai の画面の操作なので、Claude は代わりにできない。
 
 次に始まるセッションから、保存先が決まる。どちらのフックが先に動いても、登録するときに名前を読むので結果は変わらない。
 

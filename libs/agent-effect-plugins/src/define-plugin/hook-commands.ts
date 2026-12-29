@@ -96,6 +96,13 @@ export const nodeFlagsOf = (hook: HookData, timeout: Option.Option<number>): rea
 export const stopsOnFailure = (hook: HookData, event: HookEvent): boolean =>
   hook.onFailure === "block" && !startsTheSession(event);
 
+/** @hime5 agent-effect-plugins.hook-commands.failure-reason */
+export const FAILURE_REASON =
+  "A hook that guards this failed or did not finish in time, so it was stopped.";
+
+/** @hime5 agent-effect-plugins.hook-commands.default-timeout */
+export const DEFAULT_TIMEOUT = 30;
+
 /** @hime5 agent-effect-plugins.hook-commands.hook-call */
 export type HookCall = Readonly<{
   hook: HookData;

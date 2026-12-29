@@ -1,12 +1,22 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer, vi } from "@effect/vitest";
+import { toJson } from "@r_masseater/quinvaro";
 import { Effect, Option } from "effect";
 
 import { recordHook } from "./record.ts";
 import { sessionHook } from "./session.ts";
 import { chatWakeOf, heard } from "./test-lines.ts";
 import type { Place } from "./test-world.ts";
-import { ask, inside, makeWorld, register, session, stop, withSettings } from "./test-world.ts";
+import {
+  ask,
+  inside,
+  makeWorld,
+  register,
+  session,
+  stop,
+  withSettings,
+  write,
+} from "./test-world.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.coordinator-test.project */
 const PROJECT = "chan_first";
@@ -44,6 +54,21 @@ layer(nodeServices, { excludeTestServices: true })("a coordinator", (test) => {
       const told = yield* ask(place, chatWakeOf(place, "相談"));
 
       expect(told).toContain("register-project");
+    }),
+  );
+
+  test.effect("is asked to fix a save that failed three times, once every three failures", () =>
+    Effect.gen(function* fixes() {
+      const { placeOf } = yield* makeWorld();
+      const place = withSettings(placeOf(PROJECT), COORDINATOR);
+      yield* register(place);
+      const failures = toJson({ count: 3, reason: "付いていない" });
+      yield* write(place, ".cpe-claude-project-expander/failures.json", failures);
+      const first = yield* ask(place, chatWakeOf(place, "相談"));
+      const second = yield* ask(place, chatWakeOf(place, "続き"));
+
+      expect(first).toContain("理由: 付いていない");
+      expect(second).not.toContain("理由:");
     }),
   );
 

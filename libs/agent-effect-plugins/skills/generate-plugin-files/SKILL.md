@@ -1,16 +1,16 @@
 ---
 name: generate-plugin-files
-description: Use when registering hooks written with @r_masseater/agent-effect-plugins in a Claude Code or Antigravity plugin, which means writing the plugin's plugin.ts and generating .claude-plugin/plugin.json, hooks/hooks.json, .antigravity-plugin/plugin.json, the root hooks.json and the root plugin.json of Agent Plugins from it; also when those files are stale or fail in CI, when choosing whether plugin.json carries a version, or when a CLI published to npm must start its own hooks. For the code inside a hook, use write-plugin-hooks; for hooks that cannot find their packages after installation from Git, use install-plugin-dependencies of @r_masseater/agent-effect-plugins-kit.
+description: Use when registering hooks written with @r_masseater/agent-effect-plugins in a Claude Code or Antigravity plugin, which means writing the plugin's plugin.ts and generating .claude-plugin/plugin.json, hooks/hooks.json, and the root plugin.json and hooks.json of Agent Plugins 1.1.0, or Antigravity's own format, from it; also when those files are stale or fail in CI, when choosing whether plugin.json carries a version, or when a CLI published to npm must start its own hooks. For the code inside a hook, use write-plugin-hooks; for hooks that cannot find their packages after installation from Git, use install-plugin-dependencies of @r_masseater/agent-effect-plugins-kit.
 ---
 
 # generate-plugin-files
 
-`plugin.ts` at the plugin root lists the plugin's hooks; `agent-effect-plugins sync` writes the manifests and hooks files of Claude Code, Antigravity and Agent Plugins from it, and `agent-effect-plugins check` fails when a written file differs. Write `plugin.ts`, give a plugin installed from Git its dependencies as described below, run `sync`, then make `check` part of the repository's checks. Never edit the generated files by hand.
+`plugin.ts` at the plugin root lists the plugin's hooks; `agent-effect-plugins sync` writes the manifests and hooks files of Claude Code and Agent Plugins, or Antigravity's own, from it, and `agent-effect-plugins check` fails when a written file differs. Write `plugin.ts`, give a plugin installed from Git its dependencies as described below, run `sync`, then make `check` part of the repository's checks. Never edit the generated files by hand.
 
 ## 前提
 
 - <skill:@r_masseater/agent-effect-plugins#write-plugin-hooks>, for the hook modules that `plugin.ts` imports.
-- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the Agent Plugins file](../../src/define-plugin/agent-plugins-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [sync and check](../../src/sync-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
+- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the Agent Plugins files](../../src/define-plugin/agent-plugins-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [sync and check](../../src/sync-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
 
 ## Setup
 
@@ -50,16 +50,22 @@ vp exec agent-effect-plugins check
 
 ### Know what is generated
 
-| File                              | Written when                                                  | Holds                                                                                                                   |
-| --------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `.claude-plugin/plugin.json`      | always                                                        | `name`, `description`, `version`, the `manifest` fields, and `hooks` when `hooksFile` is set                            |
-| `hooks/hooks.json` or `hooksFile` | the plugin has hooks, `modules` or a `launcher`               | one `node ${CLAUDE_PLUGIN_ROOT}/<module>` command per event, with the `tools` matcher                                   |
-| `.antigravity-plugin/plugin.json` | always                                                        | `name`, `description`, `version`, `author`, `homepage`, `repository`, `license`, `keywords`                             |
-| `hooks.json`                      | a hook takes an event Antigravity has, or a `launcher` is set | one group per started file, keyed by its path without extension                                                         |
-| `plugin.json`                     | always                                                        | the Agent Plugins manifest: `name`, `description`, `version`, `author`, `homepage`, `repository`, `license`, `keywords` |
-| each path in `files`              | `files` is set                                                | the text given for it                                                                                                   |
+| File                              | Written when                                                    | Holds                                                                                                                   |
+| --------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `.claude-plugin/plugin.json`      | always                                                          | `name`, `description`, `version`, the `manifest` fields, and `hooks` when `hooksFile` is set                            |
+| `hooks/hooks.json` or `hooksFile` | the plugin has hooks, `modules` or a `launcher`                 | one `node ${CLAUDE_PLUGIN_ROOT}/<module>` command per event, with the `tools` matcher                                   |
+| `plugin.json`                     | always                                                          | the Agent Plugins manifest: `name`, `description`, `version`, `author`, `homepage`, `repository`, `license`, `keywords` |
+| `hooks.json`                      | a hook takes an event Agent Plugins has, or a `launcher` is set | one `node ${PLUGIN_ROOT}/<module>` command per event                                                                    |
+| `.antigravity-plugin/plugin.json` | `rootHooks` is `"antigravity"`                                  | the same fields as `plugin.json`, in Antigravity's manifest                                                             |
+| each path in `files`              | `files` is set                                                  | the text given for it                                                                                                   |
 
-`tools: ["Bash"]` becomes the matcher `Bash` for Claude Code, a list of exact names, and `^(\x72un_command)$` for Antigravity, a regular expression escaped with `RegExp.escape`. A tool name with characters other than letters, digits, `_` and `-` makes the Claude Code matcher a regular expression too. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command and also sets `--process-timeout` to nine tenths of it, so Node stops the hook before the agent does, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
+`tools: ["Bash"]` becomes the matcher `Bash` for Claude Code, a list of exact names. Agent Plugins has no matcher, so its clients start the hook for every tool call and `runHook` stays silent for the others; Antigravity's own format gets `^(\x72un_command)$`, a regular expression escaped with `RegExp.escape`. A tool name with characters other than letters, digits, `_` and `-` makes the Claude Code matcher a regular expression too. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command and also sets `--process-timeout` to nine tenths of it, so Node stops the hook before the agent does, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
+
+### Choose the format of the root hooks.json
+
+Antigravity and Agent Plugins both read the root `hooks.json`, each in its own format. Agent Plugins 1.1.0 is the default, and Antigravity runs those hooks too. A hook with `onFailure: "block"` is started through `sh`, which answers `deny` in its place when it fails, and its `timeout` counts up to 30 seconds, the limit of Antigravity.
+
+Set `rootHooks: "antigravity"` in `plugin.ts` only when the plugin needs what Agent Plugins lacks: a matcher, a `timeout` above 30 seconds, `transcript_path`, or a client that reads only version 1.0.0, such as Codex 0.180. Antigravity ignores the root files of Agent Plugins while `.antigravity-plugin/plugin.json` exists, and `sync` deletes nothing, so delete that file when the plugin moves to the default.
 
 ### Name and version the plugin
 

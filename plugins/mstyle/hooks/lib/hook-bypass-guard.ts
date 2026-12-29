@@ -1,8 +1,9 @@
 import { deny } from "@r_masseater/agent-effect-plugins";
 import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import { checkCommand } from "block-no-verify";
-import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import { commandOf, editedFile, pathSegments } from "./call-target.ts";
 import type { HookOutput, ToolCall } from "./tool-call.ts";
 
 type Launch = ReturnType<typeof launchesIn>[number];
@@ -90,30 +91,6 @@ const GITHUB_MCP_WRITE_SUFFIXES: readonly string[] = [
   "__delete_file",
   "__push_files",
 ];
-
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.file-tools */
-const FILE_TOOLS: ReadonlySet<string> = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
-
-const resolvedSegments = (segments: readonly string[]): readonly string[] => {
-  const resolved: string[] = [];
-  for (const segment of segments) {
-    if (segment === ".." && Option.exists(Arr.last(resolved), (last) => last !== "..")) {
-      resolved.pop();
-    } else if (segment !== ".") {
-      resolved.push(segment);
-    }
-  }
-  return resolved;
-};
-
-const pathSegments = (file: string): readonly string[] =>
-  pipe(
-    file,
-    Str.replaceAll("\\", "/"),
-    Str.split("/"),
-    Arr.filter(Str.isNonEmpty),
-    resolvedSegments,
-  );
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.tail-segments */
 const TAIL_SEGMENTS = 2;
@@ -331,13 +308,6 @@ const SHELL_RULES: readonly (readonly [(launch: Launch) => boolean, string])[] =
   ],
 ];
 
-const commandOf = ({ toolName, toolInput }: ToolCall): Option.Option<string> =>
-  pipe(
-    Rec.get(toolInput, "command"),
-    Option.filter(Predicate.isString),
-    Option.filter(() => toolName === "Bash"),
-  );
-
 const quoted = (text: string): string => {
   if (PLAIN_WORD.test(text)) {
     return text;
@@ -413,18 +383,8 @@ const brokenRule = (launches: readonly Launch[]): Option.Option<string> =>
 const shellRules: Rule = (call) =>
   pipe(commandOf(call), Option.map(launchesIn), Option.flatMap(brokenRule));
 
-const filePathOf = (toolInput: ToolCall["toolInput"]): Option.Option<string> =>
-  pipe(
-    Rec.get(toolInput, "file_path"),
-    Option.orElse(() => Rec.get(toolInput, "notebook_path")),
-    Option.filter(Predicate.isString),
-  );
-
-const hookRuntimeWrite: Rule = ({ toolName, toolInput }) =>
-  Option.liftPredicate(
-    RUNTIME_REASON,
-    () => FILE_TOOLS.has(toolName) && Option.exists(filePathOf(toolInput), isHookRuntimeFile),
-  );
+const hookRuntimeWrite: Rule = (call) =>
+  Option.liftPredicate(RUNTIME_REASON, () => Option.exists(editedFile(call), isHookRuntimeFile));
 
 const githubMcpWrite: Rule = ({ toolName }) =>
   Option.liftPredicate(

@@ -22,7 +22,10 @@ const THREADS = ["cmsg_a", "cmsg_b", "cmsg_c"];
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.own */
 const OWN = ".cpe-claude-project-expander";
 
-vi.stubEnv("GIT_ALLOW_PROTOCOL", "file");
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.no-access */
+const NO_ACCESS = "ext::sh -c echo% could% not% read% Username% >&2;% exit% 1 ";
+
+vi.stubEnv("GIT_ALLOW_PROTOCOL", "file:ext");
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.saved-project */
 const savedProject = Effect.gen(function* savedProject() {
@@ -138,5 +141,25 @@ layer(nodeServices, { excludeTestServices: true })("a session with nothing to sa
       expect(readme).toStrictEqual(Option.none());
       expect(told).not.toContain(PROJECT);
     }),
+  );
+});
+
+layer(nodeServices, { excludeTestServices: true })("a thread without access", (test) => {
+  test.effect(
+    "leaves its log for a later thread and counts no failure",
+    () =>
+      Effect.gen(function* waits() {
+        const { placeOf, stored } = yield* makeWorld();
+        const place = placeOf(PROJECT);
+        yield* register(place);
+        yield* stopAs(withSettings(place, { CLAUDE_PROJECT_EXPANDER_GIT: NO_ACCESS }), "cmsg_a");
+        const reason = yield* failure(place);
+        yield* stopAs(place, "cmsg_b");
+        const after = yield* stored(BRANCH, "threads/cmsg_a/log.md");
+
+        expect(reason).toBe("");
+        expect(Option.getOrThrow(after)).toContain("cmsg_a");
+      }),
+    TIMEOUT,
   );
 });

@@ -3,6 +3,7 @@ export { CONTEXT_LIMIT, afterSteps, contextOf, planSteps, staleSkills } from "./
 export type { Step } from "./current-skill.ts";
 export { OPERATIONS_INSTRUCTION, OPERATIONS_SKILL, isCoordinator } from "./coordinator.ts";
 export { gatewayGuard } from "./gateway-guard.ts";
+export { generatedGuard } from "./generated-guard.ts";
 export { hookBypassGuard } from "./hook-bypass-guard.ts";
 export { recordInjected } from "./injected.ts";
 export type { InvokedState } from "./invoked-skills.ts";

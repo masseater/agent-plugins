@@ -15,23 +15,45 @@
 
 ## 使い始める
 
-1. Claude Code か Claude Projects で、次のように頼む。`<名前>` は好きに決める。
+何も無い状態からは 1、2、3 の順に進める。保存先がもうあって別のアカウントを足すときは、2 から始める。
 
-   ```text
-   https://github.com/masseater/agent-plugins/blob/main/plugins/cpe-claude-project-expander/skills/prepare-storage/SKILL.md のとおりに、Claude Projects の保存先 <名前> を作って
-   ```
+### 1. 保存先を作る
 
-   自分の GitHub に private リポジトリができ、保存先の名前だけを持つ小さなプラグイン `cpe-storage` がそこに入る。保存先が決まるのはこの名前だけで、Claude が探したり選んだりすることは無い。
+全アカウント、全プロジェクトで 1 回だけする。先に [GitHub を接続し](https://claude.ai/connect-github)、Claude Code か Claude Projects で次のように頼む。`<名前>` は好きに決める。
 
-2. アカウントごとに 1 回、[プラグインの画面](https://claude.ai/customize/plugins)で GitHub を接続し、作ったリポジトリと `masseater/agent-plugins` をマーケットプレイスとして足す。前者の `cpe-storage` と、後者の `cpe-claude-project-expander` を有効にする。
+```text
+https://github.com/masseater/agent-plugins/blob/main/plugins/cpe-claude-project-expander/skills/prepare-storage/SKILL.md のとおりに、Claude Projects の保存先 <名前> を作って
+```
 
-保存にはクラウド環境の Node.js が 26 以上である必要がある。古いと保存せず、コーディネーターが理由を知らせる。
+自分の GitHub に private リポジトリができ、保存先の名前だけを持つ小さなプラグイン `cpe-storage` がそこに入る。保存先はこの名前だけで決まり、Claude が探したり選んだりすることは無い。
 
-新しいプロジェクトでは、最初の依頼のときに Claude が保存先を付けて登録する。許可を求めるカードが出たら押す。
+### 2. アカウントごとに設定する
+
+1. [GitHub を接続する](https://claude.ai/connect-github)。どの Claude アカウントでも、保存先を作った GitHub アカウントを使う。Claude GitHub App を選んだリポジトリだけに入れているなら、保存先も選ぶ。
+2. [プラグインの画面](https://claude.ai/customize/plugins)の「Add」の「Add marketplace」で、次の 2 つを足し、それぞれのプラグインを有効にする。
+
+   | マーケットプレイス        | プラグイン                    |
+   | ------------------------- | ----------------------------- |
+   | `<持ち主>/<名前>`         | `cpe-storage`                 |
+   | `masseater/agent-plugins` | `cpe-claude-project-expander` |
+
+3. プロジェクトで使うクラウド環境の「Network access」を確かめる。最初の設定の「Limited」なら、「Allowed domains」に `npm.flatt.tech` を足す。プラグインが使うパッケージをここから取る。「Full」なら何もしなくてよい。
+
+### 3. プロジェクトで話しかける
+
+プロジェクトを作り、いつもどおり依頼を書く。最初の依頼のときに Claude が保存先を付けて登録するので、許可を求めるカードが出たら押す。以後はスレッドのターンが終わるたびにフックが保存する。
+
+保存先の `main` の README にプロジェクトが載っていれば、保存できている。2 より前からあるプロジェクトには、次のように頼む。
+
+```text
+新しいスレッドで、cpe-claude-project-expander:register-project のとおりにこのプロジェクトを登録して
+```
+
+保存が 3 回続けて失敗すると、フックが Claude に理由を渡し、Claude が原因を直す。
 
 ## 続きを始める
 
-別のアカウントで新しいプロジェクトを作り、チャットに書く。
+別のアカウントで「[アカウントごとに設定する](#2-アカウントごとに設定する)」を済ませ、新しいプロジェクトを作ってチャットに書く。
 
 ```text
 〇〇の続き

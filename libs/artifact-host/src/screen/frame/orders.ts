@@ -27,7 +27,7 @@ const marksOf = ({ threads }: Shown): Orders["marks"] =>
 /** @stability experimental */
 export const ordersFor = (shown: Shown, wanted: Wanted): Orders => ({
   ...wanted,
-  words: { freeText: text("otherAnswer"), send: text("send") },
+  words: { freeText: text("otherAnswer"), send: text("send"), comment: text("comment") },
   state: shown.state,
   answers: pipe(
     shown.answers,

@@ -1206,8 +1206,7 @@ const ONE = 1;
 const NONE = 0;
 const FailuresSchema = Struct({
 	count: Finite,
-	reason: String$3,
-	told: Boolean
+	reason: String$3
 });
 const decodeFailures = decodeUnknownOption(fromJsonString(FailuresSchema));
 const readFailures = fn(function* readFailures() {
@@ -1215,30 +1214,28 @@ const readFailures = fn(function* readFailures() {
 	const text = yield* readText(file);
 	return pipe(text, flatMap((found) => decodeFailures(found)), getOrElse(() => ({
 		count: NONE,
-		reason: "",
-		told: false
+		reason: ""
 	})));
 });
 fn(function* countFailure(reason) {
-	const { count, told } = yield* readFailures();
+	const { count } = yield* readFailures();
 	const file = yield* inHome(FAILURES_FILE);
 	yield* writeText(file, pretty({
 		count: count + ONE,
-		reason,
-		told
+		reason
 	}));
 });
 fn(function* forgetFailures() {
 	const file = yield* inHome(FAILURES_FILE);
 	yield* discard([file]);
 });
-const untoldFailure = fn(function* untoldFailure() {
+const repeatedFailure = fn(function* repeatedFailure() {
 	const failures = yield* readFailures();
-	if (failures.told || failures.count < REPEATED) return none();
+	if (failures.count < REPEATED) return none();
 	const file = yield* inHome(FAILURES_FILE);
 	yield* writeText(file, pretty({
 		...failures,
-		told: true
+		count: NONE
 	}));
 	return some$1(failures.reason);
 });
@@ -9781,4 +9778,4 @@ const sessionKind = fn(function* sessionKind() {
 		onFalse: () => "other"
 	});
 });
-export { withoutImages as _, untoldFailure as a, runHook as b, keepPending as c, inHome as d, nowIso as f, writeSession as g, readText as h, movedTo as i, putTurn as l, readSession as m, CHAT as n, discard as o, readHome as p, addressOf as r, gatherPending as s, sessionKind as t, WAITING_FILE as u, addContext as v, match as x, defineHook as y };
+export { withoutImages as _, repeatedFailure as a, runHook as b, keepPending as c, inHome as d, nowIso as f, writeSession as g, readText as h, movedTo as i, putTurn as l, readSession as m, CHAT as n, discard as o, readHome as p, addressOf as r, gatherPending as s, sessionKind as t, WAITING_FILE as u, addContext as v, match as x, defineHook as y };

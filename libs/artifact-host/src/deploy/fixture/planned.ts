@@ -21,7 +21,11 @@ export const Worker = Schema.Struct({
   assets: Schema.Struct({ directory: Schema.String, runWorkerFirst: Schema.Array(Schema.String) }),
   domain: Schema.String,
   routes: Schema.Array(Schema.Struct({ pattern: Schema.String })),
-  env: Schema.Struct({ APP_URL: Schema.String, OWNER_EMAILS: Schema.Redacted(Schema.String) }),
+  env: Schema.Struct({
+    APP_URL: Schema.String,
+    CONTENT_DOMAIN: Schema.String,
+    OWNER_EMAILS: Schema.Redacted(Schema.String),
+  }),
 });
 
 /** @hime5 artifact-host.deploy.fixture.planned.database */

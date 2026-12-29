@@ -1,4 +1,6 @@
-# The Antigravity translation
+# The translation of Antigravity's own format
+
+Antigravity sends this format to a plugin whose `plugin.ts` sets `rootHooks: "antigravity"`. By default it sends [the format of Agent Plugins](agent-plugins.md).
 
 `runHook` treats an input that has `hookEventName` and no `hook_event_name` as Antigravity's. It turns that input into the Claude Code input of the matching event, runs the hook, and turns the answer into Antigravity's. The hook code never branches on the agent.
 
