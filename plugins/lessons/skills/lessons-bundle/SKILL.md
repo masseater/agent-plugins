@@ -1,6 +1,6 @@
 ---
 name: lessons-bundle
-description: 依存を上げてページが読み込む JavaScript が増えたとき、使っていない部品がアプリのビルドに残るとき、npm のライブラリを 1 つのファイルにまとめて公開するとき、package.json の sideEffects や PURE の印を付けるとき、1 つのパッケージを `library()` の `groups` でいくつかに分けてビルドするとき、ビルド結果の大きさをパッケージごとに測るときに読む。
+description: 依存を上げてページが読み込む JavaScript が増えたとき、使っていない部品がアプリのビルドに残るとき、npm のライブラリを 1 つのファイルにまとめて公開するとき、package.json の sideEffects や PURE の印を付けるとき、1 つのパッケージを `library()` の `groups` でいくつかに分けてビルドするとき、ビルド結果の大きさをパッケージごとに測るとき、Vite で作っていた Worker を Alchemy の `Worker` に替えるときに読む。
 ---
 
 # lessons-bundle
@@ -31,3 +31,12 @@ description: 依存を上げてページが読み込む JavaScript が増えた�
 | 原因       | tsdown はチャンクの名前に、中身ではなく含むモジュールのパスのハッシュを付ける。`groups` ごとのビルドは同じ `dist` に書くので、同じモジュールから別の部分だけを取り込むと名前が重なる。ライブラリを workspace のソースから取り込んでいた間はモジュールが細かく分かれて重ならず、npm の 1 ファイルから取り込むと重なった。 |
 | 避け方     | `groups` があれば msch が `hash: "content"` を既定にするので、msch を 0.208.1 より新しい版に上げる。上げられないときは `library()` に `hash: "content"` を渡す。`vp pack` の出力に `Multiple configs write different content to the same file` がないことを確かめる。                                                    |
 | 根拠       | https://github.com/masseater/plover/pull/112 、 https://github.com/masseater/msch/pull/181                                                                                                                                                                                                                               |
+
+## Vite で作っていた Worker を Alchemy の `Worker` に替えると、`import.meta.glob` が配備した後に落ちる
+
+| 項目       | 内容                                                                                                                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | `Website.Vite` を `Workers.Worker` に替えた後、型検査とテストは通るのに、Alchemy が作ったファイルを起動すると `import.meta.glob is not a function` で落ちた。                                                        |
+| 原因       | `import.meta.glob` は Vite の機能で、Alchemy の rolldown のビルドには無い。Vitest は Vite で変換するので、テストでは動いてしまう。                                                                                   |
+| 避け方     | Durable Object の移行ファイルは、drizzle-kit の `driver: "durable-sqlite"` が書く `migrations.js` を import する。`@r_masseater/kelvorin/startup` の `workerStarts` で、配備と同じビルドが起動することをテストする。 |
+| 根拠       | https://github.com/masseater/mirucord/blob/main/apps/web/src/server/index.startup.test.ts                                                                                                                            |

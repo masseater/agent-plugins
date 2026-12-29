@@ -1,6 +1,6 @@
 ---
 name: lessons-opentelemetry
-description: Effect の OTLP で一度に多くのスパンを送るとき、Rust の tracing のスパンを OpenTelemetry に載せるとき、Node.js のアドオンの中を計測するとき、送ったはずのスパンが足りないときに読む。
+description: Effect の OTLP で一度に多くのスパンを送るとき、Rust の tracing のスパンを OpenTelemetry に載せるとき、Node.js のアドオンの中を計測するとき、送ったはずのスパンが足りないとき、Worker から別の Worker を呼ぶ画面のスパンを配備の後に確かめるときに読む。
 ---
 
 # lessons-opentelemetry
@@ -22,3 +22,12 @@ description: Effect の OTLP で一度に多くのスパンを送るとき、Rus
 | 原因       | 絞り込みのない層は依存クレートの debug のスパンまで受け取り、送信の待ち行列をあふれさせる。                                                                                                         |
 | 避け方     | `LevelFilter::INFO` を同じ subscriber に重ねる。wism では 1.2 MB に減り、3,207 件すべてが届き、1 回の収集は 34〜45 ms になった。vpa-lintframe の `telemetry` は 0.13.0 から info 以上だけを集める。 |
 | 根拠       | https://github.com/masseater/vpa/pull/107                                                                                                                                                           |
+
+## Worker が別の Worker を呼ぶときに確認用の印を渡さないと、`workers-traces --expect` は呼ばれた側のスパンを見つけられない
+
+| 項目       | 内容                                                                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | 画面を描く Worker が binding で別の Worker に問い合わせる形へ替えると、`workers-traces` がその問い合わせ先のスパンを待ち続ける。                               |
+| 原因       | `workers-traces --request` が読むのは、要求のヘッダー `x-trace-verify` の印が付いたログだけで、RPC の呼び出しにはヘッダーが付かない。                          |
+| 避け方     | `@r_masseater/workers-otel/workers-tracing/effect` の `verifyMarkerIn` で印を取り出し、cookie と同じように呼び出しの引数で渡す。呼ばれた側はその印を記録する。 |
+| 根拠       | https://github.com/masseater/mirucord/blob/main/apps/site/src/dashboard-api/ask-dashboard.server.ts                                                            |
