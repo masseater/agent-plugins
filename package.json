@@ -7,28 +7,14 @@
     "url": "https://github.com/masseater"
   },
   "type": "module",
-  "imports": {
-    "#/*": "./src/*"
-  },
   "scripts": {
-    "prepare": "vp config --no-agent && msch --prepare && vp run mod-types"
-  },
-  "dependencies": {
-    "@r_masseater/agent-effect-plugins": "catalog:",
-    "@r_masseater/node-repo": "catalog:",
-    "effect": "catalog:",
-    "oxc-resolver": "catalog:",
-    "pathe": "catalog:",
-    "rolldown": "catalog:"
+    "prepare": "vp config --no-agent && msch --prepare && vp run plugin-checks#mod-types"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "catalog:",
     "@commitlint/config-conventional": "catalog:",
-    "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/msch": "catalog:",
-    "@r_masseater/wism-rules": "catalog:",
     "@types/node": "catalog:",
     "fallow": "catalog:",
     "fallow-type-aware": "catalog:",

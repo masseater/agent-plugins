@@ -1,0 +1,317 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, layer } from "@effect/vitest";
+import {
+  Array as Arr,
+  Context,
+  Duration,
+  Effect,
+  FileSystem,
+  Layer,
+  Option,
+  Order,
+  Path,
+  Schema,
+  Stream,
+  String as Str,
+  pipe,
+} from "effect";
+import { ChildProcess } from "effect/process";
+
+import { pluginsWith } from "./plugin-directories.ts";
+
+const { claude } = skillsTest;
+
+type Ran = Readonly<Effect.Success<ReturnType<typeof claude>>>;
+
+/** @hime5 plugin-checks.plugin-manifests-test.cli-minutes */
+const CLI_MINUTES = 10;
+/** @hime5 plugin-checks.plugin-manifests-test.cli-timeout */
+const CLI_TIMEOUT = Duration.toMillis(Duration.minutes(CLI_MINUTES));
+/** @hime5 plugin-checks.plugin-manifests-test.passed */
+const PASSED = 0;
+/** @hime5 plugin-checks.plugin-manifests-test.md */
+const MD = ".md";
+/** @hime5 plugin-checks.plugin-manifests-test.skill-file */
+const SKILL_FILE = "SKILL.md";
+/** @hime5 plugin-checks.plugin-manifests-test.no-version */
+const NO_VERSION = "No version specified";
+/** @hime5 plugin-checks.plugin-manifests-test.no-description */
+const NO_DESCRIPTION = "description: No marketplace description";
+/** @hime5 plugin-checks.plugin-manifests-test.owner-chosen-name */
+const OWNER_CHOSEN_NAME =
+  'name: Plugin name "cpe-claude-project-expander" reads as one of Anthropic\'s own.';
+/** @hime5 plugin-checks.plugin-manifests-test.listed */
+const LISTED = /^\s*\S+ \(\d+\)\s*/u;
+
+/** @hime5 plugin-checks.plugin-manifests-test.plugin-file */
+const PLUGIN_FILE = ".claude-plugin/plugin.json";
+/** @hime5 plugin-checks.plugin-manifests-test.marketplace */
+const Marketplace = Schema.fromJsonString(Schema.Struct({ name: Schema.String }));
+
+/** @hime5 plugin-checks.plugin-manifests-test.warning */
+const Warning = Schema.Struct({ path: Schema.String, message: Schema.String });
+/** @hime5 plugin-checks.plugin-manifests-test.finding */
+const Finding = Schema.Struct({ warnings: Schema.Array(Warning) });
+
+/** @hime5 plugin-checks.plugin-manifests-test.report */
+const Report = Schema.fromJsonString(
+  Schema.Struct({ manifest: Finding, contents: Schema.Array(Finding) }),
+);
+
+/** @hime5 plugin-checks.plugin-manifests-test.local-plugin */
+interface LocalPlugin {
+  readonly name: string;
+  readonly source: string;
+}
+
+/** @hime5 plugin-checks.plugin-manifests-test.sandbox-shape */
+interface SandboxShape {
+  readonly root: string;
+  readonly repo: string;
+  readonly env: Readonly<Record<string, string>>;
+  readonly marketplace: string;
+  readonly plugins: readonly LocalPlugin[];
+}
+
+class Sandbox extends Context.Service<Sandbox, SandboxShape>()(
+  "plugin-checks/plugin-manifests.cli.test/Sandbox",
+) {}
+
+const trackedFiles = Effect.fn(function* trackedFiles(root: string) {
+  const handle = yield* ChildProcess.make(
+    "git",
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    { cwd: root, stdin: "ignore" },
+  );
+  const listing = yield* handle.stdout.pipe(Stream.decodeText(), Stream.mkString);
+  return pipe(Str.split(listing, "\0"), Arr.filter(Str.isNonEmpty));
+}, Effect.scoped);
+
+const copyFile = Effect.fn(function* copyFile(root: string, repo: string, file: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const from = path.join(root, file);
+  const to = path.join(repo, file);
+  const copied = fs
+    .makeDirectory(path.dirname(to), { recursive: true })
+    .pipe(Effect.andThen(fs.copyFile(from, to)));
+  yield* Effect.when(copied, fs.exists(from));
+});
+
+const pluginsIn = Effect.fn(function* pluginsIn(root: string) {
+  const path = yield* Path.Path;
+  const directories = yield* pluginsWith(root, PLUGIN_FILE);
+  return pipe(
+    directories,
+    Arr.map((directory): LocalPlugin => ({
+      name: path.basename(directory),
+      source: `./${path.relative(root, directory)}`,
+    })),
+  );
+});
+
+const copyTracked = Effect.fn(function* copyTracked(root: string, repo: string) {
+  const files = yield* trackedFiles(root);
+  yield* Effect.all(
+    pipe(
+      files,
+      Arr.map((file) => copyFile(root, repo, file)),
+    ),
+    { concurrency: "unbounded" },
+  );
+});
+
+const marketplaceNameOf = Effect.fn(function* marketplaceNameOf(root: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* fs.readFileString(path.join(root, ".claude-plugin/marketplace.json"));
+  const { name } = yield* Schema.decodeEffect(Marketplace)(text);
+  return name;
+});
+
+const addMarketplace = Effect.fn(function* addMarketplace(
+  repo: string,
+  env: Readonly<Record<string, string>>,
+) {
+  const added = yield* claude(["plugin", "marketplace", "add", repo], { cwd: repo, env });
+
+  expect(added.status, added.output).toBe(PASSED);
+});
+
+/** @hime5 plugin-checks.plugin-manifests-test.sandbox */
+const sandbox = Effect.gen(function* sandbox() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.resolve(import.meta.dirname, "../../..");
+  const work = yield* fs.makeTempDirectoryScoped({ prefix: "plugin-manifests-" });
+  const repo = path.join(work, "repo");
+  const env = { CLAUDE_CONFIG_DIR: path.join(work, "config") };
+  yield* copyTracked(root, repo);
+  yield* addMarketplace(repo, env);
+  const marketplace = yield* marketplaceNameOf(root);
+  return { root, repo, env, marketplace, plugins: yield* pluginsIn(root) };
+});
+
+/** @hime5 plugin-checks.plugin-manifests-test.sandbox-live */
+const SandboxLive = Layer.effect(Sandbox, sandbox).pipe(Layer.provideMerge(nodeServices));
+
+const inSandbox = Effect.fn(function* inSandbox(args: readonly string[]) {
+  const { repo, env } = yield* Sandbox;
+  return yield* claude(args, { cwd: repo, env });
+});
+
+const isExpected = (warning: string): boolean =>
+  Str.includes(NO_VERSION)(warning) || Str.includes(OWNER_CHOSEN_NAME)(warning);
+
+const warningsOf = Effect.fn(function* warningsOf(ran: Ran) {
+  expect(ran.status, ran.output).toBe(PASSED);
+
+  const report = yield* Schema.decodeEffect(Report)(ran.output);
+  return pipe(
+    [report.manifest, ...report.contents],
+    Arr.flatMap(({ warnings }) => warnings),
+    Arr.map((warning) => `${warning.path}: ${warning.message}`),
+  );
+});
+
+const listed = (details: string, kind: string): readonly string[] =>
+  pipe(
+    Str.split(details, "\n"),
+    Arr.findFirst((line) => Str.startsWith(`${kind} (`)(Str.trimStart(line))),
+    Option.map((line) => Str.trim(Str.replace(LISTED, "")(line))),
+    Option.filter(Str.isNonEmpty),
+    Option.map((names) => pipe(Str.split(names, ", "), Arr.sortBy(Order.String))),
+    Option.getOrElse((): readonly string[] => []),
+  );
+
+const namesIn = Effect.fn(function* namesIn(directory: string) {
+  const fs = yield* FileSystem.FileSystem;
+  return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
+});
+
+/** @hime5 plugin-checks.plugin-manifests-test.start */
+const START = 0;
+
+const markdownNames = Effect.fn(function* markdownNames(directory: string) {
+  const names = yield* namesIn(directory);
+  return pipe(
+    names,
+    Arr.filter((name) => Str.endsWith(MD)(name)),
+    Arr.map((name) => Str.slice(START, -MD.length)(name)),
+  );
+});
+
+const skillNames = Effect.fn(function* skillNames(pluginRoot: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = path.join(pluginRoot, "skills");
+  const names = yield* namesIn(directory);
+  return yield* Effect.filter(names, (name) => fs.exists(path.join(directory, name, SKILL_FILE)), {
+    concurrency: "unbounded",
+  });
+});
+
+const expectedNames = Effect.fn(function* expectedNames(pluginRoot: string) {
+  const path = yield* Path.Path;
+  const skills = yield* skillNames(pluginRoot);
+  const commands = yield* markdownNames(path.join(pluginRoot, "commands"));
+  const agents = yield* markdownNames(path.join(pluginRoot, "agents"));
+  return {
+    skills: pipe([...skills, ...commands], Arr.sortBy(Order.String)),
+    agents: pipe(agents, Arr.sortBy(Order.String)),
+  };
+});
+
+const detailsOf = Effect.fn(function* detailsOf(plugin: LocalPlugin) {
+  const { marketplace } = yield* Sandbox;
+  const id = `${plugin.name}@${marketplace}`;
+  const installed = yield* inSandbox(["plugin", "install", id, "--scope", "user"]);
+
+  expect(installed.status, installed.output).toBe(PASSED);
+
+  const details = yield* inSandbox(["plugin", "details", id]);
+
+  expect(details.status, details.output).toBe(PASSED);
+
+  return details.output;
+});
+
+const contentsMatch = Effect.fn(function* contentsMatch(plugin: LocalPlugin) {
+  const { root } = yield* Sandbox;
+  const path = yield* Path.Path;
+  const details = yield* detailsOf(plugin);
+  const expected = yield* expectedNames(path.join(root, plugin.source));
+
+  expect(listed(details, "Skills"), details).toStrictEqual(expected.skills);
+  expect(listed(details, "Agents"), details).toStrictEqual(expected.agents);
+});
+
+const pluginWarnings = Effect.fn(function* pluginWarnings(plugin: LocalPlugin) {
+  const ran = yield* inSandbox(["plugin", "validate", plugin.source, "--json"]);
+  const warnings = yield* warningsOf(ran);
+  return pipe(
+    warnings,
+    Arr.filter((warning) => !isExpected(warning)),
+    Arr.map((warning) => `${plugin.name} ${warning}`),
+  );
+});
+
+/** @hime5 plugin-checks.plugin-manifests-test.marketplace-validates */
+const marketplaceValidates = Effect.gen(function* marketplaceValidates() {
+  const ran = yield* inSandbox(["plugin", "validate", ".", "--json"]);
+  const warnings = yield* warningsOf(ran);
+  const unexpected = pipe(
+    warnings,
+    Arr.filter((warning) => !Str.startsWith(NO_DESCRIPTION)(warning) && !isExpected(warning)),
+  );
+
+  expect(unexpected, ran.output).toStrictEqual([]);
+});
+
+/** @hime5 plugin-checks.plugin-manifests-test.plugins-validate */
+const pluginsValidate = Effect.gen(function* pluginsValidate() {
+  const { plugins } = yield* Sandbox;
+  const warnings = yield* Effect.all(
+    pipe(
+      plugins,
+      Arr.map((plugin) => pluginWarnings(plugin)),
+    ),
+    { concurrency: 1 },
+  );
+
+  expect(Arr.flatten(warnings)).toStrictEqual([]);
+});
+
+/** @hime5 plugin-checks.plugin-manifests-test.plugins-install */
+const pluginsInstall = Effect.gen(function* pluginsInstall() {
+  const { plugins } = yield* Sandbox;
+  yield* Effect.all(
+    pipe(
+      plugins,
+      Arr.map((plugin) => contentsMatch(plugin)),
+    ),
+    { concurrency: 1 },
+  );
+});
+
+layer(SandboxLive, { timeout: Duration.minutes(CLI_MINUTES) })("plugin manifests", (it) => {
+  describe("marketplace", () => {
+    it.effect(
+      "passes claude plugin validate with no warning but the description msch does not generate, the version plugins leave out and the name the owner chose",
+      () => marketplaceValidates,
+      CLI_TIMEOUT,
+    );
+
+    it.effect(
+      "validates every local plugin with no warning but the missing version and the name the owner chose",
+      () => pluginsValidate,
+      CLI_TIMEOUT,
+    );
+
+    it.effect(
+      "installs every local plugin and loads each of its skills and agents",
+      () => pluginsInstall,
+      CLI_TIMEOUT,
+    );
+  });
+});

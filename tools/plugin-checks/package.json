@@ -1,0 +1,25 @@
+{
+  "name": "plugin-checks",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Checks of every plugin in this repository: hook bundles and vendored packages that match their sources, the claude-code types of the mods, and claude plugin validate and test.",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "dependencies": {
+    "@r_masseater/agent-effect-plugins": "catalog:",
+    "@r_masseater/node-repo": "catalog:",
+    "effect": "catalog:",
+    "oxc-resolver": "catalog:",
+    "pathe": "catalog:",
+    "rolldown": "catalog:"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-code": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
