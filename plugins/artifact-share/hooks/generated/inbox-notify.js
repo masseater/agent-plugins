@@ -1,6 +1,6 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { n as localStore } from "./local-state-dda0a95d.js";
-import { $ as map$2, $a as orElse, $i as join, $o as isString, $t as when, Ba as flatMap, Bo as hasProperty, Bt as tapError, F as fn, Ht as timeout, Ia as all, Ja as liftPredicate, Ji as isArray, Ka as isNone, Ki as head, Ko as isNotUndefined, L as forEach, La as exists, Lt as sync, M as filterOrFail, N as flatMap$1, Pi as contains, Pt as succeed, Qa as none, Qi as isReadonlyArrayNonEmpty, Ra as filter, Ri as filter$1, Sa as try_, Si as fromInputUnsafe, U as gen, Ua as fromUndefinedOr, Va as flatMapNullishOr, Vt as tapErrorTag, Wa as getOrElse, Wi as getSomes, X as logError, Xa as map, Y as logDebug, Za as match, Zi as isReadonlyArrayEmpty, ca as some, d as asSome, eo as some$1, ft as option, gt as provide, ha as getSuccess, ks as pipe, mt as orElseSucceed, na as map$1, pt as orDie, qa as isSome, ws as dual, za as firstSomeOf, zi as findFirst } from "./PlatformError.js";
+import { $ as map$2, $a as orElse, $i as join, $o as isString, $t as when, Ba as flatMap, Bo as hasProperty, Bt as tapError, F as fn, Ht as timeout, Ia as all, Ja as liftPredicate, Ji as isArray, Ka as isNone, Ki as head, Ko as isNotUndefined, L as forEach, La as exists, Lt as sync, M as filterOrFail, N as flatMap$1, Pi as contains, Pt as succeed, Qa as none, Qi as isReadonlyArrayNonEmpty, Ra as filter, Ri as filter$1, Sa as try_, Si as fromInputUnsafe, U as gen, Ua as fromUndefinedOr, Va as flatMapNullishOr, Vt as tapErrorTag, Wa as getOrElse, Wi as getSomes, X as logError, Xa as map, Y as logDebug, Za as match, Zi as isReadonlyArrayEmpty, ca as some, eo as some$1, ft as option, gt as provide, ha as getSuccess, ks as pipe, mt as orElseSucceed, na as map$1, pt as orDie, qa as isSome, ws as dual, za as firstSomeOf, zi as findFirst } from "./PlatformError.js";
 import { $ as keys, A as variadic$1, D as String$2, O as argumentKind, P as Stdio, Q as getSomes$1, T as provide$1, X as filter$2, Z as get, f as schemaBodyJson, g as post, k as isParam, m as bodyJsonUnsafe, p as bearerToken, r as filterStatusOk, t as HttpClient, tt as values, w as make } from "./HttpClient.js";
 import { $ as decodeUnknownOption, A as ArraySchema, B as NonEmptyString, Ct as trim, D as withDefault, G as Struct, H as Record, I as Finite, K as TaggedError, L as Json, Q as decodeUnknownEffect, R as Literal, U as String$3, V as NullOr, X as Unknown, Y as Union, Z as decodeEffect, _t as replaceAll, a as SqlClient, b as String$4, bt as startsWith, et as encodeEffect, ft as includes, gt as lastIndexOf, ht as isNonEmpty, it as isStartingWith, j as Boolean, nt as is, ot as optionalKey, pt as indexOf, r as toSchemaStore, t as KeyValueStore, tt as fromJsonString, vt as slice, xt as takeLeft, yt as split, z as Literals } from "./KeyValueStore.js";
 import { S as run, h as make$1, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
@@ -8110,7 +8110,7 @@ const sessions = localStore({
 	owner: "artifact-share",
 	name: "sessions"
 });
-const PROJECT_HOME = "/mnt/project-files/.claude-project-expander/home.json";
+const PROJECT_HOME = "/mnt/project-files/.cpe-claude-project-expander/home.json";
 const START_THREAD = "mcp__hearthbot__start_thread";
 const Remembered = Struct({
 	project: optionalKey(String$3),
@@ -8139,9 +8139,12 @@ const homeProject = fn(function* homeProject() {
 });
 const projectOf = fn(function* projectOf({ project }) {
 	const chosen = yield* filled("ARTIFACT_SHARE_PROJECT");
-	const here = fromUndefinedOr(project);
-	if (isSome(chosen) || isNone(here)) return chosen;
-	return yield* homeProject().pipe(orElseSucceed(() => here.value), asSome);
+	const first = yield* homeProject().pipe(option);
+	return firstSomeOf([
+		chosen,
+		first,
+		fromUndefinedOr(project)
+	]);
 });
 const isCoordinator = filled("CLAUDE_CODE_TERMINAL_MCP_TOOLS").pipe(map$2(exists((tools) => pipe(tools, split(","), contains(START_THREAD)))));
 const memberOf = fn(function* memberOf(sessionId, { thread }) {

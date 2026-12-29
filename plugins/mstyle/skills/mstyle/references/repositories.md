@@ -37,8 +37,6 @@ description: 各リポジトリの役割とコードの置き場所を確認す�
 ├─ schema-bindings         Effect Schema から Rust と C# の型を生成する
 ├─ fumx                    .fumx の曲の形式。読み取り、MIDI と Ableton Live Set の変換、言語サーバー、音楽リンター
 ├─ rpp-kit                 REAPER のプロジェクトファイルを TypeScript で読む
-├─ fushi                   曲のコード進行とミックスの癖を調べるデスクトップアプリ
-├─ aredoko                 見た目と自然言語でアセットを探す Unity エディタ拡張
 ├─ mirucord                Discord を読み取り専用で検索する MCP サーバー
 ├─ sts2                    Slay the Spire 2 の Mod と MCP サーバー
 ├─ pod-rattle              VST3 と CLAP のシンセ
@@ -59,7 +57,7 @@ description: 各リポジトリの役割とコードの置き場所を確認す�
 └─ ai-produced             ボカロ P の工程で AI が曲を作れるかの実験
 
 アーカイブ済み（本番とデータは消してあり、書き込まない）
-└─ konomi・yohaku・yogoto・yakusu・shirushi・kikite・ai-produced-site
+└─ konomi・yohaku・yogoto・yakusu・shirushi・kikite・ai-produced-site・fushi・aredoko
 ```
 
 切り出したリポジトリに置くのはそのアプリやツールだけである。共有ライブラリは ecosystems、Claude のスキルやフックと AI エージェント向けのライブラリは agent-plugins、ほかのリポジトリにも共通する検査は msch に置く。
