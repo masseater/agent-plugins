@@ -23,7 +23,7 @@ import { filled } from "./settings.ts";
 export const sessions = localStore({ owner: "artifact-share", name: "sessions" });
 
 /** @hime5 artifact-share.hooks.lib.session-names.project-home */
-const PROJECT_HOME = "/mnt/project-files/.claude-project-expander/home.json";
+const PROJECT_HOME = "/mnt/project-files/.cpe-claude-project-expander/home.json";
 
 /** @hime5 artifact-share.hooks.lib.session-names.start-thread */
 const START_THREAD = "mcp__hearthbot__start_thread";
@@ -76,14 +76,8 @@ const homeProject = Effect.fn(function* homeProject() {
 
 const projectOf = Effect.fn(function* projectOf({ project }: typeof Remembered.Type) {
   const chosen = yield* filled("ARTIFACT_SHARE_PROJECT");
-  const here = Option.fromUndefinedOr(project);
-  if (Option.isSome(chosen) || Option.isNone(here)) {
-    return chosen;
-  }
-  return yield* homeProject().pipe(
-    Effect.orElseSucceed(() => here.value),
-    Effect.asSome,
-  );
+  const first = yield* homeProject().pipe(Effect.option);
+  return Option.firstSomeOf([chosen, first, Option.fromUndefinedOr(project)]);
 });
 
 /** @hime5 agent-plugins.plugins.artifact-share.hooks.lib.session-names.is-coordinator */

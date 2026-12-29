@@ -32,7 +32,7 @@ Antigravity does not show results of tools to hooks. Read `artifact_inbox` there
 
 ## Names
 
-In a claude.ai project the names are the project's id and the thread's id. When a project moves to another account and gets a new id, the first id stays in use: the hook reads it from `/mnt/project-files/.claude-project-expander/home.json`, or from the environment variable `ARTIFACT_SHARE_PROJECT`, which wins. Outside a project the session's own id is the name.
+In a claude.ai project the names are the project's id and the thread's id. When a project moves to another account and gets a new id, the first id stays in use: the hook reads it from `/mnt/project-files/.cpe-claude-project-expander/home.json`, or from the environment variable `ARTIFACT_SHARE_PROJECT`, which wins. Outside a project the session's own id is the name.
 
 ## Completion
 
