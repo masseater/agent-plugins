@@ -23072,6 +23072,7 @@ const ARGUMENTS_PREFIX = "\n\nARGUMENTS: ";
 const GENERATION_MARKER = "~g";
 const SKILL_DIR = `\${CLAUDE_SKILL_DIR}`;
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
+const PLUGIN_DATA = `\${CLAUDE_PLUGIN_DATA}`;
 const BASE_PREFIX = "Base directory for this skill: ";
 const stripTrailingSlashes = (value) => {
 	let current = value;
@@ -23111,10 +23112,26 @@ const pluginRootOf = (dir) => {
 	const root = posixDirname(parent);
 	return liftPredicate(root, (value) => isNonEmpty(value) && value !== "." && value !== "/");
 };
-const withRoot = (dir, replace) => (text) => pipe(pluginRootOf(dir), match({
-	onNone: () => text,
-	onSome: (root) => replace(root)(text)
-}), trim);
+const syncedDataOf = (root) => {
+	const synced = posixDirname(posixDirname(root));
+	const plugins = posixDirname(synced);
+	const folder = baseName$4(root);
+	return pipe(liftPredicate(stripGeneration(folder), () => baseName$4(synced) === "synced" && baseName$4(plugins) === "plugins"), map$1((name) => `${plugins}/data/${name}-synced`));
+};
+const foldersOf = (dir) => {
+	const root = pluginRootOf(dir);
+	const data = pipe(root, flatMap$1(syncedDataOf));
+	return [
+		[SKILL_DIR, dir],
+		...pipe(toArray(root), map$2((folder) => [PLUGIN_ROOT, folder])),
+		...pipe(toArray(data), map$2((folder) => [PLUGIN_DATA, folder]))
+	];
+};
+const replaced = (text, pairs) => {
+	let current = text;
+	for (const [from, to] of pairs) current = replaceAll(from, to)(current);
+	return trim(current);
+};
 const keyOf = (dir) => {
 	const segments = split("/")(dir);
 	for (let index = 0; index + FOLDER_OFFSET$1 < segments.length; index += NEXT$3) if (segments[index] === "plugins" && segments[index + NEXT$3] === "synced") {
@@ -23131,8 +23148,8 @@ const keyOf = (dir) => {
 	}
 	return dir;
 };
-const portable = (text, dir) => pipe(text, replaceAll(dir, SKILL_DIR), withRoot(dir, (root) => replaceAll(root, PLUGIN_ROOT)));
-const rendered = (file, dir) => pipe(file, stripFrontmatter, replaceAll(SKILL_DIR, dir), withRoot(dir, (root) => replaceAll(PLUGIN_ROOT, root)));
+const portable = (text, dir) => replaced(text, pipe(foldersOf(dir), map$2(([variable, folder]) => [folder, variable])));
+const rendered = (file, dir) => replaced(stripFrontmatter(file), foldersOf(dir));
 const deliveredOf = (content) => {
 	if (!startsWith("Base directory for this skill: ")(content)) return none();
 	return pipe(indexOf("\n")(content), map$1((end) => ({

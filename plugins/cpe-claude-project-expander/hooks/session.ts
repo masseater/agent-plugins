@@ -12,7 +12,6 @@ import {
 
 import {
   CHAT,
-  UNREGISTERED,
   WAITING_FILE,
   addressOf,
   discard,
@@ -27,10 +26,12 @@ import {
   putTurn,
   readHome,
   readSession,
+  readStorage,
   readText,
   reread,
   sessionKind,
   repeatedFailure,
+  unregistered,
   writeSession,
 } from "./lib/index.ts";
 import type { Home, Session } from "./lib/index.ts";
@@ -106,7 +107,11 @@ const prompted = Effect.fn(function* prompted(
   if (Option.isSome(home)) {
     return yield* registered(home.value, told);
   }
-  return Bool.match(coordinates && !told, { onTrue: () => [UNREGISTERED], onFalse: () => [] });
+  const storage = yield* readStorage();
+  return Bool.match(coordinates && !told, {
+    onTrue: () => [unregistered(storage)],
+    onFalse: () => [],
+  });
 });
 
 const stopped = Effect.fn(function* stopped(input: InputOf<"Stop" | "StopFailure">) {

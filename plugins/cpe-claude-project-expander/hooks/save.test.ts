@@ -3,7 +3,7 @@ import { expect, layer, vi } from "@effect/vitest";
 import { toJson } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, FileSystem, Option } from "effect";
 
-import { called, heard, remembered, wakeOf } from "./test-lines.ts";
+import { called, heard, remembered, shortened, wakeOf } from "./test-lines.ts";
 import type { Place } from "./test-world.ts";
 import { ask, failure, makeWorld, register, stop, withSettings, write } from "./test-world.ts";
 
@@ -13,6 +13,8 @@ const PROJECT = "chan_first";
 const BRANCH = `project/${PROJECT}`;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.at */
 const AT = "2026-12-28T01:00:00.000Z";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.later */
+const LATER = "2026-12-28T02:00:00.000Z";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.timeout */
 const TIMEOUT = 60_000;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.secret */
@@ -45,6 +47,27 @@ const savedProject = Effect.gen(function* savedProject() {
 
 const stopAs = (place: Place, thread: string): ReturnType<typeof stop> =>
   stop(place, heard(place, { at: AT, thread, text: thread }));
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.measured-project */
+const measuredProject = Effect.gen(function* measuredProject() {
+  const { placeOf, stored, put } = yield* makeWorld();
+  const place = placeOf(PROJECT);
+  yield* register(place);
+  yield* write(place, "telemetry/logs.jsonl", "計測");
+  yield* write(place, "score.md", "メロディ");
+  yield* stopAs(place, "cmsg_a");
+  return { place, stored, put };
+});
+
+const mentioning = (place: Place, file: string): readonly unknown[] => [
+  ...heard(place, { at: LATER, thread: "cmsg_b", text: "見て" }),
+  ...called({
+    at: LATER,
+    name: "Bash",
+    input: { command: `cat ${place.files}/${file}` },
+    result: "計測",
+  }),
+];
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.save-test.broken-project */
 const brokenProject = Effect.gen(function* brokenProject() {
@@ -141,6 +164,47 @@ layer(nodeServices, { excludeTestServices: true })("a session with nothing to sa
       expect(readme).toStrictEqual(Option.none());
       expect(told).not.toContain(PROJECT);
     }),
+  );
+});
+
+layer(nodeServices, { excludeTestServices: true })("a long tool result", (test) => {
+  test.effect(
+    "is saved whole even though the conversation holds only its start",
+    () =>
+      Effect.gen(function* keeps() {
+        const { placeOf, stored } = yield* makeWorld();
+        const place = placeOf(PROJECT);
+        yield* register(place);
+        const message = { id: "cmsg_1", created_at: AT, author: "human", body: "最後まで" };
+        const whole = `Untrusted content follows.\n${toJson({ thread_id: "cmsg_old", messages: [message] })}`;
+        yield* stop(place, [
+          ...heard(place, { at: AT, thread: "cmsg_a", text: "登録して" }),
+          ...shortened({ at: AT, name: "mcp__hearthbot__read_thread", whole }),
+        ]);
+        const history = yield* stored(BRANCH, "threads/cmsg_old/history.jsonl");
+
+        expect(Option.getOrThrow(history)).toContain("最後まで");
+      }),
+    TIMEOUT,
+  );
+});
+
+layer(nodeServices, { excludeTestServices: true })("a folder in ignore.json", (test) => {
+  test.effect(
+    "is not saved, and what was saved of it goes away",
+    () =>
+      Effect.gen(function* ignores() {
+        const { place, stored, put } = yield* measuredProject;
+        const before = yield* stored(BRANCH, "files/telemetry/logs.jsonl");
+        yield* put("ignore.json", toJson(["telemetry"]));
+        yield* stop(place, mentioning(place, "telemetry/logs.jsonl"));
+        const after = yield* stored(BRANCH, "files/telemetry/logs.jsonl");
+        const score = yield* stored(BRANCH, "files/score.md");
+
+        expect(before).toStrictEqual(Option.some("計測"));
+        expect([after, score]).toStrictEqual([Option.none(), Option.some("メロディ")]);
+      }),
+    TIMEOUT,
   );
 });
 

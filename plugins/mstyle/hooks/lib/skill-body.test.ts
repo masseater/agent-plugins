@@ -7,14 +7,16 @@ import { deliveredOf, keyOf, portable, rendered } from "./skill-body.ts";
 const ROOT = "/home/u/.claude/plugins/synced/account/demo";
 /** @hime5 mstyle.hooks.lib.skill-body.test.dir */
 const DIR = `${ROOT}/skills/rule`;
+/** @hime5 mstyle.hooks.lib.skill-body.test.data */
+const DATA = "/home/u/.claude/plugins/data/demo-synced";
 /** @hime5 mstyle.hooks.lib.skill-body.test.moved */
 const MOVED = "/home/u/.claude/plugins/synced/account/demo~g3/skills/rule";
 /** @hime5 mstyle.hooks.lib.skill-body.test.file */
-const FILE = `---\nname: rule\n---\n\nRun \${CLAUDE_SKILL_DIR}/a.sh, then \${CLAUDE_PLUGIN_ROOT}/hooks/b.sh.\n`;
+const FILE = `---\nname: rule\n---\n\nRun \${CLAUDE_SKILL_DIR}/a.sh, then \${CLAUDE_PLUGIN_ROOT}/hooks/b.sh in \${CLAUDE_PLUGIN_DATA}.\n`;
 
 describe("rendered", () => {
   it("drops the frontmatter and fills the folders the way Claude Code does", () => {
-    expect(rendered(FILE, DIR)).toBe(`Run ${DIR}/a.sh, then ${ROOT}/hooks/b.sh.`);
+    expect(rendered(FILE, DIR)).toBe(`Run ${DIR}/a.sh, then ${ROOT}/hooks/b.sh in ${DATA}.`);
   });
 });
 
