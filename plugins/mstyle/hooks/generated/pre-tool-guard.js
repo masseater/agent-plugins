@@ -1,6 +1,6 @@
 import { $ as runHook, A as commandOf$1, J as launchesIn, M as pathSegments, X as defineHook, Z as deny, _ as blocksWithoutPrinciples, g as MISSING, j as editedFile, k as hookBypassGuard, u as toolCallOf, v as principlesPresent } from "./lib.js";
 import { Ca as some, Gi as filter$1, Ki as findFirst, L as fn, Qs as pipe, Ri as contains, Ss as isString, Yi as flatMap, ao as exists, bo as none, et as map$1, fo as getOrElse, go as liftPredicate, ho as isSome, mo as isNone, oo as filter, ra as init, ta as head, vo as map } from "./PlatformError.js";
-import { bt as slice, ft as includes, ht as isNonEmpty, pt as indexOf, xt as split } from "./KeyValueStore.js";
+import { St as split, gt as isNonEmpty, mt as indexOf, pt as includes, xt as slice } from "./KeyValueStore.js";
 const AI_RUN = "/ai/run";
 const GATEWAY_HEADER = "cf-aig-gateway-id";
 const REASON$1 = `Workers AI \u306E REST \`${AI_RUN}\` \u3092 ${GATEWAY_HEADER} \u306A\u3057\u3067\u547C\u3076\u3068 AI Gateway \u3092\u901A\u3089\u305A\u3001\u652F\u51FA\u306E\u4E0A\u9650\u304C\u639B\u304B\u3089\u306A\u3044\u3002headers \u306B \`${GATEWAY_HEADER}: default\` \u3068 \`cf-aig-metadata\`\uFF08\u547C\u3073\u51FA\u3057\u5143\u306E\u540D\u524D\uFF09\u3092\u4ED8\u3051\u3066\u304B\u3089\u5B9F\u884C\u3059\u308B\u3053\u3068\u3002`;

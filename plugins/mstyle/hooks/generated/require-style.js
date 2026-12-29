@@ -1,6 +1,6 @@
 import { $ as runHook, X as defineHook, Z as deny, a as readsUsecaseNow, c as styleRequirement, f as loadReads, h as saveReads, m as readsChanged, o as usecaseRequirement, p as mergeReads, s as readsStyleNow, t as readTranscriptReads } from "./lib.js";
 import { G as gen, It as succeed, L as fn, en as when, mo as isNone, xo as orElse, yo as match } from "./PlatformError.js";
-import { mt as isEmpty } from "./KeyValueStore.js";
+import { ht as isEmpty } from "./KeyValueStore.js";
 const requirement = (toolName, reads) => orElse(styleRequirement(toolName, reads.style), () => usecaseRequirement(toolName, reads.usecase));
 const withTranscript = fn(function* withTranscript(input, reads) {
 	if (isNone(requirement(input.tool_name, reads))) return reads;
