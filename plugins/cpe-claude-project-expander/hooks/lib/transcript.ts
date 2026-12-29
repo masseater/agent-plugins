@@ -10,7 +10,7 @@ import {
 } from "effect";
 
 import { resultText, withoutImages } from "./event.ts";
-import type { Event } from "./event.ts";
+import type { Event, ToolEvent } from "./event.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.transcript.content-schema */
 const ContentSchema = Schema.Union([Schema.String, Schema.Array(Schema.Unknown)]);
@@ -68,6 +68,8 @@ const saidIn = (line: Line): readonly Event[] => {
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.transcript.shortened */
 const SHORTENED = "<persisted-output>";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.transcript.saved-to */
+const SAVED_TO = "Full output saved to: ";
 
 const wholeResult = ({ toolUseResult }: Line, { content }: typeof ResultBlock.Type): unknown => {
   const shortened = pipe(resultText(content), Str.trimStart, Str.startsWith(SHORTENED));
@@ -94,8 +96,11 @@ const usesIn = (lines: readonly Line[]): Uses => {
   );
 };
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.transcript.caller */
+type Caller = Readonly<{ agent?: string }>;
+
 const calledBy =
-  (uses: Uses, line: Line) =>
+  (uses: Uses, line: Line, caller: Caller) =>
   (result: typeof ResultBlock.Type): Option.Option<Event> =>
     Option.map(Option.fromUndefinedOr(uses.get(result.tool_use_id)), ({ name, input }): Event => ({
       _tag: "Tool",
@@ -104,18 +109,31 @@ const calledBy =
       input,
       result: withoutImages(wholeResult(line, result)),
       failed: result.is_error === true,
+      ...caller,
     }));
 
 const calledIn =
-  (uses: Uses) =>
+  (uses: Uses, caller: Caller = {}) =>
   (line: Line): readonly Event[] =>
     pipe(
       blocksOf(line),
       Arr.map((block) => decodeResult(block)),
       Arr.getSomes,
-      Arr.map(calledBy(uses, line)),
+      Arr.map(calledBy(uses, line, caller)),
       Arr.getSomes,
     );
+
+const isShortened = ({ result }: ToolEvent): boolean =>
+  pipe(resultText(result), Str.trimStart, Str.startsWith(SHORTENED));
+
+/** @internal */
+export const resultFile = (event: ToolEvent): Option.Option<string> =>
+  pipe(
+    Str.split("\n")(resultText(event.result)),
+    Arr.findFirst((line) => isShortened(event) && Str.includes(SAVED_TO)(line)),
+    Option.flatMap((line) => Arr.last(Str.split(SAVED_TO)(line))),
+    Option.map(Str.trim),
+  );
 
 const byTime = Order.mapInput(Order.String, ({ at }: Event) => at);
 
@@ -124,7 +142,6 @@ const linesIn = (transcript: string): readonly Line[] =>
     Str.split("\n")(transcript),
     Arr.map((line) => decodeLine(line)),
     Arr.getSomes,
-    Arr.filter(({ isSidechain }) => isSidechain !== true),
   );
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.transcript.heard */
@@ -135,7 +152,10 @@ export interface Heard {
 }
 
 export const heardIn = (transcript: string, until: string): Heard => {
-  const lines = linesIn(transcript);
+  const lines = pipe(
+    linesIn(transcript),
+    Arr.filter(({ isSidechain }) => isSidechain !== true),
+  );
   const uses = usesIn(lines);
   return {
     events: pipe(
@@ -156,4 +176,20 @@ export const heardIn = (transcript: string, until: string): Heard => {
       Arr.dedupe,
     ),
   };
+};
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.transcript.span */
+export type Span = Readonly<{ after: string; through: string }>;
+
+export const calledByAgent = (
+  { agent, transcript }: Readonly<{ agent: string; transcript: string }>,
+  { after, through }: Span,
+): readonly Event[] => {
+  const lines = linesIn(transcript);
+  const uses = usesIn(lines);
+  return pipe(
+    lines,
+    Arr.filter(({ timestamp }) => timestamp > after && timestamp <= through),
+    Arr.flatMap(calledIn(uses, { agent })),
+  );
 };

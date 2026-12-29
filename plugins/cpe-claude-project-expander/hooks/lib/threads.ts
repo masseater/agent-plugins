@@ -11,9 +11,8 @@ import {
 } from "effect";
 
 import type { Draft } from "./draft.ts";
-import { inputText, isTool } from "./event.ts";
+import { inputText, isTool, jsonLineIn } from "./event.ts";
 import type { Event, ToolEvent } from "./event.ts";
-import { jsonLineIn } from "./histories.ts";
 import { pretty } from "./state.ts";
 import { CHAT, addressOf } from "./wake.ts";
 
@@ -34,6 +33,7 @@ const ThreadSchema = Schema.Struct({
   resolved: Schema.Boolean,
   updated: Schema.String,
   logged: Schema.Boolean,
+  whole: Schema.optionalKey(Schema.Boolean),
 });
 export type Thread = typeof ThreadSchema.Type;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.threads */
@@ -66,10 +66,18 @@ export const readThreads = Effect.fn(function* readThreads(draft: Draft) {
   );
 });
 
+const titleOf = (thread: string, title: string): string =>
+  Bool.match(thread === CHAT, { onTrue: () => CHAT_TITLE, onFalse: () => title });
+
 const threadIn = (threads: Threads, thread: string): Thread =>
   pipe(
     Rec.get(threads, thread),
-    Option.getOrElse(() => ({ title: thread, resolved: false, updated: "", logged: false })),
+    Option.getOrElse(() => ({
+      title: titleOf(thread, thread),
+      resolved: false,
+      updated: "",
+      logged: false,
+    })),
   );
 
 const titleIn = (event: Event): Option.Option<string> => {
@@ -109,10 +117,11 @@ export const applyThread = Effect.fn(function* applyThread(
   const before = threadIn(threads, thread);
   const updated = lastOf(events, ({ at }) => Option.some(at));
   const after: Thread = {
-    title: Bool.match(thread === CHAT, {
-      onTrue: () => CHAT_TITLE,
-      onFalse: () => Option.getOrElse(lastOf(events, titleIn), () => before.title),
-    }),
+    ...before,
+    title: titleOf(
+      thread,
+      Option.getOrElse(lastOf(events, titleIn), () => before.title),
+    ),
     resolved: Option.getOrElse(lastOf(events, resolvedIn), () => before.resolved),
     updated: later(
       Option.getOrElse(updated, () => ""),
@@ -121,6 +130,18 @@ export const applyThread = Effect.fn(function* applyThread(
     logged: true,
   };
   yield* draft.set(FILE, pretty({ ...threads, [thread]: after }));
+});
+
+/** @internal */
+export const markHistory = Effect.fn(function* markHistory(
+  draft: Draft,
+  thread: string,
+  reached: boolean,
+) {
+  const threads = yield* readThreads(draft);
+  const before = threadIn(threads, thread);
+  const whole = reached || before.whole === true;
+  yield* draft.set(FILE, pretty({ ...threads, [thread]: { ...before, whole } }));
 });
 
 /** @internal */

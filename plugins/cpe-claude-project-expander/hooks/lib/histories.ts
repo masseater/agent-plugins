@@ -4,14 +4,18 @@ import {
   Effect,
   Option,
   Order,
+  Predicate,
+  Record as Rec,
   Schema,
   String as Str,
   pipe,
 } from "effect";
 
 import type { Draft } from "./draft.ts";
-import { jsonLines, resultText } from "./event.ts";
+import { jsonLineIn, jsonLines } from "./event.ts";
 import type { ToolEvent } from "./event.ts";
+import { namesUnder } from "./store.ts";
+import { markHistory, readThreads } from "./threads.ts";
 import { CHAT } from "./wake.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.histories.read-chat */
@@ -34,15 +38,24 @@ const decodeMessage = Schema.decodeUnknownOption(Schema.fromJsonString(MessageSc
 const HistorySchema = Schema.Struct({
   thread_id: Schema.optionalKey(Schema.String),
   messages: Schema.Array(MessageSchema),
+  has_more: Schema.optionalKey(Schema.Boolean),
 });
 const decodeHistory = Schema.decodeUnknownOption(Schema.fromJsonString(HistorySchema));
 
-export const jsonLineIn = (event: ToolEvent): readonly string[] =>
-  pipe(
-    Str.split("\n")(resultText(event.result)),
-    Arr.map(Str.trim),
-    Arr.filter(Str.startsWith("{")),
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.histories.file-name */
+const FILE_NAME = ["history.jsonl"];
+
+const fileOf = (thread: string): string => Arr.join(["threads", thread, ...FILE_NAME], "/");
+
+const savedMessages = Effect.fn(function* savedMessages(draft: Draft, thread: string) {
+  const text = yield* draft.read(fileOf(thread));
+  return pipe(
+    Option.getOrElse(text, () => ""),
+    Str.split("\n"),
+    Arr.map((line) => decodeMessage(line)),
+    Arr.getSomes,
   );
+});
 
 const byTime = Order.mapInput(Order.String, (message: Message) => message.created_at);
 
@@ -60,23 +73,55 @@ export const applyHistory = Effect.fn(function* applyHistory(
   if (Option.isNone(history)) {
     return;
   }
-  const { thread_id: named = own, messages } = history.value;
+  const { thread_id: named = own, messages, has_more: more = true } = history.value;
   const thread = Bool.match(event.name === READ_CHAT, {
     onTrue: () => CHAT,
     onFalse: () => named,
   });
-  const file = `threads/${thread}/history.jsonl`;
-  const text = yield* draft.read(file);
-  const before = pipe(
-    Option.getOrElse(text, () => ""),
-    Str.split("\n"),
-    Arr.map((line) => decodeMessage(line)),
-    Arr.getSomes,
-  );
+  const before = yield* savedMessages(draft, thread);
   const all = pipe(
     [...messages, ...before],
     Arr.dedupeWith((left, right) => left.id === right.id),
     Arr.sortBy(byTime),
   );
-  yield* draft.set(file, jsonLines(all));
+  yield* draft.set(fileOf(thread), jsonLines(all));
+  yield* markHistory(draft, thread, !more);
+});
+
+const threadOf = (name: string): Option.Option<string> =>
+  pipe(
+    Str.split("/")(name),
+    Arr.dropRight(FILE_NAME.length),
+    Arr.last,
+    Option.filter((thread) => fileOf(thread) === name),
+  );
+
+const markOld = Effect.fn(function* markOld(draft: Draft, thread: string) {
+  const messages = yield* savedMessages(draft, thread);
+  const ids = pipe(
+    messages,
+    Arr.map(({ id }) => id),
+  );
+  yield* markHistory(draft, thread, Arr.contains(ids, thread));
+});
+
+/** @internal */
+export const markOldHistories = Effect.fn(function* markOldHistories(draft: Draft) {
+  const names = yield* namesUnder(draft.tree, "threads");
+  const threads = yield* readThreads(draft);
+  const isMarked = (thread: string): boolean =>
+    pipe(
+      Rec.get(threads, thread),
+      Option.exists(({ whole }) => Predicate.isNotUndefined(whole)),
+    );
+  const unmarked = pipe(
+    names,
+    Arr.map(threadOf),
+    Arr.getSomes,
+    Arr.filter(Predicate.not(isMarked)),
+  );
+  yield* Effect.forEach(unmarked, (thread) => markOld(draft, thread), {
+    concurrency: 1,
+    discard: true,
+  });
 });

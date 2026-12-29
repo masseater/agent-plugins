@@ -1,5 +1,6 @@
-import { Array as Arr, Effect, Option, pipe } from "effect";
+import { Array as Arr, Effect, Option, Order, pipe } from "effect";
 
+import { agentEvents, withWholeResult } from "./agents.ts";
 import type { Event } from "./event.ts";
 import { putTurn } from "./outbox.ts";
 import { nowIso, readSession, readText, writeSession } from "./place.ts";
@@ -7,6 +8,8 @@ import type { Session } from "./place.ts";
 import { heardIn } from "./transcript.ts";
 import type { Heard } from "./transcript.ts";
 import { addressOf } from "./wake.ts";
+
+const byTime = Order.mapInput(Order.String, ({ at }: Event) => at);
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.recorded.stopping */
 export type Stopping = Readonly<{ session_id: string; transcript_path: string }> &
@@ -53,11 +56,20 @@ const eventsOf = Effect.fn(function* eventsOf(input: Stopping, { events }: Heard
 });
 
 const heardSince = Effect.fn(function* heardSince(file: string, before: Option.Option<Session>) {
+  const after = Option.match(before, { onNone: () => "", onSome: ({ until }) => until });
   const transcript = yield* readText(file);
-  return heardIn(
+  const heard = heardIn(
     Option.getOrElse(transcript, () => ""),
-    Option.match(before, { onNone: () => "", onSome: ({ until }) => until }),
+    after,
   );
+  const through = pipe(
+    Arr.last(heard.events),
+    Option.match({ onNone: () => after, onSome: ({ at }) => at }),
+  );
+  const called = yield* agentEvents(file, { after, through });
+  const all: readonly Event[] = Arr.sortBy(byTime)([...heard.events, ...called]);
+  const events = yield* Effect.forEach(all, (event) => withWholeResult(event), { concurrency: 4 });
+  return { ...heard, events, through };
 });
 
 /** @internal */
@@ -75,17 +87,7 @@ export const recorded = Effect.fn(function* recorded(input: Stopping) {
     self,
     thread,
     told: Option.exists(before, ({ told }) => told),
-    until: pipe(
-      Arr.last(events),
-      Option.map(({ at }) => at),
-      Option.orElse(() =>
-        pipe(
-          before,
-          Option.map(({ until }) => until),
-        ),
-      ),
-      Option.getOrElse(() => ""),
-    ),
+    until: heard.through,
   });
   return Option.some({ thread, name, events, directories: heard.directories });
 });
