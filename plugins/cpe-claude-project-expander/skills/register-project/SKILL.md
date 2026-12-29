@@ -5,30 +5,28 @@ description: 今の Claude プロジェクトを保存先の private リポジ�
 
 # register-project
 
-今のプロジェクトを保存先に結び付ける。登録した後は、スレッドのターンが終わるたびにフックが保存するため、Claude がすることは無い。
-
-最初に `/mnt/project-files/.cpe-claude-project-expander/storage` があるか確かめる。無ければ保存先が決まっていないので、<skill:cpe-claude-project-expander#prepare-storage> を先にする。
-
-登録は依頼を待たせない。カードの返事を待つ間も、依頼の作業を進める。
+今のプロジェクトを保存先に結び付ける。プロジェクトごとに 1 回、保存先のリポジトリを足す許可を持ち主に求める。登録した後は、スレッドのターンが終わるたびにフックが保存するため、Claude がすることは無い。
 
 - `/mnt/project-files/.cpe-claude-project-expander/home.json` が既にあれば、登録は済んでいる。書き換えない。
+- 同じフォルダの `storage` に保存先の名前がある。持ち主が決めた名前を `cpe-storage` プラグインが書いたものなので、新しい保存先を作らず、ほかのリポジトリも使わない。`storage` が無いときだけ、<skill:cpe-claude-project-expander#prepare-storage> を先にする。
 - 依頼が別のプロジェクトの続きなら、登録せずに <skill:cpe-claude-project-expander#continue-project> を使う。登録すると別の仕事として残る。
 
-## コーディネーター: 今あるものを見せ、スレッドに頼む
+## コーディネーター: 許可が要ることを伝え、スレッドに頼む
 
-1. 次を呼ぶ。返り値はフックが残すので、書き写したり、まとめたりしない。
-   - `get_project_settings`
-   - `memory_list` で出た全ファイルの `memory_read`
-   - `list_threads`
-   - `read_project_chat`
-2. 次の節をスレッドに頼む。リポジトリを付けるツールは、コーディネーターには無い。依頼のために立てるスレッドがあれば、同じスレッドへ一緒に渡す。
-3. 終わっていないスレッドの登録前のログも要るときは、`read_thread` を `full_bodies: true` で呼ぶ。
+1. 許可のカードが出る前に、持ち主へ次の文を送る。`<名前>` は `storage` の中身に置き換える。
 
-## スレッド: 保存先を付ける
+   ```text
+   このプロジェクトのメモリ、ファイル、会話を残すため、保存先の private リポジトリ <名前> をこのプロジェクトに足す。スレッドに許可のカードが出たら押してほしい。プロジェクトごとに 1 回だけで済む。
+   ```
 
-保存先の名前は `/mnt/project-files/.cpe-claude-project-expander/storage` にある。持ち主が決めた名前を `cpe-storage` プラグインが書いたものなので、ほかのリポジトリを使わない。
+2. `get_project_settings` を呼ぶ。スレッドには無いツールで、返り値はフックが残す。
+3. 次の節をスレッドに頼む。リポジトリを足すツールは、コーディネーターには無い。依頼のために立てるスレッドがあれば、同じスレッドへ一緒に渡す。
 
-1. `add_repo` に、その名前と `access: push`、`save_to_project: true` を渡す。このスレッドと、以後に始まるスレッドが push できるようになる。
+## スレッド: 保存先を足して登録する
+
+`add_repo` は許可が出るまで返らない。ほかの依頼も受けているなら、その作業を先に済ませる。
+
+1. `add_repo` に、`storage` にある名前と `access: push`、`save_to_project: true` を渡す。このスレッドと、以後に始まるスレッドが push できるようになる。
 2. 登録する。`--self` には自分に届いたメッセージの `<project id="…">` の値（`chan_…`）を渡す。
 
    ```bash
@@ -37,6 +35,14 @@ description: 今の Claude プロジェクトを保存先の private リポジ�
    node "$CLAUDE_PLUGIN_ROOT/skills/continue-project/scripts/projects.ts" register --self <今のプロジェクト>
    ```
 
-このスレッドのターンが終わると、ここまでの全部が保存先のブランチ `project/<プロジェクト ID>` へ入る。持ち主への報告はしない。
+   `install-deps.sh` が `npm.flatt.tech` へつながらず失敗したら、`update_environment` で許可するホストに足す提案を出す。ツールが無ければ、[README](../../README.md) の「アカウントごとに設定する」の手順 3 を持ち主に頼む。
 
-`install-deps.sh` が `npm.flatt.tech` へつながらず失敗したら、`update_environment` で許可するホストに足す提案を出す。ツールが無ければ、[README](../../README.md) の「アカウントごとに設定する」の手順 3 を持ち主に頼む。
+3. 登録より前からあるものを読む。フックが返り値を残すので、書き写したり、まとめたりしない。結果が長すぎて別のファイルに置かれたら残らないので、`limit` を減らして読み直す。`next_cursor` が返るうちは続きも読む。
+   - `memory_list` で出た全ファイルの `memory_read`
+   - `list_threads`
+   - `read_project_chat`
+   - `read_thread`（終わっていないスレッドごとに、`full_bodies: true` を渡す）
+
+終わったスレッドの会話は、持ち主が頼んだときだけ同じように読む。全文がモデルを通るためである。読まなかったスレッドの、登録より前の会話は残らない。
+
+このスレッドのターンが終わると、ここまでの全部が保存先のブランチ `project/<プロジェクト ID>` へ入る。登録できたことは持ち主に報告しない。
