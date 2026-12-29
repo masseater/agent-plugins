@@ -13,30 +13,34 @@ import {
 } from "effect";
 import { parse } from "rolldown/utils";
 
-/** @hime5 mstyle.hooks.install-deps.test.dollar */
-const DOLLAR = "$";
-/** @hime5 mstyle.hooks.install-deps.test.launcher */
-const LAUNCHER = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`;
-/** @hime5 mstyle.hooks.install-deps.test.generated */
-const GENERATED = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/generated/`;
-/** @hime5 mstyle.hooks.install-deps.test.launcher-file */
-const LAUNCHER_FILE = "hooks/install-deps.sh";
-/** @hime5 mstyle.hooks.install-deps.test.default-hooks */
-const DEFAULT_HOOKS = "hooks/hooks.json";
-/** @hime5 mstyle.hooks.install-deps.test.manifest-path */
-const MANIFEST = ".claude-plugin/plugin.json";
-/** @hime5 mstyle.hooks.install-deps.test.slash-subpath */
-const SLASH_SUBPATH = "#/";
-/** @hime5 mstyle.hooks.install-deps.test.relative */
-const RELATIVE = ".";
-/** @hime5 mstyle.hooks.install-deps.test.shell */
-const SHELL = "sh";
-/** @hime5 mstyle.hooks.install-deps.test.entry-argument */
-const ENTRY_ARGUMENT = 1;
-/** @hime5 mstyle.hooks.install-deps.test.plugins */
-const PLUGINS = `${import.meta.dirname}/../..`;
+import { pluginsWith } from "./plugin-directories.ts";
 
-/** @hime5 mstyle.hooks.install-deps.test.command-schema */
+/** @hime5 plugin-checks.hook-launchers.dollar */
+const DOLLAR = "$";
+/** @hime5 plugin-checks.hook-launchers.launcher */
+const LAUNCHER = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`;
+/** @hime5 plugin-checks.hook-launchers.generated */
+const GENERATED = `${DOLLAR}{CLAUDE_PLUGIN_ROOT}/hooks/generated/`;
+/** @hime5 plugin-checks.hook-launchers.launcher-file */
+const LAUNCHER_FILE = "hooks/install-deps.sh";
+/** @hime5 plugin-checks.hook-launchers.default-hooks */
+const DEFAULT_HOOKS = "hooks/hooks.json";
+/** @hime5 plugin-checks.hook-launchers.manifest-path */
+const MANIFEST = ".claude-plugin/plugin.json";
+/** @hime5 plugin-checks.hook-launchers.slash-subpath */
+const SLASH_SUBPATH = "#/";
+/** @hime5 plugin-checks.hook-launchers.relative */
+const RELATIVE = ".";
+/** @hime5 plugin-checks.hook-launchers.shell */
+const SHELL = "sh";
+/** @hime5 plugin-checks.hook-launchers.entry-argument */
+const ENTRY_ARGUMENT = 1;
+/** @hime5 plugin-checks.hook-launchers.root */
+const ROOT = `${import.meta.dirname}/../../..`;
+/** @hime5 plugin-checks.hook-launchers.plugins-directory */
+const PLUGINS = `${ROOT}/plugins`;
+
+/** @hime5 plugin-checks.hook-launchers.command-schema */
 const CommandSchema = Schema.Struct({
   type: Schema.String,
   command: Schema.optional(Schema.String),
@@ -44,24 +48,24 @@ const CommandSchema = Schema.Struct({
 });
 type CommandEntry = typeof CommandSchema.Type;
 
-/** @hime5 mstyle.hooks.install-deps.test.matchers */
+/** @hime5 plugin-checks.hook-launchers.matchers */
 const Matchers = Schema.Array(Schema.Struct({ hooks: Schema.Array(CommandSchema) }));
 
-/** @hime5 mstyle.hooks.install-deps.test.hooks-file */
+/** @hime5 plugin-checks.hook-launchers.hooks-file */
 const HooksFile = Schema.fromJsonString(
   Schema.Struct({ hooks: Schema.Record(Schema.String, Matchers).pipe(Schema.optional) }),
 );
 
-/** @hime5 mstyle.hooks.install-deps.test.hooks-paths */
+/** @hime5 plugin-checks.hook-launchers.hooks-paths */
 const HooksPaths = Schema.Union([Schema.String, Schema.String.pipe(Schema.Array)]);
 
-/** @hime5 mstyle.hooks.install-deps.test.server-schema */
+/** @hime5 plugin-checks.hook-launchers.server-schema */
 const ServerSchema = Schema.Struct({
   command: Schema.optional(Schema.String),
   args: Schema.String.pipe(Schema.Array, Schema.optional),
 });
 
-/** @hime5 mstyle.hooks.install-deps.test.manifest */
+/** @hime5 plugin-checks.hook-launchers.manifest */
 const Manifest = Schema.fromJsonString(
   Schema.Struct({
     hooks: HooksPaths.pipe(Schema.optional),
@@ -69,7 +73,7 @@ const Manifest = Schema.fromJsonString(
   }),
 );
 
-/** @hime5 mstyle.hooks.install-deps.test.hook */
+/** @hime5 plugin-checks.hook-launchers.hook */
 interface Hook {
   readonly plugin: string;
   readonly file: string;
@@ -141,17 +145,12 @@ const hooksOfPlugin = Effect.fn(function* hooksOfPlugin(plugin: string) {
   return [...Arr.flatten(hooks), ...servers];
 });
 
-/** @hime5 mstyle.hooks.install-deps.test.command-hooks */
+/** @hime5 plugin-checks.hook-launchers.command-hooks */
 const commandHooks = Effect.gen(function* commandHooks() {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const names = yield* fs.readDirectory(PLUGINS);
-  const plugins = yield* Effect.forEach(
-    names,
-    (name) => existing(path.join(PLUGINS, name, MANIFEST)).pipe(Effect.map(Option.as(name))),
-    { concurrency: "unbounded" },
-  );
-  const hooks = yield* Effect.forEach(Arr.getSomes(plugins), hooksOfPlugin, {
+  const directories = yield* pluginsWith(ROOT, MANIFEST);
+  const plugins = Arr.map(directories, (directory) => path.basename(directory));
+  const hooks = yield* Effect.forEach(plugins, hooksOfPlugin, {
     concurrency: "unbounded",
   });
   return Arr.flatten(hooks);
@@ -177,7 +176,7 @@ const entryOf = (hook: Hook): Option.Option<string> =>
 
 const specifiersOf = (text: string): Effect.Effect<readonly string[]> =>
   Effect.map(
-    Effect.promise(() => parse("install-deps-check.tsx", text)),
+    Effect.promise(() => parse("hook-launchers.tsx", text)),
     ({ module }) => {
       const specifiers: string[] = [];
       for (const item of module.staticImports) {
@@ -194,7 +193,7 @@ const specifiersOf = (text: string): Effect.Effect<readonly string[]> =>
     },
   );
 
-/** @hime5 mstyle.hooks.install-deps.test.walked */
+/** @hime5 plugin-checks.hook-launchers.walked */
 interface Walked {
   readonly seen: ReadonlySet<string>;
   readonly found: readonly string[];
@@ -249,12 +248,12 @@ const differsFromShared = Effect.fn(function* differsFromShared(shared: string, 
   return Option.liftPredicate(plugin, () => text !== shared);
 });
 
-/** @hime5 mstyle.hooks.install-deps.test.differing-launchers */
+/** @hime5 plugin-checks.hook-launchers.differing-launchers */
 const differingLaunchers = Effect.gen(function* differingLaunchers() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const hooks = yield* commandHooks;
-  const shared = yield* fs.readFileString(path.join(import.meta.dirname, "./install-deps.sh"));
+  const shared = yield* fs.readFileString(path.join(PLUGINS, "mstyle", LAUNCHER_FILE));
   const owners = pipe(
     hooks,
     Arr.filter(isLaunched),
@@ -267,7 +266,7 @@ const differingLaunchers = Effect.gen(function* differingLaunchers() {
   return Arr.getSomes(differing);
 });
 
-/** @hime5 mstyle.hooks.install-deps.test.findings-shape */
+/** @hime5 plugin-checks.hook-launchers.findings-shape */
 interface Findings {
   readonly hooks: number;
   readonly direct: readonly string[];
@@ -276,7 +275,7 @@ interface Findings {
   readonly subpaths: readonly string[];
 }
 
-/** @hime5 mstyle.hooks.install-deps.test.findings */
+/** @hime5 plugin-checks.hook-launchers.findings */
 const findings = Effect.gen(function* findingsOf() {
   const hooks = yield* commandHooks;
   const direct = pipe(
@@ -296,7 +295,7 @@ const findings = Effect.gen(function* findingsOf() {
   } satisfies Findings;
 });
 
-/** @hime5 mstyle.hooks.install-deps.test.none */
+/** @hime5 plugin-checks.hook-launchers.none */
 const NONE = 0;
 
 layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {
