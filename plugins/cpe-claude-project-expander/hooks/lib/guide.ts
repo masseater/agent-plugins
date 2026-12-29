@@ -12,7 +12,7 @@ export const moved = (to: string): string =>
   `<${TAG}>この仕事は別のプロジェクト（${to}）へ移った。作業を進めず、移ったことだけを返して終える。ここで続けたいと持ち主が言ったときだけ、スキル cpe-claude-project-expander:continue-project で戻す。</${TAG}>`;
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.guide.unregistered */
-export const UNREGISTERED = `<${TAG}>このプロジェクトは、まだ保存されていない。依頼に取りかかった後、スキル cpe-claude-project-expander:register-project を呼ぶ。依頼が別のプロジェクトの続きなら、代わりに cpe-claude-project-expander:continue-project を呼ぶ。</${TAG}>`;
+export const UNREGISTERED = `<${TAG}>このプロジェクトは、まだ保存されていない。依頼に取りかかった後、スキル cpe-claude-project-expander:register-project を呼ぶ。保存先のリポジトリをこのプロジェクトに足す許可を、持ち主に 1 回だけ求めることになる。依頼が別のプロジェクトの続きなら、代わりに cpe-claude-project-expander:continue-project を呼ぶ。</${TAG}>`;
 
 export const reread = (paths: readonly string[]): string =>
   `<${TAG}>保存した写しが今のメモリに追いついていない。memory_read で次を読む（返り値はフックが残す）: ${Arr.join(paths, "、")}</${TAG}>`;
