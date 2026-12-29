@@ -12,18 +12,13 @@ import {
 import type { Draft } from "./draft.ts";
 import type { Event } from "./event.ts";
 import { mentionedFiles } from "./mentions.ts";
-import { OWN_FOLDER, namesIn, projectFiles } from "./place.ts";
+import { wholeName } from "./parts.ts";
+import { FILES, OWN_FOLDER, namesIn, projectFiles } from "./place.ts";
 import { addSkipped, isIgnored } from "./skipped.ts";
 import { namesUnder } from "./store.ts";
 
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.files */
-const FILES = "files";
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.mebibyte */
-const MEBIBYTE = 1_048_576;
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.most-mebibytes */
-const MOST_MEBIBYTES = 10;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.largest */
-const LARGEST = MOST_MEBIBYTES * MEBIBYTE;
+const LARGEST = 104_857_600;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.clock-difference */
 const CLOCK_DIFFERENCE = { minutes: 1 };
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.not-copied */
@@ -42,7 +37,7 @@ const nothing: readonly Found[] = [];
 interface Copying {
   readonly events: readonly Event[];
   readonly ignored: readonly string[];
-  readonly first: boolean;
+  readonly copied: Option.Option<string>;
 }
 
 const modifiedAt = ({ mtime }: FileSystem.File.Info): string =>
@@ -100,7 +95,11 @@ const copyFile = Effect.fn(function* copyFile(draft: Draft, root: string, name: 
 });
 
 const removeSaved = Effect.fn(function* removeSaved(draft: Draft, name: string) {
-  const files = yield* namesUnder(draft.tree, `${FILES}/${name}`);
+  const saved = yield* namesUnder(draft.tree, FILES);
+  const files = pipe(
+    saved,
+    Arr.filter((file) => isIgnored([`${FILES}/${name}`])(wholeName(file))),
+  );
   yield* Effect.forEach(files, (file) => draft.remove(file), { concurrency: 1, discard: true });
 });
 
@@ -114,23 +113,37 @@ const removeMissing = Effect.fn(function* removeMissing(draft: Draft, root: stri
   yield* removeSaved(draft, name);
 });
 
-const copyAll = Effect.fn(function* copyAll(
+const sinceOf = (copied: Option.Option<string>): string =>
+  pipe(
+    copied,
+    Option.flatMap((at) => DateTime.make(at)),
+    Option.map((at) => at.pipe(DateTime.subtract(CLOCK_DIFFERENCE), DateTime.formatIso)),
+    Option.getOrElse(() => ""),
+  );
+
+const changedFiles = Effect.fn(function* changedFiles(
   draft: Draft,
-  names: readonly string[],
-  { since, ignored }: Readonly<{ since: string; ignored: readonly string[] }>,
+  { copied, ignored }: Omit<Copying, "events">,
 ) {
   const root = yield* projectFiles;
-  const found = yield* Effect.forEach(names, (name) => filesUnder(root, name, ignored), {
-    concurrency: 4,
-  });
-  const known = yield* namesUnder(draft.tree, FILES);
-  const changed = pipe(
-    Arr.flatten(found),
-    Arr.filter(
-      ({ name, modified }) => modified >= since || !Arr.contains(known, `${FILES}/${name}`),
-    ),
-    Arr.dedupeWith((left, right) => left.name === right.name),
+  const names = yield* namesIn(root);
+  const found = yield* Effect.forEach(
+    Arr.difference(names, NOT_COPIED),
+    (name) => filesUnder(root, name, ignored),
+    { concurrency: 4 },
   );
+  const saved = yield* namesUnder(draft.tree, FILES);
+  const known = new Set(pipe(saved, Arr.map(wholeName)));
+  const since = sinceOf(copied);
+  return pipe(
+    Arr.flatten(found),
+    Arr.filter(({ name, modified }) => modified >= since || !known.has(`${FILES}/${name}`)),
+  );
+});
+
+const copyChanged = Effect.fn(function* copyChanged(draft: Draft, copying: Copying) {
+  const root = yield* projectFiles;
+  const changed = yield* changedFiles(draft, copying);
   const small = pipe(
     changed,
     Arr.filter(({ size }) => size <= LARGEST),
@@ -147,45 +160,19 @@ const copyAll = Effect.fn(function* copyAll(
   );
 });
 
-const copyEverything = Effect.fn(function* copyEverything(
-  draft: Draft,
-  ignored: readonly string[],
-) {
-  const root = yield* projectFiles;
-  const names = yield* namesIn(root);
-  return yield* copyAll(draft, Arr.difference(names, NOT_COPIED), { since: "", ignored });
-});
-
-const copyMentioned = Effect.fn(function* copyMentioned(
-  draft: Draft,
-  { events, ignored }: Copying,
-) {
+const removeDeleted = Effect.fn(function* removeDeleted(draft: Draft, events: readonly Event[]) {
   const root = yield* projectFiles;
   const names = yield* mentionedFiles(events);
-  const since = pipe(
-    Arr.head(events),
-    Option.flatMap(({ at }) => DateTime.make(at)),
-    Option.map((start) => start.pipe(DateTime.subtract(CLOCK_DIFFERENCE), DateTime.formatIso)),
-    Option.getOrElse(() => ""),
-  );
-  const large = yield* copyAll(draft, names, { since, ignored });
   yield* Effect.forEach(names, (name) => removeMissing(draft, root, name), {
     concurrency: 1,
     discard: true,
   });
-  return large;
-});
-
-const copyChanged = Effect.fn(function* copyChanged(draft: Draft, copying: Copying) {
-  if (copying.first) {
-    return yield* copyEverything(draft, copying.ignored);
-  }
-  return yield* copyMentioned(draft, copying);
 });
 
 /** @internal */
 export const copyFiles = Effect.fn(function* copyFiles(draft: Draft, copying: Copying) {
   const large = yield* copyChanged(draft, copying);
+  yield* removeDeleted(draft, copying.events);
   yield* Effect.forEach(copying.ignored, (name) => removeSaved(draft, name), {
     concurrency: 1,
     discard: true,

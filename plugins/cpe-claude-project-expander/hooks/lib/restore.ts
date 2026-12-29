@@ -2,7 +2,6 @@ import { run } from "@r_masseater/node-repo/process";
 import {
   Array as Arr,
   Effect,
-  Equal,
   FileSystem,
   Option,
   Path,
@@ -14,7 +13,9 @@ import {
 import { claimProject } from "./claim.ts";
 import type { Continuation } from "./claim.ts";
 import { git, openRepository } from "./git.ts";
+import { wholeFiles } from "./parts.ts";
 import {
+  FILES,
   REPLACED_FOLDER,
   RESTORE_FOLDER,
   inHome,
@@ -28,8 +29,6 @@ import { CHAT } from "./wake.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.restore.turns */
 const TURNS = "turns";
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.restore.files */
-const FILES = "files";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.restore.git-folder */
 const GIT_FOLDER = ".git";
 
@@ -59,12 +58,18 @@ const filesIn = Effect.fn(function* filesIn(folder: string) {
   );
 });
 
-const putFile = Effect.fn(function* putFile(from: string, to: string, spare: string) {
+const joined = Effect.fn(function* joined(files: readonly string[]) {
+  const fs = yield* FileSystem.FileSystem;
+  const parts = yield* Effect.forEach(files, (file) => fs.readFile(file), { concurrency: 4 });
+  return Buffer.concat(parts);
+});
+
+const putFile = Effect.fn(function* putFile(from: readonly string[], to: string, spare: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const bytes = yield* fs.readFile(from);
+  const bytes = yield* joined(from);
   const before = yield* Effect.option(fs.readFile(to));
-  if (Option.isSome(before) && !Equal.equals([...before.value], [...bytes])) {
+  if (Option.isSome(before) && !bytes.equals(before.value)) {
     yield* fs.makeDirectory(path.dirname(spare), { recursive: true });
     yield* fs.writeFile(spare, before.value);
   }
@@ -79,13 +84,22 @@ const restoreFiles = Effect.fn(function* restoreFiles(copy: string) {
   const spare = yield* inHome(REPLACED_FOLDER);
   const from = path.join(copy, FILES);
   const names = yield* filesIn(from);
+  const files = Rec.toEntries(wholeFiles(names));
   yield* Effect.forEach(
-    names,
-    (name) => putFile(path.join(from, name), path.join(root, name), path.join(spare, name)),
+    files,
+    ([name, parts]) =>
+      putFile(
+        pipe(
+          parts,
+          Arr.map((part) => path.join(from, part)),
+        ),
+        path.join(root, name),
+        path.join(spare, name),
+      ),
     { concurrency: 8, discard: true },
   );
   yield* fs.remove(from, { recursive: true, force: true });
-  return names.length;
+  return files.length;
 });
 
 const layOut = Effect.fn(function* layOut(copy: string) {
@@ -100,7 +114,7 @@ const layOut = Effect.fn(function* layOut(copy: string) {
   yield* fs.remove(target, { recursive: true, force: true });
   yield* Effect.forEach(
     names,
-    (name) => putFile(path.join(copy, name), path.join(target, name), path.join(target, name)),
+    (name) => putFile([path.join(copy, name)], path.join(target, name), path.join(target, name)),
     { concurrency: 8, discard: true },
   );
   return { target, names };

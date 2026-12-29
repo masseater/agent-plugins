@@ -6,6 +6,7 @@ import { copyFiles } from "./files.ts";
 import { writeReadme } from "./front-page.ts";
 import { waitingPages } from "./pages.ts";
 import { putPatches } from "./patches.ts";
+import { nowIso } from "./place.ts";
 import type { Home } from "./place.ts";
 import { readState, writeState } from "./state.ts";
 import type { State } from "./state.ts";
@@ -30,7 +31,7 @@ export interface Job {
 
 const stateAfter = Effect.fn(function* stateAfter(known: Option.Option<State>, job: Job) {
   const { self, project } = job.home;
-  const before = Option.getOrElse(known, () => ({
+  const before = Option.getOrElse(known, (): State => ({
     active: self,
     projects: [self],
     name: project,
@@ -45,12 +46,16 @@ const stateAfter = Effect.fn(function* stateAfter(known: Option.Option<State>, j
 export const fill = Effect.fn(function* fill(draft: Draft, job: Job) {
   const known = yield* readState(draft);
   const state = yield* stateAfter(known, job);
-  yield* writeState(draft, state);
+  const copied = yield* nowIso;
+  yield* writeState(draft, { ...state, copied });
   const turned = yield* applyWaiting(draft, {
     since: Option.getOrElse(Option.fromUndefinedOr(job.home.since), () => ""),
     withheld: job.withheld,
   });
-  const skipped = yield* copyFiles(draft, { ...job, first: Option.isNone(known) });
+  const skipped = yield* copyFiles(draft, {
+    ...job,
+    copied: Option.fromUndefinedOr(state.copied),
+  });
   const waiting = yield* waitingPages(draft);
   yield* putPatches(draft, { ...job, except: job.home.repository });
   yield* writeReadme(draft, state, skipped);

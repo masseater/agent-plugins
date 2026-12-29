@@ -5,7 +5,7 @@
 `cpe-claude-project-expander` はスレッドのターンが終わるたびに次のものを自分の private リポジトリへ残し、別のアカウントのプロジェクトで続きから始められるようにする。
 
 - 自動メモリ
-- `/mnt/project-files/` のファイル（10 MB を超えるものは名前と大きさだけ）
+- `/mnt/project-files/` のファイル（計測のログのように裏で書かれるものも含む。100 MB を超えるものは名前と大きさだけ）
 - 会話（コーディネーターの分も含む）
 - ツールコールの引数と結果
 - push していないコードの差分
@@ -85,6 +85,8 @@ https://github.com/masseater/agent-plugins/blob/main/plugins/cpe-claude-project-
 | `state.json`                       | 今この仕事を進めているプロジェクト                 |
 
 形の決まっていない秘密は伏せられない。保存先は private のまま使う。個人の内容を返すツールは、`main` の `redact.json` に名前を並べると結果が残らない。写したくないファイルやフォルダは、`main` の `ignore.json` に並べる。
+
+10 MB を超えるファイルは 4 MB ずつに分け、`<ファイル名>.cpe-parts/` へ置く。増えたときは最後の 1 つだけが変わる。続きを始めると元の 1 つに戻る。手で戻すときは `cat <ファイル名>.cpe-parts/* > <ファイル名>` を使う。
 
 ## スキル
 

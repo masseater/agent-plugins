@@ -12,6 +12,7 @@ const StateSchema = Schema.Struct({
   active: Schema.String,
   projects: Schema.Array(Schema.String),
   name: Schema.String,
+  copied: Schema.optionalKey(Schema.String),
 });
 export type State = typeof StateSchema.Type;
 

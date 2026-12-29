@@ -66,6 +66,13 @@ export const read = Effect.fn(function* read({ files }: Place, name: string) {
 });
 
 /** @internal */
+export const removeFile = Effect.fn(function* removeFile({ files }: Place, name: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  yield* fs.remove(path.join(files, name));
+});
+
+/** @internal */
 export const storeAt = (place: Place): ReturnType<typeof write> =>
   write(place, `${OWN}/storage`, REPOSITORY);
 
