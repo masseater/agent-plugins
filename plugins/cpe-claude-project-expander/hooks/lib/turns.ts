@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Option, pipe } from "effect";
 import type { Draft } from "./draft.ts";
 import { fromLines, isTool, jsonLines, resultText } from "./event.ts";
 import type { Event, ToolEvent } from "./event.ts";
-import { applyHistory } from "./histories.ts";
+import { applyHistory, markOldHistories } from "./histories.ts";
 import { logOf } from "./log.ts";
 import { waitingTurns } from "./outbox.ts";
 import type { Waiting } from "./outbox.ts";
@@ -94,6 +94,7 @@ export const applyWaiting = Effect.fn(function* applyWaiting(draft: Draft, rules
     concurrency: 1,
     discard: true,
   });
+  yield* markOldHistories(draft);
   return pipe(
     turns,
     Arr.map(({ file }) => file),

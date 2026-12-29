@@ -1,5 +1,13 @@
 import { markdownTable } from "@r_masseater/quinvaro";
-import { Array as Arr, Boolean as Bool, Effect, Order, Record as Rec, pipe } from "effect";
+import {
+  Array as Arr,
+  Boolean as Bool,
+  Effect,
+  Order,
+  Predicate,
+  Record as Rec,
+  pipe,
+} from "effect";
 
 import type { Draft } from "./draft.ts";
 import { minute } from "./log.ts";
@@ -7,26 +15,40 @@ import type { Skipped } from "./skipped.ts";
 import type { State } from "./state.ts";
 import { readThreads } from "./threads.ts";
 import type { Thread } from "./threads.ts";
+import { CHAT } from "./wake.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.front-page.file */
 const FILE = "README.md";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.front-page.updated */
 const UPDATED = "最後の動き（UTC）";
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.front-page.before */
+const BEFORE = "登録より前の会話";
+
 const latestFirst = Order.mapInput(
   Order.flip(Order.String),
   ([, { updated }]: readonly [string, Thread]) => updated,
 );
 
-const rowOf = ([id, { title, resolved, updated, logged }]: readonly [string, Thread]): Readonly<
-  Record<string, string>
-> => ({
-  スレッド: Bool.match(logged, {
-    onTrue: () => `[${title}](threads/${id}/log.md)`,
-    onFalse: () => title,
+const historyOf = (id: string, { whole, logged }: Thread): string => {
+  if (logged && id !== CHAT) {
+    return "";
+  }
+  if (Predicate.isUndefined(whole)) {
+    return "読んでいない";
+  }
+  const reach = Bool.match(whole, { onTrue: () => "全部ある", onFalse: () => "古い分が無い" });
+  return `[${reach}](threads/${id}/history.jsonl)`;
+};
+
+const rowOf = ([id, thread]: readonly [string, Thread]): Readonly<Record<string, string>> => ({
+  スレッド: Bool.match(thread.logged, {
+    onTrue: () => `[${thread.title}](threads/${id}/log.md)`,
+    onFalse: () => thread.title,
   }),
-  状態: Bool.match(resolved, { onTrue: () => "終わり", onFalse: () => "続いている" }),
-  [UPDATED]: minute(updated),
+  状態: Bool.match(thread.resolved, { onTrue: () => "終わり", onFalse: () => "続いている" }),
+  [UPDATED]: minute(thread.updated),
+  [BEFORE]: historyOf(id, thread),
 });
 
 const skippedSections = (skipped: Skipped): readonly string[] => {
@@ -56,7 +78,7 @@ export const writeReadme = Effect.fn(function* writeReadme(
     `今進めているプロジェクト: \`${state.active}\``,
     "- [自動メモリ](memory)\n- [ファイル](files)\n- [名前、説明、指示](settings.md)",
     "## スレッド",
-    markdownTable(["スレッド", "状態", UPDATED])(rows),
+    markdownTable(["スレッド", "状態", UPDATED, BEFORE])(rows),
     ...skippedSections(skipped),
   ];
   yield* draft.set(FILE, `${Arr.join(sections, "\n\n")}\n`);

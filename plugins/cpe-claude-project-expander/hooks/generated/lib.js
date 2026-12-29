@@ -1,5 +1,5 @@
 import { D as tap, S as run$1, h as make, i as decodeText$1, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { $i as flatten, $s as pipe, Ao as mapInput, B as forEach, Ba as succeed, Bt as sync, Ca as tailNonEmpty, Co as Number$1, Cs as isTagged$1, Da as zip, Ea as unfold, Et as retry, F as flatMap$2, Fa as isResult, G as fromOption, Hi as dedupe, Ia as isSuccess, Ji as filter$1, Js as dual, Lt as succeed$1, M as filter$2, Ms as pipeArguments, N as filterOrFail, Na as getSuccess, Nt as scoped, P as findFirst$1, Qi as flatMap$1, R as fn, Rt as succeedNone, Sa as sortBy, So as zipWith, Ss as isString, Ta as takeWhile, To as flip, Ui as dedupeWith, Ut as tapError, Va as try_, Vi as contains, Wi as difference, Wt as timeout, Xs as identity, Yi as findFirst, Ys as flow, _o as match$1, _t as orElseSucceed, aa as isArray, ao as firstSomeOf, b as catchTag, ba as some$1, bo as some, c as andThen, ca as isReadonlyArrayEmpty, cs as hasProperty, d as asSome, da as last, ea as fromIterable, en as void_, fo as isNone, go as map, gt as orDie, ht as option, io as filter, ja as fail, jo as max, k as fail$1, ki as fromInputUnsafe, la as isReadonlyArrayNonEmpty, ln as exponential, lo as fromUndefinedOr, ls as isBoolean, mo as liftPredicate, ms as isNotUndefined, na as groupBy, no as contains$1, ns as formatJson, nt as map$2, oo as flatMap, pa as map$1, pn as jittered, po as isSome, q as gen, qi as ensure, ra as head, ro as exists, s as all$1, so as flatMapNullishOr, ta as getSomes, to as all, ua as join, uo as getOrElse, v as catchIf, vo as none, vs as isObject, wa as takeRight, wo as String$2, xo as toArray, xs as isReadonlyObject, yo as orElse$2, yt as provide } from "./PlatformError.js";
+import { $i as flatMap$1, B as forEach, Bt as sync, Ca as sortBy, Co as zipWith, Cs as isString, Da as unfold, Ds as not, Ea as takeWhile, Eo as flip, Et as retry, F as flatMap$2, G as fromOption, Ha as try_, Hi as dedupe, Ia as isResult, Ji as ensure, Ki as dropRight, La as isSuccess, Lt as succeed$1, M as filter$2, Ma as fail, Mo as max, N as filterOrFail, Ns as pipeArguments, Nt as scoped, Oa as zip, P as findFirst$1, Pa as getSuccess, R as fn, Rt as succeedNone, So as toArray, Ss as isReadonlyObject, Ta as takeRight, To as String$2, Ts as isUndefined, Ui as dedupeWith, Ut as tapError, Va as succeed, Vi as contains, Wi as difference, Wt as timeout, Xi as findFirst, Xs as flow, Yi as filter$1, Ys as dual, Zs as identity, _o as map, _t as orElseSucceed, ao as filter, b as catchTag, bo as orElse$2, c as andThen, co as flatMapNullishOr, d as asSome, da as join, do as getOrElse, ea as flatten, ec as pipe, en as void_, fa as last, gt as orDie, ho as liftPredicate, hs as isNotUndefined, ht as option, ia as head, io as exists, jo as mapInput, k as fail$1, ki as fromInputUnsafe, la as isReadonlyArrayEmpty, ln as exponential, ls as hasProperty, ma as map$1, mo as isSome, na as getSomes, no as all, nt as map$2, oa as isArray, oo as firstSomeOf, pn as jittered, po as isNone, q as gen, ra as groupBy, ro as contains$1, rs as formatJson, s as all$1, so as flatMap, ta as fromIterable, ua as isReadonlyArrayNonEmpty, uo as fromUndefinedOr, us as isBoolean, v as catchIf, vo as match$1, wa as tailNonEmpty, wo as Number$1, ws as isTagged$1, xa as some$1, xo as some, yo as none, ys as isObject, yt as provide } from "./PlatformError.js";
 import { $ as decodeUnknownOption, A as Boolean, B as NullOr, Bt as size, Ct as startsWith, Dt as trim, E as withDefault, Et as toUpperCase, F as Finite, Ft as get, G as TaggedError, H as String$3, Ht as values, I as Int, It as isEmptyReadonlyRecord, K as TaggedStruct, L as Literal, Lt as keys, Nt as filter$3, Ot as trimEnd, Pt as fromEntries, Q as decodeUnknownEffect, R as Literals, St as split, V as Record, Vt as toEntries, W as Struct, X as Unknown, Y as Union, Z as decodeEffect, _t as padStart, bt as replaceAll, dt as endsWith, et as encodeEffect, ft as includes, gt as lastIndexOf, ht as isNonEmpty, i as SqlClient, k as ArraySchema, kt as trimStart, lt as get$1, mt as isEmpty, nt as fromJsonString, ot as optionalKey, pt as indexOf, rt as is, t as KeyValueStore, vt as repeat, xt as slice, y as String$4, yt as replace, z as NonEmptyString, zt as map$3 } from "./KeyValueStore.js";
 import { A as make$3, F as increment, M as now, N as subtract, _ as variadic$1, f as make$1, g as isParam, h as argumentKind, j as makeUnsafe, k as formatIso, m as String$5, r as make$2, s as ChildProcessSpawner, x as Stdio } from "./ChildProcess.js";
 import { c as markdownTable, d as textOf$1, f as toJson, l as sha256Of, n as localStore, o as attributeOf, s as isElement, u as stringsIn } from "./local-state-dda0a95d.js";
@@ -1241,7 +1241,8 @@ const Tool = TaggedStruct("Tool", {
 	name: String$3,
 	input: Record(String$3, Unknown),
 	result: Unknown,
-	failed: Boolean
+	failed: Boolean,
+	agent: optionalKey(String$3)
 });
 const Stopped = TaggedStruct("Stopped", {
 	at: String$3,
@@ -1275,6 +1276,7 @@ const resultText = (result) => {
 	if (isString(result)) return result;
 	return pipe(ensure(result), map$1((block) => decodeText(block)), getSomes, map$1(({ text }) => text), join("\n"));
 };
+const jsonLineIn = (event) => pipe(split("\n")(resultText(event.result)), map$1(trim), filter$1(startsWith("{")));
 const inputText = (event, key) => liftPredicate(event.input[key], isString);
 const taggedError$4 = (() => TaggedError)();
 var CommandFailed = class extends (() => taggedError$4()("CommandFailed", {
@@ -1529,7 +1531,7 @@ const writeSession = fn(function* writeSession(id, session) {
 	const text = yield* encodeSession(session);
 	yield* writeText(file, `${text}\n`);
 });
-const EXTENSION$1 = ".jsonl";
+const EXTENSION$2 = ".jsonl";
 const PUNCTUATION = [
 	"-",
 	":",
@@ -1546,7 +1548,7 @@ const putTurn = fn(function* putTurn(thread, events) {
 	const first = head(events);
 	if (isNone(first)) return;
 	const text = yield* safeLines(events);
-	const file = yield* inHome("outbox", thread, `${compact(first.value.at)}${EXTENSION$1}`);
+	const file = yield* inHome("outbox", thread, `${compact(first.value.at)}${EXTENSION$2}`);
 	yield* writeText(file, text);
 });
 const waitingIn = fn(function* waitingIn(outbox, thread, name) {
@@ -1562,7 +1564,7 @@ const waitingIn = fn(function* waitingIn(outbox, thread, name) {
 const turnsOf = fn(function* turnsOf(outbox, thread) {
 	const path = yield* Path;
 	const names = yield* namesIn$1(path.join(outbox, thread));
-	const turns = pipe(names, filter$1(endsWith(EXTENSION$1)));
+	const turns = pipe(names, filter$1(endsWith(EXTENSION$2)));
 	return yield* forEach(turns, (name) => waitingIn(outbox, thread, name), { concurrency: 8 });
 });
 const byTurn = mapInput(String$2, ({ turn }) => turn);
@@ -1574,7 +1576,7 @@ const waitingTurns = fn(function* waitingTurns() {
 });
 const keepPending = fn(function* keepPending(session, key, event) {
 	const text = yield* safeLines([event]);
-	const file = yield* inHome("pending", session, `${compact(event.at)}-${key}${EXTENSION$1}`);
+	const file = yield* inHome("pending", session, `${compact(event.at)}-${key}${EXTENSION$2}`);
 	yield* writeText(file, text);
 });
 const gatherPending = fn(function* gatherPending(session) {
@@ -9275,36 +9277,6 @@ const logOf = (turn, events) => {
 		"---"
 	], "\n\n")}\n\n`;
 };
-const READ_CHAT = "mcp__hearthbot__read_project_chat";
-const READ_THREAD = "mcp__hearthbot__read_thread";
-const MessageSchema = Struct({
-	id: String$3,
-	created_at: String$3,
-	author: String$3,
-	author_name: optionalKey(String$3),
-	body: String$3
-});
-const decodeMessage = decodeUnknownOption(fromJsonString(MessageSchema));
-const HistorySchema = Struct({
-	thread_id: optionalKey(String$3),
-	messages: ArraySchema(MessageSchema)
-});
-const decodeHistory = decodeUnknownOption(fromJsonString(HistorySchema));
-const jsonLineIn = (event) => pipe(split("\n")(resultText(event.result)), map$1(trim), filter$1(startsWith("{")));
-const byTime$1 = mapInput(String$2, (message) => message.created_at);
-const applyHistory = fn(function* applyHistory(draft, own, event) {
-	const history = pipe(liftPredicate(event, ({ name }) => name === READ_CHAT || name === READ_THREAD), map(jsonLineIn), flatMap(findFirst((line) => decodeHistory(line))));
-	if (isNone(history)) return;
-	const { thread_id: named = own, messages } = history.value;
-	const file = `threads/${match(event.name === READ_CHAT, {
-		onTrue: () => CHAT,
-		onFalse: () => named
-	})}/history.jsonl`;
-	const text = yield* draft.read(file);
-	const before = pipe(getOrElse(text, () => ""), split("\n"), map$1((line) => decodeMessage(line)), getSomes);
-	const all = pipe([...messages, ...before], dedupeWith((left, right) => left.id === right.id), sortBy(byTime$1));
-	yield* draft.set(file, jsonLines(all));
-});
 const FILE$2 = "threads.json";
 const CHAT_TITLE = "\u30B3\u30FC\u30C7\u30A3\u30CD\u30FC\u30BF\u30FC\u3068\u306E\u4F1A\u8A71";
 const RENAME = "mcp__hearthbot__rename_thread";
@@ -9314,7 +9286,8 @@ const ThreadSchema = Struct({
 	title: String$3,
 	resolved: Boolean,
 	updated: String$3,
-	logged: Boolean
+	logged: Boolean,
+	whole: optionalKey(Boolean)
 });
 const decodeThreads = decodeUnknownOption(fromJsonString(Record(String$3, ThreadSchema)));
 const ListedSchema = Struct({
@@ -9330,8 +9303,12 @@ const readThreads = fn(function* readThreads(draft) {
 	const text = yield* draft.read(FILE$2);
 	return pipe(text, flatMap((found) => decodeThreads(found)), getOrElse(() => ({})));
 });
+const titleOf = (thread, title) => match(thread === CHAT, {
+	onTrue: () => CHAT_TITLE,
+	onFalse: () => title
+});
 const threadIn = (threads, thread) => pipe(get(threads, thread), getOrElse(() => ({
-	title: thread,
+	title: titleOf(thread, thread),
 	resolved: false,
 	updated: "",
 	logged: false
@@ -9350,10 +9327,8 @@ const applyThread = fn(function* applyThread(draft, thread, events) {
 	const before = threadIn(threads, thread);
 	const updated = lastOf(events, ({ at }) => some(at));
 	const after = {
-		title: match(thread === CHAT, {
-			onTrue: () => CHAT_TITLE,
-			onFalse: () => getOrElse(lastOf(events, titleIn), () => before.title)
-		}),
+		...before,
+		title: titleOf(thread, getOrElse(lastOf(events, titleIn), () => before.title)),
 		resolved: getOrElse(lastOf(events, resolvedIn), () => before.resolved),
 		updated: later(getOrElse(updated, () => ""), before.updated),
 		logged: true
@@ -9361,6 +9336,18 @@ const applyThread = fn(function* applyThread(draft, thread, events) {
 	yield* draft.set(FILE$2, pretty({
 		...threads,
 		[thread]: after
+	}));
+});
+const markHistory = fn(function* markHistory(draft, thread, reached) {
+	const threads = yield* readThreads(draft);
+	const before = threadIn(threads, thread);
+	const whole = reached || before.whole === true;
+	yield* draft.set(FILE$2, pretty({
+		...threads,
+		[thread]: {
+			...before,
+			whole
+		}
 	}));
 });
 const applyThreadList = fn(function* applyThreadList(draft, event) {
@@ -9384,17 +9371,27 @@ const applyThreadList = fn(function* applyThreadList(draft, event) {
 });
 const FILE$1 = "README.md";
 const UPDATED = "\u6700\u5F8C\u306E\u52D5\u304D\uFF08UTC\uFF09";
+const BEFORE = "\u767B\u9332\u3088\u308A\u524D\u306E\u4F1A\u8A71";
 const latestFirst = mapInput(flip(String$2), ([, { updated }]) => updated);
-const rowOf = ([id, { title, resolved, updated, logged }]) => ({
-	\u30B9\u30EC\u30C3\u30C9: match(logged, {
-		onTrue: () => `[${title}](threads/${id}/log.md)`,
-		onFalse: () => title
+const historyOf = (id, { whole, logged }) => {
+	if (logged && id !== "chat") return "";
+	if (isUndefined(whole)) return "\u8AAD\u3093\u3067\u3044\u306A\u3044";
+	return `[${match(whole, {
+		onTrue: () => "\u5168\u90E8\u3042\u308B",
+		onFalse: () => "\u53E4\u3044\u5206\u304C\u7121\u3044"
+	})}](threads/${id}/history.jsonl)`;
+};
+const rowOf = ([id, thread]) => ({
+	\u30B9\u30EC\u30C3\u30C9: match(thread.logged, {
+		onTrue: () => `[${thread.title}](threads/${id}/log.md)`,
+		onFalse: () => thread.title
 	}),
-	\u72B6\u614B: match(resolved, {
+	\u72B6\u614B: match(thread.resolved, {
 		onTrue: () => "\u7D42\u308F\u308A",
 		onFalse: () => "\u7D9A\u3044\u3066\u3044\u308B"
 	}),
-	[UPDATED]: minute(updated)
+	[UPDATED]: minute(thread.updated),
+	[BEFORE]: historyOf(id, thread)
 });
 const skippedSections = (skipped) => {
 	const rows = pipe(toEntries(skipped), map$1(([\u30D5\u30A1\u30A4\u30EB, \u30D0\u30A4\u30C8]) => ({
@@ -9417,7 +9414,8 @@ const writeReadme = fn(function* writeReadme(draft, state, skipped) {
 		markdownTable([
 			"\u30B9\u30EC\u30C3\u30C9",
 			"\u72B6\u614B",
-			UPDATED
+			UPDATED,
+			BEFORE
 		])(rows),
 		...skippedSections(skipped)
 	];
@@ -9607,11 +9605,11 @@ const waitingPages = fn(function* waitingPages(draft) {
 	return pipe(toEntries(pages), filter$1(([, { waiting }]) => isReadonlyArrayNonEmpty(waiting)), map$1(([path]) => path));
 });
 const LARGEST = 0xa00000;
-const EXTENSION = ".git";
+const EXTENSION$1 = ".git";
 const NAME_PARTS = 2;
 const START = 0;
 const NOT_COPIED = ":(exclude,glob)**/node_modules/**";
-const repositoryOf = (origin) => pipe(liftPredicate(origin, endsWith(EXTENSION)), map(slice(START, -4)), getOrElse(() => origin), split("/"), takeRight(NAME_PARTS), join("/"));
+const repositoryOf = (origin) => pipe(liftPredicate(origin, endsWith(EXTENSION$1)), map(slice(START, -4)), getOrElse(() => origin), split("/"), takeRight(NAME_PARTS), join("/"));
 const baseOf = fn(function* baseOf(root) {
 	const unpushed = yield* git(root, [
 		"rev-list",
@@ -9677,6 +9675,62 @@ const putPatches = fn(function* putPatches(draft, { thread, directories, except 
 		discard: true
 	});
 });
+const READ_CHAT = "mcp__hearthbot__read_project_chat";
+const READ_THREAD = "mcp__hearthbot__read_thread";
+const MessageSchema = Struct({
+	id: String$3,
+	created_at: String$3,
+	author: String$3,
+	author_name: optionalKey(String$3),
+	body: String$3
+});
+const decodeMessage = decodeUnknownOption(fromJsonString(MessageSchema));
+const HistorySchema = Struct({
+	thread_id: optionalKey(String$3),
+	messages: ArraySchema(MessageSchema),
+	has_more: optionalKey(Boolean)
+});
+const decodeHistory = decodeUnknownOption(fromJsonString(HistorySchema));
+const FILE_NAME = ["history.jsonl"];
+const fileOf = (thread) => join([
+	"threads",
+	thread,
+	...FILE_NAME
+], "/");
+const savedMessages = fn(function* savedMessages(draft, thread) {
+	const text = yield* draft.read(fileOf(thread));
+	return pipe(getOrElse(text, () => ""), split("\n"), map$1((line) => decodeMessage(line)), getSomes);
+});
+const byTime$2 = mapInput(String$2, (message) => message.created_at);
+const applyHistory = fn(function* applyHistory(draft, own, event) {
+	const history = pipe(liftPredicate(event, ({ name }) => name === READ_CHAT || name === READ_THREAD), map(jsonLineIn), flatMap(findFirst((line) => decodeHistory(line))));
+	if (isNone(history)) return;
+	const { thread_id: named = own, messages, has_more: more = true } = history.value;
+	const thread = match(event.name === READ_CHAT, {
+		onTrue: () => CHAT,
+		onFalse: () => named
+	});
+	const before = yield* savedMessages(draft, thread);
+	const all = pipe([...messages, ...before], dedupeWith((left, right) => left.id === right.id), sortBy(byTime$2));
+	yield* draft.set(fileOf(thread), jsonLines(all));
+	yield* markHistory(draft, thread, !more);
+});
+const threadOf = (name) => pipe(split("/")(name), dropRight(FILE_NAME.length), last, filter((thread) => fileOf(thread) === name));
+const markOld = fn(function* markOld(draft, thread) {
+	const messages = yield* savedMessages(draft, thread);
+	const ids = pipe(messages, map$1(({ id }) => id));
+	yield* markHistory(draft, thread, contains(ids, thread));
+});
+const markOldHistories = fn(function* markOldHistories(draft) {
+	const names = yield* namesUnder(draft.tree, "threads");
+	const threads = yield* readThreads(draft);
+	const isMarked = (thread) => pipe(get(threads, thread), exists(({ whole }) => isNotUndefined(whole)));
+	const unmarked = pipe(names, map$1(threadOf), getSomes, filter$1(not(isMarked)));
+	yield* forEach(unmarked, (thread) => markOld(draft, thread), {
+		concurrency: 1,
+		discard: true
+	});
+});
 const SETTINGS = "mcp__hearthbot__get_project_settings";
 const SETTINGS_FILE = "settings.md";
 const WITHHELD = "\uFF08redact.json \u306E\u6307\u5B9A\u3067\u6B8B\u3057\u3066\u3044\u306A\u3044\uFF09";
@@ -9727,6 +9781,7 @@ const applyWaiting = fn(function* applyWaiting(draft, rules) {
 		concurrency: 1,
 		discard: true
 	});
+	yield* markOldHistories(draft);
 	return pipe(turns, map$1(({ file }) => file));
 });
 const taggedError$2 = TaggedError;
@@ -9857,6 +9912,7 @@ const saidIn = (line) => {
 	});
 };
 const SHORTENED = "<persisted-output>";
+const SAVED_TO = "Full output saved to: ";
 const wholeResult = ({ toolUseResult }, { content }) => {
 	const shortened = pipe(resultText(content), trimStart, startsWith(SHORTENED));
 	return match(shortened && isNotUndefined(toolUseResult), {
@@ -9868,26 +9924,66 @@ const usesIn = (lines) => {
 	const uses = pipe(lines, flatMap$1(blocksOf), map$1((block) => decodeUse(block)), getSomes);
 	return new Map(pipe(uses, map$1((use) => [use.id, use])));
 };
-const calledBy = (uses, line) => (result) => map(fromUndefinedOr(uses.get(result.tool_use_id)), ({ name, input }) => ({
+const calledBy = (uses, line, caller) => (result) => map(fromUndefinedOr(uses.get(result.tool_use_id)), ({ name, input }) => ({
 	_tag: "Tool",
 	at: line.timestamp,
 	name,
 	input,
 	result: withoutImages(wholeResult(line, result)),
-	failed: result.is_error === true
+	failed: result.is_error === true,
+	...caller
 }));
-const calledIn = (uses) => (line) => pipe(blocksOf(line), map$1((block) => decodeResult(block)), getSomes, map$1(calledBy(uses, line)), getSomes);
-const byTime = mapInput(String$2, ({ at }) => at);
-const linesIn = (transcript) => pipe(split("\n")(transcript), map$1((line) => decodeLine(line)), getSomes, filter$1(({ isSidechain }) => isSidechain !== true));
+const calledIn = (uses, caller = {}) => (line) => pipe(blocksOf(line), map$1((block) => decodeResult(block)), getSomes, map$1(calledBy(uses, line, caller)), getSomes);
+const isShortened = ({ result }) => pipe(resultText(result), trimStart, startsWith(SHORTENED));
+const resultFile = (event) => pipe(split("\n")(resultText(event.result)), findFirst((line) => isShortened(event) && includes(SAVED_TO)(line)), flatMap((line) => last(split(SAVED_TO)(line))), map(trim));
+const byTime$1 = mapInput(String$2, ({ at }) => at);
+const linesIn = (transcript) => pipe(split("\n")(transcript), map$1((line) => decodeLine(line)), getSomes);
 const heardIn = (transcript, until) => {
-	const lines = linesIn(transcript);
+	const lines = pipe(linesIn(transcript), filter$1(({ isSidechain }) => isSidechain !== true));
 	const uses = usesIn(lines);
 	return {
-		events: pipe(lines, filter$1(({ timestamp }) => timestamp > until), flatMap$1((line) => [...saidIn(line), ...calledIn(uses)(line)]), sortBy(byTime)),
+		events: pipe(lines, filter$1(({ timestamp }) => timestamp > until), flatMap$1((line) => [...saidIn(line), ...calledIn(uses)(line)]), sortBy(byTime$1)),
 		prompts: pipe(lines, filter$1(({ type }) => type === "user"), map$1(({ message }) => resultText(message.content))),
 		directories: pipe(lines, map$1(({ cwd }) => fromUndefinedOr(cwd)), getSomes, dedupe)
 	};
 };
+const calledByAgent = ({ agent, transcript }, { after, through }) => {
+	const lines = linesIn(transcript);
+	const uses = usesIn(lines);
+	return pipe(lines, filter$1(({ timestamp }) => timestamp > after && timestamp <= through), flatMap$1(calledIn(uses, { agent })));
+};
+const EXTENSION = ".jsonl";
+const FOLDER = "subagents";
+const eventsIn = fn(function* eventsIn(file, span) {
+	const path = yield* Path;
+	const text = yield* readText(file);
+	const agent = path.basename(file, EXTENSION);
+	const transcript = getOrElse(text, () => "");
+	return calledByAgent({
+		agent,
+		transcript
+	}, span);
+});
+const agentEvents = fn(function* agentEvents(transcript, span) {
+	const path = yield* Path;
+	const session = path.join(path.dirname(transcript), path.basename(transcript, EXTENSION));
+	const names = yield* namesIn$1(path.join(session, FOLDER));
+	const files = pipe(names, filter$1(endsWith(EXTENSION)), map$1((name) => path.join(session, FOLDER, name)));
+	const events = yield* forEach(files, (file) => eventsIn(file, span), { concurrency: 4 });
+	return flatten(events);
+});
+const withWholeResult = fn(function* withWholeResult(event) {
+	if (!isTool(event)) return event;
+	const whole = yield* match$1(resultFile(event), {
+		onNone: () => succeedNone,
+		onSome: (file) => readText(file)
+	});
+	return {
+		...event,
+		result: getOrElse(whole, () => event.result)
+	};
+});
+const byTime = mapInput(String$2, ({ at }) => at);
 const placeOf = ({ prompts }) => pipe(prompts, findFirst((prompt) => pipe(addressOf(prompt), flatMap(({ thread, project, name }) => pipe(thread, map((id) => ({
 	thread: id,
 	project,
@@ -9906,11 +10002,27 @@ const eventsOf = fn(function* eventsOf(input, { events }) {
 	return [...events, stopped];
 });
 const heardSince = fn(function* heardSince(file, before) {
-	const transcript = yield* readText(file);
-	return heardIn(getOrElse(transcript, () => ""), match$1(before, {
+	const after = match$1(before, {
 		onNone: () => "",
 		onSome: ({ until }) => until
+	});
+	const transcript = yield* readText(file);
+	const heard = heardIn(getOrElse(transcript, () => ""), after);
+	const through = pipe(last(heard.events), match$1({
+		onNone: () => after,
+		onSome: ({ at }) => at
 	}));
+	const called = yield* agentEvents(file, {
+		after,
+		through
+	});
+	const all = sortBy(byTime)([...heard.events, ...called]);
+	const events = yield* forEach(all, (event) => withWholeResult(event), { concurrency: 4 });
+	return {
+		...heard,
+		events,
+		through
+	};
 });
 fn(function* recorded(input) {
 	const before = yield* readSession(input.session_id);
@@ -9924,7 +10036,7 @@ fn(function* recorded(input) {
 		self,
 		thread,
 		told: exists(before, ({ told }) => told),
-		until: pipe(last(events), map(({ at }) => at), orElse$2(() => pipe(before, map(({ until }) => until))), getOrElse(() => ""))
+		until: heard.through
 	});
 	return some({
 		thread,

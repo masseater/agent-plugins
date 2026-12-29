@@ -21,6 +21,7 @@ const Tool = Schema.TaggedStruct("Tool", {
   input: Schema.Record(Schema.String, Schema.Unknown),
   result: Schema.Unknown,
   failed: Schema.Boolean,
+  agent: Schema.optionalKey(Schema.String),
 });
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.event.stopped */
 const Stopped = Schema.TaggedStruct("Stopped", {
@@ -89,6 +90,13 @@ export const resultText = (result: unknown): string => {
     Arr.join("\n"),
   );
 };
+
+export const jsonLineIn = (event: ToolEvent): readonly string[] =>
+  pipe(
+    Str.split("\n")(resultText(event.result)),
+    Arr.map(Str.trim),
+    Arr.filter(Str.startsWith("{")),
+  );
 
 export const inputText = (event: ToolEvent, key: string): Option.Option<string> =>
   Option.liftPredicate(event.input[key], Predicate.isString);

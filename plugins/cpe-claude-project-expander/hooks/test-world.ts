@@ -130,16 +130,27 @@ export const makeWorld = Effect.fn(function* makeWorld() {
   return { placeOf, stored, put };
 });
 
-/** @internal */
-export const stop = Effect.fn(function* stop(place: Place, lines: readonly unknown[]) {
-  const fs = yield* FileSystem.FileSystem;
-  const work = yield* fs.makeTempFileScoped();
-  const text = pipe(
+const linesOf = (lines: readonly unknown[]): string =>
+  pipe(
     lines,
     Arr.map((line) => toJson(line)),
     Arr.join("\n"),
   );
-  yield* fs.writeFileString(work, text);
+
+/** @internal */
+export const stop = Effect.fn(function* stop(
+  place: Place,
+  lines: readonly unknown[],
+  agent: readonly unknown[] = [],
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const folder = yield* fs.makeTempDirectoryScoped();
+  const work = path.join(folder, "session.jsonl");
+  const agents = path.join(folder, "session", "subagents");
+  yield* fs.makeDirectory(agents, { recursive: true });
+  yield* fs.writeFileString(work, linesOf(lines));
+  yield* fs.writeFileString(path.join(agents, "agent-1.jsonl"), linesOf(agent));
   yield* publishHook
     .run({ ...session, hook_event_name: "Stop", transcript_path: work, stop_hook_active: false })
     .pipe(inside(place));
