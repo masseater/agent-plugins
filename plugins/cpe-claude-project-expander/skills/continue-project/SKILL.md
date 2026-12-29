@@ -13,7 +13,7 @@ description: 保存先の private リポジトリから、別のアカウント�
 
 ## スレッド: 仕事を戻す
 
-1. `/mnt/project-files/.cpe-claude-project-expander/storage` にある名前を、`access: push`、`save_to_project: true` とあわせて `add_repo` に渡す。ファイルが無ければ <skill:cpe-claude-project-expander#prepare-storage> で保存先を決める。
+1. `/mnt/project-files/.cpe-claude-project-expander/storage` にある名前を、`access: push`、`save_to_project: true` とあわせて `add_repo` に渡す。許可のカードが出るので、保存先をこのプロジェクトに足すためだと先に 1 行で伝える。ファイルが無ければ <skill:cpe-claude-project-expander#prepare-storage> で保存先を決める。
 2. 一覧から仕事を選ぶ。1 つに決まらないときだけ持ち主に聞く。
 
    ```bash
