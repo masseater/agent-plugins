@@ -4,7 +4,17 @@ import { Effect, Option } from "effect";
 
 import { continueProject, nowIso } from "./lib/index.ts";
 import { called, heard, remembered, wakeOf } from "./test-lines.ts";
-import { ask, continuation, inside, makeWorld, read, register, stop, write } from "./test-world.ts";
+import {
+  ask,
+  continuation,
+  inside,
+  makeWorld,
+  read,
+  register,
+  stop,
+  write,
+  storeAt,
+} from "./test-world.ts";
 import type { Place } from "./test-world.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.move-test.first */
@@ -45,7 +55,7 @@ const movedProject = Effect.gen(function* movedProject() {
   const first = placeOf(FIRST);
   const second = placeOf("chan_second");
   yield* register(first);
-  yield* ask(second, wakeOf(second, WAKE));
+  yield* storeAt(second);
   yield* savedAs(first, "cmsg_a", "一番");
   const report = yield* moveTo(second);
   return { first, second, stored, report };

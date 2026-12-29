@@ -6,14 +6,13 @@ import {
   Option,
   Predicate,
   Schema,
-  Stdio,
   String as Str,
   pipe,
 } from "effect";
 
 import {
   CHAT,
-  NO_STORAGE,
+  UNREGISTERED,
   WAITING_FILE,
   addressOf,
   discard,
@@ -28,14 +27,11 @@ import {
   putTurn,
   readHome,
   readSession,
-  readStorage,
   readText,
   reread,
   sessionKind,
-  unregistered,
   untoldFailure,
   writeSession,
-  writeStorage,
 } from "./lib/index.ts";
 import type { Home, Session } from "./lib/index.ts";
 
@@ -97,15 +93,6 @@ const toldBefore = Effect.fn(function* toldBefore(id: string, prompt: string) {
   return Option.exists(session, ({ told }) => told);
 });
 
-const keepStorage = Effect.fn(function* keepStorage() {
-  const { args } = yield* Stdio.Stdio;
-  const given = yield* args;
-  const repository = Arr.head(given);
-  if (Option.isSome(repository)) {
-    yield* writeStorage(repository.value);
-  }
-});
-
 const prompted = Effect.fn(function* prompted(
   coordinates: boolean,
   { session_id: id, prompt }: InputOf<"UserPromptSubmit">,
@@ -119,9 +106,7 @@ const prompted = Effect.fn(function* prompted(
   if (Option.isSome(home)) {
     return yield* registered(home.value, told);
   }
-  const storage = yield* readStorage();
-  const guide = Option.match(storage, { onNone: () => NO_STORAGE, onSome: unregistered });
-  return Bool.match(coordinates && !told, { onTrue: () => [guide], onFalse: () => [] });
+  return Bool.match(coordinates && !told, { onTrue: () => [UNREGISTERED], onFalse: () => [] });
 });
 
 const stopped = Effect.fn(function* stopped(input: InputOf<"Stop" | "StopFailure">) {
@@ -150,7 +135,6 @@ const spoken = Effect.fn(function* spoken(coordinates: boolean, input: Input) {
     return yield* started(input);
   }
   if (input.hook_event_name === "UserPromptSubmit") {
-    yield* keepStorage();
     return yield* prompted(coordinates, input);
   }
   if (coordinates) {
