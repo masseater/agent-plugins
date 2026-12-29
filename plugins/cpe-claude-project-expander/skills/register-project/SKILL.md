@@ -7,6 +7,8 @@ description: 今の Claude プロジェクトを保存先の private リポジ�
 
 今のプロジェクトを保存先に結び付ける。登録した後は、スレッドのターンが終わるたびにフックが保存するため、Claude がすることは無い。
 
+最初に `/mnt/project-files/.cpe-claude-project-expander/storage` があるか確かめる。無ければ保存先が決まっていないので、<skill:cpe-claude-project-expander#prepare-storage> を先にする。
+
 登録は依頼を待たせない。カードの返事を待つ間も、依頼の作業を進める。
 
 - `/mnt/project-files/.cpe-claude-project-expander/home.json` が既にあれば、登録は済んでいる。書き換えない。
@@ -24,7 +26,7 @@ description: 今の Claude プロジェクトを保存先の private リポジ�
 
 ## スレッド: 保存先を付ける
 
-保存先の名前は `/mnt/project-files/.cpe-claude-project-expander/storage` にある。フックがプラグインの引数から書いたものなので、ほかのリポジトリを使わない。ファイルが無ければ、<skill:cpe-claude-project-expander#prepare-storage> で保存先を決める。
+保存先の名前は `/mnt/project-files/.cpe-claude-project-expander/storage` にある。持ち主が決めた名前を `cpe-storage` プラグインが書いたものなので、ほかのリポジトリを使わない。
 
 1. `add_repo` に、その名前と `access: push`、`save_to_project: true` を渡す。このスレッドと、以後に始まるスレッドが push できるようになる。
 2. 登録する。`--self` には自分に届いたメッセージの `<project id="…">` の値（`chan_…`）を渡す。

@@ -1,4 +1,4 @@
-import { S as runHook, c as keepPending, f as nowIso, t as sessionKind, x as defineHook, y as withoutImages } from "./lib.js";
+import { _ as withoutImages, b as runHook, c as keepPending, f as nowIso, t as sessionKind, y as defineHook } from "./lib.js";
 import { $ as logError, J as ignore, R as fn, Ut as tapError, bs as isReadonlyObject, lo as getOrElse, po as liftPredicate, ps as isNotUndefined, u as as } from "./PlatformError.js";
 const PLUGIN = "cpe-claude-project-expander";
 const ON = { PostToolUse: {} };

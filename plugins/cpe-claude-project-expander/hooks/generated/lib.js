@@ -1077,12 +1077,6 @@ const readStorage = fn(function* readStorage() {
 	const text = yield* readText(file);
 	return pipe(text, map(trim), filter(isNonEmpty));
 });
-const writeStorage = fn(function* writeStorage(repository) {
-	const before = yield* readStorage();
-	if (contains$1(before, repository)) return;
-	const file = yield* inHome(STORAGE_FILE);
-	yield* writeText(file, `${repository}\n`);
-});
 const HomeSchema = Struct({
 	project: String$3,
 	self: String$3,
@@ -9624,7 +9618,7 @@ const PRIVATE = "private";
 const taggedError$1 = TaggedError;
 var NoStorage = class extends taggedError$1()("NoStorage", { message: String$3 }) {};
 const privateStorage = fn(function* privateStorage() {
-	const repository = yield* readStorage().pipe(flatMap$1(fromOption), catchTag("NoSuchElementError", () => NoStorage.make({ message: "\u4FDD\u5B58\u5148\u306E\u30EA\u30DD\u30B8\u30C8\u30EA\u304C\u30D7\u30E9\u30B0\u30A4\u30F3\u306B\u6E21\u3055\u308C\u3066\u3044\u306A\u3044\u3002" })));
+	const repository = yield* readStorage().pipe(flatMap$1(fromOption), catchTag("NoSuchElementError", () => NoStorage.make({ message: "\u4FDD\u5B58\u5148\u306E\u30EA\u30DD\u30B8\u30C8\u30EA\u304C\u6C7A\u307E\u3063\u3066\u3044\u306A\u3044\u3002\u30B9\u30AD\u30EB cpe-claude-project-expander:prepare-storage \u3067\u6C7A\u3081\u308B\u3002" })));
 	const visibility = yield* run("gh", [
 		"api",
 		`repos/${repository}`,
@@ -9787,4 +9781,4 @@ const sessionKind = fn(function* sessionKind() {
 		onFalse: () => "other"
 	});
 });
-export { match as C, runHook as S, writeSession as _, untoldFailure as a, addContext as b, keepPending as c, inHome as d, nowIso as f, readText as g, readStorage as h, movedTo as i, putTurn as l, readSession as m, CHAT as n, discard as o, readHome as p, addressOf as r, gatherPending as s, sessionKind as t, WAITING_FILE as u, writeStorage as v, defineHook as x, withoutImages as y };
+export { withoutImages as _, untoldFailure as a, runHook as b, keepPending as c, inHome as d, nowIso as f, writeSession as g, readText as h, movedTo as i, putTurn as l, readSession as m, CHAT as n, discard as o, readHome as p, addressOf as r, gatherPending as s, sessionKind as t, WAITING_FILE as u, addContext as v, match as x, defineHook as y };

@@ -2,7 +2,7 @@ export type { Continuation } from "./claim.ts";
 export { withoutImages } from "./event.ts";
 export { countFailure, forgetFailures, untoldFailure } from "./failures.ts";
 export { openRepository } from "./git.ts";
-export { NO_STORAGE, failing, identity, moved, reread, unregistered } from "./guide.ts";
+export { UNREGISTERED, failing, identity, moved, reread } from "./guide.ts";
 export { movedTo } from "./moves.ts";
 export { discard, gatherPending, keepPending, putTurn } from "./outbox.ts";
 export {
@@ -11,10 +11,8 @@ export {
   nowIso,
   readHome,
   readSession,
-  readStorage,
   readText,
   writeSession,
-  writeStorage,
 } from "./place.ts";
 export type { Home, Session } from "./place.ts";
 export { publish } from "./publish.ts";

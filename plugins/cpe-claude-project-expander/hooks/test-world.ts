@@ -1,15 +1,6 @@
 import { run } from "@r_masseater/node-repo/process";
 import { toJson } from "@r_masseater/quinvaro";
-import {
-  Array as Arr,
-  ConfigProvider,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Stdio,
-  pipe,
-} from "effect";
+import { Array as Arr, ConfigProvider, Effect, FileSystem, Option, Path, pipe } from "effect";
 
 import type { Continuation } from "./lib/index.ts";
 import { publishHook } from "./publish.ts";
@@ -71,9 +62,13 @@ export const read = Effect.fn(function* read({ files }: Place, name: string) {
 });
 
 /** @internal */
+export const storeAt = (place: Place): ReturnType<typeof write> =>
+  write(place, `${OWN}/storage`, REPOSITORY);
+
+/** @internal */
 export const register = Effect.fn(function* register(place: Place) {
   const { project } = place;
-  yield* write(place, `${OWN}/storage`, REPOSITORY);
+  yield* storeAt(place);
   yield* write(place, `${OWN}/home.json`, toJson({ project, self: project }));
 });
 
@@ -138,15 +133,9 @@ export const stop = Effect.fn(function* stop(place: Place, lines: readonly unkno
 }, Effect.scoped);
 
 /** @internal */
-export const ask = Effect.fn(function* ask(
-  place: Place,
-  prompt: string,
-  given: readonly string[] = [REPOSITORY],
-) {
-  const stdio = yield* Stdio.Stdio;
-  const args = Effect.succeed(given);
+export const ask = Effect.fn(function* ask(place: Place, prompt: string) {
   const output = yield* sessionHook
     .run({ ...session, hook_event_name: "UserPromptSubmit", prompt })
-    .pipe(inside(place), Effect.provideService(Stdio.Stdio, { ...stdio, args }));
+    .pipe(inside(place));
   return toJson([output]);
 });
