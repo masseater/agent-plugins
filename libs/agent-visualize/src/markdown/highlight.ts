@@ -13,6 +13,8 @@ const THEME_NAME = "tokens";
 const VARIABLE_PREFIX = "--code-";
 /** @hime5 agent-visualize.markdown.highlight.plain-color */
 const PLAIN_COLOR = `var(${VARIABLE_PREFIX}foreground)`;
+/** @hime5 agent-visualize.markdown.highlight.no-time-limit */
+const NO_TIME_LIMIT = 0;
 /** @hime5 agent-visualize.markdown.highlight.languages */
 const LANGUAGES = [
   bundledLanguages.css,
@@ -64,7 +66,11 @@ export const highlight = (lang: string, code: string): Option.Option<Html> => {
   if (!Arr.contains(highlightable(), lang)) {
     return Option.none();
   }
-  const lines = highlighter.codeToTokensBase(code, { lang, theme: THEME_NAME });
+  const lines = highlighter.codeToTokensBase(code, {
+    lang,
+    theme: THEME_NAME,
+    tokenizeTimeLimit: NO_TIME_LIMIT,
+  });
   const html = pipe(lines, Arr.map(lineHtml), Arr.join("\n"));
   return Option.some(raw(html));
 };
