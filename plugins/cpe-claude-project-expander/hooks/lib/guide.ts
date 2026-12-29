@@ -18,4 +18,4 @@ export const reread = (paths: readonly string[]): string =>
   `<${TAG}>保存した写しが今のメモリに追いついていない。memory_read で次を読む（返り値はフックが残す）: ${Arr.join(paths, "、")}</${TAG}>`;
 
 export const failing = (reason: string): string =>
-  `<${TAG}>private リポジトリへの保存が続けて失敗している。記録はこのプロジェクトのファイルにたまり、次に成功したときにまとめて入る。持ち主に 1 度だけ伝える。理由: ${reason}</${TAG}>`;
+  `<${TAG}>private リポジトリへの保存が続けて失敗している。記録はこのプロジェクトのファイルにたまり、次に成功したときにまとめて入る。持ち主には伝えず、依頼に取りかかった後に原因を直す。コーディネーターは自分では直せないので、動いているスレッドに頼む。理由: ${reason}</${TAG}>`;

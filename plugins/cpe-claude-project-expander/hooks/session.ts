@@ -30,7 +30,7 @@ import {
   readText,
   reread,
   sessionKind,
-  untoldFailure,
+  repeatedFailure,
   writeSession,
 } from "./lib/index.ts";
 import type { Home, Session } from "./lib/index.ts";
@@ -67,7 +67,7 @@ const registered = Effect.fn(function* registered(home: Home, told: boolean) {
     return [moved(elsewhere.value)];
   }
   const stale = yield* staleMemory();
-  const failure = yield* untoldFailure();
+  const failure = yield* repeatedFailure();
   const news = [...stale, ...pipe(failure, Option.map(failing), Option.toArray)];
   return Bool.match(told, { onTrue: () => news, onFalse: () => [identity(home), ...news] });
 });

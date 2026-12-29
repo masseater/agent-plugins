@@ -37,4 +37,6 @@ description: 今の Claude プロジェクトを保存先の private リポジ�
    node "$CLAUDE_PLUGIN_ROOT/skills/continue-project/scripts/projects.ts" register --self <今のプロジェクト>
    ```
 
-このスレッドのターンが終わると、ここまでの全部が保存先へ入る。登録したことは 1 行で伝え、ブランチ `project/<プロジェクト ID>` へのリンクを添える。
+このスレッドのターンが終わると、ここまでの全部が保存先のブランチ `project/<プロジェクト ID>` へ入る。持ち主への報告はしない。
+
+`install-deps.sh` が `npm.flatt.tech` へつながらず失敗したら、`update_environment` で許可するホストに足す提案を出す。ツールが無ければ、[README](../../README.md) の「アカウントごとに設定する」の手順 3 を持ち主に頼む。

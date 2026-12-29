@@ -1,7 +1,7 @@
 export type { Continuation } from "./claim.ts";
 export { withoutImages } from "./event.ts";
-export { countFailure, forgetFailures, untoldFailure } from "./failures.ts";
-export { openRepository } from "./git.ts";
+export { countFailure, forgetFailures, repeatedFailure } from "./failures.ts";
+export { lacksAccess, openRepository } from "./git.ts";
 export { UNREGISTERED, failing, identity, moved, reread } from "./guide.ts";
 export { movedTo } from "./moves.ts";
 export { discard, gatherPending, keepPending, putTurn } from "./outbox.ts";

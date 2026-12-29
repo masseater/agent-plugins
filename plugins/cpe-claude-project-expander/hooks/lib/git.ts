@@ -19,6 +19,9 @@ const EMAIL = "noreply@anthropic.com";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.git.rejected */
 const REJECTED = ["[rejected]", "[remote rejected]", "fetch first", "non-fast-forward"];
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.git.asks-for-login */
+const ASKS_FOR_LOGIN = "could not read Username";
+
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.git.preparations */
 const PREPARATIONS = [
   ["init", "--quiet", "--bare"],
@@ -56,6 +59,9 @@ export const git = Effect.fn(function* git(
   const output = yield* run("git", ["-C", directory, ...args], { env: { ...IDENTITY, ...env } });
   return Str.trim(output);
 });
+
+/** @internal */
+export const lacksAccess = (reason: string): boolean => Str.includes(ASKS_FOR_LOGIN)(reason);
 
 const isRejected = ({ message }: CommandFailed): boolean =>
   pipe(
