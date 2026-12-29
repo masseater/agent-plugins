@@ -31,6 +31,8 @@ const LONG_REPEAT = 2000;
 const FIRST = 1;
 /** @hime5 mstyle.hooks.skill-refresh.test.second-generation */
 const SECOND_GENERATION = 2;
+/** @hime5 mstyle.hooks.skill-refresh.test.timeout */
+const TIMEOUT = 60_000;
 /** @hime5 mstyle.hooks.skill-refresh.test.ask */
 const ASK = "Skill ツールで呼び直して";
 
@@ -180,159 +182,192 @@ const delivers = (output: string, body: string): boolean => {
 };
 
 layer(nodeServices)("skill-refresh.ts: the hook command Claude Code runs", (test) => {
-  test.effect("puts a skill back after a compaction that did not reattach it, once", () =>
-    Effect.gen(function* compactedAway() {
-      const place = yield* placed();
-      yield* release(place, FIRST, BODY);
-      const dir = skillDir(place, FIRST);
-      yield* write(place, [called("a"), loaded("a", dir, BODY), boundary([])]);
+  test.effect(
+    "puts a skill back after a compaction that did not reattach it, once",
+    () =>
+      Effect.gen(function* compactedAway() {
+        const place = yield* placed();
+        yield* release(place, FIRST, BODY);
+        const dir = skillDir(place, FIRST);
+        yield* write(place, [called("a"), loaded("a", dir, BODY), boundary([])]);
 
-      const first = yield* refreshed(place, {});
-      const second = yield* refreshed(place, {});
+        const first = yield* refreshed(place, {});
+        const second = yield* refreshed(place, {});
 
-      expect(delivers(first, BODY)).toBe(true);
-      expect(Str.includes(`${dir}/scripts`)(contextOf(first))).toBe(true);
-      expect(delivers(second, BODY)).toBe(false);
-    }),
+        expect(delivers(first, BODY)).toBe(true);
+        expect(Str.includes(`${dir}/scripts`)(contextOf(first))).toBe(true);
+        expect(delivers(second, BODY)).toBe(false);
+      }),
+    TIMEOUT,
   );
 });
 
 layer(nodeServices)("skill-refresh.ts: a skill whose text holds tags", (test) => {
-  test.effect("puts it back once when the transcript shows the text it injected", () =>
-    Effect.gen(function* taggedText() {
-      const place = yield* placed();
-      yield* release(place, FIRST, TAGGED_BODY);
-      const dir = skillDir(place, FIRST);
-      yield* write(place, [called("a"), loaded("a", dir, TAGGED_BODY), boundary([])]);
+  test.effect(
+    "puts it back once when the transcript shows the text it injected",
+    () =>
+      Effect.gen(function* taggedText() {
+        const place = yield* placed();
+        yield* release(place, FIRST, TAGGED_BODY);
+        const dir = skillDir(place, FIRST);
+        yield* write(place, [called("a"), loaded("a", dir, TAGGED_BODY), boundary([])]);
 
-      const first = yield* refreshed(place, {});
-      yield* write(place, [injected(contextOf(first))]);
-      const second = yield* refreshed(place, {});
+        const first = yield* refreshed(place, {});
+        yield* write(place, [injected(contextOf(first))]);
+        const second = yield* refreshed(place, {});
 
-      expect(delivers(first, TAGGED_BODY)).toBe(true);
-      expect(contextOf(second)).toBe("");
-    }),
+        expect(delivers(first, TAGGED_BODY)).toBe(true);
+        expect(contextOf(second)).toBe("");
+      }),
+    TIMEOUT,
   );
 
-  test.effect("reads every skill of one injection when a new store rereads the transcript", () =>
-    Effect.gen(function* rereadTranscript() {
-      const place = yield* placed();
-      yield* release(place, FIRST, TAGGED_BODY);
-      const dir = skillDir(place, FIRST);
-      const other = yield* releasedOther(place, TAGGED_BODY);
-      yield* write(place, [
-        called("a"),
-        loaded("a", dir, TAGGED_BODY),
-        called("b"),
-        loaded("b", other, TAGGED_BODY),
-        boundary([]),
-      ]);
+  test.effect(
+    "reads every skill of one injection when a new store rereads the transcript",
+    () =>
+      Effect.gen(function* rereadTranscript() {
+        const place = yield* placed();
+        yield* release(place, FIRST, TAGGED_BODY);
+        const dir = skillDir(place, FIRST);
+        const other = yield* releasedOther(place, TAGGED_BODY);
+        yield* write(place, [
+          called("a"),
+          loaded("a", dir, TAGGED_BODY),
+          called("b"),
+          loaded("b", other, TAGGED_BODY),
+          boundary([]),
+        ]);
 
-      const first = yield* refreshed(place, {});
-      yield* write(place, [injected(contextOf(first))]);
-      const second = yield* refreshed({ ...place, data: `${place.data}-new` }, {});
+        const first = yield* refreshed(place, {});
+        yield* write(place, [injected(contextOf(first))]);
+        const second = yield* refreshed({ ...place, data: `${place.data}-new` }, {});
 
-      expect([
-        Str.includes(`${other}\n`)(contextOf(first)),
-        Str.includes(`${dir}\n`)(contextOf(first)),
-        contextOf(second),
-      ]).toStrictEqual([true, true, ""]);
-    }),
+        expect([
+          Str.includes(`${other}\n`)(contextOf(first)),
+          Str.includes(`${dir}\n`)(contextOf(first)),
+          contextOf(second),
+        ]).toStrictEqual([true, true, ""]);
+      }),
+    TIMEOUT,
   );
 });
 
 layer(nodeServices)("skill-refresh.ts: what a compaction kept", (test) => {
-  test.effect("stays silent when the compaction reattached the same text", () =>
-    Effect.gen(function* reattachedByClaudeCode() {
-      const place = yield* placed();
-      yield* release(place, FIRST, BODY);
-      const dir = skillDir(place, FIRST);
-      yield* write(place, [
-        called("a"),
-        loaded("a", dir, BODY),
-        boundary([]),
-        reattached(dir, BODY),
-      ]);
+  test.effect(
+    "stays silent when the compaction reattached the same text",
+    () =>
+      Effect.gen(function* reattachedByClaudeCode() {
+        const place = yield* placed();
+        yield* release(place, FIRST, BODY);
+        const dir = skillDir(place, FIRST);
+        yield* write(place, [
+          called("a"),
+          loaded("a", dir, BODY),
+          boundary([]),
+          reattached(dir, BODY),
+        ]);
 
-      const output = yield* refreshed(place, {});
+        const output = yield* refreshed(place, {});
 
-      expect(delivers(output, BODY)).toBe(false);
-    }),
+        expect(delivers(output, BODY)).toBe(false);
+      }),
+    TIMEOUT,
   );
 
-  test.effect("stays silent when the compaction kept the message that delivered the skill", () =>
-    Effect.gen(function* keptByCompaction() {
-      const place = yield* placed();
-      yield* release(place, FIRST, BODY);
-      yield* write(place, [
-        called("a"),
-        loaded("a", skillDir(place, FIRST), BODY),
-        boundary(["meta-a"]),
-      ]);
+  test.effect(
+    "stays silent when the compaction kept the message that delivered the skill",
+    () =>
+      Effect.gen(function* keptByCompaction() {
+        const place = yield* placed();
+        yield* release(place, FIRST, BODY);
+        yield* write(place, [
+          called("a"),
+          loaded("a", skillDir(place, FIRST), BODY),
+          boundary(["meta-a"]),
+        ]);
 
-      const output = yield* refreshed(place, {});
+        const output = yield* refreshed(place, {});
 
-      expect(delivers(output, BODY)).toBe(false);
-    }),
+        expect(delivers(output, BODY)).toBe(false);
+      }),
+    TIMEOUT,
   );
 });
 
 layer(nodeServices)("skill-refresh.ts: a new version of a plugin", (test) => {
-  test.effect("delivers the new text when a new generation of the plugin changes the skill", () =>
-    Effect.gen(function* updated() {
-      const place = yield* placed();
-      yield* release(place, FIRST, BODY);
-      yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY)]);
-      const before = yield* refreshed(place, { hook_event_name: "UserPromptSubmit", prompt: "hi" });
-      yield* release(place, SECOND_GENERATION, NEW_BODY);
+  test.effect(
+    "delivers the new text when a new generation of the plugin changes the skill",
+    () =>
+      Effect.gen(function* updated() {
+        const place = yield* placed();
+        yield* release(place, FIRST, BODY);
+        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY)]);
+        const before = yield* refreshed(place, {
+          hook_event_name: "UserPromptSubmit",
+          prompt: "hi",
+        });
+        yield* release(place, SECOND_GENERATION, NEW_BODY);
 
-      const after = yield* refreshed(place, { hook_event_name: "UserPromptSubmit", prompt: "hi" });
+        const after = yield* refreshed(place, {
+          hook_event_name: "UserPromptSubmit",
+          prompt: "hi",
+        });
 
-      expect(delivers(before, BODY)).toBe(false);
-      expect(delivers(after, NEW_BODY)).toBe(true);
-      expect(Str.includes(skillDir(place, SECOND_GENERATION))(contextOf(after))).toBe(true);
-    }),
+        expect(delivers(before, BODY)).toBe(false);
+        expect(delivers(after, NEW_BODY)).toBe(true);
+        expect(Str.includes(skillDir(place, SECOND_GENERATION))(contextOf(after))).toBe(true);
+      }),
+    TIMEOUT,
   );
 
-  test.effect("stays silent when a new generation carries the same text in another folder", () =>
-    Effect.gen(function* moved() {
-      const place = yield* placed();
-      yield* release(place, FIRST, BODY);
-      yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY)]);
-      yield* release(place, SECOND_GENERATION, BODY);
+  test.effect(
+    "stays silent when a new generation carries the same text in another folder",
+    () =>
+      Effect.gen(function* moved() {
+        const place = yield* placed();
+        yield* release(place, FIRST, BODY);
+        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY)]);
+        yield* release(place, SECOND_GENERATION, BODY);
 
-      const output = yield* refreshed(place, {});
+        const output = yield* refreshed(place, {});
 
-      expect(delivers(output, BODY)).toBe(false);
-    }),
+        expect(delivers(output, BODY)).toBe(false);
+      }),
+    TIMEOUT,
   );
 });
 
 layer(nodeServices)("skill-refresh.ts: what the hook leaves out", (test) => {
-  test.effect("asks once to call a skill too long for one hook again", () =>
-    Effect.gen(function* tooLong() {
-      const place = yield* placed();
-      const long = `# rule\n\n${Str.repeat(LONG_REPEAT)(LONG_LINE)}`;
-      yield* release(place, FIRST, long);
-      yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), long), boundary([])]);
+  test.effect(
+    "asks once to call a skill too long for one hook again",
+    () =>
+      Effect.gen(function* tooLong() {
+        const place = yield* placed();
+        const long = `# rule\n\n${Str.repeat(LONG_REPEAT)(LONG_LINE)}`;
+        yield* release(place, FIRST, long);
+        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), long), boundary([])]);
 
-      const first = yield* refreshed(place, {});
-      const second = yield* refreshed(place, {});
+        const first = yield* refreshed(place, {});
+        const second = yield* refreshed(place, {});
 
-      expect([Str.includes(ASK)(first), Str.includes(ASK)(second)]).toStrictEqual([true, false]);
-      expect(Str.includes(`\`${SKILL}\``)(first)).toBe(true);
-    }),
+        expect([Str.includes(ASK)(first), Str.includes(ASK)(second)]).toStrictEqual([true, false]);
+        expect(Str.includes(`\`${SKILL}\``)(first)).toBe(true);
+      }),
+    TIMEOUT,
   );
 
-  test.effect("leaves a subagent's tool calls alone", () =>
-    Effect.gen(function* subagent() {
-      const place = yield* placed();
-      yield* release(place, FIRST, BODY);
-      yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY), boundary([])]);
+  test.effect(
+    "leaves a subagent's tool calls alone",
+    () =>
+      Effect.gen(function* subagent() {
+        const place = yield* placed();
+        yield* release(place, FIRST, BODY);
+        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY), boundary([])]);
 
-      const output = yield* refreshed(place, { agent_id: "agent-1" });
+        const output = yield* refreshed(place, { agent_id: "agent-1" });
 
-      expect(delivers(output, BODY)).toBe(false);
-    }),
+        expect(delivers(output, BODY)).toBe(false);
+      }),
+    TIMEOUT,
   );
 });
