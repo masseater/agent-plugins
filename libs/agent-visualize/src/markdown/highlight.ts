@@ -64,7 +64,11 @@ export const highlight = (lang: string, code: string): Option.Option<Html> => {
   if (!Arr.contains(highlightable(), lang)) {
     return Option.none();
   }
-  const lines = highlighter.codeToTokensBase(code, { lang, theme: THEME_NAME });
+  const lines = highlighter.codeToTokensBase(code, {
+    lang,
+    theme: THEME_NAME,
+    tokenizeTimeLimit: 0,
+  });
   const html = pipe(lines, Arr.map(lineHtml), Arr.join("\n"));
   return Option.some(raw(html));
 };
