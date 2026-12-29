@@ -1,18 +1,13 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, expectTypeOf, it, layer } from "@effect/vitest";
-import type { Path } from "effect";
+import type { Stdio } from "effect";
 import {
   Array as Arr,
   ConfigProvider,
   Effect,
   FileSystem,
-  Predicate,
   Record,
-  Ref,
   Schema,
-  Sink,
-  Stdio,
-  Stream,
   String as Str,
   pipe,
 } from "effect";
@@ -22,33 +17,12 @@ import type { InputOf } from "#/claude/index.ts";
 
 import { handleHook as handle } from "./run-hook.ts";
 
+const { written } = hookTest;
+
 /** @hime5 agent-effect-plugins.test.run-hook.base */
 const base = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };
 
-const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
-
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
-
-const stdinOf = (text: string): Stdio.Stdio["stdin"] => Stream.make(new TextEncoder().encode(text));
-
-const written = Effect.fn(function* written<Failure>(
-  input: object,
-  program: Effect.Effect<void, Failure, Stdio.Stdio | FileSystem.FileSystem | Path.Path>,
-) {
-  const chunks = yield* Ref.make<readonly string[]>([]);
-  const record = (parts: readonly (string | Uint8Array)[]): Effect.Effect<void> =>
-    Ref.update(chunks, Arr.appendAll(Arr.filter(Predicate.isString)(parts)));
-  const text = yield* encodeJson(input);
-  const stdio = Stdio.make({
-    args: Effect.succeed([]),
-    stdout: () => Sink.forEachArray(record),
-    stderr: () => Sink.drain,
-    stdin: stdinOf(text),
-  });
-  yield* program.pipe(Effect.provideService(Stdio.Stdio, stdio));
-  const all = yield* Ref.get(chunks);
-  return Arr.join(all, "");
-});
 
 /** @hime5 agent-effect-plugins.test.run-hook.guard */
 const guard = defineHook({

@@ -15,7 +15,7 @@ import {
 import type { PlatformError } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { AgentPluginsManifestSchema } from "#/agent-plugins/index.ts";
+import { AgentPluginsManifestSchema, HOOKS_SCHEMA_URL } from "#/agent-plugins/index.ts";
 
 import {
   ANTIGRAVITY_FORCE_PUSH,
@@ -32,6 +32,7 @@ import {
   NAMED_EXPORT,
   PACKAGE_JSON,
   PLUGIN_SOURCE,
+  PORTABLE_HOOK_PATH,
   PROCESS_TIMEOUT,
 } from "./skill-tasks.test.fixture.ts";
 import { planPlugin, writePlugin } from "./sync.ts";
@@ -100,20 +101,16 @@ const ClaudeHooks = Schema.Struct({
   hooks: Schema.Struct({ PreToolUse: Schema.Tuple([ClaudeGroup]) }),
 });
 
-/** @hime5 agent-effect-plugins.test.skill-tasks.antigravity-command */
-const AntigravityCommand = Schema.Struct({
-  command: Schema.Literal(`node ${PROCESS_TIMEOUT} ./${HOOK_FILE}`),
+/** @hime5 agent-effect-plugins.test.skill-tasks.portable-handler */
+const PortableHandler = Schema.Struct({
+  command: Schema.Literal("node"),
+  args: Schema.Tuple([Schema.Literal(PROCESS_TIMEOUT), Schema.Literal(PORTABLE_HOOK_PATH)]),
 });
 
-/** @hime5 agent-effect-plugins.test.skill-tasks.antigravity-group */
-const AntigravityGroup = Schema.Struct({
-  matcher: Schema.Literal(String.raw`^(\x72un_command)$`),
-  hooks: Schema.Tuple([AntigravityCommand]),
-});
-
-/** @hime5 agent-effect-plugins.test.skill-tasks.antigravity-hooks */
-const AntigravityHooks = Schema.Struct({
-  "hooks/guard": Schema.Struct({ PreToolUse: Schema.Tuple([AntigravityGroup]) }),
+/** @hime5 agent-effect-plugins.test.skill-tasks.portable-hooks */
+const PortableHooks = Schema.Struct({
+  $schema: Schema.Literal(HOOKS_SCHEMA_URL),
+  hooks: Schema.Struct({ PreToolUse: Schema.Tuple([PortableHandler]) }),
 });
 
 const claudeDenial = Schema.decodeOption(Schema.fromJsonString(ClaudeDenial));
@@ -128,7 +125,7 @@ const portableManifest = Schema.decodeOption(Schema.fromJsonString(AgentPluginsM
 
 const claudeHooks = Schema.decodeOption(Schema.fromJsonString(ClaudeHooks));
 
-const antigravityHooks = Schema.decodeOption(Schema.fromJsonString(AntigravityHooks));
+const portableHooks = Schema.decodeOption(Schema.fromJsonString(PortableHooks));
 
 const problem = (holds: boolean, message: string): readonly string[] =>
   Arr.filter([message], () => !holds);
@@ -246,9 +243,9 @@ const generatedIn = Effect.fn(function* generatedIn(directory: string) {
     fs.readFileString(path.join(directory, file)).pipe(Effect.orElseSucceed(() => ""));
   const manifest = yield* read(".claude-plugin/plugin.json");
   const claude = yield* read("hooks/hooks.json");
-  const antigravity = yield* read("hooks.json");
+  const portableHooksFile = yield* read("hooks.json");
   const portable = yield* read("plugin.json");
-  return { manifest, claude, antigravity, portable };
+  return { manifest, claude, portableHooksFile, portable };
 });
 
 const pluginProblems = Effect.fn(function* pluginProblems(directory: string) {
@@ -268,8 +265,8 @@ const pluginProblems = Effect.fn(function* pluginProblems(directory: string) {
       "Claude Code does not start the guard",
     ),
     ...problem(
-      Option.isSome(antigravityHooks(generated.antigravity)),
-      "Antigravity does not start the guard",
+      Option.isSome(portableHooks(generated.portableHooksFile)),
+      "the clients of Agent Plugins do not start the guard",
     ),
     ...problem(
       Option.isSome(portableManifest(generated.portable)),
@@ -340,7 +337,7 @@ const rejectsADefaultExport = Effect.gen(function* rejectsADefaultExport() {
     "agent-effect-plugins check fails on the generated files",
     "plugin.json is not named guard-plugin or has a version",
     "Claude Code does not start the guard",
-    "Antigravity does not start the guard",
+    "the clients of Agent Plugins do not start the guard",
     "the root plugin.json does not follow Agent Plugins",
   ]);
 });

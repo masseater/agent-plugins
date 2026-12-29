@@ -10,5 +10,9 @@ export default defineConfig({
     },
   },
   pack: await library({ directory: import.meta.dirname }),
-  test: { include: ["src/**/*.test.ts"], isolate: false },
+  test: {
+    include: ["src/**/*.test.ts"],
+    isolate: false,
+    setupFiles: ["./src/vitest.setup.ts"],
+  },
 });

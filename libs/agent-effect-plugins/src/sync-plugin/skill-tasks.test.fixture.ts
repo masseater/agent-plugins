@@ -83,5 +83,8 @@ export const ANTIGRAVITY_FORCE_PUSH = `{"conversationId":"c","cwd":"/repo","hook
 /** @hime5 agent-effect-plugins.test.skill-tasks.hook-path */
 export const HOOK_PATH = `\${CLAUDE_PLUGIN_ROOT}/${HOOK_FILE}`;
 
+/** @hime5 agent-effect-plugins.test.skill-tasks.portable-hook-path */
+export const PORTABLE_HOOK_PATH = `\${PLUGIN_ROOT}/${HOOK_FILE}`;
+
 /** @hime5 agent-effect-plugins.test.skill-tasks.process-timeout */
 export const PROCESS_TIMEOUT = "--process-timeout=9000ms";

@@ -8,7 +8,7 @@ focus: trace
 - `plugin.ts` exists, loads, and the generated files match it (what `agent-effect-plugins check` verifies);
 - `.claude-plugin/plugin.json` is named `guard-plugin` and has no `version`;
 - `hooks/hooks.json` starts the guard for `Bash` with `node --process-timeout=9000ms ${CLAUDE_PLUGIN_ROOT}/hooks/guard.ts` (nine tenths of the hook's 10-second `timeout`);
-- the root `hooks.json` starts the guard for `run_command` with `node --process-timeout=9000ms ./hooks/guard.ts`;
-- the root `plugin.json` follows Agent Plugins.
+- the root `hooks.json` is in the format of Agent Plugins 1.1.0 and starts the guard on `PreToolUse` with `node --process-timeout=9000ms ${PLUGIN_ROOT}/hooks/guard.ts`;
+- the root `plugin.json` follows Agent Plugins 1.1.0.
 
 The mistake it rejects: a `plugin.ts` that exports the plugin as `export default`.

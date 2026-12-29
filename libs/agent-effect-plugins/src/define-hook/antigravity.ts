@@ -1,8 +1,10 @@
-import { Array as Arr, Option, Predicate, Record, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Record, pipe } from "effect";
 
 import { FLAT_EVENT, TOOL_EVENT, claudeToolInputOf, claudeToolOf } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
 import type { HookEvent, HookOutput } from "#/claude/index.ts";
+
+import { contextOf, isBlocking, nonEmpty, reasonOf, specificField } from "./answer-fields.ts";
 
 /** @hime5 agent-effect-plugins.antigravity.fields-type */
 type Fields = Readonly<Record<string, unknown>>;
@@ -39,9 +41,6 @@ const DECISIONS: Readonly<Record<string, NonNullable<AntigravityOutput["decision
 };
 
 export const claudeEventOf = (event: string): Option.Option<HookEvent> => Record.get(EVENTS, event);
-
-const nonEmpty = (text: Option.Option<string>): Option.Option<string> =>
-  pipe(text, Option.filter(Str.isNonEmpty));
 
 const fieldOf = <Value>(key: string, value: Option.Option<Value>): Fields =>
   Option.match(value, { onNone: () => ({}), onSome: (found) => ({ [key]: found }) });
@@ -100,17 +99,6 @@ const NEUTRAL: Readonly<Partial<Record<HookEvent, AntigravityOutput>>> = { PreTo
 
 export const neutralOutputOf = (event: HookEvent): AntigravityOutput => NEUTRAL[event] ?? SILENT;
 
-const specificField = (output: AnyOutput, key: string): Option.Option<string> =>
-  pipe(
-    Option.fromUndefinedOr(output.hookSpecificOutput),
-    Option.filter(Predicate.hasProperty(key)),
-    Option.map((specific) => specific[key]),
-    Option.filter(Predicate.isString),
-  );
-
-const contextOf = (output: AnyOutput): Option.Option<string> =>
-  nonEmpty(specificField(output, "additionalContext"));
-
 const injected = (text: string): AntigravityOutput => ({
   injectSteps: [{ systemMessage: { systemMessage: text } }],
 });
@@ -119,8 +107,6 @@ const terminated = (reason: string): AntigravityOutput => ({
   injectSteps: [{ errorMessage: { userMessage: reason } }],
   terminationBehavior: "terminate",
 });
-
-const reasonOf = (output: AnyOutput): string => output.reason ?? output.stopReason ?? "";
 
 const permissionOf = (output: AnyOutput): Option.Option<AntigravityOutput> =>
   pipe(
@@ -153,14 +139,11 @@ const stopAnswer = (input: AntigravityInput, reason: string): AntigravityOutput 
 const contextAnswer: Answer = (output) =>
   Option.match(contextOf(output), { onNone: () => SILENT, onSome: injected });
 
-const blocks = (output: AnyOutput): boolean =>
-  output.decision === "block" || output.continue === false;
-
 /** @hime5 agent-effect-plugins.antigravity.answers */
 const ANSWERS: Readonly<Partial<Record<HookEvent, Answer>>> = {
   PreToolUse: (output) => Option.getOrElse(permissionOf(output), () => legacyDecisionOf(output)),
   UserPromptSubmit: (output, input) =>
-    Option.match(Option.liftPredicate(output, blocks), {
+    Option.match(Option.liftPredicate(output, isBlocking), {
       onNone: () => contextAnswer(output, input),
       onSome: (found) => terminated(reasonOf(found)),
     }),

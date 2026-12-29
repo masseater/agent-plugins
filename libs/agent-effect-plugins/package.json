@@ -1,7 +1,7 @@
 {
   "name": "@r_masseater/agent-effect-plugins",
   "version": "0.26.1",
-  "description": "Write agent plugin hooks with Effect for Claude Code and Antigravity: typed input for every hook event and tool, typed answers, one hook body that runs under both agents, and the plugin.json and hooks.json of Claude Code, Antigravity and the Agent Plugins standard generated from the same definitions.",
+  "description": "Write agent plugin hooks with Effect for Claude Code and Antigravity: typed input for every hook event and tool, typed answers, one hook body that runs in Claude Code, Antigravity and every client of the Agent Plugins standard, and the plugin.json and hooks.json of each generated from the same definitions.",
   "keywords": [
     "agent-plugin",
     "agent-plugins",

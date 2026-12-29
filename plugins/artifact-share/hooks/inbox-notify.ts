@@ -82,7 +82,7 @@ type On<Name extends Input["hook_event_name"]> = Extract<
 >;
 
 const told = (
-  event: "PostToolUse" | "SessionStart" | "UserPromptSubmit",
+  event: Exclude<Input["hook_event_name"], "Stop">,
   text: Option.Option<string>,
 ): ReturnType<typeof addContext> | Readonly<Record<string, never>> =>
   Option.match(text, { onNone: () => ({}), onSome: (words) => addContext(event, words) });

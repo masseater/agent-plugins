@@ -53,6 +53,11 @@ const LauncherSchema = Schema.Struct({
 /** @hime5 agent-effect-plugins.definition.plugin-file-schema */
 const PluginFileSchema = Schema.Struct({ path: Schema.String, text: Schema.String });
 
+/** @hime5 agent-effect-plugins.definition.root-hooks */
+const RootHooksSchema = Schema.Literals(["agent-plugins", "antigravity"]);
+
+export type RootHooks = typeof RootHooksSchema.Type;
+
 /** @hime5 agent-effect-plugins.definition.plugin-data-schema */
 export const PluginDataSchema = Schema.Struct({
   entry: Schema.String,
@@ -61,6 +66,7 @@ export const PluginDataSchema = Schema.Struct({
   modules: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   launcher: Schema.optionalKey(LauncherSchema),
   files: PluginFileSchema.pipe(Schema.Array, Schema.optionalKey),
+  rootHooks: Schema.optionalKey(RootHooksSchema),
   manifest: Schema.optionalKey(ManifestFieldsSchema),
 });
 
