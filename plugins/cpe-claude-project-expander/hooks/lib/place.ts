@@ -78,16 +78,6 @@ export const readStorage = Effect.fn(function* readStorage() {
   return pipe(text, Option.map(Str.trim), Option.filter(Str.isNonEmpty));
 });
 
-/** @internal */
-export const writeStorage = Effect.fn(function* writeStorage(repository: string) {
-  const before = yield* readStorage();
-  if (Option.contains(before, repository)) {
-    return;
-  }
-  const file = yield* inHome(STORAGE_FILE);
-  yield* writeText(file, `${repository}\n`);
-});
-
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.home-schema */
 const HomeSchema = Schema.Struct({
   project: Schema.String,

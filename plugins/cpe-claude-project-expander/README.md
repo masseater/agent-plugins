@@ -21,9 +21,9 @@
    https://github.com/masseater/agent-plugins/blob/main/plugins/cpe-claude-project-expander/skills/prepare-storage/SKILL.md のとおりに、Claude Projects の保存先 <名前> を作って
    ```
 
-   自分の GitHub に private リポジトリができ、保存先の名前を渡してこのプラグインを取り込む設定が入る。保存先が決まるのはこの設定だけで、Claude が探したり選んだりすることは無い。
+   自分の GitHub に private リポジトリができ、保存先の名前だけを持つ小さなプラグイン `cpe-storage` がそこに入る。保存先が決まるのはこの名前だけで、Claude が探したり選んだりすることは無い。
 
-2. アカウントごとに 1 回、[プラグインの画面](https://claude.ai/customize/plugins)で GitHub を接続し、作ったリポジトリをマーケットプレイスとして足して `cpe-claude-project-expander` を有効にする。
+2. アカウントごとに 1 回、[プラグインの画面](https://claude.ai/customize/plugins)で GitHub を接続し、作ったリポジトリと `masseater/agent-plugins` をマーケットプレイスとして足す。前者の `cpe-storage` と、後者の `cpe-claude-project-expander` を有効にする。
 
 保存にはクラウド環境の Node.js が 26 以上である必要がある。古いと保存せず、コーディネーターが理由を知らせる。
 
@@ -63,7 +63,7 @@
 | 呼び出し                                        | 使う場面                                                                                                    | 本体のスキル |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------ |
 | `/cpe-claude-project-expander:continue-project` | 保存先の private リポジトリから、別のアカウントや前のプロジェクトの仕事を今の Claude プロジェクトで続ける。 |              |
-| `/cpe-claude-project-expander:prepare-storage`  | Claude Projects の保存先にする private リポジトリを作り、その場所を渡してこのプラグインを取り込む。         |              |
+| `/cpe-claude-project-expander:prepare-storage`  | Claude Projects の保存先にする private リポジトリを作り、その名前を配る cpe-storage プラグインを置く。      |              |
 | `/cpe-claude-project-expander:register-project` | 今の Claude プロジェクトを保存先の private リポジトリに登録する。                                           |              |
 
 <!-- /skills:generated -->

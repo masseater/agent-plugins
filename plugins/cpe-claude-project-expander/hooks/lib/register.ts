@@ -18,7 +18,10 @@ export const privateStorage = Effect.fn(function* privateStorage() {
   const repository = yield* readStorage().pipe(
     Effect.flatMap(Effect.fromOption),
     Effect.catchTag("NoSuchElementError", () =>
-      NoStorage.make({ message: "保存先のリポジトリがプラグインに渡されていない。" }),
+      NoStorage.make({
+        message:
+          "保存先のリポジトリが決まっていない。スキル cpe-claude-project-expander:prepare-storage で決める。",
+      }),
     ),
   );
   const visibility = yield* run("gh", ["api", `repos/${repository}`, "--jq", ".visibility"]);

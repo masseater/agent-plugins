@@ -44,17 +44,6 @@ layer(nodeServices, { excludeTestServices: true })("a coordinator", (test) => {
       const told = yield* ask(place, chatWakeOf(place, "相談"));
 
       expect(told).toContain("register-project");
-      expect(told).toContain("owner/store");
-    }),
-  );
-
-  test.effect("is told when the plugin was given no repository", () =>
-    Effect.gen(function* lacks() {
-      const { placeOf } = yield* makeWorld();
-      const place = withSettings(placeOf(PROJECT), COORDINATOR);
-      const told = yield* ask(place, chatWakeOf(place, "相談"), []);
-
-      expect(told).toContain("prepare-storage");
     }),
   );
 

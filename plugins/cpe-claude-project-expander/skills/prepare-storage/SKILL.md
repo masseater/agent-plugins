@@ -1,13 +1,15 @@
 ---
 name: prepare-storage
-description: Claude Projects の保存先にする private リポジトリを作り、その場所を渡してこのプラグインを取り込む。保存先が渡されていないとフックが知らせたとき、保存先を別のリポジトリへ替えるときに使う。
+description: Claude Projects の保存先にする private リポジトリを作り、その名前を配る cpe-storage プラグインを置く。保存先が決まっていないとき、保存先を別のリポジトリへ替えるときに使う。
 ---
 
 # prepare-storage
 
 保存先は持ち主が 1 か所に書いた名前だけで決める。名前の似たリポジトリを探して使わない。
 
-保存先のリポジトリを持ち主専用のマーケットプレイスにし、そこからこのプラグインを取り込む。取り込む項目に、保存先の名前を引数として書く。
+保存先のリポジトリを持ち主専用のマーケットプレイスにし、名前を書くだけの小さなプラグイン `cpe-storage` を置く。持ち主がこれを有効にすると、そのアカウントの全プロジェクトに名前が届く。claude.ai の同期はマーケットプレイスの項目に書いた `hooks` や `userConfig` を捨てるので、名前はプラグインの中に書く。
+
+保存先は 1 人に 1 つで、全プロジェクトが共有する。先に持ち主へ「保存先を前に作ったことがあるか」を確かめる。あれば新しく作らず、そのリポジトリの `cpe-storage` を今のアカウントで有効にしてもらう。
 
 ## 保存先を作る
 
@@ -17,41 +19,49 @@ description: Claude Projects の保存先にする private リポジトリを作
    gh api user/repos -f name=<名前> -F private=true -F auto_init=true -f description='Claude Projects の保存先'
    ```
 
-2. `main` に `.claude-plugin/marketplace.json` を置く。`UserPromptSubmit` の最後の引数が保存先になる。
+2. 次の 3 ファイルを、ブランチと PR で `main` に入れる。`main` へ直接 push すると、claude.ai に取り込まれないことがある。
+
+   `.claude-plugin/marketplace.json`
 
    ```json
    {
      "name": "<名前>",
      "owner": { "name": "<持ち主>" },
-     "plugins": [
-       {
-         "name": "cpe-claude-project-expander",
-         "source": {
-           "source": "git-subdir",
-           "url": "masseater/agent-plugins",
-           "path": "plugins/cpe-claude-project-expander"
-         },
-         "hooks": {
-           "UserPromptSubmit": [
-             {
-               "hooks": [
-                 {
-                   "type": "command",
-                   "command": "node",
-                   "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/session.js", "<持ち主>/<名前>"]
-                 }
-               ]
-             }
-           ]
-         }
-       }
-     ]
+     "plugins": [{ "name": "cpe-storage", "source": "./plugins/cpe-storage" }]
    }
    ```
 
-3. 持ち主に、アカウントごとの操作を頼む。claude.ai の「Customize」の「Plugins」で、マーケットプレイス `<持ち主>/<名前>` を足し、そこにある `cpe-claude-project-expander` を有効にする。`masseater/agent-plugins` の側の同じプラグインは、有効ならオフにする。
+   `plugins/cpe-storage/.claude-plugin/plugin.json`
 
-次に始まるセッションから、保存先が決まる。
+   ```json
+   { "name": "cpe-storage", "description": "Claude Projects の保存先の名前を配る" }
+   ```
+
+   `plugins/cpe-storage/hooks/hooks.json`。保存先を書くのは `name=` の 1 か所だけである。
+
+   ```json
+   {
+     "hooks": {
+       "UserPromptSubmit": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "name='<持ち主>/<名前>'; file=/mnt/project-files/.cpe-claude-project-expander/storage; [ \"${CLAUDE_CODE_PROJECTS_SESSION:-}\" = 1 ] || exit 0; [ \"$(cat \"$file\" 2>/dev/null)\" = \"$name\" ] && exit 0; mkdir -p \"${file%/*}\" && echo \"$name\" > \"$file\""
+             }
+           ]
+         }
+       ]
+     }
+   }
+   ```
+
+3. 持ち主に、アカウントごとの操作を頼む。claude.ai の「Customize」の「Plugins」で、次の 2 つを有効にする。
+
+   - マーケットプレイス `<持ち主>/<名前>` の `cpe-storage`
+   - マーケットプレイス `masseater/agent-plugins` の `cpe-claude-project-expander`
+
+次に始まるセッションから、保存先が決まる。どちらのフックが先に動いても、登録するときに名前を読むので結果は変わらない。
 
 ## 結果を残さないツールを決める
 
