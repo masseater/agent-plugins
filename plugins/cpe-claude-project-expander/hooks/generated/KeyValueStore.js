@@ -10,6 +10,7 @@ const collect = dual(2, (self, f) => {
 	return out;
 });
 const toEntries = collect((key, value) => [key, value]);
+const size = (self) => keys(self).length;
 const has = dual(2, (self, key) => Object.hasOwn(self, key));
 const get$1 = dual(2, (self, key) => Object.hasOwn(self, key) ? some(self[key]) : none());
 const map$1 = dual(2, (self, f) => {
@@ -41,6 +42,7 @@ const monotonicTimeNanos = monotonicTimeNanos$1;
 const toUpperCase = (self) => self.toUpperCase();
 const replace = dual(3, (self, searchValue, replaceValue) => self.replace(searchValue, replaceValue));
 const trim = (self) => self.trim();
+const trimStart = (self) => self.trimStart();
 const trimEnd = (self) => self.trimEnd();
 const slice = (a, b, c) => typeof a === "string" ? a.slice(b, c) : (self) => self.slice(a, b);
 const isEmpty = (self) => self.length === 0;
@@ -4586,4 +4588,4 @@ const layerSql = (options = {}) => effect(KeyValueStore)(gen(function* () {
 		})), map$4((rows) => rows.map((row) => row.id)))
 	});
 }));
-export { encodeEffect as $, Boolean$1 as A, fromEntries as At, Record$1 as B, option as C, toUpperCase as Ct, fromEnv as D, currentTimeMillis as Dt, withDefault as E, Clock as Et, Finite as F, map$1 as Ft, TaggedStruct as G, StringFromUriComponent as H, Int$1 as I, toEntries as It, Union as J, TrueLiterals as K, Literal as L, values as Lt, Defect as M, isEmptyReadonlyRecord as Mt, Error$1 as N, keys as Nt, layerAdd as O, monotonicTimeNanos as Ot, FalseLiterals as P, makeEquivalence as Pt, decodeUnknownOption as Q, Literals$1 as R, map as S, takeRight as St, schema as T, trimEnd as Tt, Struct as U, String$2 as V, TaggedError as W, decodeEffect as X, Unknown as Y, decodeUnknownEffect as Z, NonEmptyString as _, replaceAll as _t, make$1 as a, optionalKey as at, URL$1 as b, startsWith as bt, makeCompilerSqlite as c, get as ct, classifySqliteError as d, includes as dt, encodeUnknownOption as et, layer as f, indexOf as ft, Literals as g, replace as gt, Int as h, repeat as ht, SqlClient as i, optional as it, BooleanLiterals as j, get$1 as jt, ArraySchema as k, filter as kt, ConnectionError as l, encode as lt, Boolean as m, isNonEmpty$1 as mt, layerSql as n, is as nt, makeSqliteAcquirers as o, tag as ot, Array$1 as p, isEmpty as pt, UndefinedOr as q, SafeIntegers as r, isBetween as rt, defaultTransforms as s, toCodecStringTree as st, KeyValueStore as t, fromJsonString as tt, SqlError as u, endsWith as ut, Record as v, slice as vt, orElse as w, trim as wt, all as x, takeLeft as xt, String$1 as y, split$1 as yt, NullOr as z };
+export { encodeEffect as $, Boolean$1 as A, filter as At, Record$1 as B, option as C, toUpperCase as Ct, fromEnv as D, Clock as Dt, withDefault as E, trimStart as Et, Finite as F, makeEquivalence as Ft, TaggedStruct as G, StringFromUriComponent as H, Int$1 as I, map$1 as It, Union as J, TrueLiterals as K, Literal as L, size as Lt, Defect as M, get$1 as Mt, Error$1 as N, isEmptyReadonlyRecord as Nt, layerAdd as O, currentTimeMillis as Ot, FalseLiterals as P, keys as Pt, decodeUnknownOption as Q, Literals$1 as R, toEntries as Rt, map as S, takeRight as St, schema as T, trimEnd as Tt, Struct as U, String$2 as V, TaggedError as W, decodeEffect as X, Unknown as Y, decodeUnknownEffect as Z, NonEmptyString as _, replaceAll as _t, make$1 as a, optionalKey as at, URL$1 as b, startsWith as bt, makeCompilerSqlite as c, get as ct, classifySqliteError as d, includes as dt, encodeUnknownOption as et, layer as f, indexOf as ft, Literals as g, replace as gt, Int as h, repeat as ht, SqlClient as i, optional as it, BooleanLiterals as j, fromEntries as jt, ArraySchema as k, monotonicTimeNanos as kt, ConnectionError as l, encode as lt, Boolean as m, isNonEmpty$1 as mt, layerSql as n, is as nt, makeSqliteAcquirers as o, tag as ot, Array$1 as p, isEmpty as pt, UndefinedOr as q, SafeIntegers as r, isBetween as rt, defaultTransforms as s, toCodecStringTree as st, KeyValueStore as t, fromJsonString as tt, SqlError as u, endsWith as ut, Record as v, slice as vt, orElse as w, trim as wt, all as x, takeLeft as xt, String$1 as y, split$1 as yt, NullOr as z, values as zt };
