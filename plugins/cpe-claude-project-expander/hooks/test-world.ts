@@ -11,6 +11,10 @@ const REPOSITORY = "owner/store";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.own */
 const OWN = ".cpe-claude-project-expander";
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.commit-file */
+const COMMIT_FILE = `git clone --quiet "$1" "$2" && cd "$2" && printf %s "$4" > "$3" && git add . &&
+  git -c user.name=owner -c user.email=owner@example.com commit --quiet -m "$3" && git push --quiet`;
+
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.test-world.settings */
 type Settings = Readonly<Record<string, string>>;
 
@@ -114,7 +118,9 @@ export const makeWorld = Effect.fn(function* makeWorld() {
   const stored = Effect.fn(function* stored(branch: string, file: string) {
     return yield* run("git", ["-C", remote, "show", `${branch}:${file}`]).pipe(Effect.option);
   });
-  return { placeOf, stored };
+  const put = (file: string, text: string): ReturnType<typeof run> =>
+    run("sh", ["-c", COMMIT_FILE, "sh", remote, path.join(root, `clone-${file}`), file, text]);
+  return { placeOf, stored, put };
 });
 
 /** @internal */

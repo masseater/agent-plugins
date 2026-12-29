@@ -4,7 +4,7 @@ import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effec
 import { push } from "./git.ts";
 import type { Home } from "./place.ts";
 import { branchOf, commitFiles, fetchTree, readFile } from "./store.ts";
-import type { Bytes } from "./store.ts";
+import type { Bytes, Tree } from "./store.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.catalog.main */
 const MAIN = "main";
@@ -15,18 +15,26 @@ const ROW = "| [";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.catalog.withheld-file */
 const WITHHELD_FILE = "redact.json";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.catalog.ignored-file */
+const IGNORED_FILE = "ignore.json";
 
 const decodeNames = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Array(Schema.String)));
 
-/** @internal */
-export const withheldTools = Effect.fn(function* withheldTools(directory: string) {
-  const tree = yield* fetchTree(directory, MAIN);
-  const text = yield* readFile(tree, WITHHELD_FILE);
+const namesIn = Effect.fn(function* namesIn(tree: Tree, file: string) {
+  const text = yield* readFile(tree, file);
   return pipe(
     text,
     Option.flatMap((found) => decodeNames(found)),
     Option.getOrElse((): readonly string[] => []),
   );
+});
+
+/** @internal */
+export const leftOut = Effect.fn(function* leftOut(directory: string) {
+  const tree = yield* fetchTree(directory, MAIN);
+  const withheld = yield* namesIn(tree, WITHHELD_FILE);
+  const ignored = yield* namesIn(tree, IGNORED_FILE);
+  return { withheld, ignored };
 });
 
 const linkOf = ({ repository, project }: Home): string =>

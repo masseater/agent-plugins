@@ -18,6 +18,8 @@ const GENERATION_MARKER = "~g";
 const SKILL_DIR = `\${CLAUDE_SKILL_DIR}`;
 /** @hime5 mstyle.hooks.lib.skill-body.plugin-root */
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
+/** @hime5 mstyle.hooks.lib.skill-body.plugin-data */
+const PLUGIN_DATA = `\${CLAUDE_PLUGIN_DATA}`;
 
 /** @hime5 mstyle.hooks.lib.skill-body.base-prefix */
 export const BASE_PREFIX = "Base directory for this skill: ";
@@ -112,17 +114,48 @@ const pluginRootOf = (dir: string): Option.Option<string> => {
   );
 };
 
-/** @hime5 mstyle.hooks.lib.skill-body.rewrite */
-type Rewrite = (text: string) => string;
+const syncedDataOf = (root: string): Option.Option<string> => {
+  const synced = posixDirname(posixDirname(root));
+  const plugins = posixDirname(synced);
+  const folder = baseName(root);
+  return pipe(
+    Option.liftPredicate(
+      stripGeneration(folder),
+      () => baseName(synced) === "synced" && baseName(plugins) === "plugins",
+    ),
+    Option.map((name) => `${plugins}/data/${name}-synced`),
+  );
+};
 
-const withRoot =
-  (dir: string, replace: (root: string) => Rewrite): Rewrite =>
-  (text: string): string =>
-    pipe(
-      pluginRootOf(dir),
-      Option.match({ onNone: () => text, onSome: (root) => replace(root)(text) }),
-      Str.trim,
-    );
+/** @hime5 mstyle.hooks.lib.skill-body.folder */
+type Folder = readonly [variable: string, folder: string];
+
+const foldersOf = (dir: string): readonly Folder[] => {
+  const root = pluginRootOf(dir);
+  const data = pipe(root, Option.flatMap(syncedDataOf));
+  return [
+    [SKILL_DIR, dir],
+    ...pipe(
+      Option.toArray(root),
+      Arr.map((folder): Folder => [PLUGIN_ROOT, folder]),
+    ),
+    ...pipe(
+      Option.toArray(data),
+      Arr.map((folder): Folder => [PLUGIN_DATA, folder]),
+    ),
+  ];
+};
+
+const replaced = (
+  text: string,
+  pairs: readonly (readonly [from: string, to: string])[],
+): string => {
+  let current = text;
+  for (const [from, to] of pairs) {
+    current = Str.replaceAll(from, to)(current);
+  }
+  return Str.trim(current);
+};
 
 export const keyOf = (dir: string): string => {
   const segments = Str.split("/")(dir);
@@ -149,19 +182,16 @@ export const keyOf = (dir: string): string => {
 };
 
 export const portable = (text: string, dir: string): string =>
-  pipe(
+  replaced(
     text,
-    Str.replaceAll(dir, SKILL_DIR),
-    withRoot(dir, (root) => Str.replaceAll(root, PLUGIN_ROOT)),
+    pipe(
+      foldersOf(dir),
+      Arr.map(([variable, folder]) => [folder, variable] as const),
+    ),
   );
 
 export const rendered = (file: string, dir: string): string =>
-  pipe(
-    file,
-    stripFrontmatter,
-    Str.replaceAll(SKILL_DIR, dir),
-    withRoot(dir, (root) => Str.replaceAll(PLUGIN_ROOT, root)),
-  );
+  replaced(stripFrontmatter(file), foldersOf(dir));
 
 export const deliveredOf = (content: string): Option.Option<Delivered> => {
   if (!Str.startsWith(BASE_PREFIX)(content)) {

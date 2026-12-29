@@ -23,6 +23,7 @@ const LineSchema = Schema.Struct({
   timestamp: Schema.String,
   cwd: Schema.optionalKey(Schema.String),
   message: Schema.Struct({ content: ContentSchema }),
+  toolUseResult: Schema.optionalKey(Schema.Unknown),
 });
 type Line = typeof LineSchema.Type;
 
@@ -65,6 +66,17 @@ const saidIn = (line: Line): readonly Event[] => {
   });
 };
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.transcript.shortened */
+const SHORTENED = "<persisted-output>";
+
+const wholeResult = ({ toolUseResult }: Line, { content }: typeof ResultBlock.Type): unknown => {
+  const shortened = pipe(resultText(content), Str.trimStart, Str.startsWith(SHORTENED));
+  return Bool.match(shortened && Predicate.isNotUndefined(toolUseResult), {
+    onTrue: () => toolUseResult,
+    onFalse: () => content,
+  });
+};
+
 type Uses = ReadonlyMap<string, typeof UseBlock.Type>;
 
 const usesIn = (lines: readonly Line[]): Uses => {
@@ -83,14 +95,14 @@ const usesIn = (lines: readonly Line[]): Uses => {
 };
 
 const calledBy =
-  (uses: Uses, at: string) =>
+  (uses: Uses, line: Line) =>
   (result: typeof ResultBlock.Type): Option.Option<Event> =>
     Option.map(Option.fromUndefinedOr(uses.get(result.tool_use_id)), ({ name, input }): Event => ({
       _tag: "Tool",
-      at,
+      at: line.timestamp,
       name,
       input,
-      result: withoutImages(result.content),
+      result: withoutImages(wholeResult(line, result)),
       failed: result.is_error === true,
     }));
 
@@ -101,7 +113,7 @@ const calledIn =
       blocksOf(line),
       Arr.map((block) => decodeResult(block)),
       Arr.getSomes,
-      Arr.map(calledBy(uses, line.timestamp)),
+      Arr.map(calledBy(uses, line)),
       Arr.getSomes,
     );
 
