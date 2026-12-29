@@ -23,7 +23,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - ほかの Claude からの伝言で動いた UserPromptSubmit の `prompt` には、プロジェクトの ID もスレッドの ID もない。
 - スレッドの環境変数には、アカウントを見分ける `CLAUDE_CODE_ACCOUNT_UUID` がある。
 - コーディネーターのフックからは、トランスクリプトのファイルが見えない（[フックのハーネス](hook-harness.md)）。
-- `/mnt/project-files` はコーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。
+- `/mnt/project-files` はコーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。置いた画像には来歴の情報が足されて約 6 KB 増え、ハッシュが手元のファイルと変わる。
 - コーディネーターとスレッドのどちらの環境変数にも `CLAUDE_CODE_PROJECTS_SESSION=1` がある。`CLAUDE_CODE_TERMINAL_MCP_TOOLS` に `mcp__hearthbot__start_thread` があれば、コーディネーターである。
 - PATH の先頭にある Node.js は、[セットアップスクリプト](cloud-session.md)が Node 26 を入れた環境では 26、入れていない環境では 22 である。
 - プロジェクトの作成で動くフックは、公式のフック一覧にない。
