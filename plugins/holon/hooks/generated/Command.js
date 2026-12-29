@@ -1,8 +1,7 @@
 import { K as take } from "./NodeFileSystem.js";
-import { $ as map$3, $a as exists, $t as withFiber$1, Bs as constVoid, C as context, Cs as ownEnumerableKeys, Ct as runFork, D as ensuring, Da as fail$1, Es as pipeArguments, Ft as suspend, Ga as get$1, Ha as Service, Hi as findFirst, Ho as withFiber, I as fnUntraced, Ia as succeed$2, Is as symbol, It as sync$1, Ja as make$4, Ka as getOrUndefined, Kn as isSuccess, Ks as pipe, Ms as hash, N as flatMap$1, Nt as succeed$1, Oo as Prototype, Os as equals, Pn as MinimumLogLevel, Ri as empty$1, Rt as tapCause, So as isLessThan$1, Ss as assignProperty, To as max$1, Ui as findFirstIndex, Us as identity, Va as Reference, Vs as dual, W as gen, Wa as empty$2, Wi as findLast, X as logError, Xt as void_, Y as isEffect, Yo as format, _ as catchFilter, _t as provideService, ai as sync, ao as fromUndefinedOr, b as catchTag, bi as taggedEnum, bo as isGreaterThan$1, c as andThen, ca as map$4, co as isNone, cs as isNotUndefined, ft as orDie, ga as reduce, go as some, gt as provideContext, hs as isString, ht as provide$1, jo as PipeInspectableProto, k as fail, ks as symbol$1, kt as scoped, lo as isSome, mo as none, ns as hasProperty, oo as getOrElse, or as hasInterruptsOnly, p as cached, po as match$1, ps as isObjectKeyword, q as interrupt, ra as isReadonlyArrayNonEmpty, rt as match$2, so as getOrUndefined$1, tt as mapError, ua as match, vo as Number$3, vr as reasonAnnotations, w as contextWith, x as catchTags, xr as ConsoleRef, yr as squash, yt as raceFirst } from "./PlatformError.js";
-import { A as BooleanLiterals, G as TaggedError, H as String$4, J as Union, K as TrueLiterals, L as Literal, M as Error$1, N as FalseLiterals, O as ArraySchema, Q as decodeUnknownEffect, dt as optionalKey, ft as tag, j as Defect, pt as toCodecStringTree, rt as is, ut as optional$2 } from "./KeyValueStore.js";
+import { Ba as Reference, Bo as withFiber, Bs as identity, C as context, Cs as pipeArguments, Ct as runFork, D as ensuring, Ea as fail$1, Eo as Prototype, Es as symbol$1, Fa as succeed$2, Ft as suspend, Ga as getOrUndefined, Gn as isSuccess, Hi as findFirstIndex, I as fnUntraced, It as sync$1, J as isEffect, K as interrupt, Li as empty$1, Ls as constVoid, N as flatMap$1, Nn as MinimumLogLevel, Ns as symbol, Nt as succeed$1, Q as map$2, Qa as exists, Qt as withFiber$1, Rs as dual, Rt as tapCause, Ts as equals, U as gen, Ua as empty$2, Ui as findLast, Us as pipe, Va as Service, Vi as findFirst, Wa as get$1, Y as logError, Yt as void_, _ as catchFilter, _o as Number$3, _r as reasonAnnotations, _t as provideService, ao as getOrElse, ar as hasInterruptsOnly, b as catchTag, br as ConsoleRef, bs as ownEnumerableKeys, c as andThen, co as isSome, ds as isObjectKeyword, es as hasProperty, fo as match$1, ft as orDie, gt as provideContext, ha as reduce, ho as some, ht as provide$1, ii as sync, io as fromUndefinedOr, k as fail, ko as PipeInspectableProto, ks as hash, kt as scoped, la as match, na as isReadonlyArrayNonEmpty, oo as getOrUndefined$1, os as isNotUndefined, p as cached, po as none, ps as isString, qa as make$4, qo as format, rt as match$2, sa as map$3, so as isNone, tt as mapError, vr as squash, w as contextWith, x as catchTags, xo as isLessThan$1, yi as taggedEnum, yo as isGreaterThan$1, ys as assignProperty, yt as raceFirst } from "./PlatformError.js";
+import { A as ArraySchema, F as FalseLiterals, K as TaggedError, M as BooleanLiterals, N as Defect, P as Error$1, Q as decodeUnknownEffect, U as String$4, Y as Union, at as optionalKey, it as optional$2, nt as is, ot as tag, q as TrueLiterals, st as toCodecStringTree, z as Literal } from "./KeyValueStore.js";
 const empty = () => ({});
-const isEmptyRecord = (self) => Object.keys(self).length === 0;
 const collect = dual(2, (self, f) => {
 	const out = [];
 	for (const key of keys(self)) out.push(f(key, self[key]));
@@ -11,11 +10,6 @@ const collect = dual(2, (self, f) => {
 const toEntries = collect((key, value) => [key, value]);
 const has = dual(2, (self, key) => Object.hasOwn(self, key));
 const get = dual(2, (self, key) => Object.hasOwn(self, key) ? some(self[key]) : none());
-const map$2 = dual(2, (self, f) => {
-	const out = { ...self };
-	for (const key of keys(self)) assignProperty(out, key, f(self[key], key));
-	return out;
-});
 const filter = dual(2, (self, predicate) => {
 	const out = empty();
 	for (const key of keys(self)) {
@@ -35,11 +29,9 @@ const makeEquivalence = (equivalence) => {
 	return (self, that) => is(self, that) && is(that, self);
 };
 const Number$2 = globalThis.Number;
-const multiply = dual(2, (self, that) => self * that);
 const Order = Number$3;
 const isLessThan = isLessThan$1(Order);
 const isGreaterThan = isGreaterThan$1(Order);
-const max = max$1(Order);
 const sumAll = (collection) => {
 	let out = 0;
 	for (const n of collection) out += n;
@@ -401,7 +393,7 @@ const makeTheme = (options) => ({
 	colors: options?.colors ?? detectColors()
 });
 const Theme = Reference("effect/cli/Prompt/Theme", { defaultValue: makeTheme });
-const getTheme = (options) => map$3(Theme, (theme) => ({
+const getTheme = (options) => map$2(Theme, (theme) => ({
 	...theme,
 	...options.theme
 }));
@@ -607,11 +599,11 @@ const runLoop = fnUntraced(function* (loop, terminal, input) {
 		yield* orDie(terminal.display(clear + msg));
 		clear = "";
 		if (loop.events) {
-			const takeInput = take(input).pipe(map$3((input) => ({
+			const takeInput = take(input).pipe(map$2((input) => ({
 				_tag: "Input",
 				input
 			})));
-			const result = yield* raceFirst(takeInput, take(loop.events).pipe(map$3((value) => ({
+			const result = yield* raceFirst(takeInput, take(loop.events).pipe(map$2((value) => ({
 				_tag: "Event",
 				value
 			}))));
@@ -645,7 +637,7 @@ const eraseText = (text, columns) => {
 };
 const lines = (prompt, columns) => {
 	const lines = prompt.split(NEWLINE_REGEXP);
-	return columns === 0 ? lines.length : pipe(map$4(lines, (line) => Math.ceil(line.length / columns)), reduce(0, (left, right) => left + right));
+	return columns === 0 ? lines.length : pipe(map$3(lines, (line) => Math.ceil(line.length / columns)), reduce(0, (left, right) => left + right));
 };
 const clearOutputWithError = (outputText, columns, errorText) => {
 	if (errorText !== void 0 && errorText.length > 0) return cursorDown(lines(errorText, columns)) + eraseText(`\n${errorText}`, columns) + eraseText(outputText, columns);
@@ -715,7 +707,7 @@ const renderDateError = (state, pointer, theme) => {
 		const errorLines = state.error.value.split(NEWLINE_REGEXP);
 		if (isReadonlyArrayNonEmpty(errorLines)) {
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$4(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	}
@@ -1118,7 +1110,7 @@ const renderPrompt = (confirm, message, leadingSymbol, trailingSymbol, theme, op
 	return match(message.split(NEWLINE_REGEXP), {
 		onEmpty: () => renderLine(""),
 		onNonEmpty: (promptLines) => {
-			const lines = options?.plain === true ? promptLines : map$4(promptLines, (line) => annotate(theme.colors, line, bold));
+			const lines = options?.plain === true ? promptLines : map$3(promptLines, (line) => annotate(theme.colors, line, bold));
 			return renderLine(lines.join("\n"));
 		}
 	});
@@ -1152,7 +1144,7 @@ const renderNumberError = (state, pointer, theme, renderOptions) => {
 		onNonEmpty: (errorLines) => {
 			if (renderOptions?.plain === true) return separateSymbol(pointer, errorLines.join("\n"));
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$4(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	});
@@ -1430,7 +1422,7 @@ const renderTextError = (nextState, pointer, theme, renderOptions) => {
 		onNonEmpty: (errorLines) => {
 			if (renderOptions?.plain === true) return separateSymbol(pointer, errorLines.join("\n"));
 			const prefix = annotateSymbol(theme, pointer, theme.errorColor);
-			const lines = map$4(errorLines, (str) => annotateErrorLine(theme, str));
+			const lines = map$3(errorLines, (str) => annotateErrorLine(theme, str));
 			return "\x1B[s\n" + separateSymbol(prefix, lines.join("\n")) + "\x1B[u";
 		}
 	});
@@ -1731,7 +1723,7 @@ const withDescription$1 = dual(2, (self, description) => {
 	}));
 });
 const map = dual(2, (self, f) => {
-	const parse = (args) => map$3(self.parse(args), ([operands, value]) => [operands, f(value)]);
+	const parse = (args) => map$2(self.parse(args), ([operands, value]) => [operands, f(value)]);
 	return Object.assign(Object.create(Proto$1), {
 		_tag: "Map",
 		kind: self.kind,
@@ -1754,7 +1746,7 @@ const transform = (self, f, alternatives = [], fallback, preservesValue) => {
 	});
 };
 const optional$1 = (param) => {
-	const parse = (args) => param.parse(args).pipe(map$3(([leftover, value]) => [leftover, some(value)]), catchTags({
+	const parse = (args) => param.parse(args).pipe(map$2(([leftover, value]) => [leftover, some(value)]), catchTags({
 		MissingOption: () => succeed$1([args.arguments, none()]),
 		MissingArgument: () => succeed$1([args.arguments, none()])
 	}));
@@ -1766,12 +1758,12 @@ const optional$1 = (param) => {
 	});
 };
 const withDefault$1 = dual(2, (self, defaultValue) => {
-	if (!isEffect(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$3(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
+	if (!isEffect(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$2(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
 		_tag: "Default",
 		value: defaultValue
 	});
 	return transform(optional$1(self), (parse) => (args) => flatMap$1(parse(args), ([leftover, value]) => match$1(value, {
-		onNone: () => map$3(defaultValue, (b) => [leftover, b]),
+		onNone: () => map$2(defaultValue, (b) => [leftover, b]),
 		onSome: (a) => succeed$1([leftover, a])
 	})), [], { _tag: "DefaultEffect" });
 });
@@ -2319,7 +2311,7 @@ const makeCommand = (options) => {
 			if (visible.length === 0) continue;
 			subcommandDocs.push({
 				group: group.group,
-				commands: map$4(visible, (subcommand) => ({
+				commands: map$3(visible, (subcommand) => ({
 					name: subcommand.name,
 					alias: subcommand.alias,
 					shortDescription: subcommand.shortDescription,
@@ -4227,7 +4219,7 @@ const promptParam = fnUntraced(function* (param) {
 const promptSingle = (single) => {
 	const message = renderParamMessage(single);
 	switch (single.primitiveType._tag) {
-		case "Boolean": return map$3(run$2(Confirm({
+		case "Boolean": return map$2(run$2(Confirm({
 			message,
 			label: {
 				confirm: "true",
@@ -4240,7 +4232,7 @@ const promptSingle = (single) => {
 		})), (value) => commandLineArg(String(value)));
 		case "Choice": {
 			const choices = getChoiceKeys(single.primitiveType) ?? [];
-			return map$3(run$2(Select({
+			return map$2(run$2(Select({
 				message,
 				choices: choices.map((choice) => ({
 					title: choice,
@@ -4248,11 +4240,11 @@ const promptSingle = (single) => {
 				}))
 			})), commandLineArg);
 		}
-		case "Date": return map$3(run$2(Date({ message })), (date) => commandLineArg(date.toISOString()));
-		case "Finite": return map$3(run$2(Number$1({ message })), (value) => commandLineArg(String(value)));
-		case "Int": return map$3(run$2(Int({ message })), (value) => commandLineArg(String(value)));
-		case "Redacted": return map$3(run$2(Password({ message })), (value$2) => commandLineArg(value(value$2), "<redacted>"));
-		default: return map$3(run$2(String$2({ message })), commandLineArg);
+		case "Date": return map$2(run$2(Date({ message })), (date) => commandLineArg(date.toISOString()));
+		case "Finite": return map$2(run$2(Number$1({ message })), (value) => commandLineArg(String(value)));
+		case "Int": return map$2(run$2(Int({ message })), (value) => commandLineArg(String(value)));
+		case "Redacted": return map$2(run$2(Password({ message })), (value$2) => commandLineArg(value(value$2), "<redacted>"));
+		default: return map$2(run$2(String$2({ message })), commandLineArg);
 	}
 };
 const commandLineArg = (value, displayValue = value) => ({
@@ -4479,4 +4471,4 @@ const runWith = (command, config) => {
 		});
 	}, ({ error, userMessage }) => andThen(showUserError(error, userMessage), fail(error))), catchFilter((e) => isQuitError(e) ? succeed$2(e) : fail$1(e), (_) => interrupt));
 };
-export { toEntries as A, sumAll as C, keys as D, isEmptyRecord as E, makeEquivalence as O, multiply as S, get as T, make$3 as _, argumentKind as a, isLessThan as b, QuitError as c, Stdio as d, make$2 as f, isRedacted as g, error as h, String$1 as i, values as j, map$2 as k, Terminal as l, makeRunMain as m, provide as n, isParam as o, getErrorReported as p, run as r, variadic as s, make as t, make$1 as u, value as v, filter as w, max as x, isGreaterThan as y };
+export { get as C, values as D, toEntries as E, filter as S, makeEquivalence as T, make$3 as _, argumentKind as a, isLessThan as b, QuitError as c, Stdio as d, make$2 as f, isRedacted as g, error as h, String$1 as i, Terminal as l, makeRunMain as m, provide as n, isParam as o, getErrorReported as p, run as r, variadic as s, make as t, make$1 as u, value as v, keys as w, sumAll as x, isGreaterThan as y };

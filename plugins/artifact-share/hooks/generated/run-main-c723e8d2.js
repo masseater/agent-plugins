@@ -1,197 +1,13 @@
-import { S as makeEquivalence, T as values, _ as value, c as Terminal, d as make$18, f as getErrorReported, g as make$17, h as isRedacted, l as make$19, m as error, n as run, p as makeRunMain, s as QuitError, u as Stdio, w as toEntries } from "./Command.js";
-import { $a as firstSomeOf, $o as symbolRedactable, $t as withParentSpan, A as failSync, Ai as append, An as provide, As as hash, B as forkScoped, Ba as Reference, Bi as filter, Bn as isDoneUnsafe, Bo as withFiber$1, Br as fnUntraced, Bs as flow, Bt as tracer, C as contextWith, Ca as zipWith, Ci as max, Cn as unwrap$3, Ct as runForkWith, D as exit, Da as getOrThrow, Di as seconds, Dn as close, Ds as symbol$1, Dt as scope, E as ensuring, Ea as fail, Ei as nanos, En as addFinalizerExit, Eo as Prototype, Es as equals, Et as runSyncExit, F as fnUntraced$1, Fa as succeed$1, Fn as TracerTimingEnabled, Fs as constFalse, Ft as sync, G as ignoreCause, Ga as getOrUndefined$1, Gn as isSuccess, Go as NodeInspectSymbol, Gt as uninterruptible, H as fromResult, Ha as add, Hn as fail$3, Ho as setStackTraceLimit, Ht as tryPromise, I as forEach, Ia as try_, In as _await, Is as constTrue, It as tap, Ja as merge$1, Ji as getSomes, Jn as void_, Jt as useSpan, K as interrupt, Ka as getUnsafe, Ki as fromIterable$1, Kn as match$1, Kt as uninterruptibleMask, L as forever$1, La as normalize, Ln as doneUnsafe, Lo as isEffect, Lt as tapCause, M as flatMap, Mn as CurrentLogSpans, Mt as succeed, Na as match, Ns as structure, O as fail$1, Oi as toMillis, Os as array, Ot as scoped, Pa as merge$2, Pi as drop, Pn as TracerEnabled, Ps as symbol, Pt as suspend, Q as map, Qa as filter$1, Qo as redact$2, Qt as withFiber, Ra as normalizeNonEmpty, Ri as ensure, Rn as fail$4, Rr as filterDisablePropagation, Rs as constVoid, Rt as tapError$1, S as context, Sn as sync$1, Sr as FiberImpl, Tn as addFinalizer, To as strictEqual, Ts as asEquivalence, Tt as runSync, U as gen, Ua as empty$5, Uo as BaseProto, Ut as try_$1, Va as Service, Vn as makeUnsafe$3, Vo as getStackTraceLimit, Vs as identity, W as ignore, Wa as get$3, Wi as flatMap$2, Wn as isFailure, Wo as Class, Wr as loggerMake, Ws as pipe, X as logWarning, Xi as head, Xn as IllegalArgumentError, Yi as groupBy, Yn as Done, Yt as void_$1, Z as makeSpanScoped, Zi as headNonEmpty, Zn as UnknownError, _i as TaggedError, _n as effectDiscard, _t as race, an as fromStep, ao as getOrUndefined, ar as hasInterruptsOnly, at as never, bi as infinity, bn as provideMerge, bt as result, c as andThen, ci as DisablePropagation, co as liftPredicate, cs as isNullish, di as externalSpan, do as match$2, dr as isTimeoutError, dt as orDie, en as withSpan, eo as flatMap$1, er as done, es as hasProperty, et as mapError, f as cached, fa as of, fi as make$21, fn as isDoneCause, fo as none, ft as orElseSucceed, ga as scan, gi as Error$1, gr as prettyErrors, gs as isUndefined, gt as provideService, hi as random, hn as effect, ho as toArray, hr as pretty, ht as provideContext, i as acquireRelease, ia as last, in as forever, io as getOrElse, ir as hasInterrupts, is as isNotNull, ja as isSuccess$1, jn as CurrentLogAnnotations, js as number, jt as sleep, k as failCause, ka as isFailure$1, ki as zero, kn as makeUnsafe$2, ko as PipeInspectableProto, ks as combine, l as annotateLogs, ln as toStep, lo as liftThrowable, lr as isFailReason, lt as onInterrupt, m as catchCause, mi as encode, mn as build, mo as some, n as badArgument, no as fromNullishOr, o as addFinalizer$1, oa as makeEquivalence$1, on as isSchedule, oo as isNone, os as isNotUndefined, ot as onError, p as callback, pa as prepend, pi as nativeTracer, ps as isString, pt as promise, q as interruptible, qn as succeed$3, qo as format, qt as updateContext, r as systemError, ra as join, rn as addDelay, ro as fromUndefinedOr, rr as fromReasons, rt as matchCauseEffect, s as all, sa as map$2, sn as passthrough, so as isSome, sr as isDieReason, ss as isNull, st as onExit, tn as withTracerEnabled, tr as fail$2, u as as, ui as Tracer, un as catchDone, uo as map$1, ur as isInterruptReason, us as isObject, ut as option, vn as mergeAll, vr as squash, vs as not, vt as raceFirst, wa as makeEquivalence$2, wi as millis, wn as Scope, wo as make$20, ws as pipeArguments, x as catch_, xi as isFinite, xn as succeed$2, xr as CurrentLoggers$1, ya as tailNonEmpty, yi as fromInputUnsafe, yn as provide$1, ys as or, yt as repeat, zn as failCause$1, zs as dual, zt as timeoutOption } from "./PlatformError.js";
-import { B as Struct, C as orElse, E as ArraySchema, Ft as sumAll, It as Clock, M as Finite, Q as fromJsonString, R as String$1, S as option$1, T as withDefault, U as UndefinedOr, V as TaggedError$1, X as encodeEffect, Y as decodeUnknownOption, _ as Record, _t as isNonEmpty, b as all$1, et as isBetween, f as Array$1, g as NonEmptyString, gt as isEmpty, h as Literals, m as Int, p as Boolean, t as KeyValueStore, ut as encode$1, v as String$2, w as schema, wt as startsWith, x as map$3, xt as replaceAll, y as URL$1, z as StringFromUriComponent } from "./KeyValueStore.js";
+import { B as get$2, C as text, E as run, F as make$13, G as set, H as parseRetryAfter, I as getErrorReported, J as value, K as isRedacted, L as makeRunMain, M as Terminal, N as make$14, P as Stdio, R as error, S as jsonUnsafe, U as remove, V as merge, W as retryAfterDelay$1, Y as sumAll, _ as setBody, a as make$11, b as TransportError, c as transformResponse, d as fromWeb, et as toEntries, g as post, h as compressBody, i as layerMergedContext, j as QuitError, l as toHeaders, n as TracerPropagationEnabled, o as retryTransient, q as make$12, r as filterStatusOk, s as tapError, t as HttpClient, tt as values, u as w3c, v as EncodeError, x as isHttpClientError, y as HttpClientError, z as fromInput } from "./HttpClient.js";
+import { $ as map, $i as join, $o as isString, Aa as get$3, Ai as seconds, An as close, At as scoped, Ba as flatMap$1, Bn as doneUnsafe, Bo as hasProperty, C as context, Ca as normalize, Ci as infinity, Cn as provideMerge, Co as isEffect, Cs as constVoid, D as ensuring, Da as Service, Di as millis, Dn as Scope, Ea as Reference, Ei as max, En as unwrap$2, Eo as withFiber$1, Es as identity, Fi as drop, Fn as CurrentLogSpans, G as ignoreCause, Ga as getOrUndefined$1, Gi as groupBy, Gn as fail$2, Gt as tryPromise, Ha as fromNullishOr, Hi as flatMap$2, Hn as failCause, I as fnUntraced$1, It as suspend, Ja as liftPredicate, Jn as isSuccess, Jo as isNullish, Jt as uninterruptible, K as interrupt, Ka as isNone, Ki as head, Ko as isNotUndefined, Kt as try_, L as forEach, Li as ensure, Lt as sync, Ma as getUnsafe, Mi as zero, Mn as makeUnsafe, N as flatMap, Ni as append, Nn as provide, No as format, Nt as sleep, O as exit, Oa as add, On as addFinalizer, Ot as runSyncExit, Pn as CurrentLogAnnotations, Pt as succeed, Q as makeSpanScoped, Qa as none, Qn as Done, Qt as void_$1, R as forever$1, Ra as filter$1, Ri as filter, Rt as tap, S as catch_, Si as fromInputUnsafe, Sn as provide$1, Tn as sync$1, Tr as FiberImpl, Ts as flow, Tt as runForkWith, U as gen, Ua as fromUndefinedOr, Un as isDoneUnsafe, Ur as fnUntraced, Ut as timeoutOption, V as forkScoped, Vn as fail$3, Vr as filterDisablePropagation, W as ignore, Wa as getOrElse, Wi as getSomes, Wn as makeUnsafe$1, Wo as isNotNull, Wt as tracer, Xa as map$1, Xn as succeed$3, Xo as isObject, Ya as liftThrowable, Yn as match, Yt as uninterruptibleMask, Z as logWarning, Za as match$1, Zn as void_, _i as encode, _n as build, _t as provideContext, aa as prepend, bi as TaggedError, bn as effectDiscard, bt as raceFirst, c as andThen, cr as hasInterruptsOnly, ct as onError, da as zipWith, ea as last, eo as some, er as UnknownError, fo as Prototype, fr as isFailReason, ft as option, ga as isFailure$1, gi as nativeTracer, h as catchCause, hi as make$15, hn as isDoneCause, ht as promise, i as acquireRelease, ia as of, in as withTracerEnabled, j as failSync, ja as getOrUndefined, ji as toMillis, k as fail, kn as addFinalizerExit, ko as BaseProto, ks as pipe, kt as scope, l as annotateLogs, ls as pipeArguments, lt as onExit, m as callback, ma as getOrThrow, mt as orElseSucceed, n as badArgument, na as map$2, nn as withParentSpan, nt as mapError, o as addFinalizer$1, on as addDelay, or as fromReasons, p as cached, pa as fail$1, pi as Tracer, pn as catchDone, pr as isInterruptReason, pt as orDie, q as interruptible, qa as isSome, qi as headNonEmpty, qn as isFailure, qo as isNull, qr as loggerMake, r as systemError, rn as withSpan, rr as done, rs as not, s as all, sa as scan, sn as forever, st as never, tn as withFiber, to as toArray, ts as isUndefined, u as as, ua as tailNonEmpty, un as passthrough, ur as isDieReason, vi as random, vn as effect, vr as pretty, vt as provideService, wa as normalizeNonEmpty, wi as isFinite, wn as succeed$2, wr as CurrentLoggers$1, ws as dual, xa as succeed$1, xn as mergeAll, xr as squash, yr as prettyErrors, yt as race, za as firstSomeOf, zn as _await, zt as tapCause } from "./PlatformError.js";
+import { $ as decodeUnknownOption, A as ArraySchema, C as map$3, D as withDefault, E as schema, G as Struct, I as Finite, J as UndefinedOr, K as TaggedError$1, O as fromEnv, S as all$1, T as orElse, U as String$1, W as StringFromUriComponent, _ as Literals, _t as replaceAll, b as String$2, bt as startsWith, et as encodeEffect, g as Int, h as Boolean, ht as isNonEmpty, k as layerAdd, m as Array$1, mt as isEmpty, rt as isBetween, t as KeyValueStore, tt as fromJsonString, ut as encode$1, v as NonEmptyString, w as option$1, wt as Clock, x as URL$1, y as Record } from "./KeyValueStore.js";
 import { i as Path, t as layer$8 } from "./NodePath.js";
-import { $ as interrupt$1, A as transduce, B as endUnsafe, C as runCollect, D as tapError$2, E as suspend$1, F as fromTransform, G as sliding, H as make$25, I as mapDone, J as clear, K as take, L as make$24, M as drain, N as fromChannel, O as toReadableStream, P as isSink, Q as getCurrent, R as make$23, S as run$1, T as splitLines, U as offerUnsafe, W as poll, X as takeN, Y as make$22, Z as awaitAll, _ as merge$3, b as mkUint8Array, c as ensuring$1, et as join$1, f as fromReadableStream, g as map$4, i as decodeText, j as unwrap$4, k as toReadableStreamEffect, l as fail$5, m as isStream, n as handleErrnoException, o as drainFork, p as interruptWhen, q as append$1, r as FileSystem, s as empty$6, t as layer$9, tt as runIn, u as fromChannel$1, v as mkArrayBuffer, w as runDrain, y as mkString, z as makeUnsafe$4 } from "./NodeFileSystem.js";
+import { $ as interrupt$1, A as transduce, B as endUnsafe, C as runCollect, D as tapError$1, E as suspend$1, F as fromTransform, G as sliding, H as make$19, I as mapDone, J as clear, K as take, L as make$18, M as drain, N as fromChannel, P as isSink, Q as getCurrent, R as make$17, S as run$1, T as splitLines, U as offerUnsafe, W as poll, X as takeN, Y as make$16, Z as awaitAll, _ as merge$1, b as mkUint8Array, c as ensuring$1, et as join$1, g as map$4, i as decodeText, j as unwrap$3, k as toReadableStreamEffect, l as fail$4, m as isStream, n as handleErrnoException, o as drainFork, p as interruptWhen, q as append$1, r as FileSystem, s as empty, t as layer$9, tt as runIn, u as fromChannel$1, v as mkArrayBuffer, w as runDrain, y as mkString, z as makeUnsafe$2 } from "./NodeFileSystem.js";
 import { findPackageJSON } from "node:module";
 import { pathToFileURL } from "node:url";
 import * as NodeChildProcess from "node:child_process";
 import { PassThrough, finished } from "node:stream";
 import * as readline from "node:readline";
-const TypeId$11 = "~effect/DateTime";
-const TimeZoneTypeId = "~effect/DateTime/TimeZone";
-const Proto$7 = {
-	[TypeId$11]: TypeId$11,
-	pipe() {
-		return pipeArguments(this, arguments);
-	},
-	[NodeInspectSymbol]() {
-		return this.toString();
-	},
-	toJSON() {
-		return toDateUtc(this).toJSON();
-	}
-};
-const ProtoUtc = {
-	...Proto$7,
-	_tag: "Utc",
-	[symbol]() {
-		return number(this.epochMilliseconds);
-	},
-	[symbol$1](that) {
-		return isDateTime(that) && that._tag === "Utc" && this.epochMilliseconds === that.epochMilliseconds;
-	},
-	toString() {
-		return `DateTime.Utc(${toDateUtc(this).toJSON()})`;
-	}
-};
-const ProtoZoned = {
-	...Proto$7,
-	_tag: "Zoned",
-	[symbol]() {
-		return combine(number(this.epochMilliseconds))(hash(this.zone));
-	},
-	[symbol$1](that) {
-		return isDateTime(that) && that._tag === "Zoned" && this.epochMilliseconds === that.epochMilliseconds && equals(this.zone, that.zone);
-	},
-	toString() {
-		return `DateTime.Zoned(${formatIsoZoned(this)})`;
-	}
-};
-const ProtoTimeZone = {
-	[TimeZoneTypeId]: TimeZoneTypeId,
-	[NodeInspectSymbol]() {
-		return this.toString();
-	}
-};
-({ ...ProtoTimeZone });
-({ ...ProtoTimeZone });
-const cacheSlot = {
-	value: void 0,
-	enumerable: false,
-	writable: true
-};
-const sealedCaches = new WeakMap();
-const cacheAccessor = (key, slots) => ({
-	get() {
-		return Object.isExtensible(this) ? void 0 : sealedCaches.get(this)?.[key];
-	},
-	set(value) {
-		if (Object.isExtensible(this)) {
-			for (const slot of slots) Object.defineProperty(this, slot, cacheSlot);
-			this[key] = value;
-		} else {
-			let caches = sealedCaches.get(this);
-			if (caches === void 0) {
-				caches = {};
-				sealedCaches.set(this, caches);
-			}
-			caches[key] = value;
-		}
-	}
-});
-const zonedSlots = [
-	"partsUtc",
-	"adjustedEpochMilliseconds",
-	"partsAdjusted"
-];
-Object.defineProperty(ProtoUtc, "partsUtc", cacheAccessor("partsUtc", ["partsUtc"]));
-Object.defineProperties(ProtoZoned, {
-	partsUtc: cacheAccessor("partsUtc", zonedSlots),
-	adjustedEpochMilliseconds: cacheAccessor("adjustedEpochMilliseconds", zonedSlots),
-	partsAdjusted: cacheAccessor("partsAdjusted", zonedSlots)
-});
-const isDateTime = (u) => hasProperty(u, TypeId$11);
-const makeUtc = (epochMillis) => {
-	const self = Object.create(ProtoUtc);
-	self.epochMilliseconds = epochMillis;
-	return self;
-};
-const fromDateUnsafe = (date) => {
-	const epochMillis = date.getTime();
-	if (Number.isNaN(epochMillis)) throw new IllegalArgumentError("Invalid date");
-	return makeUtc(epochMillis);
-};
-const makeUnsafe$1 = (input) => {
-	if (isDateTime(input)) return input;
-	else if (input instanceof Date) return fromDateUnsafe(input);
-	else if (typeof input === "object") {
-		if ("epochMilliseconds" in input) return fromDateUnsafe(new Date(input.epochMilliseconds));
-		const date = new Date(0);
-		setPartsDate(date, input);
-		return fromDateUnsafe(date);
-	} else if (typeof input === "string" && !hasZone(input) && !dateOnlyRegExp.test(input)) {
-		const date = new Date(input + "Z");
-		const utc = isNaN(date.getTime()) ? new Date(input + " UTC") : date;
-		return fromDateUnsafe(utc);
-	}
-	return fromDateUnsafe(new Date(input));
-};
-const dateOnlyRegExp = /^(?:[+-]\d{6}|\d{4})(?:-\d{2}(?:-\d{2})?)?$/;
-const withoutComments = (input) => {
-	const first = input.indexOf("(");
-	if (first === -1) return input;
-	let result = input.slice(0, first) + " ";
-	let depth = 1;
-	for (let i = first + 1; i < input.length; i++) {
-		const c = input[i];
-		if (c === "(") {
-			if (depth++ === 0) result += " ";
-		} else if (depth === 0) result += c;
-		else if (c === ")") depth--;
-	}
-	return result;
-};
-const offsetSignRegExp = /\+|(?<![a-z\d])-|[ap]m-|\d:\D*\d+(?:\.\d+)?-/i;
-const hasZone = (input) => {
-	const text = withoutComments(input).trimEnd();
-	if (text.endsWith("]")) return true;
-	const firstNumber = text.search(/\d/);
-	if (firstNumber === -1) return false;
-	const date = text.slice(firstNumber);
-	return offsetSignRegExp.test(date) || /(?:^|[^a-z])(?:z|gmt|utc?|[ecmp][sd]t)(?![a-z])/i.test(date);
-};
-const toDateUtc = (self) => new Date(self.epochMilliseconds);
-const toDate = (self) => {
-	if (self._tag === "Utc") return new Date(self.epochMilliseconds);
-	else if (self.zone._tag === "Offset") return new Date(self.epochMilliseconds + self.zone.offset);
-	else if (self.adjustedEpochMilliseconds !== void 0) return new Date(self.adjustedEpochMilliseconds);
-	let bc = false;
-	const parts = self.zone.format.formatToParts(self.epochMilliseconds).filter((_) => {
-		if (_.type === "era") {
-			bc = _.value === "BC";
-			return false;
-		}
-		return _.type !== "literal";
-	});
-	const year = Number(parts[2].value);
-	const date = new Date(0);
-	date.setUTCFullYear(bc ? 1 - year : year, Number(parts[0].value) - 1, Number(parts[1].value));
-	date.setUTCHours(Number(parts[3].value), Number(parts[4].value), Number(parts[5].value), parts[6]?.type === "fractionalSecond" ? Number(parts[6].value) : (self.epochMilliseconds % 1e3 + 1e3) % 1e3);
-	self.adjustedEpochMilliseconds = date.getTime();
-	return date;
-};
-const zonedOffset = (self) => {
-	return toDate(self).getTime() - toEpochMillis$1(self);
-};
-const offsetToString = (offset) => {
-	const abs = Math.abs(offset);
-	let hours = Math.floor(abs / 36e5);
-	let minutes = Math.round(abs % 36e5 / 6e4);
-	if (minutes === 60) {
-		hours += 1;
-		minutes = 0;
-	}
-	return `${offset < 0 ? "-" : "+"}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-};
-const zonedOffsetIso = (self) => offsetToString(zonedOffset(self));
-const toEpochMillis$1 = (self) => self.epochMilliseconds;
-const setPartsDate = (date, parts) => {
-	if (parts.year !== void 0 || parts.month !== void 0 || parts.day !== void 0) date.setUTCFullYear(parts.year ?? date.getUTCFullYear(), parts.month !== void 0 ? parts.month - 1 : date.getUTCMonth(), parts.day ?? date.getUTCDate());
-	if (parts.weekDay !== void 0) {
-		const diff = parts.weekDay - date.getUTCDay();
-		date.setUTCDate(date.getUTCDate() + diff);
-	}
-	if (parts.hour !== void 0) date.setUTCHours(parts.hour);
-	if (parts.minute !== void 0) date.setUTCMinutes(parts.minute);
-	if (parts.second !== void 0) date.setUTCSeconds(parts.second);
-	if (parts.millisecond !== void 0) date.setUTCMilliseconds(parts.millisecond);
-};
-const formatIsoOffset = (self) => {
-	const date = toDate(self);
-	return self._tag === "Utc" ? date.toISOString() : `${date.toISOString().slice(0, -1)}${zonedOffsetIso(self)}`;
-};
-const formatIsoZoned = (self) => self.zone._tag === "Offset" ? formatIsoOffset(self) : `${formatIsoOffset(self)}[${self.zone.id}]`;
 const Random$1 = Reference("effect/Random", { defaultValue: () => ({
 	nextIntUnsafe() {
 		return Math.floor(Math.random() * (Number.MAX_SAFE_INTEGER - Number.MIN_SAFE_INTEGER + 1)) + Number.MIN_SAFE_INTEGER;
@@ -211,452 +27,6 @@ const snapshotUnsafe = (context) => {
 const Random = Random$1;
 const randomWith = (f) => withFiber((fiber) => succeed(f(fiber.getRef(Random))));
 const nextInt = randomWith((r) => r.nextIntUnsafe());
-const makeUnsafe = makeUnsafe$1;
-const toEpochMillis = toEpochMillis$1;
-const TypeId$10 = "~effect/http/Cookies";
-const CookieTypeId = "~effect/http/Cookies/Cookie";
-const Proto$6 = {
-	[TypeId$10]: TypeId$10,
-	...BaseProto,
-	toJSON() {
-		return {
-			_id: "effect/Cookies",
-			cookies: this.cookies.map((cookie) => cookie.toJSON())
-		};
-	},
-	pipe() {
-		return pipeArguments(this, arguments);
-	}
-};
-const make$16 = (cookies) => {
-	const self = Object.create(Proto$6);
-	self.cookies = cookies;
-	return self;
-};
-const fromIterable = (cookies) => setAllCookie(empty$4, cookies);
-const fromSetCookie = (headers) => {
-	const arrayHeaders = typeof headers === "string" ? [headers] : headers;
-	const cookies = [];
-	for (const header of arrayHeaders) {
-		const cookie = parseSetCookie(header.trim());
-		if (cookie) cookies.push(cookie);
-	}
-	return fromIterable(cookies);
-};
-const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
-function parseSetCookie(header) {
-	const parts = header.split(";").map((_) => _.trim()).filter((_) => _ !== "");
-	if (parts.length === 0) return;
-	const firstEqual = parts[0].indexOf("=");
-	if (firstEqual === -1) return;
-	const name = parts[0].slice(0, firstEqual).replace(cookieWhitespaceRegExp, "");
-	if (!cookieNameRegExp.test(name)) return;
-	const valueEncoded = parts[0].slice(firstEqual + 1).replace(cookieWhitespaceRegExp, "");
-	const value = tryDecodeURIComponent(valueEncoded);
-	if (parts.length === 1) return Object.assign(Object.create(CookieProto), {
-		name,
-		value,
-		valueEncoded
-	});
-	const options = {};
-	for (let i = 1; i < parts.length; i++) {
-		const part = parts[i];
-		const equalIndex = part.indexOf("=");
-		const key = equalIndex === -1 ? part : part.slice(0, equalIndex).trim();
-		const value = equalIndex === -1 ? void 0 : part.slice(equalIndex + 1).trim();
-		switch (key.toLowerCase()) {
-			case "domain": {
-				if (value === void 0) break;
-				const domain = value.trim().replace(/^\./, "");
-				if (domain) options.domain = domain;
-				break;
-			}
-			case "expires": {
-				if (value === void 0) break;
-				const date = new Date(value);
-				if (!isNaN(date.getTime())) options.expires = date;
-				break;
-			}
-			case "max-age":
-				if (value === void 0 || !maxAgeRegExp.test(value)) break;
-				options.maxAge = seconds(parseInt(value, 10));
-				break;
-			case "path":
-				if (value === void 0) break;
-				if (value[0] === "/") options.path = value;
-				break;
-			case "priority":
-				if (value === void 0) break;
-				switch (value.toLowerCase()) {
-					case "low":
-						options.priority = "low";
-						break;
-					case "medium":
-						options.priority = "medium";
-						break;
-					case "high": options.priority = "high";
-				}
-				break;
-			case "httponly":
-				options.httpOnly = true;
-				break;
-			case "secure":
-				options.secure = true;
-				break;
-			case "partitioned":
-				options.partitioned = true;
-				break;
-			case "samesite":
-				if (value === void 0) break;
-				switch (value.toLowerCase()) {
-					case "lax":
-						options.sameSite = "lax";
-						break;
-					case "strict":
-						options.sameSite = "strict";
-						break;
-					case "none": options.sameSite = "none";
-				}
-		}
-	}
-	return Object.assign(Object.create(CookieProto), {
-		name,
-		value,
-		valueEncoded,
-		options: Object.keys(options).length > 0 ? options : void 0
-	});
-}
-const empty$4 = make$16([]);
-const cookieNameRegExp = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
-const cookieWhitespaceRegExp = /^[\t ]+|[\t ]+$/g;
-const maxAgeRegExp = /^-?[0-9]+$/;
-const CookieProto = {
-	[CookieTypeId]: CookieTypeId,
-	...BaseProto,
-	toJSON() {
-		return {
-			_id: "effect/Cookies/Cookie",
-			name: this.name,
-			value: this.value,
-			options: this.options
-		};
-	}
-};
-const setAllCookie = dual(2, (self, cookies) => {
-	const result = self.cookies.slice();
-	for (const cookie of cookies) {
-		const domain = cookieDomain(cookie);
-		const path = cookie.options?.path;
-		const index = result.findIndex((existing) => existing.name === cookie.name && existing.options?.path === path && cookieDomain(existing) === domain);
-		if (index !== -1) result.splice(index, 1);
-		result.push(cookie);
-	}
-	return make$16(result);
-});
-const tryDecodeURIComponent = (str) => {
-	try {
-		return decodeURIComponent(str);
-	} catch (_) {
-		return str;
-	}
-};
-const TypeId$9 = Symbol.for("~effect/http/Headers");
-const Proto$5 = Object.defineProperties(Object.create(null), {
-	[TypeId$9]: { value: TypeId$9 },
-	[symbolRedactable]: { value(context) {
-		return redact$1(this, get$3(context, CurrentRedactedNames$1));
-	} },
-	toJSON: { value() {
-		return redact$2(this);
-	} },
-	[symbol$1]: { value(that) {
-		return Equivalence$1(this, that);
-	} },
-	[symbol]: { value() {
-		return structure(this);
-	} },
-	toString: { value: BaseProto.toString },
-	[NodeInspectSymbol]: { value: BaseProto[NodeInspectSymbol] }
-});
-const make$15 = (input) => Object.assign(Object.create(Proto$5), input);
-const Equivalence$1 = makeEquivalence(strictEqual());
-const empty$3 = Object.create(Proto$5);
-const fromInput$1 = (input) => {
-	if (input === void 0) return empty$3;
-	else if (Symbol.iterator in input) {
-		const out = Object.create(Proto$5);
-		for (const [k, v] of input) {
-			const key = k.toLowerCase();
-			out[key] = key in out ? `${out[key]}, ${v}` : v;
-		}
-		return out;
-	}
-	const out = Object.create(Proto$5);
-	for (const [k, v] of Object.entries(input)) if (Array.isArray(v)) out[k.toLowerCase()] = v.join(", ");
-	else if (v !== void 0) out[k.toLowerCase()] = v;
-	return out;
-};
-const fromRecordUnsafe = (input) => Object.setPrototypeOf(input, Proto$5);
-const get$2 = dual(2, (self, key) => fromUndefinedOr(self[key.toLowerCase()]));
-const set = dual(3, (self, key, value) => {
-	const out = make$15(self);
-	out[key.toLowerCase()] = value;
-	return out;
-});
-const setAll$1 = dual(2, (self, headers) => make$15({
-	...self,
-	...fromInput$1(headers)
-}));
-const merge = dual(2, (self, headers) => {
-	const out = make$15(self);
-	Object.assign(out, headers);
-	return out;
-});
-const remove = dual(2, (self, key) => {
-	const out = make$15(self);
-	delete out[key.toLowerCase()];
-	return out;
-});
-const redact$1 = dual(2, (self, key) => {
-	const out = { ...self };
-	const modify = (key) => {
-		if (typeof key === "string") {
-			const k = key.toLowerCase();
-			if (k in self) out[k] = make$17(self[k]);
-		} else for (const name in self) if (name.search(key) !== -1) out[name] = make$17(self[name]);
-	};
-	if (Array.isArray(key)) for (let i = 0; i < key.length; i++) modify(key[i]);
-	else modify(key);
-	return out;
-});
-const isRedactedName$1 = (name, patterns) => {
-	for (let i = 0; i < patterns.length; i++) {
-		const pattern = patterns[i];
-		if (typeof pattern === "string" ? equalsIgnoreCase(pattern, name) : name.search(pattern) !== -1) return true;
-	}
-	return false;
-};
-const equalsIgnoreCase = (a, b) => {
-	const length = Math.min(a.length, b.length);
-	for (let i = 0; i < length; i++) {
-		const x = a.charCodeAt(i);
-		const y = b.charCodeAt(i);
-		if (x !== y) {
-			if ((x | y) > 127) return a.toLowerCase() === b.toLowerCase();
-			const lower = x | 32;
-			if (lower !== (y | 32) || lower < 97 || lower > 122) return false;
-		}
-	}
-	return a.length === b.length;
-};
-const CurrentRedactedNames$1 = Reference("effect/Headers/CurrentRedactedNames", { defaultValue: () => [
-	"authorization",
-	"cookie",
-	"set-cookie",
-	"x-api-key"
-] });
-const HeaderParseErrorTypeId = "~effect/http/Headers/HeaderParseError";
-var HeaderParseErrorReason = class extends Error$1 {};
-var HeaderParseError = class HeaderParseError extends TaggedError("HeaderParseError") {
-	static fromReason(reason, input) {
-		return new HeaderParseError({ reason: new HeaderParseErrorReason({
-			_tag: reason,
-			input
-		}) });
-	}
-	[HeaderParseErrorTypeId] = HeaderParseErrorTypeId;
-	get message() {
-		return `${this.reason._tag}: ${JSON.stringify(this.reason.input)}`;
-	}
-};
-const monthNames = [
-	"jan",
-	"feb",
-	"mar",
-	"apr",
-	"may",
-	"jun",
-	"jul",
-	"aug",
-	"sep",
-	"oct",
-	"nov",
-	"dec"
-];
-const httpDateFormats = [
-	/^(?:mon|tue|wed|thu|fri|sat|sun), (?<day>\d{2}) (?<month>[a-z]{3}) (?<year>\d{4}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
-	/^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday), (?<day>\d{2})-(?<month>[a-z]{3})-(?<year>\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) gmt$/i,
-	/^(?:mon|tue|wed|thu|fri|sat|sun) (?<month>[a-z]{3}) (?<day> \d|\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) (?<year>\d{4})$/i
-];
-const httpDateToMillis = (input) => {
-	for (const format of httpDateFormats) {
-		const groups = format.exec(input)?.groups;
-		if (groups === void 0) continue;
-		const month = monthNames.indexOf(groups.month.toLowerCase());
-		const hour = Number(groups.hour);
-		const minute = Number(groups.minute);
-		const second = Number(groups.second);
-		if (month === -1 || hour > 23 || minute > 59 || second > 60) return;
-		let year = Number(groups.year);
-		if (groups.year.length === 2) year += year < 70 ? 2e3 : 1900;
-		const day = Number(groups.day);
-		const date = new Date(0);
-		date.setUTCFullYear(year, month, day);
-		if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return;
-		return date.getTime() + ((hour * 60 + minute) * 60 + second) * 1e3;
-	}
-};
-const retryAfterDateTime = (dateTime) => ({
-	_tag: "DateTime",
-	dateTime
-});
-const wholeSeconds = /^\d+$/;
-const nanosPerSecond = BigInt(1e9);
-const parseRetryAfter$1 = (input) => {
-	const trimmed = input.trim();
-	if (wholeSeconds.test(trimmed)) {
-		const seconds$1 = Number(trimmed);
-		const duration = Number.isSafeInteger(seconds$1 * 1e3) ? seconds(seconds$1) : nanos(BigInt(trimmed) * nanosPerSecond);
-		return succeed$1({
-			_tag: "Duration",
-			duration
-		});
-	}
-	const millis = httpDateToMillis(trimmed);
-	return millis === void 0 ? fail(HeaderParseError.fromReason("InvalidRetryAfter", input)) : succeed$1(retryAfterDateTime(makeUnsafe(millis)));
-};
-const retryAfterDelay$2 = (self, now) => self._tag === "Duration" ? self.duration : millis(Math.max(0, toEpochMillis(self.dateTime) - now));
-const unwrap$2 = (value$2) => typeof value$2 === "string" ? value$2 : value(value$2);
-const stripSearchAndHash = (url) => {
-	const queryIndex = url.indexOf("?");
-	const hashIndex = url.indexOf("#");
-	if (queryIndex === -1) return hashIndex === -1 ? url : url.slice(0, hashIndex);
-	if (hashIndex === -1) return url.slice(0, queryIndex);
-	return url.slice(0, Math.min(queryIndex, hashIndex));
-};
-const bodyDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
-const fromBody = (bytes) => new URLSearchParams(bodyDecoder.decode(bytes).replace(/^\?/, "%3F"));
-const TypeId$8 = "~effect/http/UrlParams";
-const isUrlParams = (u) => hasProperty(u, TypeId$8);
-const Proto$4 = {
-	...PipeInspectableProto,
-	[TypeId$8]: TypeId$8,
-	[Symbol.iterator]() {
-		return this.params[Symbol.iterator]();
-	},
-	[symbolRedactable](context) {
-		return {
-			_id: "UrlParams",
-			params: Object.fromEntries(redact(this, get$3(context, CurrentRedactedNames)))
-		};
-	},
-	toJSON() {
-		return redact$2(this);
-	},
-	[symbol$1](that) {
-		return Equivalence(this, that);
-	},
-	[symbol]() {
-		return array(this.params.flat());
-	}
-};
-const make$14 = (params) => {
-	const self = Object.create(Proto$4);
-	self.params = params;
-	return self;
-};
-const fromInput = (input) => {
-	if (isUrlParams(input)) return input;
-	const parsed = fromInputNested(input);
-	const out = [];
-	for (let i = 0; i < parsed.length; i++) if (Array.isArray(parsed[i][0])) {
-		const [keys, value] = parsed[i];
-		out.push([`${keys[0]}[${keys.slice(1).join("][")}]`, value]);
-	} else out.push(parsed[i]);
-	return make$14(out);
-};
-const fromInputNested = (input) => {
-	const entries = typeof input[Symbol.iterator] === "function" ? fromIterable$1(input) : Object.entries(input);
-	const out = [];
-	for (const [key, value] of entries) if (Array.isArray(value)) {
-		for (let i = 0; i < value.length; i++) if (value[i] !== void 0) out.push([key, coerce(value[i])]);
-	} else if (value !== null && typeof value === "object" && !isRedacted(value)) {
-		const nested = fromInputNested(value);
-		for (const [k, v] of nested) out.push([[key, ...typeof k === "string" ? [k] : k], v]);
-	} else if (value !== void 0) out.push([key, coerce(value)]);
-	return out;
-};
-const coerce = (value) => isRedacted(value) ? value : String(value);
-const Equivalence = make$20((a, b) => arrayEquivalence(a.params, b.params));
-const arrayEquivalence = makeEquivalence$1(makeEquivalence$2([strictEqual(), asEquivalence()]));
-const empty$2 = make$14([]);
-const setAll = dual(2, (self, input) => {
-	const params = fromInput(input).params.slice();
-	const keys = new Set();
-	for (let i = 0; i < params.length; i++) keys.add(params[i][0]);
-	for (let i = 0; i < self.params.length; i++) {
-		if (keys.has(self.params[i][0])) continue;
-		params.push(self.params[i]);
-	}
-	return make$14(params);
-});
-const redact = dual(2, (self, key) => {
-	const patterns = Array.isArray(key) ? key : [key];
-	return self.params.map(([name, value]) => [name, typeof value === "string" && isRedactedName(name, patterns) ? make$17(value) : value]);
-});
-const isRedactedName = isRedactedName$1;
-const redactUrl = (url, redactedNames = currentRedactedNames()) => {
-	if (url.includes("@")) url = redactUserinfo(url);
-	const queryStart = url.indexOf("?");
-	if (queryStart === -1 || redactedNames.length === 0) return url;
-	const hashStart = url.indexOf("#");
-	if (hashStart !== -1 && hashStart < queryStart) return url;
-	const queryEnd = hashStart === -1 ? url.length : hashStart;
-	return url.slice(0, queryStart + 1) + redactQuery(url.slice(queryStart + 1, queryEnd), redactedNames) + url.slice(queryEnd);
-};
-const authorityStart = /^(?:(https?|ftp|wss?):[/\\]*|[a-z][a-z\d+.-]*:\/\/|[/\\]{2,})/i;
-const specialAuthorityEnd = /[/\\?#]/;
-const authorityEnd = /[/?#]/;
-const redactUserinfo = (url) => {
-	let normalized = "";
-	const offsets = [];
-	for (let i = 0; i < url.length; i++) {
-		const code = url.charCodeAt(i);
-		if (code === 9 || code === 10 || code === 13 || normalized === "" && code <= 32) continue;
-		normalized += url[i];
-		offsets.push(i);
-	}
-	const authority = authorityStart.exec(normalized);
-	if (authority === null) return url;
-	const start = authority[0].length;
-	const special = authority[1] !== void 0 || !authority[0].includes(":");
-	const rest = normalized.slice(start);
-	const end = rest.search(special ? specialAuthorityEnd : authorityEnd);
-	const userinfoEnd = (end === -1 ? rest : rest.slice(0, end)).lastIndexOf("@");
-	return userinfoEnd === -1 ? url : url.slice(0, offsets[start]) + "REDACTED:REDACTED" + url.slice(offsets[start + userinfoEnd]);
-};
-const redactQuery = (query, redactedNames) => query.split("&").map((part) => {
-	const index = part.indexOf("=");
-	return index !== -1 && isRedactedName(decodeQueryKey(part.slice(0, index)), redactedNames) ? part.slice(0, index + 1) + "REDACTED" : part;
-}).join("&");
-const decodeQueryKey = (key) => {
-	if (!key.includes("%") && !key.includes("+")) return key;
-	try {
-		return decodeURIComponent(key.replace(/\+/g, " "));
-	} catch {
-		return key;
-	}
-};
-const currentRedactedNames = () => get$3(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$5(), CurrentRedactedNames);
-const CurrentRedactedNames = Reference("effect/http/UrlParams/CurrentRedactedNames", { defaultValue: () => [
-	"X-Amz-Signature",
-	"X-Amz-Credential",
-	"X-Amz-Security-Token",
-	"AWSAccessKeyId",
-	"Signature",
-	"sig",
-	"X-Goog-Signature"
-] });
 function nominal() {
 	return Object.assign((input) => input, {
 		option: (input) => some(input),
@@ -664,7 +34,7 @@ function nominal() {
 		is: (_) => true
 	});
 }
-const TypeId$7 = "~effect/RcRef";
+const TypeId$1 = "~effect/RcRef";
 const stateEmpty = { _tag: "Empty" };
 const stateClosed = { _tag: "Closed" };
 const variance = {
@@ -672,7 +42,7 @@ const variance = {
 	_E: identity
 };
 var RcRefImpl = class {
-	[TypeId$7] = variance;
+	[TypeId$1] = variance;
 	pipe() {
 		return pipeArguments(this, arguments);
 	}
@@ -688,7 +58,7 @@ var RcRefImpl = class {
 		this.idleTimeToLive = idleTimeToLive;
 	}
 };
-const make$13 = (options) => withFiber((fiber) => {
+const make$10 = (options) => withFiber((fiber) => {
 	const context = fiber.context;
 	const scope = get$3(context, Scope);
 	const ref = new RcRefImpl(options.acquire, context, scope, options.idleTimeToLive !== void 0 ? fromInputUnsafe(options.idleTimeToLive) : void 0);
@@ -725,7 +95,7 @@ const getState = (self, restore) => {
 				acquired: void 0
 			};
 			self.state = acquiring;
-			const scope = makeUnsafe$2();
+			const scope = makeUnsafe();
 			const acquire = provideContext(self.acquire, add(self.context, Scope, scope)).pipe(flatMap((value) => {
 				if (self.state !== acquiring) return interrupt;
 				const state = {
@@ -782,10 +152,10 @@ const release = (self, state) => {
 	})), runForkWith(self.context), runIn(self.scope));
 	return void_$1;
 };
-const make$12 = make$13;
+const make$9 = make$10;
 const get = get$1;
 const CurrentLoggers = CurrentLoggers$1;
-const make$11 = loggerMake;
+const make$8 = loggerMake;
 const layer$7 = (loggers, options) => effect(CurrentLoggers, withFiber$1(fnUntraced(function* (fiber) {
 	const currentLoggers = new Set(options?.mergeWithExisting === true ? fiber.getRef(CurrentLoggers$1) : []);
 	for (const logger of loggers) currentLoggers.add(isEffect(logger) ? yield* logger : logger);
@@ -793,841 +163,6 @@ const layer$7 = (loggers, options) => effect(CurrentLoggers, withFiber$1(fnUntra
 })));
 let currentVersion = "4.2.2";
 const getCurrentVersion = () => currentVersion;
-const runMain = makeRunMain(({ fiber, teardown }) => {
-	let receivedSignal = false;
-	fiber.addObserver((exit) => {
-		process.removeListener("SIGINT", onSigint);
-		process.removeListener("SIGTERM", onSigint);
-		teardown(exit, (code) => {
-			if (receivedSignal || code !== 0) process.exit(code);
-		});
-	});
-	function onSigint() {
-		receivedSignal = true;
-		fiber.interruptUnsafe(fiber.id);
-	}
-	process.on("SIGINT", onSigint);
-	process.on("SIGTERM", onSigint);
-});
-const TypeId$6 = "~effect/http/HttpBody";
-var Proto$3 = class {
-	[TypeId$6];
-	constructor() {
-		this[TypeId$6] = TypeId$6;
-	}
-	[NodeInspectSymbol]() {
-		return this.toJSON();
-	}
-	toString() {
-		return format(this, { ignoreToString: true });
-	}
-};
-var Empty = class extends Proto$3 {
-	_tag = "Empty";
-	toJSON() {
-		return {
-			_id: "effect/HttpBody",
-			_tag: "Empty"
-		};
-	}
-};
-const empty$1 = new Empty();
-var Uint8Array$1 = class extends Proto$3 {
-	_tag = "Uint8Array";
-	contentType;
-	contentLength;
-	text;
-	_body;
-	constructor(body, contentType, contentLength, text) {
-		super();
-		this._body = body;
-		this.text = text;
-		this.contentType = contentType;
-		this.contentLength = contentLength;
-	}
-	get body() {
-		return this._body ??= encodeText(this.text);
-	}
-	toJSON() {
-		return {
-			_id: "effect/HttpBody",
-			_tag: "Uint8Array",
-			body: this.contentType.startsWith("text/") || this.contentType.endsWith("json") ? new TextDecoder().decode(this.body) : `Uint8Array(${this.body.length})`,
-			contentType: this.contentType,
-			contentLength: this.contentLength
-		};
-	}
-};
-const uint8Array = (body, contentType) => new Uint8Array$1(body, contentType ?? "application/octet-stream", body.length);
-const encoder = new TextEncoder();
-const buffer = globalThis.Buffer;
-const encodeText = buffer !== void 0 ? (body) => buffer.from(body, "utf8") : (body) => encoder.encode(body);
-const text = (body, contentType) => {
-	if (typeof body !== "string") body = body === void 0 ? "" : String(body);
-	if (buffer !== void 0) return new Uint8Array$1(void 0, contentType ?? "text/plain", buffer.byteLength(body, "utf8"), body);
-	const bytes = encoder.encode(body);
-	return new Uint8Array$1(bytes, contentType ?? "text/plain", bytes.length, body);
-};
-const jsonUnsafe = (body, contentType) => text(JSON.stringify(body), contentType ?? "application/json");
-var Stream = class extends Proto$3 {
-	_tag = "Stream";
-	stream;
-	contentType;
-	contentLength;
-	constructor(stream, contentType, contentLength) {
-		super();
-		this.stream = stream;
-		this.contentType = contentType;
-		this.contentLength = contentLength;
-	}
-	toJSON() {
-		return {
-			_id: "effect/HttpBody",
-			_tag: "Stream",
-			contentType: this.contentType,
-			contentLength: this.contentLength
-		};
-	}
-};
-const stream = (body, contentType, contentLength) => new Stream(body, contentType ?? "application/octet-stream", contentLength);
-const CurrentClientPath = Reference("effect/http/internal/clientPath/CurrentClientPath", { defaultValue: () => void 0 });
-const currentClientPath = () => get$3(globalThis["~effect/Fiber/currentFiber"]?.context ?? empty$5(), CurrentClientPath);
-const redactClientPath = (url, path) => {
-	if (path.redacted === void 0) return url;
-	const head = stripSearchAndHash(url);
-	const origin = /^[a-z][a-z\d+.-]*:\/\/[^/]*/i.exec(head)?.[0] ?? "";
-	const pathname = head.slice(origin.length);
-	if (pathname === path.redacted) return url;
-	const tail = url.slice(head.length);
-	return origin + (pathname === path.sent ? path.redacted : "/REDACTED") + tail;
-};
-const urlTemplate = (url, path) => path?.template !== void 0 && stripSearchAndHash(url).endsWith(path.path) ? path.template : void 0;
-const TypeId$5 = "~effect/http/HttpClientError";
-const isHttpClientError = (u) => hasProperty(u, TypeId$5);
-var HttpClientError = class extends TaggedError("HttpClientError") {
-	constructor(props) {
-		if ("cause" in props.reason) super({
-			...props,
-			cause: props.reason.cause
-		});
-		else super(props);
-	}
-	[TypeId$5] = TypeId$5;
-	get request() {
-		return this.reason.request;
-	}
-	get response() {
-		return "response" in this.reason ? this.reason.response : void 0;
-	}
-	get message() {
-		return this.reason.message;
-	}
-	toJSON() {
-		const json = super.toJSON();
-		if (this.reason._tag === "InvalidUrlError") delete json.cause;
-		return json;
-	}
-};
-const formatReason = (tag) => tag.endsWith("Error") ? tag.slice(0, -5) : tag;
-const formatMessage = (reason, description, info) => description ? `${reason}: ${description} (${info})` : `${reason} error (${info})`;
-const responseRedactedNames = new WeakMap();
-const responseRedactedPaths = new WeakMap();
-const redactedUrls = new WeakMap();
-const addRedactedNames = (reason, names, paths) => {
-	let url = redactedUrls.get(reason);
-	if (url === void 0) return;
-	if (names !== void 0) url = redactUrl(url, names);
-	for (const path of paths ?? []) url = redactClientPath(url, path);
-	redactedUrls.set(reason, url);
-};
-const addResponseRedactedNames = (response, names, path) => {
-	const existing = responseRedactedNames.get(response);
-	responseRedactedNames.set(response, existing === void 0 ? names : [...existing, ...names]);
-	if (path?.redacted !== void 0) responseRedactedPaths.set(response, [...responseRedactedPaths.get(response) ?? [], path]);
-};
-const addFailureRedactedNames = (cause, names, path) => {
-	for (const reason of cause.reasons) if (isFailReason(reason) && isHttpClientError(reason.error)) addRedactedNames(reason.error.reason, names, path && [path]);
-};
-const ReasonError = (tag) => {
-	class Base extends TaggedError(tag) {
-		constructor(props) {
-			super(props);
-			const url = redactUrl(props.request.url);
-			const path = currentClientPath();
-			redactedUrls.set(this, path === void 0 ? url : redactClientPath(url, path));
-			if (props.response !== void 0) addRedactedNames(this, responseRedactedNames.get(props.response), responseRedactedPaths.get(props.response));
-		}
-	}
-	return Base;
-};
-const redactedUrl = (reason) => redactUrl(redactedUrls.get(reason) ?? reason.request.url);
-const formatMethodAndUrl = (reason) => `${reason.request.method} ${redactedUrl(reason)}`;
-const reasonToJSON = (reason, json) => ({
-	...json,
-	request: {
-		_id: "HttpClientRequest",
-		method: reason.request.method,
-		url: redactedUrl(reason)
-	},
-	..."response" in reason ? { response: {
-		_id: "HttpClientResponse",
-		status: reason.response.status
-	} } : void 0
-});
-var TransportError = class extends ReasonError("TransportError") {
-	get methodAndUrl() {
-		return formatMethodAndUrl(this);
-	}
-	get message() {
-		return formatMessage(formatReason(this._tag), this.description, this.methodAndUrl);
-	}
-	toJSON() {
-		return reasonToJSON(this, super.toJSON());
-	}
-};
-var EncodeError = class extends ReasonError("EncodeError") {
-	get methodAndUrl() {
-		return formatMethodAndUrl(this);
-	}
-	get message() {
-		return formatMessage(formatReason(this._tag), this.description, this.methodAndUrl);
-	}
-	toJSON() {
-		return reasonToJSON(this, super.toJSON());
-	}
-};
-var InvalidUrlError = class extends ReasonError("InvalidUrlError") {
-	get methodAndUrl() {
-		return formatMethodAndUrl(this);
-	}
-	get message() {
-		return formatMessage(formatReason(this._tag), this.description, this.methodAndUrl);
-	}
-	toJSON() {
-		const { cause: _, ...rest } = reasonToJSON(this, super.toJSON());
-		return rest;
-	}
-};
-var StatusCodeError = class extends ReasonError("StatusCodeError") {
-	get methodAndUrl() {
-		return formatMethodAndUrl(this);
-	}
-	get message() {
-		const info = `${this.response.status} ${this.methodAndUrl}`;
-		return formatMessage(formatReason(this._tag), this.description, info);
-	}
-	toJSON() {
-		return reasonToJSON(this, super.toJSON());
-	}
-};
-var DecodeError = class extends ReasonError("DecodeError") {
-	get methodAndUrl() {
-		return formatMethodAndUrl(this);
-	}
-	get message() {
-		const info = `${this.response.status} ${this.methodAndUrl}`;
-		return formatMessage(formatReason(this._tag), this.description, info);
-	}
-	toJSON() {
-		return reasonToJSON(this, super.toJSON());
-	}
-};
-var EmptyBodyError = class extends ReasonError("EmptyBodyError") {
-	get methodAndUrl() {
-		return formatMethodAndUrl(this);
-	}
-	get message() {
-		const info = `${this.response.status} ${this.methodAndUrl}`;
-		return formatMessage(formatReason(this._tag), this.description, info);
-	}
-	toJSON() {
-		return reasonToJSON(this, super.toJSON());
-	}
-};
-const allShort = [
-	["GET", "get"],
-	["POST", "post"],
-	["PUT", "put"],
-	["DELETE", "del"],
-	["PATCH", "patch"],
-	["HEAD", "head"],
-	["OPTIONS", "options"],
-	["TRACE", "trace"],
-	["QUERY", "query"]
-];
-const compressionTransformWeb = (format) => (stream) => stream.pipeThrough(new CompressionStream(format));
-const singleChunkStream = (data) => new ReadableStream({ start(controller) {
-	controller.enqueue(data);
-	controller.close();
-} });
-const compressBody$1 = (body, algorithm, options) => {
-	if (body._tag !== "Uint8Array" && body._tag !== "Stream") return succeed(body);
-	if (body.contentLength !== void 0 && body.contentLength < (options?.minSize ?? 1024)) return succeed(body);
-	if (body._tag === "Uint8Array") return map(promise(() => new globalThis.Response(compressionTransformWeb(algorithm)(singleChunkStream(body.body))).arrayBuffer()), (buffer) => uint8Array(new Uint8Array(buffer), body.contentType));
-	return succeed(stream(fromReadableStream({
-		evaluate: () => compressionTransformWeb(algorithm)(toReadableStream(body.stream)),
-		onError: identity
-	}), body.contentType));
-};
-const updateHeaders = (headers, body) => {
-	if (body._tag === "Empty" || body._tag === "FormData") return remove(remove(headers, "content-type"), "content-length");
-	headers = body.contentType === void 0 ? remove(headers, "content-type") : set(headers, "content-type", body.contentType);
-	return updateContentLength(headers, body);
-};
-const updateContentLength = (headers, body) => {
-	const contentLength = body._tag === "Empty" || body._tag === "FormData" ? void 0 : body.contentLength;
-	return contentLength === void 0 ? remove(headers, "content-length") : set(headers, "content-length", contentLength.toString());
-};
-var UrlError = class extends TaggedError("UrlError") {};
-const make$10 = (url, params, hash) => try_({
-	try: () => {
-		const urlInstance = new URL(url, baseUrl());
-		for (let i = 0; i < params.params.length; i++) {
-			const [key, value] = params.params[i];
-			if (value !== void 0) urlInstance.searchParams.append(key, unwrap$2(value));
-		}
-		if (hash !== void 0) urlInstance.hash = hash;
-		return urlInstance;
-	},
-	catch: (cause) => new UrlError({ cause })
-});
-const baseUrl = () => {
-	if ("location" in globalThis && globalThis.location !== void 0 && globalThis.location.origin !== void 0 && globalThis.location.pathname !== void 0) {
-		const base = location.origin + location.pathname;
-		try {
-			return new URL(base).href;
-		} catch {
-			return;
-		}
-	}
-};
-const TypeId$4 = "~effect/http/HttpClientRequest";
-const isHttpClientRequest = (u) => hasProperty(u, TypeId$4);
-const Proto$2 = {
-	[TypeId$4]: TypeId$4,
-	...BaseProto,
-	toJSON() {
-		return {
-			_id: "HttpClientRequest",
-			method: this.method,
-			url: redactUrl(this.url),
-			urlParams: this.urlParams,
-			hash: this.hash,
-			headers: redact$2(this.headers),
-			body: this.body.toJSON()
-		};
-	},
-	pipe() {
-		return pipeArguments(this, arguments);
-	}
-};
-function makeWith$3(method, url, urlParams, hash, headers, body) {
-	const self = Object.create(Proto$2);
-	self.method = method;
-	self.url = url;
-	self.urlParams = urlParams;
-	self.hash = hash;
-	self.headers = headers;
-	self.body = body;
-	return self;
-}
-const empty = makeWith$3("GET", "", empty$2, none(), empty$3, empty$1);
-const make$9 = (method) => (url, options) => modify(empty, {
-	method,
-	url,
-	...options ?? void 0
-});
-const post = make$9("POST");
-const modify = dual(2, (self, options) => {
-	let result = self;
-	if (options.method) result = setMethod(result, options.method);
-	if (options.url) result = setUrl(result, options.url);
-	if (options.headers) result = setHeaders(result, options.headers);
-	if (options.urlParams) result = setUrlParams(result, options.urlParams);
-	if (options.hash) result = setHash(result, options.hash);
-	if (options.body) result = setBody(result, options.body);
-	if (options.accept) result = accept(result, options.accept);
-	if (options.acceptJson) result = acceptJson(result);
-	return result;
-});
-const setMethod = dual(2, (self, method) => makeWith$3(method, self.url, self.urlParams, self.hash, self.headers, self.body));
-const setHeader = dual(3, (self, key, value) => makeWith$3(self.method, self.url, self.urlParams, self.hash, set(self.headers, key, value), self.body));
-const setHeaders = dual(2, (self, input) => makeWith$3(self.method, self.url, self.urlParams, self.hash, setAll$1(self.headers, input), self.body));
-const accept = dual(2, (self, mediaType) => setHeader(self, "Accept", mediaType));
-const acceptJson = accept("application/json");
-const setUrl = dual(2, (self, url) => {
-	if (typeof url === "string") return makeWith$3(self.method, url, self.urlParams, self.hash, self.headers, self.body);
-	const clone = new URL(url.toString());
-	const urlParams = fromInput(clone.searchParams);
-	const hash = fromNullishOr(clone.hash === "" ? void 0 : clone.hash.slice(1));
-	clone.search = "";
-	clone.hash = "";
-	return makeWith$3(self.method, clone.toString(), urlParams, hash, self.headers, self.body);
-});
-const setUrlParams = dual(2, (self, input) => makeWith$3(self.method, self.url, setAll(self.urlParams, input), self.hash, self.headers, self.body));
-const setHash = dual(2, (self, hash) => makeWith$3(self.method, self.url, self.urlParams, some(hash), self.headers, self.body));
-const setBody = dual(2, (self, body) => {
-	return makeWith$3(self.method, self.url, self.urlParams, self.hash, updateHeaders(self.headers, body), body);
-});
-const compressBody = dual((args) => isHttpClientRequest(args[0]), (self, algorithm, options) => {
-	if (self.headers["content-encoding"] !== void 0) return succeed(self);
-	return map(compressBody$1(self.body, algorithm, options), (body) => body === self.body ? self : makeWith$3(self.method, self.url, self.urlParams, self.hash, set(updateContentLength(self.headers, body), "content-encoding", algorithm), body));
-});
-function toUrl(self) {
-	const r = make$10(self.url, self.urlParams, getOrUndefined(self.hash));
-	if (isSuccess$1(r)) return some(r.success);
-	return none();
-}
-const TypeId$3 = "~effect/http/HttpIncomingMessage";
-const inspect = (self, that) => {
-	return {
-		...that,
-		headers: redact$2(self.headers),
-		remoteAddress: self.remoteAddress
-	};
-};
-const WebSourceSymbol = "~effect/http/HttpClientResponse/WebSource";
-const getWebSource = (self) => self[WebSourceSymbol]?.();
-const TypeId$2 = "~effect/http/HttpClientResponse";
-const fromWeb = (request, source) => new WebHttpClientResponse(request, source);
-const filterStatusOk$1 = (self) => self.status >= 200 && self.status < 300 ? succeed(self) : fail$1(new HttpClientError({ reason: new StatusCodeError({
-	response: self,
-	request: self.request,
-	description: "non 2xx status code"
-}) }));
-var WebHttpClientResponse = class extends Class {
-	[TypeId$3];
-	[TypeId$2];
-	request;
-	source;
-	constructor(request, source) {
-		super();
-		this.request = request;
-		this.source = source;
-		this[TypeId$3] = TypeId$3;
-		this[TypeId$2] = TypeId$2;
-	}
-	toJSON() {
-		return inspect(this, {
-			_id: "HttpClientResponse",
-			request: this.request.toJSON(),
-			status: this.status
-		});
-	}
-	get status() {
-		return this.source.status;
-	}
-	get url() {
-		if (this.source.url) return this.source.url.split("#")[0];
-		const url = toUrl(this.request);
-		if (isNone(url)) return "";
-		url.value.hash = "";
-		return url.value.href;
-	}
-	cachedHeaders;
-	get headers() {
-		return this.cachedHeaders ??= fromInput$1(this.source.headers);
-	}
-	cachedCookies;
-	get cookies() {
-		if (this.cachedCookies) return this.cachedCookies;
-		return this.cachedCookies = fromSetCookie(this.source.headers.getSetCookie?.() ?? []);
-	}
-	get remoteAddress() {
-		return none();
-	}
-	[WebSourceSymbol]() {
-		return this.source;
-	}
-	get stream() {
-		return this.source.body ? fromReadableStream({
-			evaluate: () => this.source.body,
-			onError: (cause) => new HttpClientError({ reason: new DecodeError({
-				request: this.request,
-				response: this,
-				cause
-			}) })
-		}) : fail$5(new HttpClientError({ reason: new EmptyBodyError({
-			request: this.request,
-			response: this,
-			description: "can not create stream from empty body"
-		}) }));
-	}
-	get json() {
-		return flatMap(this.text, (text) => try_$1({
-			try: () => text === "" ? null : JSON.parse(text),
-			catch: (cause) => new HttpClientError({ reason: new DecodeError({
-				request: this.request,
-				response: this,
-				cause
-			}) })
-		}));
-	}
-	textBody;
-	get text() {
-		return this.textBody ??= map(this.arrayBuffer, (_) => new TextDecoder().decode(_));
-	}
-	get urlParamsBody() {
-		return flatMap(this.arrayBuffer, (bytes) => try_$1({
-			try: () => fromInput(fromBody(bytes)),
-			catch: (cause) => new HttpClientError({ reason: new DecodeError({
-				request: this.request,
-				response: this,
-				cause
-			}) })
-		}));
-	}
-	formDataBody;
-	get formData() {
-		return this.formDataBody ??= tryPromise({
-			try: () => this.source.formData(),
-			catch: (cause) => new HttpClientError({ reason: new DecodeError({
-				request: this.request,
-				response: this,
-				cause
-			}) })
-		}).pipe(cached, runSync);
-	}
-	arrayBufferBody;
-	get arrayBuffer() {
-		if (this.arrayBufferBody) return this.arrayBufferBody;
-		this.arrayBufferBody = tryPromise({
-			try: () => this.source.arrayBuffer(),
-			catch: (cause) => new HttpClientError({ reason: new DecodeError({
-				request: this.request,
-				response: this,
-				cause
-			}) })
-		}).pipe(cached, runSync);
-		return this.arrayBufferBody;
-	}
-	get upgrade() {
-		return fail$1(new HttpClientError({ reason: new StatusCodeError({
-			request: this.request,
-			response: this,
-			description: "fetch cannot hand over the connection of an HTTP upgrade"
-		}) }));
-	}
-	pipe() {
-		return pipeArguments(this, arguments);
-	}
-};
-const toHeaders = (span) => {
-	const propagated = filterDisablePropagation(span);
-	if (isNone(propagated)) return empty$3;
-	const { sampled, spanId, traceId } = propagated.value;
-	const parent = propagated.value._tag === "Span" ? getOrUndefined(propagated.value.parent) : void 0;
-	return fromRecordUnsafe({
-		b3: `${traceId}-${spanId}-${sampled ? "1" : "0"}${parent === void 0 ? "" : `-${parent.spanId}`}`,
-		traceparent: `00-${traceId.padStart(32, "0")}-${spanId}-${sampled ? "01" : "00"}`
-	});
-};
-const w3cTraceId = /^[0-9a-f]{32}$/;
-const w3cSpanId = /^[0-9a-f]{16}$/;
-const w3cTraceFlags = /^[0-9a-f]{2}$/;
-const w3c = (headers) => {
-	if (!headers["traceparent"]) return none();
-	const parts = headers["traceparent"].split("-");
-	if (parts.length !== 4) return none();
-	const [version, traceId, spanId, flags] = parts;
-	switch (version) {
-		case "00":
-			if (w3cTraceId.test(traceId) === false || w3cSpanId.test(spanId) === false || w3cTraceFlags.test(flags) === false || traceId === "00000000000000000000000000000000" || spanId === "0000000000000000") return none();
-			return some(externalSpan({
-				traceId,
-				spanId,
-				sampled: (parseInt(flags, 16) & 1) === 1
-			}));
-		default: return none();
-	}
-};
-const defaultPorts = {
-	"http:": 80,
-	"https:": 443,
-	"ws:": 80,
-	"wss:": 443
-};
-const addUrlAttributes = (span, url, redactedNames, path) => {
-	const redactPath = (url) => path === void 0 ? url : redactClientPath(url, path);
-	const query = redactUrl(url.search, redactedNames).slice(1);
-	span.attribute("url.full", redactPath(redactUrl(url.href, redactedNames)));
-	span.attribute("url.path", redactPath(url.pathname));
-	if (query !== "") span.attribute("url.query", query);
-	span.attribute("url.scheme", url.protocol.slice(0, -1));
-	if (url.hostname !== "") {
-		span.attribute("server.address", url.hostname.startsWith("[") ? url.hostname.slice(1, -1) : url.hostname);
-		const port = url.port === "" ? defaultPorts[url.protocol] : Number(url.port);
-		if (port !== void 0) span.attribute("server.port", port);
-	}
-};
-const redactedNames = (urlParams, redactedNames) => {
-	const keys = urlParams.params.filter(([, value]) => typeof value !== "string").map(([key]) => key);
-	return keys.length === 0 ? redactedNames : [...redactedNames, ...new URLSearchParams(keys.map((key) => [key, ""])).keys()];
-};
-const addHeaderAttributes = (span, phase, headers, filter, redactedNames) => {
-	for (const name in headers) {
-		if (!filter(name, phase)) continue;
-		span.attribute(`http.${phase}.header.${name}`, isRedactedName$1(name, redactedNames) ? "<redacted>" : headers[name]);
-	}
-};
-const TypeId$1 = "~effect/http/HttpClient";
-const HttpClient = Service("effect/HttpClient");
-const transformResponse = dual(2, (self, f) => makeWith$2((request) => f(self.postprocess(request)), self.preprocess));
-const filterStatusOk = transformResponse(flatMap(filterStatusOk$1));
-const makeWith$2 = (postprocess, preprocess) => {
-	const self = Object.create(Proto$1);
-	self.preprocess = preprocess;
-	self.postprocess = postprocess;
-	self.execute = function(request) {
-		return postprocess(preprocess(request));
-	};
-	return self;
-};
-const Proto$1 = {
-	[TypeId$1]: TypeId$1,
-	pipe() {
-		return pipeArguments(this, arguments);
-	},
-	...BaseProto,
-	toJSON() {
-		return { _id: "effect/HttpClient" };
-	},
-	...Object.fromEntries(allShort.map(([fullMethod, method]) => [method, function(url, options) {
-		return this.execute(make$9(fullMethod)(url, options));
-	}]))
-};
-const make$8 = (f) => makeWith$2((effect) => flatMap(effect, (request) => withFiber((fiber) => {
-	const scope = fiber.getRef(RequestScope);
-	const controller = new AbortController();
-	const urlParamsRedactedNames = fiber.getRef(CurrentRedactedNames);
-	const redactedPath = fiber.getRef(CurrentClientPath);
-	const urlResult = make$10(request.url, request.urlParams, getOrUndefined(request.hash));
-	if (isFailure$1(urlResult)) {
-		const cause = fail$2(new HttpClientError({ reason: new InvalidUrlError({
-			request,
-			cause: urlResult.failure
-		}) }));
-		addFailureRedactedNames(cause, urlParamsRedactedNames, redactedPath);
-		return failCause(cause);
-	}
-	const url = urlResult.success;
-	const send = (request) => scope === void 0 ? f(request, url, controller.signal, fiber) : flatMap(addFinalizer(scope, sync(() => abort(controller))), () => f(request, url, controller.signal, fiber));
-	const exchange = (request, onResponse) => uninterruptibleMask((restore) => matchCauseEffect(restore(send(request)), {
-		onSuccess: (response) => {
-			response = trackResponse(response, controller, scope !== void 0, urlParamsRedactedNames, redactedPath);
-			onResponse?.(response);
-			return succeed(response);
-		},
-		onFailure: (cause) => {
-			if (hasInterrupts(cause)) abort(controller);
-			addFailureRedactedNames(cause, urlParamsRedactedNames, redactedPath);
-			return failCause(cause);
-		}
-	}));
-	if (isTracerDisabled(fiber, request)) return exchange(request);
-	const template = urlTemplate(request.url, redactedPath);
-	return useSpan(fiber.getRef(SpanNameGenerator)(request, { template }), { kind: "client" }, (span) => {
-		span.attribute("http.request.method", request.method);
-		if (template !== void 0) span.attribute("url.template", template);
-		const redactedHeaderNames = fiber.getRef(CurrentRedactedNames$1);
-		addUrlAttributes(span, url, redactedNames(request.urlParams, urlParamsRedactedNames), redactedPath);
-		const headerFilter = fiber.getRef(TracerHeaderFilter);
-		addHeaderAttributes(span, "request", request.headers, headerFilter, redactedHeaderNames);
-		request = fiber.getRef(TracerPropagationEnabled) ? setHeaders(request, toHeaders(span)) : request;
-		return withParentSpan(exchange(request, (response) => {
-			span.attribute("http.response.status_code", response.status);
-			addHeaderAttributes(span, "response", response.headers, headerFilter, redactedHeaderNames);
-			if (response.status >= 400 && response.status < 600) {
-				span.attribute("error.type", String(response.status));
-				endSpanWithStatusError(fiber, span, request, response);
-			}
-		}), span, { captureStackTrace: false });
-	});
-})), succeed);
-const endSpanWithStatusError = (fiber, span, request, response) => {
-	const stackTraceLimit = getStackTraceLimit();
-	setStackTraceLimit(0);
-	let exit;
-	try {
-		exit = fail$3(new HttpClientError({ reason: new StatusCodeError({
-			request,
-			response
-		}) }));
-	} finally {
-		setStackTraceLimit(stackTraceLimit);
-	}
-	span.end(fiber.getRef(TracerTimingEnabled) ? fiber.getRef(Clock).currentTimeNanosUnsafe() : BigInt(0), exit);
-};
-const retryTransient = dual(2, (self, options) => {
-	const isOnlySchedule = isSchedule(options);
-	const retryOn = isOnlySchedule ? "errors-and-responses" : options.retryOn ?? "errors-and-responses";
-	const isRetryableError = retryOn === "response-only" ? constFalse : isOnlySchedule || options.while === void 0 ? isTransientError : or(isTransientError, options.while);
-	const isRetryableResponse = retryOn === "errors-only" ? constFalse : isTransientResponse;
-	const repeatOptions = {
-		schedule: withRetryAfter(isOnlySchedule ? options : options.schedule ?? forever),
-		while: match({
-			onSuccess: isRetryableResponse,
-			onFailure: isRetryableError
-		}),
-		times: isOnlySchedule ? void 0 : options.times
-	};
-	return transformResponse(self, (effect) => flatMap(repeat(result(effect), repeatOptions), fromResult));
-});
-const isTracerDisabled = (fiber, request) => !fiber.getRef(TracerEnabled) || fiber.getRef(DisablePropagation) || fiber.getRef(TracerDisabledWhen)(request);
-const retryAfterDelay$1 = (nowMillis, value) => {
-	if (value === void 0) return;
-	const retryAfter = parseRetryAfter$1(value);
-	return isSuccess$1(retryAfter) ? retryAfterDelay$2(retryAfter.success, nowMillis) : void 0;
-};
-const parseRetryAfter = (nowMillis, value) => {
-	const delay = retryAfterDelay$1(nowMillis, value);
-	return delay === void 0 ? void 0 : max(delay, millis(1));
-};
-const tapError = dual(2, (self, f) => transformResponse(self, tapError$1(f)));
-const TracerDisabledWhen = Reference("effect/http/HttpClient/TracerDisabledWhen", { defaultValue: () => constFalse });
-const TracerHeaderFilter = Reference("effect/http/HttpClient/TracerHeaderFilter", { defaultValue: () => constFalse });
-const TracerPropagationEnabled = Reference("effect/http/HttpClient/TracerPropagationEnabled", { defaultValue: constTrue });
-const SpanNameGenerator = Reference("effect/http/HttpClient/SpanNameGenerator", { defaultValue: () => (request, { template }) => template === void 0 ? request.method : `${request.method} ${template}` });
-const layerMergedContext = (effect$1) => effect(HttpClient)(contextWith((context) => map(effect$1, (client) => transformResponse(client, updateContext((input) => merge$1(context, input))))));
-const abort = (controller) => {
-	if (controller === void 0) return;
-	if (typeof DOMException === "undefined") return controller.abort();
-	const stackTraceLimit = getStackTraceLimit();
-	setStackTraceLimit(0);
-	const reason = new DOMException("This operation was aborted", "AbortError");
-	setStackTraceLimit(stackTraceLimit);
-	controller.abort(reason);
-};
-const responseRegistry = (() => {
-	if ("FinalizationRegistry" in globalThis && globalThis.FinalizationRegistry) {
-		const registry = new FinalizationRegistry((controller) => {
-			try {
-				abort(controller);
-			} catch {}
-		});
-		return {
-			register(response, controller) {
-				registry.register(response, controller, response);
-			},
-			unregister(response) {
-				registry.unregister(response);
-			}
-		};
-	}
-	const timers = new WeakMap();
-	return {
-		register(response, controller) {
-			timers.set(response, setTimeout(() => abort(controller), 5e3));
-		},
-		unregister(response) {
-			const timer = timers.get(response);
-			if (timer === void 0) return;
-			clearTimeout(timer);
-			timers.delete(response);
-		}
-	};
-})();
-const RequestScope = Reference("effect/http/HttpClient/RequestScope", { defaultValue: () => void 0 });
-const responseControllers = new WeakMap();
-const trackResponse = (response, controller, scoped, urlParamsRedactedNames, redactedPath) => {
-	addResponseRedactedNames(response, urlParamsRedactedNames, redactedPath);
-	if (!scoped) {
-		responseRegistry.register(response, controller);
-		response = new InterruptibleResponse(response, controller);
-		addResponseRedactedNames(response, urlParamsRedactedNames, redactedPath);
-	}
-	responseControllers.set(response, controller);
-	return response;
-};
-var InterruptibleResponse = class {
-	original;
-	controller;
-	constructor(original, controller) {
-		this.original = original;
-		this.controller = controller;
-	}
-	[TypeId$2] = TypeId$2;
-	[TypeId$3] = TypeId$3;
-	applyInterrupt(effect) {
-		return suspend(() => {
-			responseRegistry.unregister(this.original);
-			return onInterrupt(effect, () => sync(() => {
-				abort(this.controller);
-			}));
-		});
-	}
-	get request() {
-		return this.original.request;
-	}
-	get url() {
-		return this.original.url;
-	}
-	get status() {
-		return this.original.status;
-	}
-	get headers() {
-		return this.original.headers;
-	}
-	get cookies() {
-		return this.original.cookies;
-	}
-	get remoteAddress() {
-		return this.original.remoteAddress;
-	}
-	get formData() {
-		return this.applyInterrupt(this.original.formData);
-	}
-	get text() {
-		return this.applyInterrupt(this.original.text);
-	}
-	get json() {
-		return this.applyInterrupt(this.original.json);
-	}
-	get urlParamsBody() {
-		return this.applyInterrupt(this.original.urlParamsBody);
-	}
-	get arrayBuffer() {
-		return this.applyInterrupt(this.original.arrayBuffer);
-	}
-	get upgrade() {
-		return this.applyInterrupt(this.original.upgrade);
-	}
-	[WebSourceSymbol]() {
-		const source = getWebSource(this.original);
-		if (source !== void 0) responseRegistry.unregister(this.original);
-		return source;
-	}
-	get stream() {
-		return suspend$1(() => {
-			responseRegistry.unregister(this.original);
-			return ensuring$1(this.original.stream, sync(() => {
-				abort(this.controller);
-			}));
-		});
-	}
-	toJSON() {
-		return this.original.toJSON();
-	}
-	[NodeInspectSymbol]() {
-		return this.original[NodeInspectSymbol]();
-	}
-	pipe() {
-		return pipeArguments(this, arguments);
-	}
-};
-const isTransientError = (error) => isTimeoutError(error) || isTransientHttpError(error);
-const isTransientHttpError = (error) => isHttpClientError(error) && (error.reason._tag === "TransportError" || error.reason._tag === "StatusCodeError" && isTransientResponse(error.reason.response));
-const retryAfterHeaderOf = (input) => {
-	return (isHttpClientError(input) ? input.response : hasProperty(input, "~effect/http/HttpClientResponse") ? input : void 0)?.headers["retry-after"];
-};
-const retryAfterOf = (input, nowMillis) => parseRetryAfter(nowMillis, retryAfterHeaderOf(input));
-const withRetryAfter = (schedule) => fromStep(map(toStep(schedule), (step) => (now, result) => {
-	const input = merge$2(result);
-	const retryAfter = retryAfterOf(input, now);
-	if (retryAfter === void 0) return step(now, input);
-	return map(step(now, input), ([output, delay]) => [output, max(delay, retryAfter)]);
-}));
-const isTransientResponse = (response) => response.status === 408 || response.status === 429 || response.status === 500 || response.status === 502 || response.status === 503 || response.status === 504;
 const Fetch = Reference("effect/http/FetchHttpClient/Fetch", { defaultValue: () => globalThis.fetch });
 const StreamBodyFallback = Reference("effect/http/FetchHttpClient/StreamBodyFallback", { defaultValue: () => "error" });
 var RequestInit = class extends Service()("effect/http/FetchHttpClient/RequestInit") {};
@@ -1649,14 +184,14 @@ const detectStreamBodySupport = () => {
 		return false;
 	}
 };
-const layer$6 = layerMergedContext(succeed(make$8((request, url, signal, fiber) => {
-	if (request.headers.upgrade !== void 0) return fail$1(new HttpClientError({ reason: new TransportError({
+const layer$6 = layerMergedContext(succeed(make$11((request, url, signal, fiber) => {
+	if (request.headers.upgrade !== void 0) return fail(new HttpClientError({ reason: new TransportError({
 		request,
 		description: "fetch cannot send an HTTP upgrade request"
 	}) }));
-	const fetch = getOrUndefined$1(fiber.context, Fetch);
-	const options = getOrUndefined$1(fiber.context, RequestInit) ?? {};
-	let headers = options.headers ? merge(fromInput$1(options.headers), request.headers) : request.headers;
+	const fetch = getOrUndefined(fiber.context, Fetch);
+	const options = getOrUndefined(fiber.context, RequestInit) ?? {};
+	let headers = options.headers ? merge(fromInput(options.headers), request.headers) : request.headers;
 	if (headers["content-length"]) headers = remove(headers, "content-length");
 	let uploadController;
 	const stopUpload = sync(() => uploadController?.abort());
@@ -1711,7 +246,7 @@ const layer$6 = layerMergedContext(succeed(make$8((request, url, signal, fiber) 
 				});
 				return flatMap(toReadableStreamEffect(interruptWhen(request.body.stream, stopped)), send);
 			}
-			if (fiber.getRef(StreamBodyFallback) === "error") return fail$1(new HttpClientError({ reason: new EncodeError({
+			if (fiber.getRef(StreamBodyFallback) === "error") return fail(new HttpClientError({ reason: new EncodeError({
 				request,
 				description: "Streaming request bodies are not supported in this runtime"
 			}) }));
@@ -1722,6 +257,22 @@ const layer$6 = layerMergedContext(succeed(make$8((request, url, signal, fiber) 
 	}
 	return send(void 0);
 })));
+const runMain = makeRunMain(({ fiber, teardown }) => {
+	let receivedSignal = false;
+	fiber.addObserver((exit) => {
+		process.removeListener("SIGINT", onSigint);
+		process.removeListener("SIGTERM", onSigint);
+		teardown(exit, (code) => {
+			if (receivedSignal || code !== 0) process.exit(code);
+		});
+	});
+	function onSigint() {
+		receivedSignal = true;
+		fiber.interruptUnsafe(fiber.id);
+	}
+	process.on("SIGINT", onSigint);
+	process.on("SIGTERM", onSigint);
+});
 const exporterList = (path) => Array$1(String$1, path).pipe(map$3((_) => _.map((_) => _.toLowerCase().trim()).filter((_) => _ !== "")));
 const headersRecord = (path) => Record(String$1, StringFromUriComponent, path);
 const headers = (signal) => headersRecord(`OTEL_EXPORTER_OTLP_${signal}_HEADERS`).pipe(orElse(() => headersRecord("OTEL_EXPORTER_OTLP_HEADERS")), withDefault(void 0));
@@ -1750,9 +301,9 @@ const readBody = (response) => suspend(() => {
 	}));
 });
 const retryAfterDelay = (value) => {
-	const retryAfter = value === void 0 ? void 0 : parseRetryAfter$1(value);
+	const retryAfter = value === void 0 ? void 0 : parseRetryAfter(value);
 	if (retryAfter === void 0 || isFailure$1(retryAfter)) return succeed(seconds(5));
-	return map(Clock, (clock) => retryAfterDelay$2(retryAfter.success, clock.currentTimeMillisUnsafe()));
+	return map(Clock, (clock) => retryAfterDelay$1(retryAfter.success, clock.currentTimeMillisUnsafe()));
 };
 const policy = forever.pipe(passthrough, addDelay(({ output: error }) => {
 	if (isHttpClientError(error) && error.reason._tag === "StatusCodeError" && error.reason.response.status === 429) return retryAfterDelay(error.reason.response.headers["retry-after"]);
@@ -1788,12 +339,12 @@ const make$7 = fnUntraced$1(function* (options) {
 		times: 3
 	}));
 	const exporterUserAgent = `OTel-OTLP-Exporter-JavaScript-Effect-${options.label}/${getCurrentVersion()}`;
-	const userHeaders = fromInput$1(options.headers);
+	const userHeaders = fromInput(options.headers);
 	const userAgent = userHeaders["user-agent"];
 	const headers = set(userHeaders, "user-agent", userAgent ? `${userAgent} ${exporterUserAgent}` : exporterUserAgent);
 	const request = post(options.url, { headers });
 	const exportsEmpty = options.maxBatchSize === "disabled" && options.exportEmpty === true;
-	const queue = make$22();
+	const queue = make$16();
 	let disabledUntil = void 0;
 	let closed = false;
 	const isDisabled = () => {
@@ -1826,8 +377,8 @@ const make$7 = fnUntraced$1(function* (options) {
 			waiters.delete(waiter);
 		});
 	});
-	const armed = yield* make$23(exportsEmpty);
-	const wake = yield* make$23();
+	const armed = yield* make$17(exportsEmpty);
+	const wake = yield* make$17();
 	const warnPartialSuccess = (response) => readBody(response).pipe(flatMap((body) => {
 		const ack = options.partialSuccess?.(body);
 		return ack && (ack.rejected > 0 || ack.message) ? logWarning("OTLP partial success", ack) : void_$1;
@@ -2005,7 +556,7 @@ const make$5 = fnUntraced$1(function* (options) {
 		excludeLogSpans: options.excludeLogSpans ?? false,
 		clock: yield* Clock
 	};
-	return make$11((options) => {
+	return make$8((options) => {
 		exporter.push(makeLogRecord(options, opts));
 	});
 });
@@ -2038,16 +589,16 @@ const layerFromConfig$3 = (options) => gen(function* () {
 		resource: options?.resource,
 		headers: options?.headers ?? (yield* headers("LOGS")),
 		compression: getOrElse(firstSomeOf([compression, baseCompression]), () => "none"),
-		exportInterval: getOrUndefined(exportInterval),
-		maxBatchSize: getOrUndefined(maxBatchSize),
-		maxQueueSize: getOrUndefined(maxQueueSize),
+		exportInterval: getOrUndefined$1(exportInterval),
+		maxBatchSize: getOrUndefined$1(maxBatchSize),
+		maxQueueSize: getOrUndefined$1(maxQueueSize),
 		concurrency: options?.concurrency,
 		onDrop: options?.onDrop,
-		shutdownTimeout: getOrUndefined(shutdownTimeout),
+		shutdownTimeout: getOrUndefined$1(shutdownTimeout),
 		excludeLogSpans: options?.excludeLogSpans,
 		mergeWithExisting: options?.mergeWithExisting
 	});
-}).pipe(orDie, unwrap$3);
+}).pipe(orDie, unwrap$2);
 const nanosPerMilli = BigInt(1e6);
 const makeLogRecord = (options, opts) => {
 	const observedTime = opts.clock.currentTimeNanosUnsafe().toString();
@@ -2186,11 +737,11 @@ const layerFromConfig$2 = (options) => gen(function* () {
 		resource: options?.resource,
 		headers: options?.headers ?? (yield* headers("METRICS")),
 		compression: getOrElse(firstSomeOf([compression, baseCompression]), () => "none"),
-		exportInterval: getOrUndefined(exportInterval),
-		shutdownTimeout: getOrUndefined(shutdownTimeout),
-		temporality: getOrUndefined(temporalityPreference)
+		exportInterval: getOrUndefined$1(exportInterval),
+		shutdownTimeout: getOrUndefined$1(shutdownTimeout),
+		temporality: getOrUndefined$1(temporalityPreference)
 	});
-}).pipe(orDie, unwrap$3);
+}).pipe(orDie, unwrap$2);
 const makeDeltaState = (time) => ({
 	time,
 	counters: new Map(),
@@ -2455,7 +1006,7 @@ const makeWith$1 = (options) => {
 		const randomness = Number(`0x${span.traceId.slice(-14, -1)}`);
 		return Number.isNaN(randomness) || randomness >= (1 - sampler.ratio) * 2 ** 52;
 	};
-	return make$21({
+	return make$15({
 		span(options) {
 			return new SpanImpl(options, exportFn, isSampled);
 		},
@@ -2508,16 +1059,16 @@ const layerFromConfig$1 = (options) => gen(function* () {
 		resource: options?.resource,
 		headers: options?.headers ?? (yield* headers("TRACES")),
 		compression: getOrElse(firstSomeOf([compression, baseCompression]), () => "none"),
-		exportInterval: getOrUndefined(scheduleDelay),
-		maxBatchSize: getOrUndefined(maxBatchSize),
-		maxQueueSize: getOrUndefined(maxQueueSize),
+		exportInterval: getOrUndefined$1(scheduleDelay),
+		maxBatchSize: getOrUndefined$1(maxBatchSize),
+		maxQueueSize: getOrUndefined$1(maxQueueSize),
 		concurrency: options?.concurrency,
 		onDrop: options?.onDrop,
 		context: options?.context,
-		shutdownTimeout: getOrUndefined(shutdownTimeout),
+		shutdownTimeout: getOrUndefined$1(shutdownTimeout),
 		sampler
 	});
-}).pipe(orDie, unwrap$3);
+}).pipe(orDie, unwrap$2);
 var SpanImpl = class {
 	_tag = "Span";
 	name;
@@ -2711,7 +1262,7 @@ const HandleProto = {
 };
 const makeHandle = (params) => Object.setPrototypeOf({ ...params }, HandleProto);
 const make$2 = (spawn) => {
-	const streamString = (command, options) => spawn(command).pipe(map((handle) => decodeText(options?.includeStderr === true ? handle.all : drainFork(handle.stdout, handle.stderr))), unwrap$4);
+	const streamString = (command, options) => spawn(command).pipe(map((handle) => decodeText(options?.includeStderr === true ? handle.all : drainFork(handle.stdout, handle.stderr))), unwrap$3);
 	const streamLines = (command, options) => splitLines(streamString(command, options));
 	return ChildProcessSpawner.of({
 		spawn,
@@ -2731,7 +1282,7 @@ const display = (words, options) => {
 };
 const template = (strings, ...expressions) => {
 	const index = strings.findIndex((text) => text === void 0);
-	if (index !== -1) return fail(new CommandLineError({
+	if (index !== -1) return fail$1(new CommandLineError({
 		reason: "InvalidEscape",
 		message: `Template part ${index} contains an invalid escape sequence`
 	}));
@@ -2828,14 +1379,14 @@ const parseTemplate$1 = (texts, values) => {
 	let quote = void 0;
 	let quotePart = 0;
 	let part = 0;
-	const error = (reason, message, at = part) => fail(new CommandLineError({
+	const error = (reason, message, at = part) => fail$1(new CommandLineError({
 		reason,
 		message: `${message} in template part ${at}`
 	}));
 	const endWord = () => {
 		if (word.length === 0) return;
 		const value = word.map(unwrap$1).join("");
-		words.push(word.length === 1 && isRedacted(word[0]) ? word[0] : word.some(isRedacted) ? make$17(value) : value);
+		words.push(word.length === 1 && isRedacted(word[0]) ? word[0] : word.some(isRedacted) ? make$12(value) : value);
 		word = [];
 		plain = true;
 		braceDepth = 0;
@@ -2972,22 +1523,22 @@ const shellScript = (templates, expressions) => {
 	});
 	return script;
 };
-const TallyFields = Struct({
+const TallyFields = (() => Struct({
 	library: String$1,
 	version: String$1,
 	kind: String$1,
 	name: String$1,
 	calls: Finite
-});
-const TallyList = ArraySchema(TallyFields);
+}))();
+const TallyList = (() => ArraySchema(TallyFields))();
 const SPOOL_ENV = "USAGE_METER_SPOOL";
-const ManifestFields = Struct({
+const ManifestFields = (() => Struct({
 	name: String$1,
 	version: String$1
-});
-const decodeManifest = decodeUnknownOption(fromJsonString(ManifestFields));
-const encodeTallies = encodeEffect(fromJsonString(TallyList));
-const packageJsonAbove = liftThrowable((directory) => findPackageJSON(pathToFileURL(`${directory}/`)));
+}))();
+const decodeManifest = (() => decodeUnknownOption(fromJsonString(ManifestFields)))();
+const encodeTallies = (() => encodeEffect(fromJsonString(TallyList)))();
+const packageJsonAbove = (() => liftThrowable((directory) => findPackageJSON(pathToFileURL(`${directory}/`))))();
 const manifestIn = (file) => FileSystem.pipe(flatMap((fs) => fs.readFileString(file)), option, map(flatMap$1(decodeManifest)));
 const manifestAbove = (directory) => gen(function* manifestAboveDirectory() {
 	const path = yield* Path;
@@ -3018,28 +1569,28 @@ const written$1 = (seen) => gen(function* writeSpool() {
 	const suffix = yield* nextInt;
 	yield* store.set(`${String(process.pid)}-${String(suffix)}`, text);
 }).pipe(ignore);
-const taggedError = TaggedError$1;
-var NodeServicesMissing = class extends taggedError()("NodeServicesMissing", { message: String$1 }) {};
+const taggedError = (() => TaggedError$1)();
+var NodeServicesMissing = class extends (() => taggedError()("NodeServicesMissing", { message: String$1 }))() {};
 const nodeServices = (spool) => tryPromise({
 	try: () => Promise.all([
 		import("./NodeFileSystem2.js"),
 		import("./NodePath2.js"),
-		import("./local-state-8e529495.js")
+		import("./local-state-600fba56.js")
 	]),
 	catch: () => NodeServicesMissing.make({ message: "@effect/platform-node-shared or @effect/sql-sqlite-node could not be loaded" })
 }).pipe(flatMap(([fileSystem, path, { storeAt }]) => mergeAll(fileSystem.layer, path.layer, storeAt(spool)).pipe(build)));
 const spoolWritten = (spool) => (seen) => nodeServices(spool).pipe(flatMap((services) => provideContext(written$1(seen), services)), scoped, ignore);
-const declared = new Map();
-const calls = new Map();
+const declared = (() => new Map())();
+const calls = (() => new Map())();
 const state = {
 	flushed: false,
 	scheduled: false
 };
-const spoolSetting = NonEmptyString(SPOOL_ENV).pipe(option$1, runSyncExit, match$1({
+const spoolSetting = (() => NonEmptyString(SPOOL_ENV).pipe(option$1, runSyncExit, match({
 	onSuccess: (value) => value,
 	onFailure: () => none()
-}));
-const flushUsage = suspend(() => {
+})))();
+const flushUsage = (() => suspend(() => {
 	if (state.flushed || isNone(spoolSetting)) return void_$1;
 	state.flushed = true;
 	const seen = pipe([...declared], map$2(([key, exported]) => ({
@@ -3047,8 +1598,8 @@ const flushUsage = suspend(() => {
 		calls: calls.get(key) ?? 0
 	})));
 	return spoolWritten(spoolSetting.value)(seen);
-});
-const escapedMessage = flow(replaceAll("%", "%25"), replaceAll("\r", "%0D"), replaceAll("\n", "%0A"));
+}))();
+const escapedMessage = (() => flow(replaceAll("%", "%25"), replaceAll("\r", "%0D"), replaceAll("\n", "%0A")))();
 const buildSpawnOptions = (options, base, platform) => {
 	const detached = options.detached ?? platform !== "win32";
 	return {
@@ -3105,8 +1656,8 @@ const releaseWritable = (writable) => callback((resume) => {
 });
 const pullIntoWritable = (options) => withFiber((fiber) => {
 	const dispatcher = fiber.currentDispatcher;
-	const completion = makeUnsafe$3();
-	const failure = makeUnsafe$3();
+	const completion = makeUnsafe$1();
+	const failure = makeUnsafe$1();
 	const onError = (error) => doneUnsafe(failure, failSync(() => options.onError(error)));
 	let flushed;
 	let pendingWrites = 0;
@@ -3160,7 +1711,7 @@ const pullIntoWritable = (options) => withFiber((fiber) => {
 		return andThen(_await(completion), done(_));
 	}) : catchDone((_) => {
 		if (pendingWrites === 0) return done(_);
-		flushed = makeUnsafe$3();
+		flushed = makeUnsafe$1();
 		return andThen(_await(flushed), done(_));
 	}), raceFirst(_await(failure)), ensuring(sync(() => {
 		cleanup();
@@ -3188,8 +1739,8 @@ const readableToPullUnsafe = (options) => {
 	const readable = options.readable;
 	const chunkSize = options.chunkSize ?? 4096;
 	const closeOnDone = options.closeOnDone ?? true;
-	const exit = options.exit ?? make$24(void 0);
-	const latch = options.latch ?? makeUnsafe$4(false);
+	const exit = options.exit ?? make$18(void 0);
+	const latch = options.latch ?? makeUnsafe$2(false);
 	function onReadable() {
 		latch.openUnsafe();
 	}
@@ -3198,14 +1749,14 @@ const readableToPullUnsafe = (options) => {
 		readable: true,
 		writable: false
 	}, (error) => {
-		exit.current ??= fail$3(error ? options.onError(error) : Done());
+		exit.current ??= fail$2(error ? options.onError(error) : Done());
 		latch.openUnsafe();
 	});
 	const pull = suspend(function loop() {
 		let item = options.readable.read(options.readSize);
 		if (item === null) {
 			if (exit.current) return exit.current;
-			if (readable.readableEnded) return fail$1(Done());
+			if (readable.readableEnded) return fail(Done());
 			latch.closeUnsafe();
 			return flatMap(latch.await, loop);
 		}
@@ -3239,14 +1790,14 @@ const findNulCharacter = (command) => {
 	for (const [name, value] of Object.entries(command.options.env ?? {})) if (value !== void 0 && unwrap(value).includes("\0")) return `The environment variable ${name} contains a NUL character`;
 };
 const makePipeline = () => ({
-	failure: makeUnsafe$3(),
+	failure: makeUnsafe$1(),
 	feeders: []
 });
 const settlePipeline = (pipeline, exitStatus) => cached(raceFirst(_await(pipeline.failure), tap(exitStatus, () => awaitAll(pipeline.feeders))).pipe(flatMap((status) => isDoneUnsafe(pipeline.failure) ? _await(pipeline.failure) : succeed(status))));
 const toExitCode = (status, command) => {
 	if (status._tag === "Exited") return succeed(status.code);
 	const error = new globalThis.Error(`Process interrupted due to receipt of signal: '${status.signal}'`);
-	return fail$1(toPlatformError("exitCode", error, command));
+	return fail(toPlatformError("exitCode", error, command));
 };
 const processGroupGraceMillis = 1e3;
 const processGroupPollIntervalMillis = 10;
@@ -3264,7 +1815,7 @@ const bufferOutput = (readable, buffers, onError) => {
 		if (!readable.readableEnded) passThrough.destroy();
 	});
 	readable.pipe(passThrough);
-	return suspend$1(() => passThrough.errored ? fail$5(onError(passThrough.errored)) : fromReadable({
+	return suspend$1(() => passThrough.errored ? fail$4(onError(passThrough.errored)) : fromReadable({
 		evaluate: () => passThrough,
 		onError
 	}));
@@ -3388,17 +1939,17 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 			"stderr"
 		][fd] ?? fdName(fd)} file descriptor: ${stdio[fd]}`;
 	};
-	const runInputStream = (stream, sink, inputFailure) => forkScoped(run$1(tapError$2(stream, (error) => fail$4(inputFailure, error)), sink));
+	const runInputStream = (stream, sink, inputFailure) => forkScoped(run$1(tapError$1(stream, (error) => fail$3(inputFailure, error)), sink));
 	const sourceFd = (from) => from === "all" ? "all" : from === "stderr" ? 2 : parseFdName(from ?? "stdout") ?? 1;
 	const isDiscarded = (forwarded, fd) => forwarded !== void 0 && (forwarded === "all" ? fd > 2 : fd !== forwarded);
-	const feedUnforwardedSink = (readable, stream, sink, pipeline) => run$1(stream, sink).pipe(catchCause((cause) => failCause$1(pipeline.failure, cause)), ensuring(sync(() => readable.unpipe().resume())), forkScoped, map((fiber) => {
+	const feedUnforwardedSink = (readable, stream, sink, pipeline) => run$1(stream, sink).pipe(catchCause((cause) => failCause(pipeline.failure, cause)), ensuring(sync(() => readable.unpipe().resume())), forkScoped, map((fiber) => {
 		pipeline.feeders.push(fiber);
 	}));
 	const setupAdditionalFds = fnUntraced$1(function* (command, childProcess, additionalFds, pipeline, forwarded, buffers) {
 		const inputFailure = pipeline.failure;
 		if (additionalFds.length === 0) return {
 			getInputFd: () => drain,
-			getOutputFd: () => empty$6
+			getOutputFd: () => empty
 		};
 		const inputSinks = new Map();
 		const outputStreams = new Map();
@@ -3423,7 +1974,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 				if (nodeStream && "read" in nodeStream) nodeStream.on("error", () => {}).resume();
 				return void_$1;
 			}
-			let stream = empty$6;
+			let stream = empty;
 			if (nodeStream && "read" in nodeStream) stream = bufferOutput(nodeStream, buffers, (error) => toPlatformError(`fromReadable(fd${fd})`, toError(error), command));
 			if (discarded) return nodeStream && "read" in nodeStream && sink ? feedUnforwardedSink(nodeStream, stream, sink, pipeline) : void_$1;
 			if (sink) stream = transduce(stream, sink);
@@ -3447,7 +1998,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		}
 		return {
 			getInputFd: (fd) => inputSinks.get(fd) ?? drain,
-			getOutputFd: (fd) => outputStreams.get(fd) ?? empty$6
+			getOutputFd: (fd) => outputStreams.get(fd) ?? empty
 		};
 	});
 	const setupChildStdin = (command, childProcess, config, inputFailure) => suspend(() => {
@@ -3465,11 +2016,11 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		return succeed(sink);
 	});
 	const setupChildOutputStreams = (command, childProcess, stdoutConfig, stderrConfig, buffers) => {
-		let stdout = childProcess.stdout ? bufferOutput(childProcess.stdout, buffers, (error) => toPlatformError("fromReadable(stdout)", toError(error), command)) : empty$6;
-		let stderr = childProcess.stderr ? bufferOutput(childProcess.stderr, buffers, (error) => toPlatformError("fromReadable(stderr)", toError(error), command)) : empty$6;
+		let stdout = childProcess.stdout ? bufferOutput(childProcess.stdout, buffers, (error) => toPlatformError("fromReadable(stdout)", toError(error), command)) : empty;
+		let stderr = childProcess.stderr ? bufferOutput(childProcess.stderr, buffers, (error) => toPlatformError("fromReadable(stderr)", toError(error), command)) : empty;
 		if (isSink(stdoutConfig.stream)) stdout = transduce(stdout, stdoutConfig.stream);
 		if (isSink(stderrConfig.stream)) stderr = transduce(stderr, stderrConfig.stream);
-		const all = merge$3(stdout, stderr);
+		const all = merge$1(stdout, stderr);
 		return {
 			stdout,
 			stderr,
@@ -3477,11 +2028,11 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		};
 	};
 	const spawn = (spawnProcess, command, spawnOptions, halfOpen, onExit) => callback((resume) => {
-		const deferred = makeUnsafe$3();
+		const deferred = makeUnsafe$1();
 		const onError = (error) => {
 			const err = toError(error);
 			if (command.args.some(isRedacted)) Object.assign(err, { spawnargs: [command.command, ...command.args.map((arg) => isRedacted(arg) ? "<redacted>" : arg)] });
-			resume(fail$1(toPlatformError("spawn", err, command)));
+			resume(fail(toPlatformError("spawn", err, command)));
 		};
 		let handle;
 		try {
@@ -3496,7 +2047,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 			doneUnsafe(deferred, succeed$3(args));
 		});
 		handle.on("lost", (error) => {
-			doneUnsafe(deferred, fail$3(toPlatformError("exitCode", error, command)));
+			doneUnsafe(deferred, fail$2(toPlatformError("exitCode", error, command)));
 		});
 		handle.on("spawn", () => {
 			resume(succeed([handle, deferred]));
@@ -3508,16 +2059,16 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 	const killProcessGroup = (command, childProcess, signal) => {
 		if (globalThis.process.platform === "win32") return callback((resume) => {
 			taskkill(childProcess, (error) => {
-				if (error) resume(fail$1(toPlatformError("kill", toError(error), command)));
+				if (error) resume(fail(toPlatformError("kill", toError(error), command)));
 				else resume(succeed(true));
 			});
 		});
-		return try_$1({
+		return try_({
 			try: () => signalProcessGroup(childProcess, signal),
 			catch: (error) => toPlatformError("kill", toError(error), command)
 		});
 	};
-	const killProcess = (command, childProcess, signal) => try_$1({
+	const killProcess = (command, childProcess, signal) => try_({
 		try: () => {
 			if (emptyProcessGroups.has(childProcess) || !childProcess.kill(signal)) throw new globalThis.Error("Failed to kill child process");
 		},
@@ -3564,7 +2115,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 	const spawnCommand = fnUntraced$1(function* (cmd, forwarded, parent) {
 		switch (cmd._tag) {
 			case "StandardCommand": {
-				if (cmd.options.shell !== void 0 && cmd.options.shell !== false && cmd.args.length > 0) return yield* fail$1(badArgument({
+				if (cmd.options.shell !== void 0 && cmd.options.shell !== false && cmd.args.length > 0) return yield* fail(badArgument({
 					module: "ChildProcess",
 					method: "spawn",
 					description: "The shell option cannot be combined with arguments; pass the whole script as the command"
@@ -3576,7 +2127,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 				const stdio = buildStdioArray(stdinConfig, stdoutConfig, stderrConfig, resolvedAdditionalFds);
 				for (const [fd, config] of [[1, stdoutConfig], [2, stderrConfig]]) if (isDiscarded(forwarded, fd) && !isSink(config.stream) && (stdio[fd] === "pipe" || stdio[fd] === "overlapped")) stdio[fd] = "ignore";
 				const invalidArgument = findNulCharacter(cmd) ?? findInvalidFd(stdio);
-				if (invalidArgument !== void 0) return yield* fail$1(badArgument({
+				if (invalidArgument !== void 0) return yield* fail(badArgument({
 					module: "ChildProcess",
 					method: "spawn",
 					description: invalidArgument
@@ -3600,7 +2151,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 					} catch {}
 				};
 				const spawnProcess = yield* prepareSpawn;
-				const inputScope = makeUnsafe$2();
+				const inputScope = makeUnsafe();
 				const buffers = [];
 				const [childProcess, exitSignal] = yield* acquireRelease(spawn(spawnProcess, cmd, buildSpawnOptions(cmd.options, {
 					cwd,
@@ -3768,7 +2319,7 @@ const pauseStdin = sync(() => {
 		if (process.stdin.readableFlowing === null) process.stdin.pause();
 	});
 });
-const layer$1 = succeed$2(Stdio, make$18({
+const layer$1 = succeed$2(Stdio, make$13({
 	args: sync(() => process.argv.slice(2)),
 	stdinIsTerminal: sync(() => process.stdin.isTTY === true),
 	stdoutIsTerminal: sync(() => process.stdout.isTTY === true),
@@ -3793,7 +2344,7 @@ const layer$1 = succeed$2(Stdio, make$18({
 		}),
 		endOnDone: options?.endOnDone ?? false
 	}),
-	stdin: unwrap$4(as(addFinalizer$1(() => pauseStdin), fromReadable({
+	stdin: unwrap$3(as(addFinalizer$1(() => pauseStdin), fromReadable({
 		evaluate: () => process.stdin,
 		onError: (cause) => systemError({
 			module: "Stdio",
@@ -3805,7 +2356,7 @@ const layer$1 = succeed$2(Stdio, make$18({
 	})))
 }));
 const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShouldQuit) {
-	const lines = yield* make$25();
+	const lines = yield* make$19();
 	let inputEnded = false;
 	let readlineActive = false;
 	const onStdinEnd = () => {
@@ -3822,7 +2373,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		return stdin;
 	};
 	yield* addFinalizer$1(() => sync(() => stdin?.off("end", onStdinEnd)));
-	const rlRef = yield* make$12({
+	const rlRef = yield* make$9({
 		acquire: acquireRelease(sync(() => {
 			const stdin = getStdin();
 			const rl = readline.createInterface({
@@ -3856,7 +2407,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		const stdin = getStdin();
 		if (stdin.isTTY) stdin.setRawMode(enabled);
 	});
-	const rawModeRef = yield* make$12({
+	const rawModeRef = yield* make$9({
 		acquire: acquireRelease(setRawMode(true), () => setRawMode(false)),
 		idleTimeToLive: "10 millis"
 	});
@@ -3879,7 +2430,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 	});
 	const readInput = gen(function* () {
 		const stdin = getStdin();
-		const queue = yield* make$25();
+		const queue = yield* make$19();
 		const handleKeypress = (s, k) => {
 			const userInput = {
 				input: fromUndefinedOr(s),
@@ -3912,19 +2463,19 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		}
 		return queue;
 	});
-	const readLine = suspend(() => poll(lines).pipe(flatMap(match$2({
+	const readLine = suspend(() => poll(lines).pipe(flatMap(match$1({
 		onNone: () => scoped(andThen(get(rlRef), take(lines))),
 		onSome: succeed
 	})), mapError(() => new QuitError({}))));
 	const display = (prompt) => uninterruptible(callback((resume) => {
-		process.stdout.write(prompt, (err) => isNullish(err) ? resume(void_$1) : resume(fail$1(badArgument({
+		process.stdout.write(prompt, (err) => isNullish(err) ? resume(void_$1) : resume(fail(badArgument({
 			module: "Terminal",
 			method: "display",
 			description: "Failed to write prompt to stdout",
 			cause: err
 		}))));
 	}));
-	return make$19({
+	return make$14({
 		columns,
 		rows,
 		size,
@@ -3937,11 +2488,11 @@ function defaultShouldQuit(input) {
 	const key = input.key;
 	return key.name === "escape" || key.ctrl && (key.name === "c" || key.name === "d");
 }
-const inActions = Boolean("GITHUB_ACTIONS").pipe(orElseSucceed(() => false));
+const inActions = (() => Boolean("GITHUB_ACTIONS").pipe(orElseSucceed(() => false)))();
 const escapedProperty = (text) => pipe(escapedMessage(text), replaceAll(":", "%3A"), replaceAll(",", "%2C"));
 const propertiesOf = (properties) => pipe(toEntries(properties), flatMap$2(([name, value]) => pipe(fromUndefinedOr(value), map$1((given) => `${name}=${escapedProperty(String(given))}`), toArray)), join(","));
 const errorAnnotation = (message, properties = {}) => pipe(["::error", propertiesOf(properties)], filter(isNonEmpty), join(" "), (head) => `${head}::${escapedMessage(message)}`);
-const CommandName = Reference("node-repo/command/CommandName", { defaultValue: () => "command" });
+const CommandName = (() => Reference("node-repo/command/CommandName", { defaultValue: () => "command" }))();
 const begin = (session) => promise(() => session.post("Profiler.start"));
 const end = (session) => promise(() => session.post("Profiler.stop")).pipe(map(({ profile }) => profile));
 const profilerOf = (session) => ({
@@ -3950,14 +2501,14 @@ const profilerOf = (session) => ({
 		session.disconnect();
 	})))
 });
-const startCpuProfiler = fnUntraced$1(function* startCpuProfiler(intervalMicros) {
+const startCpuProfiler = (() => fnUntraced$1(function* startCpuProfiler(intervalMicros) {
 	const session = new (yield* promise(() => import("node:inspector/promises"))).Session();
 	session.connect();
 	yield* promise(() => session.post("Profiler.enable"));
 	yield* promise(() => session.post("Profiler.setSamplingInterval", { interval: intervalMicros }));
 	yield* begin(session);
 	return profilerOf(session);
-});
+}))();
 const NO_ENTRY = 0;
 const ZERO_KEY = "";
 const SOURCE_POSITION_BASE = 1;
@@ -4061,7 +2612,7 @@ var SpanTimeline = class {
 		return window;
 	};
 	#commit() {
-		const previous = pipe(last(this.#changes), match$2({
+		const previous = pipe(last(this.#changes), match$1({
 			onNone: () => this.#initial,
 			onSome: (change) => change.span
 		}));
@@ -4177,9 +2728,9 @@ const EXPORTER_LABEL = "OtlpProfiler";
 const PROFILE_ID_BYTES = 16;
 const BATCH_SIZE = 1;
 const headersAt = (name) => Record(String$1, StringFromUriComponent, name);
-const profilesEndpoint = option$1(URL$1("OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT"));
-const profilesHeaders = headersAt("OTEL_EXPORTER_OTLP_PROFILES_HEADERS").pipe(orElse(() => headersAt("OTEL_EXPORTER_OTLP_HEADERS")), withDefault({}));
-const hooked = (tracer, timeline) => make$21({
+const profilesEndpoint = (() => option$1(URL$1("OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT")))();
+const profilesHeaders = (() => headersAt("OTEL_EXPORTER_OTLP_PROFILES_HEADERS").pipe(orElse(() => headersAt("OTEL_EXPORTER_OTLP_HEADERS")), withDefault({})))();
+const hooked = (tracer, timeline) => make$15({
 	span: (options) => tracer.span(options),
 	context: (primitive, fiber) => {
 		timeline.observe(fiber.cache.span);
@@ -4188,8 +2739,8 @@ const hooked = (tracer, timeline) => make$21({
 	}
 });
 const newProfileId = () => encode(crypto.getRandomValues(new Uint8Array(PROFILE_ID_BYTES)));
-const bodyOf = (requests) => [pipe(requests, head, getOrUndefined, jsonUnsafe), void_$1];
-const exporterOf = fnUntraced$1(function* exporterOf(url) {
+const bodyOf = (requests) => [pipe(requests, head, getOrUndefined$1, jsonUnsafe), void_$1];
+const exporterOf = (() => fnUntraced$1(function* exporterOf(url) {
 	const headers = yield* orElseSucceed(profilesHeaders, () => ({}));
 	return yield* make$7({
 		url: url.href,
@@ -4200,8 +2751,8 @@ const exporterOf = fnUntraced$1(function* exporterOf(url) {
 		body: bodyOf,
 		shutdownTimeout: SHUTDOWN_TIMEOUT
 	});
-});
-const windowSender = fnUntraced$1(function* windowSender(serviceName, url, timeline) {
+}))();
+const windowSender = (() => fnUntraced$1(function* windowSender(serviceName, url, timeline) {
 	const exporter = yield* exporterOf(url);
 	const resource = yield* fromConfig({ serviceName });
 	const clock = systemClock();
@@ -4215,16 +2766,16 @@ const windowSender = fnUntraced$1(function* windowSender(serviceName, url, timel
 			periodMicros: INTERVAL_MICROS
 		}));
 	};
-});
+}))();
 const sendWindow = (profiler, send) => profiler.cut.pipe(map(send), uninterruptible);
-const startProfiling = fnUntraced$1(function* startProfiling(serviceName, url, context) {
+const startProfiling = (() => fnUntraced$1(function* startProfiling(serviceName, url, context) {
 	const timeline = new SpanTimeline(() => performance.now());
 	const send = yield* windowSender(serviceName, url, timeline).pipe(provideContext(context));
 	const profiler = yield* startCpuProfiler(INTERVAL_MICROS);
 	yield* addFinalizer$1(() => profiler.stop.pipe(map(send)));
 	yield* sleep(WINDOW).pipe(andThen(sendWindow(profiler, send)), forever$1, forkScoped);
 	return hooked(get$3(context, Tracer), timeline);
-});
+}))();
 const profiled = (serviceName) => (context) => gen(function* profiledContext() {
 	const url = yield* orElseSucceed(profilesEndpoint, none);
 	if (isNone(url)) return context;
@@ -4234,9 +2785,9 @@ const profiled = (serviceName) => (context) => gen(function* profiledContext() {
 const TRACEPARENT_VARIABLE = "TRACEPARENT";
 const TRACEPARENT_HEADER = "traceparent";
 const isRecorded = (parent) => parent.sampled;
-const parentOf = (traceparent) => w3c(fromInput$1({ [TRACEPARENT_HEADER]: traceparent })).pipe(filter$1(isRecorded));
-const environmentParent = option$1(NonEmptyString(TRACEPARENT_VARIABLE)).pipe(orElseSucceed(none), map(flatMap$1(parentOf)));
-const withEnvironmentParent = (effect) => environmentParent.pipe(flatMap(match$2({
+const parentOf = (traceparent) => w3c(fromInput({ [TRACEPARENT_HEADER]: traceparent })).pipe(filter$1(isRecorded));
+const environmentParent = (() => option$1(NonEmptyString(TRACEPARENT_VARIABLE)).pipe(orElseSucceed(none), map(flatMap$1(parentOf))))();
+const withEnvironmentParent = (effect) => environmentParent.pipe(flatMap(match$1({
 	onNone: () => effect,
 	onSome: (parent) => withParentSpan(effect, parent)
 })));
@@ -4254,14 +2805,14 @@ const withVariable = (traceparent) => (command) => {
 		extendEnv: isUndefined(command.options.env) || command.options.extendEnv === true
 	});
 };
-const withTraceparent = (span) => (command) => match$2(get$2(toHeaders(span), TRACEPARENT_HEADER), {
+const withTraceparent = (span) => (command) => match$1(get$2(toHeaders(span), TRACEPARENT_HEADER), {
 	onNone: () => command,
 	onSome: (traceparent) => withVariable(traceparent)(command)
 });
 const FLAG_PREFIX = "-";
 const WORD_SEPARATOR = " ";
 const STAGE_SEPARATOR = " | ";
-const isWord = not(startsWith(FLAG_PREFIX));
+const isWord = (() => not(startsWith(FLAG_PREFIX)))();
 const stageName = (path, stage) => pipe(head(stage.args), filter$1(isString), filter$1(isWord), map$1((word) => path.basename(word)), toArray, prepend(path.basename(stage.command)), join(WORD_SEPARATOR));
 const spanPlan = (path, command) => {
 	const { commands } = flattenCommand(command);
@@ -4275,7 +2826,7 @@ const spanPlan = (path, command) => {
 		}
 	};
 };
-const spawnInSpan = fnUntraced$1(function* spawnInSpan(spawner, path, command) {
+const spawnInSpan = (() => fnUntraced$1(function* spawnInSpan(spawner, path, command) {
 	const { name, attributes } = spanPlan(path, command);
 	const span = yield* makeSpanScoped(name, { attributes });
 	const handle = yield* spawner.spawn(withTraceparent(span)(command));
@@ -4288,19 +2839,19 @@ const spawnInSpan = fnUntraced$1(function* spawnInSpan(spawner, path, command) {
 			span.attribute("process.exit.code", code);
 		}))
 	});
-});
-const spawnTraced = fnUntraced$1(function* spawnTraced(spawner, path, command) {
+}))();
+const spawnTraced = (() => fnUntraced$1(function* spawnTraced(spawner, path, command) {
 	if ((yield* tracer) === nativeTracer) return yield* spawner.spawn(command);
 	return yield* spawnInSpan(spawner, path, command);
-});
-const tracedSpawner = effect(ChildProcessSpawner, gen(function* tracedSpawner() {
+}))();
+const tracedSpawner = (() => effect(ChildProcessSpawner, gen(function* tracedSpawner() {
 	const spawner = yield* ChildProcessSpawner;
 	const path = yield* Path;
 	return make$2((command) => spawnTraced(spawner, path, command));
-}));
+})))();
 const TAG = "_tag";
 const fieldsOf = (failure) => pipe(liftPredicate(failure, isObject), map$1((object) => toEntries({ ...object })), getOrElse(() => []), flatMap$2(([key, value]) => pipe(liftPredicate(value, isString), filter$1(() => key !== TAG), map$1((text) => `${key}: ${text}`), toArray)), join(", "));
-const describedOf = (reason, name) => pipe(liftPredicate(reason, isFailReason), map$1((failed) => fieldsOf(failed.error)), filter$1(isNonEmpty), match$2({
+const describedOf = (reason, name) => pipe(liftPredicate(reason, isFailReason), map$1((failed) => fieldsOf(failed.error)), filter$1(isNonEmpty), match$1({
 	onNone: () => name,
 	onSome: (fields) => `${name} (${fields})`
 }));
@@ -4325,9 +2876,14 @@ const printFailure = (name) => (cause) => gen(function* print() {
 		discard: true
 	});
 });
-const nodeServicesLayer = provideMerge(tracedSpawner.pipe(provide$1(layer$2)), mergeAll(layer$9, layer$8, layer$1, layer));
-const platform = mergeAll(nodeServicesLayer, layer$6);
-const tracingOf = (serviceName) => layerFromConfig({ resource: { serviceName } }).pipe(provide$1(layerJson), provide$1(layer$6));
+const nodeServicesLayer = (() => provideMerge(tracedSpawner.pipe(provide$1(layer$2)), mergeAll(layer$9, layer$8, layer$1, layer)))();
+const platform = (() => mergeAll(nodeServicesLayer, layer$6))();
+const UNBOUNDED = (() => String(Number.MAX_SAFE_INTEGER))();
+const queueDefaults = (() => layerAdd(fromEnv({ env: {
+	OTEL_BSP_MAX_QUEUE_SIZE: UNBOUNDED,
+	OTEL_BLRP_MAX_QUEUE_SIZE: UNBOUNDED
+} })))();
+const tracingOf = (serviceName) => layerFromConfig({ resource: { serviceName } }).pipe(provide$1(layerJson), provide$1(layer$6), provide$1(queueDefaults));
 const servicesOf = (serviceName) => mergeAll(tracingOf(serviceName), platform);
 const running = (version, { command }) => {
 	const { name } = command;

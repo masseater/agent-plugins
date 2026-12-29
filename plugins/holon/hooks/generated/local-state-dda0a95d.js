@@ -1,5 +1,5 @@
-import { $ as map$1, $t as withFiber$1, Ai as toMillis, Ci as isFinite, Cr as FiberImpl, Di as minutes, Dr as contextWith, Es as pipeArguments, Fo as exitDie, Ft as suspend, G as ignore, Ga as get$2, Ha as Service, Ho as withFiber, It as sync, Ja as make$2, Jo as toJson, Kn as isSuccess, Ks as pipe, Lr as fiberInterrupt, Mr as exitHasInterrupts, Ms as hash, N as flatMap, Nt as succeed$1, Os as equals, Pi as contains, Qr as onExitUnsafe, Rr as fiberJoin, Si as infinity, St as retry, Ua as add, Us as identity, Ut as tryPromise, Vi as filter, Vs as dual, W as gen, Wt as try_, Ya as merge, Yo as format, Zr as onExitPrimitive, Zt as when, _n as effectContext, a as acquireUseRelease, bn as provide, br as ClockRef, bt as repeat, c as andThen, ca as map, ci as void_, co as isNone, f as asVoid, ft as orDie, gi as encode, go as some, gr as pretty, gs as isTagged, gt as provideContext, hn as build, hs as isString, ht as provide$1, i as acquireRelease, ia as join, ji as zero, jo as PipeInspectableProto, ki as seconds, kt as scoped, ln as spaced, lo as isSome, mo as none, mt as promise, ni as succeed, ns as hasProperty, oo as getOrElse, po as match, pt as orElseSucceed, qo as NodeInspectSymbol, rr as findErrorOption, si as updateContext, so as getOrUndefined, sr as isCause, tt as mapError, u as as, v as catchIf, vs as isUndefined, wi as isZero, wn as unwrap, xi as fromInputUnsafe, xn as provideMerge } from "./PlatformError.js";
-import { At as takeRight, Dt as split, G as TaggedError, H as String$1, It as monotonicTimeNanos, a as SqlClient, c as defaultTransforms, d as SqlError, f as classifySqliteError, ht as make$3, i as SafeIntegers, kt as takeLeft, l as makeCompilerSqlite, n as layerSql, o as make$4, p as layer$1, s as makeSqliteAcquirers, v as NonEmptyString, xt as isNonEmpty } from "./KeyValueStore.js";
+import { $ as mapBoth, Ai as zero, Bi as filter, Bo as withFiber, Bs as identity, Ci as isZero, Cn as unwrap, Cs as pipeArguments, Ei as minutes, Er as contextWith, Ft as suspend, Gn as isSuccess, Go as NodeInspectSymbol, Ha as add, Ht as tryPromise, Ir as fiberInterrupt, It as sync, Ja as merge, Ko as toJson, Lr as fiberJoin, N as flatMap, Ni as contains, No as exitDie, Nt as succeed$1, Oi as seconds, Q as map$1, Qt as withFiber$1, Rs as dual, Si as isFinite, Sr as FiberImpl, St as retry, Ts as equals, U as gen, Us as pipe, Ut as try_, Va as Service, W as ignore, Wa as get$2, Xr as onExitPrimitive, Xt as when, Zr as onExitUnsafe, a as acquireUseRelease, ao as getOrElse, bi as fromInputUnsafe, bn as provideMerge, bt as repeat, c as andThen, cn as spaced, co as isSome, es as hasProperty, f as asVoid, fo as match, gn as effectContext, gt as provideContext, hi as encode, ho as some, hr as pretty, hs as isUndefined, ht as provide$1, i as acquireRelease, ia as last, jr as exitHasInterrupts, ki as toMillis, ko as PipeInspectableProto, ks as hash, kt as scoped, mn as build, ms as isTagged, mt as promise, nr as findErrorOption, oi as updateContext, oo as getOrUndefined, or as isCause, po as none, ps as isString, pt as orElseSucceed, qa as make$2, qo as format, r as systemError, ra as join, sa as map, si as void_, so as isNone, ti as succeed, tt as mapError, u as as, v as catchIf, xi as infinity, yn as provide, yr as ClockRef } from "./PlatformError.js";
+import { Ct as takeRight, Dt as monotonicTimeNanos, St as takeLeft, a as SqlClient, bt as split, c as defaultTransforms, d as SqlError, f as classifySqliteError, ht as isNonEmpty, i as SafeIntegers, l as makeCompilerSqlite, lt as make$3, n as layerSql, o as make$4, p as layer$1, s as makeSqliteAcquirers, u as ConnectionError, v as NonEmptyString } from "./KeyValueStore.js";
 import { a as die, r as FileSystem, t as layer$2 } from "./NodeFileSystem.js";
 import { i as Path, t as layer$3 } from "./NodePath.js";
 import { DatabaseSync, backup } from "node:sqlite";
@@ -248,6 +248,8 @@ const bytesOf = (input) => {
 	return promise(() => new Blob(pipe(input, map(unshared))).arrayBuffer());
 };
 const sha256Of = (input) => bytesOf(input).pipe(flatMap((bytes) => promise(() => crypto.subtle.digest("SHA-256", bytes))), map$1((digest) => encode(new Uint8Array(digest))));
+const segments = (path) => split(path, "/");
+const baseName = (path) => pipe(segments(path), filter(isNonEmpty), last, getOrElse(() => ""));
 const ATTR_DB_SYSTEM_NAME = "db.system.name";
 const MAX_BUSY_TIMEOUT = 0x7fffffff;
 const NANOS_PER_MILLI = BigInt(1e6);
@@ -419,10 +421,14 @@ const sqliteCauseWithErrno = (cause) => {
 const setLoadExtensionEnabled = (db, enabled) => {
 	if (typeof db.enableLoadExtension === "function") db.enableLoadExtension(enabled);
 };
+const disconnected = (cause) => SqlError.make({ reason: ConnectionError.make({
+	cause,
+	operation: "connect"
+}) });
 const databaseAt = (file, options = {}) => unwrap(gen(function* database() {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
-	yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(orDie);
+	yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(mapError(disconnected));
 	return layer({
 		...options,
 		filename: file
@@ -446,10 +452,10 @@ const segmentOf = (name) => gen(function* segment() {
 	const digest = yield* sha256Of(name);
 	return `${stem}${REPLACEMENT}${takeLeft(MARK_LENGTH)(digest)}${ext}`;
 });
-const cacheRoot = gen(function* cacheRoot() {
+const cacheRoot = (() => gen(function* cacheRoot() {
 	const path = yield* Path;
 	return yield* NonEmptyString("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
-});
+}))();
 const placeOf = (place) => gen(function* placed() {
 	const path = yield* Path;
 	const name = yield* segmentOf(place.name);
@@ -460,10 +466,16 @@ const placeOf = (place) => gen(function* placed() {
 });
 const LOCK_EXTENSION = ".lock";
 const NO_WAIT = "0 millis";
-const taggedError = TaggedError;
-var LockUnusable = class extends taggedError()("LockUnusable", { message: String$1 }) {};
+const unusable$1 = (file) => ({ reason: { cause } }) => systemError({
+	_tag: "BadResource",
+	module: "localState",
+	method: "lock",
+	pathOrDescriptor: file,
+	description: reasonOf(cause),
+	cause
+});
 const isHeldElsewhere = ({ reason }) => isTagged(reason, "LockTimeoutError");
-const claimOf = (file) => SqlClient.pipe(flatMap((sql) => sql`BEGIN IMMEDIATE`), as(true), catchIf(isHeldElsewhere, () => succeed$1(false)), mapError(({ reason: { cause } }) => LockUnusable.make({ message: `the lock ${file} cannot be taken: ${reasonOf(cause)}` })), orDie);
+const claimOf = (file) => SqlClient.pipe(flatMap((sql) => sql`BEGIN IMMEDIATE`), as(true), catchIf(isHeldElsewhere, () => succeed$1(false)), mapError(unusable$1(file)));
 const lockOf = (place) => gen(function* lock() {
 	const file = yield* placeOf({
 		...place,
@@ -472,14 +484,17 @@ const lockOf = (place) => gen(function* lock() {
 	return yield* databaseAt(file, {
 		disableWAL: true,
 		busyTimeout: NO_WAIT
-	}).pipe(build, orDie, map$1((database) => provideContext(claimOf(file), database)));
+	}).pipe(build, mapBoth({
+		onFailure: unusable$1(file),
+		onSuccess: (database) => provideContext(claimOf(file), database)
+	}));
 });
 const RETRY_EVERY = "200 millis";
 const FILLING_EXTENSION = ".filling";
-const UNTIL_HELD = {
+const UNTIL_HELD = (() => ({
 	schedule: spaced(RETRY_EVERY),
 	until: (held) => held
-};
+}))();
 const claimedBy = (place) => lockOf(place).pipe(flatMap(repeat(UNTIL_HELD)), asVoid);
 const stagingFor = (target) => gen(function* staging() {
 	const fs = yield* FileSystem;
@@ -515,9 +530,13 @@ const once = (place, work) => gen(function* locked() {
 	return yield* when(work, claimed);
 }).pipe(scoped);
 const STORE_EXTENSION = ".db";
-const storeAt = (file) => layerSql().pipe(provideMerge(databaseAt(file)), provide([layer$2, layer$3]));
+const unusable = (file) => ({ reason: { cause, operation } }) => SqlError.make({ reason: classifySqliteError(cause, {
+	message: `the store ${file} cannot be used: ${reasonOf(cause)}`,
+	operation
+}) });
+const storeAt = (file) => layerSql().pipe(provideMerge(databaseAt(file)), provide([layer$2, layer$3]), build, mapError(unusable(file)), effectContext);
 const localStore = (place) => unwrap(placeOf({
 	...place,
 	name: `${place.name}${STORE_EXTENSION}`
 }).pipe(map$1(storeAt), provide$1([layer$3])));
-export { storeAt as a, sha256Of as c, placeOf as i, localStore as n, layer as o, once as r, reasonOf as s, localDirectory as t };
+export { storeAt as a, placeOf as i, localStore as n, baseName as o, once as r, localDirectory as t };

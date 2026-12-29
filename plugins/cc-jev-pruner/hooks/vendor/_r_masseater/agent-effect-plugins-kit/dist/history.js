@@ -182,11 +182,11 @@ const stagesOf = (messages, limits) => {
 		["old calls merged", merged(conversation)]
 	];
 };
-const taggedError = TaggedError;
-var HistoryTooLarge = class extends taggedError()("HistoryTooLarge", {
+const taggedError = /* @__PURE__ */ (() => TaggedError)();
+var HistoryTooLarge = class extends (/* @__PURE__ */ (() => taggedError()("HistoryTooLarge", {
 	tokens: Finite,
 	maxTokens: Finite
-}) {};
+}))()) {};
 const fitHistory = (messages, limits) => {
 	let entries = [];
 	for (const [stage, shrink] of stagesOf(messages, limits)) {

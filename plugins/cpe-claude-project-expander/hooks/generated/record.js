@@ -1,5 +1,5 @@
 import { S as runHook, c as keepPending, f as nowIso, t as sessionKind, x as defineHook, y as withoutImages } from "./lib.js";
-import { $ as logError, Ht as tapError, J as ignore, R as fn, _o as liftPredicate, _s as isNotUndefined, po as getOrElse, u as as, ws as isReadonlyObject } from "./PlatformError.js";
+import { $ as logError, J as ignore, R as fn, Ut as tapError, bs as isReadonlyObject, lo as getOrElse, po as liftPredicate, ps as isNotUndefined, u as as } from "./PlatformError.js";
 const PLUGIN = "cpe-claude-project-expander";
 const ON = { PostToolUse: {} };
 const inputOf = (input) => getOrElse(liftPredicate(input, isReadonlyObject), () => ({}));

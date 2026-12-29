@@ -18,7 +18,7 @@ description: 止まっているスレッドの続行や解決を促すときに�
 
 ### 放置の判定
 
-未解決で持ち主待ちでなく、`last_activity_at` が 1 時間超か `state` が `done` のスレッドを放置とみなす（直近動いている `working` は対象外）。ただし [`take-external-requests`](take-external-requests.md) の受付スレッドは解決しない常設のスレッドなので、状態や最終更新によらず対象外として飛ばす。受付スレッドは、受付の定期タスクが `persistent_session_id` で紐づけているスレッドとして `list_triggers` で見分ける。
+未解決で持ち主待ちでなく、`last_activity_at` が 1 時間超か `state` が `done` のスレッドを放置とみなす（直近動いている `working` は対象外）。ただし [`take-external-requests`](take-external-requests.md) の受付スレッドは解決しない常設のスレッドなので、状態や最終更新によらず対象外として飛ばす。受付スレッドは受付の定期タスクが `persistent_session_id` で紐づけているスレッドとして `list_triggers` で見分ける。
 
 ## 4 状態の分類と対処
 

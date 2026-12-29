@@ -23,7 +23,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 - ほかの Claude からの伝言で動いた UserPromptSubmit の `prompt` には、プロジェクトの ID もスレッドの ID もない。
 - スレッドの環境変数には、アカウントを見分ける `CLAUDE_CODE_ACCOUNT_UUID` がある。
 - コーディネーターのフックからは、トランスクリプトのファイルが見えない（[フックのハーネス](hook-harness.md)）。
-- `/mnt/project-files` は、コーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。
+- `/mnt/project-files` はコーディネーターとスレッドのどちらの SessionStart フックからも読み書きできる。
 - コーディネーターとスレッドのどちらの環境変数にも `CLAUDE_CODE_PROJECTS_SESSION=1` がある。`CLAUDE_CODE_TERMINAL_MCP_TOOLS` に `mcp__hearthbot__start_thread` があれば、コーディネーターである。
 - PATH の先頭にある Node.js は、[セットアップスクリプト](cloud-session.md)が Node 26 を入れた環境では 26、入れていない環境では 22 である。
 - プロジェクトの作成で動くフックは、公式のフック一覧にない。
@@ -47,7 +47,7 @@ description: Claude Projects のコーディネーターやスレッドで動く
 モデルを使わずに MCP のツールを呼べる。断りのない項目は実測である。
 
 - 公式: 起動時と再開時の SessionStart では、MCP サーバーの準備が済んでいないので飛ばされる。`/clear` と compact の後の SessionStart では動く（[フックのドキュメント](https://code.claude.com/docs/en/hooks)）。
-- スレッドの UserPromptSubmit と PostToolUse から、`hearthbot` の `list_threads` を呼べた。結果は、UserPromptSubmit では会話に入り、PostToolUse では入らない。
+- スレッドの UserPromptSubmit と PostToolUse から、`hearthbot` の `list_threads` を呼べた。結果は UserPromptSubmit では会話に入り、PostToolUse では入らない。
 - スレッドから、持ち主のカスタムコネクターの読み取りツールを呼べた。コーディネーターからは試していない。
 - `memory_write` は「not available to a hook in this session」で拒否される。
 - スレッドの PostToolUse から、`memory` の `memory_list` と `memory_read` を呼べた。`input` の `path` に `${tool_input.path}` と書くと、書いた直後のファイルを読み直せる。全文はトランスクリプトに残り、会話には入らない。
@@ -56,8 +56,8 @@ description: Claude Projects のコーディネーターやスレッドで動く
 
 ## コーディネーターのツール
 
-- 実測: `list_projects` には、自分のプロジェクトとアーカイブ済みのプロジェクトが出ない。`resolve_project_session` を引数なしで呼ぶと、`list_projects` に出ないプロジェクトも返ることがある。
-- 実測: `get_project_settings` は、自分の ID を渡しても名前、説明、指示の全文を返す。アーカイブ済みなら「that project is paused」を返す。版と更新時刻は返さない。
+- 実測: `list_projects` には自分のプロジェクトとアーカイブ済みのプロジェクトが出ない。`resolve_project_session` を引数なしで呼ぶと、`list_projects` に出ないプロジェクトも返ることがある。
+- 実測: `get_project_settings` は自分の ID を渡しても名前、説明、指示の全文を返す。アーカイブ済みなら「that project is paused」を返す。版と更新時刻は返さない。
 - 実測: プロジェクトを作るツールは、コーディネーターとスレッドのどちらにもない。
 - 実測: Bash から外へ `curl` を送れるかは、クラウド環境のネットワーク設定で変わる。`example.com` と `workers.dev` への送信は、実験用のプロジェクトでは 403 で止まり、別のプロジェクトのスレッドでは通った。
 

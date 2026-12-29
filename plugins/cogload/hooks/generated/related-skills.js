@@ -1,20 +1,20 @@
 import { i as __toESM, n as __exportAll, t as __commonJSMin } from "./rolldown-runtime.js";
 import { enableCompileCache, findPackageJSON, setSourceMapsSupport, createRequire as __createRequire } from "node:module";
 import { c as withoutLeadingNewline, i as placeOf, n as localStore, o as dot, r as once, s as textOf, t as localDirectory } from "./local-state-dda0a95d.js";
-import { $ as interruptible, $i as fromInputUnsafe, $s as isTruthy, $t as transposeOption, A as exit$1, Aa as headNonEmpty, Ac as pipe, An as effectContext, Ao as exists, Ar as hasDies, B as fnUntraced, Bi as DisablePropagation, Bn as Scope, Bt as serviceOption, Ca as flatMap$2, Cc as constVoid, Co as getUnsafe, Ct as provide, D as die, Da as getSomes, Dc as identity, Do as omit, Dr as findError, Dt as raceFirst, E as contextWith, Ea as get$1, Ec as flow$2, Eo as merge, Es as BaseProto, F as filter$2, Fa as isReadonlyArrayNonEmpty, Fn as provide$2, Fo as flatten$1, G as forkScoped, Gn as forkUnsafe, Go as map$2, Gt as sync, Hn as addFinalizerExit, Ho as isSome, Ht as succeed, I as filterOrFail, Ia as join, J as fromResult, Ja as sortBy, Jn as provide$1, Jo as orElse$2, Jr as squash, Js as isObject, Jt as tapError, K as fromNullishOr, Ka as some$1, Ki as encode, Kn as make$8, Ko as match, Ks as isNullish, L as flatMap$3, La as last, Ln as succeed$2, Ls as hasProperty, Lt as scope, M as failCause$1, Mn as launch$1, Mo as firstSomeOf, Mr as hasInterruptsOnly, Nn as mergeAll, No as flatMap$1, Nr as interruptors, Nt as runForkWith, Oa as groupBy, Oi as reportCauseUnsafe, On as build, Oo as all$1, Ot as repeat, Pa as isReadonlyArrayEmpty, Pn as orDie$1, Po as flatMapNullishOr, Q as interrupt$1, Qi as divideUnsafe, Qo as Number$1, Qs as isTagged, Rn as sync$1, Ro as fromUndefinedOr, Rs as isBoolean, Rt as scoped, Sc as constUndefined, Sn as spaced, So as getOrUndefinedUnsafe, St as promise, T as context$1, Ta as fromIterable, Tc as dual, To as makeUnsafe$2, Tt as provideService, U as forkChild, Ui as externalSpan, Un as close$1, Uo as liftPredicate, Ut as succeedNone, V as forEach, Va as matchLeft, Vi as ParentSpan, Vn as addFinalizer, Vo as isNone, Vt as sleep, W as forkIn, Wn as closeUnsafe, Wo as liftThrowable, Ws as isNotUndefined, Wt as suspend, X as ignore, Xa as take, Xi as TaggedError, Xo as toArray, Xt as timeoutOption, Y as gen, Ya as tailNonEmpty, Yo as some, Yt as timeout, Z as ignoreCause, Za as zip, Zs as isString, Zt as timeoutOrElse, _ as catchDefect, _c as string$2, _o as Service, aa as min$1, an as updateContext, ao as isFailure, ar as isDoneUnsafe, as as mapInput, at as makeSpanScoped, b as catchIf, ba as findFirst, bn as min, bo as get$2, bt as orDie, c as andThen, cc as pipeArguments, cn as when$1, co as map$1, cr as die$1, d as asSome, dc as symbol$1, dn as withParentSpan, do as succeed$1, dr as interrupt, er as _await, es as flip, et as isEffect, f as asVoid, fa as contains, fn as withSpan, fo as try_, fr as isExit, fs as PipeInspectableProto, ft as matchCauseEffect, g as catchCauseIf, gc as optimize, gn as exponential, go as Reference, gt as onExit, h as catchCause, ha as drop, hc as number, ht as onError, i as acquireRelease, ic as assignProperty, in as uninterruptibleMask, io as getSuccess, ir as isDeferred, j as fail$1, ja as isArray, jn as effectDiscard, jo as filter, jr as hasInterrupts, jt as retryOrElse, k as ensuring, ka as head, kn as effect, ko as contains$1, l as annotateLogs, la as toMillis, ln as whileLoop, lr as fail$2, lt as mapError, m as callback, ma as dedupeWith, mc as hash, mr as isSuccess$1, mt as never, nc as not, no as flatMap, nt as logError, o as addFinalizer$1, on as useSpan, oo as isResult, or as makeUnsafe$1, ot as map, pa as dedupe, pc as combine, pr as isFailure$1, pt as matchEffect, q as fromOption, qn as makeUnsafe$3, qo as none, qs as isNumber$1, qt as tapCause, rn as uninterruptible, rt as logFatal, sn as void_, so as isSuccess, sr as succeed$3, to as fail, tt as logDebug, u as as, uc as equals, un as withFiber, ur as failCause, va as every, vo as add, vr as void_$1, vt as onInterrupt, w as catch_, wa as flatten, wc as constant, wn as catchDone, wo as make$7, wt as provideContext, x as catchReason, xa as findFirstIndex, xc as constTrue, xo as getOrUndefined, xr as StackTrace, xt as orElseSucceed, ya as filter$1, yc as symbol$2, yo as empty, yt as option, z as fn, za as map$3, zn as unwrap, zo as getOrElse } from "./PlatformError.js";
+import { $ as interruptible, $a as fail, $i as fromInputUnsafe, A as exit$1, Aa as isArray, An as effectContext, Ao as firstSomeOf, Ar as hasDies, B as fnUntraced, Bi as DisablePropagation, Bn as Scope, Bo as isSome, Ca as flatten$1, Cc as identity, Co as makeUnsafe$2, Cs as BaseProto, Ct as promise, D as die, Da as groupBy, Do as contains$1, Dr as findError, E as contextWith, Ea as getSomes, Ec as pipe, Eo as all$1, Et as provideService, F as filter$2, Fa as join, Fn as provide$2, Fs as isBoolean, G as forkScoped, Gn as forkUnsafe, Go as none, Gs as isObject, Gt as suspend, Hn as addFinalizerExit, Ho as liftThrowable, Ht as sleep, I as filterOrFail, Ia as last, Io as fromUndefinedOr, J as fromResult, Ja as take, Jn as provide$1, Jo as toArray, Jr as squash, Js as isString, Jt as tapCause, K as fromNullishOr, Ka as sortBy, Ki as encode, Kn as make$8, Ko as orElse$2, Kt as sync, L as flatMap$2, Ln as succeed$2, Lo as getOrElse, M as failCause$1, Mn as launch$1, Mo as flatMapNullishOr, Mr as hasInterruptsOnly, Mt as retryOrElse, Na as isReadonlyArrayEmpty, Nn as mergeAll, No as flatten, Nr as interruptors, Oa as head, Oi as reportCauseUnsafe, On as build, Oo as exists, Ot as raceFirst, Pa as isReadonlyArrayNonEmpty, Pn as orDie$1, Ps as hasProperty, Pt as runForkWith, Q as interrupt$1, Qi as divideUnsafe, Qo as flip, Qt as timeoutOrElse, Ra as map$3, Rn as sync$1, Rt as scope, Sa as flatMap$3, Sc as flow$2, Sn as spaced, So as make$7, St as orElseSucceed, T as context$1, Ta as get$2, To as omit, Tt as provideContext, U as forkChild, Ui as externalSpan, Un as close$1, Uo as map$2, Us as isNullish, Ut as succeed, V as forEach, Vi as ParentSpan, Vn as addFinalizer, Vo as liftPredicate, Vs as isNotUndefined, Vt as serviceOption, W as forkIn, Wa as some$1, Wn as closeUnsafe, Wo as match, Ws as isNumber$1, Wt as succeedNone, X as ignore, Xi as TaggedError, Xo as Number$1, Xt as timeout, Y as gen, Ya as zip, Ys as isTagged, Yt as tapError, Z as ignoreCause, Zt as timeoutOption, _ as catchDefect, _c as constTrue, _o as empty, _t as onExit, aa as min$1, an as updateContext, ao as isSuccess, ar as isDoneUnsafe, at as makeSpanScoped, b as catchIf, bc as constant, bn as min, bo as getOrUndefinedUnsafe, bt as option, c as andThen, cn as when, cr as die$1, d as asSome, dc as number, dn as withParentSpan, dr as interrupt, ec as assignProperty, eo as flatMap, er as _await, et as isEffect, f as asVoid, fa as contains, fc as optimize, fn as withSpan, fr as isExit, g as catchCauseIf, gn as exponential, go as add, gt as onError, h as catchCause, ha as drop, hc as symbol$2, ho as Service, ht as never, i as acquireRelease, ic as pipeArguments, in as uninterruptibleMask, io as isResult, ir as isDeferred, j as fail$1, jn as effectDiscard, jo as flatMap$1, jr as hasInterrupts, k as ensuring, kn as effect, ko as filter, kt as repeat, l as annotateLogs, la as toMillis, lc as combine, ln as whileLoop, lo as succeed$1, lr as fail$2, ls as PipeInspectableProto, m as callback, ma as dedupeWith, mo as Reference, mr as isSuccess$1, mt as matchEffect, no as getSuccess, nt as logError, o as addFinalizer$1, oc as equals, on as useSpan, oo as map$1, or as makeUnsafe$1, ot as map, pa as dedupe, pc as string$2, pr as isFailure$1, pt as matchCauseEffect, q as fromOption, qn as makeUnsafe$3, qo as some, rn as uninterruptible, ro as isFailure, rs as mapInput, rt as logFatal, sc as symbol$1, sn as void_, sr as succeed$3, tt as logDebug, u as as, uc as hash, un as withFiber, uo as try_, ur as failCause, ut as mapError, va as filter$1, vc as constUndefined, vo as get$1, vr as void_$1, w as catch_, wa as fromIterable, wn as catchDone, wo as merge, wt as provide, x as catchReason, xc as dual, xo as getUnsafe, xr as StackTrace, xt as orDie, ya as findFirst, yc as constVoid, yo as getOrUndefined, yt as onInterrupt, z as fn, zn as unwrap, zo as isNone, zt as scoped } from "./PlatformError.js";
 import { B as set$1, C as run, E as runForEachArray, G as bounded, H as makeUnsafe$4, J as failCause$2, K as end, N as unwrap$1, Q as offerAll, U as fromInputUnsafe$1, W as isGreaterThan, X as make$11, Z as offer, d as fromQueue, dt as interrupt$2, h as make$10, i as decodeText$2, it as takeAll, m as isStream, pt as runIn, r as FileSystem, rt as take$1, tt as shutdownUnsafe, ut as getCurrent, x as provideContext$1, y as mkString, z as make$9 } from "./NodeFileSystem.js";
 import { i as Path } from "./NodePath.js";
-import { A as argumentKind, D as provide$3, E as make$12, I as Stdio, M as variadic$1, X as fromInput, Y as empty$1, _ as make$13, _t as values, a as HttpClientErrorSchema, ct as value$1, dt as get$3, et as merge$1, ft as isEmptyRecord, gt as toEntries, ht as mapKeys, j as isParam, k as String$2, lt as filter$3, mt as map$4, pt as keys, st as make$14, ut as fromEntries } from "./HttpClientError.js";
-import { $ as check, $t as currentTimeMillis, At as makeUnsafe$5, B as Never, Bt as slice, D as Any, Dt as defaultFormatter, Et as defaultParseOptions, Ft as isNonEmpty, Gt as toLowerCase, H as NullOr, Ht as startsWith, I as Finite, It as lastIndexOf, Jt as max, K as Struct, Kt as trim, L as Int, Lt as length, M as Defect, Mt as includes, N as Error$1, Nt as indexOf$1, O as ArraySchema, P as Exit, Pt as isEmpty, Q as Void, Qt as Clock, R as Literal, Rt as match$1, St as toCodecJson, Tt as withDecodingDefaultKey, U as Record, Ut as takeLeft, V as NonEmptyArray, Vt as split, W as String$3, X as Union, Xt as round, Z as Unknown, Zt as sumAll, _t as make$15, a as SqlClient, at as encodeEffect, bt as optionalKey, et as declare, ft as isEndingWith, gt as isStartingWith, ht as isSchema, it as decodeUnknownOption, j as Class, jt as endsWith, k as Boolean$1, kt as make$16, lt as fromJsonString, mt as isPattern, nt as decodeSync, ot as encodeSync, pt as isMaxLength, q as TaggedError$1, qt as trimStart, r as toSchemaStore, rt as decodeUnknownEffect, st as encodeUnknownEffect, t as KeyValueStore, tt as decodeEffect, ut as is, vt as makeFilter, wt as toJsonSchemaDocument, xt as tag$2, yt as optional, z as Literals, zt as replaceAll } from "./KeyValueStore.js";
-import { constants, homedir } from "node:os";
+import { A as argumentKind, D as provide$3, E as make$12, I as Stdio, M as variadic$1, X as fromInput, Y as empty$1, _ as make$13, a as HttpClientErrorSchema, ct as value$1, dt as get$3, et as merge$1, ft as keys, gt as values, ht as toEntries, j as isParam, k as String$2, lt as filter$3, mt as mapKeys, pt as map$4, st as make$14, ut as fromEntries } from "./HttpClientError.js";
+import { $ as Union, A as Any, At as isEmpty, B as Int, Bt as toLowerCase, Ct as defaultFormatter, Dt as endsWith, Et as makeUnsafe$5, F as Defect, Ft as slice, G as NullOr, Gt as Clock, H as Literals, I as Error$1, It as split, K as Record, Kt as currentTimeMillis, L as Exit, Lt as startsWith, M as Boolean$1, Mt as lastIndexOf, Nt as match$1, Ot as includes, P as Class, Pt as replaceAll, Rt as takeLeft, St as defaultParseOptions, Tt as make$16, U as Never, Ut as round, V as Literal, Vt as trim, W as NonEmptyArray, Wt as sumAll, X as TaggedError$1, Y as Struct, _t as tag$2, a as SqlClient, at as decodeUnknownEffect, bt as toJsonSchemaDocument, ct as encodeSync, dt as is, et as Unknown, gt as optionalKey, ht as optional, it as decodeSync, j as ArraySchema, jt as isNonEmpty, kt as indexOf$1, lt as encodeUnknownEffect, mt as make$15, nt as declare, ot as decodeUnknownOption, pt as isSchema, q as String$3, r as toSchemaStore, rt as decodeEffect, st as encodeEffect, t as KeyValueStore, tt as Void, ut as fromJsonString, vt as toCodecJson, xt as withDecodingDefaultKey, z as Finite } from "./KeyValueStore.js";
+import { homedir } from "node:os";
 function __require() {
 	const require = __createRequire(import.meta.url);
 	__require = () => require;
 	return require;
 }
 enableCompileCache();
+const { launch } = await import("./run-main-c723e8d2.js");
 setSourceMapsSupport(true, { nodeModules: true });
-const { launch } = await import("./run-main-43912fc3.js");
 const start = launch;
 const WebCrypto = Reference("effect/crypto/WebCrypto", { defaultValue: () => globalThis.crypto });
 const subtleUnavailable = () => new Error("crypto.subtle is unavailable; browsers expose it only in secure contexts");
@@ -346,16 +346,7 @@ const discriminator = (field) => (...pattern) => {
 	const pred = values.length === 1 ? (_) => _ != null && _[field] === values[0] : (_) => _ != null && values.includes(_[field]);
 	return (self) => self.add(makeWhen(pred, f));
 };
-const discriminators = (field) => (fields) => {
-	const predicate = makeWhen((arg) => arg != null && Object.hasOwn(fields, arg[field]) && fields[arg[field]] !== void 0, (data, ...args) => fields[data[field]](data, ...args));
-	return (self) => self.add(predicate);
-};
-const discriminatorsExhaustive = (field) => (fields) => {
-	const addCases = discriminators(field)(fields);
-	return (matcher) => exhaustive(addCases(matcher));
-};
 const tag$1 = discriminator("_tag");
-const tagsExhaustive$1 = discriminatorsExhaustive("_tag");
 const orElse$1 = (f) => (self) => {
 	const toResult = result(self);
 	if (isResult(toResult)) return toResult._tag === "Success" ? toResult.success : f(toResult.failure);
@@ -386,22 +377,8 @@ const result = (self) => {
 		return fail(input);
 	};
 };
-const getExhaustiveAbsurdErrorMessage = "effect/match/Match/exhaustive: absurd";
-const exhaustive = (self) => {
-	const toResult = result(self);
-	if (isResult(toResult)) {
-		if (isSuccess(toResult)) return toResult.success;
-		throw new Error(getExhaustiveAbsurdErrorMessage);
-	}
-	return (...args) => {
-		const result = toResult(...args);
-		if (isSuccess(result)) return result.success;
-		throw new Error(getExhaustiveAbsurdErrorMessage);
-	};
-};
 const type = type$1;
 const tag = tag$1;
-const tagsExhaustive = tagsExhaustive$1;
 const orElse = orElse$1;
 const RefProto = {
 	["~effect/Ref"]: { _A: identity },
@@ -423,7 +400,7 @@ const get = (self) => sync(() => self.ref.current);
 const set = dual(2, (self, value) => sync(() => set$1(self.ref, value)));
 const String$1 = (name) => String$2(argumentKind, name);
 const variadic = dual((args) => isParam(args[0]), (self, options) => variadic$1(self, options));
-const baseFields = {
+const baseFields = (() => ({
 	session_id: String$3,
 	transcript_path: String$3,
 	cwd: String$3,
@@ -434,11 +411,11 @@ const baseFields = {
 	effort: Struct({ level: String$3 }).pipe(optionalKey),
 	model: optionalKey(String$3),
 	context_window: Struct({ context_window_size: Finite }).pipe(optionalKey)
-};
-const McpServerProvenance = Struct({
+}))();
+const McpServerProvenance = (() => Struct({
 	name: String$3,
 	source: String$3
-});
+}))();
 const PERMISSION_DECISION = {
 	allow: "allow",
 	deny: "deny",
@@ -446,40 +423,40 @@ const PERMISSION_DECISION = {
 	defer: "defer",
 	continue: "continue"
 };
-const PermissionBehavior = Literals([
+const PermissionBehavior = (() => Literals([
 	PERMISSION_DECISION.allow,
 	PERMISSION_DECISION.deny,
 	PERMISSION_DECISION.ask
-]);
-const PermissionUpdateDestination = Literals([
+]))();
+const PermissionUpdateDestination = (() => Literals([
 	"userSettings",
 	"projectSettings",
 	"localSettings",
 	"session",
 	"cliArg"
-]);
-const PermissionMode = Literals([
+]))();
+const PermissionMode = (() => Literals([
 	"default",
 	"acceptEdits",
 	"bypassPermissions",
 	"plan",
 	"dontAsk",
 	"auto"
-]);
-const PermissionRuleValue = Struct({
+]))();
+const PermissionRuleValue = (() => Struct({
 	toolName: String$3,
 	ruleContent: optionalKey(String$3)
-});
-const rulesFields = {
+}))();
+const rulesFields = (() => ({
 	rules: ArraySchema(PermissionRuleValue),
 	behavior: PermissionBehavior,
 	destination: PermissionUpdateDestination
-};
-const directoriesFields = {
+}))();
+const directoriesFields = (() => ({
 	directories: ArraySchema(String$3),
 	destination: PermissionUpdateDestination
-};
-const PermissionUpdate = Union([
+}))();
+const PermissionUpdate = (() => Union([
 	Struct({
 		type: Literal("addRules"),
 		...rulesFields
@@ -505,8 +482,8 @@ const PermissionUpdate = Union([
 		type: Literal("removeDirectories"),
 		...directoriesFields
 	})
-]);
-const BackgroundTaskSummary = Struct({
+]))();
+const BackgroundTaskSummary = (() => Struct({
 	id: String$3,
 	type: String$3,
 	status: String$3,
@@ -516,56 +493,57 @@ const BackgroundTaskSummary = Struct({
 	server: optionalKey(String$3),
 	tool: optionalKey(String$3),
 	name: optionalKey(String$3)
-});
-const SessionCronSummary = Struct({
+}))();
+const SessionCronSummary = (() => Struct({
 	id: String$3,
 	schedule: String$3,
 	recurring: Boolean$1,
 	prompt: String$3
-});
-const ElicitationAction = Literals([
+}))();
+const ElicitationAction = (() => Literals([
 	"accept",
 	"decline",
 	"cancel"
-]);
-const ElicitationMode = Literals(["form", "url"]);
-const JsonObject$1 = Record(String$3, Unknown);
-const CompactTrigger = Literals(["manual", "auto"]);
-const OptionalString$3 = optionalKey(String$3);
-const OptionalFinite$1 = optionalKey(Finite);
+]))();
+const ElicitationMode = (() => Literals(["form", "url"]))();
+const JsonObject$1 = (() => Record(String$3, Unknown))();
+const CompactTrigger = (() => Literals(["manual", "auto"]))();
+const OptionalString$3 = (() => optionalKey(String$3))();
+const OptionalFinite$1 = (() => optionalKey(Finite))();
 const event = (name, fields) => Struct({
 	...baseFields,
 	hook_event_name: Literal(name),
 	...fields
 }).annotate({ identifier: `${name}Input` });
-const OptionalMcpServer = optionalKey(McpServerProvenance);
-const PromptSource = Literals([
+const OptionalMcpServer = (() => optionalKey(McpServerProvenance))();
+const PromptSource = (() => Literals([
 	"user",
 	"sdk",
 	"system",
 	"loop_wakeup",
 	"schedule_wakeup",
 	"poll_event"
-]).pipe(optionalKey);
-const PromptAttachments = Struct({
+]).pipe(optionalKey))();
+const PromptAttachment = (() => Struct({
 	type: Literals(["image", "document"]),
 	media_type: OptionalString$3,
 	file_path: OptionalString$3
-}).pipe(ArraySchema, optionalKey);
-const BatchedToolCall = Struct({
+}))();
+const PromptAttachments = (() => PromptAttachment.pipe(ArraySchema, optionalKey))();
+const BatchedToolCall = (() => Struct({
 	tool_name: String$3,
 	tool_input: Unknown,
 	tool_use_id: String$3,
 	tool_response: optionalKey(Unknown)
-});
-const SkillCommand = Struct({ command: String$3 });
-const toolCall = {
+}))();
+const SkillCommand = (() => Struct({ command: String$3 }))();
+const toolCall = (() => ({
 	tool_name: String$3,
 	tool_input: Unknown,
 	tool_use_id: String$3,
 	mcp_server: OptionalMcpServer
-};
-const modelSwitch = {
+}))();
+const modelSwitch = (() => ({
 	from_model: String$3,
 	to_model: String$3,
 	requested_model: String$3.pipe(NullOr),
@@ -578,37 +556,37 @@ const modelSwitch = {
 		"catalog",
 		"default"
 	])
-};
-const stopping = {
+}))();
+const stopping = (() => ({
 	stop_hook_active: Boolean$1,
 	last_assistant_message: OptionalString$3,
 	background_tasks: BackgroundTaskSummary.pipe(ArraySchema, optionalKey),
 	session_crons: SessionCronSummary.pipe(ArraySchema, optionalKey)
-};
-const subagent = {
+}))();
+const subagent = (() => ({
 	agent_id: String$3,
 	agent_type: String$3
-};
-const task = {
+}))();
+const task = (() => ({
 	task_id: String$3,
 	task_subject: String$3,
 	task_description: OptionalString$3,
 	teammate_name: OptionalString$3,
 	team_name: OptionalString$3
-};
-const subagentStart = Struct({
+}))();
+const subagentStart = (() => Struct({
 	...baseFields,
 	hook_event_name: Literal("SubagentStart"),
 	...subagent
-});
-const subagentStop = Struct({
+}))();
+const subagentStop = (() => Struct({
 	...baseFields,
 	hook_event_name: Literal("SubagentStop"),
 	...stopping,
 	...subagent,
 	agent_transcript_path: String$3
-});
-const HookInputs = {
+}))();
+const HookInputs = (() => ({
 	PreToolUse: event("PreToolUse", toolCall),
 	PostToolUse: event("PostToolUse", {
 		...toolCall,
@@ -821,15 +799,14 @@ const HookInputs = {
 			"other"
 		])
 	})
-};
-const EVERYTHING = new Set(["", "*"]);
+}))();
+const EVERYTHING = (() => new Set(["", "*"]))();
 const NAME_LIST = /^[\w ,|-]+$/u;
 const NAME_SEPARATOR = /[,|]/u;
 const everything = () => true;
 const matcherNames = (matcher) => pipe(liftPredicate(matcher, (text) => NAME_LIST.test(text)), map$2(split(NAME_SEPARATOR)), map$2(map$3(trim)));
 const FLAGS = ["u", ""];
 const regexOf = (matcher) => pipe(FLAGS, map$3((flags) => getSuccess(try_(() => new RegExp(matcher, flags)))), firstSomeOf);
-const isMatcher = (matcher) => EVERYTHING.has(matcher) || isSome(regexOf(matcher));
 const byPattern = (matcher) => match(regexOf(matcher), {
 	onNone: () => everything,
 	onSome: (regex) => (value) => regex.test(value)
@@ -841,71 +818,20 @@ const matchesOf = (matcher) => {
 		onSome: (names) => (value) => contains(names, value)
 	});
 };
-const CommandHandler = Struct({
-	type: Literal("command"),
-	command: String$3,
-	timeout: optionalKey(Finite)
-});
-const MatchedHandlers = Struct({
-	matcher: optionalKey(String$3),
-	hooks: ArraySchema(CommandHandler)
-});
-const Handlers = ArraySchema(CommandHandler).pipe(optionalKey);
-const Matched = ArraySchema(MatchedHandlers).pipe(optionalKey);
-const AntigravityHookGroupSchema = Struct({
-	enabled: optionalKey(Boolean$1),
-	SessionStart: Handlers,
-	PreToolUse: Matched,
-	PostToolUse: Matched,
-	PreInvocation: Handlers,
-	PostInvocation: Handlers,
-	Stop: Handlers
-});
-const AntigravityHooksFileSchema = Record(String$3, AntigravityHookGroupSchema);
 const FLAT_EVENT = {
 	SessionStart: "SessionStart",
 	PreInvocation: "PreInvocation",
 	PostInvocation: "PostInvocation",
 	Stop: "Stop"
 };
-FLAT_EVENT.SessionStart, FLAT_EVENT.PreInvocation, FLAT_EVENT.PostInvocation, FLAT_EVENT.Stop;
 const TOOL_EVENT = {
 	PreToolUse: "PreToolUse",
 	PostToolUse: "PostToolUse"
 };
-const TOOL_EVENTS = [TOOL_EVENT.PreToolUse, TOOL_EVENT.PostToolUse];
-const MANIFEST_SCHEMA_URL$1 = "https://antigravity.google/schemas/v1/plugin.json";
-const OptionalString$2$1 = optionalKey(String$3);
-const Author$2 = Struct({
-	name: OptionalString$2$1,
-	email: OptionalString$2$1,
-	url: OptionalString$2$1
-});
-const AntigravityManifestSchema = Struct({
-	$schema: Literal(MANIFEST_SCHEMA_URL$1),
-	name: String$3,
-	description: OptionalString$2$1,
-	version: OptionalString$2$1,
-	author: Author$2.pipe(optionalKey),
-	homepage: OptionalString$2$1,
-	repository: OptionalString$2$1,
-	license: OptionalString$2$1,
-	keywords: String$3.pipe(ArraySchema, optionalKey)
-});
 const MCP_PREFIX = "mcp__";
 const MCP_SEPARATOR = "__";
 const EAGER_MCP_PREFIX = "mcp_";
 const LAZY_MCP = "call_mcp_tool";
-const ANY_EAGER_MCP = "mcp_.*";
-const NAMES = {
-	Bash: ["run_command"],
-	Read: ["read_file"],
-	Write: ["write_file"],
-	Edit: ["edit_file"],
-	WebSearch: ["search_web"],
-	AskUserQuestion: ["ask_question"],
-	Skill: ["lookup_skill", "lookup_skills"]
-};
 const CLAUDE_NAMES = {
 	run_command: "Bash",
 	read_file: "Read",
@@ -916,7 +842,6 @@ const CLAUDE_NAMES = {
 	lookup_skill: "Skill",
 	lookup_skills: "Skill"
 };
-const KNOWN_CLAUDE_TOOLS = keys(NAMES);
 const START$2 = 0;
 const EAGER_MCP_SEPARATOR = "_";
 const splitPrefixed = (prefix, separator, tool) => {
@@ -928,8 +853,6 @@ const splitPrefixed = (prefix, separator, tool) => {
 		return liftPredicate([server, name], () => isNonEmpty(server) && isNonEmpty(name));
 	}));
 };
-const antigravityToolsOf = (tool) => pipe(get$3(NAMES, tool), orElse$2(() => pipe(splitPrefixed(MCP_PREFIX, MCP_SEPARATOR, tool), map$2(([server, name]) => [LAZY_MCP, `${EAGER_MCP_PREFIX}${server}_${name}`]))), getOrElse(() => []));
-const ANY_MCP_TOOL = [LAZY_MCP, ANY_EAGER_MCP];
 const stringArg = (args, key) => pipe(get$3(args, key), filter((value) => typeof value === "string"), getOrElse(() => ""));
 const eagerMcpName = (tool) => map$2(splitPrefixed(EAGER_MCP_PREFIX, EAGER_MCP_SEPARATOR, tool), ([server, name]) => `${MCP_PREFIX}${server}${MCP_SEPARATOR}${name}`);
 const claudeToolOf = (tool, args) => {
@@ -958,616 +881,44 @@ const claudeToolInputOf = (tool, args) => {
 		default: return args;
 	}
 };
-const MANIFEST_SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
-const Name = String$3.pipe(check(isMaxLength(64), isPattern(/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/u, { expected: "lowercase letters and digits joined by single hyphens or periods, because clients of Agent Plugins reject a plugin with any other name" })));
-const OptionalString$1$1 = optionalKey(String$3);
-const Author$1 = Struct({
-	name: OptionalString$1$1,
-	email: OptionalString$1$1,
-	url: OptionalString$1$1
-});
-const AgentPluginsManifestSchema = Struct({
-	$schema: Literal(MANIFEST_SCHEMA_URL),
-	name: Name,
-	description: OptionalString$1$1,
-	version: OptionalString$1$1,
-	author: Author$1.pipe(optionalKey),
-	homepage: OptionalString$1$1,
-	repository: OptionalString$1$1,
-	license: OptionalString$1$1,
-	keywords: String$3.pipe(ArraySchema, optionalKey)
-});
-const WIDTH = 100;
-const STEP = 2;
-const AFTER_CLOSE = 1;
-const CLOSING = "]";
-const TRAILING_COMMA = ",";
-const START$1 = 0;
-const indentOf = (line) => length(line) - length(trimStart(line));
-const isPrimitiveAt = (indent) => (line) => indentOf(line) === indent && !endsWith("{")(line) && !endsWith("[")(line);
-const closeOf = (rest, indent) => findFirstIndex(rest, (line) => indentOf(line) === indent && startsWith(CLOSING)(trimStart(line)));
-const withoutTrailingComma = (item) => {
-	const trimmed = trim(item);
-	if (endsWith(TRAILING_COMMA)(trimmed)) return slice(START$1, trimmed.length - 1)(trimmed);
-	return trimmed;
-};
-const inlineOf = (head, rest, close) => {
-	const items = take(rest, close);
-	const itemIndent = indentOf(head) + STEP;
-	const closing = pipe(get$1(rest, close), map$2(trim), getOrElse(() => CLOSING));
-	const line = `${head}${pipe(items, map$3(withoutTrailingComma), join(", "))}${closing}`;
-	return liftPredicate(line, () => isReadonlyArrayNonEmpty(items) && pipe(items, every(isPrimitiveAt(itemIndent))) && length(line) <= WIDTH);
-};
-const collapsed = (lines) => matchLeft(lines, {
-	onEmpty: () => [],
-	onNonEmpty: (head, rest) => {
-		const inline = pipe(liftPredicate(head, endsWith("[")), flatMap$1(() => closeOf(rest, indentOf(head))), flatMap$1((close) => pipe(inlineOf(head, rest, close), map$2((line) => [line, ...collapsed(drop(rest, close + AFTER_CLOSE))]))));
-		return getOrElse(inline, () => [head, ...collapsed(rest)]);
-	}
-});
-const formatted = (json) => pipe(split(json, "\n"), collapsed, join("\n"));
-const OptionalString$4 = optionalKey(String$3);
-const OptionalBoolean$2 = optionalKey(Boolean$1);
-const OptionalFinite = optionalKey(Finite);
-const DefaultValue = Union([
-	String$3,
-	Finite,
-	Boolean$1,
-	ArraySchema(String$3)
-]);
-const UserConfigOptionSchema = Struct({
-	type: Literals([
-		"string",
-		"number",
-		"boolean",
-		"directory",
-		"file"
-	]),
-	title: String$3,
-	description: String$3,
-	required: OptionalBoolean$2,
-	default: DefaultValue.pipe(optionalKey),
-	options: String$3.pipe(ArraySchema, optionalKey),
-	multiple: OptionalBoolean$2,
-	sensitive: OptionalBoolean$2,
-	min: OptionalFinite,
-	max: OptionalFinite
-});
-const Author = Struct({
-	name: String$3,
-	email: OptionalString$4,
-	url: OptionalString$4
-});
-const Dependency = Union([String$3, Struct({
-	name: String$3,
-	version: OptionalString$4,
-	marketplace: OptionalString$4
-})]);
-const manifestFields = {
-	author: Author.pipe(optionalKey),
-	homepage: OptionalString$4,
-	repository: OptionalString$4,
-	license: OptionalString$4,
-	keywords: String$3.pipe(ArraySchema, optionalKey),
-	types: OptionalString$4,
-	userConfig: Record(String$3, UserConfigOptionSchema).pipe(optionalKey),
-	mcpServers: Record(String$3, Unknown).pipe(optionalKey),
-	dependencies: Dependency.pipe(ArraySchema, optionalKey)
-};
-const ManifestFieldsSchema = Struct(manifestFields);
-const sharedFields = (manifest, { description, version }) => {
-	const { author, homepage, repository, license, keywords } = manifest ?? {};
-	return pipe({
-		description,
-		version,
-		author,
-		homepage,
-		repository,
-		license,
-		keywords
-	}, filter$3(isNotUndefined));
-};
-const PluginManifestSchema = Struct({
-	name: String$3,
-	description: OptionalString$4,
-	version: OptionalString$4,
-	...manifestFields,
-	hooks: OptionalString$4
-});
-const CommandHook = Struct({
-	type: Literal("command"),
-	command: String$3,
-	args: ArraySchema(String$3),
-	timeout: OptionalFinite,
-	async: optionalKey(Literal(true)),
-	onFailure: optionalKey(Literal("block"))
-});
-const HookGroupSchema = Struct({
-	matcher: OptionalString$4,
-	hooks: ArraySchema(CommandHook)
-});
-const HooksFileSchema = Struct({
-	modules: String$3.pipe(ArraySchema, optionalKey),
-	hooks: Record(String$3, ArraySchema(HookGroupSchema))
-});
-const MANIFEST_FILE$1 = "plugin.json";
-const encodeManifest$2 = encodeEffect(fromJsonString(AgentPluginsManifestSchema, { space: 2 }));
-const agentPluginsFiles = fn(function* agentPluginsFiles(plugin, { name, ...described }) {
-	const manifest = yield* encodeManifest$2({
-		$schema: MANIFEST_SCHEMA_URL,
-		name,
-		...sharedFields(plugin.manifest, described)
-	});
-	return [{
-		path: MANIFEST_FILE$1,
-		text: `${formatted(manifest)}\n`
-	}];
-});
-const ALL_TOOLS = new Set(["", "*"]);
-const MCP_WORD = "mcp";
-const when = (condition) => liftPredicate(true, () => condition);
-const patternOf = (name) => match(when(contains(ANY_MCP_TOOL, name)), {
-	onNone: () => RegExp.escape(name),
-	onSome: () => name
-});
-const anchored = (names) => pipe(liftPredicate(dedupe(names), isReadonlyArrayNonEmpty), map$2((list) => `^(${pipe(list, map$3(patternOf), join("|"))})$`));
-const EVERY_TOOL = some(none());
-const someMatcher = (names) => map$2(anchored(names), some);
-const fromTools = (tools) => someMatcher(pipe(tools, flatMap$2(antigravityToolsOf)));
-const fromPattern = (matcher) => {
-	const known = pipe(KNOWN_CLAUDE_TOOLS, filter$1(matchesOf(matcher)), flatMap$2(antigravityToolsOf));
-	const hasMcp = pipe(matcher, toLowerCase, includes(MCP_WORD));
-	const mcp = pipe(when(hasMcp), map$2(() => ANY_MCP_TOOL), getOrElse(() => []));
-	return someMatcher([...known, ...mcp]);
-};
-const fromMatcher = (matcher) => {
-	if (ALL_TOOLS.has(matcher)) return EVERY_TOOL;
-	return match(matcherNames(matcher), {
-		onNone: () => fromPattern(matcher),
-		onSome: fromTools
-	});
-};
-const matcherOf$1 = (trigger) => pipe(fromUndefinedOr(trigger.tools), match({
-	onSome: fromTools,
-	onNone: () => pipe(fromUndefinedOr(trigger.matcher), match({
-		onNone: () => EVERY_TOOL,
-		onSome: fromMatcher
-	}))
-}));
-const taggedError$3 = TaggedError$1;
-var HookOutsidePlugin = class extends taggedError$3()("HookOutsidePlugin", {
-	hook: String$3,
-	root: String$3
-}) {};
-const HOOKS_DIR = "hooks/";
-const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
-const HOOKS_DIR_LENGTH = length(HOOKS_DIR);
-const rootOf = (entry) => new URL(".", entry).href;
-const moduleIn = (root, hook) => pipe(liftPredicate(hook.entry, startsWith(root)), map$2(slice(root.length)), fromOption, mapError(() => HookOutsidePlugin.make({
-	hook: hook.entry,
-	root
-})));
-const triggerOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map$2((trigger) => [event, trigger]));
-const triggersOf = (on) => pipe(keys(HookInputs), map$3(triggerOf(on)), getSomes);
-const timeoutOf = (hook, trigger) => firstSomeOf([fromUndefinedOr(trigger.timeout), fromUndefinedOr(hook.timeout)]);
-const fromHooksDir = (module) => pipe(liftPredicate(module, startsWith(HOOKS_DIR)), map$2(slice(HOOKS_DIR_LENGTH)), getOrElse(() => `../${module}`));
-const sessionStartTimeout = (least, timeout) => pipe(timeout, getOrElse(() => least), max(least));
-const startsTheSession = (event) => event === "SessionStart";
-const launchTimeoutOf = ({ sessionStartTimeout: least }, { event, timeout }) => pipe(liftPredicate(event, startsTheSession), match({
-	onNone: () => timeout,
-	onSome: () => some(sessionStartTimeout(least, timeout))
-}));
-const PROCESS_MILLIS_PER_SECOND = 900;
-const millisOf = (seconds) => String(Math.floor(seconds * PROCESS_MILLIS_PER_SECOND));
-const processTimeoutOf = (seconds) => `--process-timeout=${millisOf(seconds)}ms`;
-const withinOf = (seconds) => `--within=${millisOf(seconds)}`;
-const nodeFlagsOf = (hook, timeout) => [...hook.node ?? [], ...pipe(timeout, map$2(processTimeoutOf), toArray)];
-const stopsOnFailure = (hook, event) => hook.onFailure === "block" && !startsTheSession(event);
-const launcherArgsOf = ({ hook, module, event, timeout }) => {
-	const limitOf = match(liftPredicate(event, startsTheSession), {
-		onNone: () => withinOf,
-		onSome: () => processTimeoutOf
-	});
-	return [
-		fromHooksDir(module),
-		...pipe(liftPredicate("--must-run", () => stopsOnFailure(hook, event)), toArray),
-		...hook.node ?? [],
-		...pipe(timeout, map$2(limitOf), toArray)
-	];
-};
-const bundled = (hook) => isSome(fromUndefinedOr(hook.command));
-const launchOf = (module, hook) => match(fromUndefinedOr(hook.command), {
-	onNone: () => ({
-		file: module,
-		args: []
-	}),
-	onSome: (command) => ({
-		file: headNonEmpty(command),
-		args: tailNonEmpty(command)
-	})
-});
-const runOptionsOf = (hook, event) => ({
-	...match(liftPredicate(hook.async, isTruthy), {
-		onNone: () => ({}),
-		onSome: () => ({ async: true })
-	}),
-	...match(liftPredicate(event, (name) => stopsOnFailure(hook, name)), {
-		onNone: () => ({}),
-		onSome: () => ({ onFailure: "block" })
-	})
-});
-const startsSession = (hooks) => pipe(hooks, filter$1(not(bundled)), some$1((hook) => isSome(fromUndefinedOr(hook.on.SessionStart))));
-const launcherOf = (plugin) => fromUndefinedOr(plugin.launcher);
-const launcherAlone = (plugin) => pipe(launcherOf(plugin), filter(() => !startsSession(plugin.hooks ?? [])));
-const perHook = (plugin, build) => {
-	const root = rootOf(plugin.entry);
-	const launcher = launcherOf(plugin);
-	return forEach(plugin.hooks ?? [], (hook) => build(root, pipe(launcher, filter(() => !bundled(hook))), hook), { concurrency: 1 });
-};
-const ANTIGRAVITY_MANIFEST_FILE = ".antigravity-plugin/plugin.json";
-const ANTIGRAVITY_HOOKS_FILE = "hooks.json";
-const INDENT$1 = 2;
-const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
-const GROUP_EXTENSIONS = [
-	".sh",
-	".ts",
-	".tsx",
-	".mts",
-	".mtsx",
-	".cts",
-	".ctsx",
-	".js",
-	".jsx",
-	".mjs",
-	".mjsx",
-	".cjs",
-	".cjsx"
-];
-const START$3 = 0;
-const SINGLE_QUOTE = "'";
-const DOUBLE_QUOTE = "\"";
-const EVENTS$2 = {
-	SessionStart: FLAT_EVENT.SessionStart,
-	PreToolUse: TOOL_EVENT.PreToolUse,
-	PostToolUse: TOOL_EVENT.PostToolUse,
-	UserPromptSubmit: FLAT_EVENT.PreInvocation,
-	Stop: FLAT_EVENT.Stop
-};
-const TOOL_EVENT_SET = new Set(TOOL_EVENTS);
-const quoted = (word) => match(when(PLAIN_WORD.test(word)), {
-	onNone: () => `'${replaceAll(SINGLE_QUOTE, String.raw`'\''`)(word)}'`,
-	onSome: () => word
-});
-const commandLine = (words) => pipe(words, map$3(quoted), join(" "));
-const handlerOf = (command, timeout) => ({
-	type: "command",
-	command,
-	...match(timeout, {
-		onNone: () => ({}),
-		onSome: (seconds) => ({ timeout: seconds })
-	})
-});
-const FAILURE_REASON = "A hook that guards this failed or did not finish in time, so it was stopped.";
-const ANSWERS_ON_FAILURE = {
-	PreToolUse: `{'decision':'deny','reason':'${FAILURE_REASON}'}`,
-	UserPromptSubmit: `{'injectSteps':[{'errorMessage':{'userMessage':'${FAILURE_REASON}'}}],'terminationBehavior':'terminate'}`
-};
-const answeringOnFailure = ({ hook, event }) => (command) => pipe(fromUndefinedOr(ANSWERS_ON_FAILURE[event]), filter(() => stopsOnFailure(hook, event)), match({
-	onNone: () => command,
-	onSome: (answer) => `${command} || node -p "JSON.stringify(${answer})" || echo ${quoted(replaceAll(SINGLE_QUOTE, DOUBLE_QUOTE)(answer))}`
-}));
-const pathOf$1 = ({ script }) => `./${script}`;
-const commandOf = (launcher) => (call) => pipe(match(launcher, {
-	onNone: () => {
-		const { file, args } = launchOf(call.module, call.hook);
-		const flags = nodeFlagsOf(call.hook, call.timeout);
-		return commandLine([
-			"node",
-			...flags,
-			`./${file}`,
-			...args
-		]);
-	},
-	onSome: (found) => commandLine([
-		"sh",
-		pathOf$1(found),
-		...launcherArgsOf(call)
-	])
-}), answeringOnFailure(call));
-const entryOf = (event, trigger, handler) => match(when(TOOL_EVENT_SET.has(event)), {
-	onNone: () => some({
-		event,
-		handler,
-		matcher: none()
-	}),
-	onSome: () => map$2(matcherOf$1(trigger), (matcher) => ({
-		event,
-		handler,
-		matcher
-	}))
-});
-const handlersOf = (entries, event) => pipe(entries, filter$1((entry) => entry.event === event), map$3(({ handler }) => handler));
-const matchedOf = (entries, event) => pipe(entries, filter$1((entry) => entry.event === event), map$3(({ handler, matcher }) => ({
-	...match(matcher, {
-		onNone: () => ({}),
-		onSome: (text) => ({ matcher: text })
-	}),
-	hooks: [handler]
-})));
-const present = (items, field) => pipe(liftPredicate(items, isReadonlyArrayNonEmpty), match({
-	onNone: () => ({}),
-	onSome: field
-}));
-const groupOf$1 = (entries) => ({
-	...present(handlersOf(entries, FLAT_EVENT.SessionStart), (list) => ({ SessionStart: list })),
-	...present(matchedOf(entries, TOOL_EVENT.PreToolUse), (list) => ({ PreToolUse: list })),
-	...present(matchedOf(entries, TOOL_EVENT.PostToolUse), (list) => ({ PostToolUse: list })),
-	...present(handlersOf(entries, FLAT_EVENT.PreInvocation), (list) => ({ PreInvocation: list })),
-	...present(handlersOf(entries, FLAT_EVENT.Stop), (list) => ({ Stop: list }))
-});
-const groupNameOf = (module) => pipe(GROUP_EXTENSIONS, findFirst((extension) => endsWith(extension)(module)), match({
-	onNone: () => module,
-	onSome: (extension) => slice(START$3, module.length - extension.length)(module)
-}));
-const DEFAULT_TIMEOUT = 30;
-const limitOf = (hook, event, trigger) => pipe(timeoutOf(hook, trigger), orElse$2(() => liftPredicate(DEFAULT_TIMEOUT, () => stopsOnFailure(hook, event))));
-const entriesOf = (hook, module, launcher) => pipe(triggersOf(hook.on), flatMap$2(([event, trigger]) => pipe(fromUndefinedOr(EVENTS$2[event]), flatMap$1((target) => {
-	const timeout = limitOf(hook, event, trigger);
-	const seconds = match(launcher, {
-		onNone: () => timeout,
-		onSome: (found) => launchTimeoutOf(found, {
-			event,
-			timeout
-		})
-	});
-	const command = commandOf(launcher)({
-		hook,
-		module,
-		event,
-		timeout
-	});
-	return entryOf(target, trigger, handlerOf(command, seconds));
-}), toArray)));
-const namedEntriesOf = fn(function* namedEntriesOf(root, launcher, hook) {
-	const module = yield* moduleIn(root, hook);
-	const entries = entriesOf(hook, module, launcher);
-	return [groupNameOf(launchOf(module, hook).file), entries];
-});
-const launcherEntries = (plugin) => pipe(launcherAlone(plugin), map$2((launcher) => [groupNameOf(launcher.script), [{
-	event: FLAT_EVENT.SessionStart,
-	handler: handlerOf(commandLine(["sh", pathOf$1(launcher)]), some(launcher.sessionStartTimeout)),
-	matcher: none()
-}]]), toArray);
-const hooksFileOf$1 = fn(function* hooksFileOf(plugin) {
-	const named = yield* perHook(plugin, namedEntriesOf);
-	return pipe([...launcherEntries(plugin), ...named], groupBy(([name]) => name), map$4(flatMap$2(([, entries]) => entries)), filter$3(isReadonlyArrayNonEmpty), map$4(groupOf$1));
-});
-const encodeManifest$1 = encodeEffect(fromJsonString(AntigravityManifestSchema, { space: INDENT$1 }));
-const encodeHooks$1 = encodeEffect(fromJsonString(AntigravityHooksFileSchema, { space: INDENT$1 }));
-const manifestOf$1 = (plugin, { name, ...described }) => ({
-	$schema: MANIFEST_SCHEMA_URL$1,
-	name,
-	...sharedFields(plugin.manifest, described)
-});
-const antigravityFiles = fn(function* antigravityFiles(plugin, fields) {
-	const manifest = yield* encodeManifest$1(manifestOf$1(plugin, fields)).pipe(orDie);
-	const hooks = yield* hooksFileOf$1(plugin);
-	const hooksText = yield* pipe(liftPredicate(hooks, (file) => !isEmptyRecord(file)), map$2((file) => encodeHooks$1(file).pipe(orDie)), transposeOption);
-	return [{
-		path: ANTIGRAVITY_MANIFEST_FILE,
-		text: `${formatted(manifest)}\n`
-	}, ...match(hooksText, {
-		onNone: () => [],
-		onSome: (text) => [{
-			path: ANTIGRAVITY_HOOKS_FILE,
-			text: `${formatted(text)}\n`
-		}]
-	})];
-});
-const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
-const MANIFEST_FILE = ".claude-plugin/plugin.json";
-const INDENT = 2;
-const EXACT_CHARACTERS = new Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-");
-const isExact = (tool) => pipe(tool, split(""), every((character) => EXACT_CHARACTERS.has(character)));
-const escapedMatcher = (tools) => `^(${pipe(tools, map$3((tool) => RegExp.escape(tool)), join("|"))})$`;
-const toolsMatcher = (tools) => pipe(liftPredicate(tools, every(isExact)), match({
-	onNone: () => escapedMatcher(tools),
-	onSome: join("|")
-}));
-const matcherOf = (trigger) => pipe(fromUndefinedOr(trigger.tools), map$2(toolsMatcher), orElse$2(() => fromUndefinedOr(trigger.matcher)));
-const nodeCommand = ({ hook, module, event, timeout }) => {
-	const { file, args } = launchOf(module, hook);
-	return {
-		command: "node",
-		args: [
-			...nodeFlagsOf(hook, timeout),
-			`${PLUGIN_ROOT}/${file}`,
-			...args
-		],
-		timeout,
-		options: runOptionsOf(hook, event)
-	};
-};
-const pathOf = ({ script }) => `${PLUGIN_ROOT}/${script}`;
-const launcherCommand = (launcher, call) => ({
-	command: "sh",
-	args: [pathOf(launcher), ...launcherArgsOf(call)],
-	timeout: pipe(call.timeout, flatMap$1(() => launchTimeoutOf(launcher, call))),
-	options: runOptionsOf(call.hook, call.event)
-});
-const groupOf = (trigger, { command, args, timeout, options }) => {
-	const entry = {
-		type: "command",
-		command,
-		args,
-		...match(timeout, {
-			onNone: () => ({}),
-			onSome: (seconds) => ({ timeout: seconds })
-		}),
-		...options
-	};
-	return {
-		...match(matcherOf(trigger), {
-			onNone: () => ({}),
-			onSome: (text) => ({ matcher: text })
-		}),
-		hooks: [entry]
-	};
-};
-const groupsOf = fn(function* groupsOf(root, launcher, hook) {
-	const module = yield* moduleIn(root, hook);
-	return pipe(triggersOf(hook.on), map$3(([event, trigger]) => {
-		const call = {
-			hook,
-			module,
-			event,
-			timeout: timeoutOf(hook, trigger)
-		};
-		const command = match(launcher, {
-			onNone: () => nodeCommand(call),
-			onSome: (found) => launcherCommand(found, call)
-		});
-		return [event, groupOf(trigger, command)];
-	}));
-});
-const launcherOnly = (plugin) => pipe(launcherAlone(plugin), map$2((launcher) => ["SessionStart", { hooks: [{
-	type: "command",
-	command: "sh",
-	args: [pathOf(launcher)]
-}] }]), toArray);
-const modulesOf = (plugin) => pipe(fromUndefinedOr(plugin.modules), filter(isReadonlyArrayNonEmpty), match({
-	onNone: () => ({}),
-	onSome: (modules) => ({ modules })
-}));
-const hooksFileOf = fn(function* hooksFileOf(plugin) {
-	const entries = yield* perHook(plugin, groupsOf);
-	return pipe([launcherOnly(plugin), ...entries], flatten, groupBy(([event]) => event), map$4(map$3(([, group]) => group)), (grouped) => ({
-		...modulesOf(plugin),
-		hooks: grouped
-	}));
-});
-const encodeManifest = encodeEffect(fromJsonString(PluginManifestSchema, { space: INDENT }));
-const encodeHooks = encodeEffect(fromJsonString(HooksFileSchema, { space: INDENT }));
-const manifestOf$2 = (plugin, { name, description, version }, named) => ({
-	name,
-	...pipe({
-		description,
-		version
-	}, filter$3(isNotUndefined)),
-	...plugin.manifest,
-	...match(named, {
-		onNone: () => ({}),
-		onSome: (path) => ({ hooks: `./${path}` })
-	})
-});
-const hasHooksFile = (plugin) => isReadonlyArrayNonEmpty(plugin.hooks ?? []) || isReadonlyArrayNonEmpty(plugin.modules ?? []) || isSome(launcherOf(plugin));
-const claudeFiles = fn(function* claudeFiles(plugin, fields) {
-	const writesHooks = hasHooksFile(plugin);
-	const hooksPath = plugin.hooksFile ?? "hooks/hooks.json";
-	const named = pipe(liftPredicate(hooksPath, () => writesHooks), filter((path) => path !== DEFAULT_HOOKS_FILE));
-	const manifest = yield* encodeManifest(manifestOf$2(plugin, fields, named)).pipe(orDie);
-	const hooksText = yield* pipe(liftPredicate(plugin, () => writesHooks), map$2((data) => hooksFileOf(data).pipe(flatMap$3((file) => encodeHooks(file).pipe(orDie)))), transposeOption);
-	return [{
-		path: MANIFEST_FILE,
-		text: `${formatted(manifest)}\n`
-	}, ...match(hooksText, {
-		onNone: () => [],
-		onSome: (text) => [{
-			path: hooksPath,
-			text: `${formatted(text)}\n`
-		}]
-	})];
-});
-const Matcher = String$3.pipe(check(makeFilter(isMatcher, { expected: "a list of names or a valid regular expression, because Claude Code never runs a hook whose matcher it cannot read" })));
-const TriggerSchema = Struct({
-	timeout: optionalKey(Finite),
-	tools: String$3.pipe(NonEmptyArray, optionalKey),
-	matcher: Matcher.pipe(optionalKey)
-});
-const optionalTrigger = () => optionalKey(TriggerSchema);
-const TriggersSchema = Struct(pipe(HookInputs, map$4(optionalTrigger)));
-const HookDataSchema = Struct({
-	entry: String$3,
-	on: TriggersSchema,
-	timeout: optionalKey(Finite),
-	node: String$3.pipe(ArraySchema, optionalKey),
-	command: String$3.pipe(NonEmptyArray, optionalKey),
-	async: optionalKey(Boolean$1),
-	onFailure: optionalKey(Literal("block"))
-});
-const LauncherScript = String$3.pipe(check(isStartingWith(HOOKS_DIR), isEndingWith(".sh")));
-const LauncherSchema = Struct({
-	script: LauncherScript,
-	sessionStartTimeout: Finite
-});
-const PluginFileSchema = Struct({
-	path: String$3,
-	text: String$3
-});
-const PluginDataSchema = Struct({
-	entry: String$3,
-	hooks: HookDataSchema.pipe(ArraySchema, optionalKey),
-	hooksFile: optionalKey(String$3),
-	modules: String$3.pipe(ArraySchema, optionalKey),
-	launcher: optionalKey(LauncherSchema),
-	files: PluginFileSchema.pipe(ArraySchema, optionalKey),
-	manifest: optionalKey(ManifestFieldsSchema)
-});
-const PluginModuleSchema = Struct({ plugin: PluginDataSchema });
-const pluginFiles = fn(function* pluginFiles(plugin, fields) {
-	const claude = yield* claudeFiles(plugin, fields);
-	const antigravity = yield* antigravityFiles(plugin, fields);
-	const portable = yield* agentPluginsFiles(plugin, fields);
-	return [
-		...claude,
-		...antigravity,
-		...portable,
-		...plugin.files ?? []
-	];
-});
-const decodeModule = decodeUnknownEffect(PluginModuleSchema);
-fn(function* moduleFiles(loaded, fields) {
-	const plugin = yield* decodeModule(loaded);
-	return yield* pluginFiles(plugin.plugin, fields);
-});
 const addContext = (event, text) => ({ hookSpecificOutput: {
 	hookEventName: event,
 	additionalContext: text
 } });
 const defineHook = (hook) => hook;
-const JsonObject = Record(String$3, Unknown);
-const PermissionDecision = Literals([
+const JsonObject = (() => Record(String$3, Unknown))();
+const PermissionDecision = (() => Literals([
 	PERMISSION_DECISION.allow,
 	PERMISSION_DECISION.deny,
 	PERMISSION_DECISION.ask,
 	PERMISSION_DECISION.defer
-]);
+]))();
 const specific = (name, fields) => Struct({
 	hookEventName: Literal(name),
 	...fields
 });
-const OptionalString$2 = optionalKey(String$3);
-const OptionalBoolean$1 = optionalKey(Boolean$1);
-const OptionalUnknown = optionalKey(Unknown);
-const OptionalObject = JsonObject.pipe(optionalKey);
-const AllowRequest = Struct({
+const OptionalString$2 = (() => optionalKey(String$3))();
+const OptionalBoolean$1 = (() => optionalKey(Boolean$1))();
+const OptionalUnknown = (() => optionalKey(Unknown))();
+const OptionalObject = (() => JsonObject.pipe(optionalKey))();
+const AllowRequest = (() => Struct({
 	behavior: Literal("allow"),
 	updatedInput: OptionalObject,
 	updatedPermissions: PermissionUpdate.pipe(ArraySchema, optionalKey)
-});
-const DenyRequest = Struct({
+}))();
+const DenyRequest = (() => Struct({
 	behavior: Literal("deny"),
 	message: OptionalString$2,
 	interrupt: OptionalBoolean$1
-});
+}))();
 const context = { additionalContext: OptionalString$2 };
-const watch = { watchPaths: String$3.pipe(ArraySchema, optionalKey) };
-const elicitation = {
+const watch = (() => ({ watchPaths: String$3.pipe(ArraySchema, optionalKey) }))();
+const elicitation = (() => ({
 	action: ElicitationAction.pipe(optionalKey),
 	content: OptionalObject
-};
-const OptionalDecision = PermissionDecision.pipe(optionalKey);
-const HookSpecificOutputs = {
+}))();
+const OptionalDecision = (() => PermissionDecision.pipe(optionalKey))();
+const HookSpecificOutputs = (() => ({
 	PreToolUse: specific("PreToolUse", {
 		permissionDecision: OptionalDecision,
 		permissionDecisionReason: OptionalString$2,
@@ -1621,8 +972,8 @@ const HookSpecificOutputs = {
 		permissionDecisionReason: OptionalString$2,
 		updatedInput: OptionalObject
 	})
-};
-const commonFields = {
+}))();
+const commonFields = (() => ({
 	continue: OptionalBoolean$1,
 	suppressOutput: OptionalBoolean$1,
 	stopReason: OptionalString$2,
@@ -1630,19 +981,19 @@ const commonFields = {
 	systemMessage: OptionalString$2,
 	terminalSequence: OptionalString$2,
 	reason: OptionalString$2
-};
-const HookOutputSchema = Struct({
+}))();
+const HookOutputSchema = (() => Struct({
 	...commonFields,
 	hookSpecificOutput: Union(values(HookSpecificOutputs)).pipe(optionalKey)
-});
-const OptionalString$1 = optionalKey(String$3);
-const OptionalBoolean = optionalKey(Boolean$1);
-const AntigravityToolCall = Struct({
+}))();
+const OptionalString$1 = (() => optionalKey(String$3))();
+const OptionalBoolean = (() => optionalKey(Boolean$1))();
+const AntigravityToolCall = (() => Struct({
 	id: String$3,
 	name: String$3,
 	args: Record(String$3, Unknown).pipe(optionalKey)
-});
-const AntigravityInputSchema = Struct({
+}))();
+const AntigravityInputSchema = (() => Struct({
 	hookEventName: String$3,
 	conversationId: OptionalString$1,
 	workspacePaths: String$3.pipe(ArraySchema, optionalKey),
@@ -1660,14 +1011,14 @@ const AntigravityInputSchema = Struct({
 	terminationReason: OptionalString$1,
 	fullyIdle: OptionalBoolean,
 	continuationActive: OptionalBoolean
-});
-const EventCall$1 = Struct({ hookEventName: String$3 });
-const isAntigravityInput = is(EventCall$1);
-const OptionalString = optionalKey(String$3);
-const SystemStep = Struct({ systemMessage: Struct({ systemMessage: String$3 }) });
-const ErrorStep = Struct({ errorMessage: Struct({ userMessage: String$3 }) });
-const InjectSteps = Union([SystemStep, ErrorStep]).pipe(ArraySchema, optionalKey);
-const AntigravityOutputSchema = Struct({
+}))();
+const EventCall$1 = (() => Struct({ hookEventName: String$3 }))();
+const isAntigravityInput = (() => is(EventCall$1))();
+const OptionalString = (() => optionalKey(String$3))();
+const SystemStep = (() => Struct({ systemMessage: Struct({ systemMessage: String$3 }) }))();
+const ErrorStep = (() => Struct({ errorMessage: Struct({ userMessage: String$3 }) }))();
+const InjectSteps = (() => Union([SystemStep, ErrorStep]).pipe(ArraySchema, optionalKey))();
+const AntigravityOutputSchema = (() => Struct({
 	injectSteps: InjectSteps,
 	terminationBehavior: Literals(["terminate", ""]).pipe(optionalKey),
 	decision: Literals([
@@ -1677,15 +1028,15 @@ const AntigravityOutputSchema = Struct({
 		PERMISSION_DECISION.continue
 	]).pipe(optionalKey),
 	reason: OptionalString
-});
+}))();
 const USER_PROMPT_SUBMIT = "UserPromptSubmit";
-const EVENTS$1 = {
+const EVENTS$1 = (() => ({
 	[FLAT_EVENT.SessionStart]: FLAT_EVENT.SessionStart,
 	[TOOL_EVENT.PreToolUse]: TOOL_EVENT.PreToolUse,
 	[TOOL_EVENT.PostToolUse]: TOOL_EVENT.PostToolUse,
 	[FLAT_EVENT.PreInvocation]: USER_PROMPT_SUBMIT,
 	[FLAT_EVENT.Stop]: FLAT_EVENT.Stop
-};
+}))();
 const SILENT$1 = {};
 const ALLOW = { decision: "allow" };
 const DECISIONS = {
@@ -1780,30 +1131,30 @@ const ANSWERS = {
 	})
 };
 const antigravityOutputOf = (event, output, input) => pipe(fromUndefinedOr(ANSWERS[event]), map$2((answer) => answer(output, input)), getOrElse(() => SILENT$1));
-const decodeJson = decodeEffect(fromJsonString(Unknown));
-const readInput = Stdio.pipe(flatMap$3((stdio) => stdio.stdin.pipe(decodeText$2, mkString, orDie)), flatMap$3(decodeJson));
-const writeAnswer = (text) => Stdio.pipe(flatMap$3((stdio) => make$10(text).pipe(run(stdio.stdout()), orDie)));
+const decodeJson = (() => decodeEffect(fromJsonString(Unknown)))();
+const readInput = (() => Stdio.pipe(flatMap$2((stdio) => stdio.stdin.pipe(decodeText$2, mkString, orDie)), flatMap$2(decodeJson)))();
+const writeAnswer = (text) => Stdio.pipe(flatMap$2((stdio) => make$10(text).pipe(run(stdio.stdout()), orDie)));
 const schemaOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map$2(() => HookInputs[event]));
-const EVENTS = keys(HookInputs);
+const EVENTS = (() => keys(HookInputs))();
 const inputSchemaOf = (on) => {
 	const pick = schemaOf(on);
 	return Union(pipe(EVENTS, map$3(pick), getSomes));
 };
 const answerOf = (output) => output;
 const SILENT = "{}";
-const encodeAnswer = encodeEffect(fromJsonString(HookOutputSchema));
-const EventCall = Struct({
+const encodeAnswer = (() => encodeEffect(fromJsonString(HookOutputSchema)))();
+const EventCall = (() => Struct({
 	hook_event_name: Literals(EVENTS),
 	tool_name: optionalKey(String$3),
 	source: optionalKey(String$3)
-});
-const eventCallOf = decodeUnknownOption(EventCall);
-const isClaudeInput = is(Struct({ hook_event_name: String$3 }));
-const taggedError$2 = TaggedError$1;
-var ToolNotListed = class extends taggedError$2()("ToolNotListed", {
+}))();
+const eventCallOf = (() => decodeUnknownOption(EventCall))();
+const isClaudeInput = (() => is(Struct({ hook_event_name: String$3 })))();
+const taggedError$1 = (() => TaggedError$1)();
+var ToolNotListed = class extends (() => taggedError$1()("ToolNotListed", {
 	event: String$3,
 	tool: String$3
-}) {};
+}))() {};
 const listed = (tools, tool) => pipe(fromUndefinedOr(tool), exists((name) => contains(tools, name)));
 const isFor = (on) => (input) => pipe(eventCallOf(input), exists(({ hook_event_name: event, tool_name: tool }) => pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.tools), match({
 	onNone: () => true,
@@ -1817,16 +1168,16 @@ const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap$1(({ hook_
 	onNone: () => true,
 	onSome: ([matcher, value]) => matchesOf(matcher)(value)
 }));
-const decodeAntigravity = decodeUnknownEffect(AntigravityInputSchema);
-const encodeAntigravity = encodeEffect(fromJsonString(AntigravityOutputSchema));
-const prompts = localStore({
+const decodeAntigravity = (() => decodeUnknownEffect(AntigravityInputSchema))();
+const encodeAntigravity = (() => encodeEffect(fromJsonString(AntigravityOutputSchema)))();
+const prompts = (() => localStore({
 	owner: "agent-effect-plugins",
 	name: "pre-invocation"
-});
-const PromptSeen = fromJsonString(Struct({
+}))();
+const PromptSeen = (() => fromJsonString(Struct({
 	prompt: String$3,
 	invocation: Finite
-}));
+})))();
 const UNNUMBERED = -1;
 const follows = ({ prompt, invocation }) => (before) => before.prompt === prompt && (invocation === UNNUMBERED || invocation > before.invocation);
 const freshPrompt = (entry, input) => {
@@ -1874,7 +1225,7 @@ const handleAntigravity = (hook, raw) => gen(function* handleForAntigravity() {
 		onNone: () => succeed({}),
 		onSome: (event) => answerAntigravity(hook, input, event)
 	});
-	yield* encodeAntigravity(answer).pipe(orDie, flatMap$3(writeAnswer));
+	yield* encodeAntigravity(answer).pipe(orDie, flatMap$2(writeAnswer));
 });
 const handleHook = (hook) => gen(function* handleInput() {
 	const raw = yield* readInput;
@@ -1882,46 +1233,39 @@ const handleHook = (hook) => gen(function* handleInput() {
 	return yield* handleClaude(hook, raw);
 });
 const UNVERSIONED = { version: "0.0.0" };
-const launchWords = { words: String$1("word").pipe(variadic()) };
+const launchWords = (() => ({ words: String$1("word").pipe(variadic()) }))();
 const runHookWithServices = (hook, { serviceName, services }) => {
 	start(UNVERSIONED, { command: make$12(serviceName, launchWords, () => handleHook(hook)).pipe(provide$3(services)) });
 };
-const ServerSchema = Struct({ args: String$3.pipe(ArraySchema, optionalKey) });
-const LaunchingManifestSchema = Struct({ mcpServers: Record(String$3, ServerSchema).pipe(optionalKey) });
-decodeUnknownOption(HooksFileSchema);
-decodeUnknownOption(LaunchingManifestSchema);
-const InstalledEntry = Struct({
+const InstalledEntry = (() => Struct({
 	installPath: String$3,
 	version: Unknown,
 	gitCommitSha: Unknown
-});
-const InstalledPlugins = Struct({ plugins: Record(String$3, ArraySchema(InstalledEntry)) });
-const decodeInstalled = decodeUnknownEffect(fromJsonString(InstalledPlugins));
-const flattened = (installed) => pipe(toEntries(installed.plugins), flatMap$2(([id, entries]) => pipe(entries, map$3((entry) => ({
+}))();
+const InstalledPlugins = (() => Struct({ plugins: Record(String$3, ArraySchema(InstalledEntry)) }))();
+const decodeInstalled = (() => decodeUnknownEffect(fromJsonString(InstalledPlugins)))();
+const flattened = (installed) => pipe(toEntries(installed.plugins), flatMap$3(([id, entries]) => pipe(entries, map$3((entry) => ({
 	id,
 	installPath: entry.installPath,
 	version: entry.version,
 	sha: entry.gitCommitSha
 })))));
-const installedPluginsIn = fn(function* installedPluginsIn(home) {
+const installedPluginsIn = (() => fn(function* installedPluginsIn(home) {
 	const fs = yield* FileSystem;
 	const file = (yield* Path).join(home, ".claude", "plugins", "installed_plugins.json");
-	return yield* fs.readFileString(file).pipe(flatMap$3(decodeInstalled), map(flattened), orElseSucceed(() => []));
-});
-const installedPlugins = suspend(() => installedPluginsIn(homedir()));
-const Modules = String$3.pipe(ArraySchema, optional);
-const HooksFile = fromJsonString(Struct({ modules: Modules }));
-decodeUnknownOption(HooksFile);
+	return yield* fs.readFileString(file).pipe(flatMap$2(decodeInstalled), map(flattened), orElseSucceed(() => []));
+}))();
+const installedPlugins = (() => suspend(() => installedPluginsIn(homedir())))();
 const OWNER = "node-repo";
 const LOG_EXTENSION = ".log";
-const LONGEST_LOG = fromInputUnsafe$1("1 MiB");
+const LONGEST_LOG = (() => fromInputUnsafe$1("1 MiB"))();
 const OLDER_LOG_EXTENSION = ".1";
 const logOf = (file) => placeOf({
 	owner: OWNER,
 	name: `${file}${LOG_EXTENSION}`
 });
-const isFull = (log) => FileSystem.pipe(flatMap$3((fs) => fs.stat(log)), map(({ size }) => isGreaterThan(size, LONGEST_LOG)), orElseSucceed(() => false));
-const descriptorOf = decodeUnknownEffect(Struct({ fd: Int }));
+const isFull = (log) => FileSystem.pipe(flatMap$2((fs) => fs.stat(log)), map(({ size }) => isGreaterThan(size, LONGEST_LOG)), orElseSucceed(() => false));
+const descriptorOf = (() => decodeUnknownEffect(Struct({ fd: Int })))();
 const openedLog = (log) => gen(function* openLog() {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
@@ -1944,20 +1288,6 @@ const leaveRunning = (entry, args = []) => gen(function* leave() {
 	});
 	yield* asVoid(handle.unref);
 }).pipe(scoped);
-TaggedError$1()("CommandFailed", {
-	command: String$3,
-	code: Int,
-	output: String$3,
-	message: String$3
-});
-const SIGNAL_BASE = 128;
-const NO_SIGNAL = 0;
-fromInputUnsafe("10 seconds");
-const signalNumbers = constants.signals;
-type().pipe(tagsExhaustive({
-	Exited: ({ code }) => Number(code),
-	Signaled: ({ signal }) => SIGNAL_BASE + (signalNumbers[signal] ?? NO_SIGNAL)
-}));
 const StreamSchemaTypeId = "~effect/rpc/RpcSchema/StreamSchema";
 function isStreamSchema(schema) {
 	return hasProperty(schema, StreamSchemaTypeId);
@@ -2839,12 +2169,12 @@ const withRunClient = (f) => suspend(() => {
 let requestIdCounter = 0;
 const makeNoSerialization$1 = fnUntraced(function* (group, options) {
 	const spanPrefix = options.spanPrefix;
-	const groupTracing = get$2(group.annotations, GroupTracing);
+	const groupTracing = get$1(group.annotations, GroupTracing);
 	const supportsAck = options?.supportsAck ?? true;
 	const disableTracing = options?.disableTracing ?? false;
 	const generateRequestId = options?.generateRequestId ?? (() => requestIdCounter++);
 	const services = yield* context$1();
-	const scope = get$2(services, Scope);
+	const scope = get$1(services, Scope);
 	const entries = new Map();
 	let isShutdown = false;
 	yield* addFinalizer(scope, withFiber((parent) => {
@@ -2860,7 +2190,7 @@ const makeNoSerialization$1 = fnUntraced(function* (group, options) {
 	const traceFields = (fiber, clientSpan) => {
 		if (disableTracing || !fiber.cache.tracerEnabled || fiber.getRef(DisablePropagation)) return void 0;
 		const span = clientSpan ?? fiber.cache.span;
-		if (!span || get$2(span.annotations, DisablePropagation)) return void 0;
+		if (!span || get$1(span.annotations, DisablePropagation)) return void 0;
 		return {
 			traceId: span.traceId,
 			spanId: span.spanId,
@@ -2870,7 +2200,7 @@ const makeNoSerialization$1 = fnUntraced(function* (group, options) {
 	const onRequest = (rpc) => {
 		const isStream = isStreamSchema(rpc.successSchema);
 		const middleware = getRpcClientMiddleware(rpc);
-		const tracing = get$2(rpc.annotations, TracingEnabled);
+		const tracing = get$1(rpc.annotations, TracingEnabled);
 		const createSpan = !disableTracing && (tracing === "both" || tracing === "client");
 		return (payload, opts) => {
 			const headers = opts?.headers ? fromInput(opts.headers) : empty$1;
@@ -3017,7 +2347,7 @@ const makeNoSerialization$1 = fnUntraced(function* (group, options) {
 				const requestId = message.requestId;
 				const entry = entries.get(requestId);
 				if (!entry || entry._tag !== "Queue") return void_;
-				return offerAll(entry.queue, message.values).pipe(supportsAck ? flatMap$3((dropped) => dropped.length > 0 ? void_ : options.onFromClient({
+				return offerAll(entry.queue, message.values).pipe(supportsAck ? flatMap$2((dropped) => dropped.length > 0 ? void_ : options.onFromClient({
 					message: {
 						_tag: "Ack",
 						requestId: message.requestId
@@ -3095,7 +2425,7 @@ const make$2 = fnUntraced(function* (group, options) {
 						discard: message.discard === true
 					};
 					entries.set(message.id, entry);
-					return entry.schemas.encodePayload(message.payload).pipe(provideContext(entry.context), orDie, flatMap$3((payload) => {
+					return entry.schemas.encodePayload(message.payload).pipe(provideContext(entry.context), orDie, flatMap$2((payload) => {
 						if (isDoneUnsafe(closing)) {
 							entries.delete(message.id);
 							return interrupt$1;
@@ -3126,7 +2456,7 @@ const make$2 = fnUntraced(function* (group, options) {
 				const entry = entries.get(requestId);
 				if (!entry || isNone(entry.schemas.decodeChunk)) return void_;
 				const decodeChunk = entry.schemas.decodeChunk.value;
-				return uninterruptibleMask((restore) => restore(decodeChunk(message.values).pipe(provideContext(entry.context), orDie, flatMap$3((chunk) => {
+				return uninterruptibleMask((restore) => restore(decodeChunk(message.values).pipe(provideContext(entry.context), orDie, flatMap$2((chunk) => {
 					const deliver = write({
 						_tag: "Chunk",
 						clientId: 0,
@@ -3197,7 +2527,7 @@ const makeRpcSchemas = (codecFor) => {
 		let entry = cache.get(rpc);
 		if (entry !== void 0) return entry;
 		const streamSchemas = getStreamSchemas(rpc.successSchema);
-		const parseOptions = get$2(rpc.annotations, ParseOptions);
+		const parseOptions = get$1(rpc.annotations, ParseOptions);
 		const exitSchema$2 = exitSchema(rpc);
 		let decodeDiscardExit;
 		entry = {
@@ -3522,11 +2852,11 @@ const makeNoSerialization = fnUntraced(function* (group, options) {
 	const enableSpanPropagation = options.disableSpanPropagation !== true;
 	const supportsAck = options.disableClientAcks !== true;
 	const spanPrefix = options.spanPrefix;
-	const groupTracing = get$2(group.annotations, GroupTracing);
+	const groupTracing = get$1(group.annotations, GroupTracing);
 	const concurrency = options.concurrency ?? "unbounded";
 	const disableFatalDefects = options.disableFatalDefects ?? false;
 	const services = yield* context$1();
-	const scope = get$2(services, Scope);
+	const scope = get$1(services, Scope);
 	const trackFiber = runIn(forkUnsafe(scope, "parallel"));
 	const concurrencySemaphore = concurrency === "unbounded" ? void 0 : yield* make$16(concurrency);
 	const clients = new Map();
@@ -3653,7 +2983,7 @@ const makeNoSerialization = fnUntraced(function* (group, options) {
 			acknowledged = true;
 			return ack;
 		}), handler);
-		const withMiddleware = rpc.middlewares.size === 0 ? handler : isStream ? flatMap$3(exit$1(applyMiddleware(services, handler, metadata)), (exit) => writeFailure ? failCause$1(writeFailure) : exit) : applyMiddleware(services, handler, metadata);
+		const withMiddleware = rpc.middlewares.size === 0 ? handler : isStream ? flatMap$2(exit$1(applyMiddleware(services, handler, metadata)), (exit) => writeFailure ? failCause$1(writeFailure) : exit) : applyMiddleware(services, handler, metadata);
 		let responded = false;
 		const scope = makeUnsafe$3();
 		let deferred = void 0;
@@ -3673,7 +3003,7 @@ const makeNoSerialization = fnUntraced(function* (group, options) {
 			return close ? ensuring(write, close) : write;
 		});
 		if (opts?.onRequest) effect = opts.onRequest(effect, request);
-		const tracing = get$2(rpc.annotations, TracingEnabled);
+		const tracing = get$1(rpc.annotations, TracingEnabled);
 		if (enableTracing && (tracing === "both" || tracing === "server")) {
 			const method = methodName(groupTracing, request.tag);
 			const parentSpan = getOrUndefined(requestFiber.context, ParentSpan);
@@ -3731,13 +3061,13 @@ const makeNoSerialization = fnUntraced(function* (group, options) {
 				client.latches.set(request.id, latch);
 			}
 		}
-		if (isEffect(stream)) return stream.pipe(flatMap$3((queue) => whileLoop({
+		if (isEffect(stream)) return stream.pipe(flatMap$2((queue) => whileLoop({
 			while: constTrue,
-			body: constant(flatMap$3(takeAll(queue), (values) => {
+			body: constant(flatMap$2(takeAll(queue), (values) => {
 				const write = writeChunk(values);
 				if (!latch) return write;
 				latch.closeUnsafe();
-				return flatMap$3(write, () => latch.await);
+				return flatMap$2(write, () => latch.await);
 			})),
 			step: constVoid
 		})), catchDone(() => void_), scoped);
@@ -3770,7 +3100,7 @@ const rpcCodecs = (codecFor, rpc) => {
 	let codecs = shared ? sharedRpcCodecs.get(rpc) : void 0;
 	if (codecs === void 0) {
 		const streamSchemas = getStreamSchemas(rpc.successSchema);
-		const parseOptions = get$2(rpc.annotations, ParseOptions);
+		const parseOptions = get$1(rpc.annotations, ParseOptions);
 		codecs = {
 			decode: decodeUnknownEffect(codecFor(rpc.payloadSchema), parseOptions),
 			encodeChunk: encodeUnknownEffect(codecFor(NonEmptyArray(isSome(streamSchemas) ? streamSchemas.value.success : Any)), parseOptions),
@@ -3847,7 +3177,7 @@ const make = fnUntraced(function* (group, options) {
 	}).pipe(forkIn(scope))) : server.disconnect;
 	yield* forkChild(whileLoop({
 		while: constTrue,
-		body: constant(flatMap$3(take$1(disconnects), (clientId) => {
+		body: constant(flatMap$2(take$1(disconnects), (clientId) => {
 			clients.delete(clientId);
 			return handleDisconnect(clientId);
 		})),
@@ -3874,7 +3204,7 @@ const make = fnUntraced(function* (group, options) {
 			const exitSchema$1 = exitSchema(rpc);
 			discardSchemas = {
 				...schemas,
-				encodeExit: encodeUnknownEffect(codecFor(Exit(Void, exitSchema$1.error, exitSchema$1.defect)), get$2(rpc.annotations, ParseOptions))
+				encodeExit: encodeUnknownEffect(codecFor(Exit(Void, exitSchema$1.error, exitSchema$1.defect)), get$1(rpc.annotations, ParseOptions))
 			};
 			discardSchemasCache.set(rpc, discardSchemas);
 		}
@@ -3893,7 +3223,7 @@ const make = fnUntraced(function* (group, options) {
 	const handleEncode = (client, requestId, schemas, effect, tag) => {
 		const collector = schemas.collector;
 		let encodeFailed = false;
-		const write = isExit(effect) && isSuccess$1(effect) ? send(client.id, responseEnvelope(requestId, tag, effect.value), collector && collector.clearUnsafe()) : flatMap$3(catch_(provideContext(collector ? provideService(effect, Collector, collector) : effect, schemas.context), (error) => {
+		const write = isExit(effect) && isSuccess$1(effect) ? send(client.id, responseEnvelope(requestId, tag, effect.value), collector && collector.clearUnsafe()) : flatMap$2(catch_(provideContext(collector ? provideService(effect, Collector, collector) : effect, schemas.context), (error) => {
 			encodeFailed = true;
 			return die(`Failed to encode response for RPC "${schemas.tag}": ${defaultFormatter(error.issue)}`);
 		}), (value) => send(client.id, responseEnvelope(requestId, tag, value), collector && collector.clearUnsafe()));
@@ -3909,7 +3239,7 @@ const make = fnUntraced(function* (group, options) {
 			}));
 		}));
 	};
-	const sendRequestDefect = (client, requestId, encodeExit, defect) => catchCause(flatMap$3(encodeExit(die$1(defect)), (exit) => send(client.id, responseEnvelope(requestId, "Exit", exit))), (cause) => sendDefect(client, squash(cause)));
+	const sendRequestDefect = (client, requestId, encodeExit, defect) => catchCause(flatMap$2(encodeExit(die$1(defect)), (exit) => send(client.id, responseEnvelope(requestId, "Exit", exit))), (cause) => sendDefect(client, squash(cause)));
 	const sendDefect = (client, defect) => catchCause(send(client.id, ResponseDefectEncoded(encodeDefectUnsafe(defect))), (cause) => annotateLogs(logDebug(cause), {
 		module: "RpcServer",
 		method: "sendDefect"
@@ -4108,7 +3438,7 @@ const decodeEndpoint = (() => decodeUnknownEffect(fromJsonString(ServerEndpoint)
 const urlOf = ({ port, token }) => `ws://${HOST}:${port.toString()}/?${TOKEN_PARAMETER}=${encodeURIComponent(token)}`;
 const urlIn = (text) => decodeEndpoint(text).pipe(map(urlOf));
 const protocolLayer = (url, { retryTransientErrors, ...open }) => layerProtocolSocket({ retryTransientErrors }).pipe(provide$2(layerJsonRpc()), provide$2(layerWebSocket$1(url, open)), provide$2(layerWebSocketConstructorGlobal));
-const clientOf = (rpcs, protocol) => build(protocol).pipe(flatMap$3((context) => make$2(rpcs).pipe(provideContext(context))));
+const clientOf = (rpcs, protocol) => build(protocol).pipe(flatMap$2((context) => make$2(rpcs).pipe(provideContext(context))));
 const connectOnce = (rpcs, url, openTimeout) => clientOf(rpcs, protocolLayer(url, {
 	retryTransientErrors: false,
 	openTimeout
@@ -6680,7 +6010,7 @@ const layerWebSocket = flow$2(fnUntraced(function* (options) {
 			context = add(context, WebSocket$1, conn);
 			pipe(fromWebSocket(acquireRelease(succeed(conn), (conn) => sync(() => {
 				conn.close();
-			})), { disableReconnects: true }), flatMap$3(handler), ignoreCause({
+			})), { disableReconnects: true }), flatMap$2(handler), ignoreCause({
 				log: "Unhandled",
 				message: "Unhandled error in SocketServer"
 			}), runForkWith(context), trackFiber);
@@ -6734,7 +6064,7 @@ const endpointFileLayer = (directory) => effectDiscard(gen(function* endpointFil
 	const remove = fs.remove(file).pipe(ignore);
 	yield* fs.makeDirectory(directory, { recursive: true });
 	yield* remove;
-	const removeOwn = fs.readFileString(file).pipe(flatMap$3((found) => when$1(remove, succeed(found === text))), ignore);
+	const removeOwn = fs.readFileString(file).pipe(flatMap$2((found) => when(remove, succeed(found === text))), ignore);
 	yield* acquireRelease(fs.writeFileString(file, text, { mode: OWNER_ONLY }), () => removeOwn);
 }).pipe(orDie));
 const ANY_PORT = 0;
@@ -6749,7 +6079,7 @@ const socketServerLayer = (() => unwrap(gen(function* socketServer() {
 const transportLayer = (directory) => mergeAll(layerProtocolSocketServer, endpointFileLayer(directory)).pipe(provide$2(layerJsonRpc()), provide$2(socketServerLayer), provide$2(serverTokenLayer));
 const serveIn = ({ directory, rpcs, handlers, until }) => gen(function* serving() {
 	const transport = yield* build(transportLayer(directory));
-	const [protocol, stopped] = yield* until(get$2(transport, Protocol));
+	const [protocol, stopped] = yield* until(get$1(transport, Protocol));
 	const server = layer(rpcs).pipe(provide$2(handlers), provide$2(succeed$2(Protocol, protocol)));
 	yield* launch$1(server).pipe(raceFirst(stopped));
 }).pipe(scoped);
@@ -6758,7 +6088,7 @@ const NOBODY = 0;
 const watchedProtocol = (protocol) => gen(function* watched() {
 	const started = yield* currentTimeMillis;
 	const lastAsked = yield* make$5(started);
-	const asked = currentTimeMillis.pipe(flatMap$3((now) => set(lastAsked, now)));
+	const asked = currentTimeMillis.pipe(flatMap$2((now) => set(lastAsked, now)));
 	return {
 		lastAsked,
 		protocol: Protocol.of({
@@ -6793,7 +6123,7 @@ const contractOf = (rpcs) => {
 		payloadSchema,
 		successSchema,
 		errorSchema
-	], flatMap$2((schema) => shapesOf(schema)))]));
+	], flatMap$3((schema) => shapesOf(schema)))]));
 };
 const manifestOf = (main) => gen(function* manifest() {
 	const fs = yield* FileSystem;
@@ -6828,10 +6158,10 @@ const addressIn = (() => fn(function* addressIn(directory) {
 	return yield* urlIn(text);
 }))();
 const openingWithin = (within) => fromInputUnsafe(within).pipe(divideUnsafe(OPENING_SHARE), min$1(LONGEST_OPENING));
-const askedIn = (directory, rpcs, { question, within }) => addressIn(directory).pipe(option, flatMap$3(match({
+const askedIn = (directory, rpcs, { question, within }) => addressIn(directory).pipe(option, flatMap$2(match({
 	onNone: () => succeedNone,
 	onSome: (address) => {
-		const reached = connectOnce(rpcs, address, openingWithin(within)).pipe(flatMap$3(question), asSome, catchIf(isUnreachable, () => succeedNone));
+		const reached = connectOnce(rpcs, address, openingWithin(within)).pipe(flatMap$2(question), asSome, catchIf(isUnreachable, () => succeedNone));
 		return scoped(reached);
 	}
 })));
@@ -6840,7 +6170,7 @@ const localServer = ({ owner, rpcs, main, stopAfter }) => {
 		owner,
 		name
 	})));
-	const directory = placed.pipe(flatMap$3(localDirectory), orDie);
+	const directory = placed.pipe(flatMap$2(localDirectory), orDie);
 	const until = (protocol) => watchedProtocol(protocol).pipe(map((watched) => [watched.protocol, untilIdle(stopAfter)(watched)]));
 	return {
 		serve: (handlers) => gen(function* serve() {
@@ -6865,7 +6195,7 @@ const localServer = ({ owner, rpcs, main, stopAfter }) => {
 			const start = leaveRunning(main).pipe(orDie);
 			if (whenStopped === "skip") return yield* start.pipe(as(answer));
 			return yield* start.pipe(andThen(askedAgain), repeat({ until: isSome }));
-		}).pipe(timeoutOption(within), map(flatten$1))
+		}).pipe(timeoutOption(within), map(flatten))
 	};
 };
 const taggedError = TaggedError$1;
@@ -19627,7 +18957,7 @@ const docsUnder = fn(function* docsUnder(owner, base) {
 const docsOf = fn(function* docsOf(owner) {
 	const path = yield* Path;
 	const found = yield* forEach(DOC_DIRECTORIES, (sub) => docsUnder(owner, path.join(ownerDirectory(owner), sub)), { concurrency: 1 });
-	return flatten(found);
+	return flatten$1(found);
 });
 const MAX_DEPTH = 5;
 const START_DEPTH = 0;
@@ -19695,7 +19025,7 @@ const walk = (dir, state) => gen(function* walkDir() {
 		depth: state.depth + NEXT
 	};
 	const found = yield* forEach(dirs, (child) => walk(child, next), { concurrency: 1 });
-	return flatten(found);
+	return flatten$1(found);
 });
 const projectRoots = fn(function* projectRoots(dir) {
 	const path = yield* Path;
@@ -19721,10 +19051,10 @@ const findSkills = fn(function* findSkills(roots) {
 		seen,
 		depth: START_DEPTH
 	}), { concurrency: 1 });
-	const read = yield* forEach(flatten(files), skillOf, { concurrency: 1 });
+	const read = yield* forEach(flatten$1(files), skillOf, { concurrency: 1 });
 	const skills = getSomes(read);
 	const docs = yield* forEach(skills, docsOf, { concurrency: 1 });
-	return [...skills, ...flatten(docs)];
+	return [...skills, ...flatten$1(docs)];
 });
 const baseName = (listed) => pipe(split(":")(listed), last, getOrElse(() => listed));
 const prefixOf = (listed) => pipe(lastIndexOf(":")(listed), map$2((colon) => takeLeft(listed, colon)));
@@ -19741,7 +19071,7 @@ const docsFor = (skills, owner) => pipe(skills, filter$1((doc) => contains$1(doc
 const matchListing = (skills, names) => {
 	const byName = pipe(skills, filter$1((skill) => isNone(skill.owner)), groupBy((skill) => skill.name));
 	const listed = pipe(names, map$3((name) => pipe(get$3(byName, baseName(name)), flatMap$1((group) => chosen(group, name)), map$2((skill) => listedAs(skill, name)))), getSomes);
-	const docs = pipe(listed, flatMap$2((skill) => docsFor(skills, skill)));
+	const docs = pipe(listed, flatMap$3((skill) => docsFor(skills, skill)));
 	return [...listed, ...docs];
 };
 const relatedStore = localStore({
@@ -26967,7 +26297,7 @@ const runTokens = (run) => {
 	if (chars.length < PAIR) return pipe(liftPredicate(run, (single) => !HIRAGANA_ONLY.test(single)), toArray);
 	return bigramsOf(chars);
 };
-const japaneseTokens = (text) => pipe(match$1(JAPANESE)(text), map$2((runs) => [...runs]), getOrElse(() => []), flatMap$2(runTokens));
+const japaneseTokens = (text) => pipe(match$1(JAPANESE)(text), map$2((runs) => [...runs]), getOrElse(() => []), flatMap$3(runTokens));
 const tokenize = (text) => [...latinTokens(text), ...japaneseTokens(text)];
 const K1 = 1.2;
 const LENGTH_WEIGHT = .75;
@@ -26990,7 +26320,7 @@ const averageOf = (docs) => {
 };
 const indexOf = (texts) => {
 	const docs = pipe(texts, map$3(fieldOf));
-	const frequency = pipe(docs, flatMap$2((doc) => keys(doc.counts)), countsOf);
+	const frequency = pipe(docs, flatMap$3((doc) => keys(doc.counts)), countsOf);
 	return {
 		docs,
 		averageLength: averageOf(docs),
@@ -27007,7 +26337,7 @@ const termScore = (index, doc, term) => {
 	const norm = .25 + LENGTH_WEIGHT * doc.length / average;
 	return idf * count * 2.2 / (count + K1 * norm);
 };
-const scoreField = (index, position, terms) => pipe(get$1(index.docs, position), map$2((doc) => sumAll(pipe(terms, map$3((term) => termScore(index, doc, term))))), getOrElse(() => NONE$3));
+const scoreField = (index, position, terms) => pipe(get$2(index.docs, position), map$2((doc) => sumAll(pipe(terms, map$3((term) => termScore(index, doc, term))))), getOrElse(() => NONE$3));
 const byScore = flip(mapInput(Number$1, (hit) => hit.score));
 const headOf = (item) => `${replaceAll("-", " ")(item.name)} ${item.description} ${item.keywords}`;
 const rank = (items, query) => {
@@ -27131,7 +26461,7 @@ const decodeText = decodeUnknownOption(TextBlock);
 const blockUses = (block) => [...pipe(decodeCall(block), map$2((call) => strip(call.input.skill)), toArray), ...pipe(decodeText(block), map$2((text) => commandsIn(text.text)), getOrElse(() => []))];
 const usedIn = (content) => {
 	if (isString(content)) return commandsIn(content);
-	if (isArray(content)) return pipe(content, flatMap$2(blockUses));
+	if (isArray(content)) return pipe(content, flatMap$3(blockUses));
 	return [];
 };
 const listDefault = ArraySchema(Unknown).pipe(withDecodingDefaultKey(succeed([])));
@@ -27166,9 +26496,9 @@ const mentionsSkills = (line) => pipe(MENTIONS, some$1((mention) => includes(men
 const readSession = (text) => {
 	const views = pipe(split("\n")(text), filter$1(mentionsSkills), map$3((line) => decodeLine(line)), getSomes, map$3(lineView));
 	return {
-		listed: pipe(views, flatMap$2((view) => view.listed), dedupe),
-		used: new Set(pipe(views, flatMap$2((view) => view.used))),
-		described: new Set(pipe(views, flatMap$2((view) => view.described)))
+		listed: pipe(views, flatMap$3((view) => view.listed), dedupe),
+		used: new Set(pipe(views, flatMap$3((view) => view.used))),
+		described: new Set(pipe(views, flatMap$3((view) => view.described)))
 	};
 };
 const readSessionFile = fn(function* readSessionFile(file) {
@@ -27230,7 +26560,7 @@ fn(function* writeVectors(vectors) {
 	yield* store.set(KEY, stored);
 });
 const missing = (skills, vectors) => pipe(skills, filter$1((skill) => !vectors.has(skill.key)));
-const scoreAt = (hits, index) => pipe(get$1(hits, index), map$2((hit) => hit.score), getOrElse(() => NONE$1));
+const scoreAt = (hits, index) => pipe(get$2(hits, index), map$2((hit) => hit.score), getOrElse(() => NONE$1));
 const isConfident = (top, third) => top >= SEMANTIC.strong || top >= SEMANTIC.minimum && top - third >= SEMANTIC.margin;
 const hitOf = (skill, vectors, query) => pipe(fromUndefinedOr(vectors.get(skill.key)), map$2((vector) => ({
 	item: skill.item,
