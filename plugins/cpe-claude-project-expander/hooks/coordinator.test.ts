@@ -14,6 +14,7 @@ import {
   register,
   session,
   stop,
+  storeAt,
   withSettings,
   write,
 } from "./test-world.ts";
@@ -54,40 +55,72 @@ layer(nodeServices, { excludeTestServices: true })("a coordinator", (test) => {
       const told = yield* ask(place, chatWakeOf(place, "相談"));
 
       expect(told).toContain("register-project");
+      expect(told).toContain("保存先もまだ決まっていない");
     }),
   );
 
-  test.effect("is asked to fix a save that failed three times, once every three failures", () =>
-    Effect.gen(function* fixes() {
+  test.effect("is told the storage that the owner chose", () =>
+    Effect.gen(function* names() {
+      const { placeOf } = yield* makeWorld();
+      const place = withSettings(placeOf(PROJECT), COORDINATOR);
+      yield* storeAt(place);
+      const told = yield* ask(place, chatWakeOf(place, "相談"));
+
+      expect(told).toContain("owner/store");
+      expect(told).toContain("新しく作らず");
+    }),
+  );
+
+  test.effect("is not asked to fix a thread that began before the storage was attached", () =>
+    Effect.gen(function* waits() {
       const { placeOf } = yield* makeWorld();
       const place = withSettings(placeOf(PROJECT), COORDINATOR);
       yield* register(place);
-      const failures = toJson({ count: 3, reason: "付いていない" });
+      const reason = "fatal: could not read Username for 'https://github.com'";
+      const failures = toJson({ count: 3, reason });
       yield* write(place, ".cpe-claude-project-expander/failures.json", failures);
-      const first = yield* ask(place, chatWakeOf(place, "相談"));
-      const second = yield* ask(place, chatWakeOf(place, "続き"));
+      const told = yield* ask(place, chatWakeOf(place, "相談"));
 
-      expect(first).toContain("理由: 付いていない");
-      expect(second).not.toContain("理由:");
+      expect(told).not.toContain("理由:");
     }),
   );
-
-  test.effect(
-    "leaves its chat for the next thread that stops",
-    () =>
-      Effect.gen(function* collects() {
-        const { placeOf, stored } = yield* makeWorld();
-        const thread = placeOf(PROJECT);
-        const place = withSettings(thread, COORDINATOR);
-        yield* register(place);
-        yield* chat(place);
-        const at = "2026-12-28T01:00:00.000Z";
-        yield* stop(thread, heard(thread, { at, thread: "cmsg_a", text: "作って" }));
-        const log = yield* stored(`project/${PROJECT}`, "threads/chat/log.md");
-
-        expect(Option.getOrThrow(log)).toContain("相談");
-        expect(Option.getOrThrow(log)).toContain("答え");
-      }),
-    TIMEOUT,
-  );
 });
+
+layer(nodeServices, { excludeTestServices: true })(
+  "a coordinator of a registered project",
+  (test) => {
+    test.effect("is asked to fix a save that failed three times, once every three failures", () =>
+      Effect.gen(function* fixes() {
+        const { placeOf } = yield* makeWorld();
+        const place = withSettings(placeOf(PROJECT), COORDINATOR);
+        yield* register(place);
+        const failures = toJson({ count: 3, reason: "付いていない" });
+        yield* write(place, ".cpe-claude-project-expander/failures.json", failures);
+        const first = yield* ask(place, chatWakeOf(place, "相談"));
+        const second = yield* ask(place, chatWakeOf(place, "続き"));
+
+        expect(first).toContain("理由: 付いていない");
+        expect(second).not.toContain("理由:");
+      }),
+    );
+
+    test.effect(
+      "leaves its chat for the next thread that stops",
+      () =>
+        Effect.gen(function* collects() {
+          const { placeOf, stored } = yield* makeWorld();
+          const thread = placeOf(PROJECT);
+          const place = withSettings(thread, COORDINATOR);
+          yield* register(place);
+          yield* chat(place);
+          const at = "2026-12-28T01:00:00.000Z";
+          yield* stop(thread, heard(thread, { at, thread: "cmsg_a", text: "作って" }));
+          const log = yield* stored(`project/${PROJECT}`, "threads/chat/log.md");
+
+          expect(Option.getOrThrow(log)).toContain("相談");
+          expect(Option.getOrThrow(log)).toContain("答え");
+        }),
+      TIMEOUT,
+    );
+  },
+);

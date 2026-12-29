@@ -6,8 +6,8 @@ import { c as markdownTable, d as textOf$1, f as toJson, l as sha256Of, n as loc
 import { i as Path } from "./NodePath.js";
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { constants } from "node:os";
-import { env } from "node:process";
 import { stripVTControlCharacters } from "node:util";
+import { env } from "node:process";
 enableCompileCache();
 const { launch } = await import("./run-main-c723e8d2.js");
 setSourceMapsSupport(true, { nodeModules: true });
@@ -1027,6 +1027,166 @@ const resultText = (result) => {
 	return pipe(ensure(result), map$1((block) => decodeText(block)), getSomes, map$1(({ text }) => text), join("\n"));
 };
 const inputText = (event, key) => liftPredicate(event.input[key], isString);
+const taggedError$4 = (() => TaggedError)();
+var CommandFailed = class extends (() => taggedError$4()("CommandFailed", {
+	command: String$3,
+	code: Int,
+	output: String$3,
+	message: String$3
+}))() {};
+const SUCCESS = 0;
+const NOT_EXECUTABLE = 126;
+const NOT_FOUND = 127;
+const SIGNAL_BASE = 128;
+const NO_SIGNAL = 0;
+const FORCE_KILL_AFTER = (() => fromInputUnsafe("10 seconds"))();
+const TRAILING_NEWLINES = /[\r\n]+$/u;
+const signalNumbers = (() => constants.signals)();
+const codeOf = (() => type().pipe(tagsExhaustive({
+	Exited: ({ code }) => Number(code),
+	Signaled: ({ signal }) => SIGNAL_BASE + (signalNumbers[signal] ?? NO_SIGNAL)
+})))();
+const shownTo = (terminal) => (chunk) => sync(() => {
+	terminal.write(chunk);
+});
+const textOf = (bytes, terminal) => pipe(terminal, match$1({
+	onNone: () => bytes,
+	onSome: (shown) => bytes.pipe(tap(shownTo(shown)))
+}), decodeText$1, mkString, map$2(stripVTControlCharacters), map$2(replace(TRAILING_NEWLINES, "")));
+const failureMessage = (command, code, printed) => pipe([`${command} failed with exit code ${String(code)}`, printed], filter$1(isNonEmpty), join("\n"));
+const unstartedCode = ({ reason }) => value(reason).pipe(tag("NotFound", () => NOT_FOUND), orElse(() => NOT_EXECUTABLE));
+const unstarted = (command) => (error) => {
+	const code = unstartedCode(error);
+	return CommandFailed.make({
+		command,
+		code,
+		output: "",
+		message: failureMessage(command, code, error.message)
+	});
+};
+const unlessShown = (printed, show) => {
+	if (show) return "";
+	return printed;
+};
+const run = (program, args = [], { show = false, cwd, env } = {}) => {
+	const command = join([program, ...args], " ");
+	const shown = liftPredicate(process, () => show);
+	const toStdout = pipe(shown, map(get$1("stdout")));
+	const toStderr = pipe(shown, map(get$1("stderr")));
+	return gen(function* running() {
+		const handle = yield* make$2(program, args, {
+			cwd,
+			env,
+			extendEnv: true,
+			stdin: "ignore",
+			detached: false,
+			forceKillAfter: FORCE_KILL_AFTER
+		});
+		const [stdout, stderr, status] = yield* all$1([
+			textOf(handle.stdout, toStdout),
+			textOf(handle.stderr, toStderr),
+			handle.exitStatus
+		], { concurrency: "unbounded" });
+		const code = codeOf(status);
+		if (code === SUCCESS) return stdout;
+		const printed = pipe([stdout, stderr], filter$1(isNonEmpty), join("\n"));
+		return yield* CommandFailed.make({
+			command,
+			code,
+			output: stdout,
+			message: failureMessage(command, code, unlessShown(printed, show))
+		});
+	}).pipe(scoped, catchTag("PlatformError", unstarted(command)));
+};
+const NAME = "cpe-claude-project-expander";
+const EMAIL = "noreply@anthropic.com";
+const REJECTED = [
+	"[rejected]",
+	"[remote rejected]",
+	"fetch first",
+	"non-fast-forward"
+];
+const ASKS_FOR_LOGIN = "could not read Username";
+const PREPARATIONS = [
+	[
+		"init",
+		"--quiet",
+		"--bare"
+	],
+	[
+		"config",
+		"remote.origin.promisor",
+		"true"
+	],
+	[
+		"config",
+		"remote.origin.partialclonefilter",
+		"blob:none"
+	]
+];
+const IDENTITY = {
+	GIT_TERMINAL_PROMPT: "0",
+	GIT_AUTHOR_NAME: NAME,
+	GIT_AUTHOR_EMAIL: EMAIL,
+	GIT_COMMITTER_NAME: NAME,
+	GIT_COMMITTER_EMAIL: EMAIL
+};
+const taggedError$3 = TaggedError;
+var PushRejected = class extends taggedError$3()("PushRejected", { branch: String$3 }) {};
+const git = fn(function* git(directory, args, env = {}) {
+	const output = yield* run("git", [
+		"-C",
+		directory,
+		...args
+	], { env: {
+		...IDENTITY,
+		...env
+	} });
+	return trim(output);
+});
+const lacksAccess = (reason) => includes(ASKS_FOR_LOGIN)(reason);
+const isRejected = ({ message }) => pipe(REJECTED, some((word) => includes(word)(message)));
+const retryRejected = {
+	while: isTagged$1("PushRejected"),
+	times: 5,
+	schedule: jittered(exponential("200 millis"))
+};
+const push = fn(function* push(directory, sha, branch) {
+	yield* git(directory, [
+		"push",
+		"--quiet",
+		"origin",
+		`${sha}:refs/heads/${branch}`
+	]).pipe(catchIf(isRejected, () => fail$1(PushRejected.make({ branch }))));
+});
+const placesOf = fn(function* placesOf(repository) {
+	const path = yield* Path;
+	const home = yield* String$4("HOME").pipe(withDefault("/tmp"));
+	const base = yield* String$4("CLAUDE_PROJECT_EXPANDER_GIT").pipe(withDefault("https://github.com"));
+	const folder = `${replaceAll("/", "__")(repository)}.git`;
+	return {
+		url: `${base}/${repository}`,
+		directory: path.join(home, ".cache", NAME, folder)
+	};
+});
+const openRepository = fn(function* openRepository(repository) {
+	const fs = yield* FileSystem;
+	const path = yield* Path;
+	const { url, directory } = yield* placesOf(repository);
+	if (!(yield* fs.exists(path.join(directory, "config")))) {
+		yield* fs.makeDirectory(directory, { recursive: true });
+		yield* forEach(PREPARATIONS, (args) => git(directory, args), {
+			concurrency: 1,
+			discard: true
+		});
+	}
+	yield* git(directory, [
+		"config",
+		"remote.origin.url",
+		url
+	]);
+	return directory;
+});
 const SECRET_WORDS = [
 	"TOKEN",
 	"KEY",
@@ -1237,165 +1397,7 @@ const repeatedFailure = fn(function* repeatedFailure() {
 		...failures,
 		count: NONE
 	}));
-	return some$1(failures.reason);
-});
-const taggedError$4 = (() => TaggedError)();
-var CommandFailed = class extends (() => taggedError$4()("CommandFailed", {
-	command: String$3,
-	code: Int,
-	output: String$3,
-	message: String$3
-}))() {};
-const SUCCESS = 0;
-const NOT_EXECUTABLE = 126;
-const NOT_FOUND = 127;
-const SIGNAL_BASE = 128;
-const NO_SIGNAL = 0;
-const FORCE_KILL_AFTER = (() => fromInputUnsafe("10 seconds"))();
-const TRAILING_NEWLINES = /[\r\n]+$/u;
-const signalNumbers = (() => constants.signals)();
-const codeOf = (() => type().pipe(tagsExhaustive({
-	Exited: ({ code }) => Number(code),
-	Signaled: ({ signal }) => SIGNAL_BASE + (signalNumbers[signal] ?? NO_SIGNAL)
-})))();
-const shownTo = (terminal) => (chunk) => sync(() => {
-	terminal.write(chunk);
-});
-const textOf = (bytes, terminal) => pipe(terminal, match$1({
-	onNone: () => bytes,
-	onSome: (shown) => bytes.pipe(tap(shownTo(shown)))
-}), decodeText$1, mkString, map$2(stripVTControlCharacters), map$2(replace(TRAILING_NEWLINES, "")));
-const failureMessage = (command, code, printed) => pipe([`${command} failed with exit code ${String(code)}`, printed], filter$1(isNonEmpty), join("\n"));
-const unstartedCode = ({ reason }) => value(reason).pipe(tag("NotFound", () => NOT_FOUND), orElse(() => NOT_EXECUTABLE));
-const unstarted = (command) => (error) => {
-	const code = unstartedCode(error);
-	return CommandFailed.make({
-		command,
-		code,
-		output: "",
-		message: failureMessage(command, code, error.message)
-	});
-};
-const unlessShown = (printed, show) => {
-	if (show) return "";
-	return printed;
-};
-const run = (program, args = [], { show = false, cwd, env } = {}) => {
-	const command = join([program, ...args], " ");
-	const shown = liftPredicate(process, () => show);
-	const toStdout = pipe(shown, map(get$1("stdout")));
-	const toStderr = pipe(shown, map(get$1("stderr")));
-	return gen(function* running() {
-		const handle = yield* make$2(program, args, {
-			cwd,
-			env,
-			extendEnv: true,
-			stdin: "ignore",
-			detached: false,
-			forceKillAfter: FORCE_KILL_AFTER
-		});
-		const [stdout, stderr, status] = yield* all$1([
-			textOf(handle.stdout, toStdout),
-			textOf(handle.stderr, toStderr),
-			handle.exitStatus
-		], { concurrency: "unbounded" });
-		const code = codeOf(status);
-		if (code === SUCCESS) return stdout;
-		const printed = pipe([stdout, stderr], filter$1(isNonEmpty), join("\n"));
-		return yield* CommandFailed.make({
-			command,
-			code,
-			output: stdout,
-			message: failureMessage(command, code, unlessShown(printed, show))
-		});
-	}).pipe(scoped, catchTag("PlatformError", unstarted(command)));
-};
-const NAME = "cpe-claude-project-expander";
-const EMAIL = "noreply@anthropic.com";
-const REJECTED = [
-	"[rejected]",
-	"[remote rejected]",
-	"fetch first",
-	"non-fast-forward"
-];
-const PREPARATIONS = [
-	[
-		"init",
-		"--quiet",
-		"--bare"
-	],
-	[
-		"config",
-		"remote.origin.promisor",
-		"true"
-	],
-	[
-		"config",
-		"remote.origin.partialclonefilter",
-		"blob:none"
-	]
-];
-const IDENTITY = {
-	GIT_TERMINAL_PROMPT: "0",
-	GIT_AUTHOR_NAME: NAME,
-	GIT_AUTHOR_EMAIL: EMAIL,
-	GIT_COMMITTER_NAME: NAME,
-	GIT_COMMITTER_EMAIL: EMAIL
-};
-const taggedError$3 = TaggedError;
-var PushRejected = class extends taggedError$3()("PushRejected", { branch: String$3 }) {};
-const git = fn(function* git(directory, args, env = {}) {
-	const output = yield* run("git", [
-		"-C",
-		directory,
-		...args
-	], { env: {
-		...IDENTITY,
-		...env
-	} });
-	return trim(output);
-});
-const isRejected = ({ message }) => pipe(REJECTED, some((word) => includes(word)(message)));
-const retryRejected = {
-	while: isTagged$1("PushRejected"),
-	times: 5,
-	schedule: jittered(exponential("200 millis"))
-};
-const push = fn(function* push(directory, sha, branch) {
-	yield* git(directory, [
-		"push",
-		"--quiet",
-		"origin",
-		`${sha}:refs/heads/${branch}`
-	]).pipe(catchIf(isRejected, () => fail$1(PushRejected.make({ branch }))));
-});
-const placesOf = fn(function* placesOf(repository) {
-	const path = yield* Path;
-	const home = yield* String$4("HOME").pipe(withDefault("/tmp"));
-	const base = yield* String$4("CLAUDE_PROJECT_EXPANDER_GIT").pipe(withDefault("https://github.com"));
-	const folder = `${replaceAll("/", "__")(repository)}.git`;
-	return {
-		url: `${base}/${repository}`,
-		directory: path.join(home, ".cache", NAME, folder)
-	};
-});
-const openRepository = fn(function* openRepository(repository) {
-	const fs = yield* FileSystem;
-	const path = yield* Path;
-	const { url, directory } = yield* placesOf(repository);
-	if (!(yield* fs.exists(path.join(directory, "config")))) {
-		yield* fs.makeDirectory(directory, { recursive: true });
-		yield* forEach(PREPARATIONS, (args) => git(directory, args), {
-			concurrency: 1,
-			discard: true
-		});
-	}
-	yield* git(directory, [
-		"config",
-		"remote.origin.url",
-		url
-	]);
-	return directory;
+	return liftPredicate(failures.reason, (reason) => !lacksAccess(reason));
 });
 const MISSING_BRANCH = "couldn't find remote ref";
 const REGULAR = "100644";
@@ -9813,4 +9815,4 @@ const sessionKind = fn(function* sessionKind() {
 		onFalse: () => "other"
 	});
 });
-export { withoutImages as _, repeatedFailure as a, runHook as b, keepPending as c, inHome as d, nowIso as f, writeSession as g, readText as h, movedTo as i, putTurn as l, readSession as m, CHAT as n, discard as o, readHome as p, addressOf as r, gatherPending as s, sessionKind as t, WAITING_FILE as u, addContext as v, match as x, defineHook as y };
+export { match as S, writeSession as _, repeatedFailure as a, defineHook as b, keepPending as c, inHome as d, nowIso as f, readText as g, readStorage as h, movedTo as i, putTurn as l, readSession as m, CHAT as n, discard as o, readHome as p, addressOf as r, gatherPending as s, sessionKind as t, WAITING_FILE as u, withoutImages as v, runHook as x, addContext as y };

@@ -1,5 +1,6 @@
 import { Effect, Option, Schema, pipe } from "effect";
 
+import { lacksAccess } from "./git.ts";
 import { discard } from "./outbox.ts";
 import { FAILURES_FILE, inHome, readText, writeText } from "./place.ts";
 import { pretty } from "./state.ts";
@@ -51,5 +52,5 @@ export const repeatedFailure = Effect.fn(function* repeatedFailure() {
   }
   const file = yield* inHome(FAILURES_FILE);
   yield* writeText(file, pretty({ ...failures, count: NONE }));
-  return Option.some(failures.reason);
+  return Option.liftPredicate(failures.reason, (reason) => !lacksAccess(reason));
 });
