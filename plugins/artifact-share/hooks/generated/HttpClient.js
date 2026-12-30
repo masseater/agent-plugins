@@ -1,5 +1,5 @@
 import { E as suspend, K as take, O as toReadableStream, c as ensuring, f as fromReadableStream, l as fail } from "./NodeFileSystem.js";
-import { $ as map$2, $a as none, $n as IllegalArgumentError, A as failCause, Aa as empty$6, Ai as seconds, Ao as BaseProto, As as pipe, At as scoped, Bi as findFirstIndex, Bo as symbolRedactable, Bt as tapError$1, C as context, Ca as try_, Cr as ConsoleRef, D as ensuring$1, Da as Reference, Di as millis, Do as withFiber, Ds as identity, Dt as runSync, Ei as max, Fa as merge$1, Ga as getOrElse, Gn as fail$4, Gt as tryPromise, H as fromResult, I as fnUntraced, Ii as empty$7, In as MinimumLogLevel, It as suspend$1, J as isEffect, Ja as isSome, Jn as isSuccess, K as interrupt, Ka as getOrUndefined$1, Kt as try_$1, Ln as TracerEnabled, Lt as sync$1, Ma as getOrUndefined, Mo as NodeInspectSymbol, N as flatMap$1, Oa as Service, On as addFinalizer, Oo as getStackTraceLimit, Pa as make$11, Po as format, Pt as succeed$2, Qa as match$1, Qi as isReadonlyArrayNonEmpty, Qo as isObjectKeyword, Qt as void_, Ra as exists, Rn as TracerTimingEnabled, Sa as succeed$1, Ss as constTrue, St as result, Ts as dual, U as gen, Ua as fromNullishOr, Ui as fromIterable$1, Vi as findLast, Vo as hasProperty, Vr as filterDisablePropagation, Wa as fromUndefinedOr, X as logError, Xt as updateContext, Yt as uninterruptibleMask, Zt as useSpan, _ as catchFilter, _s as number, _t as provideContext, as as or, at as matchCauseEffect, b as catchTag, ba as match$3, bi as TaggedError, br as reasonAnnotations, bs as symbol, bt as raceFirst, c as andThen, cn as fromStep, cr as hasInterruptsOnly, di as DisablePropagation, do as make$10, ds as asEquivalence, dt as onInterrupt, es as isString, fn as toStep, fo as strictEqual, fr as isFailReason, fs as equals, ga as isFailure, go as PipeInspectableProto, gs as hash, gt as provide$1, hs as combine$1, ht as promise, ir as fail$3, it as match$2, ja as get$2, jo as Class, k as fail$2, ki as nanos, ko as setStackTraceLimit, ln as isSchedule, mi as externalSpan, mr as isTimeoutError, ms as array, na as map$3, nn as withParentSpan, nt as mapError, oa as reduce, oi as sync, os as assignProperty, p as cached, pa as fail$1, po as Prototype, ps as symbol$1, pt as orDie, qa as isNone, qo as isNotUndefined, ra as match, sn as forever, sr as hasInterrupts, ss as ownEnumerableKeys, ta as makeEquivalence$2, tn as withFiber$1, to as some, uo as Tuple, us as pipeArguments, va as isSuccess$1, vn as effect, vt as provideService, w as contextWith, ws as constVoid, wt as runFork, x as catchTags, xa as merge$2, xi as taggedEnum, xr as squash, xs as constFalse, xt as repeat, yi as Error$1, ys as structure, zi as findFirst, zo as redact$2, zt as tapCause } from "./PlatformError.js";
+import { $ as map$2, $a as match$1, $i as isReadonlyArrayNonEmpty, $o as isObjectKeyword, A as failCause, Ai as nanos, Ao as setStackTraceLimit, At as scoped, Bi as findFirst, Bo as redact$2, Bt as tapError$1, C as context, Ca as succeed$1, Cs as constTrue, D as ensuring$1, Di as max, Dt as runSync, Es as dual, Fa as make$11, Fo as format, Ga as fromUndefinedOr, Gt as tryPromise, H as fromResult, Hi as findLast, Ho as hasProperty, Hr as filterDisablePropagation, I as fnUntraced, Ia as merge$1, It as suspend$1, J as isEffect, Ja as isNone, Jo as isNotUndefined, K as interrupt, Ka as getOrElse, Kn as fail$4, Kt as try_$1, Li as empty$7, Ln as MinimumLogLevel, Lt as sync$1, Ma as get$2, Mo as Class, N as flatMap$1, Na as getOrUndefined, No as NodeInspectSymbol, Oa as Reference, Oi as millis, Oo as withFiber, Os as identity, Pt as succeed$2, Qt as void_, Rn as TracerEnabled, Sa as merge$2, Si as taggedEnum, Sr as squash, Ss as constFalse, St as result, Ts as constVoid, U as gen, Vi as findFirstIndex, Vo as symbolRedactable, Wa as fromNullishOr, Wi as fromIterable$1, X as logError, Xt as updateContext, Ya as isSome, Yn as isSuccess, Yt as uninterruptibleMask, Zt as useSpan, _ as catchFilter, _a as isFailure, _o as PipeInspectableProto, _s as hash, _t as provideContext, ar as fail$3, at as matchCauseEffect, b as catchTag, bi as Error$1, bs as structure, bt as raceFirst, c as andThen, cn as fromStep, cr as hasInterrupts, cs as ownEnumerableKeys, do as Tuple, ds as pipeArguments, dt as onInterrupt, eo as none, er as IllegalArgumentError, fi as DisablePropagation, fn as toStep, fo as make$10, fs as asEquivalence, gs as combine$1, gt as provide$1, hi as externalSpan, hr as isTimeoutError, hs as array, ht as promise, ia as match, it as match$2, ja as empty$6, ji as seconds, jo as BaseProto, js as pipe, k as fail$2, ka as Service, kn as addFinalizer, ko as getStackTraceLimit, ln as isSchedule, lr as hasInterruptsOnly, ma as fail$1, mo as Prototype, ms as symbol$1, na as makeEquivalence$2, nn as withParentSpan, no as some, nt as mapError, os as or, p as cached, po as strictEqual, pr as isFailReason, ps as equals, pt as orDie, qa as getOrUndefined$1, ra as map$3, sa as reduce, si as sync, sn as forever, ss as assignProperty, tn as withFiber$1, ts as isString, vs as number, vt as provideService, w as contextWith, wa as try_, wr as ConsoleRef, wt as runFork, x as catchTags, xa as match$3, xi as TaggedError, xr as reasonAnnotations, xs as symbol, xt as repeat, ya as isSuccess$1, yn as effect, za as exists, zn as TracerTimingEnabled, zt as tapCause } from "./PlatformError.js";
 import { A as ArraySchema, F as FalseLiterals, K as TaggedError$1, M as BooleanLiterals, N as Defect, P as Error$2, Q as decodeUnknownEffect, R as Literal, U as String$4, Y as Union, Z as decodeEffect, at as optional$2, ct as toCodecJson, lt as toCodecStringTree, nt as is, ot as optionalKey, q as TrueLiterals, st as tag, tt as fromJsonString, wt as Clock } from "./KeyValueStore.js";
 const makeEquivalence$1 = Tuple;
 const empty$5 = () => ({});
@@ -264,6 +264,45 @@ const fromSetCookie = (headers) => {
 	}
 	return fromIterable(cookies);
 };
+const cookieDateDelimiterRegExp = /[\t\x20-\x2f\x3b-\x40\x5b-\x60\x7b-\x7e]+/;
+const cookieTimeRegExp = /^(\d{1,2}):(\d{1,2}):(\d{1,2})(?!\d)/;
+const cookieDayRegExp = /^\d{1,2}(?!\d)/;
+const cookieYearRegExp = /^\d{2,4}(?!\d)/;
+const cookieMonths = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+const parseCookieDate = (input) => {
+	let time = null;
+	let day = -1;
+	let month = -1;
+	let year = -1;
+	for (const token of input.split(cookieDateDelimiterRegExp)) {
+		if (time === null && (time = cookieTimeRegExp.exec(token)) !== null) continue;
+		if (day === -1 && cookieDayRegExp.test(token)) {
+			day = parseInt(token, 10);
+			continue;
+		}
+		if (month === -1 && (month = cookieMonths.indexOf(token.slice(0, 3).toLowerCase())) !== -1) continue;
+		if (year === -1 && cookieYearRegExp.test(token)) year = parseInt(token, 10);
+	}
+	if (time === null || day === -1 || month === -1 || year === -1) return;
+	if (year < 100) year += year < 70 ? 2e3 : 1900;
+	const [hour, minute, second] = time.slice(1).map(Number);
+	if (year < 1601 || hour > 23 || minute > 59 || second > 59) return;
+	const date = new Date(Date.UTC(year, month, day, hour, minute, second));
+	return date.getUTCDate() === day ? date : void 0;
+};
 const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
 function parseSetCookie(header) {
 	const parts = header.split(";").map((_) => _.trim()).filter((_) => _ !== "");
@@ -294,8 +333,8 @@ function parseSetCookie(header) {
 			}
 			case "expires": {
 				if (value === void 0) break;
-				const date = new Date(value);
-				if (!isNaN(date.getTime())) options.expires = date;
+				const date = parseCookieDate(value);
+				if (date !== void 0) options.expires = date;
 				break;
 			}
 			case "max-age":

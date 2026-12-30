@@ -31,7 +31,7 @@ import { effectIsExit } from "./internal/effect.js";
 import { hydrate, isGraph, snapshot } from "./internal/graph.js";
 import { assignProperty, ownEnumerableKeys } from "./internal/record.js";
 import { CONSTRUCTOR_ANNOTATION_KEY, SENTINELS_ANNOTATION_KEY, STRUCTURAL_ANNOTATION_KEY, resolve } from "./internal/schema/annotations.js";
-import { TypeId as TypeId$1, make as make$3, makeArray, makeDecodeTo, makeLazyTo, makeLazyWrapper, makeLiteral as makeLiteral$1, makeSchema, makeStruct, makeTuple, makeUnion, makeWrapper } from "./internal/schema/make.js";
+import { TypeId as TypeId$1, extendUnion, make as make$3, makeArray, makeDecodeTo, makeLazyTo, makeLazyWrapper, makeLiteral as makeLiteral$1, makeSchema, makeStruct, makeTuple, makeUnion, makeWrapper } from "./internal/schema/make.js";
 import { toStandardJSONSchemaV1 as toStandardJSONSchemaV1$1, toStandardSchemaV1 as toStandardSchemaV1$1 } from "./internal/schema/standardSchema.js";
 import { toCodecArrayFromSingle as toCodecArrayFromSingle$1, toCodecGoJson as toCodecGoJson$1, toCodecIso as toCodecIso$1, toCodecJson as toCodecJson$1, toCodecJsonAST, toCodecStringTree as toCodecStringTree$1 } from "./internal/schema/toCodec.js";
 import { toDifferJsonPatch as toDifferJsonPatch$1 } from "./internal/schema/toDifferJsonPatch.js";
@@ -1473,7 +1473,7 @@ const optional = /*#__PURE__*/ lambda((self) => {
 	});
 });
 function makeOptionalUnion(ast, self) {
-	return makeUnion(replaceContext(ast, void 0), [self, Undefined]);
+	return makeUnion(replaceContext(ast, void 0), { members: [self, Undefined] });
 }
 /**
 * Reverses `optional` and returns the inner schema.
@@ -2397,7 +2397,7 @@ const mutable = /*#__PURE__*/ lambda((schema) => makeWrapper(mutable$1(schema.as
 * @since 3.10.0
 */
 function Union(members, options) {
-	return makeUnion(union(members, options), members);
+	return makeUnion(union(members, options), { members });
 }
 /**
 * Creates a union schema from a fixed-length tuple of literal values.
@@ -3218,9 +3218,7 @@ function TaggedStruct(value, fields) {
 * @since 4.0.0
 */
 function toTaggedUnion(tag) {
-	return (self) => {
-		return Object.assign(self, taggedUnionInfo(tag, self.members, {}, []));
-	};
+	return (self) => extendUnion(self, taggedUnionInfo(tag, self.members, {}, []));
 }
 function taggedUnionInfo(tag, members, cases, discriminants) {
 	const guards = {};

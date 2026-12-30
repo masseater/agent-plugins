@@ -110,14 +110,27 @@ const makeTuple = /*#__PURE__*/ makeBuilder((self, elements) => {
 });
 function mapMembers(f, options) {
 	const members = f(this.members);
-	return makeUnion(union(members, this.ast.options, options?.unsafePreserveChecks ? this.ast.checks : void 0), members);
+	return makeUnion(union(members, this.ast.options, options?.unsafePreserveChecks ? this.ast.checks : void 0), { members });
 }
 /** @internal */
-const makeUnion = /*#__PURE__*/ makeBuilder((self, members) => {
-	self.members = members;
+const makeUnion = /*#__PURE__*/ makeBuilder((self, input) => {
+	Object.assign(self, input);
 	self.mapMembers = mapMembers;
-	return members;
+	return input;
 });
+/**
+* Adds fields to a union in place, and to its input so that rebuilding restores them.
+*
+* @internal
+*/
+function extendUnion(self, fields) {
+	self[RebuildInput] = {
+		...self[RebuildInput],
+		members: self.members,
+		...fields
+	};
+	return Object.assign(self, fields);
+}
 /** @internal */
 const makeDecodeTo = /*#__PURE__*/ makeBuilder((self, options) => {
 	self.from = options.from;
@@ -141,4 +154,4 @@ const make = /*#__PURE__*/ makeBuilder((self, options) => {
 	else Object.assign(self, options);
 	return options;
 });
-export { TypeId, make, makeArray, makeDecodeTo, makeLazyTo, makeLazyWrapper, makeLiteral, makeSchema, makeStruct, makeTuple, makeUnion, makeWrapper };
+export { TypeId, extendUnion, make, makeArray, makeDecodeTo, makeLazyTo, makeLazyWrapper, makeLiteral, makeSchema, makeStruct, makeTuple, makeUnion, makeWrapper };

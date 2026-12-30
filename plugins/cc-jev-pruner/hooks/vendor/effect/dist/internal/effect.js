@@ -2,7 +2,7 @@ import { empty, fromIterable, getSomes, isArrayNonEmpty, partition as partition$
 import { Reference, Service, add, addUnsafe, empty as empty$1, get, getOption, getOrUndefinedUnsafe, getReferenceUnsafe, getUnsafe, hasSameCache, makeUnsafe, merge } from "../Context.js";
 import { format, fromInputUnsafe, nanos, toMillis } from "../Duration.js";
 import { symbol } from "../Equal.js";
-import { toOption } from "../Filter.js";
+import { fromPredicate, toOption } from "../Filter.js";
 import { formatJson } from "../Formatter.js";
 import { constFalse, constTrue, constUndefined, constVoid, constant, dual, identity } from "../Function.js";
 import { number, string, symbol as symbol$1 } from "../Hash.js";
@@ -1375,19 +1375,27 @@ const tapErrorTag = /*#__PURE__*/ dual(3, (self, k, f) => {
 /** @internal */
 const tapDefect = /*#__PURE__*/ dual(2, (self, f) => tapCauseFilter(self, findDefect, (_) => f(_)));
 /** @internal */
-const catchIf = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, predicate, f, orElse) => new OnFailureImpl(self, (cause) => {
-	const error = findRecoverableError(cause);
-	if (isFailure$1(error)) return failCause(error.failure);
-	if (!predicate(error.success)) return orElse ? orElse(error.success) : failCause(cause);
-	return f(error.success);
-}));
+const catchIf = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, predicate, f, orElse) => catchFilter(self, fromPredicate(predicate), f, orElse));
 /** @internal */
 const catchFilter = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, filter, f, orElse) => new OnFailureImpl(self, (cause) => {
 	const error = findRecoverableError(cause);
 	if (isFailure$1(error)) return failCause(error.failure);
 	const result = filter(error.success);
-	if (isFailure$1(result)) return orElse ? orElse(result.failure) : failCause(cause);
-	return f(result.success);
+	if (isSuccess$1(result)) return f(result.success);
+	if (orElse) return orElse(result.failure);
+	if (cause.reasons.length === 1 && Object.is(result.failure, error.success)) return failCause(cause);
+	const reasons = [];
+	let first = true;
+	for (const reason of cause.reasons) {
+		if (!isFailReason(reason)) {
+			reasons.push(reason);
+			continue;
+		}
+		const rejected = first ? result : filter(reason.error);
+		first = false;
+		if (isFailure$1(rejected)) reasons.push(new Fail(rejected.failure, reason.annotations));
+	}
+	return failCause(causeFromReasons(reasons));
 }));
 /** @internal */
 const catchTag = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, k, f, orElse) => {
@@ -1419,10 +1427,7 @@ const catchReasons = /*#__PURE__*/ dual((args) => isEffect(args[0]), (self, erro
 	});
 });
 /** @internal */
-const unwrapReason = /*#__PURE__*/ dual(2, (self, errorTag) => catchFilter(self, (e) => {
-	if (isTagged(e, errorTag) && hasProperty(e, "reason")) return succeed$1(e.reason);
-	return fail$1(e);
-}, fail));
+const unwrapReason = /*#__PURE__*/ dual(2, (self, errorTag) => mapError(self, (e) => isTagged(e, errorTag) && hasProperty(e, "reason") ? e.reason : e));
 /** @internal */
 const mapError = /*#__PURE__*/ dual(2, (self, f) => new OnFailureImpl(self, (cause) => failCause(causeMap(cause, f))));
 /** @internal */
@@ -1435,16 +1440,11 @@ const orDie = (self) => catch_(self, die);
 /** @internal */
 const orElseSucceed = /*#__PURE__*/ dual(2, (self, f) => catch_(self, (error) => sync(() => f(error))));
 /** @internal */
-const firstSuccessOf = (effects) => suspend(() => {
-	const iterator = effects[Symbol.iterator]();
-	let state = iterator.next();
-	if (state.done) return die(/* @__PURE__ */ new Error("Received an empty collection of effects"));
-	function loop(current) {
-		const next = iterator.next();
-		if (next.done) return current.value;
-		return catch_(current.value, (_) => loop(next));
-	}
-	return loop(state);
+const firstSuccessOf = (effects) => withFiber((fiber) => {
+	const cursor = makeCursor(fiber, effects[Symbol.iterator]());
+	if (!cursor.next()) return die(/* @__PURE__ */ new Error("Received an empty collection of effects"));
+	const loop = (current) => catchCauseFilter(current, findRecoverableError, (_, cause) => cursor.next() ? loop(cursor.value) : failCause(cause));
+	return loop(cursor.value);
 });
 /** @internal */
 const eventually = (self) => catch_(self, (_) => flatMap(yieldNow, () => eventually(self)));
@@ -1989,32 +1989,29 @@ const validate = /*#__PURE__*/ dual((args) => isIterable(args[0]) && !isEffect(a
 	if (isArrayNonEmpty(fails)) return fail(fails);
 	return options?.discard ? void_ : succeed(passes);
 }));
+const makeCursor = (fiber, iterator) => {
+	let open = true;
+	const self = {
+		value: void 0,
+		next() {
+			open = false;
+			const result = iterator.next();
+			if (result.done) return false;
+			self.value = result.value;
+			return open = true;
+		}
+	};
+	onExitUnsafe(fiber, () => {
+		if (open) iterator.return?.();
+	});
+	return self;
+};
 /** @internal */
-const findFirst = /*#__PURE__*/ dual((args) => isIterable(args[0]) && !isEffect(args[0]), (elements, predicate) => suspend(() => {
-	const iterator = elements[Symbol.iterator]();
-	const next = iterator.next();
-	if (!next.done) return findFirstLoop(iterator, 0, predicate, next.value);
-	return succeed(none());
-}));
-const findFirstLoop = (iterator, index, predicate, value) => flatMap(predicate(value, index), (keep) => {
-	if (keep) return succeed(some(value));
-	const next = iterator.next();
-	if (!next.done) return findFirstLoop(iterator, index + 1, predicate, next.value);
-	return succeed(none());
-});
+const findFirst = /*#__PURE__*/ dual((args) => isIterable(args[0]) && !isEffect(args[0]), (elements, predicate) => withFiber((fiber) => findFirstLoop(makeCursor(fiber, elements[Symbol.iterator]()), 0, predicate)));
+const findFirstLoop = (cursor, index, predicate) => cursor.next() ? flatMap(predicate(cursor.value, index), (keep) => keep ? succeed(some(cursor.value)) : findFirstLoop(cursor, index + 1, predicate)) : succeed(none());
 /** @internal */
-const findFirstFilter = /*#__PURE__*/ dual((args) => isIterable(args[0]) && !isEffect(args[0]), (elements, filter) => suspend(() => {
-	const iterator = elements[Symbol.iterator]();
-	const next = iterator.next();
-	if (!next.done) return findFirstFilterLoop(iterator, 0, filter, next.value);
-	return succeed(none());
-}));
-const findFirstFilterLoop = (iterator, index, filter, value) => flatMap(filter(value, index), (result) => {
-	if (isSuccess$1(result)) return succeed(some(result.success));
-	const next = iterator.next();
-	if (!next.done) return findFirstFilterLoop(iterator, index + 1, filter, next.value);
-	return succeed(none());
-});
+const findFirstFilter = /*#__PURE__*/ dual((args) => isIterable(args[0]) && !isEffect(args[0]), (elements, filter) => withFiber((fiber) => findFirstFilterLoop(makeCursor(fiber, elements[Symbol.iterator]()), 0, filter)));
+const findFirstFilterLoop = (cursor, index, filter) => cursor.next() ? flatMap(filter(cursor.value, index), (result) => isSuccess$1(result) ? succeed(some(result.success)) : findFirstFilterLoop(cursor, index + 1, filter)) : succeed(none());
 /** @internal */
 const whileLoop = /*#__PURE__*/ makePrimitive({
 	op: "While",
@@ -2035,9 +2032,9 @@ const whileLoop = /*#__PURE__*/ makePrimitive({
 	}
 });
 /** @internal */
-const forEach = /*#__PURE__*/ dual((args) => typeof args[1] === "function", (iterable, f, options) => suspend(() => {
+const forEach = /*#__PURE__*/ dual((args) => typeof args[1] === "function", (iterable, f, options) => withFiber((fiber) => {
 	const concurrency = resolveConcurrency(options?.concurrency);
-	if (concurrency === 1) return forEachSequential(iterable, f, options);
+	if (concurrency === 1) return forEachSequential(fiber, iterable, f, options);
 	const items = fromIterable(iterable);
 	let length = items.length;
 	if (length === 0) return options?.discard ? void_ : succeed([]);
@@ -2050,12 +2047,12 @@ const forEach = /*#__PURE__*/ dual((args) => typeof args[1] === "function", (ite
 }));
 /** @internal */
 const head = (self) => flatMap(self, (elements) => {
-	const result = elements[Symbol.iterator]().next();
-	return result.done ? fail(new NoSuchElementError()) : succeed(result.value);
+	for (const element of elements) return succeed(element);
+	return fail(new NoSuchElementError());
 });
 const arrayValues = Array.prototype[Symbol.iterator];
 const noArgs = [];
-const forEachSequential = (iterable, f, options) => {
+const forEachSequential = (fiber, iterable, f, options) => {
 	const out = options?.discard ? void 0 : [];
 	const iterate = iterable[Symbol.iterator];
 	let index = 0;
@@ -2073,14 +2070,12 @@ const forEachSequential = (iterable, f, options) => {
 			}
 		});
 	} else {
-		const iterator = Reflect.apply(iterate, iterable, noArgs);
-		let state = iterator.next();
+		const cursor = makeCursor(fiber, Reflect.apply(iterate, iterable, noArgs));
 		loop = whileLoop({
-			while: () => !state.done,
-			body: () => f(state.value, index++),
+			while: cursor.next,
+			body: () => f(cursor.value, index++),
 			step: (b) => {
 				if (out) out.push(b);
-				state = iterator.next();
 			}
 		});
 	}
