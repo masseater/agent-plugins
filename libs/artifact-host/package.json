@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/artifact-host",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Hosts the pages that AI agents make on your own Cloudflare account: fixed URLs with versions, isolated rendering, comments, answers and approvals from people, and an inbox that returns them to the agents over MCP and HTTP.",
   "keywords": [
     "agent",
