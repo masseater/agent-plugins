@@ -1548,6 +1548,34 @@ const getOption = dual(2, (self, service) => {
 const merge$1 = dual(2, (self, that) => {
 	const impl = self;
 	if (impl.overlay === void 0 && impl.base.size === 0) return that;
+	const other = that;
+	if (impl.base === other.base && !isContext(other.cacheRoot)) {
+		let overlay = other.overlay;
+		while (overlay !== void 0 && overlay !== impl.overlay) overlay = overlay.parent;
+		if (overlay === impl.overlay && other.depth <= impl.maxDepth) return makeOverlay(void 0, other.base, other.overlay, other.depth, impl.maxDepth);
+		if (impl.base.size > 0) {
+			const overlays = new Map();
+			applyOverlays(overlays, impl.overlay);
+			overlays.forEach((_, key) => {
+				if (impl.base.has(key)) overlays.delete(key);
+			});
+			applyOverlays(overlays, other.overlay);
+			if (overlays.size <= impl.maxDepth) {
+				overlay = void 0;
+				overlays.forEach((value, key) => {
+					overlay = {
+						key,
+						value,
+						parent: overlay
+					};
+				});
+				return makeOverlay(void 0, impl.base, overlay, overlays.size, impl.maxDepth);
+			}
+			const map = new Map(impl.base);
+			overlays.forEach((value, key) => map.set(key, value));
+			return makeFlat(void 0, map, impl.maxDepth);
+		}
+	}
 	const right = that.mapUnsafe;
 	if (right.size === 0) return self;
 	let cacheRoot = isContext(impl.cacheRoot) ? void 0 : impl.cacheRoot;
@@ -2212,6 +2240,7 @@ const format = (self) => {
 	if (fragments.nanos !== 0) pieces.push(`${fragments.nanos}ns`);
 	return pieces.join(" ");
 };
+const fromPredicate = (predicate) => (input) => predicate(input) ? succeed$4(input) : fail$5(input);
 const toOption = (self) => (input) => {
 	const result = self(input);
 	return isFailure$1(result) ? none() : some$1(result.success);
@@ -3544,18 +3573,26 @@ const tapCauseFilter = dual(3, (self, filter, f) => new OnFailureImpl(self, (cau
 	return andThen$1(f(result.success, cause), failCause$3(cause));
 }));
 const tapError$1 = dual(2, (self, f) => tapCauseFilter(self, findError, (e) => f(e)));
-const catchIf$1 = dual((args) => isEffect$1(args[0]), (self, predicate, f, orElse) => new OnFailureImpl(self, (cause) => {
-	const error = findRecoverableError(cause);
-	if (isFailure$1(error)) return failCause$3(error.failure);
-	if (!predicate(error.success)) return orElse ? orElse(error.success) : failCause$3(cause);
-	return f(error.success);
-}));
+const catchIf$1 = dual((args) => isEffect$1(args[0]), (self, predicate, f, orElse) => catchFilter$1(self, fromPredicate(predicate), f, orElse));
 const catchFilter$1 = dual((args) => isEffect$1(args[0]), (self, filter, f, orElse) => new OnFailureImpl(self, (cause) => {
 	const error = findRecoverableError(cause);
 	if (isFailure$1(error)) return failCause$3(error.failure);
 	const result = filter(error.success);
-	if (isFailure$1(result)) return orElse ? orElse(result.failure) : failCause$3(cause);
-	return f(result.success);
+	if (isSuccess$1(result)) return f(result.success);
+	if (orElse) return orElse(result.failure);
+	if (cause.reasons.length === 1 && Object.is(result.failure, error.success)) return failCause$3(cause);
+	const reasons = [];
+	let first = true;
+	for (const reason of cause.reasons) {
+		if (!isFailReason$1(reason)) {
+			reasons.push(reason);
+			continue;
+		}
+		const rejected = first ? result : filter(reason.error);
+		first = false;
+		if (isFailure$1(rejected)) reasons.push(new Fail(rejected.failure, reason.annotations));
+	}
+	return failCause$3(causeFromReasons(reasons));
 }));
 const catchTag$1 = dual((args) => isEffect$1(args[0]), (self, k, f, orElse) => {
 	const pred = Array.isArray(k) ? (e) => hasProperty$1(e, "_tag") && k.includes(e._tag) : isTagged(k);
@@ -4004,6 +4041,23 @@ const reduce$1 = dual(3, (elements, zero, f) => {
 		}), () => state);
 	});
 });
+const makeCursor = (fiber, iterator) => {
+	let open = true;
+	const self = {
+		value: void 0,
+		next() {
+			open = false;
+			const result = iterator.next();
+			if (result.done) return false;
+			self.value = result.value;
+			return open = true;
+		}
+	};
+	onExitUnsafe(fiber, () => {
+		if (open) iterator.return?.();
+	});
+	return self;
+};
 const whileLoop$1 = makePrimitive({
 	op: "While",
 	[contA](value, fiber) {
@@ -4022,9 +4076,9 @@ const whileLoop$1 = makePrimitive({
 		return exitVoid;
 	}
 });
-const forEach$1 = dual((args) => typeof args[1] === "function", (iterable, f, options) => suspend$1(() => {
+const forEach$1 = dual((args) => typeof args[1] === "function", (iterable, f, options) => withFiber$1((fiber) => {
 	const concurrency = resolveConcurrency(options?.concurrency);
-	if (concurrency === 1) return forEachSequential(iterable, f, options);
+	if (concurrency === 1) return forEachSequential(fiber, iterable, f, options);
 	const items = fromIterable(iterable);
 	let length = items.length;
 	if (length === 0) return options?.discard ? void_$2 : succeed$3([]);
@@ -4037,7 +4091,7 @@ const forEach$1 = dual((args) => typeof args[1] === "function", (iterable, f, op
 }));
 const arrayValues = Array.prototype[Symbol.iterator];
 const noArgs = [];
-const forEachSequential = (iterable, f, options) => {
+const forEachSequential = (fiber, iterable, f, options) => {
 	const out = options?.discard ? void 0 : [];
 	const iterate = iterable[Symbol.iterator];
 	let index = 0;
@@ -4055,14 +4109,12 @@ const forEachSequential = (iterable, f, options) => {
 			}
 		});
 	} else {
-		const iterator = Reflect.apply(iterate, iterable, noArgs);
-		let state = iterator.next();
+		const cursor = makeCursor(fiber, Reflect.apply(iterate, iterable, noArgs));
 		loop = whileLoop$1({
-			while: () => !state.done,
-			body: () => f(state.value, index++),
+			while: cursor.next,
+			body: () => f(cursor.value, index++),
 			step: (b) => {
 				if (out) out.push(b);
-				state = iterator.next();
 			}
 		});
 	}
@@ -5215,4 +5267,4 @@ var PlatformError = class extends TaggedError("PlatformError") {
 };
 const systemError = (options) => new PlatformError(new SystemError(options));
 const badArgument = (options) => new PlatformError(new BadArgument(options));
-export { makeSpanScoped as $, getUnsafe$1 as $a, getSomes as $i, Done as $n, Class$1 as $o, map$2 as $r, void_ as $t, failCause as A, zipWith$2 as Aa, millis as Ai, addFinalizerExit as An, isLessThan as Ao, contextWith$1 as Ar, Class$2 as As, runSyncExit as At, forever as B, match$5 as Ba, drop as Bi, _await as Bn, causeFail as Bo, fiberInterrupt as Br, string as Bs, tap as Bt, context as C, some as Ca, TaggedError as Ci, provide$2 as Cn, toArray as Co, ClockRef as Cr, isTagged as Cs, repeat as Ct, ensuring as D, take as Da, isFinite as Di, unwrap as Dn, flip as Do, andThen$1 as Dr, or as Ds, runForkWith as Dt, effectify as E, tailNonEmpty as Ea, infinity as Ei, sync$1 as En, clamp as Eo, FiberImpl as Er, not as Es, runFork as Et, flatMap as F, getSuccess as Fa, zero as Fi, CurrentLogAnnotations as Fn, Prototype as Fo, exitHasInterrupts as Fr, symbol as Fs, sleep as Ft, gen as G, normalizeNonEmpty as Ga, filter$2 as Gi, makeUnsafe$1 as Gn, exitSucceed as Go, fnUntraced$1 as Gr, constUndefined as Gs, tracer as Gt, forkIn as H, succeed$4 as Ha, empty as Hi, fail$1 as Hn, exitDie as Ho, fiberRunIn as Hr, symbol$1 as Hs, tapError as Ht, flatMapEager as I, isFailure$1 as Ia, append as Ii, CurrentLogSpans as In, Done$1 as Io, exitInterrupt as Ir, array as Is, succeed as It, interrupt as J, Service as Ja, findLast as Ji, isFailure as Jn, makePrimitive as Jo, iterateEager as Jr, flow as Js, undefined_ as Jt, ignore as K, isArrayNonEmpty$1 as Ka, findFirst as Ki, fail$2 as Kn, isEffect$1 as Ko, getCurrentFiber as Kr, constVoid as Ks, tryPromise as Kt, fn as L, isResult as La, chunksOf as Li, MinimumLogLevel as Ln, Error$2 as Lo, exitVoid as Lr, combine$1 as Ls, succeedNone as Lt, failSync as M, all$2 as Ma, nanos as Mi, forkUnsafe as Mn, mapInput as Mo, effectIsExit as Mr, pipeArguments as Ms, scoped as Mt, filter as N, fail$5 as Na, seconds as Ni, makeUnsafe as Nn, make$5 as No, endSpan as Nr, asEquivalence as Ns, scopedWith as Nt, exit as O, takeWhile as Oa, isZero as Oi, Scope as On, isGreaterThan as Oo, asSome$1 as Or, assignProperty as Os, runPromise as Ot, filterOrFail as P, getOrThrow as Pa, toMillis as Pi, provide$3 as Pn, strictEqual as Po, endSpanUnsafe as Pr, equals$1 as Ps, serviceOption as Pt, logWarning as Q, getOrUndefined as Qa, get as Qi, void_$1 as Qn, BaseProto as Qo, makeSpanUnsafe as Qr, pipe as Qs, useSpan as Qt, fnUntraced as R, isSuccess$1 as Ra, contains as Ri, TracerEnabled as Rn, PipeInspectableProto as Ro, exitZipRight as Rr, hash as Rs, suspend as Rt, catch_ as S, scan as Sa, Error$1 as Si, mergeAll as Sn, some$1 as So, squash as Sr, isString as Ss, reduce as St, die as T, sortWith as Ta, fromInputUnsafe as Ti, succeed$1 as Tn, String$1 as To, CurrentLoggers as Tr, isUnknown as Ts, retry as Tt, forkScoped as U, try_$2 as Ua, ensure as Ui, failCause$1 as Un, exitFail as Uo, filterDisablePropagation as Ur, constFalse as Us, timeout as Ut, forkChild as V, merge as Va, dropWhile as Vi, doneUnsafe as Vn, evaluate as Vo, fiberJoin as Vr, structure as Vs, tapCause as Vt, fromResult as W, normalize as Wa, every as Wi, isDoneUnsafe as Wn, exitFailCause as Wo, flatMap$2 as Wr, constTrue as Ws, timeoutOption as Wt, isEffect as X, empty$1 as Xa, flatten as Xi, match$1 as Xn, getStackTraceLimit as Xo, makeLatch as Xr, memoize as Xs, uninterruptibleMask as Xt, interruptible as Y, add as Ya, flatMap$3 as Yi, isSuccess as Yn, withFiber$1 as Yo, loggerMake as Yr, identity as Ys, uninterruptible as Yt, logError as Z, get$1 as Za, fromIterable as Zi, succeed$2 as Zn, setStackTraceLimit as Zo, makeLatchUnsafe as Zr, memoizeIdempotent as Zs, updateContext as Zt, catchFilter as _, matchRight as _a, externalSpan as _i, matchEffect$1 as _n, liftThrowable as _o, makeFailReason as _r, isNullish as _s, provide as _t, acquireUseRelease as a, isArrayNonEmpty as aa, scopeAddFinalizer as ai, withTracerEnabled as an, exists as ao, fail$3 as ar, formatPropertyKey as as, match as at, catchTag as b, range as ba, encode as bi, effectContext as bn, none as bo, prettyErrors as br, isObjectKeyword as bs, race as bt, andThen as c, isReadonlyArrayNonEmpty as ca, suspend$1 as ci, forever$1 as cn, flatMap$4 as co, hasInterrupts as cr, symbolRedactable as cs, never as ct, asSome as d, lastNonEmpty as da, updateContext$1 as di, passthrough as dn, fromUndefinedOr as do, isDieReason as dr, isError as ds, onExitPrimitive as dt, groupBy as ea, monotonicTimeNanos as ei, when as en, make$3 as eo, IllegalArgumentError as er, NodeInspectSymbol as es, map as et, asVoid as f, makeEquivalence as fa, void_$2 as fi, spaced as fn, getOrElse as fo, isDone as fr, isFunction as fs, onInterrupt as ft, catchEager as g, matchLeft as ga, Tracer as gi, isDoneCause as gn, liftPredicate as go, makeDieReason as gr, isNull as gs, promise as gt, catchCause as h, match$4 as ha, ParentSpan as hi, doneExitFromCause as hn, isSome as ho, isTimeoutError as hr, isNotUndefined as hs, orElseSucceed as ht, acquireRelease as i, isArray as ia, scope$1 as ii, withSpan as in, contains$1 as io, done$1 as ir, formatPath as is, mapErrorEager as it, failCauseSync as j, makeEquivalence$1 as ja, minutes as ji, close as jn, isLessThanOrEqualTo as jo, currentTimeMillis as jr, Prototype$1 as js, scope as jt, fail as k, zip as ka, max as ki, addFinalizer$1 as kn, isGreaterThanOrEqualTo as ko, callbackNoSignal as kr, ownEnumerableKeys as ks, runSync as kt, annotateLogs as l, join as la, sync$2 as li, fromStep as ln, flatMapNullishOr as lo, hasInterruptsOnly as lr, hasProperty as ls, onError as lt, callback as m, mapAccum as ma, DisablePropagation as mi, catchDone as mn, isNone as mo, isInterruptReason as mr, isNotNullish as ms, orDie as mt, badArgument as n, headNonEmpty as na, onExitUnsafe as ni, withFiber as nn, omit as no, combine as nr, format$1 as ns, mapEager as nt, addFinalizer as o, isCanonicalArrayIndex as oa, succeed$3 as oi, zipWith as on, filter$3 as oo, findErrorOption as or, currentFiberTypeId as os, matchCauseEffect as ot, cached as p, map$3 as pa, TracerTimingEnabled$1 as pi, toStep as pn, getOrUndefined$1 as po, isFailReason as pr, isNotNull as ps, option as pt, ignoreCause as q, Reference as qa, findFirstIndex as qi, failCause$2 as qn, isExit as qo, iterateConcurrent as qr, dual as qs, try_ as qt, systemError as r, init as ra, resolveConcurrency as ri, withParentSpan as rn, all$3 as ro, die$1 as rr, formatJson as rs, mapError as rt, all as s, isReadonlyArrayEmpty as sa, succeedNone$1 as si, addDelay as sn, firstSomeOf as so, fromReasons as sr, redact as ss, matchEffect as st, BadArgument as t, head as ta, onExitPrimitive$1 as ti, whileLoop as tn, merge$1 as to, UnknownError as tr, toJson as ts, mapBoth as tt, as as u, last as ua, uninterruptibleMask$1 as ui, isSchedule as un, fromNullishOr as uo, isCause as ur, isBoolean as us, onExit as ut, catchIf as v, of as va, make as vi, build as vn, map$5 as vo, map$1 as vr, isNumber as vs, provideContext as vt, contextWith as w, sort as wa, taggedEnum as wi, provideMerge as wn, Number$1 as wo, ConsoleRef as wr, isUndefined as ws, result as wt, catchTags as x, reduce$2 as xa, random as xi, effectDiscard as xn, orElse as xo, reasonAnnotations as xr, isPropertyKey as xs, raceFirst as xt, catchReason as y, prepend as ya, nativeTracer as yi, effect as yn, match$6 as yo, pretty as yr, isObject as ys, provideService as yt, forEach as z, map$4 as za, dedupe as zi, TracerTimingEnabled as zn, args as zo, fiberAwaitAll as zr, number as zs, sync as zt };
+export { makeSpanScoped as $, getOrUndefined as $a, get as $i, void_$1 as $n, BaseProto as $o, makeSpanUnsafe as $r, pipe as $s, void_ as $t, failCause as A, zip as Aa, max as Ai, addFinalizer$1 as An, isGreaterThanOrEqualTo as Ao, callbackNoSignal as Ar, ownEnumerableKeys as As, runSyncExit as At, forever as B, map$4 as Ba, dedupe as Bi, TracerTimingEnabled as Bn, args as Bo, fiberAwaitAll as Br, number as Bs, tap as Bt, context as C, scan as Ca, Error$1 as Ci, mergeAll as Cn, some$1 as Co, squash as Cr, isString as Cs, repeat as Ct, ensuring as D, tailNonEmpty as Da, infinity as Di, sync$1 as Dn, clamp as Do, FiberImpl as Dr, not as Ds, runForkWith as Dt, effectify as E, sortWith as Ea, fromInputUnsafe as Ei, succeed$1 as En, String$1 as Eo, CurrentLoggers as Er, isUnknown as Es, runFork as Et, flatMap as F, getOrThrow as Fa, toMillis as Fi, provide$3 as Fn, strictEqual as Fo, endSpanUnsafe as Fr, equals$1 as Fs, sleep as Ft, gen as G, normalize as Ga, every as Gi, isDoneUnsafe as Gn, exitFailCause as Go, flatMap$2 as Gr, constTrue as Gs, tracer as Gt, forkIn as H, merge as Ha, dropWhile as Hi, doneUnsafe as Hn, evaluate as Ho, fiberJoin as Hr, structure as Hs, tapError as Ht, flatMapEager as I, getSuccess as Ia, zero as Ii, CurrentLogAnnotations as In, Prototype as Io, exitHasInterrupts as Ir, symbol as Is, succeed as It, interrupt as J, Reference as Ja, findFirstIndex as Ji, failCause$2 as Jn, isExit as Jo, iterateConcurrent as Jr, dual as Js, undefined_ as Jt, ignore as K, normalizeNonEmpty as Ka, filter$2 as Ki, makeUnsafe$1 as Kn, exitSucceed as Ko, fnUntraced$1 as Kr, constUndefined as Ks, tryPromise as Kt, fn as L, isFailure$1 as La, append as Li, CurrentLogSpans as Ln, Done$1 as Lo, exitInterrupt as Lr, array as Ls, succeedNone as Lt, failSync as M, makeEquivalence$1 as Ma, minutes as Mi, close as Mn, isLessThanOrEqualTo as Mo, currentTimeMillis as Mr, Prototype$1 as Ms, scoped as Mt, filter as N, all$2 as Na, nanos as Ni, forkUnsafe as Nn, mapInput as No, effectIsExit as Nr, pipeArguments as Ns, scopedWith as Nt, exit as O, take as Oa, isFinite as Oi, unwrap as On, flip as Oo, andThen$1 as Or, or as Os, runPromise as Ot, filterOrFail as P, fail$5 as Pa, seconds as Pi, makeUnsafe as Pn, make$5 as Po, endSpan as Pr, asEquivalence as Ps, serviceOption as Pt, logWarning as Q, get$1 as Qa, fromIterable as Qi, succeed$2 as Qn, setStackTraceLimit as Qo, makeLatchUnsafe as Qr, memoizeIdempotent as Qs, useSpan as Qt, fnUntraced as R, isResult as Ra, chunksOf as Ri, MinimumLogLevel as Rn, Error$2 as Ro, exitVoid as Rr, combine$1 as Rs, suspend as Rt, catch_ as S, reduce$2 as Sa, random as Si, effectDiscard as Sn, orElse as So, reasonAnnotations as Sr, isPropertyKey as Ss, reduce as St, die as T, sort as Ta, taggedEnum as Ti, provideMerge as Tn, Number$1 as To, ConsoleRef as Tr, isUndefined as Ts, retry as Tt, forkScoped as U, succeed$4 as Ua, empty as Ui, fail$1 as Un, exitDie as Uo, fiberRunIn as Ur, symbol$1 as Us, timeout as Ut, forkChild as V, match$5 as Va, drop as Vi, _await as Vn, causeFail as Vo, fiberInterrupt as Vr, string as Vs, tapCause as Vt, fromResult as W, try_$2 as Wa, ensure as Wi, failCause$1 as Wn, exitFail as Wo, filterDisablePropagation as Wr, constFalse as Ws, timeoutOption as Wt, isEffect as X, add as Xa, flatMap$3 as Xi, isSuccess as Xn, withFiber$1 as Xo, loggerMake as Xr, identity as Xs, uninterruptibleMask as Xt, interruptible as Y, Service as Ya, findLast as Yi, isFailure as Yn, makePrimitive as Yo, iterateEager as Yr, flow as Ys, uninterruptible as Yt, logError as Z, empty$1 as Za, flatten as Zi, match$1 as Zn, getStackTraceLimit as Zo, makeLatch as Zr, memoize as Zs, updateContext as Zt, catchFilter as _, matchLeft as _a, Tracer as _i, isDoneCause as _n, liftPredicate as _o, makeDieReason as _r, isNull as _s, provide as _t, acquireUseRelease as a, isArray as aa, scope$1 as ai, withTracerEnabled as an, contains$1 as ao, done$1 as ar, formatPath as as, match as at, catchTag as b, prepend as ba, nativeTracer as bi, effect as bn, match$6 as bo, pretty as br, isObject as bs, race as bt, andThen as c, isReadonlyArrayEmpty as ca, succeedNone$1 as ci, forever$1 as cn, firstSomeOf as co, fromReasons as cr, redact as cs, never as ct, asSome as d, last as da, uninterruptibleMask$1 as di, passthrough as dn, fromNullishOr as do, isCause as dr, isBoolean as ds, onExitPrimitive as dt, getSomes as ea, map$2 as ei, when as en, getUnsafe$1 as eo, Done as er, Class$1 as es, map as et, asVoid as f, lastNonEmpty as fa, updateContext$1 as fi, spaced as fn, fromUndefinedOr as fo, isDieReason as fr, isError as fs, onInterrupt as ft, catchEager as g, match$4 as ga, ParentSpan as gi, filterDone as gn, isSome as go, isTimeoutError as gr, isNotUndefined as gs, promise as gt, catchCause as h, mapAccum as ha, DisablePropagation as hi, doneExitFromCause as hn, isNone as ho, isInterruptReason as hr, isNotNullish as hs, orElseSucceed as ht, acquireRelease as i, init as ia, resolveConcurrency as ii, withSpan as in, all$3 as io, die$1 as ir, formatJson as is, mapErrorEager as it, failCauseSync as j, zipWith$2 as ja, millis as ji, addFinalizerExit as jn, isLessThan as jo, contextWith$1 as jr, Class$2 as js, scope as jt, fail as k, takeWhile as ka, isZero as ki, Scope as kn, isGreaterThan as ko, asSome$1 as kr, assignProperty as ks, runSync as kt, annotateLogs as l, isReadonlyArrayNonEmpty as la, suspend$1 as li, fromStep as ln, flatMap$4 as lo, hasInterrupts as lr, symbolRedactable as ls, onError as lt, callback as m, map$3 as ma, TracerTimingEnabled$1 as mi, catchDone as mn, getOrUndefined$1 as mo, isFailReason as mr, isNotNull as ms, orDie as mt, badArgument as n, head as na, onExitPrimitive$1 as ni, withFiber as nn, merge$1 as no, UnknownError as nr, toJson as ns, mapEager as nt, addFinalizer as o, isArrayNonEmpty as oa, scopeAddFinalizer as oi, zipWith as on, exists as oo, fail$3 as or, formatPropertyKey as os, matchCauseEffect as ot, cached as p, makeEquivalence as pa, void_$2 as pi, toStep as pn, getOrElse as po, isDone as pr, isFunction as ps, option as pt, ignoreCause as q, isArrayNonEmpty$1 as qa, findFirst as qi, fail$2 as qn, isEffect$1 as qo, getCurrentFiber as qr, constVoid as qs, try_ as qt, systemError as r, headNonEmpty as ra, onExitUnsafe as ri, withParentSpan as rn, omit as ro, combine as rr, format$1 as rs, mapError as rt, all as s, isCanonicalArrayIndex as sa, succeed$3 as si, addDelay as sn, filter$3 as so, findErrorOption as sr, currentFiberTypeId as ss, matchEffect as st, BadArgument as t, groupBy as ta, monotonicTimeNanos as ti, whileLoop as tn, make$3 as to, IllegalArgumentError as tr, NodeInspectSymbol as ts, mapBoth as tt, as as u, join as ua, sync$2 as ui, isSchedule as un, flatMapNullishOr as uo, hasInterruptsOnly as ur, hasProperty as us, onExit as ut, catchIf as v, matchRight as va, externalSpan as vi, matchEffect$1 as vn, liftThrowable as vo, makeFailReason as vr, isNullish as vs, provideContext as vt, contextWith as w, some as wa, TaggedError as wi, provide$2 as wn, toArray as wo, ClockRef as wr, isTagged as ws, result as wt, catchTags as x, range as xa, encode as xi, effectContext as xn, none as xo, prettyErrors as xr, isObjectKeyword as xs, raceFirst as xt, catchReason as y, of as ya, make as yi, build as yn, map$5 as yo, map$1 as yr, isNumber as ys, provideService as yt, forEach as z, isSuccess$1 as za, contains as zi, TracerEnabled as zn, PipeInspectableProto as zo, exitZipRight as zr, hash as zs, sync as zt };

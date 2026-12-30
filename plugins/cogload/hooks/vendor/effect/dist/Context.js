@@ -757,6 +757,13 @@ const getOption = /*#__PURE__*/ dual(2, (self, service) => {
 * {@link makeUnsafe}) and none of `that`'s keys is in that map. Otherwise
 * `self` is copied, so a replaced service is not kept alive.
 *
+* As an exception, when both contexts still share the same non-empty underlying
+* map, such as two contexts derived from one parent with {@link add}, the
+* result shares that map if the combined overlays have at most `maxDepth`
+* distinct keys. A service in the shared map is then kept alive even if `self`
+* or `that` replaces it. Contexts stop sharing a map when `maxDepth` is
+* exceeded or repeated reads flatten either context.
+*
 * **Example** (Merging two contexts)
 *
 * ```ts import.meta.vitest
@@ -783,6 +790,34 @@ const getOption = /*#__PURE__*/ dual(2, (self, service) => {
 const merge = /*#__PURE__*/ dual(2, (self, that) => {
 	const impl = self;
 	if (impl.overlay === void 0 && impl.base.size === 0) return that;
+	const other = that;
+	if (impl.base === other.base && !isContext(other.cacheRoot)) {
+		let overlay = other.overlay;
+		while (overlay !== void 0 && overlay !== impl.overlay) overlay = overlay.parent;
+		if (overlay === impl.overlay && other.depth <= impl.maxDepth) return makeOverlay(void 0, other.base, other.overlay, other.depth, impl.maxDepth);
+		if (impl.base.size > 0) {
+			const overlays = /* @__PURE__ */ new Map();
+			applyOverlays(overlays, impl.overlay);
+			overlays.forEach((_, key) => {
+				if (impl.base.has(key)) overlays.delete(key);
+			});
+			applyOverlays(overlays, other.overlay);
+			if (overlays.size <= impl.maxDepth) {
+				overlay = void 0;
+				overlays.forEach((value, key) => {
+					overlay = {
+						key,
+						value,
+						parent: overlay
+					};
+				});
+				return makeOverlay(void 0, impl.base, overlay, overlays.size, impl.maxDepth);
+			}
+			const map = new Map(impl.base);
+			overlays.forEach((value, key) => map.set(key, value));
+			return makeFlat(void 0, map, impl.maxDepth);
+		}
+	}
 	const right = that.mapUnsafe;
 	if (right.size === 0) return self;
 	let cacheRoot = isContext(impl.cacheRoot) ? void 0 : impl.cacheRoot;

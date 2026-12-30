@@ -1,4 +1,4 @@
-import { $o as Class, A as failCause, Ai as millis, Ba as match, Ci as TaggedError, Ct as repeat, Ds as or, F as flatMap, Fs as symbol, Ha as succeed, Hs as symbol$1, Ht as tapError$1, Ia as isFailure, Is as array, It as succeed$1, Ja as Service, Kn as fail$3, Kt as tryPromise, Mi as nanos, Ms as pipeArguments, Na as fail, Ni as seconds, No as make$6, Ns as asEquivalence, Po as strictEqual, Qo as BaseProto, Qt as useSpan, Ra as isSuccess, Rn as TracerEnabled, Ro as PipeInspectableProto, Rt as suspend, Si as Error$1, So as some, Ua as try_, Ur as filterDisablePropagation, Us as constFalse, Va as merge$2, Vs as structure, W as fromResult, Ws as constTrue, Xa as empty$5, Xo as getStackTraceLimit, Xt as uninterruptibleMask, Ys as identity, Za as get$1, Zi as fromIterable$1, Zo as setStackTraceLimit, Zt as updateContext, _i as externalSpan, ar as fail$2, bo as none, cn as forever, cr as hasInterrupts, cs as symbolRedactable, do as fromUndefinedOr, es as NodeInspectSymbol, et as map, fa as makeEquivalence, ft as onInterrupt, gt as promise, hr as isTimeoutError, ja as makeEquivalence$1, k as fail$1, ki as max, kn as addFinalizer, kt as runSync, ln as fromStep, ls as hasProperty, mi as DisablePropagation, mo as isNone, nn as withFiber, ns as format, ot as matchCauseEffect, p as cached, pn as toStep, po as getOrUndefined, pr as isFailReason, qa as Reference, qs as dual, qt as try_$1, rn as withParentSpan, ss as redact$2, to as merge$1, un as isSchedule, uo as fromNullishOr, w as contextWith, wt as result, yn as effect, zn as TracerTimingEnabled, zt as sync } from "./PlatformError.js";
+import { $o as BaseProto, A as failCause, Ai as max, An as addFinalizer, Bn as TracerTimingEnabled, Ci as Error$1, Co as some, Ct as repeat, F as flatMap, Fo as strictEqual, Gs as constTrue, Ha as merge$2, Hs as structure, Ht as tapError$1, Is as symbol, It as succeed$1, Ja as Reference, Js as dual, Kt as tryPromise, La as isFailure, Ls as array, Ma as makeEquivalence$1, Ni as nanos, Ns as pipeArguments, Os as or, Pa as fail, Pi as seconds, Po as make$6, Ps as asEquivalence, Qa as get$1, Qi as fromIterable$1, Qo as setStackTraceLimit, Qt as useSpan, Rt as suspend, Ua as succeed, Us as symbol$1, Va as match, W as fromResult, Wa as try_, Wr as filterDisablePropagation, Ws as constFalse, Xs as identity, Xt as uninterruptibleMask, Ya as Service, Za as empty$5, Zo as getStackTraceLimit, Zt as updateContext, bn as effect, cn as forever, cs as redact$2, do as fromNullishOr, es as Class, et as map, fo as fromUndefinedOr, ft as onInterrupt, gr as isTimeoutError, gt as promise, hi as DisablePropagation, ho as isNone, ji as millis, k as fail$1, kt as runSync, ln as fromStep, lr as hasInterrupts, ls as symbolRedactable, mo as getOrUndefined, mr as isFailReason, nn as withFiber, no as merge$1, or as fail$2, ot as matchCauseEffect, p as cached, pa as makeEquivalence, pn as toStep, qn as fail$3, qt as try_$1, rn as withParentSpan, rs as format, ts as NodeInspectSymbol, un as isSchedule, us as hasProperty, vi as externalSpan, w as contextWith, wi as TaggedError, wt as result, xo as none, za as isSuccess, zn as TracerEnabled, zo as PipeInspectableProto, zt as sync } from "./PlatformError.js";
 import { jt as Clock } from "./KeyValueStore.js";
 import { E as suspend$1, O as toReadableStream, c as ensuring, f as fromReadableStream, l as fail$4 } from "./NodeFileSystem.js";
 import { D as isRedacted, H as makeEquivalence$2, N as toEpochMillis, O as make$7, j as makeUnsafe, k as value } from "./ChildProcess.js";
@@ -32,6 +32,45 @@ const fromSetCookie = (headers) => {
 	}
 	return fromIterable(cookies);
 };
+const cookieDateDelimiterRegExp = /[\t\x20-\x2f\x3b-\x40\x5b-\x60\x7b-\x7e]+/;
+const cookieTimeRegExp = /^(\d{1,2}):(\d{1,2}):(\d{1,2})(?!\d)/;
+const cookieDayRegExp = /^\d{1,2}(?!\d)/;
+const cookieYearRegExp = /^\d{2,4}(?!\d)/;
+const cookieMonths = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+const parseCookieDate = (input) => {
+	let time = null;
+	let day = -1;
+	let month = -1;
+	let year = -1;
+	for (const token of input.split(cookieDateDelimiterRegExp)) {
+		if (time === null && (time = cookieTimeRegExp.exec(token)) !== null) continue;
+		if (day === -1 && cookieDayRegExp.test(token)) {
+			day = parseInt(token, 10);
+			continue;
+		}
+		if (month === -1 && (month = cookieMonths.indexOf(token.slice(0, 3).toLowerCase())) !== -1) continue;
+		if (year === -1 && cookieYearRegExp.test(token)) year = parseInt(token, 10);
+	}
+	if (time === null || day === -1 || month === -1 || year === -1) return;
+	if (year < 100) year += year < 70 ? 2e3 : 1900;
+	const [hour, minute, second] = time.slice(1).map(Number);
+	if (year < 1601 || hour > 23 || minute > 59 || second > 59) return;
+	const date = new Date(Date.UTC(year, month, day, hour, minute, second));
+	return date.getUTCDate() === day ? date : void 0;
+};
 const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
 function parseSetCookie(header) {
 	const parts = header.split(";").map((_) => _.trim()).filter((_) => _ !== "");
@@ -62,8 +101,8 @@ function parseSetCookie(header) {
 			}
 			case "expires": {
 				if (value === void 0) break;
-				const date = new Date(value);
-				if (!isNaN(date.getTime())) options.expires = date;
+				const date = parseCookieDate(value);
+				if (date !== void 0) options.expires = date;
 				break;
 			}
 			case "max-age":

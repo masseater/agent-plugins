@@ -1,5 +1,5 @@
 import { H as make$10, U as offerUnsafe, V as failCauseUnsafe, d as fromQueue, j as unwrap, tt as runIn, x as provideService } from "./NodeFileSystem.js";
-import { $ as map$3, $a as none, $o as isPropertyKey, $r as onExitUnsafe, A as failCause$1, An as close, Ar as effectIsExit, At as scoped, C as context, Cs as constUndefined, Da as Reference, Dn as Scope, Do as withFiber, Dr as asSome, Ds as identity, Ea as isArrayNonEmpty, Es as flow, Fa as merge, Fo as formatJson, Fr as exitVoid, Ft as succeedNone$1, G as ignoreCause, Gn as fail$1, Gr as iterateConcurrent, H as fromResult, Ho as isBoolean, Hr as flatMap, I as fnUntraced, Ia as omit, Io as formatPath, It as suspend$1, J as isEffect, Ja as isSome, Jn as isSuccess, Jt as uninterruptible, Kn as failCause, Ko as isNotNullish, Kr as iterateEager, Kt as try_, L as forEach, Lo as formatPropertyKey, Lt as sync$1, Ma as getOrUndefined, Mn as makeUnsafe$2, Mo as NodeInspectSymbol, Mr as endSpanUnsafe, Mt as serviceOption, N as flatMap$1, Na as getUnsafe, Nn as provide, O as exit, Oa as Service, On as addFinalizer, Oo as getStackTraceLimit, Or as callbackNoSignal, Os as memoize, Ot as runSyncExit, P as flatMapEager, Po as format, Pt as succeed$3, Q as makeSpanScoped, Qa as match$1, Qo as isObjectKeyword, Qr as onExitPrimitive, Qt as void_$2, Rn as TracerTimingEnabled$1, Rt as tap, Sa as succeed$4, Sr as ClockRef, T as die, Ts as dual, Tt as runForkWith, U as gen, Uo as isError, Vo as hasProperty, Wo as isFunction, Wr as getCurrentFiber, Xi as isCanonicalArrayIndex, Xn as succeed$2, Xo as isNumber, Xr as makeSpanUnsafe, Xt as updateContext$1, Yi as isArrayNonEmpty$1, Yt as uninterruptibleMask$1, Za as map$1, Zn as void_$1, Zo as isObject, Zr as monotonicTimeNanos$1, Zt as useSpan, _o as args, _r as map$2, _t as provideContext, ai as suspend, ao as isGreaterThan, ar as findErrorOption, at as matchCauseEffect, bi as TaggedError$1, br as reasonAnnotations, c as andThen, co as isLessThanOrEqualTo, cs as Class, d as asSome$1, dt as onInterrupt, ei as resolveConcurrency, es as isString, f as asVoid, fa as all$2, fi as ParentSpan, fr as isFailReason, g as catchEager, ga as isFailure, go as PipeInspectableProto, gr as makeFailReason, gs as hash, h as catchCause, ho as Error$2, hr as makeDieReason, ii as succeedNone, ja as get, jr as endSpan, k as fail, ka as add, ko as setStackTraceLimit, ks as memoizeIdempotent, li as void_, ls as Prototype, lt as onExit, ni as scopeAddFinalizer, nr as die$1, nt as mapError, oi as sync, oo as isGreaterThanOrEqualTo$1, or as fromReasons, os as assignProperty, pa as fail$2, po as Prototype$1, pt as orDie, qa as isNone, qo as isNotUndefined, qt as undefined_$1, ri as succeed$1, ro as Number$4, rs as isUnknown, rt as mapErrorEager, s as all$1, si as uninterruptibleMask, so as isLessThan, ss as ownEnumerableKeys, ti as scope, tn as withFiber$1, to as some, tr as combine, ts as isTagged, tt as mapEager, u as as, ui as TracerTimingEnabled, ur as isDieReason, us as pipeArguments, ut as onExitPrimitive$1, v as catchIf, vn as effect, vt as provideService$1, w as contextWith, wa as normalize, ya as map$4, zt as tapCause } from "./PlatformError.js";
+import { $ as map$3, $a as match$1, $o as isObjectKeyword, $r as onExitPrimitive, A as failCause$1, Aa as add, Ao as setStackTraceLimit, As as memoizeIdempotent, At as scoped, C as context, Ca as succeed$4, Cr as ClockRef, Da as isArrayNonEmpty, Ds as flow, Es as dual, Fo as format, Ft as succeedNone$1, G as ignoreCause, Go as isFunction, Gr as getCurrentFiber, H as fromResult, Ho as hasProperty, I as fnUntraced, Ia as merge, Io as formatJson, Ir as exitVoid, It as suspend$1, J as isEffect, Ja as isNone, Jo as isNotUndefined, Jt as uninterruptible, Kn as fail$1, Kr as iterateConcurrent, Kt as try_, L as forEach, La as omit, Lo as formatPath, Lt as sync$1, Ma as get, Mr as endSpan, Mt as serviceOption, N as flatMap$1, Na as getOrUndefined, Nn as makeUnsafe$2, No as NodeInspectSymbol, Nr as endSpanUnsafe, O as exit, Oa as Reference, On as Scope, Oo as withFiber, Or as asSome, Os as identity, Ot as runSyncExit, P as flatMapEager, Pa as getUnsafe, Pn as provide, Pt as succeed$3, Q as makeSpanScoped, Qa as map$1, Qn as void_$1, Qo as isObject, Qr as monotonicTimeNanos$1, Qt as void_$2, Ro as formatPropertyKey, Rt as tap, T as die, Ta as normalize, Tt as runForkWith, U as gen, Uo as isBoolean, Ur as flatMap, Wo as isError, Xi as isArrayNonEmpty$1, Xt as updateContext$1, Ya as isSome, Yn as isSuccess, Yt as uninterruptibleMask$1, Zi as isCanonicalArrayIndex, Zn as succeed$2, Zo as isNumber, Zr as makeSpanUnsafe, Zt as useSpan, _a as isFailure, _o as PipeInspectableProto, _r as makeFailReason, _s as hash, _t as provideContext, ai as succeedNone, at as matchCauseEffect, ba as map$4, c as andThen, ci as uninterruptibleMask, co as isLessThan, cs as ownEnumerableKeys, d as asSome$1, di as TracerTimingEnabled, dr as isDieReason, ds as pipeArguments, dt as onInterrupt, ei as onExitUnsafe, eo as none, es as isPropertyKey, f as asVoid, g as catchEager, go as Error$2, gr as makeDieReason, h as catchCause, ii as succeed$1, io as Number$4, is as isUnknown, jn as close, jr as effectIsExit, k as fail, ka as Service, kn as addFinalizer, ko as getStackTraceLimit, kr as callbackNoSignal, ks as memoize, lo as isLessThanOrEqualTo, ls as Class, lt as onExit, ma as fail$2, mo as Prototype$1, ni as scope, no as some, nr as combine, ns as isTagged, nt as mapError, oi as suspend, oo as isGreaterThan, or as findErrorOption, pa as all$2, pi as ParentSpan, pr as isFailReason, pt as orDie, qn as failCause, qo as isNotNullish, qr as iterateEager, qt as undefined_$1, ri as scopeAddFinalizer, rr as die$1, rt as mapErrorEager, s as all$1, si as sync, so as isGreaterThanOrEqualTo$1, sr as fromReasons, ss as assignProperty, ti as resolveConcurrency, tn as withFiber$1, ts as isString, tt as mapEager, u as as, ui as void_, us as Prototype, ut as onExitPrimitive$1, v as catchIf, vo as args, vr as map$2, vt as provideService$1, w as contextWith, ws as constUndefined, xi as TaggedError$1, xr as reasonAnnotations, yn as effect, zn as TracerTimingEnabled$1, zt as tapCause } from "./PlatformError.js";
 const Clock = ClockRef;
 const monotonicTimeNanos = monotonicTimeNanos$1;
 const trim = (self) => self.trim();
@@ -2630,12 +2630,12 @@ const makeArray$1 = makeBuilder((self, value) => {
 });
 function mapMembers(f, options) {
 	const members = f(this.members);
-	return makeUnion(union(members, this.ast.options, options?.unsafePreserveChecks ? this.ast.checks : void 0), members);
+	return makeUnion(union(members, this.ast.options, options?.unsafePreserveChecks ? this.ast.checks : void 0), { members });
 }
-const makeUnion = makeBuilder((self, members) => {
-	self.members = members;
+const makeUnion = makeBuilder((self, input) => {
+	Object.assign(self, input);
 	self.mapMembers = mapMembers;
-	return members;
+	return input;
 });
 const makeDecodeTo = makeBuilder((self, options) => {
 	self.from = options.from;
@@ -2853,7 +2853,7 @@ const optional = lambda((self) => {
 	});
 });
 function makeOptionalUnion(ast, self) {
-	return makeUnion(replaceContext(ast, void 0), [self, Undefined]);
+	return makeUnion(replaceContext(ast, void 0), { members: [self, Undefined] });
 }
 function Literal(literal) {
 	return makeLiteral(new Literal$1(literal), literal);
@@ -2888,7 +2888,7 @@ function Record$1(key, value) {
 const noElements = [];
 const ArraySchema = lambda((schema) => makeArray$1(new Arrays(false, noElements, [schema.ast]), schema));
 function Union(members, options) {
-	return makeUnion(union(members, options), members);
+	return makeUnion(union(members, options), { members });
 }
 function Literals$1(literals) {
 	const members = literals.map(Literal);

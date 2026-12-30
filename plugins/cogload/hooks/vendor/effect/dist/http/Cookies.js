@@ -113,6 +113,9 @@ const fromIterable = (cookies) => setAllCookie(empty, cookies);
 *
 * Cookies with the same name but a different `Domain` or `Path` are all kept.
 *
+* `Expires` is parsed like a user agent does (RFC 6265 §5.1.1): the date is
+* always read as UTC, and the attribute is ignored when the date is invalid.
+*
 * @stability unstable
 * @category constructors
 * @since 4.0.0
@@ -125,6 +128,45 @@ const fromSetCookie = (headers) => {
 		if (cookie) cookies.push(cookie);
 	}
 	return fromIterable(cookies);
+};
+const cookieDateDelimiterRegExp = /[\t\x20-\x2f\x3b-\x40\x5b-\x60\x7b-\x7e]+/;
+const cookieTimeRegExp = /^(\d{1,2}):(\d{1,2}):(\d{1,2})(?!\d)/;
+const cookieDayRegExp = /^\d{1,2}(?!\d)/;
+const cookieYearRegExp = /^\d{2,4}(?!\d)/;
+const cookieMonths = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+const parseCookieDate = (input) => {
+	let time = null;
+	let day = -1;
+	let month = -1;
+	let year = -1;
+	for (const token of input.split(cookieDateDelimiterRegExp)) {
+		if (time === null && (time = cookieTimeRegExp.exec(token)) !== null) continue;
+		if (day === -1 && cookieDayRegExp.test(token)) {
+			day = parseInt(token, 10);
+			continue;
+		}
+		if (month === -1 && (month = cookieMonths.indexOf(token.slice(0, 3).toLowerCase())) !== -1) continue;
+		if (year === -1 && cookieYearRegExp.test(token)) year = parseInt(token, 10);
+	}
+	if (time === null || day === -1 || month === -1 || year === -1) return;
+	if (year < 100) year += year < 70 ? 2e3 : 1900;
+	const [hour, minute, second] = time.slice(1).map(Number);
+	if (year < 1601 || hour > 23 || minute > 59 || second > 59) return;
+	const date = new Date(Date.UTC(year, month, day, hour, minute, second));
+	return date.getUTCDate() === day ? date : void 0;
 };
 const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
 function parseSetCookie(header) {
@@ -156,8 +198,8 @@ function parseSetCookie(header) {
 			}
 			case "expires": {
 				if (value === void 0) break;
-				const date = new Date(value);
-				if (!isNaN(date.getTime())) options.expires = date;
+				const date = parseCookieDate(value);
+				if (date !== void 0) options.expires = date;
 				break;
 			}
 			case "max-age":

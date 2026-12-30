@@ -2,7 +2,7 @@ import * as OS from "node:os";
 import * as Crypto from "node:crypto";
 import * as NFS from "node:fs";
 import * as Path from "node:path";
-import { A as failCause$2, B as forEach$1, Bo as causeFail, Br as exitInterrupt$1, Bt as sync$1, C as context, Cn as effect, Ct as raceFirst, D as ensuring$2, Dr as ClockRef, Dt as runFork, E as effectify, Er as squash, F as flatMap$1, Fn as close, Ft as serviceOption, Gn as doneUnsafe, Go as exitSucceed, Gr as fiberJoin, Gs as constTrue, H as forkChild, Hr as exitZipRight, In as forkUnsafe, Io as Done, Jo as makePrimitive, Jr as flatMap, Js as constant, Jt as try_, Kr as fiberRunIn, L as flatten, Ln as makeUnsafe$2, Lt as succeed$2, Mr as asSome, Nn as addFinalizer, Nr as callbackNoSignal, Ns as pipeArguments, Ot as runForkWith, Pn as addFinalizerExit, Pt as scopedWith, Q as isEffect, Rn as provide, Ro as PipeInspectableProto, Rr as endSpanUnsafe, S as catch_, Sa as sort, T as die$3, To as String$1, U as forkIn, Ua as normalize$1, Uo as exitFail, Ur as fiberAwaitAll, Ut as tapError$2, V as forever, Vo as evaluate$1, Vr as exitVoid, Vt as tap$1, Wn as _await, Wo as exitFailCause, Wr as fiberInterrupt, Xn as fail$3, Xr as getCurrentFiber, Ya as empty$3, Yn as makeUnsafe$3, Yo as withFiber, Ys as dual, Zn as failCause$3, Zs as identity, Zt as uninterruptibleMask$1, _i as TracerTimingEnabled, _n as catchDone, _o as map$4, ai as onExitPrimitive, b as catchTag, bn as matchEffect, bo as orElse, bt as provideContext, c as andThen$1, ci as scope, cr as done, ct as matchCauseEffect, di as succeedNone, do as getOrElse, dr as fromReasons, dt as onError, ec as pipe, ei as makeLatch, en as void_$1, es as NodeInspectSymbol, f as asVoid, fi as suspend$2, ft as onExit$1, ga as of, gi as void_, gr as isDone, gt as orDie, h as catchCause, hs as isNotUndefined, i as acquireRelease, jo as mapInput, jr as andThen, k as fail$2, kt as runPromise, li as scopeAddFinalizer, lo as fromNullishOr, lr as fail$4, ls as hasProperty, lt as matchEffect$1, m as callback$1, ma as map$3, mi as uninterruptibleMask, mr as isCause, n as badArgument, ni as makeSpanUnsafe, nn as whileLoop, ns as format, nt as map$2, oi as onExitUnsafe, pi as sync, pt as onExitPrimitive$1, qa as Service, qo as isExit, qs as constVoid, qt as tryPromise, r as systemError, rr as Done$1, s as all, sn as zipWith, so as flatMap$2, sr as die$2, ti as makeLatchUnsafe, ts as toJson, u as as, ua as isReadonlyArrayNonEmpty, ui as succeed$1, v as catchIf, vn as doneExitFromCause, vo as match$1, vt as promise, xo as some, xt as provideService$2, y as catchReason, yn as isDoneCause, yo as none$1, z as fnUntraced, zo as args, zt as suspend$3 } from "./PlatformError.js";
+import { A as failCause$2, B as forEach$1, Bo as args, Bt as sync$1, C as context, Ca as sort, Ct as raceFirst, D as ensuring$2, Dr as squash, Dt as runFork, E as effectify, Eo as String$1, F as flatMap$1, Fn as addFinalizerExit, Ft as serviceOption, Gn as _await, Go as exitFailCause, Gr as fiberInterrupt, H as forkChild, Ho as evaluate$1, Hr as exitVoid, In as close, Ja as Service, Jo as isExit, Js as constVoid, Jt as try_, Kn as doneUnsafe, Ko as exitSucceed, Kr as fiberJoin, Ks as constTrue, L as flatten, Ln as forkUnsafe, Lo as Done, Lt as succeed$2, Mo as mapInput, Mr as andThen, Nr as asSome, Or as ClockRef, Ot as runForkWith, Pn as addFinalizer, Pr as callbackNoSignal, Ps as pipeArguments, Pt as scopedWith, Q as isEffect, Qn as failCause$3, Qs as identity, Ra as isSuccess, Rn as makeUnsafe$2, S as catch_, So as some, T as die$3, U as forkIn, Ur as exitZipRight, Ut as tapError$2, V as forever, Vo as causeFail, Vr as exitInterrupt$1, Vt as tap$1, Wa as normalize$1, Wo as exitFail, Wr as fiberAwaitAll, Xa as empty$3, Xn as makeUnsafe$3, Xo as withFiber, Xs as dual, Yo as makePrimitive, Yr as flatMap, Ys as constant, Zn as fail$3, Zr as getCurrentFiber, Zt as uninterruptibleMask$1, _a as of, _i as void_, _n as catchDone, _r as isDone, b as catchTag, bn as isDoneCause, bo as none$1, bt as provideContext, c as andThen$1, co as flatMap$2, cr as die$2, ct as matchCauseEffect, da as isReadonlyArrayNonEmpty, di as succeed$1, dt as onError, en as void_$1, f as asVoid, fi as succeedNone, fo as getOrElse, fr as fromReasons, ft as onExit$1, gs as isNotUndefined, gt as orDie, h as catchCause, ha as map$3, hi as uninterruptibleMask, hr as isCause, i as acquireRelease, k as fail$2, kt as runPromise, li as scope, lr as done, lt as matchEffect$1, m as callback$1, mi as sync, n as badArgument, ni as makeLatchUnsafe, nn as whileLoop, ns as toJson, nt as map$2, oi as onExitPrimitive, pi as suspend$2, pt as onExitPrimitive$1, qr as fiberRunIn, qt as tryPromise, r as systemError, ri as makeSpanUnsafe, rs as format, s as all, si as onExitUnsafe, sn as zipWith, tc as pipe, ti as makeLatch, ts as NodeInspectSymbol, u as as, ui as scopeAddFinalizer, uo as fromNullishOr, ur as fail$4, us as hasProperty, v as catchIf, vi as TracerTimingEnabled, vn as doneExitFromCause, vo as map$4, vt as promise, wn as effect, xn as matchEffect, xo as orElse, xt as provideService$2, y as catchReason, yn as filterDone, yo as match$1, z as fnUntraced, zn as provide, zo as PipeInspectableProto, zr as endSpanUnsafe, zt as suspend$3 } from "./PlatformError.js";
 var __defProp = Object.defineProperty;
 var __exportAll = (all, flags) => {
 	let target = Object.setPrototypeOf({}, null);
@@ -160,7 +160,7 @@ const sliding = (capacity) => make$9({
 });
 const offer = dual(2, (self, message) => self.strategy === "suspend" ? offerOrWait(self, message) : suspend$2(() => offerUnsafe(self, message) ? exitTrue : exitFalse));
 const offerUnsafe = (self, message) => {
-	if (self.state._tag !== "Open") return false;
+	if (self.state._tag !== "Open" || self.state.offers.size > 0) return false;
 	else if (self.messages.length >= self.capacity) {
 		if (self.capacity <= 0 && self.state.takers.size > (self.strategy === "sliding" ? 0 : self.messages.length)) {
 			append(self.messages, message);
@@ -250,7 +250,7 @@ const releaseTakers = (self) => {
 		if (!taker.ready()) continue;
 		self.state.takers.delete(taker);
 		taker.resume(exitVoid);
-		if (self.messages.length === 0) break;
+		if (self.messages.length === 0 && !canTakeOffer(self)) break;
 	}
 };
 const scheduleReleaseTaker = (self) => {
@@ -276,7 +276,8 @@ const suspendTake = makePrimitive({
 		return isExit(effect) ? effect[evaluate$1](fiber) : effect;
 	}
 });
-const canTake = (self, min) => self.messages.length >= (self.state._tag === "Closing" ? 1 : Math.min(min, self.capacity || 1)) || self.capacity <= 0 && self.state._tag !== "Done" && self.state.offers.size > 0;
+const canTake = (self, min) => self.messages.length >= (self.state._tag === "Closing" ? 1 : Math.min(min, Math.max(self.capacity, 1))) || canTakeOffer(self);
+const canTakeOffer = (self) => self.capacity <= 0 && self.state._tag !== "Done" && self.state.offers.size > 0;
 const awaitTake = (self, ready) => callbackNoSignal((resume) => {
 	if (self.state._tag === "Done") return resume(self.state.exit);
 	if (ready()) return resume(exitVoid);
@@ -336,17 +337,15 @@ const releaseCapacity = (self) => {
 			self.state.offers.delete(entry);
 			entry.resume(exitTrue);
 		} else {
-			for (; entry.offset < entry.remaining.length; entry.offset++) {
-				if (n === 0) return false;
-				append(self.messages, entry.remaining[entry.offset]);
-				n--;
-			}
+			for (; n > 0 && entry.offset < entry.remaining.length; n--) append(self.messages, entry.remaining[entry.offset++]);
+			if (entry.offset < entry.remaining.length) break;
 			self.state.offers.delete(entry);
 			entry.resume(exitSucceed([]));
 		}
 		const state = self.state;
 		if (state._tag === "Done") return isDoneCause(state.exit.cause);
 	}
+	scheduleReleaseTaker(self);
 	return false;
 };
 const finalize = (self, exit, deferNotify = false) => {
@@ -773,10 +772,10 @@ const fail$1 = (error) => fromPull$1(succeed$2(fail$2(error)));
 const failCause = (cause) => fromPull$1(failCause$2(cause));
 const die$1 = (defect) => failCause(die$2(defect));
 const fromEffect = (effect) => fromPull$1(sync$1(() => {
-	let done$10 = false;
+	let done$12 = false;
 	return suspend$3(() => {
-		if (done$10) return done();
-		done$10 = true;
+		if (done$12) return done();
+		done$12 = true;
 		return effect;
 	});
 }));
@@ -798,9 +797,9 @@ const readableStreamToPullUnsafe = (options) => {
 			catch: options.onError
 		}), {
 			onFailure: (cause) => exit.current ?? failCause$2(cause),
-			onSuccess: ({ done: done$13, value }) => {
+			onSuccess: ({ done: done$11, value }) => {
 				if (exit.current) return exit.current;
-				return done$13 ? done() : succeed$2(of(value));
+				return done$11 ? done() : succeed$2(of(value));
 			}
 		});
 	});
@@ -811,7 +810,7 @@ const map$1 = dual(2, (self, f) => transformPull$1(self, (pull) => sync$1(() => 
 	return map$2(pull, (o) => f(o, i++));
 })));
 const mapDone = dual(2, (self, f) => mapDoneEffect(self, (o) => succeed$2(f(o))));
-const mapDoneEffect = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(catchDone(pull, (done$8) => flatMap$1(f(done$8), done)))));
+const mapDoneEffect = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(catchDone(pull, (done$13) => flatMap$1(f(done$13), done)))));
 const concurrencyIsSequential = (concurrency) => concurrency === void 0 || concurrency !== "unbounded" && concurrency <= 1;
 const mapEffect$1 = dual((args) => isChannel(args[0]), (self, f, options) => concurrencyIsSequential(options?.concurrency) ? mapEffectSequential(self, f) : mapEffectConcurrent(self, f, options));
 const mapEffectSequential = (self, f) => fromTransform$1((upstream, scope) => {
@@ -909,7 +908,7 @@ const mergeEffect$1 = dual(2, (self, effect) => merge$1(self, fromEffectDrain(ef
 const splitLines$1 = () => fromTransform$1((upstream, _scope) => sync$1(() => {
 	let stringBuilder = "";
 	let midCRLF = false;
-	let done$11 = none$1();
+	let done$8 = none$1();
 	function splitLinesArray(chunk) {
 		const chunkBuilder = [];
 		function pushLine(segment) {
@@ -954,12 +953,12 @@ const splitLines$1 = () => fromTransform$1((upstream, _scope) => sync$1(() => {
 		return isReadonlyArrayNonEmpty(chunkBuilder) ? chunkBuilder : null;
 	}
 	const pullOrFlush = suspend$3(() => {
-		if (done$11._tag === "Some") return done(done$11.value);
+		if (done$8._tag === "Some") return done(done$8.value);
 		return matchEffect(upstream, {
 			onSuccess: loop,
 			onFailure: failCause$2,
 			onDone: (leftover) => {
-				done$11 = some(leftover);
+				done$8 = some(leftover);
 				if (stringBuilder.length > 0) {
 					const last = stringBuilder;
 					stringBuilder = "";
@@ -987,10 +986,21 @@ const decodeText$1 = (encoding, options) => fromTransform$1((upstream, _scope) =
 	return suspend$3(() => pull);
 }));
 const pipeTo = dual(2, (self, that) => fromTransform$1((upstream, scope) => flatMap$1(toTransform(self)(upstream, scope), (upstream) => toTransform(that)(upstream, scope))));
-const isUpstreamFailure = (reason) => reason._tag === "Die" && isDone(reason.defect) && isCause(reason.defect.value);
+const UpstreamFailure = Symbol.for("effect/Channel/UpstreamFailure");
+const isUpstreamFailure = (reason) => {
+	if (reason._tag !== "Die") return false;
+	try {
+		return hasProperty(reason.defect, UpstreamFailure) && isCause(reason.defect[UpstreamFailure]);
+	} catch {
+		return false;
+	}
+};
 const hasUpstreamFailure = (cause) => cause.reasons.some(isUpstreamFailure);
-const upstreamFailureToDefect = (pull) => catchCause(pull, (cause) => isDoneCause(cause) ? failCause$2(cause) : die$3(Done$1(cause)));
-const unwrapUpstreamFailure = (cause) => hasUpstreamFailure(cause) ? fromReasons(cause.reasons.flatMap((reason) => isUpstreamFailure(reason) ? reason.defect.value.reasons : [reason])) : cause;
+const upstreamFailureToDefect = (pull) => catchCause(pull, (cause) => {
+	const done = filterDone(cause);
+	return isSuccess(done) ? failCause$2(cause) : die$3({ [UpstreamFailure]: done.failure });
+});
+const unwrapUpstreamFailure = (cause) => hasUpstreamFailure(cause) ? fromReasons(cause.reasons.flatMap((reason) => isUpstreamFailure(reason) ? reason.defect[UpstreamFailure].reasons : [reason])) : cause;
 const failUnwrapped = (cause) => failCause$2(unwrapUpstreamFailure(cause));
 const restoreUpstreamFailure = (effect) => uninterruptibleMask$1((restore) => catchCause(restore(effect), failUnwrapped));
 const unwrap$2 = (channel) => fromTransform$1((upstream, scope) => {
@@ -2081,24 +2091,25 @@ const merge = dual((args) => isStream(args[0]) && isStream(args[1]), (self, that
 const mergeEffect = dual(2, (self, effect) => self.channel.pipe(mergeEffect$1(effect), fromChannel));
 const tapError = dual(2, (self, f) => self.channel.pipe(tapError$1(f), fromChannel));
 const transduce = dual(2, (self, sink) => transformPull(self, (upstream, scope) => sync$1(() => {
-	let done$4;
+	let done$5;
 	let leftover;
+	const upstreamUntilDone = catch_(upstream, (error) => {
+		done$5 = fail$3(error);
+		return done();
+	});
 	const upstreamWithLeftover = suspend$3(() => {
 		if (leftover !== void 0) {
 			const chunk = leftover;
 			leftover = void 0;
 			return succeed$2(chunk);
 		}
-		return upstream;
-	}).pipe(catch_((error) => {
-		done$4 = fail$3(error);
-		return done();
-	}));
+		return done$5 ? done() : upstreamUntilDone;
+	});
 	const pull = map$2(suspend$3(() => sink.transform(upstreamWithLeftover, scope)), ([value, leftover_]) => {
 		leftover = leftover_;
 		return of(value);
 	});
-	return suspend$3(() => done$4 ? done$4 : pull);
+	return suspend$3(() => done$5 && leftover === void 0 ? done$5 : pull);
 })));
 const decodeText = dual((args) => isStream(args[0]), (self, options) => self.channel.pipe(pipeTo(decodeText$1(options?.encoding)), fromChannel));
 const splitLines = (self) => self.channel.pipe(pipeTo(splitLines$1()), fromChannel);

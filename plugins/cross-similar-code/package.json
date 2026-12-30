@@ -7,12 +7,12 @@
     "#/*": "./*"
   },
   "dependencies": {
-    "@effect/sql-sqlite-node": "4.2.2",
+    "@effect/sql-sqlite-node": "4.2.3",
     "@r_masseater/agent-effect-plugins": "0.27.0",
     "@r_masseater/agent-effect-plugins-kit": "0.4.0",
     "@r_masseater/node-repo": "0.21.3",
     "@r_masseater/quinvaro": "0.5.5",
-    "effect": "4.2.2",
+    "effect": "4.2.3",
     "fallow": "4.0.1",
     "fallow-similar-code": "4.0.1"
   }

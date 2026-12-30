@@ -1,4 +1,4 @@
-import { $a as make$2, $i as flatMap$1, $n as isSuccess, Ai as infinity, Ar as FiberImpl, Bt as sync, Cr as pretty, Cs as isString, Dn as provide, Dr as ClockRef, Et as retry, F as flatMap, Fi as minutes, Fs as equals, Gr as fiberJoin, Ho as exitDie, J as ignore, Ja as add, Jt as try_, Li as seconds, Lt as succeed$1, Mi as isZero, Ns as pipeArguments, Nt as scoped, On as provideMerge, Pr as contextWith, Ri as toMillis, Ro as PipeInspectableProto, Sn as build, Ts as isUndefined, Vi as contains, Wr as fiberInterrupt, Xa as get$2, Xi as findFirst, Yi as filter, Yo as withFiber, Ys as dual, Zs as identity, _o as map$2, _t as orElseSucceed, a as acquireUseRelease, ai as onExitPrimitive, at as mapError, bt as provideContext, c as andThen, da as join, do as getOrElse, ec as pipe, eo as merge, es as NodeInspectSymbol, f as asVoid, fo as getOrUndefined, gi as void_, hi as updateContext, hn as spaced, i as acquireRelease, ji as isFinite, jn as unwrap, ki as fromInputUnsafe, ls as hasProperty, ma as map, mo as isSome, mr as isCause, ns as format, nt as map$1, oa as isArray, oi as onExitUnsafe, po as isNone, q as gen, qa as Service, qt as tryPromise, r as systemError, rn as withFiber$1, rt as mapBoth, tn as when, ts as toJson$1, u as as, ui as succeed, ur as findErrorOption, v as catchIf, va as prependAll, vo as match, vt as promise, wi as encode, wn as effectContext, ws as isTagged, wt as repeat, xo as some, yo as none, ys as isObject, yt as provide$1, zi as zero, zr as exitHasInterrupts, zs as hash, zt as suspend } from "./PlatformError.js";
+import { Ai as fromInputUnsafe, Bi as zero, Br as exitHasInterrupts, Bs as hash, Bt as sync, Cn as build, Es as isUndefined, Et as retry, F as flatMap, Fr as contextWith, Gr as fiberInterrupt, Hi as contains, Ii as minutes, Is as equals, J as ignore, Ja as Service, Jt as try_, Kr as fiberJoin, Lt as succeed$1, Mi as isFinite, Mn as unwrap, Ni as isZero, Nt as scoped, On as provide, Or as ClockRef, Ps as pipeArguments, Qs as identity, Ri as seconds, So as some, Ti as encode, Tn as effectContext, Ts as isTagged, Uo as exitDie, Xi as filter, Xo as withFiber, Xs as dual, Ya as add, Za as get$2, Zi as findFirst, _i as void_, _t as orElseSucceed, a as acquireUseRelease, at as mapError, bo as none, bs as isObject, bt as provideContext, c as andThen, di as succeed, dr as findErrorOption, ea as flatMap$1, eo as make$2, er as isSuccess, f as asVoid, fa as join, fo as getOrElse, gi as updateContext, ha as map, hn as spaced, ho as isSome, hr as isCause, i as acquireRelease, ji as infinity, jr as FiberImpl, kn as provideMerge, mo as isNone, ns as toJson$1, nt as map$1, oi as onExitPrimitive, po as getOrUndefined, q as gen, qt as tryPromise, r as systemError, rn as withFiber$1, rs as format, rt as mapBoth, sa as isArray, si as onExitUnsafe, tc as pipe, tn as when, to as merge, ts as NodeInspectSymbol, u as as, us as hasProperty, v as catchIf, vo as map$2, vt as promise, wr as pretty, ws as isString, wt as repeat, ya as prependAll, yo as match, yt as provide$1, zi as toMillis, zo as PipeInspectableProto, zt as suspend } from "./PlatformError.js";
 import { Ft as get$3, Ht as values, Mt as monotonicTimeNanos, St as split, Tt as takeRight, X as Unknown, _ as NonEmptyString, a as make$3, bt as replaceAll, c as makeCompilerSqlite, d as classifySqliteError, f as layer$1, ht as isNonEmpty, i as SqlClient, l as ConnectionError, n as layerSql, nt as fromJsonString, o as makeSqliteAcquirers, r as SafeIntegers, s as defaultTransforms, tt as encodeUnknownOption, u as SqlError, wt as takeLeft } from "./KeyValueStore.js";
 import { V as make$4, a as die, r as FileSystem, t as layer$2 } from "./NodeFileSystem.js";
 import { i as Path, t as layer$3 } from "./NodePath.js";
@@ -323,8 +323,8 @@ const make = (options) => gen(function* () {
 			return try_({
 				try: () => {
 					statement.setReadBigInts(useSafeIntegers);
-					if (!raw || statement.columns().length > 0) return statement.all(...params);
-					const result = statement.run(...params);
+					if (!raw || statement.columns().length > 0) return statement.all(noNamedParams, ...params);
+					const result = statement.run(noNamedParams, ...params);
 					return {
 						changes: result.changes,
 						lastInsertRowid: result.lastInsertRowid
@@ -338,7 +338,7 @@ const make = (options) => gen(function* () {
 			return try_({
 				try: () => {
 					statement.setReadBigInts(useSafeIntegers);
-					return statement.all(...params);
+					return statement.all(noNamedParams, ...params);
 				},
 				catch: (cause) => new SqlError({ reason: classifyError(cause, "Failed to execute statement", "execute") })
 			});
@@ -349,7 +349,7 @@ const make = (options) => gen(function* () {
 				try: () => {
 					statement.setReadBigInts(useSafeIntegers);
 					statement.setReturnArrays(true);
-					return statement.all(...params);
+					return statement.all(noNamedParams, ...params);
 				},
 				catch: (cause) => new SqlError({ reason: classifyError(cause, "Failed to execute statement", "execute") })
 			});
@@ -431,6 +431,7 @@ const make = (options) => gen(function* () {
 	});
 });
 const layer = (config) => effectContext(map$1(make(config), (client) => make$2(SqliteClient, client).pipe(add(SqlClient, client)))).pipe(provide(layer$1));
+const noNamedParams = {};
 const classifyError = (cause, message, operation) => classifySqliteError(sqliteCauseWithErrno(cause), {
 	message,
 	operation

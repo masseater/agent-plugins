@@ -1,5 +1,5 @@
 import { D as values, E as toEntries, T as makeEquivalence, _ as make$17, c as QuitError, d as Stdio, f as make$18, g as isRedacted, h as error, l as Terminal, m as makeRunMain, p as getErrorReported, r as run, u as make$19, v as value, x as sumAll } from "./Command.js";
-import { $a as filter$1, $o as symbolRedactable, $t as withParentSpan, A as failCause, Ai as zero, An as provide, As as number, Ba as Reference, Bi as filter, Bn as isDoneUnsafe, Bo as withFiber$1, Bs as identity, Bt as timeoutOption, C as context, Ca as zipWith, Cn as unwrap$3, Cs as pipeArguments, D as ensuring, Da as getOrThrow, Di as nanos, Dn as close, Ds as array, Dt as runSyncExit, Ea as fail, En as addFinalizerExit, Eo as Prototype, Es as symbol$1, Et as runSync, Fa as succeed$1, Fi as drop, Fn as TracerTimingEnabled, Fs as constTrue, Ft as suspend, G as ignoreCause, Ga as getOrUndefined$1, Gn as isSuccess, Go as NodeInspectSymbol, Gr as loggerMake, Gt as uninterruptible, H as fromResult, Ha as add, Hn as fail$3, Ho as setStackTraceLimit, Ht as tryPromise, I as fnUntraced$1, Ia as try_, In as _await, It as sync, Ja as merge$1, Ji as getSomes, Jn as void_, Jt as useSpan, K as interrupt, Ka as getUnsafe, Ki as fromIterable$1, Kn as match$1, Kt as uninterruptibleMask, L as forEach, La as normalize, Ln as doneUnsafe, Lo as isEffect, Ls as constVoid, Lt as tap, Mn as CurrentLogSpans, Ms as structure, Mt as sleep, N as flatMap, Na as match, Ns as symbol, Nt as succeed, O as exit, Oi as seconds, Os as combine, Ot as scope, Pa as merge$2, Pn as TracerEnabled, Ps as constFalse, Q as map, Qo as redact$2, Qt as withFiber, R as forever$1, Ra as normalizeNonEmpty, Ri as ensure, Rn as fail$4, Rs as dual, Rt as tapCause, S as catch_, Si as isFinite, Sn as sync$1, Sr as FiberImpl, Ti as millis, Tn as addFinalizer, To as strictEqual, Ts as equals, U as gen, Ua as empty$5, Uo as BaseProto, Us as pipe, Ut as try_$1, V as forkScoped, Va as Service, Vn as makeUnsafe$3, Vo as getStackTraceLimit, Vr as fnUntraced, Vt as tracer, W as ignore, Wa as get$3, Wi as flatMap$2, Wn as isFailure, Wo as Class, X as logWarning, Xi as head, Xn as IllegalArgumentError, Yi as groupBy, Yn as Done, Yt as void_$1, Z as makeSpanScoped, Zi as headNonEmpty, Zn as UnknownError, _i as Error$1, _n as effectDiscard, _s as not, _t as provideService, an as fromStep, ao as getOrElse, ar as hasInterruptsOnly, bi as fromInputUnsafe, bn as provideMerge, bt as repeat, c as andThen, co as isSome, cs as isNullish, ct as onExit, di as Tracer, do as map$1, dr as isTimeoutError, dt as option, en as withSpan, eo as firstSomeOf, er as done, es as hasProperty, fa as of, fi as externalSpan, fn as isDoneCause, fo as match$2, ft as orDie, ga as scan, gi as random, go as toArray, gr as prettyErrors, gt as provideContext, h as catchCause, hi as encode, hn as effect, ho as some, hr as pretty, hs as isUndefined, i as acquireRelease, ia as last, in as forever, io as fromUndefinedOr, ir as hasInterrupts, is as isNotNull, it as matchCauseEffect, j as failSync, ja as isSuccess$1, ji as append, jn as CurrentLogAnnotations, k as fail$1, ka as isFailure$1, ki as toMillis, kn as makeUnsafe$2, ko as PipeInspectableProto, ks as hash, kt as scoped, l as annotateLogs, li as DisablePropagation, ln as toStep, lo as liftPredicate, lr as isFailReason, m as callback, mi as nativeTracer, mn as build, mt as promise, n as badArgument, o as addFinalizer$1, oa as makeEquivalence$1, on as isSchedule, oo as getOrUndefined, os as isNotUndefined, ot as never, p as cached, pa as prepend, pi as make$21, po as none, ps as isString, pt as orElseSucceed, q as interruptible, qn as succeed$3, qo as format, qt as updateContext, r as systemError, ra as join, rn as addDelay, ro as fromNullishOr, rr as fromReasons, s as all, sa as map$2, sn as passthrough, so as isNone, sr as isDieReason, ss as isNull, st as onError, tn as withTracerEnabled, to as flatMap$1, tr as fail$2, tt as mapError, u as as, un as catchDone, uo as liftThrowable, ur as isInterruptReason, us as isObject, ut as onInterrupt, vi as TaggedError, vn as mergeAll, vr as squash, vs as or, vt as race, w as contextWith, wa as makeEquivalence$2, wi as max, wn as Scope, wo as make$20, ws as asEquivalence, wt as runForkWith, xi as infinity, xn as succeed$2, xr as CurrentLoggers$1, xt as result, ya as tailNonEmpty, yn as provide$1, yt as raceFirst, zn as failCause$1, zr as filterDisablePropagation, zs as flow, zt as tapError$1 } from "./PlatformError.js";
+import { $o as redact$2, $t as withParentSpan, A as failCause, Aa as isFailure$1, Ai as toMillis, An as makeUnsafe$2, Ao as PipeInspectableProto, As as hash, Bn as failCause$1, Br as filterDisablePropagation, Bs as flow, Bt as timeoutOption, C as context, Ci as isFinite, Cn as sync$1, Cr as FiberImpl, D as ensuring, Da as fail, Dn as addFinalizerExit, Do as Prototype, Ds as symbol$1, Dt as runSyncExit, Ei as millis, En as addFinalizer, Eo as strictEqual, Es as equals, Et as runSync, Fa as merge$2, Fn as TracerEnabled, Fs as constFalse, Ft as suspend, G as ignoreCause, Ga as get$3, Gi as flatMap$2, Gn as isFailure, Go as Class, Gt as uninterruptible, H as fromResult, Ha as Service, Hn as makeUnsafe$3, Ho as getStackTraceLimit, Hr as fnUntraced, Ht as tryPromise, I as fnUntraced$1, Ia as succeed$1, Ii as drop, In as TracerTimingEnabled, Is as constTrue, It as sync, Jn as succeed$3, Jo as format, Jt as useSpan, K as interrupt, Ka as getOrUndefined$1, Kn as isSuccess, Ko as NodeInspectSymbol, Kr as loggerMake, Kt as uninterruptibleMask, L as forEach, La as try_, Ln as _await, Lt as tap, Ma as isSuccess$1, Mi as append, Mn as CurrentLogAnnotations, Mt as sleep, N as flatMap, Nn as CurrentLogSpans, Ns as structure, Nt as succeed, O as exit, Oa as getOrThrow, Oi as nanos, On as close, Os as array, Ot as scope, Pa as match, Ps as symbol, Q as map, Qi as headNonEmpty, Qn as UnknownError, Qt as withFiber, R as forever$1, Ra as normalize, Rn as doneUnsafe, Ro as isEffect, Rs as constVoid, Rt as tapCause, S as catch_, Si as infinity, Sn as succeed$2, Sr as CurrentLoggers$1, Ta as makeEquivalence$2, Ti as max, Tn as Scope, To as make$20, Ts as asEquivalence, U as gen, Ua as add, Un as fail$3, Uo as setStackTraceLimit, Ut as try_$1, V as forkScoped, Va as Reference, Vi as filter, Vn as isDoneUnsafe, Vo as withFiber$1, Vs as identity, Vt as tracer, W as ignore, Wa as empty$5, Wo as BaseProto, Ws as pipe, X as logWarning, Xi as groupBy, Xn as Done, Ya as merge$1, Yi as getSomes, Yn as void_, Yt as void_$1, Z as makeSpanScoped, Zi as head, Zn as IllegalArgumentError, _a as scan, _i as random, _o as toArray, _r as prettyErrors, _t as provideService, aa as last, an as fromStep, ao as fromUndefinedOr, ar as hasInterrupts, as as isNotNull, ba as tailNonEmpty, bn as provide$1, bt as repeat, c as andThen, ca as map$2, co as isNone, cr as isDieReason, cs as isNull, ct as onExit, do as liftThrowable, dr as isInterruptReason, ds as isObject, dt as option, en as withSpan, eo as filter$1, es as symbolRedactable, fi as Tracer, fo as map$1, fr as isTimeoutError, ft as orDie, gi as encode, gn as effect, go as some, gr as pretty, gs as isUndefined, gt as provideContext, h as catchCause, hi as nativeTracer, hn as build, i as acquireRelease, ia as join, in as forever, io as fromNullishOr, ir as fromReasons, it as matchCauseEffect, j as failSync, ji as zero, jn as provide, js as number, k as fail$1, ki as seconds, ks as combine, kt as scoped, l as annotateLogs, ln as toStep, lo as isSome, ls as isNullish, m as callback, ma as prepend, mi as make$21, mo as none, ms as isString, mt as promise, n as badArgument, no as flatMap$1, nr as fail$2, o as addFinalizer$1, on as isSchedule, oo as getOrElse, or as hasInterruptsOnly, ot as never, p as cached, pa as of, pi as externalSpan, pn as isDoneCause, po as match$2, pt as orElseSucceed, q as interruptible, qa as getUnsafe, qi as fromIterable$1, qn as match$1, qt as updateContext, r as systemError, rn as addDelay, s as all, sa as makeEquivalence$1, sn as passthrough, so as getOrUndefined, ss as isNotUndefined, st as onError, tn as withTracerEnabled, to as firstSomeOf, tr as done, ts as hasProperty, tt as mapError, u as as, ui as DisablePropagation, un as catchDone, uo as liftPredicate, ur as isFailReason, ut as onInterrupt, vi as Error$1, vn as effectDiscard, vs as not, vt as race, w as contextWith, wa as zipWith, wn as unwrap$3, ws as pipeArguments, wt as runForkWith, xi as fromInputUnsafe, xn as provideMerge, xt as result, yi as TaggedError, yn as mergeAll, yr as squash, ys as or, yt as raceFirst, za as normalizeNonEmpty, zi as ensure, zn as fail$4, zs as dual, zt as tapError$1 } from "./PlatformError.js";
 import { A as ArraySchema, C as map$3, D as withDefault, E as schema, Et as Clock, G as StringFromUriComponent, I as Finite, K as Struct, O as fromEnv, S as all$1, St as startsWith, T as orElse, W as String$1, Y as UndefinedOr, _ as Literals, b as String$2, et as decodeUnknownOption, g as Int, gt as isNonEmpty, h as Boolean, ht as isEmpty, it as isBetween, k as layerAdd, lt as encode$1, m as Array$1, nt as fromJsonString, q as TaggedError$1, t as KeyValueStore, tt as encodeEffect, v as NonEmptyString, w as option$1, x as URL$1, y as Record, yt as replaceAll } from "./KeyValueStore.js";
 import { i as Path, t as layer$8 } from "./NodePath.js";
 import { $ as interrupt$1, A as transduce, B as endUnsafe, C as runCollect, D as tapError$2, E as suspend$1, F as fromTransform, G as sliding, H as make$25, I as mapDone, J as clear, K as take, L as make$24, M as drain, N as fromChannel, O as toReadableStream, P as isSink, Q as getCurrent, R as make$23, S as run$1, T as splitLines, U as offerUnsafe, W as poll, X as takeN, Y as make$22, Z as awaitAll, _ as merge$3, b as mkUint8Array, c as ensuring$1, et as join$1, f as fromReadableStream, g as map$4, i as decodeText, j as unwrap$4, k as toReadableStreamEffect, l as fail$5, m as isStream, n as handleErrnoException, o as drainFork, p as interruptWhen, q as append$1, r as FileSystem, s as empty$6, t as layer$9, tt as runIn, u as fromChannel$1, v as mkArrayBuffer, w as runDrain, y as mkString, z as makeUnsafe$4 } from "./NodeFileSystem.js";
@@ -243,6 +243,45 @@ const fromSetCookie = (headers) => {
 	}
 	return fromIterable(cookies);
 };
+const cookieDateDelimiterRegExp = /[\t\x20-\x2f\x3b-\x40\x5b-\x60\x7b-\x7e]+/;
+const cookieTimeRegExp = /^(\d{1,2}):(\d{1,2}):(\d{1,2})(?!\d)/;
+const cookieDayRegExp = /^\d{1,2}(?!\d)/;
+const cookieYearRegExp = /^\d{2,4}(?!\d)/;
+const cookieMonths = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+const parseCookieDate = (input) => {
+	let time = null;
+	let day = -1;
+	let month = -1;
+	let year = -1;
+	for (const token of input.split(cookieDateDelimiterRegExp)) {
+		if (time === null && (time = cookieTimeRegExp.exec(token)) !== null) continue;
+		if (day === -1 && cookieDayRegExp.test(token)) {
+			day = parseInt(token, 10);
+			continue;
+		}
+		if (month === -1 && (month = cookieMonths.indexOf(token.slice(0, 3).toLowerCase())) !== -1) continue;
+		if (year === -1 && cookieYearRegExp.test(token)) year = parseInt(token, 10);
+	}
+	if (time === null || day === -1 || month === -1 || year === -1) return;
+	if (year < 100) year += year < 70 ? 2e3 : 1900;
+	const [hour, minute, second] = time.slice(1).map(Number);
+	if (year < 1601 || hour > 23 || minute > 59 || second > 59) return;
+	const date = new Date(Date.UTC(year, month, day, hour, minute, second));
+	return date.getUTCDate() === day ? date : void 0;
+};
 const cookieDomain = (cookie) => cookie.options?.domain?.replace(/^\./, "").toLowerCase() || void 0;
 function parseSetCookie(header) {
 	const parts = header.split(";").map((_) => _.trim()).filter((_) => _ !== "");
@@ -273,8 +312,8 @@ function parseSetCookie(header) {
 			}
 			case "expires": {
 				if (value === void 0) break;
-				const date = new Date(value);
-				if (!isNaN(date.getTime())) options.expires = date;
+				const date = parseCookieDate(value);
+				if (date !== void 0) options.expires = date;
 				break;
 			}
 			case "max-age":
@@ -791,7 +830,7 @@ const layer$7 = (loggers, options) => effect(CurrentLoggers, withFiber$1(fnUntra
 	for (const logger of loggers) currentLoggers.add(isEffect(logger) ? yield* logger : logger);
 	return currentLoggers;
 })));
-let currentVersion = "4.2.2";
+let currentVersion = "4.2.3";
 const getCurrentVersion = () => currentVersion;
 const runMain = makeRunMain(({ fiber, teardown }) => {
 	let receivedSignal = false;

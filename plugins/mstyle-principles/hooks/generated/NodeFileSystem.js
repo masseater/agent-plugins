@@ -2,7 +2,7 @@ import * as OS from "node:os";
 import * as Crypto from "node:crypto";
 import * as NFS from "node:fs";
 import * as Path from "node:path";
-import { $a as flatMap$1, $n as done, $r as succeed$1, Ao as evaluate$1, Ar as exitInterrupt$1, At as serviceOption, Ba as Service, Bn as makeUnsafe$2, Br as getCurrentFiber, Dn as forkUnsafe, Do as PipeInspectableProto, E as ensuring$2, En as close, F as fnUntraced, Fn as _await, Fr as fiberJoin, Fs as constVoid, Ft as sync$1, Go as format, Gr as makeLatchUnsafe, Gt as uninterruptibleMask, Ha as empty$3, Ht as try_, I as forEach$1, Ia as normalize$1, In as doneUnsafe, Io as isExit, Ir as fiberRunIn, Is as dual, It as tap, Jn as Done$1, Jt as void_, L as forever, Lo as makePrimitive, M as flatMap, Mo as exitFail, Mr as exitZipRight, Mt as succeed$2, No as exitFailCause, Nr as fiberAwaitAll, Ns as constTrue, O as fail$2, On as makeUnsafe$1, Oo as args, Po as exitSucceed, Pr as fiberInterrupt, Pt as suspend$3, Qn as die$2, Qo as hasProperty, R as forkChild, Ro as withFiber, Rs as identity, Rt as tapError$2, S as context, Sr as andThen, St as runFork, T as effectify, Tn as addFinalizerExit, To as Done, Uo as NodeInspectSymbol, Vn as fail$3, Vs as pipe, Vt as tryPromise, Wo as toJson, Wr as makeLatch, Xt as whileLoop, Z as map$2, _ as catchIf, _a as sort, _r as squash, ar as isCause, c as andThen$1, ct as onExitPrimitive, d as asVoid, da as of, dn as isDoneCause, do as none$1, dt as orDie, er as fail$4, fn as matchEffect, fo as orElse, go as String$1, gt as provideService$2, ht as provideContext, i as acquireRelease, is as isNotUndefined, it as matchEffect$1, jr as exitVoid, k as failCause$2, kn as provide, ko as causeFail, kt as scopedWith, ln as catchDone, lo as map$4, m as catchCause, mn as effect, n as badArgument, ni as sync, nr as fromReasons, oa as map$3, ot as onError, p as callback$1, po as some, pt as promise, q as isEffect, r as systemError, ro as getOrElse, rt as matchCauseEffect, s as all, sr as isDone, st as onExit$1, ta as isReadonlyArrayNonEmpty, ti as suspend$2, tn as zipWith, to as fromNullishOr, u as as, un as doneExitFromCause, uo as match$1, v as catchReason, vt as raceFirst, w as die$3, wn as addFinalizer, wr as callbackNoSignal, wt as runPromise, x as catch_, xo as mapInput, xs as pipeArguments, y as catchTag, z as forkIn } from "./PlatformError.js";
+import { $n as die$2, $o as hasProperty, An as provide, Ao as causeFail, At as serviceOption, Cr as andThen, Dn as close, E as ensuring$2, En as addFinalizerExit, Eo as Done, F as fnUntraced, Fo as exitSucceed, Fr as fiberInterrupt, Ft as sync$1, Go as toJson, Gr as makeLatch, Gt as uninterruptibleMask, Hn as fail$3, Hs as pipe, Ht as try_, I as forEach$1, In as _await, Ir as fiberJoin, Is as constVoid, It as tap, Jt as void_, Ko as format, Kr as makeLatchUnsafe, L as forever, La as normalize$1, Ln as doneUnsafe, Lo as isExit, Lr as fiberRunIn, Ls as dual, M as flatMap, Mr as exitVoid, Mt as succeed$2, No as exitFail, Nr as exitZipRight, O as fail$2, On as forkUnsafe, Oo as PipeInspectableProto, Po as exitFailCause, Pr as fiberAwaitAll, Ps as constTrue, Pt as suspend$3, R as forkChild, Ro as makePrimitive, Rt as tapError$2, S as context, So as mapInput, Ss as pipeArguments, St as runFork, T as effectify, Tn as addFinalizer, Tr as callbackNoSignal, Ua as empty$3, Va as Service, Vn as makeUnsafe$2, Vr as getCurrentFiber, Vt as tryPromise, Wo as NodeInspectSymbol, Xt as whileLoop, Z as map$2, _ as catchIf, _o as String$1, as as isNotUndefined, c as andThen$1, cr as isDone, ct as onExitPrimitive, d as asVoid, dn as filterDone, do as match$1, dt as orDie, ei as succeed$1, eo as flatMap$1, er as done, fa as of, fn as isDoneCause, fo as none$1, gt as provideService$2, hn as effect, ht as provideContext, i as acquireRelease, io as getOrElse, it as matchEffect$1, ja as isSuccess, jo as evaluate$1, jr as exitInterrupt$1, k as failCause$2, kn as makeUnsafe$1, ko as args, kt as scopedWith, ln as catchDone, m as catchCause, mo as some, n as badArgument, na as isReadonlyArrayNonEmpty, ni as suspend$2, no as fromNullishOr, or as isCause, ot as onError, p as callback$1, pn as matchEffect, po as orElse, pt as promise, q as isEffect, r as systemError, ri as sync, rr as fromReasons, rt as matchCauseEffect, s as all, sa as map$3, st as onExit$1, tn as zipWith, tr as fail$4, u as as, un as doneExitFromCause, uo as map$4, v as catchReason, va as sort, vr as squash, vt as raceFirst, w as die$3, wt as runPromise, x as catch_, y as catchTag, z as forkIn, zo as withFiber, zs as identity } from "./PlatformError.js";
 var __defProp = Object.defineProperty;
 var __exportAll = (all, flags) => {
 	let target = Object.setPrototypeOf({}, null);
@@ -160,7 +160,7 @@ const sliding = (capacity) => make$8({
 });
 const offer = dual(2, (self, message) => self.strategy === "suspend" ? offerOrWait(self, message) : suspend$2(() => offerUnsafe(self, message) ? exitTrue : exitFalse));
 const offerUnsafe = (self, message) => {
-	if (self.state._tag !== "Open") return false;
+	if (self.state._tag !== "Open" || self.state.offers.size > 0) return false;
 	else if (self.messages.length >= self.capacity) {
 		if (self.capacity <= 0 && self.state.takers.size > (self.strategy === "sliding" ? 0 : self.messages.length)) {
 			append(self.messages, message);
@@ -250,7 +250,7 @@ const releaseTakers = (self) => {
 		if (!taker.ready()) continue;
 		self.state.takers.delete(taker);
 		taker.resume(exitVoid);
-		if (self.messages.length === 0) break;
+		if (self.messages.length === 0 && !canTakeOffer(self)) break;
 	}
 };
 const scheduleReleaseTaker = (self) => {
@@ -276,7 +276,8 @@ const suspendTake = makePrimitive({
 		return isExit(effect) ? effect[evaluate$1](fiber) : effect;
 	}
 });
-const canTake = (self, min) => self.messages.length >= (self.state._tag === "Closing" ? 1 : Math.min(min, self.capacity || 1)) || self.capacity <= 0 && self.state._tag !== "Done" && self.state.offers.size > 0;
+const canTake = (self, min) => self.messages.length >= (self.state._tag === "Closing" ? 1 : Math.min(min, Math.max(self.capacity, 1))) || canTakeOffer(self);
+const canTakeOffer = (self) => self.capacity <= 0 && self.state._tag !== "Done" && self.state.offers.size > 0;
 const awaitTake = (self, ready) => callbackNoSignal((resume) => {
 	if (self.state._tag === "Done") return resume(self.state.exit);
 	if (ready()) return resume(exitVoid);
@@ -336,17 +337,15 @@ const releaseCapacity = (self) => {
 			self.state.offers.delete(entry);
 			entry.resume(exitTrue);
 		} else {
-			for (; entry.offset < entry.remaining.length; entry.offset++) {
-				if (n === 0) return false;
-				append(self.messages, entry.remaining[entry.offset]);
-				n--;
-			}
+			for (; n > 0 && entry.offset < entry.remaining.length; n--) append(self.messages, entry.remaining[entry.offset++]);
+			if (entry.offset < entry.remaining.length) break;
 			self.state.offers.delete(entry);
 			entry.resume(exitSucceed([]));
 		}
 		const state = self.state;
 		if (state._tag === "Done") return isDoneCause(state.exit.cause);
 	}
+	scheduleReleaseTaker(self);
 	return false;
 };
 const finalize = (self, exit, deferNotify = false) => {
@@ -649,10 +648,10 @@ const fail$1 = (error) => fromPull$1(succeed$2(fail$2(error)));
 const failCause = (cause) => fromPull$1(failCause$2(cause));
 const die$1 = (defect) => failCause(die$2(defect));
 const fromEffect = (effect) => fromPull$1(sync$1(() => {
-	let done$10 = false;
+	let done$12 = false;
 	return suspend$3(() => {
-		if (done$10) return done();
-		done$10 = true;
+		if (done$12) return done();
+		done$12 = true;
 		return effect;
 	});
 }));
@@ -674,9 +673,9 @@ const readableStreamToPullUnsafe = (options) => {
 			catch: options.onError
 		}), {
 			onFailure: (cause) => exit.current ?? failCause$2(cause),
-			onSuccess: ({ done: done$13, value }) => {
+			onSuccess: ({ done: done$11, value }) => {
 				if (exit.current) return exit.current;
-				return done$13 ? done() : succeed$2(of(value));
+				return done$11 ? done() : succeed$2(of(value));
 			}
 		});
 	});
@@ -687,7 +686,7 @@ const map$1 = dual(2, (self, f) => transformPull$1(self, (pull) => sync$1(() => 
 	return map$2(pull, (o) => f(o, i++));
 })));
 const mapDone = dual(2, (self, f) => mapDoneEffect(self, (o) => succeed$2(f(o))));
-const mapDoneEffect = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(catchDone(pull, (done$8) => flatMap(f(done$8), done)))));
+const mapDoneEffect = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(catchDone(pull, (done$13) => flatMap(f(done$13), done)))));
 const tapError$1 = dual(2, (self, f) => transformPull$1(self, (pull) => succeed$2(tapError$2(pull, (err) => isDone(err) ? void_ : asVoid(f(err))))));
 const merge$1 = dual((args) => isChannel(args[0]) && isChannel(args[1]), (left, right, options) => fromTransformBracket(fnUntraced(function* (upstream, _scope, forkedScope) {
 	const strategy = options?.haltStrategy ?? "both";
@@ -716,7 +715,7 @@ const mergeEffect$1 = dual(2, (self, effect) => merge$1(self, fromEffectDrain(ef
 const splitLines$1 = () => fromTransform$1((upstream, _scope) => sync$1(() => {
 	let stringBuilder = "";
 	let midCRLF = false;
-	let done$11 = none$1();
+	let done$8 = none$1();
 	function splitLinesArray(chunk) {
 		const chunkBuilder = [];
 		function pushLine(segment) {
@@ -761,12 +760,12 @@ const splitLines$1 = () => fromTransform$1((upstream, _scope) => sync$1(() => {
 		return isReadonlyArrayNonEmpty(chunkBuilder) ? chunkBuilder : null;
 	}
 	const pullOrFlush = suspend$3(() => {
-		if (done$11._tag === "Some") return done(done$11.value);
+		if (done$8._tag === "Some") return done(done$8.value);
 		return matchEffect(upstream, {
 			onSuccess: loop,
 			onFailure: failCause$2,
 			onDone: (leftover) => {
-				done$11 = some(leftover);
+				done$8 = some(leftover);
 				if (stringBuilder.length > 0) {
 					const last = stringBuilder;
 					stringBuilder = "";
@@ -794,10 +793,21 @@ const decodeText$1 = (encoding, options) => fromTransform$1((upstream, _scope) =
 	return suspend$3(() => pull);
 }));
 const pipeTo = dual(2, (self, that) => fromTransform$1((upstream, scope) => flatMap(toTransform(self)(upstream, scope), (upstream) => toTransform(that)(upstream, scope))));
-const isUpstreamFailure = (reason) => reason._tag === "Die" && isDone(reason.defect) && isCause(reason.defect.value);
+const UpstreamFailure = Symbol.for("effect/Channel/UpstreamFailure");
+const isUpstreamFailure = (reason) => {
+	if (reason._tag !== "Die") return false;
+	try {
+		return hasProperty(reason.defect, UpstreamFailure) && isCause(reason.defect[UpstreamFailure]);
+	} catch {
+		return false;
+	}
+};
 const hasUpstreamFailure = (cause) => cause.reasons.some(isUpstreamFailure);
-const upstreamFailureToDefect = (pull) => catchCause(pull, (cause) => isDoneCause(cause) ? failCause$2(cause) : die$3(Done$1(cause)));
-const unwrapUpstreamFailure = (cause) => hasUpstreamFailure(cause) ? fromReasons(cause.reasons.flatMap((reason) => isUpstreamFailure(reason) ? reason.defect.value.reasons : [reason])) : cause;
+const upstreamFailureToDefect = (pull) => catchCause(pull, (cause) => {
+	const done = filterDone(cause);
+	return isSuccess(done) ? failCause$2(cause) : die$3({ [UpstreamFailure]: done.failure });
+});
+const unwrapUpstreamFailure = (cause) => hasUpstreamFailure(cause) ? fromReasons(cause.reasons.flatMap((reason) => isUpstreamFailure(reason) ? reason.defect[UpstreamFailure].reasons : [reason])) : cause;
 const failUnwrapped = (cause) => failCause$2(unwrapUpstreamFailure(cause));
 const restoreUpstreamFailure = (effect) => uninterruptibleMask((restore) => catchCause(restore(effect), failUnwrapped));
 const unwrap$2 = (channel) => fromTransform$1((upstream, scope) => {
@@ -1886,24 +1896,25 @@ const merge = dual((args) => isStream(args[0]) && isStream(args[1]), (self, that
 const mergeEffect = dual(2, (self, effect) => self.channel.pipe(mergeEffect$1(effect), fromChannel));
 const tapError = dual(2, (self, f) => self.channel.pipe(tapError$1(f), fromChannel));
 const transduce = dual(2, (self, sink) => transformPull(self, (upstream, scope) => sync$1(() => {
-	let done$4;
+	let done$5;
 	let leftover;
+	const upstreamUntilDone = catch_(upstream, (error) => {
+		done$5 = fail$3(error);
+		return done();
+	});
 	const upstreamWithLeftover = suspend$3(() => {
 		if (leftover !== void 0) {
 			const chunk = leftover;
 			leftover = void 0;
 			return succeed$2(chunk);
 		}
-		return upstream;
-	}).pipe(catch_((error) => {
-		done$4 = fail$3(error);
-		return done();
-	}));
+		return done$5 ? done() : upstreamUntilDone;
+	});
 	const pull = map$2(suspend$3(() => sink.transform(upstreamWithLeftover, scope)), ([value, leftover_]) => {
 		leftover = leftover_;
 		return of(value);
 	});
-	return suspend$3(() => done$4 ? done$4 : pull);
+	return suspend$3(() => done$5 && leftover === void 0 ? done$5 : pull);
 })));
 const decodeText = dual((args) => isStream(args[0]), (self, options) => self.channel.pipe(pipeTo(decodeText$1(options?.encoding)), fromChannel));
 const splitLines = (self) => self.channel.pipe(pipeTo(splitLines$1()), fromChannel);
