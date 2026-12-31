@@ -3780,6 +3780,25 @@ var require_buffer_util = __commonJSMin(((exports, module) => {
 		if (offset < totalLength) return new FastBuffer(target.buffer, target.byteOffset, offset);
 		return target;
 	}
+	function concatSlow(list, totalLength) {
+		if (list.length === 0) return EMPTY_BUFFER;
+		if (list.length === 1) {
+			const buf = list[0];
+			if (buf.length === buf.buffer.byteLength) return buf;
+			const target = Buffer.allocUnsafeSlow(buf.length);
+			target.set(buf);
+			return target;
+		}
+		const target = Buffer.allocUnsafeSlow(totalLength);
+		let offset = 0;
+		for (let i = 0; i < list.length; i++) {
+			const buf = list[i];
+			target.set(buf, offset);
+			offset += buf.length;
+		}
+		if (offset < totalLength) return new FastBuffer(target.buffer, target.byteOffset, offset);
+		return target;
+	}
 	function _mask(source, mask, output, offset, length) {
 		for (let i = 0; i < length; i++) output[offset + i] = source[i] ^ mask[i & 3];
 	}
@@ -3804,6 +3823,7 @@ var require_buffer_util = __commonJSMin(((exports, module) => {
 	}
 	module.exports = {
 		concat,
+		concatSlow,
 		mask: _mask,
 		toArrayBuffer,
 		toBuffer,
@@ -3862,7 +3882,7 @@ var require_permessage_deflate = __commonJSMin(((exports, module) => {
 	const zlib = __require()("zlib");
 	const bufferUtil = require_buffer_util();
 	const Limiter = require_limiter();
-	const { kStatusCode } = require_constants();
+	const { kStatusCode, NOOP } = require_constants();
 	const FastBuffer = Buffer[Symbol.species];
 	const TRAILER = Buffer.from([
 		0,
@@ -3874,7 +3894,6 @@ var require_permessage_deflate = __commonJSMin(((exports, module) => {
 	const kTotalLength = Symbol("total-length");
 	const kCallback = Symbol("callback");
 	const kBuffers = Symbol("buffers");
-	const kError = Symbol("error");
 	const windowBitsRegex = /^(?:[89]|1[0-5])$/;
 	let zlibLimiter;
 	var PerMessageDeflate = class {
@@ -3935,11 +3954,16 @@ var require_permessage_deflate = __commonJSMin(((exports, module) => {
 			return accepted;
 		}
 		acceptAsClient(response) {
+			if (response.length > 1) throw new Error("Multiple extension negotiation responses");
 			const params = response[0];
-			if (this._options.clientNoContextTakeover === false && params.client_no_context_takeover) throw new Error("Unexpected parameter \"client_no_context_takeover\"");
+			if (!params.client_no_context_takeover) {
+				if (this._options.clientNoContextTakeover) params.client_no_context_takeover = true;
+			} else if (this._options.clientNoContextTakeover === false) throw new Error("Unexpected parameter \"client_no_context_takeover\"");
+			if (this._options.serverNoContextTakeover && !params.server_no_context_takeover) throw new Error("Missing parameter \"server_no_context_takeover\"");
 			if (!params.client_max_window_bits) {
 				if (typeof this._options.clientMaxWindowBits === "number") params.client_max_window_bits = this._options.clientMaxWindowBits;
 			} else if (this._options.clientMaxWindowBits === false || typeof this._options.clientMaxWindowBits === "number" && params.client_max_window_bits > this._options.clientMaxWindowBits) throw new Error("Unexpected or invalid parameter \"client_max_window_bits\"");
+			if (typeof this._options.serverMaxWindowBits === "number" && (!params.server_max_window_bits || params.server_max_window_bits > this._options.serverMaxWindowBits)) throw new Error("Missing or invalid parameter \"server_max_window_bits\"");
 			return params;
 		}
 		normalizeParams(configurations) {
@@ -3999,14 +4023,8 @@ var require_permessage_deflate = __commonJSMin(((exports, module) => {
 			this._inflate.write(data);
 			if (fin) this._inflate.write(TRAILER);
 			this._inflate.flush(() => {
-				const err = this._inflate[kError];
-				if (err) {
-					this._inflate.close();
-					this._inflate = null;
-					callback(err);
-					return;
-				}
-				const data = bufferUtil.concat(this._inflate[kBuffers], this._inflate[kTotalLength]);
+				if (!this._inflate) return;
+				const data = (fin ? bufferUtil.concat : bufferUtil.concatSlow)(this._inflate[kBuffers], this._inflate[kTotalLength]);
 				if (this._inflate._readableState.endEmitted) {
 					this._inflate.close();
 					this._inflate = null;
@@ -4056,18 +4074,18 @@ var require_permessage_deflate = __commonJSMin(((exports, module) => {
 			this[kBuffers].push(chunk);
 			return;
 		}
-		this[kError] = new RangeError("Max payload size exceeded");
-		this[kError].code = "WS_ERR_UNSUPPORTED_MESSAGE_LENGTH";
-		this[kError][kStatusCode] = 1009;
 		this.removeListener("data", inflateOnData);
-		this.reset();
+		this.removeListener("error", inflateOnError);
+		this.on("error", NOOP);
+		this.close();
+		this[kPerMessageDeflate]._inflate = null;
+		const err = new RangeError("Max payload size exceeded");
+		err.code = "WS_ERR_UNSUPPORTED_MESSAGE_LENGTH";
+		err[kStatusCode] = 1009;
+		this[kCallback](err);
 	}
 	function inflateOnError(err) {
 		this[kPerMessageDeflate]._inflate = null;
-		if (this[kError]) {
-			this[kCallback](this[kError]);
-			return;
-		}
 		err[kStatusCode] = 1007;
 		this[kCallback](err);
 	}
@@ -4270,6 +4288,7 @@ var require_receiver = __commonJSMin(((exports, module) => {
 			this[kWebSocket] = void 0;
 			this._bufferedBytes = 0;
 			this._buffers = [];
+			this._headIndex = 0;
 			this._compressed = false;
 			this._payloadLength = 0;
 			this._mask = void 0;
@@ -4286,7 +4305,10 @@ var require_receiver = __commonJSMin(((exports, module) => {
 			this._state = GET_INFO;
 		}
 		_write(chunk, encoding, cb) {
-			if (this._opcode === 8 && this._state == GET_INFO) return cb();
+			if (this._errored || this._opcode === 8 && this._state === GET_INFO) {
+				cb();
+				return;
+			}
 			if (this._maxBufferedChunks > 0 && this._buffers.length >= this._maxBufferedChunks) {
 				cb(this.createError(RangeError, "Too many buffered chunks", false, 1008, "WS_ERR_TOO_MANY_BUFFERED_PARTS"));
 				return;
@@ -4297,24 +4319,46 @@ var require_receiver = __commonJSMin(((exports, module) => {
 		}
 		consume(n) {
 			this._bufferedBytes -= n;
-			if (n === this._buffers[0].length) return this._buffers.shift();
-			if (n < this._buffers[0].length) {
-				const buf = this._buffers[0];
-				this._buffers[0] = new FastBuffer(buf.buffer, buf.byteOffset + n, buf.length - n);
-				return new FastBuffer(buf.buffer, buf.byteOffset, n);
+			const head = this._buffers[this._headIndex];
+			if (n === head.length) {
+				this._headIndex++;
+				if (!this._fin && !this._compressed && this._state === GET_DATA && head.length !== head.buffer.byteLength) {
+					const dst = Buffer.allocUnsafeSlow(n);
+					dst.set(head);
+					return dst;
+				}
+				return head;
 			}
-			const dst = Buffer.allocUnsafe(n);
+			if (n < head.length) {
+				this._buffers[this._headIndex] = new FastBuffer(head.buffer, head.byteOffset + n, head.length - n);
+				if (!this._fin && !this._compressed && this._state === GET_DATA) {
+					const dst = Buffer.allocUnsafeSlow(n);
+					dst.set(new Uint8Array(head.buffer, head.byteOffset, n));
+					return dst;
+				}
+				return new FastBuffer(head.buffer, head.byteOffset, n);
+			}
+			let dst;
+			if (!this._fin && !this._compressed && this._state === GET_DATA) dst = Buffer.allocUnsafeSlow(n);
+			else dst = Buffer.allocUnsafe(n);
 			do {
-				const buf = this._buffers[0];
+				const buf = this._buffers[this._headIndex];
 				const offset = dst.length - n;
-				if (n >= buf.length) dst.set(this._buffers.shift(), offset);
-				else {
+				if (n >= buf.length) {
+					dst.set(buf, offset);
+					this._headIndex++;
+				} else {
 					dst.set(new Uint8Array(buf.buffer, buf.byteOffset, n), offset);
-					this._buffers[0] = new FastBuffer(buf.buffer, buf.byteOffset + n, buf.length - n);
+					this._buffers[this._headIndex] = new FastBuffer(buf.buffer, buf.byteOffset + n, buf.length - n);
 				}
 				n -= buf.length;
 			} while (n > 0);
 			return dst;
+		}
+		flushConsumedBuffers() {
+			if (this._headIndex === 0) return;
+			this._buffers.splice(0, this._headIndex);
+			this._headIndex = 0;
 		}
 		startLoop(cb) {
 			this._loop = true;
@@ -4337,10 +4381,12 @@ var require_receiver = __commonJSMin(((exports, module) => {
 						break;
 					case INFLATING:
 					case DEFER_EVENT:
+						this.flushConsumedBuffers();
 						this._loop = false;
 						return;
 				}
 			while (this._loop);
+			this.flushConsumedBuffers();
 			if (!this._errored) cb();
 		}
 		getInfo(cb) {
@@ -4348,10 +4394,10 @@ var require_receiver = __commonJSMin(((exports, module) => {
 				this._loop = false;
 				return;
 			}
-			let buf = this._buffers[0];
+			let buf = this._buffers[this._headIndex];
 			if (buf.length > 2) {
 				this._bufferedBytes -= 2;
-				this._buffers[0] = new FastBuffer(buf.buffer, buf.byteOffset + 2, buf.length - 2);
+				this._buffers[this._headIndex] = new FastBuffer(buf.buffer, buf.byteOffset + 2, buf.length - 2);
 			} else buf = this.consume(2);
 			if ((buf[0] & 48) !== 0) {
 				cb(this.createError(RangeError, "RSV2 and RSV3 must be clear", true, 1002, "WS_ERR_UNEXPECTED_RSV_2_3"));
@@ -5642,7 +5688,12 @@ var require_websocket = __commonJSMin(((exports, module) => {
 			req = websocket._req = null;
 			emitErrorAndClose(websocket, err);
 		});
+		req.on("information", (info) => {
+			if (req[kAborted]) return;
+			abortHandshake(websocket, req, `Unexpected server response: ${info.statusCode}`);
+		});
 		req.on("response", (res) => {
+			if (req[kAborted]) return;
 			const location = res.headers.location;
 			const statusCode = res.statusCode;
 			if (location && opts.followRedirects && statusCode >= 300 && statusCode < 400) {
@@ -5662,6 +5713,7 @@ var require_websocket = __commonJSMin(((exports, module) => {
 			} else if (!websocket.emit("unexpected-response", req, res)) abortHandshake(websocket, req, `Unexpected server response: ${res.statusCode}`);
 		});
 		req.on("upgrade", (res, socket, head) => {
+			if (req[kAborted]) return;
 			websocket.emit("upgrade", res);
 			if (websocket.readyState !== WebSocket.CONNECTING) return;
 			req = websocket._req = null;
@@ -6040,8 +6092,10 @@ var require_websocket_server = __commonJSMin(((exports, module) => {
 				this._server = http.createServer((req, res) => {
 					const body = http.STATUS_CODES[426];
 					res.writeHead(426, {
+						Connection: "Upgrade",
 						"Content-Length": body.length,
-						"Content-Type": "text/plain"
+						"Content-Type": "text/plain",
+						Upgrade: "websocket"
 					});
 					res.end(body);
 				});
@@ -6112,7 +6166,7 @@ var require_websocket_server = __commonJSMin(((exports, module) => {
 			const upgrade = req.headers.upgrade;
 			const version = req.headers["sec-websocket-version"];
 			if (req.method !== "GET") {
-				abortHandshakeOrEmitwsClientError(this, req, socket, 405, "Invalid HTTP method");
+				abortHandshakeOrEmitwsClientError(this, req, socket, 405, "Invalid HTTP method", { Allow: "GET" });
 				return;
 			}
 			if (upgrade === void 0 || upgrade.toLowerCase() !== "websocket") {
