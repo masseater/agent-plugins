@@ -11,7 +11,7 @@
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/agent-effect-plugins": "catalog:",
-    "@r_masseater/agent-effect-plugins-kit": "0.4.0",
+    "@r_masseater/agent-effect-plugins-kit": "0.4.1",
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
     "effect": "catalog:"
