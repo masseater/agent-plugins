@@ -23,7 +23,6 @@ const FIRST_LINE = 1;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.redact.start */
 const START = 0;
 
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.redact.joined */
 type Joined = ReturnType<typeof joinedLines>[number];
 type Detector = Effect.Success<ReturnType<typeof makeDetector>>;
 
