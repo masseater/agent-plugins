@@ -130,6 +130,10 @@ const CALL_CASES: readonly CallCase[] = [
     shown: [["mcp__github__push", { force: true }, "raw"]],
   },
   {
+    call: { tool_name: "read_file", tool_input: { Path: "/a", StartLine: 5, EndLine: 9 } },
+    shown: [["Read", { file_path: "/a", offset: 5, limit: 5 }, "raw"]],
+  },
+  {
     call: { tool_name: "run_command", tool_input: { CommandLine: "ls" } },
     shown: [["Bash", { command: "ls" }, "raw"]],
   },
@@ -278,6 +282,28 @@ const keepSecret = defineHook({
   },
 });
 
+/** @hime5 agent-effect-plugins.test.agent-plugins.stop-push */
+const stopPush = defineHook({
+  entry: "file:///plugin/hooks/stop-push.ts",
+  on: { PreToolUse: { tools: ["Bash", "mcp__my_server__push"] } },
+  run: ({ tool_name: tool }) => Effect.succeed(deny(tool)),
+});
+
+/** @hime5 agent-effect-plugins.test.agent-plugins.finds-a-server-with-an-underscore */
+const findsAServerWithAnUnderscore = Effect.gen(function* findsAServerWithAnUnderscore() {
+  const call = { ...base, hook_event_name: "PreToolUse", tool_use_id: "t", tool_input: {} };
+  const push = yield* written({ ...call, tool_name: "mcp_my_server_push" }, handleHook(stopPush));
+  const pull = yield* written({ ...call, tool_name: "mcp_my_server_pull" }, handleHook(stopPush));
+  const own = yield* written({ ...call, tool_name: "mcp__my_server__push" }, handleHook(stopPush));
+  const answers = yield* Effect.forEach([push, pull, own], answerOf, { concurrency: 1 });
+
+  expect(answers).toStrictEqual([
+    Option.some({ decision: "deny", reason: "mcp__my_server__push" }),
+    Option.none(),
+    Option.some({ decision: "deny", reason: "mcp__my_server__push" }),
+  ]);
+});
+
 const modifying = (paths: readonly string[], kind: string): object => ({
   ...base,
   hook_event_name: "PreToolUse",
@@ -327,6 +353,11 @@ layer(nodeServices)("handle an event of Agent Plugins", (test) => {
   );
 
   test.effect("answers each event in its own shape, or with nothing", () => answersEachEvent);
+
+  test.effect(
+    "finds the tool of an MCP server whose name has an underscore",
+    () => findsAServerWithAnUnderscore,
+  );
 
   test.effect("decides a call that changes several files as one", () => decidesTheWholeCall);
 });

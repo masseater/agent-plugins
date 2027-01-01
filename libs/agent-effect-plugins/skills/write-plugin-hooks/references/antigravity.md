@@ -18,7 +18,7 @@ Every other event, and the function hooks listed in `modules`, exists only in Cl
 
 Antigravity goes on when a hook fails or runs out of time. For a hook with `onFailure: "block"`, the generated command answers in its place: `deny` on `PreToolUse`, and the end of the turn on `PreInvocation`. It also gets a limit of 27 seconds when it has no `timeout`, just below Antigravity's 30.
 
-`UserPromptSubmit` remembers the last prompt and its `invocationNum` per conversation and hook file in the SQLite database `agent-effect-plugins/pre-invocation.db` under the cache directory (`$XDG_CACHE_HOME`, or `~/.cache`).
+`UserPromptSubmit` remembers the last prompt and its `invocationNum` per conversation and hook file in the SQLite database `agent-effect-plugins/pre-invocation.db` under the cache directory (`$XDG_CACHE_HOME`, or `~/.cache`). When that database cannot be used, the hook runs on every invocation and logs a warning to stderr; the turn goes on.
 
 ## Tools
 
@@ -35,10 +35,12 @@ Antigravity goes on when a hook fails or runs out of time. For a hook with `onFa
 
 Antigravity has no counterpart of the other tools, such as `Glob`, `Grep`, `NotebookEdit` and `WebFetch`: they are left out of its `hooks.json`, and a hook that lists nothing else does not run there. Antigravity searches files through `run_command`, so a guard that watches `Grep` must list `Bash` too.
 
+`mcp_<server>_<tool>` does not say where the server's name ends when a name has an underscore. The hook gets the name that its `tools` or `matcher` accepts, so a hook for `mcp__my_server__push` runs for `mcp_my_server_push`. A hook that lists no tools gets the shortest server name, `mcp__my__server_push`, so list the tool instead of comparing `tool_name` in the code. `call_mcp_tool` gives both names and is never ambiguous.
+
 `tool_input` carries only the fields Antigravity sends:
 
 - `Bash`: `command` (from `CommandLine`).
-- `Read`: `file_path` (from `Path`) and `offset` (from `StartLine`).
+- `Read`: `file_path` (from `Path`), `offset` (from `StartLine`) and `limit` (the number of lines up to and including `EndLine`).
 - `Write`: `file_path` and `content` (from `Content`).
 - `Edit`: `file_path`, `old_string` (from `Target`) and `new_string` (from `Replacement`); never `replace_all`.
 - An MCP tool: the call's `Arguments`.

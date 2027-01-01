@@ -44,23 +44,25 @@ export const KNOWN_CLAUDE_TOOLS: readonly string[] = Record.keys(NAMES);
 /** @hime5 agent-effect-plugins.tools.start */
 const START = 0;
 
+/** @hime5 agent-effect-plugins.tools.first-line */
+const FIRST_LINE = 1;
+
+/** @hime5 agent-effect-plugins.tools.inclusive */
+const INCLUSIVE = 1;
+
 /** @hime5 agent-effect-plugins.tools.eager-mcp-separator */
 const EAGER_MCP_SEPARATOR = "_";
 
-const splitPrefixed = (
-  prefix: string,
-  separator: string,
-  tool: string,
-): Option.Option<readonly [string, string]> => {
-  if (!Str.startsWith(prefix)(tool)) {
+const mcpPartsOf = (tool: string): Option.Option<readonly [string, string]> => {
+  if (!Str.startsWith(MCP_PREFIX)(tool)) {
     return Option.none();
   }
-  const rest = Str.slice(prefix.length)(tool);
+  const rest = Str.slice(MCP_PREFIX.length)(tool);
   return pipe(
-    Str.indexOf(separator)(rest),
+    Str.indexOf(MCP_SEPARATOR)(rest),
     Option.flatMap((at) => {
       const server = Str.slice(START, at)(rest);
-      const name = Str.slice(at + separator.length)(rest);
+      const name = Str.slice(at + MCP_SEPARATOR.length)(rest);
       return Option.liftPredicate(
         [server, name] as const,
         () => Str.isNonEmpty(server) && Str.isNonEmpty(name),
@@ -74,7 +76,7 @@ export const antigravityToolsOf = (tool: string): readonly string[] =>
     Record.get(NAMES, tool),
     Option.orElse(() =>
       pipe(
-        splitPrefixed(MCP_PREFIX, MCP_SEPARATOR, tool),
+        mcpPartsOf(tool),
         Option.map(([server, name]) => [LAZY_MCP, `${EAGER_MCP_PREFIX}${server}_${name}`]),
       ),
     ),
@@ -91,19 +93,53 @@ const stringArg = (args: Readonly<Record<string, unknown>>, key: string): string
     Option.getOrElse(() => ""),
   );
 
-const eagerMcpName = (tool: string): Option.Option<string> =>
-  Option.map(
-    splitPrefixed(EAGER_MCP_PREFIX, EAGER_MCP_SEPARATOR, tool),
-    ([server, name]) => `${MCP_PREFIX}${server}${MCP_SEPARATOR}${name}`,
-  );
+const numberArg = (args: Readonly<Record<string, unknown>>, key: string): Option.Option<number> =>
+  pipe(Record.get(args, key), Option.filter(Predicate.isNumber));
 
-export const claudeToolOf = (tool: string, args: Readonly<Record<string, unknown>>): string => {
+const claudeMcpName = (server: string, name: string): string =>
+  `${MCP_PREFIX}${server}${MCP_SEPARATOR}${name}`;
+
+const eagerMcpNames = (tool: string): readonly string[] => {
+  if (!Str.startsWith(EAGER_MCP_PREFIX)(tool) || Str.startsWith(MCP_PREFIX)(tool)) {
+    return [];
+  }
+  const words = pipe(tool, Str.slice(EAGER_MCP_PREFIX.length), Str.split(EAGER_MCP_SEPARATOR));
+  return pipe(
+    words,
+    Arr.map((_word, at) => {
+      const server = pipe(words, Arr.take(at), Arr.join(EAGER_MCP_SEPARATOR));
+      const name = pipe(words, Arr.drop(at), Arr.join(EAGER_MCP_SEPARATOR));
+      return Option.liftPredicate(
+        claudeMcpName(server, name),
+        () => Str.isNonEmpty(server) && Str.isNonEmpty(name),
+      );
+    }),
+    Arr.getSomes,
+  );
+};
+
+const eagerMcpName = (
+  tool: string,
+  accepts: Predicate.Predicate<string>,
+): Option.Option<string> => {
+  const names = eagerMcpNames(tool);
+  return pipe(
+    Arr.findFirst(names, accepts),
+    Option.orElse(() => Arr.head(names)),
+  );
+};
+
+export const claudeToolOf = (
+  tool: string,
+  args: Readonly<Record<string, unknown>>,
+  accepts: Predicate.Predicate<string>,
+): string => {
   if (tool === LAZY_MCP) {
-    return `${MCP_PREFIX}${stringArg(args, "ServerName")}${MCP_SEPARATOR}${stringArg(args, "ToolName")}`;
+    return claudeMcpName(stringArg(args, "ServerName"), stringArg(args, "ToolName"));
   }
   return pipe(
     Record.get(CLAUDE_NAMES, tool),
-    Option.orElse(() => eagerMcpName(tool)),
+    Option.orElse(() => eagerMcpName(tool, accepts)),
     Option.getOrElse(() => tool),
   );
 };
@@ -124,6 +160,19 @@ const objectArg = (
     Option.getOrElse(() => ({})),
   );
 
+const linesOf = (
+  args: Readonly<Record<string, unknown>>,
+): Readonly<{ offset: number | undefined; limit: number | undefined }> => {
+  const start = numberArg(args, "StartLine");
+  const first = Option.getOrElse(start, () => FIRST_LINE);
+  const limit = pipe(
+    numberArg(args, "EndLine"),
+    Option.filter((last) => last >= first),
+    Option.map((last) => last - first + INCLUSIVE),
+  );
+  return { offset: Option.getOrUndefined(start), limit: Option.getOrUndefined(limit) };
+};
+
 export const claudeToolInputOf = (
   tool: string,
   args: Readonly<Record<string, unknown>>,
@@ -133,7 +182,7 @@ export const claudeToolInputOf = (
       return { command: stringArg(args, "CommandLine") };
     }
     case "read_file": {
-      return defined({ file_path: stringArg(args, "Path"), offset: args["StartLine"] });
+      return defined({ file_path: stringArg(args, "Path"), ...linesOf(args) });
     }
     case "write_file": {
       return { file_path: stringArg(args, "Path"), content: stringArg(args, "Content") };

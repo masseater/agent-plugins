@@ -7,7 +7,14 @@ import type { Hook, Triggers } from "#/claude/index.ts";
 
 import { claudeInputsOf, combinedAnswer, portableOutputOf } from "./agent-plugins.ts";
 import { writeAnswer } from "./hook-io.ts";
-import { answerOf, inputSchemaOf, isFor, matcherAllows, takes } from "./hook-triggers.ts";
+import {
+  acceptsTool,
+  answerOf,
+  inputSchemaOf,
+  isFor,
+  matcherAllows,
+  takes,
+} from "./hook-triggers.ts";
 
 const decodePortable = Schema.decodeUnknownEffect(PortableInputSchema);
 
@@ -18,7 +25,7 @@ const runPortable = <On extends Triggers, Failure, Requirements>(
   input: PortableInput,
 ): Effect.Effect<Option.Option<PortableOutput>, Failure | Schema.SchemaError, Requirements> =>
   Effect.forEach(
-    claudeInputsOf(input),
+    claudeInputsOf(input, acceptsTool(hook.on, input.hook_event_name)),
     (fields) =>
       Effect.gen(function* runForAgentPlugins() {
         const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(fields);

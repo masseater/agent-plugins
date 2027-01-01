@@ -1,8 +1,9 @@
 import { localStore } from "@r_masseater/node-repo/local-state";
-import { Effect, Option, Schema, pipe } from "effect";
+import { Cause, Effect, Logger, Option, Schema, pipe } from "effect";
 import type { Stdio } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import { SqlClient } from "effect/sql";
+import type { SqlError } from "effect/sql";
 
 import { AntigravityInputSchema, AntigravityOutputSchema } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
@@ -15,7 +16,14 @@ import {
   neutralOutputOf,
 } from "./antigravity.ts";
 import { writeAnswer } from "./hook-io.ts";
-import { answerOf, inputSchemaOf, isFor, matcherAllows, takes } from "./hook-triggers.ts";
+import {
+  acceptsTool,
+  answerOf,
+  inputSchemaOf,
+  isFor,
+  matcherAllows,
+  takes,
+} from "./hook-triggers.ts";
 
 const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
 
@@ -39,7 +47,18 @@ const follows =
   (before: Seen): boolean =>
     before.prompt === prompt && (invocation === UNNUMBERED || invocation > before.invocation);
 
-const freshPrompt = (entry: string, input: AntigravityInput): Effect.Effect<boolean> => {
+const runAgain = (
+  failure: SqlError.SqlError | KeyValueStore.KeyValueStoreError,
+): Effect.Effect<boolean> =>
+  Effect.logWarning(
+    "The last prompt of Antigravity cannot be kept, so this hook runs on every invocation of a turn.",
+    Cause.fail(failure),
+  ).pipe(Effect.provideService(Logger.LogToStderr, true), Effect.as(true));
+
+const freshPrompt = (
+  entry: string,
+  input: AntigravityInput,
+): Effect.Effect<boolean, Schema.SchemaError> => {
   const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
   const now: Seen = {
     prompt: input.lastUserInput ?? "",
@@ -60,10 +79,7 @@ const freshPrompt = (entry: string, input: AntigravityInput): Effect.Effect<bool
         );
       }),
     );
-  }).pipe(
-    Effect.provide([prompts]),
-    Effect.orElseSucceed(() => true),
-  );
+  }).pipe(Effect.provide([prompts]), Effect.catchTag(["SqlError", "KeyValueStoreError"], runAgain));
 };
 
 const runAntigravity = <On extends Triggers, Failure, Requirements>(
@@ -73,7 +89,7 @@ const runAntigravity = <On extends Triggers, Failure, Requirements>(
 ): Effect.Effect<AntigravityOutput, Failure | Schema.SchemaError, Requirements> =>
   Effect.gen(function* runForAntigravity() {
     const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(
-      claudeInputOf(input, event),
+      claudeInputOf(input, event, acceptsTool(hook.on, event)),
     );
     if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) {
       return neutralOutputOf(event);

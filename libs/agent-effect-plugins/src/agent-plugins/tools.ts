@@ -32,14 +32,17 @@ const hasAntigravityArguments = (tool: string, args: Fields): boolean =>
     Option.match({ onNone: () => true, onSome: (key) => Predicate.hasProperty(args, key) }),
   );
 
-const nativeCallOf = ({ tool_name: tool = "", tool_input: given }: PortableInput): ClaudeCall =>
+const nativeCallOf = (
+  { tool_name: tool = "", tool_input: given }: PortableInput,
+  accepts: Predicate.Predicate<string>,
+): ClaudeCall =>
   pipe(
     Option.liftPredicate(given, isFields),
     Option.filter((args) => hasAntigravityArguments(tool, args)),
     Option.match({
       onNone: () => ({ tool_name: tool, tool_input: given }),
       onSome: (args) => ({
-        tool_name: claudeToolOf(tool, args),
+        tool_name: claudeToolOf(tool, args, accepts),
         tool_input: claudeToolInputOf(tool, args),
       }),
     }),
@@ -100,8 +103,11 @@ const profiledCallsOf = (native: ClaudeCall, profile: ToolProfile): readonly Cla
   );
 };
 
-export const claudeCallsOf = (input: PortableInput): readonly ClaudeCall[] => {
-  const native = nativeCallOf(input);
+export const claudeCallsOf = (
+  input: PortableInput,
+  accepts: Predicate.Predicate<string>,
+): readonly ClaudeCall[] => {
+  const native = nativeCallOf(input, accepts);
   return Option.match(profileOf(input), {
     onNone: () => [native],
     onSome: (profile) => profiledCallsOf(native, profile),

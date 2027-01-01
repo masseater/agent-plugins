@@ -1,4 +1,5 @@
 import { Array as Arr, Option, Record, pipe } from "effect";
+import type { Predicate } from "effect";
 
 import { FLAT_EVENT, TOOL_EVENT, claudeToolInputOf, claudeToolOf } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
@@ -52,23 +53,26 @@ const cwdOf = (input: AntigravityInput): string =>
     Option.getOrElse(() => ""),
   );
 
-const toolCallOf = (input: AntigravityInput): Fields => {
+/** @hime5 agent-effect-plugins.antigravity.fields-of */
+type FieldsOf = (input: AntigravityInput, accepts: Predicate.Predicate<string>) => Fields;
+
+const toolCallOf: FieldsOf = (input, accepts) => {
   const call = input.toolCall ?? { id: "", name: "" };
   const args = call.args ?? {};
   return {
-    tool_name: claudeToolOf(call.name, args),
+    tool_name: claudeToolOf(call.name, args, accepts),
     tool_input: claudeToolInputOf(call.name, args),
     tool_use_id: call.id,
   };
 };
 
-const responseOf = (input: AntigravityInput): Fields => ({
-  ...toolCallOf(input),
+const responseOf: FieldsOf = (input, accepts) => ({
+  ...toolCallOf(input, accepts),
   tool_response: fieldOf("error", nonEmpty(Option.fromUndefinedOr(input.error))),
 });
 
 /** @hime5 agent-effect-plugins.antigravity.fields */
-const FIELDS: Readonly<Partial<Record<HookEvent, (input: AntigravityInput) => Fields>>> = {
+const FIELDS: Readonly<Partial<Record<HookEvent, FieldsOf>>> = {
   SessionStart: (input) => ({
     source: "startup",
     ...fieldOf("model", Option.fromUndefinedOr(input.modelName)),
@@ -82,6 +86,7 @@ const FIELDS: Readonly<Partial<Record<HookEvent, (input: AntigravityInput) => Fi
 export const claudeInputOf = (
   input: AntigravityInput,
   event: HookEvent,
+  accepts: Predicate.Predicate<string>,
 ): Readonly<Record<string, unknown>> => ({
   session_id: input.conversationId ?? "",
   transcript_path: input.transcriptPath ?? "",
@@ -89,7 +94,7 @@ export const claudeInputOf = (
   hook_event_name: event,
   ...pipe(
     Option.fromUndefinedOr(FIELDS[event]),
-    Option.map((fields) => fields(input)),
+    Option.map((fields) => fields(input, accepts)),
     Option.getOrElse(() => ({})),
   ),
 });

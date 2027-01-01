@@ -1,4 +1,5 @@
 import { Array as Arr, Option, Record, Schema, pipe } from "effect";
+import type { Predicate } from "effect";
 
 import { HookInputs, matchesOf } from "#/claude/index.ts";
 import type {
@@ -40,6 +41,9 @@ const EventCall = Schema.Struct({
 
 export const eventCallOf = Schema.decodeUnknownOption(EventCall);
 
+/** @hime5 agent-effect-plugins.hook-triggers.tool-filter */
+type ToolFilter = Readonly<{ tools?: readonly string[]; matcher?: string }>;
+
 const listed = (tools: readonly string[], tool: string | undefined): boolean =>
   pipe(
     Option.fromUndefinedOr(tool),
@@ -74,6 +78,13 @@ export const matcherAllows = (on: Triggers, input: HookInput<HookEvent>): boolea
     ),
     Option.match({ onNone: () => true, onSome: ([matcher, value]) => matchesOf(matcher)(value) }),
   );
+
+export const acceptsTool =
+  (on: Triggers, event: HookEvent): Predicate.Predicate<string> =>
+  (tool) => {
+    const { tools = [tool], matcher = "" }: ToolFilter = on[event] ?? {};
+    return Arr.contains(tools, tool) && matchesOf(matcher)(tool);
+  };
 
 export const takes = (triggers: Triggers, event: HookEvent): boolean =>
   Option.isSome(Option.fromUndefinedOr<unknown>(triggers[event]));

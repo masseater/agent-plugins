@@ -5,12 +5,12 @@ description: Use when registering hooks written with @r_masseater/agent-effect-p
 
 # generate-plugin-files
 
-`plugin.ts` at the plugin root lists the plugin's hooks; `agent-effect-plugins sync` writes the manifests and hooks files of Claude Code and Agent Plugins, or Antigravity's own, from it, and `agent-effect-plugins check` fails when a written file differs. Write `plugin.ts`, give a plugin installed from Git its dependencies as described below, run `sync`, then make `check` part of the repository's checks. Never edit the generated files by hand.
+`plugin.ts` at the plugin root lists the plugin's hooks; `agent-effect-plugins sync` writes the manifests and hooks files of Claude Code and Agent Plugins, or Antigravity's own, from it and deletes the hooks files it no longer makes, and `agent-effect-plugins check` fails when a written file differs or such a file is left. Write `plugin.ts`, give a plugin installed from Git its dependencies as described below, run `sync`, then make `check` part of the repository's checks. Never edit the generated files by hand.
 
 ## 前提
 
 - <skill:@r_masseater/agent-effect-plugins#write-plugin-hooks>, for the hook modules that `plugin.ts` imports.
-- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the Agent Plugins files](../../src/define-plugin/agent-plugins-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [sync and check](../../src/sync-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
+- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the Agent Plugins files](../../src/define-plugin/agent-plugins-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [the files left behind](../../src/define-plugin/orphaned.ts), [sync and check](../../src/sync-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
 
 ## Setup
 
@@ -44,7 +44,7 @@ vp exec agent-effect-plugins sync
 vp exec agent-effect-plugins check
 ```
 
-`sync` prints one `wrote <directory>/<file>` line per file it changed; `check` prints `stale <directory>/<file>` for each file that differs and exits with code 1. Both search every directory given (the current directory by default) for a `plugin.ts` next to a `package.json`, skipping `node_modules` and `.git`. In a repository that uses `@r_masseater/msch`, msch writes the files and reports stale ones itself.
+`sync` prints one `wrote <directory>/<file>` line per file it changed and one `deleted <directory>/<file>` line per file it deleted; `check` reports `stale-plugin-file` for each file that differs and `orphaned-plugin-file` for each file that `plugin.ts` no longer makes, and exits with code 1. Both search every directory given (the current directory by default) for a `plugin.ts` next to a `package.json`, skipping `node_modules` and `.git`. In a repository that uses `@r_masseater/msch`, msch writes the files and reports stale ones itself.
 
 ## Core Patterns
 
@@ -61,11 +61,15 @@ vp exec agent-effect-plugins check
 
 `tools: ["Bash"]` becomes the matcher `Bash` for Claude Code, a list of exact names. Agent Plugins has no matcher, so its clients start the hook for every tool call and `runHook` stays silent for the others; Antigravity's own format gets `^(\x72un_command)$`, a regular expression escaped with `RegExp.escape`. A tool name with characters other than letters, digits, `_` and `-` makes the Claude Code matcher a regular expression too. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command and also sets `--process-timeout` to nine tenths of it, so Node stops the hook before the agent does, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
 
+### Remove hooks
+
+Agents run a hooks file as long as it exists, so a plugin that loses its last hook must lose the file too. Drop the hook from `plugin.ts` and run `sync`: it deletes `hooks.json`, `hooks/hooks.json` or the former `hooksFile`, and `.antigravity-plugin/plugin.json` once `plugin.ts` no longer makes them. It deletes a file only when its text is exactly what this package would write: the same layout and fields, and only commands that start a module or the `launcher` of the plugin. A hooks file that a person wrote or edited stays, and so does a file from `files`; delete those by hand.
+
 ### Choose the format of the root hooks.json
 
 Antigravity and Agent Plugins both read the root `hooks.json`, each in its own format. Agent Plugins 1.1.0 is the default, and Antigravity runs those hooks too. A hook with `onFailure: "block"` is started through `sh`, which answers `deny` in its place when it fails, and its `timeout` counts up to 30 seconds, the limit of Antigravity.
 
-Set `rootHooks: "antigravity"` in `plugin.ts` only when the plugin needs what Agent Plugins lacks: a matcher, a `timeout` above 30 seconds, `transcript_path`, or a client that reads only version 1.0.0, such as Codex 0.180. Antigravity ignores the root files of Agent Plugins while `.antigravity-plugin/plugin.json` exists, and `sync` deletes nothing, so delete that file when the plugin moves to the default.
+Set `rootHooks: "antigravity"` in `plugin.ts` only when the plugin needs what Agent Plugins lacks: a matcher, a `timeout` above 30 seconds, `transcript_path`, or a client that reads only version 1.0.0, such as Codex 0.180. Antigravity ignores the root files of Agent Plugins while `.antigravity-plugin/plugin.json` exists; `sync` deletes that file when the plugin moves to the default, unless the author, license or another field besides the description and the version changes in the same step.
 
 ### Name and version the plugin
 
@@ -131,7 +135,7 @@ A hook whose `entry` is not under the directory of `plugin.ts` fails `sync` with
 
 ## Completion
 
-- `vp exec agent-effect-plugins check` prints nothing and exits with code 0.
+- `vp exec agent-effect-plugins check` reports no finding and exits with code 0.
 - `.claude-plugin/plugin.json` carries the expected `name`, and a `version` only for a plugin published to npm.
 - `hooks/hooks.json` lists each hook event with the matcher of its `tools`, and `hooks.json` lists the events Antigravity runs.
 - Run the check in CI, or rely on msch where the repository uses it, so a changed hook without regenerated files fails before it ships.

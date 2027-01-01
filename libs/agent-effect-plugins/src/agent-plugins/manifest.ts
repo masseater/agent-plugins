@@ -41,3 +41,5 @@ export const AgentPluginsManifestSchema = Schema.Struct({
   license: OptionalString,
   keywords: Schema.String.pipe(Schema.Array, Schema.optionalKey),
 });
+
+export type AgentPluginsManifest = typeof AgentPluginsManifestSchema.Type;
