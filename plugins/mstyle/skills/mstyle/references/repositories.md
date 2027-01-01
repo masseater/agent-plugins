@@ -38,6 +38,7 @@ description: 各リポジトリの役割とコードの置き場所を確認す�
 ├─ fumx                    .fumx の曲の形式。読み取り、MIDI と Ableton Live Set の変換、言語サーバー、音楽リンター
 ├─ rpp-kit                 REAPER のプロジェクトファイルを TypeScript で読む
 ├─ mirucord                Discord を読み取り専用で検索する MCP サーバー
+├─ kiridashi               長い動画から話者ごとのセリフを書き起こし、切り抜く手元のスタジオ
 ├─ sts2                    Slay the Spire 2 の Mod と MCP サーバー
 ├─ pod-rattle              VST3 と CLAP のシンセ
 └─ zenn                    Zenn の記事
