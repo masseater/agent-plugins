@@ -1,6 +1,6 @@
 ---
 name: lessons-css
-description: CSS の `animation` をビルドで縮めるとき、スクロールに連動する CSS アニメーションを書くとき、`calc()` にカスタムプロパティを渡すとき、CSP のある開発サーバーで CSS を当てるとき、文字が画面の外に出ているかをブラウザで測るときに読む。
+description: CSS の `animation` をビルドで縮めるとき、スクロールに連動する CSS アニメーションを書くとき、`calc()` にカスタムプロパティを渡すとき、CSP のある開発サーバーで CSS を当てるとき、Effect UI や dorvelin を `style-src 'self'` のページやブラウザ拡張機能で使うとき、文字が画面の外に出ているかをブラウザで測るときに読む。
 ---
 
 # lessons-css
@@ -22,6 +22,15 @@ description: CSS の `animation` をビルドで縮めるとき、スクロー�
 | 原因       | Vite の開発サーバーは CSS を `<style>` として差し込み、CSP がそれを止める。                                                                                                     |
 | 避け方     | `import text from "./x.css?inline"` で文字列として読み、`new CSSStyleSheet()` に `replaceSync` して `document.adoptedStyleSheets` に足す。この形は `style-src` に止められない。 |
 | 根拠       | <https://github.com/masseater/plover/blob/13064f1729456ef1c72b8a427cf82c885baf5557/libs/plover/src/split-build/act-preview.ts>                                                  |
+
+## CSP の `style-src` が `'unsafe-inline'` を許さないと、`setAttribute("style", …)` は効かず、`element.style` への代入は効く
+
+| 項目       | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 起きたこと | `style-src 'self'` の拡張機能のページで、Chrome の拡張機能のエラー一覧に「Applying inline style violates…」が並んだ。読み上げ用に隠すはずの要素にも style が当たらない。                                                                                                                                                                                                                                                                                                       |
+| 原因       | CSP は `style` 属性の文字列を止め、CSSOM への代入は止めない。effect 4.2.3 の `BrowserRouter` と `@r_masseater/dorvelin` 0.4.0 の `live-region` は、読み上げ用の要素を `setAttribute("style", …)` で隠す。Effect UI の `.style({ … })` は CSSOM を使うので止められない。                                                                                                                                                                                                        |
+| 避け方     | CSP は緩めず、`element.style.cssText = …` か `element.style.setProperty(…)` に替える。ライブラリの中なら、直った版が出るまで `patchedDependencies` で替える。テストでは `context.on("console")` で `chrome-extension:` から出た `error` を集め、1 件でもあれば落とす。                                                                                                                                                                                                         |
+| 根拠       | Chromium 159 の `style-src 'self'` の拡張機能のページで、`setAttribute` と `innerHTML` の中の `style` は無効、`cssText` と `setProperty` は有効だった。パッチは <https://github.com/masseater/nicovault/blob/933f008a84ec7fdda625024d88e6f39247ba89c1/patches/dorvelin.patch> と同じ場所の `effect.patch`、検査は <https://github.com/masseater/nicovault/blob/933f008a84ec7fdda625024d88e6f39247ba89c1/apps/nicovault-extension/src/e2e/extension.fixture.ts> の `errorsIn`。 |
 
 ## 文字のはみ出しを要素の `getBoundingClientRect()` で測ると、箱からあふれた文字を見落とす
 
