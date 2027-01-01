@@ -1,13 +1,10 @@
-import { layer as fileSystem } from "@effect/platform-node/NodeFileSystem";
-import { Effect, Layer, Schema } from "effect";
-import { FetchHttpClient, HttpClient } from "effect/http";
+import { localRuntime } from "@r_masseater/worker-runtime";
+import { Effect, Schema } from "effect";
+import { HttpClient } from "effect/http";
 import type { HttpClientError } from "effect/http";
 import { expect, test } from "vite-plus/test";
 
 import { commentOn, openedByOwner, published } from "./fixture/index.ts";
-
-/** @hime5 artifact-host.deploy.served-test.provided */
-const provided = Layer.merge(fileSystem, FetchHttpClient.layer);
 
 /** @hime5 artifact-host.deploy.served-test.not-found */
 const NOT_FOUND = 404;
@@ -27,17 +24,17 @@ const opened = (
   );
 
 test("starts from the published files and shows a page to people only after it is shared", () =>
-  Effect.gen(function* served() {
+  Effect.gen(function* shared() {
     const draft = { slug: "plan", title: "Plan", content: "<p>Plan</p>" };
-    const { url, agent } = yield* published(draft);
-    const [hidden] = yield* opened("/a/plan", url);
+    const { served, agent } = yield* published(draft);
+    const [hidden] = yield* opened("/a/plan", served.url);
     const policy = { slug: "plan", visibility: "unlisted" };
     yield* Effect.promise(() => agent.callTool({ name: "artifact_set_policy", arguments: policy }));
-    const [, page] = yield* opened("/a/plan", url);
+    const [, page] = yield* opened("/a/plan", served.url);
 
     expect(hidden).toBe(NOT_FOUND);
     expect(page).toContain("<iframe");
-  }).pipe(Effect.scoped, Effect.provide(provided), Effect.runPromise));
+  }).pipe(Effect.scoped, Effect.provide(localRuntime), Effect.runPromise));
 
 /** @hime5 artifact-host.deploy.served-test.threads */
 const Threads = Schema.Struct({ threads: Schema.Unknown });
@@ -51,8 +48,8 @@ const STEPS = "<ul><li><b>Choose a color</b></li><li>Paint the wall</li></ul>";
 test("lets the owner comment on the text they select, without another mode first", () =>
   Effect.gen(function* commented() {
     const draft = { slug: "steps", title: "Steps", content: STEPS };
-    const { miniflare, agent } = yield* published(draft);
-    const page = yield* openedByOwner(miniflare, "/a/steps");
+    const { served, agent } = yield* published(draft);
+    const page = yield* openedByOwner(served, "/a/steps");
     yield* commentOn(page, "Choose a color", "Which one?");
     const { content } = yield* Effect.promise(() =>
       agent.callTool({ name: "artifact_read_feedback", arguments: { slug: "steps" } }),
@@ -69,4 +66,4 @@ test("lets the owner comment on the text they select, without another mode first
         comments: [{ body: "Which one?" }],
       },
     ]);
-  }).pipe(Effect.scoped, Effect.provide(provided), Effect.runPromise));
+  }).pipe(Effect.scoped, Effect.provide(localRuntime), Effect.runPromise));

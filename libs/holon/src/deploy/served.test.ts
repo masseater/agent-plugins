@@ -1,24 +1,16 @@
-import { layer as fileSystem } from "@effect/platform-node/NodeFileSystem";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import type { CallToolResult } from "@modelcontextprotocol/client";
-import { drizzle } from "drizzle-orm/d1";
-import { migrate } from "drizzle-orm/d1/migrator";
-import { Array as Arr, Effect, FileSystem, MutableRef, Schema } from "effect";
-import type { PlatformError, Scope } from "effect";
-import { FetchHttpClient, HttpClient } from "effect/http";
-import { Miniflare, Response as WorkerResponse } from "miniflare";
+import { localRuntime, servedWorker } from "@r_masseater/worker-runtime";
+import { Array as Arr, Effect, MutableRef, Schema } from "effect";
+import { HttpClient } from "effect/http";
 import { expect, test } from "vite-plus/test";
 
 import { readNotice } from "#/notice/index.ts";
 
 import { SIGN_IN, WAKE, keys, plan } from "./fixture/index.ts";
-import type { Worker } from "./fixture/index.ts";
 
 /** @hime5 holon.deploy.served-test.forbidden */
 const FORBIDDEN = 403;
-
-/** @hime5 holon.deploy.served-test.entry */
-const ENTRY = "index.js";
 
 /** @hime5 holon.deploy.served-test.tool-count */
 const TOOL_COUNT = 11;
@@ -26,64 +18,30 @@ const TOOL_COUNT = 11;
 /** @hime5 holon.deploy.served-test.structured */
 const Structured = Schema.Struct({ id: Schema.Int, role: Schema.String });
 
-const started = (
-  worker: typeof Worker.Type,
-  answer: (url: string, body: string) => unknown,
-): Effect.Effect<Miniflare, PlatformError.PlatformError, FileSystem.FileSystem | Scope.Scope> =>
-  Effect.gen(function* start() {
-    const fs = yield* FileSystem.FileSystem;
-    const contents = yield* fs.readFileString(worker.main);
-    return yield* Effect.acquireRelease(
-      Effect.sync(
-        () =>
-          new Miniflare({
-            workers: [
-              {
-                config: {
-                  name: "holon",
-                  compatibilityDate: worker.compatibility.date,
-                  compatibilityFlags: [...worker.compatibility.flags],
-                  manifest: { mainModule: ENTRY, modules: { [ENTRY]: { type: "esm", contents } } },
-                  env: {
-                    DB: { type: "d1", id: "data" },
-                    ACCESS_TEAM_DOMAIN: { type: "text", value: SIGN_IN.teamDomain },
-                    ACCESS_AUDIENCE: { type: "text", value: SIGN_IN.audience },
-                    WAKE_URL: { type: "text", value: WAKE.url },
-                    WAKE_SECRET: { type: "text", value: WAKE.secret },
-                  },
-                },
-                dev: {
-                  outboundService: {
-                    type: "fetcher",
-                    handler: (request) =>
-                      request.text().then((body) => WorkerResponse.json(answer(request.url, body))),
-                  },
-                },
-              },
-            ],
-          }),
-      ),
-      (miniflare) => Effect.promise(() => miniflare.dispose()),
-    );
-  });
-
 /** @hime5 holon.deploy.served-test.deployed */
 const deployed = Effect.gen(function* deploy() {
   const { Holon, HolonData } = yield* plan;
   const { token, certs } = yield* keys;
   const woken = MutableRef.make<readonly string[]>([]);
-  const miniflare = yield* started(Holon, (url, body) => {
-    if (url === WAKE.url) {
-      MutableRef.update(woken, Arr.append(body));
-      return {};
-    }
-    return certs;
+  const { url } = yield* servedWorker({
+    name: "holon",
+    main: Holon.main,
+    compatibility: Holon.compatibility,
+    vars: {
+      ACCESS_TEAM_DOMAIN: SIGN_IN.teamDomain,
+      ACCESS_AUDIENCE: SIGN_IN.audience,
+      WAKE_URL: WAKE.url,
+      WAKE_SECRET: WAKE.secret,
+    },
+    databases: { DB: HolonData.migrations },
+    answer: (asked, body) => {
+      if (asked === WAKE.url) {
+        MutableRef.update(woken, Arr.append(body));
+        return {};
+      }
+      return certs;
+    },
   });
-  const database = yield* Effect.promise(() => miniflare.getD1Database("DB"));
-  yield* Effect.promise(() =>
-    migrate(drizzle(database), { migrationsFolder: HolonData.migrations }),
-  );
-  const url = yield* Effect.promise(() => miniflare.ready);
   return { url: new URL("/mcp", url), token, woken };
 });
 
@@ -136,7 +94,7 @@ test("offers its tools through the published files", () =>
     const { tools } = yield* Effect.promise(() => agent.listTools());
 
     expect(tools).toHaveLength(TOOL_COUNT);
-  }).pipe(Effect.scoped, Effect.provide(fileSystem), Effect.runPromise));
+  }).pipe(Effect.scoped, Effect.provide(localRuntime), Effect.runPromise));
 
 test("passes a request from a director to a worker and wakes both", () =>
   Effect.gen(function* passes() {
@@ -157,7 +115,7 @@ test("passes a request from a director to a worker and wakes both", () =>
       { id: `request_${id}`, notify: ["hand"] },
       { notify: ["boss"] },
     ]);
-  }).pipe(Effect.scoped, Effect.provide(fileSystem), Effect.runPromise));
+  }).pipe(Effect.scoped, Effect.provide(localRuntime), Effect.runPromise));
 
 test("turns away a request that did not pass Cloudflare Access", () =>
   Effect.gen(function* refuses() {
@@ -165,4 +123,4 @@ test("turns away a request that did not pass Cloudflare Access", () =>
     const { status } = yield* HttpClient.post(url);
 
     expect(status).toBe(FORBIDDEN);
-  }).pipe(Effect.scoped, Effect.provide([fileSystem, FetchHttpClient.layer]), Effect.runPromise));
+  }).pipe(Effect.scoped, Effect.provide(localRuntime), Effect.runPromise));

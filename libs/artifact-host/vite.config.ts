@@ -24,12 +24,6 @@ const workerParts = {
 };
 
 export default defineConfig({
-  msch: {
-    devDependencies: {
-      "the tests run the built Worker in the runtime of Workers, which Alchemy does not start on its own":
-        { dependencies: ["miniflare"] },
-    },
-  },
   run: {
     tasks: {
       test: { command: "vp test run", dependsOn: ["build"], cache: lockedCache() },
@@ -72,7 +66,6 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     isolate: false,
     setupFiles: ["./src/vitest.setup.ts"],
-    server: { deps: { external: ["miniflare", "workerd"] } },
     testTimeout: 60_000,
   },
 });
