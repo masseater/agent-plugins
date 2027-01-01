@@ -110,7 +110,7 @@ export const MintBlobInput = Schema.Struct({
 export const SetPolicyInput = Schema.Struct({
   slug: ArtifactSlug,
   visibility: Schema.optionalKey(Visibility),
-  allowedEmails: Schema.Array(Schema.NonEmptyString).pipe(Schema.optionalKey),
+  allowedEmails: Schema.Array(Address).pipe(Schema.optionalKey),
   stateWritePolicy: Schema.optionalKey(StateWritePolicy),
   pinnedRevision: Schema.NullOr(Schema.Finite).pipe(Schema.optionalKey),
   deleted: Schema.optionalKey(Schema.Boolean),

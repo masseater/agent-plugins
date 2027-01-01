@@ -12,4 +12,6 @@ export class ShareArtifact extends commandService<ShareArtifact>()({
   impact: "reversible",
   args: SetPolicyInput.fields,
   invalidates: () => [ViewArtifact],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

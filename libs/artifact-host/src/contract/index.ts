@@ -1,4 +1,12 @@
-export { CspMode, NewTokenInput, StateWritePolicy, TokenScope, Visibility } from "./artifact.ts";
+export {
+  ArtifactSlug,
+  CspMode,
+  NewTokenInput,
+  ShortName,
+  StateWritePolicy,
+  TokenScope,
+  Visibility,
+} from "./artifact.ts";
 export {
   AnswerAskInput,
   AskCardSpec,

@@ -12,4 +12,6 @@ export class ResolveThread extends commandService<ResolveThread>()({
   impact: "reversible",
   args: ResolveInput.fields,
   invalidates: () => [ViewArtifact],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

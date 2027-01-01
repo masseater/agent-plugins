@@ -102,7 +102,6 @@ export const messages = defineMessages({
     },
     noKeys: { en: "No keys yet", ja: "鍵はまだありません" },
     keyName: { en: "Name", ja: "名前" },
-    keyNameRequired: { en: "Enter a name", ja: "名前を入力してください" },
     scope: { en: "Can do", ja: "できること" },
     scopeAgent: { en: "Publish and read feedback", ja: "公開と返事の読み取り" },
     scopeOwner: { en: "Everything the owner can", ja: "持ち主と同じことすべて" },

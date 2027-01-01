@@ -6,7 +6,7 @@ import { House, MessageSquare } from "lucide";
 import { messages } from "#/messages.ts";
 import type { LocalizedText } from "#/messages.ts";
 
-import { pressedAs } from "./controls/index.ts";
+import { SignInLink, pressedAs } from "./controls/index.ts";
 import { CommentsMenu, ReviewMenu, ShareMenu, TitleMenu } from "./menus.ts";
 import { PageMessage } from "./page-message.ts";
 import type { PageDraw, PageDrawn, PageHtml, PageShown, PageState } from "./page-message.ts";
@@ -41,12 +41,7 @@ const Viewer = (html: PageHtml, { viewer, slug }: PageShown): PageDrawn =>
   pipe(
     Option.fromNullOr(viewer),
     Option.match({
-      onNone: () =>
-        ButtonLink(html, {
-          href: `/login?next=${encodeURIComponent(artifactPath(slug))}`,
-          variant: "ghost",
-          size: "sm",
-        }).children(text("signIn")),
+      onNone: () => SignInLink(html, { next: artifactPath(slug), variant: "ghost", size: "sm" }),
       onSome: (email) =>
         Visible(Text(html.span, { size: "sm", quiet: true }), { from: "sm" }).children(
           pipe(email, Str.split("@"), Arr.headNonEmpty, verbatim),

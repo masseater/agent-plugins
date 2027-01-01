@@ -5,10 +5,7 @@ import { Option } from "effect";
 import { messages } from "#/messages.ts";
 import type { LocalizedText } from "#/messages.ts";
 import { ArtifactPage, ArtifactRoute, ComparePage, KeysPage, ShelfPage } from "#/screen/index.ts";
-import { theme } from "#/theme.ts";
-
-/** @hime5 artifact-host.app.site */
-const SITE = { name: "Artifacts" } as const;
+import { SITE_NAME } from "#/site-name.ts";
 
 const { text } = messages;
 
@@ -29,7 +26,7 @@ const artifactHead = (slug: string): Readonly<Record<"description" | "title", Lo
 export const app = pages(ArtifactRoute, {
   pages: {
     Shelf: page(ShelfPage, {
-      head: () => ({ title: verbatim(SITE.name), description: text("shelfDescription") }),
+      head: () => ({ title: verbatim(SITE_NAME), description: text("shelfDescription") }),
     }),
     Latest: page(ArtifactPage, {
       props: ({ params: { slug }, search }) => ({
@@ -62,9 +59,6 @@ export const app = pages(ArtifactRoute, {
         Text(html.p, { quiet: true }).children(text("notFoundDescription")),
       ),
   },
-  site: SITE,
-  theme,
   i18n: messages,
-  visibility: "private",
   csp: { frame: ["'self'"] },
 });

@@ -29,7 +29,7 @@ const versionText = (number: number, latest: number): LocalizedText => {
   return text("version", { number: String(number) });
 };
 
-const versionPath = ({ slug, latestRevision }: Shown, number: number): string => {
+const versionPath = ({ slug, latestRevision }: Shown, number: number): `/a/${string}` => {
   if (number === latestRevision) {
     return artifactPath(slug);
   }

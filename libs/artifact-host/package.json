@@ -49,6 +49,9 @@
     "access": "public",
     "provenance": true
   },
+  "scripts": {
+    "prepare": "vp test list --filesOnly"
+  },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@alchemy.run/cloudflare-runtime": "catalog:",
