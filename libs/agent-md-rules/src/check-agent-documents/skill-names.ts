@@ -6,19 +6,19 @@ import {
   destinationOf,
   proseNodes,
   skillNamesIn,
-  stringOption,
 } from "@r_masseater/y8";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 import type { MarkdownNode, Report, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 
 import { fieldOf } from "./skill-fields.ts";
 import { skillPlaceOf } from "./skill-place.ts";
 
-/** @hime5 agent-md-rules.skill-names.skill-name-options */
-export interface SkillNameOptions {
-  readonly index?: string;
-}
+/** @hime5 agent-md-rules.skill-names.index-skill */
+const INDEX_SKILL = Schema.Struct({ index: Schema.optionalKey(Schema.String) });
+
+/** @internal */
+export type IndexSkill = typeof INDEX_SKILL.Type;
 
 /** @hime5 agent-md-rules.skill-names.hyphen */
 const HYPHEN = "-";
@@ -47,8 +47,6 @@ const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, (
 
 const declaredName = (context: RuleContext): Option.Option<string> => fieldOf(context, "name");
 
-const indexName = stringOption("index");
-
 const ownName = (context: RuleContext): Option.Option<string> =>
   pipe(
     declaredName(context),
@@ -64,18 +62,14 @@ const writtenNames = (context: RuleContext): readonly string[] => {
   );
 };
 
-const isIndex = (context: RuleContext): boolean =>
-  pipe(
-    indexName(context),
-    Option.exists((index) => Option.contains(declaredName(context), index)),
-  );
-
-const bannedNames = (context: RuleContext): readonly string[] => {
+const bannedNames = (context: RuleContext, { index }: IndexSkill): readonly string[] => {
   const written = writtenNames(context);
-  if (Arr.isReadonlyArrayEmpty(written) || isIndex(context)) {
+  const indexName = Option.fromUndefinedOr(index);
+  const isIndex = Option.exists(indexName, (name) => Option.contains(declaredName(context), name));
+  if (Arr.isReadonlyArrayEmpty(written) || isIndex) {
     return [];
   }
-  const allowed = Arr.getSomes([indexName(context), ownName(context)]);
+  const allowed = Arr.getSomes([indexName, ownName(context)]);
   return pipe(
     written,
     Arr.filter((name) => !Arr.contains(allowed, name)),
@@ -117,8 +111,8 @@ const isInSkillLink = (node: MarkdownNode): boolean =>
     ),
   );
 
-const reportsOf = (context: RuleContext): readonly Report[] => {
-  const names = bannedNames(context);
+const reportsOf = (context: RuleContext, options: IndexSkill): readonly Report[] => {
+  const names = bannedNames(context, options);
   if (Arr.isReadonlyArrayEmpty(names)) {
     return [];
   }
@@ -139,9 +133,10 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
 /** @hime5 agent-md-rules.skill-names.no-skill-names */
 export const noSkillNames: Rule = defineRule({
   meta: { description: "Only the index skill names other skills", readsOtherFiles: true },
+  options: INDEX_SKILL,
   create: (context) => ({
     document: (): void => {
-      for (const report of reportsOf(context)) {
+      for (const report of reportsOf(context, context.options)) {
         context.report(report);
       }
     },

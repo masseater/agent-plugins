@@ -1,10 +1,7 @@
 import { filter, last } from "../../../effect/dist/Array.js";
 import { pipe } from "../../../effect/dist/Function.js";
 import { getOrElse } from "../../../effect/dist/Option.js";
-import { Unknown, encodeUnknownOption, fromJsonString } from "../../../effect/dist/Schema.js";
 import { isNonEmpty, split } from "../../../effect/dist/String.js";
-const encodeJson = /* @__PURE__ */ (() => encodeUnknownOption(fromJsonString(Unknown)))();
-const toJson = (value) => getOrElse(encodeJson(value), () => String(value));
 const segments = (path) => split(path, "/");
 const baseName = (path) => pipe(segments(path), filter(isNonEmpty), last, getOrElse(() => ""));
-export { baseName, segments, toJson };
+export { baseName, segments };

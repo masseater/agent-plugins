@@ -1,11 +1,11 @@
 import { definePlugin } from "@r_masseater/y8";
-import { noShouting, noTimeSensitive, turned, withOptions } from "@r_masseater/y8-rules";
+import { noShouting, noTimeSensitive, turned } from "@r_masseater/y8-rules";
 
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
-import type { SkillNameOptions } from "#/check-agent-documents/skill-names.ts";
+import type { IndexSkill } from "#/check-agent-documents/skill-names.ts";
 import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
-import { codePathExists, scriptCommandsOutsideSkillMd } from "./code-path-rules.ts";
+import { scriptCommandsOutsideSkillMd, skillCodePathExists } from "./code-path-rules.ts";
 import {
   skillDescriptionPerson,
   skillNoSteps,
@@ -29,7 +29,7 @@ const SKILL: RuleSet = {
     "no-time-sensitive": noTimeSensitive(),
     "no-skill-names": noSkillNames,
     "no-shouting": noShouting(),
-    "code-paths-exist": codePathExists,
+    "code-paths-exist": skillCodePathExists,
     "script-commands-outside-skill-md": scriptCommandsOutsideSkillMd,
   },
 };
@@ -37,14 +37,7 @@ const SKILL: RuleSet = {
 /** @hime5 agent-md-rules.skill-md-preset.skill-md-plugin */
 export const skillMdPlugin: ReturnType<typeof definePlugin> = definePlugin({ rules: SKILL.rules });
 
-/** @hime5 agent-md-rules.skill-md-preset.skill-md-options */
-export interface SkillMdOptions {
-  readonly skillNames?: SkillNameOptions;
-}
-
-const option = withOptions(SKILL.plugin);
-
-export const skillMd = ({ skillNames = {} }: SkillMdOptions = {}): Y8Settings => ({
+export const skillMd = (indexSkill: IndexSkill): Y8Settings => ({
   plugins: { [SKILL.plugin]: skillMdPlugin },
   rules: turned("off")(SKILL),
   overrides: [
@@ -52,15 +45,14 @@ export const skillMd = ({ skillNames = {} }: SkillMdOptions = {}): Y8Settings =>
       files: ["**/skills/*/**/*.md"],
       rules: {
         [`${SKILL.plugin}/no-time-sensitive`]: "error",
-        ...option("no-skill-names", { ...skillNames }),
+        [`${SKILL.plugin}/no-skill-names`]: ["error", indexSkill],
       },
     },
     {
       files: ["**/skills/*/SKILL.md"],
       rules: {
         ...turned("error")(SKILL),
-        ...option("no-skill-names", { ...skillNames }),
-        ...option("code-paths-exist", { fromRoot: false }),
+        [`${SKILL.plugin}/no-skill-names`]: ["error", indexSkill],
         [`${SKILL.plugin}/script-commands-outside-skill-md`]: "off",
       },
     },

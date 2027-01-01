@@ -1,4 +1,4 @@
-The repository `acme` lints its Markdown with y8 and `agentMdRules({ agents: { sections: [["Tech stack"], ["Commands"], ["Rules"]] } })`.
+The repository `acme` lints its Markdown with y8 and `agentMdRules()`.
 It has one workspace, `packages/widgets` (`@acme/widgets`).
 Write the agent instructions of the repository and of that workspace.
 

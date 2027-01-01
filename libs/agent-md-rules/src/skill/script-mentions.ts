@@ -1,4 +1,4 @@
-import { TYPESCRIPT_EXTENSION } from "@r_masseater/glossary";
+import { SCRIPT_EXTENSION } from "@r_masseater/glossary";
 import { joinAll, startsWithAny } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
@@ -60,7 +60,7 @@ const linkMention = ({ node, url }: FoundLink): Option.Option<ScriptMention> =>
   pipe(
     relativePathOf(url),
     Option.map(joinAll),
-    Option.filter(Str.endsWith(TYPESCRIPT_EXTENSION)),
+    Option.filter(Str.endsWith(SCRIPT_EXTENSION.ts)),
     Option.map((text) => {
       const { line, column } = spanOf(node).start;
       return { kind: "link", text, line, column };

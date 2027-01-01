@@ -1,14 +1,6 @@
-import { segments } from "@r_masseater/quinvaro";
-import {
-  tag,
-  codeTextOf,
-  defineRule,
-  descendants,
-  directoryOf,
-  joinPath,
-  normalized,
-} from "@r_masseater/y8";
-import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+import { join, parent, segments } from "@r_masseater/quinvaro";
+import { tag, defineRule, descendants, normalized } from "@r_masseater/y8";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { scriptMentions } from "#/skill/index.ts";
@@ -32,71 +24,65 @@ const EXPORT_PREFIX = "./";
 /** @hime5 agent-md-rules.code-path-rules.root */
 const ROOT = "";
 
-/** @hime5 agent-md-rules.code-path-rules.from-root */
-const FROM_ROOT = "fromRoot";
-
 const looksLikePath = (text: string): boolean =>
   isNestedPath(text) &&
   !NOT_A_PATH.test(text) &&
   !Str.startsWith(SEPARATOR)(text) &&
   !Str.startsWith(EXPORT_PREFIX)(text);
 
-const fromRoot = (context: RuleContext): boolean =>
-  pipe(
-    Option.fromNullishOr(context.options[FROM_ROOT]),
-    Option.filter(Predicate.isBoolean),
-    Option.getOrElse(() => true),
-  );
+type Bases = (context: RuleContext) => readonly string[];
 
-const basesOf = (context: RuleContext): readonly string[] => {
-  const own = directoryOf(context.filename);
-  if (fromRoot(context) && own !== ROOT) {
-    return [own, ROOT];
-  }
-  return [own];
-};
+const ownBase: Bases = ({ filename }) => [parent(filename)];
+
+const ownAndRoot: Bases = (context) => pipe([...ownBase(context), ROOT], Arr.dedupe);
 
 const resolvedIn =
   (context: RuleContext, path: string) =>
   (base: string): Option.Option<string> => {
-    const start = joinPath(base, Arr.headNonEmpty(segments(path)));
+    const start = join(base)(Arr.headNonEmpty(segments(path)));
     return pipe(
       normalized(start),
       Option.filter(context.exists),
-      Option.flatMap(() => normalized(joinPath(base, path))),
+      Option.flatMap(() => normalized(join(base)(path))),
     );
   };
 
-/** @hime5 agent-md-rules.code-path-rules.code-path-exists */
-export const codePathExists: Rule = defineRule({
-  meta: {
-    description:
-      "A path in a code span that starts at an existing directory points to a file or directory in the repository",
-    readsOtherFiles: true,
-  },
-  create: (context) => ({
-    document: (): void => {
-      const spans = pipe(
-        descendants(context.root),
-        Arr.filter((node) => node.type === tag().code),
-        Arr.map((node) => ({ node, path: codeTextOf(context)(node) })),
-        Arr.filter(({ path }) => looksLikePath(path)),
-      );
-      for (const { node, path } of spans) {
-        const candidates = pipe(
-          basesOf(context),
-          Arr.flatMap((base) => Option.toArray(resolvedIn(context, path)(base))),
-        );
-        if (
-          Arr.isReadonlyArrayNonEmpty(candidates) &&
-          !pipe(candidates, Arr.some(context.exists))
-        ) {
-          context.report({ node, message: `Path ${path} does not exist` });
-        }
-      }
+const codePathExists = (basesOf: Bases): Rule =>
+  defineRule({
+    meta: {
+      description:
+        "A path in a code span that starts at an existing directory points to a file or directory in the repository",
+      readsOtherFiles: true,
     },
-  }),
-});
+    create: (context) => ({
+      document: (): void => {
+        const spans = pipe(
+          descendants(context.root),
+          Arr.filter((node) => node.type === tag().code),
+          Arr.map((node) => ({ node, path: node.data.text })),
+          Arr.filter(({ path }) => looksLikePath(path)),
+        );
+        for (const { node, path } of spans) {
+          const candidates = pipe(
+            basesOf(context),
+            Arr.flatMap((base) => Option.toArray(resolvedIn(context, path)(base))),
+          );
+          if (
+            Arr.isReadonlyArrayNonEmpty(candidates) &&
+            !pipe(candidates, Arr.some(context.exists))
+          ) {
+            context.report({ node, message: `Path ${path} does not exist` });
+          }
+        }
+      },
+    }),
+  });
+
+/** @hime5 agent-md-rules.code-path-rules.agents-code-path-exists */
+export const agentsCodePathExists: Rule = codePathExists(ownAndRoot);
+
+/** @hime5 agent-md-rules.code-path-rules.skill-code-path-exists */
+export const skillCodePathExists: Rule = codePathExists(ownBase);
 
 /** @hime5 agent-md-rules.code-path-rules.scripts-part */
 const SCRIPTS_PART = "scripts/";
@@ -128,7 +114,7 @@ export const scriptCommandsOutsideSkillMd: Rule = defineRule({
           Arr.flatMap((mention) =>
             pipe(
               scriptPartOf(mention.text),
-              Option.filter((part) => context.exists(joinPath(root, part))),
+              Option.filter((part) => context.exists(join(root)(part))),
               Option.map((part) => ({ mention, part })),
               Option.toArray,
             ),
