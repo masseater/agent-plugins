@@ -2,7 +2,7 @@ import { run } from "@r_masseater/node-repo/process";
 import { toJson } from "@r_masseater/quinvaro";
 import { Array as Arr, ConfigProvider, Effect, FileSystem, Option, Path, pipe } from "effect";
 
-import type { Continuation } from "./lib/index.ts";
+import type { Home } from "./lib/index.ts";
 import { publishHook } from "./publish.ts";
 import { sessionHook } from "./session.ts";
 
@@ -90,7 +90,7 @@ export const failure = Effect.fn(function* failure(place: Place) {
 });
 
 /** @internal */
-export const continuation = (project: string, { project: self }: Place): Continuation => ({
+export const homeOf = (project: string, { project: self }: Place): Home => ({
   project,
   self,
   repository: REPOSITORY,

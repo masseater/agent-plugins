@@ -4,6 +4,7 @@ import {
   DateTime,
   Effect,
   FileSystem,
+  Formatter,
   Option,
   Order,
   Path,
@@ -20,12 +21,16 @@ export const OWN_FOLDER = ".cpe-claude-project-expander";
 export const FILES = "files";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.waiting-file */
 export const WAITING_FILE = "waiting-memory.json";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.unsure-file */
+export const UNSURE_FILE = "unsure";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.failures-file */
 export const FAILURES_FILE = "failures.json";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.storage-file */
 const STORAGE_FILE = "storage";
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.restore-folder */
-export const RESTORE_FOLDER = "restore";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.incoming-folder */
+export const INCOMING_FOLDER = "incoming";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.others-folder */
+export const OTHERS_FOLDER = "others";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.replaced-folder */
 export const REPLACED_FOLDER = "replaced";
 
@@ -51,6 +56,12 @@ export const writeText = Effect.fn(function* writeText(file: string, text: strin
   yield* fs.makeDirectory(path.dirname(file), { recursive: true });
   yield* fs.writeFileString(file, text);
 });
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.indent */
+const INDENT = 2;
+
+export const pretty = (value: unknown): string =>
+  `${Formatter.formatJson(value, { space: INDENT })}\n`;
 
 /** @internal */
 export const readText = Effect.fn(function* readText(file: string) {
@@ -84,8 +95,6 @@ export const readStorage = Effect.fn(function* readStorage() {
 const HomeSchema = Schema.Struct({
   project: Schema.String,
   self: Schema.String,
-  since: Schema.optionalKey(Schema.String),
-  movedTo: Schema.optionalKey(Schema.String),
 });
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.place.home */
 export type Home = typeof HomeSchema.Type & Readonly<{ repository: string }>;
