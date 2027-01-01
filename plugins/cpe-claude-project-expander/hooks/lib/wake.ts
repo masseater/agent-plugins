@@ -156,3 +156,12 @@ export const saidIn = (prompt: string): readonly Said[] =>
     Option.liftPredicate(Arr.isReadonlyArrayNonEmpty),
     Option.getOrElse(() => typedIn(prompt)),
   );
+
+export const changedInstructions = (prompt: string): boolean =>
+  pipe(
+    topLevel(prompt),
+    Arr.filter(isTagged(WAKE)),
+    Arr.filter(has("reason", "settings-changed")),
+    Arr.flatMap(childrenOf),
+    Arr.some((element) => Str.trim(textOf(element)) === "field=instructions"),
+  );
