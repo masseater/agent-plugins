@@ -18,7 +18,7 @@ Every other event, and the function hooks listed in `modules`, exists only in Cl
 
 Antigravity goes on when a hook fails or runs out of time. For a hook with `onFailure: "block"`, the generated command answers in its place: `deny` on `PreToolUse`, and the end of the turn on `PreInvocation`. It also gets a limit of 27 seconds when it has no `timeout`, just below Antigravity's 30.
 
-`UserPromptSubmit` remembers the last prompt and its `invocationNum` per conversation and hook file in the SQLite database `agent-effect-plugins/pre-invocation.db` under the cache directory (`$XDG_CACHE_HOME`, or `~/.cache`).
+`UserPromptSubmit` remembers the last prompt and its `invocationNum` per conversation and hook file in the SQLite database `agent-effect-plugins/pre-invocation.db` under the cache directory (`$XDG_CACHE_HOME`, or `~/.cache`). When that database cannot be used, the hook runs on every invocation and logs a warning to stderr; the turn goes on.
 
 ## Tools
 

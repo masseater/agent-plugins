@@ -1,8 +1,16 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Effect, Schema } from "effect";
+import {
+  Array as Arr,
+  ConfigProvider,
+  Effect,
+  FileSystem,
+  Logger,
+  MutableRef,
+  Schema,
+} from "effect";
 
-import { defineHook, deny } from "#/claude/index.ts";
+import { addContext, defineHook, deny } from "#/claude/index.ts";
 
 import { handleHook } from "./run-hook.ts";
 
@@ -32,9 +40,50 @@ const findsAServerWithAnUnderscore = Effect.gen(function* findsAServerWithAnUnde
   expect(answer).toStrictEqual({ decision: "deny", reason: "mcp__my_server__push" });
 });
 
+/** @hime5 agent-effect-plugins.test.run-antigravity.repeat */
+const repeat = defineHook({
+  entry: "file:///plugin/hooks/repeat.ts",
+  on: { UserPromptSubmit: {} },
+  run: ({ prompt }) => Effect.succeed(addContext("UserPromptSubmit", prompt)),
+});
+
+/** @hime5 agent-effect-plugins.test.run-antigravity.prompted */
+const prompted = {
+  ...conversation,
+  hookEventName: "PreInvocation",
+  lastUserInput: "hi",
+  invocationNum: 0,
+};
+
+/** @hime5 agent-effect-plugins.test.run-antigravity.says-that-the-prompts-cannot-be-kept */
+const saysThatThePromptsCannotBeKept = Effect.gen(function* saysThatThePromptsCannotBeKept() {
+  const fs = yield* FileSystem.FileSystem;
+  const occupied = yield* fs.makeTempFileScoped({ prefix: "agent-effect-plugins-" });
+  const logs = MutableRef.make<readonly unknown[]>([]);
+  const logger = Logger.make(({ logLevel, fiber }) => {
+    const entry = { logLevel, toStderr: fiber.getRef(Logger.LogToStderr) };
+    MutableRef.update(logs, Arr.append(entry));
+  });
+  const answer = yield* written(prompted, handleHook(repeat)).pipe(
+    Effect.flatMap(decodeJson),
+    Effect.provideService(Logger.CurrentLoggers, new Set([logger])),
+    Effect.provideService(
+      ConfigProvider.ConfigProvider,
+      ConfigProvider.fromUnknown({ XDG_CACHE_HOME: occupied }),
+    ),
+  );
+
+  expect(answer).toStrictEqual({ injectSteps: [{ systemMessage: { systemMessage: "hi" } }] });
+  expect(MutableRef.get(logs)).toStrictEqual([{ logLevel: "Warn", toStderr: true }]);
+});
+
 layer(nodeServices)("handle an event of Antigravity", (test) => {
   test.effect(
     "finds the tool of an MCP server whose name has an underscore",
     () => findsAServerWithAnUnderscore,
+  );
+
+  test.effect("runs a prompt hook and warns when the last prompt cannot be kept", () =>
+    saysThatThePromptsCannotBeKept.pipe(Effect.scoped),
   );
 });
