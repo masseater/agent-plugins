@@ -213,7 +213,7 @@ const parseNonNegativeInt = (text: string): Option.Option<number> => {
   return Option.some(Number(text));
 };
 
-const splitAt = (text: string, marker: string): Option.Option<readonly [string, string]> =>
+export const splitAt = (text: string, marker: string): Option.Option<readonly [string, string]> =>
   pipe(
     Str.indexOf(marker)(text),
     Option.map(

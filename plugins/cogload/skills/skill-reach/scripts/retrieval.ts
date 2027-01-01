@@ -8,6 +8,8 @@ import {
   pipe,
 } from "effect";
 
+import { countsOf } from "#/counts/index.ts";
+
 /** @hime5 cogload.skill-reach.retrieval.shortest-word */
 const SHORTEST_WORD = 2;
 /** @hime5 cogload.skill-reach.retrieval.pair */
@@ -58,12 +60,6 @@ export const tokensOf = (text: string): readonly string[] => {
   return [...words, ...pairs];
 };
 
-const countOf = (tokens: readonly string[]): Weights =>
-  pipe(
-    Arr.groupBy(tokens, (token) => token),
-    Rec.map((group) => group.length),
-  );
-
 const valueIn = (record: Weights, key: string): number =>
   Option.getOrElse(Rec.get(record, key), () => NONE);
 
@@ -90,9 +86,9 @@ const weightOf = (counts: Weights, idf: Weights): Weights =>
 export const indexOf = (documents: readonly string[]): Index => {
   const counted = pipe(
     documents,
-    Arr.map((document) => countOf(tokensOf(document))),
+    Arr.map((document) => countsOf(tokensOf(document))),
   );
-  const frequency = countOf(pipe(counted, Arr.flatMap(Rec.keys)));
+  const frequency = countsOf(pipe(counted, Arr.flatMap(Rec.keys)));
   const idf = pipe(
     frequency,
     Rec.map((count) => Math.log(ONE + documents.length / count)),
@@ -113,7 +109,7 @@ const cosine = (left: Weights, right: Weights): number =>
   );
 
 export const scoresOf = (index: Index, query: string): readonly number[] => {
-  const queryVector = weightOf(countOf(tokensOf(query)), index.idf);
+  const queryVector = weightOf(countsOf(tokensOf(query)), index.idf);
   return pipe(
     index.vectors,
     Arr.map((vector) => cosine(queryVector, vector)),

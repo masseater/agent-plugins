@@ -26588,6 +26588,7 @@ function parseFragment(fragmentContext, html, options) {
 	parser.tokenizer.write(html, true);
 	return parser.getFragment();
 }
+const countsOf = (words) => pipe(groupBy(words, (word) => word), map$4((group) => group.length));
 const STOPWORDS = new Set([
 	"a",
 	"an",
@@ -26658,7 +26659,6 @@ const HALF = .5;
 const NONE$3 = 0;
 const HEAD_WEIGHT = 2;
 const BODY_WEIGHT = 1;
-const countsOf = (tokens) => pipe(groupBy(tokens, (token) => token), map$4((group) => group.length));
 const fieldOf = (text) => {
 	const tokens = tokenize(text);
 	return {

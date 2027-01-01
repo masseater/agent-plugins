@@ -8,6 +8,8 @@ import {
   pipe,
 } from "effect";
 
+import { countsOf } from "#/counts/index.ts";
+
 import { tokenize } from "./tokenize.ts";
 
 /** @hime5 cogload.related-skills.lib.bm25.k1 */
@@ -37,12 +39,6 @@ interface FieldIndex {
   readonly averageLength: number;
   readonly frequency: Readonly<Record<string, number>>;
 }
-
-const countsOf = (tokens: readonly string[]): Readonly<Record<string, number>> =>
-  pipe(
-    Arr.groupBy(tokens, (token) => token),
-    Rec.map((group) => group.length),
-  );
 
 const fieldOf = (text: string): Field => {
   const tokens = tokenize(text);
