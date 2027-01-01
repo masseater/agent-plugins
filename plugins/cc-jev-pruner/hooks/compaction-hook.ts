@@ -9,7 +9,7 @@ import { askerOf } from "./jev.js";
 import type { Options } from "./options.js";
 import { makeRequestCount } from "./request-count.js";
 import { backendOf } from "./session-backend.js";
-import { Cause, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
+import { Cause, Effect, Option, Predicate, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-hook.hook */
 const HOOK = "compaction";
@@ -36,10 +36,10 @@ export const compactSession = Effect.fn(function* compactSession(
   const backend = yield* backendOf(options, HOOK);
   const tally = yield* makeRequestCount;
   const outcome = yield* Effect.gen(function* compacted() {
-    if (Str.isEmpty(backend.apiKey)) {
-      return yield* Effect.fail("no OpenRouter API key is configured");
+    if (Option.isNone(backend)) {
+      return yield* Effect.fail("no Cloudflare account ID or API token is configured");
     }
-    const result = yield* compact(messages, askerOf(backend, tally), config.compact);
+    const result = yield* compact(messages, askerOf(backend.value, tally), config.compact);
     yield* logDecisions(result);
     return yield* outcomeOf({ messages, config, result });
   }).pipe(Effect.catchCause((cause) => fallbackFor(cause)));

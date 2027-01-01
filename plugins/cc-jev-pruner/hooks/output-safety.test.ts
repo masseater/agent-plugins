@@ -37,7 +37,7 @@ const WIDE_CHARS = 1700;
 /** @hime5 cc-jev-pruner.hooks-output-safety-test.tiny-chunk-chars */
 const TINY_CHUNK_CHARS = 10;
 /** @hime5 cc-jev-pruner.hooks-output-safety-test.wide-state-tokens */
-const WIDE_STATE_TOKENS = 30_000;
+const WIDE_STATE_TOKENS = 22_000;
 /** @hime5 cc-jev-pruner.hooks-output-safety-test.max-chunks */
 const MAX_CHUNKS = 200;
 /** @hime5 cc-jev-pruner.hooks-output-safety-test.short-chars */

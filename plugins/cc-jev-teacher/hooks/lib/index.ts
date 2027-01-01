@@ -13,6 +13,7 @@ export {
 export type { StopUse } from "./hook.ts";
 export { THRESHOLD, checkOf, failedOf, systemOne } from "./jev.ts";
 export type { Checks } from "./jev.ts";
+export { noul } from "./questions.ts";
 export { hitOf, pendingOf, reportChecks, reportQuestions } from "./report-checks.ts";
 export { reportOf } from "./report.ts";
 export { repositoryOf } from "./repository.ts";

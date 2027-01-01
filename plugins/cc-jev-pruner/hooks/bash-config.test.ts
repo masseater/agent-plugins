@@ -19,7 +19,7 @@ const THRESHOLD = 0.5;
 /** @hime5 cc-jev-pruner.hooks-bash-config-test.high-threshold */
 const HIGH_THRESHOLD = 0.8;
 /** @hime5 cc-jev-pruner.hooks-bash-config-test.state-tokens */
-const STATE_TOKENS = 25_000;
+const STATE_TOKENS = 20_000;
 /** @hime5 cc-jev-pruner.hooks-bash-config-test.small-state-tokens */
 const SMALL_STATE_TOKENS = 5000;
 /** @hime5 cc-jev-pruner.hooks-bash-config-test.persisted-chars */
@@ -70,7 +70,7 @@ test("credential-like commands and output are detected", () => {
   ]).toEqual([true, true, false]);
 });
 
-test("the Jev body goes to OpenRouter without allowing training", () =>
+test("the Jev body names the model and carries the questions", () =>
   runPlain(
     Effect.gen(function* posted() {
       const run = yield* hooked();
@@ -81,8 +81,7 @@ test("the Jev body goes to OpenRouter without allowing training", () =>
       );
 
       expect(first).toMatchObject({
-        provider: { data_collection: "deny" },
-        model: "typesafe/jev-1.13",
+        model: "clef-flash",
         questions: {},
       });
     }),

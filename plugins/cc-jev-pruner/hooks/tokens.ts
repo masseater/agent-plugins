@@ -3,6 +3,8 @@ import { Option, String as Str } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-tokens.digits-per-token */
 const DIGITS_PER_TOKEN = 2;
+/** @hime5 cc-jev-pruner.hooks-tokens.chars-per-token */
+const CHARS_PER_TOKEN = 4;
 /** @hime5 cc-jev-pruner.hooks-tokens.none */
 const NONE = 0;
 /** @hime5 cc-jev-pruner.hooks-tokens.digit */
@@ -12,4 +14,7 @@ const digitsIn = (text: string): number =>
   Option.match(Str.match(DIGIT)(text), { onNone: () => NONE, onSome: (found) => found.length });
 
 export const estimateStateTokens = (text: string): number =>
-  estimateTokens(text) + digitsIn(text) / DIGITS_PER_TOKEN;
+  Math.max(
+    estimateTokens(text) + digitsIn(text) / DIGITS_PER_TOKEN,
+    Str.length(text) / CHARS_PER_TOKEN,
+  );

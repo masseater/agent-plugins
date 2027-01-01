@@ -29,5 +29,7 @@ export const backendOf = Effect.fn(function* backendOf(
   const env = envFrom((name) => Option.getOrElse(Option.fromUndefinedOr(read.get(name)), () => ""));
   const root = yield* Effect.promise(() => engine.sessionRoot());
   const sessionId = yield* Effect.promise(() => engine.sessionId());
-  return backendFrom(options, env, { project: projectOf(root), hook, sessionId });
+  return Option.fromUndefinedOr(
+    backendFrom(options, env, { project: projectOf(root), hook, sessionId }),
+  );
 });

@@ -1,10 +1,10 @@
-import { noul } from "@typesafe-ai/sdk";
-import type { NoulQuestion } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
 import type { JevState } from "./backend.ts";
 import { noulsOf, questionsOf, yesKeysOf } from "./jev.ts";
 import type { Checks, Jev, Noul } from "./jev.ts";
+import { instructionsText, noul } from "./questions.ts";
+import type { NoulQuestion, NoulQuestions } from "./questions.ts";
 
 /** @hime5 cc-jev-teacher.hooks-lib-document-lines.review */
 export interface Review {
@@ -38,12 +38,9 @@ const linesIn = (document: string): readonly Line[] =>
     Arr.filter((line) => Str.isNonEmpty(Str.trim(line.text))),
   );
 
-const questionOf = (instructions: NoulQuestion, line: Line): NoulQuestion =>
+const questionOf = (question: NoulQuestion, line: Line): NoulQuestion =>
   noul({
-    question: pipe(
-      Option.fromUndefinedOr(instructions.instructions),
-      Option.getOrElse(() => ""),
-    ),
+    question: instructionsText(question),
     line: line.number,
     text: line.text,
     ask: ASK,
@@ -53,7 +50,7 @@ const lineQuestions = (
   checks: Checks,
   failed: readonly string[],
   lines: readonly Line[],
-): Readonly<Record<string, NoulQuestion>> =>
+): NoulQuestions =>
   pipe(
     failed,
     Arr.flatMap((key) =>

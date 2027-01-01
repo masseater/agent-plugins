@@ -1,7 +1,7 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { ConfigProvider, Effect } from "effect";
-import type { Layer } from "effect";
+import { ConfigProvider, Effect, Layer } from "effect";
+import { FetchHttpClient } from "effect/http";
 
 import { preToolTeacher, stopTeacher, withTranscript } from "./hook.ts";
 
@@ -36,9 +36,11 @@ const denied = pre.run({
 const continued = stop.run({ ...INPUT, hook_event_name: "Stop", stop_hook_active: false });
 
 const withKey = (key: string): Layer.Layer<never> =>
-  ConfigProvider.layer(ConfigProvider.fromUnknown({ OPENROUTER_API_KEY: key }));
+  ConfigProvider.layer(
+    ConfigProvider.fromUnknown({ CLOUDFLARE_ACCOUNT_ID: "account", CLOUDFLARE_API_TOKEN: key }),
+  );
 
-layer(nodeServices)("a teacher", (it) => {
+layer(Layer.merge(nodeServices, FetchHttpClient.layer))("a teacher", (it) => {
   it.effect("denies the tool call with what the judge found", () =>
     Effect.gen(function* denies() {
       const answer = yield* denied;
@@ -60,7 +62,7 @@ layer(nodeServices)("a teacher", (it) => {
     }).pipe(Effect.provide([withKey("key")])),
   );
 
-  it.effect("says nothing without an API key", () =>
+  it.effect("says nothing without an API token", () =>
     Effect.gen(function* silent() {
       const answer = yield* continued;
 

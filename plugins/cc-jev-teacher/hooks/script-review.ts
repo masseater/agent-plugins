@@ -1,9 +1,9 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { baseName, hasExtension, toPosix } from "@r_masseater/quinvaro";
-import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import {
+  noul,
   existing,
   sectionsOf,
   postToolTeacher,

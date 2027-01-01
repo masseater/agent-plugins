@@ -94,7 +94,7 @@ const answerText = (score: (id: string) => number, body: string): string => {
     questionIds(body),
     Arr.map((id) => [id, { type: "noul", noul: score(id) }] as const),
   );
-  return jsonText({ answers: Rec.fromEntries(entries) });
+  return jsonText({ result: { answers: Rec.fromEntries(entries) } });
 };
 
 export const answering =
@@ -191,8 +191,8 @@ const originalOf = (setup: Setup): ToolCallResult =>
 export const hooked = (setup: Setup = {}): Effect.Effect<Run> => {
   const record = recorded();
   const options = {
-    openrouter_api_key: "mock-key",
-    openrouter_model: "typesafe/jev-1.13",
+    cloudflare_account_id: "account",
+    cloudflare_api_token: "mock-token",
     ...setup.options,
   };
   const original = originalOf(setup);

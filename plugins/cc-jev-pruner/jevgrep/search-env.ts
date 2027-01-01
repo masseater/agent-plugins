@@ -1,6 +1,6 @@
 import { Array as Arr, Config, Effect, Option, Path, String as Str, pipe } from "effect";
 
-import { backendFrom, envFrom } from "#hooks/index.ts";
+import { ENV_NAMES, MISSING_CREDENTIALS, backendFrom, envFrom } from "#hooks/index.ts";
 import { makeReader } from "#jevgrep/filesystem.ts";
 import { inventory } from "#jevgrep/inventory.ts";
 import { renderInventory } from "#jevgrep/render-inventory.ts";
@@ -9,9 +9,6 @@ import type { FilesystemPolicy } from "#jevgrep/types.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-search-env.hook */
 export const HOOK = "jevgrep";
-/** @hime5 cc-jev-pruner.jevgrep-search-env.no-key */
-const NO_KEY =
-  "No OpenRouter API key. Set the plugin's openrouter_api_key option or OPENROUTER_API_KEY.";
 /** @hime5 cc-jev-pruner.jevgrep-search-env.root-invalid */
 export const ROOT_INVALID = "The root must be an existing directory.";
 
@@ -55,34 +52,24 @@ export const readerFor = Effect.fn(function* readerFor(
   return yield* makeReader(target, policy, []).pipe(Effect.mapError(() => ROOT_INVALID));
 });
 
-/** @hime5 cc-jev-pruner.jevgrep-search-env.names */
-const NAMES = [
-  "OPENROUTER_API_KEY",
-  "OPENROUTER_MODEL",
-  "CC_JEV_TEACHER_ALLOW_TRAINING",
-  "GITHUB_ACTIONS",
-  "CLAUDE_CODE_REMOTE",
-  "CLAUDE_PLUGIN_OPTION_OPENROUTER_API_KEY",
-  "CLAUDE_PLUGIN_OPTION_OPENROUTER_MODEL",
-] as const;
-
 export const backendFor = Effect.fn(function* backendFor(project: string) {
-  const values = yield* Effect.forEach(NAMES, variable, { concurrency: 1 });
-  const read = (name: string): string =>
-    pipe(
-      Arr.findFirstIndex(NAMES, (known) => known === name),
-      Option.flatMap((index) => Arr.get(values, index)),
-      Option.getOrElse(() => ""),
-    );
-  const options = {
-    openrouter_api_key: read("CLAUDE_PLUGIN_OPTION_OPENROUTER_API_KEY"),
-    openrouter_model: read("CLAUDE_PLUGIN_OPTION_OPENROUTER_MODEL"),
-  };
-  const jev = backendFrom(options, envFrom(read), { project, hook: HOOK, sessionId: "" });
-  if (Str.isEmpty(jev.apiKey)) {
-    return yield* Effect.fail(NO_KEY);
-  }
-  return jev;
+  const options = yield* Effect.all(
+    {
+      cloudflare_account_id: variable("CLAUDE_PLUGIN_OPTION_CLOUDFLARE_ACCOUNT_ID"),
+      cloudflare_api_token: variable("CLAUDE_PLUGIN_OPTION_CLOUDFLARE_API_TOKEN"),
+      cloudflare_ai_gateway: variable("CLAUDE_PLUGIN_OPTION_CLOUDFLARE_AI_GATEWAY"),
+    },
+    { concurrency: 1 },
+  );
+  const found = yield* Effect.forEach(ENV_NAMES, variable, { concurrency: 1 });
+  const values = new Map<string, string>(Arr.zip(ENV_NAMES, found));
+  const env = envFrom((name) =>
+    Option.getOrElse(Option.fromUndefinedOr(values.get(name)), () => ""),
+  );
+  const backend = Option.fromUndefinedOr(
+    backendFrom(options, env, { project, hook: HOOK, sessionId: "" }),
+  );
+  return yield* Effect.fromOption(backend).pipe(Effect.mapError(() => MISSING_CREDENTIALS));
 });
 
 /** @hime5 cc-jev-pruner.jevgrep-search-env.files-args */

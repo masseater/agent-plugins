@@ -51,9 +51,9 @@ const UNSURE = 0.11;
 /** @hime5 cc-jev-pruner.hooks-output-feasibility-test.noise */
 const NOISE = 0.01;
 /** @hime5 cc-jev-pruner.hooks-output-feasibility-test.few-requests */
-const FEW_REQUESTS = 5;
+const FEW_REQUESTS = 6;
 /** @hime5 cc-jev-pruner.hooks-output-feasibility-test.most-calls */
-const MOST_CALLS = 6;
+const MOST_CALLS = 7;
 /** @hime5 cc-jev-pruner.hooks-output-feasibility-test.failure-at */
 const FAILURE_AT = 300;
 /** @hime5 cc-jev-pruner.hooks-output-feasibility-test.exit-at */

@@ -64,7 +64,7 @@ export const fakeJev =
 
 /** @hime5 cc-jev-pruner.hooks-compaction-test-kit.fit */
 export const FIT = {
-  maxStateTokens: 25_000,
+  maxStateTokens: 20_000,
   preserveRecentMessages: 0,
   goal: "fix the test",
 };

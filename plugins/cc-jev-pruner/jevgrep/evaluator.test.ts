@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Option, Ref, Schema } from "effect";
 import { Digest } from "effect/crypto";
 import { TestClock } from "effect/testing";
 
-import { backendFrom, jsonText } from "#hooks/index.ts";
+import { jsonText } from "#hooks/index.ts";
 import type { JevBackend } from "#hooks/index.ts";
 
 import type { Cache } from "./cache.ts";
@@ -34,17 +34,12 @@ const LIMIT = 100;
 const NEXT = 1;
 const decodeBody = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 
-const BACKEND: JevBackend = backendFrom(
-  { openrouter_api_key: "secret-key" },
-  {
-    OPENROUTER_API_KEY: "",
-    OPENROUTER_MODEL: "",
-    CC_JEV_TEACHER_ALLOW_TRAINING: "",
-    GITHUB_ACTIONS: "",
-    CLAUDE_CODE_REMOTE: "",
-  },
-  { project: "app", hook: "jevgrep", sessionId: "" },
-);
+const BACKEND: JevBackend = {
+  url: "https://api.cloudflare.com/client/v4/accounts/account/ai/run/@cf/cloudflare/clef-flash",
+  token: "secret-token",
+  model: "clef-flash",
+  headers: { "cf-aig-gateway-id": "default", "cf-aig-metadata": "{}" },
+};
 
 const reply = (status: number, body: unknown): HttpReply => ({
   status,
@@ -113,21 +108,20 @@ const evaluatorWith = Effect.fn(function* evaluatorWith(replies: readonly HttpRe
 });
 
 layer(Digest.layerWebCrypto)("makeEvaluator", (it) => {
-  it.effect("asks System One on OpenRouter a noul question and returns its probability", () =>
+  it.effect("asks Clef Flash through the gateway a noul question and returns its probability", () =>
     Effect.gen(function* asks() {
       const { fake, evaluator } = yield* evaluatorWith([
-        reply(OK, { answers: { useful: { type: "noul", noul: 0.8 } } }),
+        reply(OK, { result: { answers: { useful: { type: "noul", noul: 0.8 } } } }),
       ]);
       const answers = yield* evaluator.evaluate(REQUEST, false);
       const sent = yield* Ref.get(fake.sent);
 
       expect(answers).toStrictEqual({ useful: 0.8 });
       expect(Option.getOrNull(Arr.head(sent))).toMatchObject({
-        url: "https://openrouter.ai/api/v1/systemone",
+        url: "https://api.cloudflare.com/client/v4/accounts/account/ai/run/@cf/cloudflare/clef-flash",
         body: {
-          model: "respan/span-01-lite",
-          provider: { data_collection: "deny" },
-          user: "local:app:jevgrep",
+          model: "clef-flash",
+          state: { query: "events" },
           questions: { useful: { type: "noul", instructions: "Is the source useful?" } },
         },
       });
@@ -138,7 +132,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator", (it) => {
     Effect.gen(function* retries() {
       const { evaluator } = yield* evaluatorWith([
         reply(BUSY, { error: "busy" }),
-        reply(OK, { answers: { useful: { type: "noul", noul: 0.3 } } }),
+        reply(OK, { result: { answers: { useful: { type: "noul", noul: 0.3 } } } }),
       ]);
       const answers = yield* evaluator.evaluate(REQUEST, false);
       const requests = yield* evaluator.requests;
@@ -152,7 +146,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator failures", (it) => {
   it.effect("fails as authentication on 401 and keeps the key out of the message", () =>
     Effect.gen(function* unauthorized() {
       const { evaluator } = yield* evaluatorWith([
-        reply(UNAUTHORIZED, { error: { message: "bad key secret-key" } }),
+        reply(UNAUTHORIZED, { error: { message: "bad key secret-token" } }),
       ]);
       const failure = yield* Effect.flip(evaluator.evaluate(REQUEST, false));
 
@@ -166,8 +160,8 @@ layer(Digest.layerWebCrypto)("makeEvaluator failures", (it) => {
   it.effect("never turns an answer without a probability into a score", () =>
     Effect.gen(function* invalid() {
       const { evaluator } = yield* evaluatorWith([
-        reply(OK, { answers: {} }),
-        reply(OK, { answers: { useful: { type: "noul", noul: TWICE } } }),
+        reply(OK, { result: { answers: {} } }),
+        reply(OK, { result: { answers: { useful: { type: "noul", noul: TWICE } } } }),
       ]);
       const failure = yield* Effect.flip(evaluator.evaluate(REQUEST, false));
 
@@ -178,7 +172,7 @@ layer(Digest.layerWebCrypto)("makeEvaluator failures", (it) => {
   it.effect("answers a repeated request from the cache", () =>
     Effect.gen(function* cached() {
       const { evaluator } = yield* evaluatorWith([
-        reply(OK, { answers: { useful: { type: "noul", noul: 0.6 } } }),
+        reply(OK, { result: { answers: { useful: { type: "noul", noul: 0.6 } } } }),
       ]);
       yield* evaluator.evaluate(REQUEST, false);
       const again = yield* evaluator.evaluate(REQUEST, false);

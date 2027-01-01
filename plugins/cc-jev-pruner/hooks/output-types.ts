@@ -31,7 +31,7 @@ export const DEFAULT_TRIM_OPTIONS: TrimOptions = {
   chunkLines: 20,
   chunkChars: 0,
   keepThreshold: 0.5,
-  maxStateTokens: 25_000,
+  maxStateTokens: 20_000,
   maxChars: 0,
   maxScoringRequests: 40,
   compactMarkers: false,

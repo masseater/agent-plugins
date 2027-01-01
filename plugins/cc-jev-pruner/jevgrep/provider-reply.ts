@@ -19,7 +19,7 @@ const SECOND_MS = 1000;
 /** @hime5 cc-jev-pruner.jevgrep-provider-reply.max-message */
 const MAX_MESSAGE = 500;
 
-/** @hime5 cc-jev-pruner.jevgrep-provider-reply.answers */
+/** @hime5 cc-jev-pruner.jevgrep-provider-reply.result.answers */
 export type Answers = Readonly<Record<string, number>>;
 
 const probability = (value: unknown): Option.Option<number> =>
@@ -32,7 +32,9 @@ const probability = (value: unknown): Option.Option<number> =>
 /** @hime5 cc-jev-pruner.jevgrep-provider-reply.answer */
 const Answer = Schema.Struct({ noul: Schema.optional(Schema.Unknown) });
 /** @hime5 cc-jev-pruner.jevgrep-provider-reply.reply */
-const Reply = Schema.Struct({ answers: Schema.Record(Schema.String, Answer) });
+const Reply = Schema.Struct({
+  result: Schema.Struct({ answers: Schema.Record(Schema.String, Answer) }),
+});
 const decodeReply = Schema.decodeUnknownOption(Schema.fromJsonString(Reply));
 
 const answerEntry = (
@@ -51,7 +53,7 @@ export const answersIn = (text: string, ids: readonly string[]): Option.Option<A
     Option.flatMap((reply) =>
       pipe(
         ids,
-        Arr.map((id) => answerEntry(reply.answers, id)),
+        Arr.map((id) => answerEntry(reply.result.answers, id)),
         Option.all,
       ),
     ),
@@ -87,7 +89,7 @@ export const retryAfterMs = (raw: Option.Option<string>, now: number): number =>
 const ErrorBody = Schema.Struct({
   message: Schema.optional(Schema.Unknown),
   error: Schema.optional(Schema.Unknown),
-  detail: Schema.optional(Schema.Unknown),
+  errors: Schema.Unknown.pipe(Schema.Array, Schema.optional),
 });
 const decodeErrorBody = Schema.decodeUnknownOption(ErrorBody);
 const decodeErrorText = Schema.decodeUnknownOption(Schema.fromJsonString(ErrorBody));
@@ -101,6 +103,9 @@ const nestedMessage = (value: unknown): Option.Option<string> =>
     Option.flatMap((body) => textOf(body.message)),
   );
 
+const firstError = (errors: readonly unknown[] | undefined): Option.Option<string> =>
+  pipe(Option.fromUndefinedOr(errors), Option.flatMap(Arr.head), Option.flatMap(nestedMessage));
+
 const messageOf = (text: string): Option.Option<string> =>
   pipe(
     decodeErrorText(text),
@@ -109,7 +114,7 @@ const messageOf = (text: string): Option.Option<string> =>
         textOf(body.message),
         Option.orElse(() => textOf(body.error)),
         Option.orElse(() => nestedMessage(body.error)),
-        Option.orElse(() => textOf(body.detail)),
+        Option.orElse(() => firstError(body.errors)),
       ),
     ),
   );
@@ -117,16 +122,16 @@ const messageOf = (text: string): Option.Option<string> =>
 const cleaned = (message: string): string =>
   pipe(message, Str.replaceAll(/[\p{Cc}\p{Cf}]+/gu, " "), Str.trim);
 
-export const providerMessage = (text: string, apiKey: string): Option.Option<string> =>
+export const providerMessage = (text: string, token: string): Option.Option<string> =>
   pipe(
     messageOf(text),
     Option.map(cleaned),
     Option.map((safe) =>
-      choose(Str.isNonEmpty(apiKey), Str.replaceAll(apiKey, "[redacted]")(safe), safe),
+      choose(Str.isNonEmpty(token), Str.replaceAll(token, "[redacted]")(safe), safe),
     ),
     Option.filter(
       (redacted) =>
-        Str.isEmpty(apiKey) || !Str.includes(apiKey)(Str.replaceAll(/\s/gu, "")(redacted)),
+        Str.isEmpty(token) || !Str.includes(token)(Str.replaceAll(/\s/gu, "")(redacted)),
     ),
     Option.map((redacted) => Str.slice(NONE, MAX_MESSAGE)(redacted)),
     Option.filter(Str.isNonEmpty),

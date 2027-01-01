@@ -80,6 +80,9 @@ const engineFor = (
 /** @hime5 cc-jev-pruner.hooks-compaction-hook-test.config */
 const config = resolveHookConfig({ preserveRecentMessages: ONE });
 
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.credentials */
+const CREDENTIALS = { cloudflare_account_id: "account", cloudflare_api_token: "token" };
+
 const modelOf = (body: string): unknown =>
   pipe(
     jsonParsed(body),
@@ -103,9 +106,7 @@ test("a session compacts over the engine fetch and keeps the untouched handles",
   const running = engineFor(session, answering(secondKept));
   return Effect.runPromise(
     Effect.gen(function* compacted() {
-      const outcome = yield* running(
-        compactSession(TRANSCRIPT, config, { openrouter_api_key: "k" }),
-      );
+      const outcome = yield* running(compactSession(TRANSCRIPT, config, CREDENTIALS));
       const bodies = MutableRef.get(session.bodies);
       const first = Option.getOrElse(Arr.head(bodies), () => "");
 
@@ -117,7 +118,7 @@ test("a session compacts over the engine fetch and keeps the untouched handles",
         session.logs.pipe(MutableRef.get, Arr.contains(DECIDED)),
       ]).toEqual([
         ONE,
-        "respan/span-01-lite",
+        "clef-flash",
         "compacted",
         ["h-0", "h-tool-2", "r-tool-2", "h-5", "h-6"],
         true,
@@ -132,7 +133,7 @@ test("a missing key and a failed request fall back to the built-in summary", () 
   return Effect.runPromise(
     Effect.gen(function* fallback() {
       const noKey = yield* unkeyed(compactSession(TRANSCRIPT, config, {}));
-      const failed = yield* broken(compactSession(TRANSCRIPT, config, { openrouter_api_key: "k" }));
+      const failed = yield* broken(compactSession(TRANSCRIPT, config, CREDENTIALS));
 
       expect([noKey, failed]).toEqual([{ kind: "fallback" }, { kind: "fallback" }]);
     }),

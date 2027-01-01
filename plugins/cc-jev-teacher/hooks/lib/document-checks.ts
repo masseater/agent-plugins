@@ -1,9 +1,9 @@
-import { noul } from "@typesafe-ai/sdk";
 import { Option } from "effect";
 
 import { aiJapanese } from "./japanese.ts";
 import { checkOf } from "./jev.ts";
 import type { Checks } from "./jev.ts";
+import { noul } from "./questions.ts";
 
 export const proseChecks: Checks = {
   aiJapanese,

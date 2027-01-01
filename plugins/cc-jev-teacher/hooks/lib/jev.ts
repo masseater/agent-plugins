@@ -1,5 +1,3 @@
-import { TypeSafeClient } from "@typesafe-ai/sdk";
-import type { NoulQuestion, Questions, SystemOneResult } from "@typesafe-ai/sdk";
 import {
   Array as Arr,
   Config,
@@ -11,9 +9,11 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 
-import { configBackend, stateFor } from "./backend.ts";
+import { configBackend } from "./backend.ts";
 import type { JevBackend, JevState } from "./backend.ts";
+import type { NoulQuestion, NoulQuestions } from "./questions.ts";
 
 /** @hime5 cc-jev-teacher.hooks-lib-jev.threshold */
 export const THRESHOLD = 0.7;
@@ -47,12 +47,21 @@ export class JevFailed extends taggedError<JevFailed, { readonly brand: unique s
   { reason: Schema.String },
 ) {}
 
-/** @hime5 cc-jev-teacher.hooks-lib-jev.timeout-milliseconds */
-const TIMEOUT_MILLISECONDS = 50_000;
+/** @hime5 cc-jev-teacher.hooks-lib-jev.timeout */
+const TIMEOUT = "50 seconds";
 /** @hime5 cc-jev-teacher.hooks-lib-jev.max-retries */
 const MAX_RETRIES = 1;
+/** @hime5 cc-jev-teacher.hooks-lib-jev.max-questions */
+const MAX_QUESTIONS = 64;
 /** @hime5 cc-jev-teacher.hooks-lib-jev.no-answer */
 const NO_ANSWER = 0;
+
+/** @hime5 cc-jev-teacher.hooks-lib-jev.answer */
+const Answer = Schema.Struct({ noul: Schema.Finite });
+/** @hime5 cc-jev-teacher.hooks-lib-jev.answers */
+const Answers = Schema.Record(Schema.String, Answer);
+/** @hime5 cc-jev-teacher.hooks-lib-jev.reply */
+const Reply = Schema.Struct({ result: Schema.Struct({ answers: Answers }) });
 
 const projectOf = Effect.fn(function* projectOf() {
   const path = yield* Path.Path;
@@ -68,53 +77,76 @@ const projectOf = Effect.fn(function* projectOf() {
 export const jevOf = Effect.fn(function* jevOf(hook: string, sessionId: string) {
   const project = yield* projectOf();
   const backend = yield* configBackend({ project, hook, sessionId });
-  return { hook, backend } satisfies Jev;
+  return pipe(
+    backend,
+    Option.map((found): Jev => ({ hook, backend: found })),
+  );
+});
+
+const askedPart = Effect.fn(function* askedPart(
+  { backend }: Jev,
+  state: JevState,
+  questions: NoulQuestions,
+) {
+  const client = (yield* HttpClient.HttpClient).pipe(
+    HttpClient.filterStatusOk,
+    HttpClient.retryTransient({ times: MAX_RETRIES }),
+  );
+  const request = HttpClientRequest.post(backend.url).pipe(
+    HttpClientRequest.bearerToken(backend.token),
+    HttpClientRequest.setHeaders(backend.headers),
+    HttpClientRequest.bodyJsonUnsafe({ model: backend.model, state, questions }),
+  );
+  const response = yield* client.execute(request);
+  const { result } = yield* HttpClientResponse.schemaBodyJson(Reply)(response);
+  return Rec.toEntries(result.answers);
 });
 
 /** @internal */
-export const hasApiKey = (hook: string): Effect.Effect<boolean, Config.ConfigError, Path.Path> =>
-  Effect.map(jevOf(hook, ""), (jev) => Str.isNonEmpty(jev.backend.apiKey));
-
-/** @internal */
-export const systemOne = <const Asked extends Questions>(
+export const askNouls = Effect.fn(function* askNouls<Key extends string>(
   jev: Jev,
   state: JevState,
-  questions: Asked,
-): Effect.Effect<SystemOneResult<Asked>, JevFailed, Path.Path> =>
-  Effect.gen(function* asked() {
-    const { apiKey, baseURL, model, extra, headers } = jev.backend;
-    const body = { ...extra, state: stateFor(jev.backend, state), questions };
-    const client = new TypeSafeClient({
-      apiKey,
-      baseURL,
-      defaultModel: model,
-      defaultHeaders: { ...headers },
-      timeout: TIMEOUT_MILLISECONDS,
-      retry: { maxRetries: MAX_RETRIES },
-    });
-    return yield* Effect.tryPromise({
-      try: () => client.systemOne(body),
-      catch: (failure) => JevFailed.make({ reason: String(failure) }),
-    });
-  });
+  questions: NoulQuestions<Key>,
+) {
+  const parts = yield* Effect.forEach(
+    Arr.chunksOf(Rec.toEntries<string, NoulQuestion>(questions), MAX_QUESTIONS),
+    (part) => askedPart(jev, state, Rec.fromEntries(part)),
+    { concurrency: "unbounded" },
+  );
+  const answers = new Map(Arr.flatten(parts));
+  return pipe(
+    questions,
+    Rec.map((_question, key) =>
+      pipe(
+        Option.fromUndefinedOr(answers.get(key)),
+        Option.map((answer) => answer.noul),
+        Option.getOrElse(() => NO_ANSWER),
+      ),
+    ),
+  );
+});
+
+/** @internal */
+export const systemOne = <Key extends string>(
+  jev: Jev,
+  state: JevState,
+  questions: NoulQuestions<Key>,
+): Effect.Effect<Readonly<Record<Key, number>>, JevFailed, HttpClient.HttpClient> =>
+  askNouls(jev, state, questions).pipe(
+    Effect.timeout(TIMEOUT),
+    Effect.mapError((failure) => JevFailed.make({ reason: String(failure) })),
+  );
 
 /** @internal */
 export const noulsOf = Effect.fn(function* noulsOf(
   jev: Jev,
   state: JevState,
-  questions: Readonly<Record<string, NoulQuestion>>,
+  questions: NoulQuestions,
 ) {
-  const { answers } = yield* systemOne(jev, state, { ...questions });
+  const nouls = yield* systemOne(jev, state, questions);
   return pipe(
-    Rec.keys(questions),
-    Arr.map((key): Noul => ({
-      key,
-      noul: pipe(
-        Rec.get(answers, key),
-        Option.map((answer) => answer.noul),
-        Option.getOrElse(() => NO_ANSWER),
-      ),
-    })),
+    Rec.toEntries(nouls),
+    Arr.map(([key, noul]): Noul => ({ key, noul })),
   );
 });
 
@@ -122,7 +154,7 @@ export const noulsOf = Effect.fn(function* noulsOf(
 export const yesKeysOf = Effect.fn(function* yesKeysOf(
   jev: Jev,
   state: JevState,
-  questions: Readonly<Record<string, NoulQuestion>>,
+  questions: NoulQuestions,
 ) {
   const nouls = yield* noulsOf(jev, state, questions);
   return pipe(
@@ -132,7 +164,7 @@ export const yesKeysOf = Effect.fn(function* yesKeysOf(
   );
 });
 
-export const questionsOf = (checks: Checks): Readonly<Record<string, NoulQuestion>> =>
+export const questionsOf = (checks: Checks): NoulQuestions =>
   pipe(
     checks,
     Rec.map((check) => check.question),

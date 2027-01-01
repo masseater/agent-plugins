@@ -66,7 +66,7 @@ const ATTEMPTS = 3;
 /** @hime5 cc-jev-pruner.hooks-output-trim-test.sequence */
 const SEQUENCE = 20_000;
 /** @hime5 cc-jev-pruner.hooks-output-trim-test.default-state-tokens */
-const DEFAULT_STATE_TOKENS = 25_000;
+const DEFAULT_STATE_TOKENS = 20_000;
 /** @hime5 cc-jev-pruner.hooks-output-trim-test.small-state-tokens */
 const SMALL_STATE_TOKENS = 5000;
 /** @hime5 cc-jev-pruner.hooks-output-trim-test.full-output */

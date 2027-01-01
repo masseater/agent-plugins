@@ -40,7 +40,7 @@ const KEEP_CHUNKS = 0.9;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.drop-groups */
 const DROP_GROUPS = 0.1;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.state-tokens */
-const STATE_TOKENS = 25_000;
+const STATE_TOKENS = 20_000;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.small-budget */
 const SMALL_BUDGET = 8000;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.large-budget */
@@ -48,7 +48,7 @@ const LARGE_BUDGET = 20_000;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.small-state */
 const SMALL_STATE = 4000;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.request-tokens */
-const REQUEST_TOKENS = 30_000;
+const REQUEST_TOKENS = 24_000;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.few-lines */
 const FEW_LINES = 10;
 /** @hime5 cc-jev-pruner.hooks-output-categories-test.many-requests */

@@ -1,8 +1,8 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
-import { noul } from "@typesafe-ai/sdk";
 import { Effect, Option, String as Str, pipe } from "effect";
 
 import {
+  noul,
   existing,
   readText,
   preToolTeacher,
@@ -95,8 +95,8 @@ export const configRelax = preToolTeacher(
       }
       const [path, pair] = change.value;
       const state = yield* stateOf(input.transcript_path, path, pair);
-      const { answers } = yield* systemOne(jev, state, questions);
-      if (answers.relax.noul < THRESHOLD || answers.asked.noul >= THRESHOLD) {
+      const nouls = yield* systemOne(jev, state, questions);
+      if (nouls.relax < THRESHOLD || nouls.asked >= THRESHOLD) {
         return Option.none<string>();
       }
       return Option.some(
