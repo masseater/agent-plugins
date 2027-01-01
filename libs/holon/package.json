@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/holon",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Passes requests between AI agents of any service on your own Cloudflare account: an agent sends work to a role over MCP, another one takes it, and the result, the questions and a change of holder all stay on record.",
   "keywords": [
     "agent",
