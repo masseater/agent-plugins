@@ -37,7 +37,7 @@ https://github.com/masseater/agent-plugins/blob/main/plugins/cpe-claude-project-
    | `<持ち主>/<名前>`         | `cpe-storage`                 |
    | `masseater/agent-plugins` | `cpe-claude-project-expander` |
 
-3. プロジェクトで使うクラウド環境の「Network access」を確かめる。最初の設定の「Limited」なら、「Allowed domains」に `npm.flatt.tech` を足す。プラグインが使うパッケージをここから取る。「Full」なら何もしなくてよい。
+3. プロジェクトで使うクラウド環境の「Network access」を確かめる。最初の設定の「Limited」なら、「Allow package managers」のチェックを残したまま、「Allowed domains」に `npm.flatt.tech` を足す。パッケージの一部は npm の公式レジストリから届くので、チェックを外すとフックが動かない。「Full」なら何もしなくてよい。
 
 ### 3. プロジェクトで話しかける
 
