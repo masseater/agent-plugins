@@ -30,7 +30,7 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 起きたこと | 公開パッケージに export を足し、同じ PR で別パッケージから使うと compat の検査が落ちた。 |
 | 原因       | 使う側は公開済みの版と組み合わせて検査される。                                           |
 | 避け方     | 公開する PR と使う側を変える PR の 2 段に分ける。                                        |
-| 根拠       | https://github.com/masseater/masseater.dev/pull/2417                                     |
+| 根拠       | <https://github.com/masseater/masseater.dev/pull/2417>                                   |
 
 ## workers-otel が依存するライブラリの Vitest に otlp() を入れると、main の verify が落ちる
 
@@ -39,7 +39,7 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 起きたこと | quinvaro の Vitest に `otlp()` を入れると test タスクが循環し、main の verify が落ちた。                  |
 | 原因       | `otlp()` は workers-otel を使うため、workers-otel が依存するライブラリ（quinvaro・node-repo）と循環する。 |
 | 避け方     | workers-otel が依存するライブラリの Vitest には `otlp()` を入れない。                                     |
-| 根拠       | https://github.com/masseater/ecosystems/pull/683                                                          |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/683>                                                        |
 
 ## クラウドセッションで `msch publish dispatch` が GraphQL の拒否で落ちる
 
@@ -57,7 +57,7 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 起きたこと | mirucord の本番で、関数ごとのスパンが 2 日間 1 本も記録されていなかった。検査もテストも通っていた。                                                                                                                                     |
 | 原因       | msch の `effect-fn-unnamed` は、スパンには関数の名前が付くという理由で、`Effect.fn` に名前を渡すことを禁じる。関数の名前を付けているのは effect へのパッチで、パッチの無い effect は、名前を渡さない `Effect.fn` のスパンを記録しない。 |
 | 避け方     | 名前を消す前に、リポジトリの `pnpm-workspace.yaml` に effect のパッチがあるかを確かめる。無ければ masseater/masseater.dev の `patches/effect.patch` を写し、スパンの名前を確かめるテストを足す。                                        |
-| 根拠       | https://github.com/masseater/mirucord/pull/1076 、https://github.com/masseater/masseater.dev/issues/2678                                                                                                                                |
+| 根拠       | <https://github.com/masseater/mirucord/pull/1076> 、<https://github.com/masseater/masseater.dev/issues/2678>                                                                                                                            |
 
 ## ディスクの空きが足りないと、`vp run verify` の検査がまとめて「Bus error」で落ちる
 
@@ -75,7 +75,7 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 起きたこと | vpa-lintframe の Rust 版と Blood 版を比べるベンチを `bench/` に置くと `structure/placement` で、`src/` に置くと `allowed-src-files` と `no-test-only-internal-modules` で verify が落ちた。                  |
 | 原因       | msch は TypeScript のモジュールを `src/` の中にだけ置かせ、`src/` の中にはテストかテストから以外も使われるモジュールしか置かせない。                                                                         |
 | 避け方     | 計測のスクリプトはリポジトリの外（claude.ai Project のプロジェクトファイルなど）に置き、計測の条件、コマンド、結果はコミットメッセージと PR に書く。リポジトリに残すのは、出力の一致を確かめるテストにする。 |
-| 根拠       | https://github.com/masseater/vpa/pull/93                                                                                                                                                                     |
+| 根拠       | <https://github.com/masseater/vpa/pull/93>                                                                                                                                                                   |
 
 ## 依存を npm から workspace へ変えても、`vp test run --since-last-run` はそれを使うテストを選ばない
 
@@ -84,7 +84,7 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 起きたこと | 8 つのパッケージの依存を npm の版から `workspace:*` へ変えたあとに流すと、`related to 0 changed files` と出て、前に落ちたテストだけが動いた。 |
 | 原因       | 変わったのが `package.json` とロックファイルだけで、テストが読み込むソースとしては数えられなかった（推測）。                                  |
 | 避け方     | 依存の向き先を変えたときは、絞り込まずに `vp test run` を流す。                                                                               |
-| 根拠       | https://github.com/masseater/plover/pull/112 の作業。                                                                                         |
+| 根拠       | <https://github.com/masseater/plover/pull/112> の作業。                                                                                       |
 
 ## 依存を workspace から npm へ変えると、手元のテストは通るのに main の verify が `@opentelemetry/sdk-node` を見つけられずに落ちる
 
@@ -93,4 +93,4 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 起きたこと | ecosystems の `workers-otel` を npm の版に替えると、手元のテストと push 前の verify は通り、main の verify だけが `Failed to import custom OpenTelemetry SDK script` で落ちた。落ちたのは `lapse()` を使う 2 つのパッケージ。                                       |
 | 原因       | `lapse()` は OTLP の送り先の環境変数があるときだけ SDK を読み込み、手元にはその変数がない。workspace の中では `workers-otel` 自身の devDependencies から SDK が見つかったが、npm の版では省略できる peer なので、使う側が入れないと見つからない。                   |
 | 避け方     | `lapse()` を使うパッケージの devDependencies に `@opentelemetry/sdk-node` と `@opentelemetry/exporter-trace-otlp-http` を入れる。依存の向き先を変えたら、`OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 vp test run` でも確かめる。受け口は動いていなくてよい。 |
-| 根拠       | https://github.com/masseater/ecosystems/pull/984                                                                                                                                                                                                                    |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/984>                                                                                                                                                                                                                  |

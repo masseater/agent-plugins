@@ -12,7 +12,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | 共通の枠のパッケージに `napi_register_module_v1` を置き、プラグイン側のパッケージを `blood build --emit cdylib` で組むと、Node.js の `process.dlopen` が `Module did not self-register` で失敗した。                                                                |
 | 原因       | Blood が cdylib から出すのは、組んだパッケージ自身の `@export` だけで、依存パッケージの `@export` は出さない。                                                                                                                                                      |
 | 避け方     | 組むパッケージの側に `@export("napi_register_module_v1")` の関数を書き、枠の関数を呼ぶだけにする。N-API の関数は C の `c_sources` から `dlsym` で引き、`extern service` で Blood へ渡す。`package.blood` の `ffi.symbols` にも `napi_register_module_v1` を入れる。 |
-| 根拠       | https://github.com/masseater/vpa/pull/91                                                                                                                                                                                                                            |
+| 根拠       | <https://github.com/masseater/vpa/pull/91>                                                                                                                                                                                                                          |
 
 ## `package.blood` に `entry:` がないと `blood build --emit cdylib` が止まる
 
@@ -21,7 +21,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `blood build --emit cdylib -o out.node` が `package.blood has no entry: field` で止まった。`entry: "./test-plugin-blood"` のようなパスも受け付けなかった。 |
 | 原因       | `blood build` は組むモジュールを `entry:` のモジュール名か引数で受け取る。                                                                                 |
 | 避け方     | `package.blood` に `entry: "<パッケージ名>"` を書くか、`blood build <entry>` と渡す。                                                                      |
-| 根拠       | https://github.com/masseater/vpa/pull/91                                                                                                                   |
+| 根拠       | <https://github.com/masseater/vpa/pull/91>                                                                                                                 |
 
 ## クロージャや関数値の型に `fails` を書くと型検査を通らない
 
@@ -30,7 +30,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | ルールを `(Input, Call, mut Vec<Finding>) -> () fails { Refused }` の型の引数で受けると、`a closure type forwards fails E` で止まった。型エイリアスで名前を付けることもできなかった。 |
 | 原因       | Blood 0.0.25 は、保存する関数値やクロージャの型に失敗の型を書けず、型エイリアスもない。                                                                                               |
 | 避け方     | 受け取る関数は `-> Result<(), Refused>` を返す型にし、呼んだ側で `.Err` を `fail` に直す。型は毎回書き下す。                                                                          |
-| 根拠       | https://github.com/masseater/vpa/pull/91 の `libs/vpa-lintframe/blood/frame.blood`                                                                                                    |
+| 根拠       | <https://github.com/masseater/vpa/pull/91> の `libs/vpa-lintframe/blood/frame.blood`                                                                                                  |
 
 ## 範囲外の添字などの罠（trap）は捕まえられず、どのルールで落ちたかが消える
 
@@ -39,7 +39,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | Rust のルールは panic を `catch_unwind` で捕まえてルール名を付けて返せたが、Blood のルールが罠に当たると、検査は罠のメッセージだけで失敗した。 |
 | 原因       | Blood の罠は同じプロセスの中で捕まえる手段がない。                                                                                             |
 | 避け方     | 扱えない入力はルールから `Refused` のような失敗の値で返し、枠の側でルール名を付ける。添字は範囲を確かめてから使う。                            |
-| 根拠       | https://github.com/masseater/vpa/pull/91                                                                                                       |
+| 根拠       | <https://github.com/masseater/vpa/pull/91>                                                                                                     |
 
 ## クラウドセッションで GitHub の `releases/latest` から blood を取ると 403 になる
 
@@ -48,7 +48,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | インストーラーが `https://api.github.com/repos/anomalyco/blood/releases/latest` を引いたところで 403 になり、blood を入れられなかった。                                                              |
 | 原因       | クラウドセッションのプロキシが GitHub API のこの要求を通さなかった。版を名指しした資産の URL は取れた。推測を含む。                                                                                  |
 | 避け方     | 版を指定して入れる。vpa を使うリポジトリは `vite.config.ts` の `dependencies` に `anomalyco/blood` を版と 4 プラットフォームの資産名で書き、`vpa-lock.json` に `SHA256SUMS.txt` の sha256 を入れる。 |
-| 根拠       | https://github.com/masseater/vpa/pull/91 の `vite.config.ts` と `vpa-lock.json`                                                                                                                      |
+| 根拠       | <https://github.com/masseater/vpa/pull/91> の `vite.config.ts` と `vpa-lock.json`                                                                                                                    |
 
 ## `workspace.blood` の `toolchain` と違う版の blood で動かすと CI が落ちる
 
@@ -57,7 +57,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `toolchain: "0.0.25"` を書いたワークスペースでは、違う版の blood が固定された版への切り替えか拒否をし、版を取りに行けない CI では止まる。                             |
 | 原因       | `toolchain` は blood の版の固定で、合わない版は自分では動かない。                                                                                                     |
 | 避け方     | `toolchain` と同じ版を `dependencies` で入れ、`node_modules/.bin/blood` を使う。上げるときは `toolchain` と `dependencies` を同じ変更で上げ、`blood rewrite` で直す。 |
-| 根拠       | https://github.com/anomalyco/blood#readme 、https://github.com/masseater/vpa/pull/91                                                                                  |
+| 根拠       | <https://github.com/anomalyco/blood#readme> 、<https://github.com/masseater/vpa/pull/91>                                                                              |
 
 ## 固定した依存を持つパッケージを CI で `blood test` や `blood build` にかけると、取りに行かずに断られる
 
@@ -66,7 +66,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | git の依存を持つパッケージの `blood test` が、手元では通り、CI では `missing or invalid package provenance receipt for vpa_lintframe; run blood pkg fetch` で断られ、main の verify が赤くなった。公式の依存（`source: .Blood`）でも、`blood build` が `official dependency toml is not cached … run blood pkg fetch` で止まる。 |
 | 原因       | `blood test` と `blood build` は依存を自分では取りに行かない。手元では `blood pkg lock` が取った控えがキャッシュに残っていた。                                                                                                                                                                                                   |
 | 避け方     | テストのタスクを `blood pkg fetch && blood test <モジュール>` にする。取得済みなら fetch は 0.004 秒で終わるので毎回呼んでよい。vpa-lintframe は 0.12.0 から組む前に自分で呼ぶ。main に入れる前に、`BLOOD_CACHE_DIR` を空のディレクトリに向けて流し、CI と同じ状態で確かめる。                                                   |
-| 根拠       | https://github.com/masseater/fumx/actions/runs/52261159121 、https://github.com/masseater/fumx/pull/52 、https://github.com/masseater/vpa/pull/106                                                                                                                                                                               |
+| 根拠       | <https://github.com/masseater/fumx/actions/runs/52261159121> 、<https://github.com/masseater/fumx/pull/52> 、<https://github.com/masseater/vpa/pull/106>                                                                                                                                                                         |
 
 ## 同じチェックアウトで blood を 2 つ同時に動かすと、先に始めた方が `superseded by a newer owner` で落ちる
 
@@ -75,7 +75,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | vpa の main の verify で、2 つのテストファイルが同じ Blood のプラグインを同時に `blood build` し、片方が `error: source was superseded by a newer owner (pid 12754, build)` で落ちた。空の `BLOOD_CACHE_DIR` で 2 つを同時に流すと手元でも再現した。                                                                                                                                                                                                                                                                                                                  |
 | 原因       | Blood はチェックアウトごとの置き場に持ち主を 1 つしか持たず、後から始めたプロセスが前のプロセスを打ち切る。cargo のようにロックを待たない。                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 避け方     | `blood build` を呼ぶ側でプロセスをまたぐロックを取り、持たれている間は待つ。vpa-lintframe は `@r_masseater/node-repo/local-state` の `once` を 200 ms おきに取り直している。この待ちは Effect の時計で進むので、`it.effect` のテストでは `layer(..., { excludeTestServices: true })` で流す。テスト用の時計のままだと待ちが進まず止まる。このロックはマシンで 1 つなので、コマンドの並びだけを見るテストも、別のテストの本物のビルドを待って 5 秒の制限で落ちる。そのテストには `XDG_CACHE_HOME` を一時ディレクトリに向けた `ConfigProvider` を渡し、ロックを分ける。 |
-| 根拠       | https://github.com/masseater/vpa/actions/runs/52249190434 、https://github.com/masseater/vpa/pull/96 、https://github.com/masseater/vpa/pull/109 、https://github.com/anomalyco/blood/blob/dev/compiler/drive/qv2/capture.blood の `qv2_target_cache_root`                                                                                                                                                                                                                                                                                                            |
+| 根拠       | <https://github.com/masseater/vpa/actions/runs/52249190434> 、<https://github.com/masseater/vpa/pull/96> 、<https://github.com/masseater/vpa/pull/109> 、<https://github.com/anomalyco/blood/blob/305c458042301c882658028a02d3cb7056afbd0c/compiler/drive/qv2/capture.blood> の `qv2_target_cache_root`                                                                                                                                                                                                                                                               |
 
 ## Linux で `--emit staticlib --target macos-arm64` を組むと、リンカーの `-arch` で止まる
 
@@ -84,7 +84,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `blood build --emit staticlib` は `linux-arm64` 向けなら Linux で組めたが、`macos-arm64` 向けでは止まった。cargo-zigbuild で macOS 用のアドオンを Linux で組んでいるパッケージに、Blood の静的ライブラリを入れられなかった。 |
 | 原因       | Blood 0.0.25 は macOS 向けの静的ライブラリをまとめる段で手元の `ld` を `-arch` 付きで呼ぶ。GNU の `ld` は `-arch` を知らない。                                                                                               |
 | 避け方     | Blood を使うのは Linux のアドオンだけにし、macOS と Windows は Rust の実装で動かす。両方の答えが同じことをテストで比べる。                                                                                                   |
-| 根拠       | https://github.com/masseater/y8/pull/88                                                                                                                                                                                      |
+| 根拠       | <https://github.com/masseater/y8/pull/88>                                                                                                                                                                                    |
 
 ## cargo の build.rs から blood を呼ぶとき、`BLOOD_CACHE_DIR` をチェックアウトの中に置くと断られる
 
@@ -93,7 +93,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `OUT_DIR` の下を `BLOOD_CACHE_DIR` に渡すと、blood が置き場を断って終わった。                                                                                             |
 | 原因       | Blood は組むソースと同じチェックアウトの中にある置き場を受け付けない。cargo の `target` は普通チェックアウトの中にある。                                                  |
 | 避け方     | 一時ディレクトリの下に `OUT_DIR` ごとの置き場を作って渡す。Rust の cdylib には `--rt-prefix` を付けた静的ライブラリをリンクすれば、rayon のスレッドからもそのまま呼べる。 |
-| 根拠       | https://github.com/masseater/y8/pull/88 の `libs/y8-rules/native/blood/build.rs`                                                                                          |
+| 根拠       | <https://github.com/masseater/y8/pull/88> の `libs/y8-rules/native/blood/build.rs`                                                                                        |
 
 ## `view [T]` を構造体のフィールドに入れて `.len()` を呼ぶと、`invalid_bir (rule 33)` で組めない
 
@@ -102,7 +102,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `view [T]` のフィールドか、それを受けた変数に `.len()` を書くと `invalid_bir (rule 33)` が出た。同じパッケージの呼び出し側には「メソッドがない」という別の誤りが並び、原因の行が分かりにくかった。 |
 | 原因       | Blood 0.0.25 のコンパイラの不具合。推測を含む。                                                                                                                                                    |
 | 避け方     | 長さを別のフィールドに持つ。「メソッドがない」が並んだら、先に `invalid_bir` の行を探す。                                                                                                          |
-| 根拠       | https://github.com/masseater/y8/pull/88                                                                                                                                                            |
+| 根拠       | <https://github.com/masseater/y8/pull/88>                                                                                                                                                          |
 
 ## `priv fn Type.method` を同じパッケージの別のファイルからドットで呼ぶと、見つからない
 
@@ -111,7 +111,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `priv` のメソッドを別のファイルから `value.method()` と呼ぶと「メソッドがない」になった。              |
 | 原因       | Blood 0.0.25 は、ドットの呼び出しで別のファイルの `priv` のメソッドを探さない。                        |
 | 避け方     | 別のファイルから呼ぶメソッドは `pub` にする。`region` は予約語なので、メソッドや変数の名前に使わない。 |
-| 根拠       | https://github.com/masseater/y8/pull/88                                                                |
+| 根拠       | <https://github.com/masseater/y8/pull/88>                                                              |
 
 ## Node.js のアドオンを callgrind で測ると、vp の node シムでは結果が空になる
 
@@ -120,7 +120,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `valgrind --tool=callgrind node ...` の結果ファイルに、アドオンの関数が 1 つも載らなかった。                                                                                                                              |
 | 原因       | PATH の `node` は vp のシムで、本体の node を子プロセスで起こすため、valgrind はシムしか見ていない。                                                                                                                      |
 | 避け方     | `/root/.local/share/vite-plus/js_runtime/node/<版>/bin/node` のように本体を直接指定する。Rust は `CARGO_PROFILE_RELEASE_STRIP=none`、Blood は `--symbols` で組み、`--toggle-collect` でアドオンの入口から下だけを数える。 |
-| 根拠       | https://github.com/masseater/vpa/pull/93 の計測                                                                                                                                                                           |
+| 根拠       | <https://github.com/masseater/vpa/pull/93> の計測                                                                                                                                                                         |
 
 ## callgrind の `--toggle-collect` に入れ子の関数まで当たる名前を渡すと、版どうしで比べられない数になる
 
@@ -129,7 +129,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `--toggle-collect='*check*'` で数えた命令数は、元の Rust が 190 M、Blood が 213 M で、速い Blood 版の方が多かった。測り直すと 461 M と 297 M だった。 |
 | 原因       | 名前に当たる関数へ入るたびに計測の入と切が入れ替わる。`check` の中で別の `check…` を呼ぶと、その間が数えられない。                                    |
 | 避け方     | `--toggle-collect` は当たる関数が 1 つだけの名前で使う。当たる関数が複数ある版を比べるときは、反転なしで 1 回と 3 回の検査を測り、差を 2 で割る。     |
-| 根拠       | https://github.com/masseater/y8/pull/88 と、その書き戻しの計測                                                                                        |
+| 根拠       | <https://github.com/masseater/y8/pull/88> と、その書き戻しの計測                                                                                      |
 
 ## Blood 版が速く見えたら、先に Rust 側の標準ライブラリの処理を疑う
 
@@ -138,7 +138,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | vpa-lintframe のテスト用ルールで Blood 版が Rust 版より 11〜13% 速く、命令数は 37% 少なかった。差のほとんどは文字列の検索で、Rust の `str::find`（Two-Way）が 128 M 命令、Blood の `find_in_slice`（SIMD）が 7.1 M 命令だった。JSON の読み取りは serde_json と Blood の std.json で同じくらいだった。 |
 | 原因       | Rust の標準ライブラリで部分文字列を探す処理は SIMD を使わない。                                                                                                                                                                                                                                       |
 | 避け方     | 関数ごとの命令数を callgrind で比べ、差が標準ライブラリにあれば Rust 側は `memchr::memmem` のような専用のクレートに替えてから比べ直す。vpa では書き戻した Rust 版が Blood 版より速くなった。                                                                                                          |
-| 根拠       | https://github.com/masseater/vpa/pull/93                                                                                                                                                                                                                                                              |
+| 根拠       | <https://github.com/masseater/vpa/pull/93>                                                                                                                                                                                                                                                            |
 
 ## 同じ項目名を繰り返す JSON では、serde_json が Blood の std.json より 2 倍以上遅い
 
@@ -147,7 +147,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | 13 項目のオブジェクトが 6,200 個並ぶ 1.25 MB の JSON で、同じ検査が Rust 3.58 ms、Blood 1.44 ms だった。Rust の命令数は、文字列の終わり探し、UTF-8 の検査、項目名の照合が大半を占めた。                                                                                                                                                       |
 | 原因       | serde_json はオブジェクトごとに項目名を走査して UTF-8 を検査する。Blood の導出した読み取りは、宣言の順に次の項目名を予想し、生のバイトで比べる。                                                                                                                                                                                              |
 | 避け方     | 両側を自分で書いているなら、オブジェクトの列をやめ、項目ごとに 1 本のリストで渡す（`{"midi": [...], "start": [...]}`）。Rust は 1.53 ms になった。リストの長さがそろうことを `#[serde(try_from)]` で確かめ、1 件ずつの読み出しは手書きになるので、全項目に違う値を入れたテストを置く。形を変えずに sonic-rs へ替えただけでは 2.83 ms だった。 |
-| 根拠       | https://github.com/masseater/fumx/pull/53                                                                                                                                                                                                                                                                                                     |
+| 根拠       | <https://github.com/masseater/fumx/pull/53>                                                                                                                                                                                                                                                                                                   |
 
 ## 移した版の一致を手元の文書だけで確かめると、差を見落とす
 
@@ -156,7 +156,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | y8 の 17 規則は、実文書 1,262 件とフィクスチャで元の Rust と差が 0 だったが、文書を自動生成して比べると MD009 の設定の違いなどが見つかった。全角の空白や NBSP を混ぜると、元の Rust にも落ちる入力が 1 件、列のずれが 2 件あった。 |
 | 原因       | 実文書には、まれな記号の並びや設定の組み合わせが出てこない。                                                                                                                                                                       |
 | 避け方     | 記号と空白の断片を種から並べた文書を、規則ごとの設定の全通りで 2 つの版に渡し、差が出た文書を縮めて Rust の回帰テストに入れる。どちらが正しいか分からない差は、元になった実装（y8 なら markdownlint）と比べて決める。              |
-| 根拠       | https://github.com/masseater/y8/pull/88                                                                                                                                                                                            |
+| 根拠       | <https://github.com/masseater/y8/pull/88>                                                                                                                                                                                          |
 
 ## Windows で blood を動かすと、起動、`blood test`、組み直しがそれぞれ別の理由で落ちる
 
@@ -165,7 +165,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | windows-latest で 3 つ起きた。シェルなしで `blood` を起動すると NotFound になる。C の橋渡しを持つパッケージの `blood test` は `lld-link: error: undefined symbol: blood_last_trap_msg` で組めない。読み込んだままの `.node` に同じ名前で組み直すと `native link failed … errno 13` で落ちる。 |
 | 原因       | `node_modules/.bin` には `blood.cmd` だけがある。`blood test` が作る実行ファイルには、Linux では実行時に見つかるシンボルが Windows のリンクの時点で要る（推測）。Windows は使用中の DLL への上書きを許さない。                                                                                |
 | 避け方     | `cmd.exe /d /c blood …` で起動する。`blood test` は Linux で回し、Windows では cdylib を組んで Node.js から読むところまでを確かめる。組み直すなら、読み込んだプロセスを終えてからにする。                                                                                                     |
-| 根拠       | https://github.com/masseater/vpa/pull/106 、https://github.com/masseater/vpa/actions/runs/52277646131 、https://github.com/masseater/vpa/actions/runs/52278899362                                                                                                                             |
+| 根拠       | <https://github.com/masseater/vpa/pull/106> 、<https://github.com/masseater/vpa/actions/runs/52277646131> 、<https://github.com/masseater/vpa/actions/runs/52278899362>                                                                                                                       |
 
 ## macOS では C の N-API を持つパッケージの `blood test` がリンクで落ちる
 
@@ -174,7 +174,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | GitHub の macos-latest（arm64）で、`c_sources` と `@export` を持つパッケージの `blood test` が `_blood_last_trap_code` と `_blood_last_trap_msg` の未定義で全部止まった。同じパッケージの `blood build --emit cdylib --release` は通り、できたアドオンも Node.js で読めた。Linux では `blood test` も通る。 |
 | 原因       | 推測: blood 0.0.25 のテスト用の実行ファイルに、macOS ではこの 2 つの記号が入らない。                                                                                                                                                                                                                        |
 | 避け方     | `blood test` は Linux のジョブだけで流し、macOS では組むところまでを確かめる。                                                                                                                                                                                                                              |
-| 根拠       | https://github.com/masseater/fu4/actions/runs/52265682445                                                                                                                                                                                                                                                   |
+| 根拠       | <https://github.com/masseater/fu4/actions/runs/52265682445>                                                                                                                                                                                                                                                 |
 
 ## `std.sys.Fs.stat` と `exists` はシンボリックリンクをたどらない
 
@@ -183,7 +183,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | リンクになっているファイルが、読めるのに「普通のファイルではない」と判定された。          |
 | 原因       | blood 0.0.25 の `std.sys.Fs.stat` と `exists` は `lstat` を呼ぶ。                         |
 | 避け方     | リンク先を見るときは `std.sys.Fs.stat_follow_os(std.path.OsPath.from_str(path))` を使う。 |
-| 根拠       | https://github.com/masseater/fu4/pull/82                                                  |
+| 根拠       | <https://github.com/masseater/fu4/pull/82>                                                |
 
 ## `package.blood` の `include_dirs` はパッケージの外を指せない
 
@@ -192,7 +192,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | crates.io から取ったクレートに入っている C のソースを使おうとして、`include_dirs` に `../` で始まるパスを書くと断られた。                                                                                    |
 | 原因       | blood 0.0.25 は `include_dirs` をパッケージの中に限る。                                                                                                                                                      |
 | 避け方     | パッケージの中に `#include "../…/parser.c"` だけを書いた C のファイルを置き、それを `c_sources` に並べる。`#include` の相対パスは外を指せる。ヘッダーも同じ形の 1 行のファイルを `include_dirs` の中に置く。 |
-| 根拠       | https://github.com/masseater/fu4/pull/82 の `libs/fu4/native/blood/grammars`                                                                                                                                 |
+| 根拠       | <https://github.com/masseater/fu4/pull/82> の `libs/fu4/native/blood/grammars`                                                                                                                               |
 
 ## napi のアドオンの割り当てを `LD_PRELOAD` で数えると、Rust 側の分が出ない
 
@@ -201,7 +201,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `malloc` を差し替えて数えると、割り当てを 8 割以上減らした Rust 版が元の版と同じ回数になった。                                           |
 | 原因       | napi がアドオンへ mimalloc を静的に入れるので、Rust の割り当ては glibc の `malloc` を通らない。数えていたのは C のライブラリの分だった。 |
 | 避け方     | callgrind の結果で `mi_wmalloc_small` と `_mi_theap_realloc_zero` の呼び出しの回数を数える。                                             |
-| 根拠       | https://github.com/masseater/fu4/pull/84 の計測                                                                                          |
+| 根拠       | <https://github.com/masseater/fu4/pull/84> の計測                                                                                        |
 
 ## 自分で書き直した Blood 版が速いときは、言語ではなく設計の差を疑う
 
@@ -210,7 +210,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | YAML を読む fu4 のアドオンで、Blood 版が Rust 版より 9% 速かった。Blood 版の設計のまま Rust へ書き戻すと、Blood 版よりさらに 13% 速くなり、元の Rust 版より 20% 速くなった。                                                                                                        |
 | 原因       | 元の Rust 版は saphyr-parser を使い、1 文字ずつ `char` に直して読み、トークンごとに `String` を割り当てていた。Blood 版は自前の読み取りで、バイトのまま 256 個の表で文字を分け、文字列は入力の切れ端か 1 本の作業領域に置いていた。Rust 側の割り当ては 22 万回から 3 万回に減った。 |
 | 避け方     | Blood 版の速さを言語の差と決めず、書き戻すときに Blood 版で変えた設計をそのまま移して比べ直す。                                                                                                                                                                                     |
-| 根拠       | https://github.com/masseater/fu4/pull/84                                                                                                                                                                                                                                            |
+| 根拠       | <https://github.com/masseater/fu4/pull/84>                                                                                                                                                                                                                                          |
 
 ## npm に公開する workflow だけが `blood starts: NotFound` で落ちる
 
@@ -219,7 +219,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | main の検査は緑なのに、公開の workflow のアドオンを組む段で、cargo の build.rs が `blood starts: NotFound` で落ちた。                                                                                                |
 | 原因       | 公開の workflow（masseater/ecosystems の `publish.yml`）は `VPA_TOOLS=false` で依存を入れていたため、`vite.config.ts` の `dependencies` に書いた blood が入らなかった。                                              |
 | 避け方     | 公開の workflow の参照を masseater/ecosystems の 4d39213 以降にする。cargo の build.rs が外のプログラムを呼ぶようにしたら、検査の workflow だけでなく公開の workflow でも入っているかを、main に入れる前に確かめる。 |
-| 根拠       | https://github.com/masseater/wism/actions/runs/52273457754 、https://github.com/masseater/wism/pull/78                                                                                                               |
+| 根拠       | <https://github.com/masseater/wism/actions/runs/52273457754> 、<https://github.com/masseater/wism/pull/78>                                                                                                           |
 
 ## 必要な所だけを読む自作の構文解析を Blood 版に入れると、借りた構文解析器を使う Rust に書き戻したときに追いつけない
 
@@ -228,7 +228,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | wism の Rust のファイルの読み取りを、Blood 版では必要な項目だけを 1 回で読む 3,500 行の認識器にした。y8 のリポジトリを読む時間は、元の Rust（syn）の 14.2 ms が 3.8 ms になったが、借りた構文解析器（`ra_ap_parser`）で書き戻した Rust は 6.5 ms だった。 |
 | 原因       | 差は言語ではなく設計にある。借りた構文解析器は式の中まで全部の節を作り、Rust が中心のリポジトリでは命令数の約 7 割を占める。syn と proc-macro2 は字句ごとにメモリを確保するので、さらに遅い。                                                             |
 | 避け方     | 言語の文法は借りるものと決めているなら、Blood 版の速さをそのまま目標にせず、文法の読み取りとそれ以外を分けて比べる。Rust の構文から一部だけを読む処理は、syn ではなく `ra_ap_parser` を使う。速さの差が残るときは、理由を関数の単位で書く。               |
-| 根拠       | https://github.com/masseater/wism/pull/79                                                                                                                                                                                                                 |
+| 根拠       | <https://github.com/masseater/wism/pull/79>                                                                                                                                                                                                               |
 
 ## 計測している `.node` ファイルを組み直した版で上書きすると、node が `Bus error` で落ちる
 
@@ -237,7 +237,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | 2 つの版を交互に測っている間に、裏で終わったビルドが同じ名前のアドオンを上書きし、計測中の node が `Bus error` で落ちた。メモリを壊す不具合に見えたが、同じ版で 60 回流しても再現しなかった。 |
 | 原因       | 読み込んだアドオンはファイルを割り当てたまま使われる。`cp` は中身をその場で書き換えるので、動いているコードが変わる。                                                                         |
 | 避け方     | 組み直した版は別の名前で置く。同じ名前にするなら、一時ファイルに書いてから `mv` で置き換える。                                                                                                |
-| 根拠       | https://github.com/masseater/wism/pull/79 の計測                                                                                                                                              |
+| 根拠       | <https://github.com/masseater/wism/pull/79> の計測                                                                                                                                            |
 
 ## 複数行の文字列リテラルで期待値を書いたテストが、Windows でだけ落ちる
 
@@ -246,7 +246,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | Linux で通っていた `assert text == "1 行目⏎2 行目"` のテストが、GitHub Actions の Windows でだけ落ちた。                                           |
 | 原因       | Windows の checkout は改行を CRLF にする。Blood は文字列リテラルの中の改行をそのまま値に入れる。Rust は LF に直すので、Rust のテストでは起きない。 |
 | 避け方     | 期待値は行ごとの `Vec<str>` にして比べる。                                                                                                         |
-| 根拠       | https://github.com/masseater/hime5/actions/runs/52265590207                                                                                        |
+| 根拠       | <https://github.com/masseater/hime5/actions/runs/52265590207>                                                                                      |
 
 ## Blood のライブラリをアドオンと同じディレクトリに置くと、キャッシュから古い版が戻る
 
@@ -255,7 +255,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `blood build` の出力を `native/` に置き、アドオンを組むタスクの `output` を `native/*.node` のままにした。この組み合わせでは、アドオンのキャッシュが当たったときに、一緒に保存されていた前の Blood のライブラリが新しい方を上書きする。main に入れる前に気づいた。 |
 | 原因       | vite-task は `output` に当たるファイルを丸ごと保存し、キャッシュが当たると丸ごと戻す。別のタスクが作ったファイルかどうかは見ない。                                                                                                                                 |
 | 避け方     | タスクごとの `output` を、そのタスクが作るファイルだけに絞る（`native/hime5.*.node` と `native/hime5-blood.*.node`）。                                                                                                                                             |
-| 根拠       | https://github.com/masseater/hime5/pull/65 の `libs/hime5/vite.config.ts`                                                                                                                                                                                          |
+| 根拠       | <https://github.com/masseater/hime5/pull/65> の `libs/hime5/vite.config.ts`                                                                                                                                                                                        |
 
 ## `std.sys.Fs.resolve` の実パスを Rust 側のパスと突き合わせると、Windows でだけ一致しない
 
@@ -264,7 +264,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | hime5 の依存パッケージの走査を Blood に移すと、型宣言と突き合わせる 4 つの検査が、GitHub Actions の Windows でだけ何も見つけなくなった。エラーは出ない。                                           |
 | 原因       | 一時ディレクトリの `C:/Users/RUNNER~1` のような短い名前を、tsrs の `realpath` と Blood の `resolve` が違う綴りで返すためと見ている（推測）。返ったパスに tsrs の `realpath` をかけ直すと一致した。 |
 | 避け方     | 境界を越えて渡すパスは、受け取る側の `realpath` をかけてから鍵にする。出力の比較は Windows でも流す。                                                                                              |
-| 根拠       | https://github.com/masseater/hime5/actions/runs/52269149371 、https://github.com/masseater/hime5/actions/runs/52273725847                                                                          |
+| 根拠       | <https://github.com/masseater/hime5/actions/runs/52269149371> 、<https://github.com/masseater/hime5/actions/runs/52273725847>                                                                      |
 
 ## Windows 向けの静的ライブラリは `--emit staticlib` では組めない
 
@@ -273,7 +273,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | Tauri のアプリに Blood の関数を入れるため、`blood build --emit staticlib --target windows-x64` を流すと断られた。静的ライブラリを出せるのは Linux と Apple シリコンの macOS だけだった。                                                                                                                                                                                         |
 | 原因       | Blood 0.0.25 の Windows 向けの出力は DLL と実行ファイルだけで、オブジェクトファイルをまとめる段が無い。                                                                                                                                                                                                                                                                          |
 | 避け方     | `--emit cdylib` で組み、`BLOOD_CC` に `clang` という名前の置き換えを渡す。置き換えは、`-shared` が付いた最後の呼び出しだけを `lld-link /lib` に替え、応答ファイルに並ぶ `.o` を `.lib` にまとめる。リンクする側は `bcrypt`、`legacy_stdio_definitions`、`synchronization`、`ws2_32` を足す。Linux で組んだ `.lib` は、windows-latest の MSVC でも Tauri のアプリにリンクできた。 |
-| 根拠       | https://github.com/masseater/ecosystems/blob/536fdecb/libs/desktop-shell/src/desktop-build-blood.ts 、https://github.com/masseater/fushi/actions/runs/52286598159                                                                                                                                                                                                                |
+| 根拠       | <https://github.com/masseater/ecosystems/blob/536fdecb8e571f46b0553b3f7a0ffbffdeac26d0/libs/desktop-shell/src/desktop-build-blood.ts> 、<https://github.com/masseater/fushi/actions/runs/52286598159>                                                                                                                                                                            |
 
 ## `blood check` を通ったコードが、`blood build` で借用やコールバックの理由で断られる
 
@@ -282,7 +282,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `std.json.Doc` を持つ構造体を返す関数が、検査では通り、組むと `mut` の引数を借りていると言われて止まった。自分を呼ぶ関数の中のクロージャからその関数を呼ぶと、`[solve] unsupported link: bad_callback` で止まった。 |
 | 原因       | Blood 0.0.25 の `blood check` は、借用の解決とリンクの段を流さない（推測）。                                                                                                                                        |
 | 避け方     | 書いている間も `blood check` だけで済ませず `blood build` を流す。`Doc` は呼ぶ側で作って `mut` で渡し、再帰する処理はクロージャを使わずループで書く。                                                               |
-| 根拠       | https://github.com/masseater/ecosystems/pull/961                                                                                                                                                                    |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/961>                                                                                                                                                                  |
 
 ## `std.json` と serde_json は、同じ JSON でも受け付ける入力と数の書き方が違う
 
@@ -291,7 +291,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | JSON を読んで書き出す処理を移すと、`1e400` と片方だけのサロゲート（`\ud83d`）を Blood だけが受け付け、`1e15` の表記が食い違った。逆に `94.97192655214913` は、元の Rust が `94.97192655214911` に変えていた。                                                                      |
 | 原因       | `std.json` は既定で無限大になる数を通し、サロゲートを置き換える。`push_f64_shortest` の表記は serde_json と違う。serde_json は `float_roundtrip` を付けないと、桁の多い小数を最後の桁までは正しく読まない。                                                                        |
 | 避け方     | Blood は `ParseOptions { max_depth: 127, surrogates: .Reject }` で読み、数が有限かを確かめる。Rust は `float_roundtrip` を付ける。受け取った JSON の意味を変えずに渡すだけなら、値に直さず、正しい JSON かだけを確かめて元の文字列を写す（`serde_json::from_str::<IgnoredAny>`）。 |
-| 根拠       | https://github.com/masseater/ecosystems/pull/972 、https://github.com/masseater/ecosystems/pull/977                                                                                                                                                                                |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/972> 、<https://github.com/masseater/ecosystems/pull/977>                                                                                                                                                                            |
 
 ## 1 回ごとに終わるコマンドの Rust 版が Blood 版より数 ms 遅いとき、差は起動の処理にある
 
@@ -300,7 +300,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | veltrion の `--help` が元の Rust 4.4 ms、Blood 1.5 ms だった。HTTPS の 1 回の呼び出しは 47.7 ms と 4.1 ms だった。                                                                                                                                                                                                                                                |
 | 原因       | Rust 版は、起動のたびに 9 MB の自分の実行ファイルを全部読んでいた。mimalloc は Linux で 2 MB の大きなページを求め、カーネルがそれを 0 で埋めるのに 0.6 ms 使った。aws-lc は TLS を始めるときに CPU の揺らぎを 40 ms 測って乱数の種にした。どれも言語の差ではない。                                                                                                |
 | 避け方     | `strace -r` と callgrind で、`main` の仕事より前と終わりの時間を見る。実行ファイルは末尾だけを読む。mimalloc には `no_thp` を付ける（msch の `rust-allocator` が求めるので外せない。外した版との差は 0.2〜0.4 ms に縮む）。リリースは `AWS_LC_SYS_NO_JITTER_ENTROPY=1` を付けて組む。書き戻した Rust は `--help` も HTTPS の呼び出しも Blood とほぼ同じになった。 |
-| 根拠       | https://github.com/masseater/ecosystems/pull/977                                                                                                                                                                                                                                                                                                                  |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/977>                                                                                                                                                                                                                                                                                                                |
 
 ## モックのサーバーだけで HTTP クライアントの速さを比べると、遅延 ACK の 40 ms を見落とす
 
@@ -309,7 +309,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | 書き戻した Rust 版は、Node.js のモックでは元の版の 2 倍以上速かったが、本物の rmcp のサーバーでは 60 ms に対して 96 ms と遅かった。Blood 版も同じだった。                                    |
 | 原因       | axum は TCP_NODELAY を付けないので、応答のヘッダーと本文が別のパケットになると、Nagle のアルゴリズムが Linux の遅延 ACK（40 ms）を待つ。Node.js の `http` は付けるので、モックでは起きない。 |
 | 避け方     | 本物のサーバーの実装でも 1 度計る。自分で TCP を扱うクライアントは、Linux では受け取る前に毎回 `TcpStreamExt::set_quickack(true)` を呼ぶ（1 度の設定は続かない）。12 ms になった。           |
-| 根拠       | https://github.com/masseater/ecosystems/pull/977                                                                                                                                             |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/977>                                                                                                                                           |
 
 ## serde の `#[serde(untagged)]` と `&RawValue` は、同じ JSON を 2 度読む
 
@@ -318,7 +318,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | 2,000 個のツールの一覧を読む処理が、rmcp の型では Blood の 3 倍以上かかった。読まない項目を `&RawValue` で受ける形に直しても、期待したほど減らなかった。 |
 | 原因       | untagged は中身を `Content` に全部溜めてから型を試す。serde_json 1.0.157 は `&RawValue` を切り出すときにもう 1 度検査する。                              |
 | 避け方     | 使う項目だけを持つ型を 1 つ書いて 1 度で読み、読まない項目は宣言しない（serde が読み飛ばす）。40.2 ms が 12.5 ms になった。                              |
-| 根拠       | https://github.com/masseater/ecosystems/pull/977                                                                                                         |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/977>                                                                                                       |
 
 ## GitHub Actions の `ubuntu-latest` で組んだ Blood の実行ファイルが、glibc 2.42 より古い Linux で起動しない
 
@@ -327,7 +327,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | veltrion の公開の CI が組んだ Blood 版が、クラウドセッション（Ubuntu 24.04、glibc 2.39）で ``version `GLIBC_2.42' not found`` を出して起動しなかった。同じコードを手元で組んだものは動き、公開の CI の検査も通っていた。                                                                                                                                                           |
 | 原因       | Blood 0.0.25 の実行ファイルは、端末の設定を使わなくても `cfgetispeed` と `cfgetospeed` をリンクする。この 2 つは glibc 2.42 で新しい版が付いたので、新しい glibc の上でリンクすると 2.42 以上を求める。`ubuntu-latest` は Ubuntu 26.04 になっていた。Rust の実行ファイルは同じ実行機で組んでも 2.38 までだった。CI は組んだ実行機と同じ版の Linux でしか動かさないので気づかない。 |
 | 避け方     | 公開する前に `objdump -T <ファイル>` で `GLIBC_` の最大の版を見る。配る先で一番古い Linux より新しければ、その版の Ubuntu の実行機で組む。                                                                                                                                                                                                                                         |
-| 根拠       | https://github.com/masseater/ecosystems/actions/runs/52291250747 の `native@linux-x64-gnu`、https://github.com/masseater/ecosystems/pull/977                                                                                                                                                                                                                                       |
+| 根拠       | <https://github.com/masseater/ecosystems/actions/runs/52291250747> の `native@linux-x64-gnu`、<https://github.com/masseater/ecosystems/pull/977>                                                                                                                                                                                                                                   |
 
 ## Blood のアドオンをワーカースレッドだけで読むと、テストが全部通ったあとに Node.js が SIGSEGV で落ちる
 
@@ -336,7 +336,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | Vitest の `pool: "threads"` で Blood のアドオンを使うテストは全部通ったが、プロセスは終了コード 139 で落ちた。                                                                                                 |
 | 原因       | アドオンを読んだ最後の環境が終わると Node.js は `dlclose` する。Blood のスレッドプールはその後も動いていて、消えたコードを実行する。                                                                           |
 | 避け方     | 読み込み時にライブラリを固定する。Linux と macOS は `dladdr` で自分のパスを引き、`dlopen(path, RTLD_NOW \| RTLD_NODELETE)` を呼ぶ。Windows は `GetModuleHandleExA` に `GET_MODULE_HANDLE_EX_FLAG_PIN` を渡す。 |
-| 根拠       | https://github.com/masseater/h56m/pull/85 の `napi.c`                                                                                                                                                          |
+| 根拠       | <https://github.com/masseater/h56m/pull/85> の `napi.c`                                                                                                                                                        |
 
 ## Rust の release で黙って回り込んでいた引き算が、Blood では罠になってプロセスごと落ちる
 
@@ -345,7 +345,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | Rust から移した符号なし整数の引き算が、ランダムな入力の一部で Blood 版だけを落とした。                                                                                                 |
 | 原因       | Rust の release ビルドはあふれを検査せず回り込む。Blood は常に検査する。                                                                                                               |
 | 避け方     | 移す前に元の Rust を `CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true` で組み、同じランダムな入力を流してあふれる所を先に見つける。回り込みに頼っていた所は `std.u32.wrapping_sub` を使う。 |
-| 根拠       | https://github.com/masseater/h56m/pull/85                                                                                                                                              |
+| 根拠       | <https://github.com/masseater/h56m/pull/85>                                                                                                                                            |
 
 ## アドオンへの引数を `JSON.stringify` で渡すと、napi-rs が断っていた値が黙って通る
 
@@ -354,7 +354,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | `Infinity` や `NaN` は `null` になり、関数と `undefined` は消えた。元の Rust 版が誤りとして断っていた設定を、Blood 版は受け付けた。 |
 | 原因       | JSON に無い値を `JSON.stringify` が誤りにせず落とす。                                                                               |
 | 避け方     | 文字列にする前に JavaScript 側で値を確かめる。`{}` へ写すと `__proto__` のキーが消えるので `Object.create(null)` へ写す。           |
-| 根拠       | https://github.com/masseater/h56m/pull/85                                                                                           |
+| 根拠       | <https://github.com/masseater/h56m/pull/85>                                                                                         |
 
 ## 大きな `Vec.zeroed_atomic_u32` を作って捨てることを繰り返すと、2 回目から数十倍遅くなる
 
@@ -363,7 +363,7 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | 16 MB の表を 507 個作るのが、1 回目は 50 ms、捨てたあとの 2 回目は 3.4 秒で、常駐メモリは 8.3 GB になった。  |
 | 原因       | 1 回目は OS から届いた 0 のページをそのまま使うが、解放済みの領域を使い回すときは手で 0 を書く。推測を含む。 |
 | 避け方     | 表は 128 kB 未満に抑え、足りなくなったら捨てて作り直す。                                                     |
-| 根拠       | https://github.com/masseater/h56m/pull/85                                                                    |
+| 根拠       | <https://github.com/masseater/h56m/pull/85>                                                                  |
 
 ## 同じ設計の Rust 版が、数の計算だけ Blood 版より遅いときは、SIMD の幅の設定が違う
 
@@ -372,4 +372,4 @@ description: Blood でパッケージやテストを書くとき、Blood の cdy
 | 起きたこと | 約 10 万枚のサムネイルとの色の距離を測る処理で、元の Rust の 65.0 秒が Blood 版で 4.2 秒になった。同じ設計で書き戻した Rust 版は 4.1 秒で、Blood 版とほとんど差がつかなかった。                                        |
 | 原因       | Blood 0.0.25 は x86-64 では既定で `x86-64-v3`（AVX2 と FMA）向けに組む。Rust の既定は SSE2 までなので、同じループでも一度に計算する数が半分になる。                                                                    |
 | 避け方     | 速さを比べるときは、`RUSTFLAGS="-C target-cpu=x86-64-v3"` で組んだ Rust も並べ、幅の差と設計の差を分ける。同じ条件で並べた書き戻しの版は、3.44 秒が 2.81 秒になった。Blood の側は `BLOOD_CPU=generic` でそろえられる。 |
-| 根拠       | https://github.com/masseater/mosaic/pull/39 と、その書き戻しの計測、https://github.com/anomalyco/blood/blob/dev/docs/guide/perf.md                                                                                     |
+| 根拠       | <https://github.com/masseater/mosaic/pull/39> と、その書き戻しの計測、<https://github.com/anomalyco/blood/blob/305c458042301c882658028a02d3cb7056afbd0c/docs/guide/perf.md>                                            |

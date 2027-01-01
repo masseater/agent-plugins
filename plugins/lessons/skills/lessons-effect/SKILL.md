@@ -12,4 +12,4 @@ description: Effect のコードから IndexedDB のように応答をイベン�
 | 起きたこと | IndexedDB から読む画面が、負荷の高いときだけ白いまま止まった。エラーは出なかった。                                                                                                                                                                |
 | 原因       | `Effect.try` で要求を出し、`Effect.flatMap` の先の `Effect.callback` で `success` を待っていた。Effect は一定の手順ごとに実行を譲るので、2 つの手順の間で譲ると、待ち始める前にイベントが届いて消える。                                           |
 | 避け方     | 要求を出す処理も `Effect.callback` の中に入れ、同じ同期処理の中で `addEventListener` まで済ませる。再発テストは `Effect.provideService(Scheduler.MaxOpsBeforeYield, 1)` で 1 手順ごとに譲らせ、多数の要求を `concurrency: "unbounded"` で並べる。 |
-| 根拠       | https://github.com/masseater/nicovault/pull/6 。同じ再発テストを Chromium で流すと、直す前のコードは 15 秒で時間切れになり、直した後は通った（effect 4.2.3、2,000 件の読み取り）。                                                                |
+| 根拠       | <https://github.com/masseater/nicovault/pull/6> 。同じ再発テストを Chromium で流すと、直す前のコードは 15 秒で時間切れになり、直した後は通った（effect 4.2.3、2,000 件の読み取り）。                                                              |

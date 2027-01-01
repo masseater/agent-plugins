@@ -12,4 +12,4 @@ description: フレームワークの型をアプリ側の `declare module` で�
 | 起きたこと | plover で、アプリのルートの型を `readonly routes: (typeof app)["routes"]` と登録し、リンクの部品の `href` をその型に絞ると、アプリの型検査が循環で落ちた。              |
 | 原因       | `app` の型はページの関数から決まり、ページはリンクを描き、リンクの引数の型は登録を通して `app` の型を読む。`["routes"]` だけを取り出しても、先に `app` 全体の型が要る。 |
 | 避け方     | `app` を経由せず、`app` に渡しているルートの値そのものを `typeof` で登録する。plover は `src/app.ts` を構文解析してその値を見つけ、見つからなければビルドを止める。     |
-| 根拠       | https://github.com/masseater/plover/pull/250                                                                                                                            |
+| 根拠       | <https://github.com/masseater/plover/pull/250>                                                                                                                          |

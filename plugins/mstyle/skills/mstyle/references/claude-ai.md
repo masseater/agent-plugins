@@ -4,7 +4,7 @@ description: claude.ai のメモリやプロジェクト機能、クラウドへ
 
 # claude.ai
 
-出典は https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context と https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects、およびプロジェクトセッションのメモリ指示である。
+出典は <https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context> と <https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects> 、およびプロジェクトセッションのメモリ指示である。
 
 ## メモリ
 
