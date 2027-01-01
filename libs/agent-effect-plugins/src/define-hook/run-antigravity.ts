@@ -15,7 +15,14 @@ import {
   neutralOutputOf,
 } from "./antigravity.ts";
 import { writeAnswer } from "./hook-io.ts";
-import { answerOf, inputSchemaOf, isFor, matcherAllows, takes } from "./hook-triggers.ts";
+import {
+  acceptsTool,
+  answerOf,
+  inputSchemaOf,
+  isFor,
+  matcherAllows,
+  takes,
+} from "./hook-triggers.ts";
 
 const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
 
@@ -73,7 +80,7 @@ const runAntigravity = <On extends Triggers, Failure, Requirements>(
 ): Effect.Effect<AntigravityOutput, Failure | Schema.SchemaError, Requirements> =>
   Effect.gen(function* runForAntigravity() {
     const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(
-      claudeInputOf(input, event),
+      claudeInputOf(input, event, acceptsTool(hook.on, event)),
     );
     if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) {
       return neutralOutputOf(event);

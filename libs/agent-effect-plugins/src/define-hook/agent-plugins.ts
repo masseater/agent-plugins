@@ -28,28 +28,31 @@ const responseOf = (input: PortableInput): unknown =>
     Option.getOrElse(() => input.tool_result),
   );
 
-const toolCallsOf = (input: PortableInput): readonly Fields[] =>
+/** @hime5 agent-effect-plugins.agent-plugins.fields-of */
+type FieldsOf = (input: PortableInput, accepts: Predicate.Predicate<string>) => readonly Fields[];
+
+const toolCallsOf: FieldsOf = (input, accepts) =>
   pipe(
-    claudeCallsOf(input),
+    claudeCallsOf(input, accepts),
     Arr.map((call) => ({ ...call, tool_use_id: input.tool_use_id ?? "" })),
   );
 
 /** @hime5 agent-effect-plugins.agent-plugins.fields */
-const FIELDS: Readonly<Record<PortableEvent, (input: PortableInput) => readonly Fields[]>> = {
+const FIELDS: Readonly<Record<PortableEvent, FieldsOf>> = {
   SessionStart: () => [{ source: "startup" }],
   UserPromptSubmit: (input) => [{ prompt: input.prompt ?? "" }],
   Stop: (input) => [{ stop_hook_active: input.continuation_active ?? false }],
   PreToolUse: toolCallsOf,
-  PostToolUse: (input) =>
+  PostToolUse: (input, accepts) =>
     pipe(
-      toolCallsOf(input),
+      toolCallsOf(input, accepts),
       Arr.map((call) => ({ ...call, tool_response: responseOf(input) })),
     ),
 };
 
-export const claudeInputsOf = (input: PortableInput): readonly Fields[] =>
+export const claudeInputsOf: FieldsOf = (input, accepts) =>
   pipe(
-    FIELDS[input.hook_event_name](input),
+    FIELDS[input.hook_event_name](input, accepts),
     Arr.map((fields) => ({
       session_id: input.session_id,
       transcript_path: "",

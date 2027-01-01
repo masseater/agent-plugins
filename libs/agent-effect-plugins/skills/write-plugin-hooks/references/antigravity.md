@@ -35,6 +35,8 @@ Antigravity goes on when a hook fails or runs out of time. For a hook with `onFa
 
 Antigravity has no counterpart of the other tools, such as `Glob`, `Grep`, `NotebookEdit` and `WebFetch`: they are left out of its `hooks.json`, and a hook that lists nothing else does not run there. Antigravity searches files through `run_command`, so a guard that watches `Grep` must list `Bash` too.
 
+`mcp_<server>_<tool>` does not say where the server's name ends when a name has an underscore. The hook gets the name that its `tools` or `matcher` accepts, so a hook for `mcp__my_server__push` runs for `mcp_my_server_push`. A hook that lists no tools gets the shortest server name, `mcp__my__server_push`, so list the tool instead of comparing `tool_name` in the code. `call_mcp_tool` gives both names and is never ambiguous.
+
 `tool_input` carries only the fields Antigravity sends:
 
 - `Bash`: `command` (from `CommandLine`).

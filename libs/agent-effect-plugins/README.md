@@ -62,7 +62,7 @@ In Antigravity's own format, which `rootHooks: "antigravity"` in `plugin.ts` sel
 | PostToolUse      | PostToolUse   | nothing                                                               |
 | Stop             | Stop          | a block continues the turn unless it is already a continuation        |
 
-Tool names follow: `Bash` is `run_command`, `Read`, `Glob` and `Grep` are `read_file`, `Write` is `write_file`, `Edit`, `MultiEdit` and `NotebookEdit` are `edit_file`, `WebSearch` and `WebFetch` are `search_web`, `AskUserQuestion` is `ask_question`, `Skill` is `lookup_skill`, and an MCP tool is `call_mcp_tool` or `mcp_<server>_<tool>`. Other events, and Claude Code's function hooks, stay in Claude Code only in both formats.
+Tool names follow: `Bash` is `run_command`, `Read` is `read_file`, `Write` is `write_file`, `Edit` is `edit_file`, `WebSearch` is `search_web`, `AskUserQuestion` is `ask_question`, `Skill` is `lookup_skill` or `lookup_skills`, and an MCP tool is `call_mcp_tool` or `mcp_<server>_<tool>`. Antigravity has no counterpart of `Glob`, `Grep`, `NotebookEdit` and `WebFetch`. `mcp_my_server_push` does not say where the server's name ends, so the hook gets the name that its `tools` or `matcher` lists, here `mcp__my_server__push`. Other events, and Claude Code's function hooks, stay in Claude Code only in both formats.
 
 To type an MCP tool's input, augment `ToolInputs`:
 
