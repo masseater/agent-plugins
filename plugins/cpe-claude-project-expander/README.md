@@ -69,6 +69,18 @@ https://github.com/masseater/agent-plugins/blob/main/plugins/cpe-claude-project-
 
 メモリとファイルが戻り、終わっていないスレッドが止まった所から続く。元のプロジェクトは、枠が戻って再開しても「移った」とだけ返して止まる。元のプロジェクトで同じように頼むと、増えた分ごと戻る。
 
+## 複数のプロジェクトを束ねる
+
+プロジェクトが増えると、どこに頼むかを毎回自分で選ぶことになる。専用のプロジェクトを 1 つ作って「オーケストレーター」にすると、依頼はそこへ書くだけで済む。
+
+- 依頼を内容に合うプロジェクトへ分配し、それが無ければ自分で対応する
+- 定期監視を引き受け、決まった時刻に実行する
+- プロジェクト同士の作業が競合しそうなら、関係するプロジェクトに伝える
+
+1 つのプロジェクトの中でスレッドを束ねるコーディネーターとは別の役である。分配した後の進みと結果は、渡した先のプロジェクトで見る。
+
+新しいプロジェクトを作り、[orchestrate-projects](skills/orchestrate-projects/SKILL.md#オーケストレーターのプロジェクトを作る) にある文を指示欄に入れる。初めて送る相手ごとに許可のカードが出る。「Always allow」を選ぶと、以後はその相手に許可なしで届く。
+
 ## 保存先の中身
 
 プロジェクトごとに 1 本のブランチ `project/<プロジェクト ID>` があり、`main` の README が全プロジェクトの一覧になる。プロジェクトをアーカイブまたは削除しても、ブランチは残る。削除する前にはスレッドを 1 回動かし、まだ入っていない記録を保存させる。
@@ -92,10 +104,11 @@ https://github.com/masseater/agent-plugins/blob/main/plugins/cpe-claude-project-
 
 <!-- skills:generated -->
 
-| 呼び出し                                        | 使う場面                                                                                                    | 本体のスキル |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------ |
-| `/cpe-claude-project-expander:continue-project` | 保存先の private リポジトリから、別のアカウントや前のプロジェクトの仕事を今の Claude プロジェクトで続ける。 |              |
-| `/cpe-claude-project-expander:prepare-storage`  | Claude Projects の保存先にする private リポジトリを作り、その名前を配る cpe-storage プラグインを置く。      |              |
-| `/cpe-claude-project-expander:register-project` | 今の Claude プロジェクトを保存先の private リポジトリに登録する。                                           |              |
+| 呼び出し                                            | 使う場面                                                                                                               | 本体のスキル |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `/cpe-claude-project-expander:continue-project`     | 保存先の private リポジトリから、別のアカウントや前のプロジェクトの仕事を今の Claude プロジェクトで続ける。            |              |
+| `/cpe-claude-project-expander:orchestrate-projects` | 複数の Claude プロジェクトを束ねるオーケストレーターとして、依頼を内容に合うプロジェクトへ分配し、定期監視を実行する。 |              |
+| `/cpe-claude-project-expander:prepare-storage`      | Claude Projects の保存先にする private リポジトリを作り、その名前を配る cpe-storage プラグインを置く。                 |              |
+| `/cpe-claude-project-expander:register-project`     | 今の Claude プロジェクトを保存先の private リポジトリに登録する。                                                      |              |
 
 <!-- /skills:generated -->
