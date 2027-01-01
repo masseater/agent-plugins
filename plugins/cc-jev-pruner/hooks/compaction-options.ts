@@ -54,8 +54,8 @@ export const DEFAULT_OPTIONS: ResolvedCompactOptions = {
   goal: "",
   keepThreshold: 0.5,
   preserveRecentMessages: 6,
-  maxStateTokens: 15_000,
-  maxRequestTokens: 30_000,
+  maxStateTokens: 13_000,
+  maxRequestTokens: 24_000,
   truncateHeadChars: 300,
 };
 

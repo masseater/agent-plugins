@@ -44,8 +44,8 @@ export const stopReportCheck = stopTeacher(
         report: report.value,
         tool_calls: toolCallsOf(toolUsesOf(entries)),
       };
-      const { answers } = yield* systemOne(jev, state, reportQuestions);
-      const hit = hitOf(answers);
+      const nouls = yield* systemOne(jev, state, reportQuestions);
+      const hit = hitOf(nouls);
       const given = stopFeedbackOf(entries);
       return reportOf(
         pipe(

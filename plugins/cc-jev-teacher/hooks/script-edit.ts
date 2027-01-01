@@ -1,8 +1,7 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
-import { noul } from "@typesafe-ai/sdk";
 import { Effect } from "effect";
 
-import { preToolTeacher, toolField, checkOf, failedOf, reportOf } from "./lib/index.ts";
+import { noul, preToolTeacher, toolField, checkOf, failedOf, reportOf } from "./lib/index.ts";
 
 /** @hime5 cc-jev-teacher.hooks-script-edit.checks */
 const checks = {

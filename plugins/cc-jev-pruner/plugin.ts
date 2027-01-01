@@ -16,21 +16,27 @@ export const plugin = definePlugin({
     },
     repository: "https://github.com/masseater/agent-plugins",
     license: "MIT",
-    keywords: ["hooks", "jev", "openrouter", "compaction", "context", "search"],
+    keywords: ["hooks", "jev", "cloudflare", "compaction", "context", "search"],
     userConfig: {
-      openrouter_api_key: {
+      cloudflare_account_id: {
         type: "string",
-        title: "OpenRouter API key",
+        title: "Cloudflare account ID",
         description:
-          "API key for https://openrouter.ai. Every compaction, output trim and search goes through OpenRouter",
+          "Cloudflare のアカウント ID。判定はすべて Workers AI の Clef Flash を AI Gateway 経由で使う",
+        required: false,
+      },
+      cloudflare_api_token: {
+        type: "string",
+        title: "Cloudflare API token",
+        description: "Workers AI Read と AI Gateway Run の権限を持つ Cloudflare の API トークン",
         sensitive: true,
         required: false,
       },
-      openrouter_model: {
+      cloudflare_ai_gateway: {
         type: "string",
-        title: "OpenRouter model",
-        description:
-          "Decision model on OpenRouter, such as respan/span-01-lite (default, free), respan/span-01 or typesafe/jev-1.13",
+        title: "AI Gateway ID",
+        description: "使う AI Gateway の名前",
+        default: "default",
         required: false,
       },
     },
@@ -39,8 +45,9 @@ export const plugin = definePlugin({
         command: "sh",
         args: [`\${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`, "../jevgrep/server.ts"],
         env: {
-          CLAUDE_PLUGIN_OPTION_OPENROUTER_API_KEY: `\${user_config.openrouter_api_key}`,
-          CLAUDE_PLUGIN_OPTION_OPENROUTER_MODEL: `\${user_config.openrouter_model}`,
+          CLAUDE_PLUGIN_OPTION_CLOUDFLARE_ACCOUNT_ID: `\${user_config.cloudflare_account_id}`,
+          CLAUDE_PLUGIN_OPTION_CLOUDFLARE_API_TOKEN: `\${user_config.cloudflare_api_token}`,
+          CLAUDE_PLUGIN_OPTION_CLOUDFLARE_AI_GATEWAY: `\${user_config.cloudflare_ai_gateway}`,
           CLAUDE_PROJECT_DIR: `\${CLAUDE_PROJECT_DIR}`,
         },
       },

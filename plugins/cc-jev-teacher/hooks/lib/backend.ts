@@ -1,16 +1,10 @@
-import { Array as Arr, Config, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Config, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-/** @hime5 cc-jev-teacher.hooks-lib-backend.attribution-headers */
-const ATTRIBUTION_HEADERS = {
-  "HTTP-Referer": "https://github.com/masseater/agent-plugins",
-  "X-OpenRouter-Title": "cc-jev-teacher",
-};
+/** @hime5 cc-jev-teacher.hooks-lib-backend.model */
+const MODEL = "clef-flash";
 
-/** @hime5 cc-jev-teacher.hooks-lib-backend.default-model */
-const DEFAULT_MODEL = "respan/span-01-lite";
-
-/** @hime5 cc-jev-teacher.hooks-lib-backend.text-state-prefix */
-const TEXT_STATE_PREFIX = "respan/";
+/** @hime5 cc-jev-teacher.hooks-lib-backend.default-gateway */
+const DEFAULT_GATEWAY = "default";
 
 /** @hime5 cc-jev-teacher.hooks-lib-backend.origin */
 interface Origin {
@@ -24,28 +18,30 @@ export type JevState = Readonly<Record<string, string>>;
 
 /** @hime5 cc-jev-teacher.hooks-lib-backend.jev-backend */
 export interface JevBackend {
-  readonly apiKey: string;
-  readonly baseURL: string;
+  readonly url: string;
+  readonly token: string;
   readonly model: string;
-  readonly extra: Readonly<Record<string, unknown>>;
   readonly headers: Readonly<Record<string, string>>;
-  readonly textState: boolean;
 }
 
-const text = (name: string): Config.Config<string> =>
-  Config.String(name).pipe(Config.withDefault(""));
+const encodeMetadata = Schema.encodeEffect(
+  Schema.fromJsonString(Schema.Record(Schema.String, Schema.String)),
+);
 
-const isOne = (name: string, on: string): Config.Config<boolean> =>
-  text(name).pipe(Config.map((value) => value === on));
+const filled = (name: string): Config.Config<Option.Option<string>> =>
+  Config.String(name).pipe(
+    Config.withDefault(""),
+    Config.map((value) => Option.liftPredicate(Str.trim(value), Str.isNonEmpty)),
+  );
 
-const firstOf = (values: readonly string[]): string =>
-  Option.getOrElse(Arr.findFirst(values, Str.isNonEmpty), () => "");
+const firstOf = (names: readonly string[]): Config.Config<Option.Option<string>> =>
+  Config.all(pipe(names, Arr.map(filled))).pipe(Config.map(Option.firstSomeOf));
+
+const isOn = (name: string): Config.Config<boolean> =>
+  filled(name).pipe(Config.map((value) => Option.contains(value, "true")));
 
 /** @hime5 cc-jev-teacher.hooks-lib-backend.place */
-const place = Config.all([
-  isOne("GITHUB_ACTIONS", "true"),
-  isOne("CLAUDE_CODE_REMOTE", "true"),
-]).pipe(
+const place = Config.all([isOn("GITHUB_ACTIONS"), isOn("CLAUDE_CODE_REMOTE")]).pipe(
   Config.map(([inActions, inCloud]) => {
     if (inActions) {
       return "ci";
@@ -57,53 +53,47 @@ const place = Config.all([
   }),
 );
 
-/** @hime5 cc-jev-teacher.hooks-lib-backend.data-collection */
-const dataCollection = isOne("CC_JEV_TEACHER_ALLOW_TRAINING", "1").pipe(
-  Config.map((isAllowed) => {
-    if (isAllowed) {
-      return "allow";
-    }
-    return "deny";
-  }),
-);
+/** @hime5 cc-jev-teacher.hooks-lib-backend.gateway */
+const gateway = Config.all({
+  account: firstOf([
+    "CLAUDE_PLUGIN_OPTION_CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CF_PERSONAL_ACCOUNT_ID",
+  ]),
+  token: firstOf([
+    "CLAUDE_PLUGIN_OPTION_CLOUDFLARE_API_TOKEN",
+    "CLOUDFLARE_API_TOKEN",
+    "CF_PERSONAL_API_TOKEN",
+  ]),
+  id: firstOf(["CLAUDE_PLUGIN_OPTION_CLOUDFLARE_AI_GATEWAY", "CLOUDFLARE_AI_GATEWAY"]).pipe(
+    Config.map((id) => Option.orElseSome(id, () => DEFAULT_GATEWAY)),
+  ),
+}).pipe(Config.map(Option.all));
 
-const sessionOf = (sessionId: string): Readonly<{ session_id?: string }> => {
+const sessionOf = (sessionId: string): Readonly<{ session?: string }> => {
   if (Str.isEmpty(sessionId)) {
     return {};
   }
-  return { session_id: sessionId };
+  return { session: sessionId };
 };
 
 /** @internal */
 export const configBackend = Effect.fn(function* configBackend(origin: Origin) {
-  const keys = yield* Config.all([
-    text("CLAUDE_PLUGIN_OPTION_OPENROUTER_API_KEY"),
-    text("OPENROUTER_API_KEY"),
-  ]);
-  const models = yield* Config.all([
-    text("CLAUDE_PLUGIN_OPTION_OPENROUTER_MODEL"),
-    text("OPENROUTER_MODEL"),
-  ]);
-  const model = firstOf([...models, DEFAULT_MODEL]);
-  return {
-    apiKey: firstOf(keys),
-    baseURL: "https://openrouter.ai/api",
-    model,
-    extra: {
-      provider: { data_collection: yield* dataCollection },
-      user: `${yield* place}:${origin.project}:${origin.hook}`,
-      ...sessionOf(origin.sessionId),
-    },
-    headers: ATTRIBUTION_HEADERS,
-    textState: Str.startsWith(TEXT_STATE_PREFIX)(model),
-  } satisfies JevBackend;
+  const found = yield* gateway;
+  const metadata = yield* encodeMetadata({
+    tool: "cc-jev-teacher",
+    hook: origin.hook,
+    project: origin.project,
+    place: yield* place,
+    ...sessionOf(origin.sessionId),
+  }).pipe(Effect.orDie);
+  return pipe(
+    found,
+    Option.map(({ account, token, id }): JevBackend => ({
+      url: `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/cloudflare/${MODEL}`,
+      token,
+      model: MODEL,
+      headers: { "cf-aig-gateway-id": id, "cf-aig-metadata": metadata },
+    })),
+  );
 });
-
-const sectionOf = ([key, value]: readonly [string, string]): string => `## ${key}\n${value}`;
-
-export const stateFor = (backend: JevBackend, state: JevState): JevState | string => {
-  if (!backend.textState) {
-    return state;
-  }
-  return pipe(Rec.toEntries(state), Arr.map(sectionOf), Arr.join("\n\n"));
-};

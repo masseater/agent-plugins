@@ -34,7 +34,7 @@ const NEEDLE_AT = 2010;
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.tail-at */
 const TAIL_AT = 3810;
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.state-tokens */
-const STATE_TOKENS = 25_000;
+const STATE_TOKENS = 20_000;
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.keep */
 const KEEP = 0.99;
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.drop */

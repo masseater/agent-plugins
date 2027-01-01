@@ -1,9 +1,10 @@
 import { Engine } from "./engine.js";
-import { systemOneRequest } from "./index.js";
+import { questionParts, systemOneRequest } from "./index.js";
 import type { JevBackend } from "./index.js";
 import { counted } from "./request-count.js";
 import type { RequestCount } from "./request-count.js";
 import {
+  Array as Arr,
   Effect,
   Option,
   Predicate,
@@ -37,10 +38,10 @@ const FIRST = 0;
 
 /** @hime5 cc-jev-pruner.hooks-jev.answer */
 const Answer = Schema.Struct({ noul: Schema.optional(Schema.Unknown) });
+/** @hime5 cc-jev-pruner.hooks-jev.result */
+const Result = Schema.Struct({ answers: Schema.Record(Schema.String, Answer) });
 /** @hime5 cc-jev-pruner.hooks-jev.response */
-const Response = Schema.fromJsonString(
-  Schema.Struct({ answers: Schema.Record(Schema.String, Answer) }),
-);
+const Response = Schema.fromJsonString(Schema.Struct({ result: Result }));
 const decodeResponse = Schema.decodeUnknownOption(Response);
 
 /** @hime5 cc-jev-pruner.hooks-jev.answers */
@@ -60,7 +61,7 @@ export const answersOf = (
   }
   return pipe(
     decodeResponse(text),
-    Option.map((response) => response.answers),
+    Option.map((response) => response.result.answers),
     Effect.fromOption,
     Effect.mapError(() => JevFailed.make({ reason: "Jev response is missing answers" })),
   );
@@ -82,10 +83,10 @@ export type Ask = (
   questions: Questions,
 ) => Effect.Effect<Answers, JevFailed, Engine>;
 
-export const askerOf =
+const askedPart =
   (backend: JevBackend, tally: RequestCount): Ask =>
   (state, questions) =>
-    Effect.gen(function* ask() {
+    Effect.gen(function* askPart() {
       const engine = yield* Engine;
       const request = systemOneRequest(backend, state, questions);
       yield* counted(tally);
@@ -100,3 +101,22 @@ export const askerOf =
       });
       return yield* answersOf(response.status, response.ok, response.text);
     });
+
+export const askerOf = (backend: JevBackend, tally: RequestCount): Ask => {
+  const askPart = askedPart(backend, tally);
+  return (state, questions) => {
+    const parts = pipe(
+      questionParts(questions),
+      Arr.map((part) => askPart(state, part)),
+    );
+    return Effect.all(parts, { concurrency: "unbounded" }).pipe(
+      Effect.map((answers) =>
+        pipe(
+          answers,
+          Arr.flatMap((part) => Rec.toEntries(part)),
+          Rec.fromEntries,
+        ),
+      ),
+    );
+  };
+};

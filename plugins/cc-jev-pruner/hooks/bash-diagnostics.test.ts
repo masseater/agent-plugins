@@ -30,6 +30,8 @@ const LARGE_PREVIEW = 8000;
 const FEW_REQUESTS = 11;
 /** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.more-requests */
 const MORE_REQUESTS = 12;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.most-requests */
+const MOST_REQUESTS = 15;
 /** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.per-request */
 const PER_REQUEST = 192;
 /** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.progress */
@@ -89,7 +91,7 @@ test("scoring is bounded by the visible preview, not the archive size", () =>
       ).toEqual([
         [true, FEW_REQUESTS],
         [true, MORE_REQUESTS],
-        [true, MORE_REQUESTS],
+        [true, MOST_REQUESTS],
       ]);
     }),
   ));

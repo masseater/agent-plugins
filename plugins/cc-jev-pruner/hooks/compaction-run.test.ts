@@ -152,7 +152,7 @@ test("failed and malformed Jev responses are rejected", () =>
       const failed = yield* Effect.flip(answersOf(SERVER_ERROR, false, "boom"));
       const notJson = yield* Effect.flip(answersOf(OK, true, "not json"));
       const empty = yield* Effect.flip(answersOf(OK, true, "{}"));
-      const answers = yield* answersOf(OK, true, '{"answers":{}}');
+      const answers = yield* answersOf(OK, true, '{"result":{"answers":{}}}');
 
       expect([
         Str.includes("500")(failed.reason),

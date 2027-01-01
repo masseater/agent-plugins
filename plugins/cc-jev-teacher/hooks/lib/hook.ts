@@ -1,9 +1,10 @@
 import { defineHook, deny } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option, Schema, String as Str } from "effect";
 import type { Config, FileSystem, Path } from "effect";
+import type { HttpClient } from "effect/http";
 import type { ChildProcessSpawner } from "effect/process";
 
-import { hasApiKey, jevOf } from "./jev.ts";
+import { jevOf } from "./jev.ts";
 import type { Jev } from "./jev.ts";
 import { stringOf } from "./transcript-entry.ts";
 import type { Fields } from "./transcript-entry.ts";
@@ -37,7 +38,11 @@ export interface Teaching<Input> {
  * @hime5 cc-jev-teacher.hooks-lib-hook.services
  * @internal
  */
-export type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
+export type Services =
+  | FileSystem.FileSystem
+  | HttpClient.HttpClient
+  | Path.Path
+  | ChildProcessSpawner.ChildProcessSpawner;
 
 /** @internal */
 export type Teach<Input, Failure> = (
@@ -69,12 +74,11 @@ const taught = <Input extends Readonly<{ session_id: string }>, Failure>(
   run: Teach<Input, Failure>,
 ): Effect.Effect<Option.Option<string>, Failure | Config.ConfigError, Services> =>
   Effect.gen(function* teacher() {
-    const ready = yield* hasApiKey(hook);
-    if (!ready) {
+    const jev = yield* jevOf(hook, input.session_id);
+    if (Option.isNone(jev)) {
       return Option.none();
     }
-    const jev = yield* jevOf(hook, input.session_id);
-    return yield* run({ input, jev });
+    return yield* run({ input, jev: jev.value });
   });
 
 /** @hime5 cc-jev-teacher.hooks-lib-hook.answer */

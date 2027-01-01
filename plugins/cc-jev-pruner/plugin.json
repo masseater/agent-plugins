@@ -8,5 +8,5 @@
   },
   "repository": "https://github.com/masseater/agent-plugins",
   "license": "MIT",
-  "keywords": ["hooks", "jev", "openrouter", "compaction", "context", "search"]
+  "keywords": ["hooks", "jev", "cloudflare", "compaction", "context", "search"]
 }

@@ -8,7 +8,7 @@ import { estimateStateTokens } from "./tokens.js";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-requests.max-request-tokens */
-const MAX_REQUEST_TOKENS = 30_000;
+const MAX_REQUEST_TOKENS = 24_000;
 /** @hime5 cc-jev-pruner.hooks-output-requests.none */
 const NONE = 0;
 /** @hime5 cc-jev-pruner.hooks-output-requests.one */

@@ -12,9 +12,11 @@ import { Effect, MutableRef, Option, Predicate, Record as Rec } from "./vendor/e
 type EnvRead = () => Promise<string | undefined>;
 
 const envReadsOf = (host: EngineInterface): Readonly<Record<string, EnvRead>> => ({
-  OPENROUTER_API_KEY: () => host.env.get("OPENROUTER_API_KEY"),
-  OPENROUTER_MODEL: () => host.env.get("OPENROUTER_MODEL"),
-  CC_JEV_TEACHER_ALLOW_TRAINING: () => host.env.get("CC_JEV_TEACHER_ALLOW_TRAINING"),
+  CLOUDFLARE_ACCOUNT_ID: () => host.env.get("CLOUDFLARE_ACCOUNT_ID"),
+  CF_PERSONAL_ACCOUNT_ID: () => host.env.get("CF_PERSONAL_ACCOUNT_ID"),
+  CLOUDFLARE_API_TOKEN: () => host.env.get("CLOUDFLARE_API_TOKEN"),
+  CF_PERSONAL_API_TOKEN: () => host.env.get("CF_PERSONAL_API_TOKEN"),
+  CLOUDFLARE_AI_GATEWAY: () => host.env.get("CLOUDFLARE_AI_GATEWAY"),
   GITHUB_ACTIONS: () => host.env.get("GITHUB_ACTIONS"),
   CLAUDE_CODE_REMOTE: () => host.env.get("CLAUDE_CODE_REMOTE"),
 });

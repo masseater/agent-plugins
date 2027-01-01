@@ -1,4 +1,5 @@
 import {
+  Array as Arr,
   Clock,
   Duration,
   Effect,
@@ -11,7 +12,7 @@ import {
   pipe,
 } from "effect";
 
-import { choose, systemOneRequest } from "#hooks/index.ts";
+import { choose, questionParts, systemOneRequest } from "#hooks/index.ts";
 import type { JevBackend, SystemOneRequest } from "#hooks/index.ts";
 import type { Cache } from "#jevgrep/cache.ts";
 import { EvaluationFailed, FailureKinds, failure } from "#jevgrep/evaluation-failed.ts";
@@ -90,10 +91,10 @@ const isTransientStatus = (status: number): boolean =>
   status === TOO_MANY ||
   Num.between(status, { minimum: SERVER_FIRST, maximum: SERVER_LAST });
 
-const replyFailure = (reply: HttpReply, apiKey: string): Attempted => ({
+const replyFailure = (reply: HttpReply, token: string): Attempted => ({
   status: Option.some(reply.status),
   transient: isTransientStatus(reply.status),
-  description: Option.match(providerMessage(reply.text, apiKey), {
+  description: Option.match(providerMessage(reply.text, token), {
     onNone: () => `HTTP ${String(reply.status)}`,
     onSome: (message) => `HTTP ${String(reply.status)}: ${message}`,
   }),
@@ -146,7 +147,7 @@ const sendOnce = Effect.fn(function* sendOnce(state: State, request: EvaluationR
     yield* noted429(state, reply);
   }
   if (!reply.ok) {
-    return yield* Effect.fail(replyFailure(reply, backend.apiKey));
+    return yield* Effect.fail(replyFailure(reply, backend.token));
   }
   return yield* Effect.fromOption(answersIn(reply.text, Rec.keys(request.questions))).pipe(
     Effect.mapError(() => INVALID),
@@ -213,7 +214,7 @@ const afterFailure = Effect.fn(function* afterFailure(
   return retryPlan(plan, attempted);
 });
 
-export const attempts = (
+const partAttempts = (
   state: State,
   request: EvaluationRequest,
   plan: Plan,
@@ -237,3 +238,14 @@ export const attempts = (
     }
     return yield* failure(FailureKinds.enums.provider, "Jev evaluation failed: provider");
   });
+
+export const attempts = (
+  state: State,
+  request: EvaluationRequest,
+  plan: Plan,
+): Effect.Effect<Answers, EvaluationFailed> =>
+  Effect.forEach(
+    questionParts(request.questions),
+    (questions) => partAttempts(state, { ...request, questions }, plan),
+    { concurrency: "unbounded" },
+  ).pipe(Effect.map((parts) => pipe(parts, Arr.flatMap(Rec.toEntries), Rec.fromEntries)));

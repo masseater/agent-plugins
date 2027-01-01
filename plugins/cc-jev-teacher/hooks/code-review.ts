@@ -1,9 +1,9 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { baseName, hasExtension, toPosix } from "@r_masseater/quinvaro";
-import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
 import {
+  noul,
   existing,
   matchingSections,
   readText,
@@ -74,7 +74,7 @@ const checks = {
     noul(
       "Does `written` name a domain concept of the project (see `purpose` and `glossary`) by what the code does to it, such as a name built from Processor, Handler, Manager, Data, Info, or handle/process/do, instead of by what the concept is called in the domain? Also count names that use a different word for a concept `glossary` already names. Code whose subject is the mechanism itself (HTTP, database, CLI, file system, framework glue, generic utilities), and names that `written` only uses without defining, do not count.",
     ),
-    "業務上の概念に、処理内容ベースの名前（Processor や Handler など）を付けています。業務の言葉とコードを対応付けられるよう、その領域で実際に呼ばれている名前を付けてください。domain-naming スキルに従ってください。",
+    "業務上の概念に、処理内容ベースの名前（Processor や Handler など）を付けています。業務の言葉とコードを対応付けられるよう、その領域で実際に呼ばれている名前を付けてください。",
   ),
   complexValidation: checkOf(
     noul(

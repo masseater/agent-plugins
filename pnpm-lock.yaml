@@ -1139,15 +1139,9 @@ importers:
       '@r_masseater/quinvaro':
         specifier: 0.5.5
         version: 0.5.5(@r_masseater/glossary@0.2.3)(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(minimatch@11.0.31)
-      '@typesafe-ai/sdk':
-        specifier: 0.7.0
-        version: 0.7.0
       effect:
         specifier: 4.2.3
         version: 4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)
-      textlint-rule-ux-writing-dead-cliche:
-        specifier: 0.23.3
-        version: 0.23.3
 
   plugins/cogload:
     dependencies:
@@ -5424,10 +5418,6 @@ packages:
   '@types/ws@8.5.10':
     resolution: {integrity: sha512-vmQSUcfalpIq0R9q7uTo2lXs6eGIpt9wtnLdMv9LVpIjCA/+ufZRozlVoVelIYixx1ugCBKDhn89vnsEGOCx9A==}
 
-  '@typesafe-ai/sdk@0.7.0':
-    resolution: {integrity: sha512-Yg3OZArCQMJx98ut8QVkhx3rFo9ON7pz8Hjzv8c3FGz69Sk8jYftLOlz+Wf6kq6jol/1m08aBnjRAzJr2x3GoQ==}
-    engines: {node: '>=22'}
-
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
     engines: {node: '>=16.20.0'}
@@ -8695,11 +8685,6 @@ packages:
 
   textlint-rule-sentence-length@5.2.1:
     resolution: {integrity: sha512-z4HylabPy+e1I5DcuzDmcT65hvyytTlsD+uM49JkCBTSJBWqzQQ3kCGk4b1cF+kANS2HifWNnpTG/jfSOeavIw==}
-
-  textlint-rule-ux-writing-dead-cliche@0.23.3:
-    resolution: {integrity: sha512-jiNSONMPvZLhfctsR+xXYttbQ3tqblt4FqMDlz5TqpuUg4EQQOQx8IJH2RrU3+vTo3Ag43sB/n4TDf4fBd8qCA==}
-    engines: {node: '>=18'}
-    hasBin: true
 
   textlint-tester@13.4.1:
     resolution: {integrity: sha512-Ubm9kUZ/NyY0Ggo1RkW2o5QSx6EJ/ogMT1kD5b5pk4cdFTWpUSs8StDMROgcz29wPhvS6sY/35qYALzqyZh8ew==}
@@ -12692,8 +12677,6 @@ snapshots:
     dependencies:
       '@types/node': 26.6.12
 
-  '@typesafe-ai/sdk@0.7.0': {}
-
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
 
@@ -16216,10 +16199,6 @@ snapshots:
       sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
       textlint-util-to-string: 3.3.6
-
-  textlint-rule-ux-writing-dead-cliche@0.23.3:
-    dependencies:
-      js-yaml: 4.3.3
 
   textlint-tester@13.4.1(supports-color@10.2.2):
     dependencies:

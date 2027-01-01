@@ -75,9 +75,10 @@ const pathOf = (step: Step, record: BashRecord): Option.Option<string> =>
 const backendWithKey = Effect.fn(function* backendWithKey(step: Step) {
   yield* traced(step.trace, { stage: "credentials" });
   const backend = yield* backendOf(step.context.options, HOOK);
-  yield* traced(step.trace, { model: backend.model });
-  yield* skipWhen(step.trace, "missing_key", Str.isEmpty(backend.apiKey));
-  return backend;
+  yield* skipWhen(step.trace, "missing_key", Option.isNone(backend));
+  const found = yield* Effect.fromOption(backend).pipe(Effect.orDie);
+  yield* traced(step.trace, { model: found.model });
+  return found;
 });
 
 const skipFooterOverBudget = (

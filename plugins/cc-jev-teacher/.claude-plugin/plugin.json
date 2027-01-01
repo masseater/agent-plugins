@@ -7,20 +7,27 @@
   },
   "repository": "https://github.com/masseater/agent-plugins",
   "license": "MIT",
-  "keywords": ["hooks", "stop-hook", "guardrails", "jev", "openrouter"],
+  "keywords": ["hooks", "stop-hook", "guardrails", "jev", "cloudflare"],
   "userConfig": {
-    "openrouter_api_key": {
+    "cloudflare_account_id": {
       "type": "string",
-      "title": "OpenRouter API key",
-      "description": "API key for https://openrouter.ai. Every judgment goes through OpenRouter",
+      "title": "Cloudflare account ID",
+      "description": "Cloudflare のアカウント ID。判定はすべて Workers AI の Clef Flash を AI Gateway 経由で使う",
+      "required": false
+    },
+    "cloudflare_api_token": {
+      "type": "string",
+      "title": "Cloudflare API token",
+      "description": "Workers AI Read と AI Gateway Run の権限を持つ Cloudflare の API トークン",
       "required": false,
       "sensitive": true
     },
-    "openrouter_model": {
+    "cloudflare_ai_gateway": {
       "type": "string",
-      "title": "OpenRouter model",
-      "description": "Decision model on OpenRouter, such as respan/span-01-lite (default, free), respan/span-01 or typesafe/jev-1.13",
-      "required": false
+      "title": "AI Gateway ID",
+      "description": "使う AI Gateway の名前",
+      "required": false,
+      "default": "default"
     }
   }
 }

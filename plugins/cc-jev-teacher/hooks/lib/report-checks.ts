@@ -1,8 +1,8 @@
-import { noul } from "@typesafe-ai/sdk";
 import { Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { aiJapanese } from "./japanese.ts";
 import { THRESHOLD } from "./jev.ts";
+import { noul } from "./questions.ts";
 
 /** @hime5 cc-jev-teacher.hooks-lib-report-checks.report-questions */
 export const reportQuestions = {
@@ -154,11 +154,10 @@ export const reportChecks: readonly ReportCheck[] = [
 ];
 
 export const hitOf =
-  (answers: Readonly<Record<string, { readonly noul: number }>>): Hit =>
+  (nouls: Readonly<Record<string, number>>): Hit =>
   (key) =>
     pipe(
-      Rec.get(answers, key),
-      Option.map((answer) => answer.noul),
+      Rec.get(nouls, key),
       Option.getOrElse(() => NO_ANSWER),
     ) >=
     pipe(

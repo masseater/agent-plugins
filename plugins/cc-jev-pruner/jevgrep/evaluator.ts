@@ -34,8 +34,8 @@ const cacheKey = Effect.fn(function* cacheKey(config: EvaluatorConfig, request: 
   const digest = yield* Digest.Digest;
   const namespace = {
     model: config.backend.model,
-    provider: "openrouter",
-    endpoint: config.backend.baseURL,
+    provider: "workers-ai",
+    endpoint: config.backend.url,
     protocol: "systemone-noul-1",
     policyVersion: config.policyVersion,
     parserVersion: "tree-sitter-0.27.2-python-0.25.0-go-0.25.0-rust-0.24.0-ts-7",

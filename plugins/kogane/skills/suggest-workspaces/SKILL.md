@@ -1,45 +1,38 @@
 ---
 name: suggest-workspaces
-description: >
-  Use when the kogane Claude Code plugin adds a "kogane:" list of existing workspaces
-  and installed dependencies to a prompt, when installing or troubleshooting that plugin, or when writing the package.json
-  description that kogane matches prompts against.
+description: kogane が既存のワークスペースと導入済みの依存をプロンプトに並べる仕組みと、その候補の扱い方を説明する。「kogane:」で始まる一覧が届いたとき、kogane を入れるとき、候補が出ない原因を調べるとき、kogane が照合に使う package.json の description を書くときに読む。
 ---
 
 # suggest-workspaces
 
-kogane adds a short list of existing workspaces and installed dependencies to a prompt when their `package.json` `description` is close to what the prompt asks for.
-It reads the dependencies that the root and each workspace list directly, from `node_modules`.
-The list starts with `kogane:` and names each entry with its kind (`workspace` or `dependency`) and its absolute directory.
+kogane はプロンプトの内容に近い `description` を `package.json` に持つワークスペースと導入済みの依存を探し、短い一覧にしてプロンプトに添える。対象の依存はルートと各ワークスペースが直接挙げているもので、`node_modules` から読む。
 
-## Act on a suggestion
+一覧は `kogane:` で始まり、各行に種類（`workspace` か `dependency`）とディレクトリの絶対パスが付く。
 
-1. Read the suggested workspace's AGENTS.md or README, or the dependency's README and the skills it bundles, before writing new code for the task.
-2. Use or extend that workspace, or use that dependency, when it covers the task.
-3. Do not say a tool does not exist while a suggestion may provide it.
+## 候補が届いたとき
 
-A suggestion is a lead, not a verdict. When a suggestion does not fit, carry on without it.
+1. 新しいコードを書く前に、候補がワークスペースなら AGENTS.md か README を、依存なら README と同梱のスキルを読む。
+2. 候補で用が足りるなら、そのワークスペースを使うか広げる。依存ならそのまま使う。
+3. 候補を確かめ終えるまでは、「そのようなツールは無い」と答えない。
 
-## Write descriptions kogane can match
+候補は手がかりにすぎない。合わなければ使わずに作業を進める。
 
-kogane compares the prompt only with the `description` field.
-Write it as one sentence that says what the workspace does, in the words someone asking for it would use.
-A workspace or dependency without a description is never suggested.
+## 見つかる description の書き方
 
-## Install
+kogane がプロンプトと比べるのは `description` だけである。ワークスペースが何をするものかを、それを探す人が使う言葉で 1 文にまとめる。`description` の無いワークスペースと依存は候補にならない。
+
+## 入れ方
 
 ```sh
 claude plugin marketplace add masseater/agent-plugins
 claude plugin install kogane@masseater
 ```
 
-The first prompt starts the background server and gets no suggestion.
-The server downloads the model (about 200 MB) once and keeps it loaded, using about 1 GB of memory, until 30 minutes pass without prompts.
-It saves the vectors of descriptions in `~/.cache/kogane/`, so a restarted server embeds only new or changed descriptions.
+最初のプロンプトで裏のサーバーが起動するため、そのプロンプトには候補が付かない。サーバーはモデル（約 200 MB）を一度だけダウンロードし、プロンプトが 30 分途絶えるまで約 1 GB のメモリに載せておく。`description` のベクトルは `~/.cache/kogane/` に保存されるので、起動し直しても新しいものと変わったものだけを計算する。
 
-## Troubleshoot
+## 候補が出ないとき
 
-- No suggestion ever appears: run `node hooks/server.ts` in the plugin directory. It shows why the server stops.
-- A workspace is never suggested: check that its `package.json` has a `description`.
+- 候補が一度も出ない: プラグインのディレクトリで `node hooks/server.ts` を実行し、サーバーが止まる理由を見る。
+- 特定のワークスペースが出ない: その `package.json` に `description` があるかを確かめる。
 
-This skill describes [`hooks`](../../hooks), [`plugin.ts`](../../plugin.ts) and [`README.md`](../../README.md).
+このスキルは [`hooks`](../../hooks)、[`plugin.ts`](../../plugin.ts)、[`README.md`](../../README.md) の内容を説明している。

@@ -1,9 +1,9 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
 import { toJson } from "@r_masseater/quinvaro";
-import { noul } from "@typesafe-ai/sdk";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import {
+  noul,
   stopTeacher,
   withTranscript,
   checkOf,
