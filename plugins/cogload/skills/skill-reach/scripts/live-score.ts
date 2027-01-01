@@ -1,4 +1,8 @@
-import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
+
+import { countsOf } from "#/counts/index.ts";
+
+import { splitAt } from "./reach.ts";
 
 /** @hime5 cogload.skill-reach.live-score.doc-dirs */
 const DOC_DIRS: ReadonlySet<string> = new Set(["usecases", "references"]);
@@ -104,12 +108,6 @@ export interface Score {
 const countWhere = <Item>(items: readonly Item[], keep: (item: Item) => boolean): number =>
   pipe(items, Arr.filter(keep), Arr.length);
 
-const countsOf = (keys: readonly string[]): Readonly<Record<string, number>> =>
-  pipe(
-    Arr.groupBy(keys, (key) => key),
-    Rec.map((group) => group.length),
-  );
-
 export const stemOf = (target: string): string => {
   const normalized = Str.replaceAll("\\", "/")(target);
   const base = pipe(
@@ -169,19 +167,11 @@ const expectationOf = ({ trace, firstAction, titles }: Observed, pattern: string
   };
 };
 
-const splitMarker = (text: string, marker: string): Option.Option<readonly [string, string]> =>
-  pipe(
-    Str.indexOf(marker)(text),
-    Option.map(
-      (index) => [Str.slice(START, index)(text), Str.slice(index + marker.length)(text)] as const,
-    ),
-  );
-
 const namesIn = (line: string): readonly string[] =>
   pipe(
-    splitMarker(line, SUGGESTION_OPEN),
+    splitAt(line, SUGGESTION_OPEN),
     Option.filter(([source]) => isSourceId(source)),
-    Option.flatMap(([, rest]) => splitMarker(rest, SUGGESTION_CLOSE)),
+    Option.flatMap(([, rest]) => splitAt(rest, SUGGESTION_CLOSE)),
     Option.map(([, rawNames]) =>
       pipe(rawNames, Str.replaceAll("、", ","), Str.split(","), Arr.map(Str.trim)),
     ),

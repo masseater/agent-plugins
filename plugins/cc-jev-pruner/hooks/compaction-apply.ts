@@ -110,27 +110,16 @@ const sameItems = <Item>(left: readonly Item[], right: readonly Item[]): boolean
     Arr.every((item, index) => item === right[index]),
   );
 
-const keptUses = (actions: Actions, headChars: number, message: Message): readonly ToolUse[] => {
-  const shorten = shortenedUse(actions, headChars);
-  return pipe(
-    message.toolUses,
-    Arr.filter((tool) => !isAction(actions, tool.tool_use_id, "drop_call")),
-    Arr.map((tool) => shorten(tool)),
-  );
-};
-
-const keptResults = (
+const keptItems = <Item extends Pick<ToolResult, "tool_use_id">>(
   actions: Actions,
-  headChars: number,
-  message: Message,
-): readonly ToolResult[] => {
-  const shorten = shortenedResult(actions, headChars);
-  return pipe(
-    resultsOf(message),
-    Arr.filter((result) => !isAction(actions, result.tool_use_id, "drop_call")),
-    Arr.map((result) => shorten(result)),
+  items: readonly Item[],
+  shorten: (item: Item) => Item,
+): readonly Item[] =>
+  pipe(
+    items,
+    Arr.filter((item) => !isAction(actions, item.tool_use_id, "drop_call")),
+    Arr.map((item) => shorten(item)),
   );
-};
 
 const isBlank = (message: Message): boolean =>
   Str.isEmpty(Str.trim(message.text)) &&
@@ -142,8 +131,8 @@ const rebuiltMessage = (
   headChars: number,
   message: Message,
 ): readonly Message[] => {
-  const toolUses = keptUses(actions, headChars, message);
-  const toolResults = keptResults(actions, headChars, message);
+  const toolUses = keptItems(actions, message.toolUses, shortenedUse(actions, headChars));
+  const toolResults = keptItems(actions, resultsOf(message), shortenedResult(actions, headChars));
   if (sameItems(toolUses, message.toolUses) && sameItems(toolResults, resultsOf(message))) {
     return [message];
   }

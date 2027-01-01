@@ -140,25 +140,26 @@ const endsWithSegments = (segments: readonly string[], first: string, second: st
   segments.at(SECOND_LAST) === first &&
   segments.at(LAST) === second;
 
+const isGitHookOrInit = (segments: readonly string[]): boolean =>
+  hasConsecutiveSegments(segments, ".git", "hooks") ||
+  endsWithSegments(segments, "vite-plus", "hooks-init.sh") ||
+  endsWithSegments(segments, "husky", "init.sh");
+
 const isHookFile = (file: string): boolean => {
   const segments = pathSegments(file);
   return (
-    hasConsecutiveSegments(segments, ".git", "hooks") ||
+    isGitHookOrInit(segments) ||
     Arr.contains(segments, ".vite-hooks") ||
-    Arr.contains(segments, ".husky") ||
-    endsWithSegments(segments, "vite-plus", "hooks-init.sh") ||
-    endsWithSegments(segments, "husky", "init.sh")
+    Arr.contains(segments, ".husky")
   );
 };
 
 const isHookRuntimeFile = (file: string): boolean => {
   const segments = pathSegments(file);
   return (
-    hasConsecutiveSegments(segments, ".git", "hooks") ||
+    isGitHookOrInit(segments) ||
     hasConsecutiveSegments(segments, ".vite-hooks", "_") ||
-    hasConsecutiveSegments(segments, ".husky", "_") ||
-    endsWithSegments(segments, "vite-plus", "hooks-init.sh") ||
-    endsWithSegments(segments, "husky", "init.sh")
+    hasConsecutiveSegments(segments, ".husky", "_")
   );
 };
 
