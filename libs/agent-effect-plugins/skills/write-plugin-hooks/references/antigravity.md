@@ -38,7 +38,7 @@ Antigravity has no counterpart of the other tools, such as `Glob`, `Grep`, `Note
 `tool_input` carries only the fields Antigravity sends:
 
 - `Bash`: `command` (from `CommandLine`).
-- `Read`: `file_path` (from `Path`) and `offset` (from `StartLine`).
+- `Read`: `file_path` (from `Path`), `offset` (from `StartLine`) and `limit` (the number of lines up to and including `EndLine`).
 - `Write`: `file_path` and `content` (from `Content`).
 - `Edit`: `file_path`, `old_string` (from `Target`) and `new_string` (from `Replacement`); never `replace_all`.
 - An MCP tool: the call's `Arguments`.

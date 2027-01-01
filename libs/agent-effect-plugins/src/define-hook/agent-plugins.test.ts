@@ -130,6 +130,10 @@ const CALL_CASES: readonly CallCase[] = [
     shown: [["mcp__github__push", { force: true }, "raw"]],
   },
   {
+    call: { tool_name: "read_file", tool_input: { Path: "/a", StartLine: 5, EndLine: 9 } },
+    shown: [["Read", { file_path: "/a", offset: 5, limit: 5 }, "raw"]],
+  },
+  {
     call: { tool_name: "run_command", tool_input: { CommandLine: "ls" } },
     shown: [["Bash", { command: "ls" }, "raw"]],
   },

@@ -44,6 +44,12 @@ export const KNOWN_CLAUDE_TOOLS: readonly string[] = Record.keys(NAMES);
 /** @hime5 agent-effect-plugins.tools.start */
 const START = 0;
 
+/** @hime5 agent-effect-plugins.tools.first-line */
+const FIRST_LINE = 1;
+
+/** @hime5 agent-effect-plugins.tools.inclusive */
+const INCLUSIVE = 1;
+
 /** @hime5 agent-effect-plugins.tools.eager-mcp-separator */
 const EAGER_MCP_SEPARATOR = "_";
 
@@ -91,6 +97,9 @@ const stringArg = (args: Readonly<Record<string, unknown>>, key: string): string
     Option.getOrElse(() => ""),
   );
 
+const numberArg = (args: Readonly<Record<string, unknown>>, key: string): Option.Option<number> =>
+  pipe(Record.get(args, key), Option.filter(Predicate.isNumber));
+
 const eagerMcpName = (tool: string): Option.Option<string> =>
   Option.map(
     splitPrefixed(EAGER_MCP_PREFIX, EAGER_MCP_SEPARATOR, tool),
@@ -124,6 +133,19 @@ const objectArg = (
     Option.getOrElse(() => ({})),
   );
 
+const linesOf = (
+  args: Readonly<Record<string, unknown>>,
+): Readonly<{ offset: number | undefined; limit: number | undefined }> => {
+  const start = numberArg(args, "StartLine");
+  const first = Option.getOrElse(start, () => FIRST_LINE);
+  const limit = pipe(
+    numberArg(args, "EndLine"),
+    Option.filter((last) => last >= first),
+    Option.map((last) => last - first + INCLUSIVE),
+  );
+  return { offset: Option.getOrUndefined(start), limit: Option.getOrUndefined(limit) };
+};
+
 export const claudeToolInputOf = (
   tool: string,
   args: Readonly<Record<string, unknown>>,
@@ -133,7 +155,7 @@ export const claudeToolInputOf = (
       return { command: stringArg(args, "CommandLine") };
     }
     case "read_file": {
-      return defined({ file_path: stringArg(args, "Path"), offset: args["StartLine"] });
+      return defined({ file_path: stringArg(args, "Path"), ...linesOf(args) });
     }
     case "write_file": {
       return { file_path: stringArg(args, "Path"), content: stringArg(args, "Content") };
