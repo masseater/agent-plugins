@@ -1,9 +1,11 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
-import { $a as filter, $i as isArray, Bi as every$1, Bs as identity, Ca as zip, Cs as pipeArguments, Da as fail, F as fn, Fi as drop, Gi as flatMap$1, Hi as findFirst, Ia as succeed, Ii as dropRight, Ji as get, Ki as flatten, L as forEach, La as try_, Li as dropWhile, M as filterOrFail, Ma as isSuccess, Mi as chunksOf, N as flatMap$2, Ni as contains, Nt as succeed$1, Pi as dedupe, Q as map$2, Qa as exists, Ri as empty, Rs as dual, Sa as takeWhile, U as gen, Ui as findFirstIndex, Us as pipe, Vi as filter$1, W as ignore, Yi as getSomes, Za as all, Zi as head, aa as last, ao as getOrElse, bs as ownEnumerableKeys, ca as map$1, co as isSome, da as matchLeft, do as map, eo as firstSomeOf, es as hasProperty, fa as matchRight, fo as match$1, ft as orDie, ga as reduce, go as toArray, ha as range, ho as some, hs as isUndefined, ht as provide, ia as join, io as fromUndefinedOr, ja as isResult, ji as append, ka as getSuccess, la as mapAccum, lo as liftPredicate, mo as orElse$2, na as isReadonlyArrayEmpty, no as flatMapNullishOr, oa as lastNonEmpty, os as isNotUndefined, po as none, ps as isString$1, pt as orElseSucceed, qi as fromIterable, ra as isReadonlyArrayNonEmpty, ro as fromNullishOr, so as isNone, to as flatMap, us as isObject, va as some$1, xa as take } from "./PlatformError.js";
+import { $a as filter, $i as isArray, Bi as every$1, Bs as identity, Ca as zip, Cs as pipeArguments, Da as fail, F as fn, Fi as drop, Gi as flatMap$1, Hi as findFirst, Ia as succeed, Ii as dropRight, Ji as get, Ki as flatten, L as forEach, La as try_, Li as dropWhile, M as filterOrFail, Ma as isSuccess, Mi as chunksOf, N as flatMap$2, Ni as contains, Nt as succeed$1, Pi as dedupe, Q as map$2, Qa as exists, Ri as empty, Rs as dual, Sa as takeWhile, U as gen, Ui as findFirstIndex, Us as pipe, Vi as filter$1, W as ignore, Yi as getSomes, Za as all, Zi as head, _n as effectContext, aa as last, ao as getOrElse, bn as provide$1, bs as ownEnumerableKeys, ca as map$1, co as isSome, da as matchLeft, do as map, eo as firstSomeOf, es as hasProperty, fa as matchRight, fo as match$1, ft as orDie, ga as reduce, go as toArray, ha as range, hn as build, ho as some, hs as isUndefined, ht as provide, ia as join, io as fromUndefinedOr, ja as isResult, ji as append, ka as getSuccess, la as mapAccum, lo as liftPredicate, mo as orElse$2, na as isReadonlyArrayEmpty, no as flatMapNullishOr, oa as lastNonEmpty, os as isNotUndefined, po as none, ps as isString$1, pt as orElseSucceed, qi as fromIterable, ra as isReadonlyArrayNonEmpty, ro as fromNullishOr, so as isNone, to as flatMap, tt as mapError, us as isObject, va as some$1, wn as unwrap, xa as take, xn as provideMerge } from "./PlatformError.js";
 import { C as keys, E as values, S as get$1, a as isParam, i as argumentKind, o as variadic$1, r as String$2, t as make, u as Stdio, v as isGreaterThan, x as filter$2, y as isLessThan } from "./Command.js";
-import { $ as encodeEffect, A as ArraySchema, B as NullOr, Ct as trim, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Q as decodeUnknownOption, R as Literals, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as replaceAll, a as SqlClient, bt as startsWith, dt as includes, et as fromJsonString, ft as indexOf, gt as replace, ht as padStart, it as optionalKey, j as Boolean, lt as codePointAt, mt as isNonEmpty, pt as isEmpty, r as toSchemaStore, rt as optional, t as KeyValueStore, tt as is, ut as endsWith, vt as slice, wt as trimStart, yt as split, z as NonEmptyString } from "./KeyValueStore.js";
-import { S as run, h as make$1, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { n as localStore, o as baseName, s as textOf$2 } from "./local-state-dda0a95d.js";
+import { $ as encodeEffect, A as ArraySchema, B as NullOr, Ct as trim, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Q as decodeUnknownOption, R as Literals, St as takeRight, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as replaceAll, a as SqlClient, bt as startsWith, d as SqlError, dt as includes, et as fromJsonString, f as classifySqliteError, ft as indexOf, gt as replace, ht as padStart, it as optionalKey, j as Boolean, lt as codePointAt, mt as isNonEmpty, n as layerSql, pt as isEmpty, r as toSchemaStore, rt as optional, t as KeyValueStore, tt as is, u as ConnectionError, ut as endsWith, v as NonEmptyString$1, vt as slice, wt as trimStart, xt as takeLeft, yt as split, z as NonEmptyString } from "./KeyValueStore.js";
+import { S as run, h as make$1, i as decodeText, r as FileSystem, t as layer, y as mkString } from "./NodeFileSystem.js";
+import { c as sha256Of, l as textOf$2, n as localStore$1, o as layer$1, s as reasonOf$1 } from "./local-state-dda0a95d.js";
+import { i as Path, t as layer$2 } from "./NodePath.js";
+import { homedir } from "node:os";
 enableCompileCache();
 const { launch } = await import("./run-main-c723e8d2.js");
 setSourceMapsSupport(true, { nodeModules: true });
@@ -1158,7 +1160,7 @@ const ANSWERS = {
 const antigravityOutputOf = (event, output, input) => pipe(fromUndefinedOr(ANSWERS[event]), map((answer) => answer(output, input)), getOrElse(() => SILENT$1));
 const decodeAntigravity = (() => decodeUnknownEffect(AntigravityInputSchema))();
 const encodeAntigravity = (() => encodeEffect(fromJsonString(AntigravityOutputSchema)))();
-const prompts = (() => localStore({
+const prompts = (() => localStore$1({
 	owner: "agent-effect-plugins",
 	name: "pre-invocation"
 }))();
@@ -15149,6 +15151,8 @@ var Parser = class {
 		};
 	}
 };
+const segments = (path) => split(path, "/");
+const baseName = (path) => pipe(segments(path), filter$1(isNonEmpty), last, getOrElse(() => ""));
 const FIRST_CHARACTER = 0;
 const INDEX_START = "[";
 const APPEND_SIGN = "+";
@@ -16409,6 +16413,59 @@ fn(function* directoryAt(path) {
 		root: yield* fs.exists(rootMarkerIn(path)).pipe(orElseSucceed(() => false))
 	};
 });
+const disconnected = (cause) => SqlError.make({ reason: ConnectionError.make({
+	cause,
+	operation: "connect"
+}) });
+const databaseAt = (file, options = {}) => unwrap(gen(function* database() {
+	const fs = yield* FileSystem;
+	const path = yield* Path;
+	yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(mapError(disconnected));
+	return layer$1({
+		...options,
+		filename: file
+	});
+}));
+const CACHE_DIRECTORY = ".cache";
+const UNSAFE_CHARACTERS = /[^\w.@+-]+/gu;
+const REPLACEMENT = "-";
+const UNUSABLE_NAMES = [
+	"",
+	".",
+	".."
+];
+const NAME_LENGTH = 180;
+const MARK_LENGTH = 12;
+const readableOf = (name) => pipe(name, split(UNSAFE_CHARACTERS), filter$1(isNonEmpty), join(REPLACEMENT), takeRight(NAME_LENGTH));
+const segmentOf = (name) => gen(function* segment() {
+	const readable = readableOf(name);
+	if (readable === name && !contains(UNUSABLE_NAMES, name)) return name;
+	const { name: stem, ext } = (yield* Path).parse(readable);
+	const digest = yield* sha256Of(name);
+	return `${stem}${REPLACEMENT}${takeLeft(MARK_LENGTH)(digest)}${ext}`;
+});
+const cacheRoot = (() => gen(function* cacheRoot() {
+	const path = yield* Path;
+	return yield* NonEmptyString$1("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
+}))();
+const placeOf = (place) => gen(function* placed() {
+	const path = yield* Path;
+	const name = yield* segmentOf(place.name);
+	if ("in" in place) return path.join(place.in, name);
+	const root = yield* cacheRoot;
+	const owner = yield* segmentOf(place.owner);
+	return path.join(root, owner, name);
+});
+const STORE_EXTENSION = ".db";
+const unusable = (file) => ({ reason: { cause, operation } }) => SqlError.make({ reason: classifySqliteError(cause, {
+	message: `the store ${file} cannot be used: ${reasonOf$1(cause)}`,
+	operation
+}) });
+const storeAt = (file) => layerSql().pipe(provideMerge(databaseAt(file)), provide$1([layer, layer$2]), build, mapError(unusable(file)), effectContext);
+const localStore = (place) => unwrap(placeOf({
+	...place,
+	name: `${place.name}${STORE_EXTENSION}`
+}).pipe(map$2(storeAt), provide([layer$2])));
 const Files = ArraySchema(String$3);
 const stored = localStore({
 	owner: "mstyle-principles",

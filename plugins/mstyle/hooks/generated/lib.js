@@ -1,10 +1,10 @@
 import { n as __exportAll, r as __toESM, t as __commonJSMin } from "./rolldown-runtime.js";
-import { $a as Service, $i as flatten, $s as dual, Aa as take, Ao as Number$1, As as isUndefined, Ba as getSuccess, Bi as dedupe, Bt as tap, Ca as range, Do as orElse$2, Ea as some$1, Eo as none, F as flatMap$1, Fs as ownEnumerableKeys, G as gen, Ha as isResult, Hi as dropRight, Ht as tapError, It as succeed, Ja as try_, Ji as filterMap, K as ignore, Ki as every$1, L as fn, La as fail, Ma as takeWhile, Mt as scoped, N as filter$2, Na as zip, No as flip, Oa as sortWith, Oo as some, Os as isString, P as filterOrFail, Qa as Reference, Qi as flatMap$2, Ra as failVoid, Ri as chunksOf, Ro as mapInput, Rs as pipeArguments, Rt as suspend, So as liftPredicate, St as reduce$1, T as die, To as match, Ts as isObject, Ua as isSuccess, Ui as dropWhile, Ut as timeout, Vi as drop, Wi as empty, Wo as PipeInspectableProto, Xi as findFirstIndex, Yi as findFirst, Z as logError, _a as mapAccum, _o as fromUndefinedOr, _t as provide, aa as headNonEmpty, b as catchTag, ba as matchRight, bn as effect, bo as isNone, co as all$1, da as isReadonlyArrayNonEmpty, do as exists, ea as fromIterable, en as when$2, et as map, fa as join, fo as filter, ga as map$2, go as fromNullishOr, gs as isBoolean, gt as promise, h as catchCause, ho as flatMapNullishOr, hs as hasProperty, ht as orElseSucceed, ia as head, ic as pipe, ja as takeRight, ko as toArray, lo as as, ma as lastNonEmpty, mo as flatMap, mt as orDie, na as getSomes, pa as last, po as firstSomeOf, pt as option, qa as succeed$1, qi as filter$1, sa as isArray, ta as get$1, tc as identity, u as as$1, ua as isReadonlyArrayEmpty, uo as contains$1, vo as getOrElse, wa as reduce, wo as map$1, xi as encode, xo as isSome, xs as isNotUndefined, ya as matchLeft, z as forEach, zi as contains, zt as sync } from "./PlatformError.js";
-import { A as formatIso, E as error, F as isGreaterThan, G as set, I as isLessThan, K as toEntries, M as now, P as clamp, R as filter$3, S as Stdio, U as map$3, V as keys, W as remove, _ as isParam, f as make$1, g as argumentKind, h as String$2, p as provide$1, q as values, r as make$2, s as ChildProcessSpawner, v as variadic$1, z as get$2 } from "./ChildProcess.js";
-import { $ as encodeEffect, A as ArraySchema, At as trimStart, B as NullOr, C as map$4, Ct as startsWith, D as withDefault, Dt as toUpperCase, Et as toLowerCase, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Ot as trim, Q as decodeUnknownOption, R as Literals, St as split, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as lastIndexOf, a as SqlClient, at as optionalKey, b as String$4, bt as replaceAll, ct as withDecodingDefaultKey, dt as codePointAt, et as fromJsonString, ft as endsWith, gt as isNonEmpty, ht as isEmpty, j as Boolean$1, kt as trimEnd$1, mt as indexOf, pt as includes, r as toSchemaStore, rt as mutable, t as KeyValueStore, tt as is, vt as padStart, w as option$1, wt as takeLeft, xt as slice, yt as replace, z as NonEmptyString } from "./KeyValueStore.js";
-import { c as textOf$2, l as withoutLeadingNewline, n as localStore, o as attributeOf, s as baseName$4 } from "./local-state-dda0a95d.js";
-import { L as make$3, S as run, h as make$4, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { i as Path } from "./NodePath.js";
+import { $a as Service, $i as flatten, $s as dual, Aa as take, Ao as Number$1, As as isUndefined, Ba as getSuccess, Bi as dedupe, Bt as tap, Ca as range, Do as orElse$2, Ea as some$1, Eo as none, F as flatMap$1, Fs as ownEnumerableKeys, G as gen, Ha as isResult, Hi as dropRight, Ht as tapError, It as succeed, Ja as try_, Ji as filterMap, K as ignore, Ki as every$1, L as fn, La as fail, Ma as takeWhile, Mt as scoped, N as filter$2, Na as zip, No as flip, Oa as sortWith, On as unwrap, Oo as some, Os as isString, P as filterOrFail, Qa as Reference, Qi as flatMap$2, Ra as failVoid, Ri as chunksOf, Ro as mapInput, Rs as pipeArguments, Rt as suspend, So as liftPredicate, St as reduce$1, T as die, Tn as provideMerge, To as match, Ts as isObject, Ua as isSuccess, Ui as dropWhile, Ut as timeout, Vi as drop, Wi as empty, Wo as PipeInspectableProto, Xi as findFirstIndex, Yi as findFirst, Z as logError, _a as mapAccum, _o as fromUndefinedOr, _t as provide, aa as headNonEmpty, b as catchTag, ba as matchRight, bn as effect, bo as isNone, co as all$1, da as isReadonlyArrayNonEmpty, do as exists, ea as fromIterable, en as when$2, et as map, fa as join, fo as filter, ga as map$2, go as fromNullishOr, gs as isBoolean, gt as promise, h as catchCause, ho as flatMapNullishOr, hs as hasProperty, ht as orElseSucceed, ia as head, ic as pipe, ja as takeRight, ko as toArray, lo as as, ma as lastNonEmpty, mo as flatMap, mt as orDie, na as getSomes, pa as last, po as firstSomeOf, pt as option, qa as succeed$1, qi as filter$1, rt as mapError, sa as isArray, ta as get$1, tc as identity, u as as$1, ua as isReadonlyArrayEmpty, uo as contains$1, vo as getOrElse, wa as reduce, wn as provide$1, wo as map$1, xi as encode, xn as effectContext, xo as isSome, xs as isNotUndefined, ya as matchLeft, yn as build, z as forEach, zi as contains, zt as sync } from "./PlatformError.js";
+import { A as formatIso, E as error, F as isGreaterThan, G as set, I as isLessThan, K as toEntries, M as now, P as clamp, R as filter$3, S as Stdio, U as map$3, V as keys, W as remove, _ as isParam, f as make$1, g as argumentKind, h as String$2, p as provide$2, q as values, r as make$2, s as ChildProcessSpawner, v as variadic$1, z as get$2 } from "./ChildProcess.js";
+import { $ as encodeEffect, A as ArraySchema, At as trimStart, B as NullOr, C as map$4, Ct as startsWith, D as withDefault, Dt as toUpperCase, Et as toLowerCase, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Ot as trim, Q as decodeUnknownOption, R as Literals, St as split, Tt as takeRight$1, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as lastIndexOf, a as SqlClient, at as optionalKey, b as String$4, bt as replaceAll, ct as withDecodingDefaultKey, d as SqlError, dt as codePointAt, et as fromJsonString, f as classifySqliteError, ft as endsWith, gt as isNonEmpty, ht as isEmpty, j as Boolean$1, kt as trimEnd$1, mt as indexOf, n as layerSql, pt as includes, r as toSchemaStore, rt as mutable, t as KeyValueStore, tt as is, u as ConnectionError, v as NonEmptyString$1, vt as padStart, w as option$1, wt as takeLeft, xt as slice, yt as replace, z as NonEmptyString } from "./KeyValueStore.js";
+import { c as baseName$5, d as textOf$2, f as withoutLeadingNewline, l as reasonOf$2, n as localStore$1, o as layer, s as attributeOf, u as sha256Of } from "./local-state-dda0a95d.js";
+import { L as make$3, S as run, h as make$4, i as decodeText, r as FileSystem, t as layer$1, y as mkString } from "./NodeFileSystem.js";
+import { i as Path, t as layer$2 } from "./NodePath.js";
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
@@ -1212,7 +1212,7 @@ const ANSWERS = {
 const antigravityOutputOf = (event, output, input) => pipe(fromUndefinedOr(ANSWERS[event]), map$1((answer) => answer(output, input)), getOrElse(() => SILENT$1));
 const decodeAntigravity = (() => decodeUnknownEffect(AntigravityInputSchema))();
 const encodeAntigravity = (() => encodeEffect(fromJsonString(AntigravityOutputSchema)))();
-const prompts = (() => localStore({
+const prompts = (() => localStore$1({
 	owner: "agent-effect-plugins",
 	name: "pre-invocation"
 }))();
@@ -1292,7 +1292,7 @@ const runHook = (hook, serviceName) => {
 	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)) });
 };
 const runHookWithServices = (hook, { serviceName, services }) => {
-	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)).pipe(provide$1(services)) });
+	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)).pipe(provide$2(services)) });
 };
 const InstalledEntry = (() => Struct({
 	installPath: String$3,
@@ -8009,6 +8009,8 @@ var Parser$1 = class {
 		};
 	}
 };
+const segments = (path) => split(path, "/");
+const baseName$4 = (path) => pipe(segments(path), filter$1(isNonEmpty), last, getOrElse(() => ""));
 const FIRST_CHARACTER = 0;
 const INDEX_START = "[";
 const APPEND_SIGN = "+";
@@ -12782,6 +12784,59 @@ const startOutput = (principles, entry) => {
 		additionalContext: entry.context
 	} };
 };
+const disconnected = (cause) => SqlError.make({ reason: ConnectionError.make({
+	cause,
+	operation: "connect"
+}) });
+const databaseAt = (file, options = {}) => unwrap(gen(function* database() {
+	const fs = yield* FileSystem;
+	const path = yield* Path;
+	yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(mapError(disconnected));
+	return layer({
+		...options,
+		filename: file
+	});
+}));
+const CACHE_DIRECTORY = ".cache";
+const UNSAFE_CHARACTERS = /[^\w.@+-]+/gu;
+const REPLACEMENT = "-";
+const UNUSABLE_NAMES = [
+	"",
+	".",
+	".."
+];
+const NAME_LENGTH = 180;
+const MARK_LENGTH = 12;
+const readableOf = (name) => pipe(name, split(UNSAFE_CHARACTERS), filter$1(isNonEmpty), join(REPLACEMENT), takeRight$1(NAME_LENGTH));
+const segmentOf = (name) => gen(function* segment() {
+	const readable = readableOf(name);
+	if (readable === name && !contains(UNUSABLE_NAMES, name)) return name;
+	const { name: stem, ext } = (yield* Path).parse(readable);
+	const digest = yield* sha256Of(name);
+	return `${stem}${REPLACEMENT}${takeLeft(MARK_LENGTH)(digest)}${ext}`;
+});
+const cacheRoot = (() => gen(function* cacheRoot() {
+	const path = yield* Path;
+	return yield* NonEmptyString$1("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
+}))();
+const placeOf = (place) => gen(function* placed() {
+	const path = yield* Path;
+	const name = yield* segmentOf(place.name);
+	if ("in" in place) return path.join(place.in, name);
+	const root = yield* cacheRoot;
+	const owner = yield* segmentOf(place.owner);
+	return path.join(root, owner, name);
+});
+const STORE_EXTENSION = ".db";
+const unusable = (file) => ({ reason: { cause, operation } }) => SqlError.make({ reason: classifySqliteError(cause, {
+	message: `the store ${file} cannot be used: ${reasonOf$2(cause)}`,
+	operation
+}) });
+const storeAt = (file) => layerSql().pipe(provideMerge(databaseAt(file)), provide$1([layer$1, layer$2]), build, mapError(unusable(file)), effectContext);
+const localStore = (place) => unwrap(placeOf({
+	...place,
+	name: `${place.name}${STORE_EXTENSION}`
+}).pipe(map(storeAt), provide([layer$2])));
 const NOTHING$2 = 0;
 const CursorSchema = Struct({
 	offset: Finite,
@@ -19584,15 +19639,15 @@ const stripArgumentsLine = (body) => {
 };
 const pluginRootOf = (dir) => {
 	const parent = posixDirname(dir);
-	if (baseName$4(parent) !== "skills") return none();
+	if (baseName$5(parent) !== "skills") return none();
 	const root = posixDirname(parent);
 	return liftPredicate(root, (value) => isNonEmpty(value) && value !== "." && value !== "/");
 };
 const syncedDataOf = (root) => {
 	const synced = posixDirname(posixDirname(root));
 	const plugins = posixDirname(synced);
-	const folder = baseName$4(root);
-	return pipe(liftPredicate(stripGeneration(folder), () => baseName$4(synced) === "synced" && baseName$4(plugins) === "plugins"), map$1((name) => `${plugins}/data/${name}-synced`));
+	const folder = baseName$5(root);
+	return pipe(liftPredicate(stripGeneration(folder), () => baseName$5(synced) === "synced" && baseName$5(plugins) === "plugins"), map$1((name) => `${plugins}/data/${name}-synced`));
 };
 const foldersOf = (dir) => {
 	const root = pluginRootOf(dir);
@@ -26934,7 +26989,7 @@ const called = (state, line) => {
 const loaded = fn(function* loaded(state, line) {
 	const delivered = deliveredOf(textOfContent(line.message.content));
 	if (isNone(delivered)) return state;
-	const name = pipe(get$2(state.pending, line.sourceToolUseID), getOrElse(() => baseName$4(delivered.value.dir)));
+	const name = pipe(get$2(state.pending, line.sourceToolUseID), getOrElse(() => baseName$5(delivered.value.dir)));
 	const rest = {
 		...state,
 		pending: remove(state.pending, line.sourceToolUseID)

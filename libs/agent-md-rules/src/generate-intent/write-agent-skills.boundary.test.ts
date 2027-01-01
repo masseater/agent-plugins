@@ -19,16 +19,8 @@ import {
 } from "./write-agent-skills.test.fixture.ts";
 import type { Files } from "./write-agent-skills.test.fixture.ts";
 
-/** @hime5 agent-md-rules.test.skill-tasks.skill-config */
-const SKILL_CONFIG: ReturnType<typeof agentMdRules> = { extends: [recommended(), agentMdRules()] };
-
-/** @hime5 agent-md-rules.test.skill-tasks.agents-config */
-const AGENTS_CONFIG: ReturnType<typeof agentMdRules> = {
-  extends: [
-    recommended(),
-    agentMdRules({ agents: { sections: [["Tech stack"], ["Commands"], ["Rules"]] } }),
-  ],
-};
+/** @hime5 agent-md-rules.test.skill-tasks.config */
+const CONFIG: ReturnType<typeof agentMdRules> = { extends: [recommended(), agentMdRules()] };
 
 /** @hime5 agent-md-rules.test.skill-tasks.agents-file */
 const AGENTS_FILE = "AGENTS.md";
@@ -90,7 +82,7 @@ const packedProblems = (text: string): readonly string[] => {
 
 const gradeSkill = Effect.fn(function* gradeSkill(solution: Files) {
   const files = { ...SKILL_START, ...solution };
-  const diagnostics = yield* lintDocuments(files, SKILL_CONFIG);
+  const diagnostics = yield* lintDocuments(files, CONFIG);
   const packed = Option.match(Rec.get(files, NEW_SKILL), {
     onNone: () => [`${NEW_SKILL} is missing`],
     onSome: packedProblems,
@@ -103,7 +95,7 @@ const isAgents = (path: string): boolean =>
 
 const gradeAgents = Effect.fn(function* gradeAgents(solution: Files) {
   const files = { ...AGENTS_START, ...solution };
-  const diagnostics = yield* lintDocuments(files, AGENTS_CONFIG);
+  const diagnostics = yield* lintDocuments(files, CONFIG);
   const expectations = failedOf([
     { holds: Rec.has(files, AGENTS_FILE), problem: `${AGENTS_FILE} is missing` },
     { holds: Rec.has(files, WORKSPACE_AGENTS), problem: `${WORKSPACE_AGENTS} is missing` },
@@ -166,7 +158,7 @@ layer(nodeServices)("skill task: write-agents-md", (it) => {
       const problems = yield* gradeAgents(AGENTS_SECTIONED);
 
       expect(problems).toStrictEqual([
-        `${AGENTS_FILE} agents-md/no-structure`,
+        `${AGENTS_FILE} agents-md/no-directory-tree`,
         `${AGENTS_FILE} agents-md/no-structure`,
         `${AGENTS_FILE} agents-md/sections`,
         `${AGENTS_FILE} agents-md/stack-sentence`,

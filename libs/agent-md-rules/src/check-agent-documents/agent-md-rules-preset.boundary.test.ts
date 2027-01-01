@@ -15,17 +15,7 @@ afterAll(() => services.dispose());
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.recommended */
 const RECOMMENDED: ReturnType<typeof agentMdRules> = {
-  extends: [
-    recommended(),
-    agentMdRules({
-      agents: {
-        sections: [["Tech stack"], ["Commands"], ["Rules"]],
-        commands: ["Commands"],
-        stack: ["Tech stack"],
-      },
-      skills: { skillNames: { index: "index" } },
-    }),
-  ],
+  extends: [recommended(), agentMdRules({ index: "index" })],
 };
 
 const lintRepository = (
@@ -43,7 +33,7 @@ const errorsOf = (
   );
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.package */
-const PACKAGE = `{ "name": "@scope/demo", "files": ["dist"] }`;
+const PACKAGE = `{ "name": "@scope/demo", "files": ["dist", "skills"] }`;
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.readme */
 const README =

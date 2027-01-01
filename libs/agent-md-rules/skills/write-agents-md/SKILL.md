@@ -1,6 +1,6 @@
 ---
 name: write-agents-md
-description: Use when writing, shortening or fixing the AGENTS.md or CLAUDE.md agent instructions of a repository or of one workspace in a repository whose y8 config extends the agentMdRules() preset of @r_masseater/agent-md-rules, or when y8 reports agents-md/* findings. Covers the agents options of the preset (fixed sections, commands and tech stack headings, the index skill), the different shapes of the root file and a workspace file, and what belongs in a skill or in the code instead. Not for SKILL.md files.
+description: Use when writing, shortening or fixing the AGENTS.md or CLAUDE.md agent instructions of a repository or of one workspace in a repository whose y8 config extends the agentMdRules() preset of @r_masseater/agent-md-rules, or when y8 reports agents-md/* findings. Covers the fixed sections of the root file, the index skill, the different shapes of the root file and a workspace file, and what belongs in a skill or in the code instead. Not for SKILL.md files.
 ---
 
 # write-agents-md
@@ -11,7 +11,7 @@ Write the file in its shape, run y8, and fix each finding at its cause.
 
 ## Setup
 
-Install y8 and the preset as for skills, and pass the root sections through the `agents` option of `agentMdRules()`:
+Install y8 and the preset as for skills, and name the index skill in `agentMdRules()`:
 
 ```sh
 vp add -D @r_masseater/y8 @r_masseater/y8-rules @r_masseater/agent-md-rules @r_masseater/vpa @r_masseater/vpa-lintframe effect @effect/platform-node-shared
@@ -25,26 +25,13 @@ import { recommended } from "@r_masseater/y8-rules";
 
 export default defineConfig({
   y8: {
-    extends: [
-      recommended(),
-      agentMdRules({
-        agents: {
-          sections: [["Tech stack"], ["Commands"], ["Rules"]],
-          skillNames: { index: "guide" },
-        },
-      }),
-    ],
+    extends: [recommended(), agentMdRules({ index: "guide" })],
   },
   run: { tasks: { y8: y8().task } },
 });
 ```
 
-| Option       | Effect on agent instructions                                                                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sections`   | The level 2 headings of the root file are exactly these, in this order; each inner array lists accepted names. Without it, any sections pass. |
-| `commands`   | Names of the commands section, which must show a command in code. Default `["Commands"]`.                                                     |
-| `stack`      | Names of the tech stack section, which must be one sentence. Default `["Tech stack"]`.                                                        |
-| `skillNames` | `index`: the one skill that may be named in prose.                                                                                            |
+`index` names the one skill that prose may name; leave it out when the repository has none.
 
 Run `vp run y8` at the repository root; the task is done when it prints no error.
 
@@ -72,6 +59,7 @@ The base stack is TypeScript, Effect and Vite+.
 - Keep generated clients out of the repository.
 ```
 
+- The level 2 headings are exactly Tech stack, Commands and Rules, in this order (`agents-md/sections`).
 - The first line is a level 1 title, and a paragraph that says what the repository is follows it directly.
 - The tech stack section is a single paragraph of one sentence; lint rules and skills hold the rest.
 - The commands section shows at least one command in code.
@@ -95,7 +83,7 @@ This workspace holds the widget registry and its Vite plugin.
 ### Leave out what has another owner
 
 - Headings about pull requests, commits, code style, coding conventions or testing fail `agents-md/skill-owned`: a skill holds those.
-- Headings about structure, directories, layout or packages, and code blocks with a `├──` or `└──` tree, fail `agents-md/no-structure`: agents list files themselves, and a hand-kept list goes stale.
+- Headings about structure, directories, layout or packages fail `agents-md/no-structure`, and code blocks with a `├──` or `└──` tree fail `agents-md/no-directory-tree`: agents list files themselves, and a hand-kept list goes stale.
 - Prose names no skill other than the `index` skill; link any other as `<skill:package#skill>`, or `agents-md/no-skill-names` fails.
 - Write in English (`agents-md/english`), without dates or `as of` (`agents-md/no-time-sensitive`), and without `MUST`, `IMPORTANT`, `CRITICAL` or `MANDATORY` in capitals (`agents-md/no-shouting`).
 - A path in an inline code span whose first segment exists, relative to the file or to the repository root, must exist completely (`agents-md/code-paths-exist`).
@@ -119,7 +107,7 @@ Remove the heading and keep the list.
 
 ### HIGH: a repository map in the root file
 
-A `## Structure` or `## Packages` section, or a directory tree in a code block, fails `agents-md/no-structure`.
+A `## Structure` or `## Packages` section fails `agents-md/no-structure`, and a directory tree in a code block fails `agents-md/no-directory-tree`.
 Delete it; state a rule only when a directory needs one.
 
 ### MEDIUM: a second paragraph in the tech stack section
@@ -127,15 +115,15 @@ Delete it; state a rule only when a directory needs one.
 Two sentences, or a list, under `## Tech stack` fail `agents-md/stack-sentence`.
 Keep the base stack in one sentence and move tool details into the config or a skill.
 
-### MEDIUM: a sections option that does not match the file
+### MEDIUM: another section in the root file
 
-With `sections` set, a root file with an extra, missing or reordered level 2 heading fails `agents-md/sections`.
-Fold the extra content into one of the configured sections or into a skill.
+A root file with an extra, missing or reordered level 2 heading fails `agents-md/sections`.
+Fold the extra content into one of the three sections or into a skill.
 
 ## Completion
 
 `vp run y8` prints no `agents-md/*` error for any `AGENTS.md` or `CLAUDE.md`.
-A file that keeps failing `agents-md/length` holds detail that belongs in the code, a lint rule or a skill.
+A file that keeps failing `agents-md/length` or `agents-md/workspace-length` holds detail that belongs in the code, a lint rule or a skill.
 
 ## 出典
 
