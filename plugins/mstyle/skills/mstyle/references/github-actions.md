@@ -20,11 +20,11 @@ Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credenti
 
 ## 自前マージキューの仕組み
 
-GitHub 公式のマージキューは Organization 所有リポジトリでしか使えないため、`masseater.dev` の credentials Worker（`infra/repositories`）が自前のマージキューを動かす。キューを動かすのは Worker の 2 分ごとの cron だけで、GitHub 側から起こさない（`update-branches.yml` は手動の dispatch 用に残してある）。
+GitHub 公式のマージキューは Organization 所有リポジトリでしか使えないため、`masseater.dev` の credentials Worker（`infra/repositories`）が自前のマージキューを動かす。キューを動かすのは Worker の 2 分ごとの cron だけで、GitHub 側から起こさない。公開リポジトリは `pr-title.yml` があればキューに載る（`update-branches.yml` だけを持つリポジトリも載る）。
 
 ### Renovate PR の verify
 
-人と AI は pre-push で verify を通してから push するので、PR の必須チェックは競合を見る `up-to-date` と題名を見る `pr-title` だけにする。Renovate の更新は誰も手元で verify しないため、共有の `verify-renovate.yml` が作成者が `renovate[bot]` の PR に限って `vp run verify` を回す。ほかの PR ではジョブが skipped になり、GitHub は skipped の必須チェックを通過と扱うので、必須にしても人の PR は止まらない。呼び出しは `msch ci` が書き、`masseater.dev` の IaC はそのワークフローを登録したリポジトリにだけ必須チェックを足す。`pull_request` にはブローカーが資格情報を出さないので、この verify は資格情報なしで動く。
+人と AI は pre-push で verify を通してから push するので、PR の必須チェックは題名を見る `pr-title` だけにする。競合している PR では GitHub が `pull_request` の実行を始めないので、`pr-title` が通れば競合も無い。Renovate の更新は誰も手元で verify しないため、共有の `verify-renovate.yml` が作成者が `renovate[bot]` の PR に限って `vp run verify` を回す。ほかの PR ではジョブが skipped になり、GitHub は skipped の必須チェックを通過と扱うので、必須にしても人の PR は止まらない。呼び出しは `msch ci` が書き、`masseater.dev` の IaC はそのワークフローを登録したリポジトリにだけ必須チェックを足す。`pull_request` にはブローカーが資格情報を出さないので、この verify は資格情報なしで動く。
 
 ### 対象と準備完了条件
 
@@ -32,7 +32,7 @@ GitHub 公式のマージキューは Organization 所有リポジトリでし�
 
 ### バッチマージとフォールバック
 
-チェック中の PR が残っている間は、最初の準備完了から最大 3 分待って合流させる。2 本以上揃えば、開かれた順に `queue/batch` ブランチへスクワッシュコミットを積む。バッチ PR で `up-to-date` を通してからデフォルトブランチを 1 回だけ fast-forward し、各 PR を直線の履歴のまま Merged にする。バッチを組めないときや検査に落ちたとき、途中でブランチが動いたときは、1 本ずつのスクワッシュマージに切り替える。マージ後は子 PR のベースをデフォルトブランチへ付け替えて連鎖的に処理する。
+チェック中の PR が残っている間は、最初の準備完了から最大 3 分待って合流させる。2 本以上揃えば、開かれた順に `queue/batch` ブランチへスクワッシュコミットを積む。バッチ PR で必須チェックを通してからデフォルトブランチを 1 回だけ fast-forward し、各 PR を直線の履歴のまま Merged にする。バッチを組めないときや検査に落ちたとき、途中でブランチが動いたときは、1 本ずつのスクワッシュマージに切り替える。マージ後は子 PR のベースをデフォルトブランチへ付け替えて連鎖的に処理する。
 
 ### ルールセット条件と失敗通知
 
