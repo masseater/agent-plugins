@@ -1,14 +1,6 @@
-import { segments } from "@r_masseater/quinvaro";
-import {
-  tag,
-  codeTextOf,
-  defineRule,
-  descendants,
-  directoryOf,
-  joinPath,
-  normalized,
-} from "@r_masseater/y8";
-import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+import { join, parent, segments } from "@r_masseater/quinvaro";
+import { defineRule, descendants, normalized, tag } from "@r_masseater/y8";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { scriptMentions } from "#/skill/index.ts";
@@ -32,25 +24,15 @@ const EXPORT_PREFIX = "./";
 /** @hime5 agent-md-rules.code-path-rules.root */
 const ROOT = "";
 
-/** @hime5 agent-md-rules.code-path-rules.from-root */
-const FROM_ROOT = "fromRoot";
-
 const looksLikePath = (text: string): boolean =>
   isNestedPath(text) &&
   !NOT_A_PATH.test(text) &&
   !Str.startsWith(SEPARATOR)(text) &&
   !Str.startsWith(EXPORT_PREFIX)(text);
 
-const fromRoot = (context: RuleContext): boolean =>
-  pipe(
-    Option.fromNullishOr(context.options[FROM_ROOT]),
-    Option.filter(Predicate.isBoolean),
-    Option.getOrElse(() => true),
-  );
-
-const basesOf = (context: RuleContext): readonly string[] => {
-  const own = directoryOf(context.filename);
-  if (fromRoot(context) && own !== ROOT) {
+const basesOf = (file: string, fromRoot: boolean): readonly string[] => {
+  const own = parent(file);
+  if (fromRoot && own !== ROOT) {
     return [own, ROOT];
   }
   return [own];
@@ -59,13 +41,16 @@ const basesOf = (context: RuleContext): readonly string[] => {
 const resolvedIn =
   (context: RuleContext, path: string) =>
   (base: string): Option.Option<string> => {
-    const start = joinPath(base, Arr.headNonEmpty(segments(path)));
+    const start = join(base)(Arr.headNonEmpty(segments(path)));
     return pipe(
       normalized(start),
       Option.filter(context.exists),
-      Option.flatMap(() => normalized(joinPath(base, path))),
+      Option.flatMap(() => normalized(join(base)(path))),
     );
   };
+
+/** @hime5 agent-md-rules.code-path-rules.from-root-option */
+const FromRoot = Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(true)));
 
 /** @hime5 agent-md-rules.code-path-rules.code-path-exists */
 export const codePathExists: Rule = defineRule({
@@ -74,17 +59,18 @@ export const codePathExists: Rule = defineRule({
       "A path in a code span that starts at an existing directory points to a file or directory in the repository",
     readsOtherFiles: true,
   },
+  options: Schema.Struct({ fromRoot: FromRoot }),
   create: (context) => ({
     document: (): void => {
       const spans = pipe(
         descendants(context.root),
         Arr.filter((node) => node.type === tag().code),
-        Arr.map((node) => ({ node, path: codeTextOf(context)(node) })),
+        Arr.map((node) => ({ node, path: node.data.text })),
         Arr.filter(({ path }) => looksLikePath(path)),
       );
       for (const { node, path } of spans) {
         const candidates = pipe(
-          basesOf(context),
+          basesOf(context.filename, context.options.fromRoot),
           Arr.flatMap((base) => Option.toArray(resolvedIn(context, path)(base))),
         );
         if (
@@ -128,7 +114,7 @@ export const scriptCommandsOutsideSkillMd: Rule = defineRule({
           Arr.flatMap((mention) =>
             pipe(
               scriptPartOf(mention.text),
-              Option.filter((part) => context.exists(joinPath(root, part))),
+              Option.filter((part) => context.exists(join(root)(part))),
               Option.map((part) => ({ mention, part })),
               Option.toArray,
             ),

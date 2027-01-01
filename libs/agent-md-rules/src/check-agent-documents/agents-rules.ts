@@ -3,20 +3,18 @@ import {
   afterTitle,
   defineRule,
   descendants,
-  directoryOf,
   matchesAny,
+  ownPackage,
   plainText,
   proseNodes,
   sectionLevel,
-  sectionsOf,
+  sectionNamed,
   sentenceCount,
-  stringListsOption,
-  stringsOption,
   subHeadingsOf,
   titleOf,
 } from "@r_masseater/y8";
 import { bannedHeading, titleRule } from "@r_masseater/y8-rules";
-import { Array as Arr, Option, Predicate, pipe } from "effect";
+import { Array as Arr, Effect, Option, Predicate, Schema, String as Str, pipe } from "effect";
 
 import type { MarkdownNode, Rule, RuleContext, Section } from "#/check-agent-documents/y8-types.ts";
 
@@ -27,18 +25,18 @@ const ONE = 1;
 const TREE = /[├└]──/u;
 
 /** @hime5 agent-md-rules.agents-rules.commands-headings */
-const COMMANDS: readonly string[] = ["Commands"];
+export const COMMANDS: readonly string[] = ["Commands"];
 
 /** @hime5 agent-md-rules.agents-rules.stack-headings */
-const STACK: readonly string[] = ["Tech stack"];
+export const STACK: readonly string[] = ["Tech stack"];
+
+/** @hime5 agent-md-rules.agents-rules.names */
+const Names = Schema.Array(Schema.String);
 
 const expectedTitle = (context: RuleContext): Option.Option<string> =>
   pipe(
-    Option.fromNullishOr(context.manifest),
-    Option.filter(
-      (manifest) =>
-        manifest.directory === directoryOf(context.filename) && manifest.directory !== "",
-    ),
+    ownPackage(context),
+    Option.filter(({ directory }) => Str.isNonEmpty(directory)),
     Option.flatMap((manifest) =>
       pipe(Option.fromNullishOr(manifest.data["name"]), Option.filter(Predicate.isString)),
     ),
@@ -84,12 +82,16 @@ const sectionHeadings = (context: RuleContext): readonly string[] =>
     Arr.map(({ text }) => text),
   );
 
+/** @hime5 agent-md-rules.agents-rules.section-option */
+const Sections = Schema.Array(Names).pipe(Schema.withDecodingDefaultKey(Effect.succeed([])));
+
 /** @hime5 agent-md-rules.agents-rules.agents-sections */
 export const agentsSections: Rule = defineRule({
   meta: { description: "The level 2 headings are exactly the configured sections, in order" },
+  options: Schema.Struct({ sections: Sections }),
   create: (context) => ({
     document: (): void => {
-      const expected = stringListsOption("sections")(context);
+      const expected = context.options.sections;
       const actual = sectionHeadings(context);
       const same =
         actual.length === expected.length &&
@@ -107,16 +109,6 @@ export const agentsSections: Rule = defineRule({
   }),
 });
 
-const sectionNamed =
-  (names: readonly string[]) =>
-  (context: RuleContext): Option.Option<Section> =>
-    pipe(
-      sectionsOf(context),
-      Arr.findFirst(
-        ({ heading }) => heading.level === sectionLevel() && matchesAny(names)(heading.text),
-      ),
-    );
-
 const hasCode = (section: Section): boolean =>
   pipe(
     section.blocks,
@@ -124,18 +116,45 @@ const hasCode = (section: Section): boolean =>
     Arr.some((node) => node.type === tag().codeBlock || node.type === tag().code),
   );
 
+/** @hime5 agent-md-rules.agents-rules.commands-option */
+const CommandsHeadings = Names.pipe(Schema.withDecodingDefaultKey(Effect.succeed(COMMANDS)));
+
 /** @hime5 agent-md-rules.agents-rules.agents-commands */
 export const agentsCommands: Rule = defineRule({
   meta: { description: "The commands section shows at least one command in code" },
+  options: Schema.Struct({ headings: CommandsHeadings }),
   create: (context) => ({
     document: (): void => {
-      const names = stringsOption({ key: "headings", fallback: COMMANDS })(context);
       const missing = pipe(
-        sectionNamed(names)(context),
+        sectionNamed(context.options.headings)(context),
         Option.filter((section) => !hasCode(section)),
       );
       for (const section of Option.toArray(missing)) {
         context.report({ node: section.heading.node, message: "Show the commands in code" });
+      }
+    },
+  }),
+});
+
+/** @hime5 agent-md-rules.agents-rules.root-lines */
+export const ROOT_LINES = 100;
+
+/** @hime5 agent-md-rules.agents-rules.max-lines-option */
+const MaxLines = Schema.Finite.pipe(Schema.withDecodingDefaultKey(Effect.succeed(ROOT_LINES)));
+
+/** @hime5 agent-md-rules.agents-rules.agents-length */
+export const agentsLength: Rule = defineRule({
+  meta: { description: "Agent instructions stay short: the code and the skills hold the details" },
+  options: Schema.Struct({ max: MaxLines }),
+  create: (context) => ({
+    document: (): void => {
+      const { max } = context.options;
+      const written = pipe(context.lines, Arr.reverse, Arr.dropWhile(Str.isEmpty)).length;
+      if (written > max) {
+        context.report({
+          line: max + ONE,
+          message: `${String(written)} lines; keep it within ${String(max)}`,
+        });
       }
     },
   }),
@@ -164,46 +183,52 @@ export const agentsSkillOwned: Rule = bannedHeading({
   message: "a skill owns this; leave it out of AGENTS.md",
 });
 
-/** @hime5 agent-md-rules.agents-rules.agents-no-structure-heading */
-export const agentsNoStructureHeading: Rule = bannedHeading({
-  pattern:
-    /structure|director(?:y|ies)|layout|^packages$|^workspaces$|構成|ディレクトリ|パッケージ一覧/iu,
-  description: "AGENTS.md has no repository structure or package list",
-  message: "agents can list the files themselves, and a hand-kept list goes stale",
-});
+/** @hime5 agent-md-rules.agents-rules.structure-heading */
+const STRUCTURE_HEADING =
+  /structure|director(?:y|ies)|layout|^packages$|^workspaces$|構成|ディレクトリ|パッケージ一覧/iu;
 
 /** @hime5 agent-md-rules.agents-rules.agents-no-structure */
 export const agentsNoStructure: Rule = defineRule({
   meta: { description: "AGENTS.md has no repository structure or directory tree" },
-  create: (context) => {
-    const headings = agentsNoStructureHeading.create(context);
-    return {
-      ...headings,
-      codeBlock: (node): void => {
-        if (TREE.test(context.textOf(node))) {
-          context.report({ node, message: "Directory trees go stale; leave them out" });
-        }
-      },
-    };
-  },
+  create: (context) => ({
+    document: (): void => {
+      const found = pipe(
+        subHeadingsOf(context),
+        Arr.filter(({ text }) => STRUCTURE_HEADING.test(text)),
+      );
+      for (const { node, text } of found) {
+        context.report({
+          node,
+          message: `${text}: agents can list the files themselves, and a hand-kept list goes stale`,
+        });
+      }
+    },
+    codeBlock: (node): void => {
+      if (TREE.test(context.textOf(node))) {
+        context.report({ node, message: "Directory trees go stale; leave them out" });
+      }
+    },
+  }),
 });
+
+/** @hime5 agent-md-rules.agents-rules.stack-option */
+const StackHeadings = Names.pipe(Schema.withDecodingDefaultKey(Effect.succeed(STACK)));
 
 /** @hime5 agent-md-rules.agents-rules.agents-stack-sentence */
 export const agentsStackSentence: Rule = defineRule({
   meta: { description: "The tech stack section is one sentence" },
+  options: Schema.Struct({ headings: StackHeadings }),
   create: (context) => ({
     document: (): void => {
-      const names = stringsOption({ key: "headings", fallback: STACK })(context);
       const tooLong = pipe(
-        sectionNamed(names)(context),
+        sectionNamed(context.options.headings)(context),
         Option.filter(
           ({ blocks }) =>
             blocks.length !== ONE ||
             pipe(
               Arr.head(blocks),
               Option.exists(
-                (block) =>
-                  block.type !== tag().paragraph || sentenceCount(plainText(context)(block)) > ONE,
+                (block) => block.type !== tag().paragraph || sentenceCount(plainText(block)) > ONE,
               ),
             ),
         ),

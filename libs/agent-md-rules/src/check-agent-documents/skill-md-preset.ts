@@ -1,5 +1,5 @@
 import { definePlugin } from "@r_masseater/y8";
-import { noShouting, noTimeSensitive, turned, withOptions } from "@r_masseater/y8-rules";
+import { noShouting, noTimeSensitive, turned } from "@r_masseater/y8-rules";
 
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
 import type { SkillNameOptions } from "#/check-agent-documents/skill-names.ts";
@@ -14,6 +14,7 @@ import {
   skillUsecases,
 } from "./skill-rules.ts";
 import { skillListFirst, skillSectionNames } from "./skill-sections.ts";
+import { withOptions } from "./with-options.ts";
 
 /** @hime5 agent-md-rules.skill-md-preset.skill */
 const SKILL: RuleSet = {

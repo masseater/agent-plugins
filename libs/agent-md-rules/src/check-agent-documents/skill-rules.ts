@@ -1,18 +1,16 @@
 import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
+import { join, parent } from "@r_masseater/quinvaro";
 import {
   tag,
   defineRule,
   descendants,
-  directoryOf,
-  joinPath,
   linksOf,
   localTargetOf,
-  numberOption,
   subHeadingsOf,
   titleOf,
 } from "@r_masseater/y8";
 import { bannedHeading } from "@r_masseater/y8-rules";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 
@@ -29,7 +27,7 @@ const ORDERED_MAX = 5;
 const PERSON =
   /(?<!\w[-/.]|@)\b(?:I|[Mm]e|[Mm]y|[Ww]e|[Uu]s|[Oo]ur|[Yy]ou|[Yy]our)\b(?![-/.]\w)|(?<!\p{Script=Han})[私僕](?!\p{Script=Han})|[私僕](?:達|自身)|あなた|我々/u;
 
-const skillDirectory = (context: RuleContext): string => directoryOf(context.filename);
+const skillDirectory = (context: RuleContext): string => parent(context.filename);
 
 /** @hime5 agent-md-rules.skill-rules.skill-title */
 export const skillTitle: Rule = defineRule({
@@ -63,7 +61,7 @@ export const skillUsecases: Rule = defineRule({
   },
   create: (context) => ({
     document: (): void => {
-      const directory = joinPath(skillDirectory(context), "usecases");
+      const directory = join(skillDirectory(context))("usecases");
       const usecases = pipe(
         context.filesUnder(directory),
         Arr.filter(Str.endsWith(MARKDOWN_EXTENSION)),
@@ -114,12 +112,16 @@ export const skillNoWhenSection: Rule = bannedHeading({
 /** @hime5 agent-md-rules.skill-rules.step-heading */
 const isStepHeading = /^(?:step|ステップ|手順)\s*\d+|^\d+(?:[)．]|\.(?!\d|x(?![\p{L}\p{N}])))/iu;
 
+/** @hime5 agent-md-rules.skill-rules.max-steps-option */
+const MaxSteps = Schema.Finite.pipe(Schema.withDecodingDefaultKey(Effect.succeed(ORDERED_MAX)));
+
 /** @hime5 agent-md-rules.skill-rules.skill-no-steps */
 export const skillNoSteps: Rule = defineRule({
   meta: { description: "SKILL.md has no numbered steps; procedures go to usecases" },
+  options: Schema.Struct({ max: MaxSteps }),
   create: (context) => ({
     document: (): void => {
-      const max = numberOption({ key: "max", fallback: ORDERED_MAX })(context);
+      const { max } = context.options;
       for (const heading of pipe(
         subHeadingsOf(context),
         Arr.filter(({ text }) => isStepHeading.test(text)),
@@ -128,7 +130,7 @@ export const skillNoSteps: Rule = defineRule({
       }
       const lists = pipe(
         descendants(context.root),
-        Arr.filter((node) => node.type === tag().list && node.data["ordered"] === true),
+        Arr.filter((node) => node.type === tag().list && node.data.ordered),
         Arr.filter((node) => node.children.length > max),
       );
       for (const node of lists) {

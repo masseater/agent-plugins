@@ -1,20 +1,17 @@
 import { definePlugin } from "@r_masseater/y8";
-import {
-  maxLines,
-  noShouting,
-  noTimeSensitive,
-  turned,
-  whenGiven,
-  withOptions,
-} from "@r_masseater/y8-rules";
+import { noShouting, noTimeSensitive, turned } from "@r_masseater/y8-rules";
 
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
 import type { SkillNameOptions } from "#/check-agent-documents/skill-names.ts";
 import type { RuleSet, Rules, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import {
+  COMMANDS,
+  ROOT_LINES,
+  STACK,
   agentsCommands,
   agentsEnglish,
+  agentsLength,
   agentsNoStructure,
   agentsOpening,
   agentsSections,
@@ -24,21 +21,13 @@ import {
   agentsWorkspaceShape,
 } from "./agents-rules.ts";
 import { codePathExists } from "./code-path-rules.ts";
+import { withOptions } from "./with-options.ts";
 
 /** @hime5 agent-md-rules.agents-md-preset.plugin */
 const PLUGIN = "agents-md";
 
-/** @hime5 agent-md-rules.agents-md-preset.root-lines */
-const ROOT_LINES = 100;
-
 /** @hime5 agent-md-rules.agents-md-preset.workspace-lines */
 const WORKSPACE_LINES = 20;
-
-/** @hime5 agent-md-rules.agents-md-preset.agents-length */
-const agentsLength = maxLines({
-  fallback: ROOT_LINES,
-  description: "Agent instructions stay short: the code and the skills hold the details",
-});
 
 /** @hime5 agent-md-rules.agents-md-preset.every */
 const EVERY: RuleSet = {
@@ -85,11 +74,15 @@ export interface AgentsMdOptions {
 
 const option = withOptions(PLUGIN);
 
-const rootRules = ({ sections, commands, stack }: AgentsMdOptions): Rules => ({
+const rootRules = ({
+  sections = [],
+  commands = COMMANDS,
+  stack = STACK,
+}: AgentsMdOptions): Rules => ({
   ...option("length", { max: ROOT_LINES }),
-  ...whenGiven((value) => option("sections", { sections: value }))(sections),
-  ...whenGiven((headings) => option("commands", { headings }))(commands),
-  ...whenGiven((headings) => option("stack-sentence", { headings }))(stack),
+  ...option("sections", { sections }),
+  ...option("commands", { headings: commands }),
+  ...option("stack-sentence", { headings: stack }),
 });
 
 export const agentsMd = (options: AgentsMdOptions = {}): Y8Settings => ({

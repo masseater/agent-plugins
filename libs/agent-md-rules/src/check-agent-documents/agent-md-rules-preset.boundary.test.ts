@@ -43,7 +43,7 @@ const errorsOf = (
   );
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.package */
-const PACKAGE = `{ "name": "@scope/demo", "files": ["dist"] }`;
+const PACKAGE = `{ "name": "@scope/demo", "files": ["dist", "skills"] }`;
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.readme */
 const README =

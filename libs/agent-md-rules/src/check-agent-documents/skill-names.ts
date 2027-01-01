@@ -6,9 +6,8 @@ import {
   destinationOf,
   proseNodes,
   skillNamesIn,
-  stringOption,
 } from "@r_masseater/y8";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 import type { MarkdownNode, Report, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 
@@ -47,8 +46,6 @@ const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, (
 
 const declaredName = (context: RuleContext): Option.Option<string> => fieldOf(context, "name");
 
-const indexName = stringOption("index");
-
 const ownName = (context: RuleContext): Option.Option<string> =>
   pipe(
     declaredName(context),
@@ -64,18 +61,18 @@ const writtenNames = (context: RuleContext): readonly string[] => {
   );
 };
 
-const isIndex = (context: RuleContext): boolean =>
+const isIndex = (context: RuleContext, indexName: Option.Option<string>): boolean =>
   pipe(
-    indexName(context),
+    indexName,
     Option.exists((index) => Option.contains(declaredName(context), index)),
   );
 
-const bannedNames = (context: RuleContext): readonly string[] => {
+const bannedNames = (context: RuleContext, indexName: Option.Option<string>): readonly string[] => {
   const written = writtenNames(context);
-  if (Arr.isReadonlyArrayEmpty(written) || isIndex(context)) {
+  if (Arr.isReadonlyArrayEmpty(written) || isIndex(context, indexName)) {
     return [];
   }
-  const allowed = Arr.getSomes([indexName(context), ownName(context)]);
+  const allowed = Arr.getSomes([indexName, ownName(context)]);
   return pipe(
     written,
     Arr.filter((name) => !Arr.contains(allowed, name)),
@@ -117,8 +114,8 @@ const isInSkillLink = (node: MarkdownNode): boolean =>
     ),
   );
 
-const reportsOf = (context: RuleContext): readonly Report[] => {
-  const names = bannedNames(context);
+const reportsOf = (context: RuleContext, indexName: Option.Option<string>): readonly Report[] => {
+  const names = bannedNames(context, indexName);
   if (Arr.isReadonlyArrayEmpty(names)) {
     return [];
   }
@@ -139,9 +136,10 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
 /** @hime5 agent-md-rules.skill-names.no-skill-names */
 export const noSkillNames: Rule = defineRule({
   meta: { description: "Only the index skill names other skills", readsOtherFiles: true },
+  options: Schema.Struct({ index: Schema.optionalKey(Schema.String) }),
   create: (context) => ({
     document: (): void => {
-      for (const report of reportsOf(context)) {
+      for (const report of reportsOf(context, Option.fromUndefinedOr(context.options.index))) {
         context.report(report);
       }
     },
