@@ -1,32 +1,62 @@
-import { Option } from "effect";
-import { describe, expect, it } from "vite-plus/test";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
+import { Effect, Option, Path } from "effect";
 
-import { USECASE_REASON, readsUsecaseNow, usecaseRequirement } from "./require-usecase.ts";
+import {
+  USECASE_REASON,
+  readsUsecase,
+  usecaseFilesIn,
+  usecaseRequirement,
+} from "./require-usecase.ts";
 
-/** @hime5 mstyle.hooks.lib.require-usecase.test.playbook */
-const PLAYBOOK =
-  "/root/.claude/plugins/cache/masseater/mstyle/abc/skills/mstyle/usecases/fix-bug.md";
+/** @hime5 mstyle.hooks.lib.require-usecase.test.usecase */
+const USECASE = "skills/mstyle/usecases/fix-bug.md";
 
-describe("readsUsecaseNow", () => {
-  it("sees the call that reads a playbook, without a transcript", () => {
-    expect(readsUsecaseNow("Read", { file_path: PLAYBOOK })).toBe(true);
-    expect(readsUsecaseNow("Bash", { command: `sed -n 1,40p ${PLAYBOOK}` })).toBe(true);
-    expect(readsUsecaseNow("Edit", { file_path: PLAYBOOK })).toBe(false);
-  });
+const reads = Effect.fn(function* reads(toolName: string, toolInput: unknown) {
+  return yield* readsUsecase(usecaseFilesIn(toolName, toolInput));
+});
 
-  it("ignores the entry skill, references and other skills' usecases", () => {
-    expect(readsUsecaseNow("Read", { file_path: "/x/skills/mstyle/SKILL.md" })).toBe(false);
-    expect(readsUsecaseNow("Read", { file_path: "/x/skills/mstyle/references/now.md" })).toBe(
-      false,
-    );
-    expect(readsUsecaseNow("Read", { file_path: "/x/skills/writing/usecases/review.md" })).toBe(
-      false,
-    );
-  });
+layer(nodeServices)("readsUsecase", (test) => {
+  test.effect("sees the call that reads a use case of any skill of the plugin", () =>
+    Effect.gen(function* seesUsecases() {
+      const path = yield* Path.Path;
+      const root = path.resolve(import.meta.dirname, "../..");
+      const answers = yield* Effect.all(
+        [
+          reads("Read", { file_path: path.join(root, USECASE) }),
+          reads("Read", { file_path: path.join(root, "skills/writing/usecases/readme-md.md") }),
+          reads("Bash", { command: `sed -n 1,40p ${path.join(root, USECASE)}` }),
+          reads("Bash", { command: `cd ${root} && cat ${USECASE}` }),
+        ],
+        { concurrency: 1 },
+      );
+
+      expect(answers).toStrictEqual([true, true, true, true]);
+    }),
+  );
+
+  test.effect("ignores a use case that does not exist, other files and other tools", () =>
+    Effect.gen(function* ignoresOthers() {
+      const path = yield* Path.Path;
+      const root = path.resolve(import.meta.dirname, "../..");
+      const answers = yield* Effect.all(
+        [
+          reads("Read", { file_path: path.join(root, "skills/mstyle/usecases/none.md") }),
+          reads("Read", { file_path: `/x/${USECASE}` }),
+          reads("Read", { file_path: path.join(root, "skills/mstyle/SKILL.md") }),
+          reads("Read", { file_path: path.join(root, "skills/mstyle/references/now.md") }),
+          reads("Edit", { file_path: path.join(root, USECASE) }),
+        ],
+        { concurrency: 1 },
+      );
+
+      expect(answers).toStrictEqual([false, false, false, false, false]);
+    }),
+  );
 });
 
 describe("usecaseRequirement", () => {
-  it("blocks file changes until a playbook is read", () => {
+  it("blocks file changes until a use case is read", () => {
     expect(usecaseRequirement("Edit", false)).toStrictEqual(Option.some(USECASE_REASON));
     expect(usecaseRequirement("Write", false)).toStrictEqual(Option.some(USECASE_REASON));
     expect(usecaseRequirement("Edit", true)).toStrictEqual(Option.none());

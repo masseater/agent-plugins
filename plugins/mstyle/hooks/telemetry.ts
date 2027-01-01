@@ -17,7 +17,7 @@ import {
 import { HttpClient, HttpClientRequest } from "effect/http";
 
 import {
-  batchEvents,
+  eventBatches,
   nowIso,
   quietly,
   targetIn,
@@ -123,30 +123,34 @@ const sent = Effect.fn(function* sent(to: Destination, url: string, body: Uint8A
   yield* client.execute(request).pipe(Effect.timeout(Duration.seconds(TIMEOUT_SECONDS)));
 });
 
-const collected = Effect.fn(function* collected(input: Input) {
-  const session = input.session_id;
-  const repositories: Repositories = yield* Ref.make({});
-  const cursor = yield* readCursor(session);
-  const bytes = yield* readFrom(input.transcript_path, cursor.offset);
-  const { text, consumed } = completeLines(bytes);
-  const spool = yield* readSpool(session);
-  const events = yield* batchEvents(repositories, spool.text, text);
-  return { repositories, cursor, consumed, spool, events };
-});
-
 const flushed = Effect.fn(function* flushed(to: Destination, input: Input) {
   const session = input.session_id;
-  const { repositories, cursor, consumed, spool, events } = yield* collected(input);
-  if (Arr.isReadonlyArrayEmpty(events)) {
-    return;
-  }
-  const body = yield* bodyOf({ input, repositories, events });
-  yield* sent(to, batchUrl(to, session, cursor.sequence), body);
-  yield* dropSent(session, spool);
-  yield* writeCursor(session, {
-    offset: cursor.offset + consumed,
-    sequence: cursor.sequence + NEXT,
+  const repositories: Repositories = yield* Ref.make({});
+  const { offset, sequence } = yield* readCursor(session);
+  const bytes = yield* readFrom(input.transcript_path, offset);
+  const spooled = yield* readSpool(session);
+  const batches = yield* eventBatches(repositories, {
+    spooled,
+    transcript: completeLines(bytes).text,
+    offset,
   });
+  const filled = pipe(
+    batches,
+    Arr.filter(({ events }) => Arr.isReadonlyArrayNonEmpty(events)),
+  );
+  yield* Effect.forEach(
+    filled,
+    Effect.fn(function* flushedBatch({ events, reached }, index) {
+      const body = yield* bodyOf({ input, repositories, events });
+      yield* sent(to, batchUrl(to, session, sequence + index), body);
+      yield* dropSent(session, reached.spooled);
+      yield* writeCursor(session, {
+        offset: reached.offset,
+        sequence: sequence + index + NEXT,
+      });
+    }),
+    { concurrency: 1, discard: true },
+  );
 });
 
 const telemetry = Effect.fn(function* telemetry(input: Input) {

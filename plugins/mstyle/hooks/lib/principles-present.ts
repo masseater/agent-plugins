@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 
+import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import {
   Array as Arr,
   Config,
@@ -178,6 +179,35 @@ export const principlesPresent = Effect.fn(function* principlesPresent(cwd?: str
 /** @hime5 mstyle.hooks.lib.principles-present.file-tools */
 const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
+/** @hime5 mstyle.hooks.lib.principles-present.plugin-commands */
+const PLUGIN_COMMANDS = new Set(["plugin", "plugins"]);
+/** @hime5 mstyle.hooks.lib.principles-present.switching-on */
+const SWITCHING_ON = new Set(["install", "i", "enable", "update"]);
+
+const namesPrinciples = (word: string): boolean =>
+  word === PRINCIPLES_PLUGIN || Str.startsWith(PREFIX)(word);
+
+const turnsPrinciplesOn = ({
+  program,
+  args,
+  written,
+}: ReturnType<typeof launchesIn>[number]): boolean => {
+  const [group = "", action = "", ...rest] = args;
+  return (
+    program === "claude" &&
+    PLUGIN_COMMANDS.has(group) &&
+    SWITCHING_ON.has(action) &&
+    pipe(rest, Arr.some(namesPrinciples)) &&
+    Arr.isReadonlyArrayEmpty(written)
+  );
+};
+
+const onlyTurnsPrinciplesOn = (command: string): boolean =>
+  pipe(
+    Option.liftPredicate(launchesIn(command), Arr.isReadonlyArrayNonEmpty),
+    Option.exists(Arr.every(turnsPrinciplesOn)),
+  );
+
 export const blocksWithoutPrinciples = (call: {
   readonly toolName: string;
   readonly toolInput: Readonly<Record<string, unknown>>;
@@ -187,7 +217,6 @@ export const blocksWithoutPrinciples = (call: {
   }
   const { command } = call.toolInput;
   return (
-    call.toolName === "Bash" &&
-    !(Predicate.isString(command) && Str.includes(PRINCIPLES_PLUGIN)(command))
+    call.toolName === "Bash" && !(Predicate.isString(command) && onlyTurnsPrinciplesOn(command))
   );
 };

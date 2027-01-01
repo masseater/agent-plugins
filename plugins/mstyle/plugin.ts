@@ -3,7 +3,7 @@ import { dependencyInstall } from "@r_masseater/agent-effect-plugins-kit/depende
 
 import {
   preToolGuard,
-  requireStyle,
+  preToolStyle,
   sessionStartStyle,
   skillRefresh,
   telemetryTool,
@@ -21,8 +21,8 @@ export const plugin = definePlugin({
     sessionStartStyle,
     skillRefresh,
     telemetryHook,
-    requireStyle,
     preToolGuard,
+    preToolStyle,
     telemetryTool,
   ],
   manifest: {

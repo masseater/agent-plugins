@@ -236,6 +236,19 @@ describe("hookBypassGuard: the shell denial of the hook runtime does not send th
   });
 });
 
+describe("hookBypassGuard: code handed to an interpreter does not touch a hook file", () => {
+  it.each([
+    `node -e 'fs.writeFileSync(".vite-hooks/pre-push","")'`,
+    `bun -e 'Bun.write(".husky/pre-commit","")'`,
+    `python3 -c 'open(".git/hooks/pre-push","w").write("")'`,
+    `python3 - <<'X'\nopen("/r/.vite-hooks/pre-push","w").write("")\nX`,
+    `node <<'X'\nfs.rmSync(".vite-hooks/pre-push")\nX`,
+    "x=$(rm .vite-hooks/pre-push)",
+  ])("denies %s", (command) => {
+    expect(isDenied(command)).toBe(true);
+  });
+});
+
 describe("hookBypassGuard: editing the generated hook runtime is denied", () => {
   it.each([
     `${REPOSITORY}/.vite-hooks/_/pre-push`,

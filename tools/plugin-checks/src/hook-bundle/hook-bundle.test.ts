@@ -151,7 +151,7 @@ const runsWithoutPackages = Effect.gen(function* runsWithoutPackages() {
     hook_event_name: "SessionStart",
     source: "startup",
   });
-  const required = yield* answered(root, "plugins/mstyle/hooks/generated/require-style.js", {
+  const required = yield* answered(root, "plugins/mstyle/hooks/generated/pre-tool-guard.js", {
     hook_event_name: "PreToolUse",
     tool_name: "Bash",
     tool_input: { command: "ls" },

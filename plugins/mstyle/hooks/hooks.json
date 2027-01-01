@@ -20,37 +20,6 @@
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/skill-refresh.js"]
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/require-style.js"]
-          }
-        ]
-      },
-      {
-        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"],
-            "onFailure": "block"
-          }
-        ]
-      }
-    ],
     "UserPromptSubmit": [
       {
         "hooks": [
@@ -80,6 +49,29 @@
             "type": "command",
             "command": "node",
             "args": ["--use-env-proxy", "${CLAUDE_PLUGIN_ROOT}/hooks/generated/telemetry.js"]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^((Bash|Write|Edit|MultiEdit|NotebookEdit)$|mcp__.*github.*__(create_or_update_file|delete_file|push_files)$)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"],
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "^(?!(Bash|Write|Edit|MultiEdit|NotebookEdit)$|mcp__.*github.*__(create_or_update_file|delete_file|push_files)$)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/generated/pre-tool-style.js"]
           }
         ]
       }

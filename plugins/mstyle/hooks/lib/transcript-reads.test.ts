@@ -1,5 +1,6 @@
-import { Array as Arr } from "effect";
-import { describe, expect, it } from "vite-plus/test";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { Array as Arr, Effect, Path } from "effect";
 
 import { readsInTranscript } from "./transcript-reads.ts";
 
@@ -11,32 +12,39 @@ const readCall = (file: string): string =>
 
 const transcriptOf = (lines: readonly string[]): string => `${Arr.join(lines, "\n")}\n`;
 
-describe("readsInTranscript", () => {
-  it("finds the entry skill call and a use case read in the transcript", () => {
-    const text = transcriptOf([
-      skillCall("mstyle:mstyle"),
-      readCall("/x/skills/mstyle/usecases/fix-bug.md"),
-    ]);
+layer(nodeServices)("readsInTranscript", (test) => {
+  test.effect("finds the entry skill call and a use case read in the transcript", () =>
+    Effect.gen(function* findsReads() {
+      const path = yield* Path.Path;
+      const usecase = path.resolve(import.meta.dirname, "../../skills/mstyle/usecases/fix-bug.md");
+      const found = yield* readsInTranscript(
+        transcriptOf([skillCall("mstyle:mstyle"), readCall(usecase)]),
+      );
 
-    expect(readsInTranscript(text)).toStrictEqual({ style: true, usecase: true });
-  });
+      expect(found).toStrictEqual({ style: true, usecase: true });
+    }),
+  );
 
-  it("does not count another skill of the plugin as the entry skill", () => {
-    const text = transcriptOf([
-      skillCall("mstyle:project-operations"),
-      readCall("/x/skills/mstyle/SKILL.md"),
-    ]);
+  test.effect("does not count another skill of the plugin as the entry skill", () =>
+    Effect.gen(function* ignoresOtherSkills() {
+      const found = yield* readsInTranscript(
+        transcriptOf([
+          skillCall("mstyle:project-operations"),
+          readCall("/x/skills/mstyle/SKILL.md"),
+        ]),
+      );
 
-    expect(readsInTranscript(text)).toStrictEqual({ style: false, usecase: false });
-  });
+      expect(found).toStrictEqual({ style: false, usecase: false });
+    }),
+  );
 
-  it("finds the entry skill inside a multi-skill lookup_skills call", () => {
-    const multi =
-      '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"s","name":"lookup_skills","input":{"skill_names":["cognitive-load","mstyle:mstyle"]}}]}}';
+  test.effect("finds the entry skill inside a multi-skill lookup_skills call", () =>
+    Effect.gen(function* findsMulti() {
+      const multi =
+        '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"s","name":"lookup_skills","input":{"skill_names":["cognitive-load","mstyle:mstyle"]}}]}}';
+      const found = yield* readsInTranscript(transcriptOf([multi]));
 
-    expect(readsInTranscript(transcriptOf([multi]))).toStrictEqual({
-      style: true,
-      usecase: false,
-    });
-  });
+      expect(found).toStrictEqual({ style: true, usecase: false });
+    }),
+  );
 });

@@ -1,42 +1,12 @@
-import { B as staleSkills, I as CONTEXT_LIMIT, L as afterSteps, O as quietly, R as contextOf, X as defineHook, Y as addContext, et as runHookWithServices, rt as layerWebCrypto, x as recordInjected, y as withInvokedSkills, z as planSteps } from "./lib.js";
-import { Ht as tapError, L as fn, Z as logError, bo as match, et as map, gs as isNotUndefined, ho as isNone, ht as orElseSucceed, xo as none, z as forEach } from "./PlatformError.js";
-import { ht as isEmpty } from "./KeyValueStore.js";
-const plan = fn(function* plan(state) {
-	const stale = yield* staleSkills(state);
-	const steps = planSteps(state, stale, CONTEXT_LIMIT);
-	return [steps, afterSteps(state, steps)];
-});
-const sourceOf = (step) => {
-	if (step.kind === "inject") return `refresh:${step.reason}`;
-	return `ask:${step.reason}`;
-};
-const recorded = fn(function* recorded(session, steps) {
-	yield* forEach(steps, (step) => recordInjected(session, {
-		name: step.skill.name,
-		sha: step.skill.sha,
-		source: sourceOf(step)
-	}), {
-		concurrency: 1,
-		discard: true
-	});
-});
-const refreshed = fn(function* refreshed(input) {
-	if (isEmpty(input.session_id) || isNotUndefined(input.agent_id)) return none();
-	const steps = yield* withInvokedSkills(input.session_id, input.transcript_path, plan);
-	if (isNone(steps)) return none();
-	yield* quietly(recorded(input.session_id, steps.value));
-	return contextOf(steps.value);
-});
+import { B as defineHook, W as runHookWithServices, i as refreshedSkills, q as layerWebCrypto, z as addContext } from "./lib.js";
+import { Ht as tapError, To as match, Z as logError, et as map, ht as orElseSucceed } from "./PlatformError.js";
 const skillRefresh = defineHook({
 	entry: import.meta.url,
 	command: ["hooks/generated/skill-refresh.js"],
-	on: {
-		PreToolUse: {},
-		UserPromptSubmit: {}
-	},
-	run: (input) => refreshed(input).pipe(map((text) => match(text, {
+	on: { UserPromptSubmit: {} },
+	run: (input) => refreshedSkills(input).pipe(map((text) => match(text, {
 		onNone: () => ({}),
-		onSome: (context) => addContext(input.hook_event_name, context)
+		onSome: (context) => addContext("UserPromptSubmit", context)
 	})), tapError((failure) => logError(`mstyle skill-refresh: ${String(failure)}`)), orElseSucceed(() => ({})))
 });
 if (import.meta.main) runHookWithServices(skillRefresh, {

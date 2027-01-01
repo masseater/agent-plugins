@@ -15,12 +15,6 @@ export const filePathOf = ({ tool_input }: ToolUse): string =>
     Option.getOrElse(() => ""),
   );
 
-/** @internal */
-export const transcriptOf = Effect.fn(function* transcriptOf(file: string) {
-  const fs = yield* FileSystem.FileSystem;
-  return yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
-});
-
 const directoryAt = Effect.fn(function* directoryAt(path: string) {
   const fs = yield* FileSystem.FileSystem;
   const principle = yield* fs.exists(principleIn(path)).pipe(Effect.orElseSucceed(() => false));

@@ -11,27 +11,6 @@
         "args": ["${PLUGIN_ROOT}/hooks/generated/session-start-style.js"]
       }
     ],
-    "PreToolUse": [
-      {
-        "command": "node",
-        "args": ["${PLUGIN_ROOT}/hooks/generated/skill-refresh.js"]
-      },
-      {
-        "command": "node",
-        "args": ["${PLUGIN_ROOT}/hooks/generated/require-style.js"]
-      },
-      {
-        "command": "sh",
-        "args": [
-          "-c",
-          "if answer=\"$(\"$@\")\"; then printf '%s' \"$answer\"; else printf '%s' '{\"decision\":\"deny\",\"reason\":\"A hook that guards this failed or did not finish in time, so it was stopped.\"}'; fi",
-          "sh",
-          "node",
-          "--process-timeout=27000ms",
-          "${PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"
-        ]
-      }
-    ],
     "UserPromptSubmit": [
       {
         "command": "node",
@@ -42,6 +21,23 @@
       {
         "command": "node",
         "args": ["--use-env-proxy", "${PLUGIN_ROOT}/hooks/generated/telemetry.js"]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "command": "sh",
+        "args": [
+          "-c",
+          "if answer=\"$(\"$@\")\"; then printf '%s' \"$answer\"; else printf '%s' '{\"decision\":\"deny\",\"reason\":\"A hook that guards this failed or did not finish in time, so it was stopped.\"}'; fi",
+          "sh",
+          "node",
+          "--process-timeout=27000ms",
+          "${PLUGIN_ROOT}/hooks/generated/pre-tool-guard.js"
+        ]
+      },
+      {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/generated/pre-tool-style.js"]
       }
     ],
     "PostToolUse": [

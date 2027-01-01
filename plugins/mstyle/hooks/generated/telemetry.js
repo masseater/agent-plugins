@@ -1,7 +1,7 @@
 import { promisify } from "node:util";
 import { zstdCompress } from "node:zlib";
-import { $ as runHook, C as dropSent, D as nowIso, E as writeCursor, G as completeLines, H as batchEvents, K as destination, O as quietly, Q as installedPlugins, T as readSpool, U as targetIn, W as batchUrl, X as defineHook, b as readFrom, nt as make, tt as get, w as readCursor } from "./lib.js";
-import { $s as pipe, Kt as tryPromise, L as fn, Pi as seconds, Ut as timeout, _o as liftPredicate, bo as match, ca as isReadonlyArrayEmpty, ho as isNone, ma as map, po as getOrElse, u as as } from "./PlatformError.js";
+import { B as defineHook, C as nowIso, F as completeLines, G as get, H as installedPlugins, I as destination, K as make, M as eventBatches, N as targetIn, P as batchUrl, U as runHook, d as readCursor, f as readSpool, p as writeCursor, s as readFrom, u as dropSent, w as quietly } from "./lib.js";
+import { Kt as tryPromise, L as fn, Pi as seconds, So as liftPredicate, To as match, Ut as timeout, bo as isNone, da as isReadonlyArrayNonEmpty, ga as map, ic as pipe, qi as filter, u as as, vo as getOrElse, z as forEach } from "./PlatformError.js";
 import { $ as encodeEffect, D as withDefault, G as TaggedError, H as String$1, Y as Unknown, b as String$2, et as fromJsonString, gt as isNonEmpty, ht as isEmpty } from "./KeyValueStore.js";
 import { q as values } from "./ChildProcess.js";
 import { _ as setHeaders, f as bodyUint8Array, h as put, r as filterStatusOk, t as HttpClient } from "./HttpClient.js";
@@ -57,35 +57,33 @@ const sent = fn(function* sent(to, url, body) {
 	}));
 	yield* client.execute(request).pipe(timeout(seconds(TIMEOUT_SECONDS)));
 });
-const collected = fn(function* collected(input) {
-	const session = input.session_id;
-	const repositories = yield* make({});
-	const cursor = yield* readCursor(session);
-	const bytes = yield* readFrom(input.transcript_path, cursor.offset);
-	const { text, consumed } = completeLines(bytes);
-	const spool = yield* readSpool(session);
-	return {
-		repositories,
-		cursor,
-		consumed,
-		spool,
-		events: yield* batchEvents(repositories, spool.text, text)
-	};
-});
 const flushed = fn(function* flushed(to, input) {
 	const session = input.session_id;
-	const { repositories, cursor, consumed, spool, events } = yield* collected(input);
-	if (isReadonlyArrayEmpty(events)) return;
-	const body = yield* bodyOf({
-		input,
-		repositories,
-		events
+	const repositories = yield* make({});
+	const { offset, sequence } = yield* readCursor(session);
+	const bytes = yield* readFrom(input.transcript_path, offset);
+	const spooled = yield* readSpool(session);
+	const batches = yield* eventBatches(repositories, {
+		spooled,
+		transcript: completeLines(bytes).text,
+		offset
 	});
-	yield* sent(to, batchUrl(to, session, cursor.sequence), body);
-	yield* dropSent(session, spool);
-	yield* writeCursor(session, {
-		offset: cursor.offset + consumed,
-		sequence: cursor.sequence + NEXT
+	const filled = pipe(batches, filter(({ events }) => isReadonlyArrayNonEmpty(events)));
+	yield* forEach(filled, fn(function* flushedBatch({ events, reached }, index) {
+		const body = yield* bodyOf({
+			input,
+			repositories,
+			events
+		});
+		yield* sent(to, batchUrl(to, session, sequence + index), body);
+		yield* dropSent(session, reached.spooled);
+		yield* writeCursor(session, {
+			offset: reached.offset,
+			sequence: sequence + index + NEXT
+		});
+	}), {
+		concurrency: 1,
+		discard: true
 	});
 });
 const telemetry = fn(function* telemetry(input) {

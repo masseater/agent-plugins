@@ -14,4 +14,4 @@ description: ライブラリや新しい手段をリポジトリへ導入しき�
 
 ### サブパス依存の明示宣言
 
-optional peer dependency やプラグインキャッシュ外の依存は利用側に入らないため、読み込む全サブパスの依存を利用側自身の `package.json`（プラグインは `bun.lock` も）に明記する。プッシュ前に msch の `compat` と `plugin-dependencies` が検査する。
+optional peer dependency やプラグインキャッシュ外の依存は利用側に入らないため、読み込む全サブパスの依存を利用側自身の `package.json` に明記する。プッシュ前に msch の `compat` と `plugin-dependencies` が検査する。
