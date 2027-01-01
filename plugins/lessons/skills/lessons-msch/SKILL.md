@@ -1,6 +1,6 @@
 ---
 name: lessons-msch
-description: msch や vp run verify で push が止められたとき、検査がまとめて「Bus error」や「Linting could not start」で落ちたとき、msch の指摘で Effect.fn の名前を消すとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすとき、パッケージの依存の向き先を npm と workspace の間で変えたあとにテストを流すとき、ベンチや計測のスクリプトをリポジトリに置こうとするときに読む。
+description: msch や vp run verify で push が止められたとき、検査がまとめて「Bus error」や「Linting could not start」で落ちたとき、msch の指摘で Effect.fn の名前を消すとき、公開パッケージの export を足して使う側も変えるとき、Workers の OpenTelemetry が依存するライブラリの Vitest を設定するとき、クラウドセッションで msch publish を動かすとき、パッケージの依存の向き先を npm と workspace の間で変えたあとにテストを流すとき、`lapse()` を使うリポジトリが CI でだけ落ちるとき、ベンチや計測のスクリプトをリポジトリに置こうとするときに読む。
 ---
 
 # lessons-msch
@@ -86,11 +86,11 @@ description: msch や vp run verify で push が止められたとき、検査�
 | 避け方     | 依存の向き先を変えたときは、絞り込まずに `vp test run` を流す。                                                                               |
 | 根拠       | <https://github.com/masseater/plover/pull/112> の作業。                                                                                       |
 
-## 依存を workspace から npm へ変えると、手元のテストは通るのに main の verify が `@opentelemetry/sdk-node` を見つけられずに落ちる
+## `@r_masseater/workers-otel` 0.23 以前の `lapse()` は、OpenTelemetry の SDK が無いと CI でだけ落ちる
 
-| 項目       | 内容                                                                                                                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 起きたこと | ecosystems の `workers-otel` を npm の版に替えると、手元のテストと push 前の verify は通り、main の verify だけが `Failed to import custom OpenTelemetry SDK script` で落ちた。落ちたのは `lapse()` を使う 2 つのパッケージ。                                       |
-| 原因       | `lapse()` は OTLP の送り先の環境変数があるときだけ SDK を読み込み、手元にはその変数がない。workspace の中では `workers-otel` 自身の devDependencies から SDK が見つかったが、npm の版では省略できる peer なので、使う側が入れないと見つからない。                   |
-| 避け方     | `lapse()` を使うパッケージの devDependencies に `@opentelemetry/sdk-node` と `@opentelemetry/exporter-trace-otlp-http` を入れる。依存の向き先を変えたら、`OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 vp test run` でも確かめる。受け口は動いていなくてよい。 |
-| 根拠       | <https://github.com/masseater/ecosystems/pull/984>                                                                                                                                                                                                                  |
+| 項目       | 内容                                                                                                                                                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 起きたこと | 手元の `vp install`、テスト、push 前の verify は通り、CI だけが `Failed to import custom OpenTelemetry SDK script` で落ちた。ecosystems では依存を workspace から npm の版へ替えたときに、kiridashi では新しいリポジトリの最初の `vp install`（prepare の `vp test list`）で起きた。                                                 |
+| 原因       | 0.23 以前の `lapse()` は `OTEL_EXPORTER_OTLP_ENDPOINT` があるときだけ SDK を読み込み、手元にはその変数がない。SDK は省略できる peer なので、使う側が入れないと見つからない。                                                                                                                                                         |
+| 避け方     | `lapse()` を SDK なしで動くように変えた版（0.23.3 の次に出る版）へ上げ、`@opentelemetry/sdk-node` と `@opentelemetry/exporter-trace-otlp-http` を外す。上げられない間は `lapse()` を書いた `vite.config.ts` と同じ場所の devDependencies に 2 つを入れ、`OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 vp test run` で確かめる。 |
+| 根拠       | <https://github.com/masseater/ecosystems/pull/984> 、<https://github.com/masseater/kiridashi/pull/4> 、<https://github.com/masseater/plover/pull/261>                                                                                                                                                                                |
