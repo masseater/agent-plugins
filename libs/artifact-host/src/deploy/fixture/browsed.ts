@@ -1,9 +1,12 @@
 import { launchedBrowser } from "@r_masseater/plover/harness";
-import { Effect, Record as Rec, Schedule } from "effect";
-import type { Miniflare } from "miniflare";
-import type { Page, Route } from "playwright-core";
+import type { servedWorker } from "@r_masseater/worker-runtime";
+import { Effect, Option, Schedule, pipe } from "effect";
+import { HttpBody, HttpClientRequest } from "effect/http";
+import type { Page, Request as PageRequest, Route } from "playwright-core";
 
 import { ORIGIN, TOKEN } from "./planned.ts";
+
+type ServedWorker = Effect.Success<ReturnType<typeof servedWorker>>;
 
 /** @hime5 artifact-host.deploy.fixture.browsed.as-owner */
 const AS_OWNER = { authorization: `Bearer ${TOKEN}` };
@@ -15,28 +18,38 @@ const credentialsFor = (url: string): Partial<typeof AS_OWNER> => {
   return {};
 };
 
+const requestOf = (request: PageRequest): HttpClientRequest.HttpClientRequest => {
+  const url = request.url();
+  const body = pipe(
+    Option.fromNullOr(request.postDataBuffer()),
+    Option.match({
+      onNone: () => HttpBody.empty,
+      onSome: (bytes) => HttpBody.uint8Array(bytes, request.headers()["content-type"]),
+    }),
+  );
+  return pipe(
+    new Request(url, { method: request.method() }),
+    HttpClientRequest.fromWeb,
+    HttpClientRequest.setHeaders({ ...request.headers(), ...credentialsFor(url) }),
+    HttpClientRequest.setBody(body),
+  );
+};
+
 const answeredBy =
-  (miniflare: Miniflare) =>
+  ({ client }: ServedWorker) =>
   (route: Route): Promise<void> =>
     Effect.gen(function* answered() {
-      const request = route.request();
-      const response = yield* Effect.promise(() =>
-        miniflare.dispatchFetch(request.url(), {
-          method: request.method(),
-          headers: { ...request.headers(), ...credentialsFor(request.url()) },
-          body: request.postDataBuffer(),
-          redirect: "manual",
-        }),
-      );
-      const body = yield* Effect.promise(() => response.text());
-      const headers = Rec.fromEntries(response.headers);
-      yield* Effect.promise(() => route.fulfill({ status: response.status, headers, body }));
+      const response = yield* client.execute(requestOf(route.request()));
+      const { status, headers } = response;
+      const body = yield* response.text;
+      yield* Effect.promise(() => route.fulfill({ status, headers, body }));
     }).pipe(Effect.runPromise);
 
-export const openedByOwner = Effect.fn(function* openedByOwner(miniflare: Miniflare, path: string) {
+/** @stability experimental */
+export const openedByOwner = Effect.fn(function* openedByOwner(served: ServedWorker, path: string) {
   const browser = yield* launchedBrowser;
   const context = yield* Effect.promise(() => browser.newContext({ locale: "en" }));
-  yield* Effect.promise(() => context.route("**/*", answeredBy(miniflare)));
+  yield* Effect.promise(() => context.route("**/*", answeredBy(served)));
   const page: Page = yield* Effect.promise(() => context.newPage());
   yield* Effect.promise(() => page.goto(new URL(path, ORIGIN).href));
   return page;

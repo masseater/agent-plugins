@@ -1,7 +1,7 @@
 import { makeD1, makeR2 } from "@r_masseater/kelvorin";
-import { Array as Arr, Effect, Layer, Option, String as Str, pipe } from "effect";
-import { Miniflare } from "miniflare";
-import { beforeAll } from "vite-plus/test";
+import { gitServer } from "@r_masseater/worker-runtime";
+import { Array as Arr, Effect, Exit, Layer, Option, Scope, String as Str, pipe } from "effect";
+import { afterAll, beforeAll } from "vite-plus/test";
 
 import { Host, Screener, hostLayer } from "#/host/index.server.ts";
 import type { HostSettings, HostShape } from "#/host/index.server.ts";
@@ -27,46 +27,25 @@ const testD1 = makeD1({
 /** @hime5 artifact-host.vitest-setup.test-r2 */
 const testR2 = makeR2();
 
-/** @hime5 artifact-host.vitest-setup.main-module */
-const MAIN_MODULE = "worker.mjs";
-
-/** @hime5 artifact-host.vitest-setup.binding */
-const BINDING = "ARTIFACTS";
-
-/** @hime5 artifact-host.vitest-setup.git-server */
-const gitServer = new Miniflare({
-  workers: [
-    {
-      config: {
-        name: "git",
-        compatibilityDate: "2026-12-01",
-        manifest: {
-          mainModule: MAIN_MODULE,
-          modules: {
-            [MAIN_MODULE]: {
-              type: "esm",
-              contents: "export default { fetch: () => new Response(null) };",
-            },
-          },
-        },
-        env: { [BINDING]: { type: "artifacts", namespace: "test" } },
-      },
-    },
-  ],
-});
+/** @hime5 artifact-host.vitest-setup.git-scope */
+const gitScope = Scope.makeUnsafe();
 
 /** @hime5 artifact-host.vitest-setup.repositories */
-const repositories = Effect.promise(() => gitServer.getBindings<Env>()).pipe(
-  Effect.map((bindings) => bindings.ARTIFACTS),
+const repositories = pipe(
+  gitServer,
+  Effect.orDie,
+  Scope.provide(gitScope),
+  Effect.map((server) => server.repositories),
+  Effect.cached,
+  Effect.runSync,
 );
-
-/** @hime5 artifact-host.vitest-setup.env */
-type Env = Readonly<{ ARTIFACTS: HostShape["repositories"] }>;
 
 /** @hime5 artifact-host.vitest-setup.open-timeout */
 const OPEN_TIMEOUT = 60_000;
 
 beforeAll(() => Effect.runPromise(repositories), OPEN_TIMEOUT);
+
+afterAll(() => Effect.runPromise(Scope.close(gitScope, Exit.void)));
 
 /** @hime5 artifact-host.vitest-setup.default-settings */
 const DEFAULT_SETTINGS: HostSettings = {
