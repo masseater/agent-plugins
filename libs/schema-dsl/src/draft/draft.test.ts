@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
 import { defineLanguage } from "#/language/index.ts";
 
-import { checkDraft } from "./index.ts";
+import { checkDraft } from "./draft.ts";
 
 /** @hime5 schema-dsl.draft.test-item-node */
 const Item = Schema.Struct({

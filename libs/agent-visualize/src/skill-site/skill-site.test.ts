@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Effect, FileSystem, Path } from "effect";
 
-import { writeSkillSite } from "./index.ts";
+import { writeSkillSite } from "./skill-site.ts";
 
 const builtSite = Effect.fn(function* builtSite(landing: boolean) {
   const fileSystem = yield* FileSystem.FileSystem;

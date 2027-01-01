@@ -1,7 +1,7 @@
 import { Array as Arr, String as Str, pipe } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 
-import { launchesIn } from "./index.ts";
+import { launchesIn } from "./shell.ts";
 
 /** @hime5 agent-effect-plugins-kit.shell.test.read-shell-commands.remover */
 const REMOVER = "rm";
