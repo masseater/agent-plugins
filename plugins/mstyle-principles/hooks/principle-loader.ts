@@ -1,28 +1,36 @@
 import { addContext, defineHook, runHook } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Effect, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, pipe } from "effect";
 
 import {
-  instruction,
-  principlesOf,
   directoriesAbove,
   filePathOf,
-  transcriptOf,
+  instruction,
+  isPrinciple,
+  principlesOf,
+  readPrinciples,
+  recordPrinciple,
 } from "./lib/index.ts";
-import type { ToolUse } from "./lib/index.ts";
+import type { Reader, ToolUse } from "./lib/index.ts";
+
+/** @hime5 mstyle-principles.hooks.principle-loader.read-tool */
+const READ_TOOL = "Read";
 
 const unreadPrinciples = Effect.fn(function* unreadPrinciples(
-  input: ToolUse & Readonly<{ transcript_path: string }>,
+  input: ToolUse & Reader & Readonly<{ tool_name: string }>,
 ) {
   const filePath = filePathOf(input);
+  if (input.tool_name === READ_TOOL && isPrinciple(filePath)) {
+    yield* recordPrinciple(input, filePath);
+  }
   const directories = yield* directoriesAbove(filePath);
   const principles = principlesOf(filePath, directories);
   if (!Arr.isReadonlyArrayNonEmpty(principles)) {
     return [];
   }
-  const transcript = yield* transcriptOf(input.transcript_path);
+  const read = yield* readPrinciples(input);
   return pipe(
     principles,
-    Arr.filter((principle) => !Str.includes(principle)(transcript)),
+    Arr.filter((principle) => !Arr.contains(read, principle)),
   );
 });
 

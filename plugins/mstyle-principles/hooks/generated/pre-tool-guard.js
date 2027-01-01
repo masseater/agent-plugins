@@ -1,7 +1,7 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
-import { $a as firstSomeOf, $o as hasProperty, Aa as isResult, Ai as append, Bi as filter$1, Ea as fail, Fa as succeed, Fi as dropRight, Gi as flatten, H as gen, Hi as findFirstIndex, Hs as pipe, I as forEach, Ia as try_, Ii as dropWhile, Ji as getSomes, Ki as fromIterable, Li as empty, Ls as dual, M as flatMap$2, Mi as contains, Mt as succeed$1, Ni as dedupe, Oa as getSuccess, P as fn, Pi as drop, Qa as filter, Qi as isArray, Sa as zip, Ss as pipeArguments, Vi as findFirst, Wi as flatMap$1, Xa as all, Xi as head, Z as map$2, Za as exists, _a as some$1, aa as lastNonEmpty, as as isNotUndefined, ba as take, ca as mapAccum, co as liftPredicate, da as matchRight, do as match$1, dt as orDie, eo as flatMap, fo as none, fs as isString$1, ft as orElseSucceed, ha as reduce, ho as toArray, ia as last, io as getOrElse, j as filterOrFail, ja as isSuccess, ji as chunksOf, ls as isObject, ma as range, mo as some, ms as isUndefined, mt as provide, na as isReadonlyArrayNonEmpty, no as fromNullishOr, oo as isNone, po as orElse$2, qi as get, ra as join, ro as fromUndefinedOr, sa as map$1, so as isSome, ta as isReadonlyArrayEmpty, to as flatMapNullishOr, ua as matchLeft, uo as map, xa as takeWhile, ys as ownEnumerableKeys, zi as every$1, zs as identity } from "./PlatformError.js";
+import { $a as filter, $i as isArray, Bi as every$1, Bs as identity, Ca as zip, Cs as pipeArguments, Da as fail, F as fn, Fi as drop, Gi as flatMap$1, Hi as findFirst, Ia as succeed, Ii as dropRight, Ji as get, Ki as flatten, L as forEach, La as try_, Li as dropWhile, M as filterOrFail, Ma as isSuccess, Mi as chunksOf, N as flatMap$2, Ni as contains, Nt as succeed$1, Pi as dedupe, Q as map$2, Qa as exists, Ri as empty, Rs as dual, Sa as takeWhile, U as gen, Ui as findFirstIndex, Us as pipe, Vi as filter$1, W as ignore, Yi as getSomes, Za as all, Zi as head, aa as last, ao as getOrElse, bs as ownEnumerableKeys, ca as map$1, co as isSome, da as matchLeft, do as map, eo as firstSomeOf, es as hasProperty, fa as matchRight, fo as match$1, ft as orDie, ga as reduce, go as toArray, ha as range, ho as some, hs as isUndefined, ht as provide, ia as join, io as fromUndefinedOr, ja as isResult, ji as append, ka as getSuccess, la as mapAccum, lo as liftPredicate, mo as orElse$2, na as isReadonlyArrayEmpty, no as flatMapNullishOr, oa as lastNonEmpty, os as isNotUndefined, po as none, ps as isString$1, pt as orElseSucceed, qi as fromIterable, ra as isReadonlyArrayNonEmpty, ro as fromNullishOr, so as isNone, to as flatMap, us as isObject, va as some$1, xa as take } from "./PlatformError.js";
 import { C as keys, E as values, S as get$1, a as isParam, i as argumentKind, o as variadic$1, r as String$2, t as make, u as Stdio, v as isGreaterThan, x as filter$2, y as isLessThan } from "./Command.js";
-import { $ as fromJsonString, A as Boolean, B as Record, Ct as trimStart, F as Finite, I as Literal, J as Unknown, L as Literals, Q as encodeEffect, R as NonEmptyString, St as trim, U as Struct, V as String$3, W as TaggedError, X as decodeUnknownEffect, Y as decodeEffect, Z as decodeUnknownOption, _t as slice, ct as codePointAt, dt as indexOf, et as is, ft as isEmpty, gt as replaceAll, ht as replace, i as SqlClient, k as ArraySchema, lt as endsWith, mt as padStart, nt as optional, pt as isNonEmpty, q as Union, rt as optionalKey, t as KeyValueStore, ut as includes, vt as split, yt as startsWith, z as NullOr } from "./KeyValueStore.js";
+import { $ as encodeEffect, A as ArraySchema, B as NullOr, Ct as trim, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Q as decodeUnknownOption, R as Literals, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as replaceAll, a as SqlClient, bt as startsWith, dt as includes, et as fromJsonString, ft as indexOf, gt as replace, ht as padStart, it as optionalKey, j as Boolean, lt as codePointAt, mt as isNonEmpty, pt as isEmpty, r as toSchemaStore, rt as optional, t as KeyValueStore, tt as is, ut as endsWith, vt as slice, wt as trimStart, yt as split, z as NonEmptyString } from "./KeyValueStore.js";
 import { S as run, h as make$1, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
 import { n as localStore, o as baseName, s as textOf$2 } from "./local-state-dda0a95d.js";
 enableCompileCache();
@@ -16401,9 +16401,6 @@ const touchesPrinciple = (call) => {
 	if (isGithubWrite(call.toolName)) return pipe(pushedPathsOf(call), some$1(isPrinciplePath));
 	return call.toolName === "Bash" && shellTouches(commandOf(call));
 };
-fn(function* transcriptOf(file) {
-	return yield* (yield* FileSystem).readFileString(file).pipe(orElseSucceed(() => ""));
-});
 fn(function* directoryAt(path) {
 	const fs = yield* FileSystem;
 	return {
@@ -16412,6 +16409,25 @@ fn(function* directoryAt(path) {
 		root: yield* fs.exists(rootMarkerIn(path)).pipe(orElseSucceed(() => false))
 	};
 });
+const Files = ArraySchema(String$3);
+const stored = localStore({
+	owner: "mstyle-principles",
+	name: "read-principles"
+});
+const ofReaders = KeyValueStore.pipe(map$2((store) => toSchemaStore(store, Files)));
+const nothingRead = () => [];
+const keyOf = ({ session_id, agent_id = "" }) => `${session_id}\u0000${agent_id}`;
+fn(function* recordPrinciple(reader, principle) {
+	if (isEmpty(reader.session_id)) return;
+	const sql = yield* SqlClient;
+	const readers = yield* ofReaders;
+	const adding = gen(function* adding() {
+		const before = yield* readers.get(keyOf(reader));
+		const files = getOrElse(before, nothingRead);
+		yield* readers.set(keyOf(reader), dedupe([...files, principle]));
+	});
+	yield* sql.withTransaction(adding);
+}, (recording) => recording.pipe(provide([stored]), ignore));
 const decodeFields = decodeUnknownOption(Record(String$3, Unknown));
 const preToolGuard = defineHook({
 	entry: import.meta.url,

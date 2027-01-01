@@ -1,5 +1,5 @@
 export { preToolGuard } from "./pre-tool-guard.ts";
-export { requireStyle } from "./require-style.ts";
+export { preToolStyle } from "./pre-tool-style.ts";
 export { sessionStartStyle } from "./session-start-style.ts";
 export { skillRefresh } from "./skill-refresh.ts";
 export { telemetryTool } from "./telemetry-tool.ts";

@@ -1,5 +1,5 @@
-import { $ as runHook, A as commandOf$1, J as launchesIn, M as pathSegments, X as defineHook, Z as deny, _ as blocksWithoutPrinciples, g as MISSING, j as editedFile, k as hookBypassGuard, u as toolCallOf, v as principlesPresent } from "./lib.js";
-import { $s as pipe, Cs as isString, Ki as filter$1, L as fn, Xi as flatMap, _o as liftPredicate, et as map$1, go as isSome, ho as isNone, ia as init, na as head, oo as exists, po as getOrElse, qi as findFirst, so as filter, wa as some, xo as none, yo as map, zi as contains } from "./PlatformError.js";
+import { B as defineHook, D as editedFile, E as commandOf$1, O as pathSegments, R as launchesIn, S as principlesPresent, T as hookBypassGuard, V as deny, W as runHookWithServices, b as MISSING, q as layerWebCrypto, r as enteredTool, t as GUARDED_TOOLS, v as toolCallOf, x as blocksWithoutPrinciples } from "./lib.js";
+import { Ea as some, Eo as none, G as gen, L as fn, Os as isString, Qi as flatMap, So as liftPredicate, Yi as findFirst, bo as isNone, do as exists, fo as filter, ia as head, ic as pipe, oa as init, qi as filter$1, vo as getOrElse, wo as map, xo as isSome, zi as contains } from "./PlatformError.js";
 import { St as split, gt as isNonEmpty, mt as indexOf, pt as includes, xt as slice } from "./KeyValueStore.js";
 const AI_RUN = "/ai/run";
 const GATEWAY_HEADER = "cf-aig-gateway-id";
@@ -89,8 +89,15 @@ const preToolGuard = defineHook({
 	entry: import.meta.url,
 	command: ["hooks/generated/pre-tool-guard.js"],
 	onFailure: "block",
-	on: { PreToolUse: { matcher: String.raw`^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$` } },
-	run: (input) => decided(toolCallOf(input), input.cwd).pipe(map$1(getOrElse(() => ({}))))
+	on: { PreToolUse: { matcher: GUARDED_TOOLS } },
+	run: (input) => gen(function* guarding() {
+		const guarded = yield* decided(toolCallOf(input), input.cwd);
+		if (isSome(guarded)) return guarded.value;
+		return yield* enteredTool(input);
+	})
 });
-if (import.meta.main) runHook(preToolGuard, "mstyle");
+if (import.meta.main) runHookWithServices(preToolGuard, {
+	serviceName: "mstyle",
+	services: layerWebCrypto
+});
 export { preToolGuard };

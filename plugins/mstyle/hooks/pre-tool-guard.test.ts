@@ -15,11 +15,35 @@ const TIMEOUT = 60_000;
 /** @hime5 mstyle.hooks.pre-tool-guard.test.call */
 const CALL = {
   session_id: "s",
-  transcript_path: "/t.jsonl",
   cwd: "/",
   hook_event_name: "PreToolUse",
   tool_use_id: "t",
 };
+
+/** @hime5 mstyle.hooks.pre-tool-guard.test.usecase */
+const USECASE = "../skills/mstyle/usecases/fix-bug.md";
+
+const readTranscript = Effect.fn(function* readTranscript(dir: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const line = yield* encodeJson({
+    type: "assistant",
+    message: {
+      content: [
+        { type: "tool_use", id: "s", name: "Skill", input: { skill: "mstyle:mstyle" } },
+        {
+          type: "tool_use",
+          id: "r",
+          name: "Read",
+          input: { file_path: path.resolve(import.meta.dirname, USECASE) },
+        },
+      ],
+    },
+  });
+  const file = path.join(dir, "session.jsonl");
+  yield* fs.writeFileString(file, `${line}\n`);
+  return file;
+});
 
 const configDir = Effect.fn(function* configDir(settings: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -33,12 +57,13 @@ const guarded = Effect.fn(function* guarded(input: object, settings: string) {
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const dir = yield* configDir(settings);
-  const text = yield* encodeJson({ ...CALL, ...input });
+  const transcript = yield* readTranscript(dir);
+  const text = yield* encodeJson({ ...CALL, transcript_path: transcript, ...input });
   const entry = path.join(import.meta.dirname, "pre-tool-guard.ts");
   return yield* spawner.string(
     ChildProcess.make(process.execPath, [entry], {
       stdin: Stream.make(text).pipe(Stream.encodeText),
-      env: { CLAUDE_CONFIG_DIR: dir, CLAUDE_PROJECT_DIR: dir },
+      env: { CLAUDE_CONFIG_DIR: dir, CLAUDE_PROJECT_DIR: dir, XDG_CACHE_HOME: dir },
       extendEnv: true,
     }),
   );
@@ -117,6 +142,23 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
   );
 });
 
+layer(nodeServices)("pre-tool-guard.ts: a session that read nothing", (test) => {
+  test.effect(
+    "asks for the style skill in a session that did not read it",
+    () =>
+      Effect.gen(function* asksForStyle() {
+        const output = yield* guarded(
+          { ...bash("git status"), transcript_path: "/none.jsonl" },
+          PRINCIPLES_ON,
+        );
+
+        expect(output).toContain(DENY);
+        expect(output).toContain("mstyle スキルを読むこと。");
+      }),
+    TIMEOUT,
+  );
+});
+
 const writeFile = Effect.fn(function* writeFile(file: string, content: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -134,9 +176,10 @@ const runInAntigravity = Effect.fn(function* runInAntigravity(
 ) {
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const transcript = yield* readTranscript(options.pluginRoot);
   const text = yield* encodeJson({
     conversationId: "c1",
-    transcriptPath: "",
+    transcriptPath: transcript,
     cwd: options.cwd,
     hookEventName: "PreToolUse",
     toolCall: {
@@ -155,6 +198,7 @@ const runInAntigravity = Effect.fn(function* runInAntigravity(
         CLAUDE_CONFIG_DIR: options.claudeDir,
         CLAUDE_PROJECT_DIR: "",
         GEMINI_HOME: "",
+        XDG_CACHE_HOME: options.pluginRoot,
       },
       extendEnv: true,
     }),

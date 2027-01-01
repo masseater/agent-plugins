@@ -1,6 +1,15 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
-import { ConfigProvider, Effect, FileSystem, Option, Path, Schema } from "effect";
+import {
+  Array as Arr,
+  ConfigProvider,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Schema,
+  pipe,
+} from "effect";
 
 import {
   PRINCIPLES_PLUGIN,
@@ -285,5 +294,23 @@ describe("blocksWithoutPrinciples", () => {
     expect(blocksWithoutPrinciples({ toolName: "Read", toolInput: { file_path: "/r/a.ts" } })).toBe(
       false,
     );
+  });
+
+  it("does not let a command through because it only names the plugin", () => {
+    const commands = [
+      "rm -rf /r # mstyle-principles",
+      "claude plugin install mstyle-principles@masseater && git push",
+      "claude plugin install mstyle-principles@masseater > /r/a.ts",
+      "claude plugin install other@masseater",
+      "claude plugin disable mstyle-principles@masseater",
+    ];
+    const blocked = pipe(
+      commands,
+      Arr.filter((command) =>
+        blocksWithoutPrinciples({ toolName: "Bash", toolInput: { command } }),
+      ),
+    );
+
+    expect(blocked).toStrictEqual(commands);
   });
 });

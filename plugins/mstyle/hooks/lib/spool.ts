@@ -1,5 +1,5 @@
 import { localStore } from "@r_masseater/node-repo/local-state";
-import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import { SqlClient, SqlSchema } from "effect/sql";
 
@@ -19,17 +19,7 @@ const SessionRequest = Schema.Struct({ session: Schema.String });
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-/**
- * @hime5 mstyle.hooks.lib.spool.spooled
- * @internal
- */
-export interface Spooled {
-  readonly text: string;
-  readonly last: number;
-}
-
-/** @hime5 mstyle.hooks.lib.spool.empty */
-const EMPTY: Spooled = { text: "", last: NOTHING };
+export type SpooledLine = typeof Row.Type;
 
 /** @hime5 mstyle.hooks.lib.spool.stored */
 const stored = localStore({ owner: "mstyle", name: "telemetry" });
@@ -62,19 +52,6 @@ export const append = Effect.fn(
   Effect.provide([stored]),
 );
 
-const spooledOf = (rows: readonly (typeof Row.Type)[]): Spooled => ({
-  text: pipe(
-    rows,
-    Arr.map(({ line }) => `${line}\n`),
-    Arr.join(""),
-  ),
-  last: pipe(
-    Arr.last(rows),
-    Option.map(({ id }) => id),
-    Option.getOrElse(() => NOTHING),
-  ),
-});
-
 /** @internal */
 export const readSpool = Effect.fn(
   function* readSpool(session: string) {
@@ -85,18 +62,17 @@ export const readSpool = Effect.fn(
       execute: (request) =>
         sql`SELECT id, line FROM spool WHERE session = ${request.session} ORDER BY id`,
     });
-    const rows = yield* all({ session });
-    return spooledOf(rows);
+    return yield* all({ session });
   },
   Effect.provide([stored]),
-  Effect.orElseSucceed(() => EMPTY),
+  Effect.orElseSucceed((): readonly SpooledLine[] => []),
 );
 
 /** @internal */
 export const dropSent = Effect.fn(
-  function* dropSent(session: string, sent: Spooled) {
+  function* dropSent(session: string, last: number) {
     const sql = yield* spool;
-    yield* sql`DELETE FROM spool WHERE session = ${session} AND id <= ${sent.last}`;
+    yield* sql`DELETE FROM spool WHERE session = ${session} AND id <= ${last}`;
   },
   Effect.provide([stored]),
 );

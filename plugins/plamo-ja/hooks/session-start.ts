@@ -21,7 +21,7 @@ const REMINDER =
   "Everything else keeps its usual language: files, code comments, commit messages, PR titles and " +
   "bodies, and tool inputs not listed here (for example decision cards and thread titles), which are " +
   "not translated. When plamo-ja refuses one of these calls and hands you its input, call the tool again " +
-  "with that input as it says. Read the user's Japanese directly. `/plamo-ja:do-display off` turns this off.";
+  "with that input as it says. Read the user's Japanese directly. `/plamo-ja:display-mode off` turns this off.";
 
 /** @hime5 plamo-ja.hooks.session-start.server-down */
 const SERVER_DOWN =

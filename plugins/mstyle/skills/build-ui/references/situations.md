@@ -4,13 +4,13 @@ description: 画面の場面ごとに適切な UI 部品を選ぶときに読む
 
 # 場面と部品
 
-plover のアプリは、plover のデザインシステム（[`@r_masseater/plover/ui`](github:masseater/plover/libs/plover-ui/src/design-system)）の部品だけで描く。素の HTML の操作部品や `class` 名、インライン style、スタイルシートはビルドが拒否する。
+plover のアプリは、plover のデザインシステム（[`@r_masseater/plover/ui`](github:masseater/plover/libs/plover-ui/src)）の部品だけで描く。素の HTML の操作部品や `class` 名、インライン style、スタイルシートはビルドが拒否する。
 
 ## 操作
 
-| 場面                                                         | 部品                                                                                                                                                                                    | 理由・使い方                                             |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| クリックできる操作全般（ボタンの見た目にしたいリンクを含む） | [Button](github:masseater/plover/libs/plover-ui/src/design-system/kit.ts#Button) と、リンクの [ButtonLink](github:masseater/plover/libs/plover-ui/src/design-system/text.ts#ButtonLink) | フォーカスや無効状態、実行中の表示を部品側で一元管理する |
+| 場面                                                         | 部品                                                                                                                                                                           | 理由・使い方                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| クリックできる操作全般（ボタンの見た目にしたいリンクを含む） | [Button](github:masseater/plover/libs/plover-ui/src/draw-parts/button.ts#Button) と、リンクの [ButtonLink](github:masseater/plover/libs/plover-ui/src/text/text.ts#ButtonLink) | フォーカスや無効状態、実行中の表示を部品側で一元管理する |
 
 ## 絞り込み
 
@@ -20,35 +20,35 @@ plover のアプリは、plover のデザインシステム（[`@r_masseater/plo
 
 ## ラベル
 
-| 場面                           | 部品                                                                              | 理由・使い方                                                                                         |
-| ------------------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 操作できない状態・種類のラベル | [Badge](github:masseater/plover/libs/plover-ui/src/design-system/layout.ts#Badge) | 手書きの要素と違い、要素やスロット、バリアント属性が揃うため、アプリ固有の見た目だけを差し替えられる |
+| 場面                           | 部品                                                                       | 理由・使い方                                                                                         |
+| ------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 操作できない状態・種類のラベル | [Badge](github:masseater/plover/libs/plover-ui/src/layout/layout.ts#Badge) | 手書きの要素と違い、要素やスロット、バリアント属性が揃うため、アプリ固有の見た目だけを差し替えられる |
 
 ## 見出し
 
-| 場面                                                           | 部品                                                                                                          | 理由・使い方                                                             |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 節のタイトル（件数表示の有無を問わない）                       | [Heading](github:masseater/plover/libs/plover-ui/src/design-system/text.ts#Heading)                           | 見出し要素への直接の指定によるばらつきを防ぎ、バリアントで見た目を揃える |
-| 見出し付きのまとまり、図表のキャプション                       | [Section](github:masseater/plover/libs/plover-ui/src/design-system/layout.ts#Section) の中に `Heading` を置く | `Section` が内側の余白を決め、`Heading` の水準で階層を表す               |
-| ページのタイトル                                               | [PageHeader](github:masseater/plover/libs/plover-ui/src/design-system/text.ts#PageHeader)                     | ページごとにタイトルの組み方がばらつかないようにする                     |
-| ページの末尾（サイトの説明、ナビゲーションリンク、クレジット） | plover に部品はない。要るときは plover に足す                                                                 | 用途に合うバリアントで末尾の構成を揃える                                 |
+| 場面                                                           | 部品                                                                                                   | 理由・使い方                                                             |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| 節のタイトル（件数表示の有無を問わない）                       | [Heading](github:masseater/plover/libs/plover-ui/src/text/text.ts#Heading)                             | 見出し要素への直接の指定によるばらつきを防ぎ、バリアントで見た目を揃える |
+| 見出し付きのまとまり、図表のキャプション                       | [Section](github:masseater/plover/libs/plover-ui/src/layout/layout.ts#Section) の中に `Heading` を置く | `Section` が内側の余白を決め、`Heading` の水準で階層を表す               |
+| ページのタイトル                                               | [PageHeader](github:masseater/plover/libs/plover-ui/src/text/text.ts#PageHeader)                       | ページごとにタイトルの組み方がばらつかないようにする                     |
+| ページの末尾（サイトの説明、ナビゲーションリンク、クレジット） | plover に部品はない。要るときは plover に足す                                                          | 用途に合うバリアントで末尾の構成を揃える                                 |
 
 ## 表
 
-| 場面           | 部品                                                                                                                                                                                   | 理由・使い方                                                           |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 表形式のデータ | [Table](github:masseater/plover/libs/plover-ui/src/design-system/table.ts#Table) と [ColumnHeadings](github:masseater/plover/libs/plover-ui/src/design-system/table.ts#ColumnHeadings) | ラベルだけの見出し行は `ColumnHeadings` で書き、表構造と余白を統一する |
+| 場面           | 部品                                                                                                                                                                   | 理由・使い方                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 表形式のデータ | [Table](github:masseater/plover/libs/plover-ui/src/table/table.ts#Table) と [ColumnHeadings](github:masseater/plover/libs/plover-ui/src/table/table.ts#ColumnHeadings) | ラベルだけの見出し行は `ColumnHeadings` で書き、表構造と余白を統一する |
 
 ## 入力
 
-| 場面                  | 部品                                                                                                                                                                                    | 理由・使い方                           |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| テキスト入力欄        | [Input](github:masseater/plover/libs/plover-ui/src/design-system/field.ts#Input)（ラベルと組むときは [Field](github:masseater/plover/libs/plover-ui/src/design-system/field.ts#Field)） | ラベルとエラー表示の結び付けを揃える   |
-| ネイティブの `select` | [NativeSelect](github:masseater/plover/libs/plover-ui/src/design-system/native-controls.ts#NativeSelect)                                                                                | 入力欄と同じ見た目の定義から描く       |
-| API キーの入力欄      | [ApiKeyInput](github:masseater/plover/libs/plover-ui/src/design-system/forms.ts#ApiKeyInput)                                                                                            | マスク表示や入力補助の挙動を共通化する |
+| 場面                  | 部品                                                                                                                                                                    | 理由・使い方                           |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| テキスト入力欄        | [Input](github:masseater/plover/libs/plover-ui/src/forms/field.ts#Input)（ラベルと組むときは [Field](github:masseater/plover/libs/plover-ui/src/forms/field.ts#Field)） | ラベルとエラー表示の結び付けを揃える   |
+| ネイティブの `select` | [NativeSelect](github:masseater/plover/libs/plover-ui/src/forms/native-controls.ts#NativeSelect)                                                                        | 入力欄と同じ見た目の定義から描く       |
+| API キーの入力欄      | [ApiKeyInput](github:masseater/plover/libs/plover-ui/src/forms/forms.ts#ApiKeyInput)                                                                                    | マスク表示や入力補助の挙動を共通化する |
 
 ## ページの枠
 
-| 場面           | 部品                                                                                                                                                  | 理由・使い方                                    |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| ページ全体の枠 | [Main](github:masseater/plover/libs/plover-ui/src/design-system/layout.ts#Main)（幅 `sm`・`md`・`lg`・`xl`・`full` と `gap`・`padding` を指定できる） | サイト全体の余白や最大幅、`main` の構造を揃える |
+| 場面           | 部品                                                                                                                                           | 理由・使い方                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| ページ全体の枠 | [Main](github:masseater/plover/libs/plover-ui/src/layout/layout.ts#Main)（幅 `sm`・`md`・`lg`・`xl`・`full` と `gap`・`padding` を指定できる） | サイト全体の余白や最大幅、`main` の構造を揃える |
