@@ -4,7 +4,7 @@ description: Claude Code のメモリ機能やスキルの変数展開の仕様�
 
 # Claude Code
 
-出典は https://code.claude.com/docs/en/memory である。
+出典は <https://code.claude.com/docs/en/memory> である。
 
 ## メモリ
 
