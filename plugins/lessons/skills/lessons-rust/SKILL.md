@@ -1,6 +1,6 @@
 ---
 name: lessons-rust
-description: Rust で aho-corasick を使って利用者の入力から語の一覧を探すとき、napi-rs のアドオンから大きな結果を JavaScript へ返すとき、Rust のアドオンの速さを元の版と比べるとき、webp クレートで透明な部分のある画像を書き出すときに読む。
+description: Rust で aho-corasick を使って利用者の入力から語の一覧を探すとき、napi-rs のアドオンから大きな結果を JavaScript へ返すとき、Rust のアドオンの速さを元の版と比べるとき、webp クレートで透明な部分のある画像を書き出すとき、CMake を使う `-sys` クレートが CI でだけビルドできないときに読む。
 ---
 
 # lessons-rust
@@ -31,3 +31,12 @@ description: Rust で aho-corasick を使って利用者の入力から語の一
 | 原因       | libwebp は不可逆でも透明度を可逆形式（VP8L）で圧縮し、`method` の値をその手間にも使う。透明度の手間だけを下げる設定は無い。                                                                                                                                                                                                                     |
 | 避け方     | 透明度がタイルの有無だけで決まるなら、不透明な画像として書き出し、透明度の `ALPH` を自分で書いて `VP8X` でつなぐ。`ALPH` は 2 色の表と「上の行と同じ」の写しで数百バイトになり、書き出しは 77.4 秒が 31.2 秒になった。タイルの高さが奇数のときは、隣の空いた行にタイルの端の行を写しておく。色は 2 行で共有されるので、写さないと端の色が濁る。 |
 | 根拠       | <https://github.com/masseater/mosaic/pull/39>                                                                                                                                                                                                                                                                                                   |
+
+## CMake 4 の環境では、古い `CMakeLists.txt` を同梱した `-sys` クレートがビルドできない
+
+| 項目       | 内容                                                                                                                                                                                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | 手元では通った `libsamplerate-sys` 0.1.12 のビルドが、GitHub の `ubuntu-26.04` ランナーで `Compatibility with CMake < 3.5 has been removed from CMake` で落ちた。                                                                                                                                        |
+| 原因       | ランナーの CMake は 4 系で、3.5 より前を宣言した `cmake_minimum_required` を受け付けない。                                                                                                                                                                                                               |
+| 避け方     | `.cargo/config.toml` の `[env]` に `CMAKE_POLICY_VERSION_MINIMUM = "3.5"` を入れる。`cargo.enabled` のリポジトリではこのファイルを pnpm が書き、msch がコミットを禁じるので、`prepare` のスクリプトで書き足す。新規クローンでは `prepare` の時点でまだファイルが無いことがあるため、無ければ空から作る。 |
+| 根拠       | <https://github.com/masseater/kiridashi/pull/5> 、<https://github.com/masseater/kiridashi/pull/4> 、<https://github.com/masseater/kiridashi/actions/runs/53189629135>                                                                                                                                    |
