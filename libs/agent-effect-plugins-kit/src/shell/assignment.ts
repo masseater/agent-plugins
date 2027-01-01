@@ -1,3 +1,4 @@
+import { withoutSuffix } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 agent-effect-plugins-kit.shell.assignment.first-character */
@@ -32,15 +33,6 @@ const beforeEquals = (word: string): Option.Option<string> =>
     Str.indexOf("=")(word),
     Option.map((equals) => Str.slice(FIRST_CHARACTER, equals)(word)),
   );
-
-const withoutSuffix =
-  (suffix: string) =>
-  (text: string): string => {
-    if (Str.endsWith(suffix)(text)) {
-      return Str.slice(FIRST_CHARACTER, text.length - suffix.length)(text);
-    }
-    return text;
-  };
 
 const withoutIndex = (text: string): string =>
   pipe(
