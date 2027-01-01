@@ -9,7 +9,6 @@ export interface NoulQuestion {
   readonly instructions: Instructions;
 }
 
-/** @hime5 cc-jev-teacher.hooks-lib-questions.noul-questions */
 export type NoulQuestions<Key extends string = string> = Readonly<Record<Key, NoulQuestion>>;
 
 export const noul = (instructions: Instructions): NoulQuestion => ({ type: "noul", instructions });

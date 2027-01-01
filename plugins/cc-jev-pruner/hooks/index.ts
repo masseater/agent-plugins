@@ -26,7 +26,18 @@ export interface JevBackend {
   readonly headers: Readonly<Record<string, string>>;
 }
 
-export const ENV_NAMES = [
+/** @hime5 cc-jev-pruner.hooks-index.backend-env */
+export interface BackendEnv {
+  readonly CLOUDFLARE_ACCOUNT_ID: string;
+  readonly CF_PERSONAL_ACCOUNT_ID: string;
+  readonly CLOUDFLARE_API_TOKEN: string;
+  readonly CF_PERSONAL_API_TOKEN: string;
+  readonly CLOUDFLARE_AI_GATEWAY: string;
+  readonly GITHUB_ACTIONS: string;
+  readonly CLAUDE_CODE_REMOTE: string;
+}
+
+export const ENV_NAMES: readonly (keyof BackendEnv)[] = [
   "CLOUDFLARE_ACCOUNT_ID",
   "CF_PERSONAL_ACCOUNT_ID",
   "CLOUDFLARE_API_TOKEN",
@@ -34,10 +45,7 @@ export const ENV_NAMES = [
   "CLOUDFLARE_AI_GATEWAY",
   "GITHUB_ACTIONS",
   "CLAUDE_CODE_REMOTE",
-] as const;
-
-/** @hime5 cc-jev-pruner.hooks-index.backend-env */
-export type BackendEnv = Readonly<Record<(typeof ENV_NAMES)[number], string>>;
+];
 
 /** @hime5 cc-jev-pruner.hooks-index.system-one-request */
 export interface SystemOneRequest {
@@ -53,6 +61,7 @@ const MODEL = "clef-flash";
 const DEFAULT_GATEWAY = "default";
 /** @hime5 cc-jev-pruner.hooks-index.max-questions */
 const MAX_QUESTIONS = 64;
+/** @hime5 cc-jev-pruner.hooks.missing-credentials */
 export const MISSING_CREDENTIALS =
   "The Cloudflare account ID or API token is missing. Set the plugin's cloudflare_account_id and cloudflare_api_token options, or CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.";
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
