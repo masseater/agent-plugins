@@ -5,7 +5,7 @@ description: kogane が既存のワークスペースと導入済みの依存を
 
 # suggest-workspaces
 
-kogane は、プロンプトの内容に近い `description` を `package.json` に持つワークスペースと導入済みの依存を探し、短い一覧にしてプロンプトに添える。依存は、ルートと各ワークスペースが直接挙げているものを `node_modules` から読む。
+kogane はプロンプトの内容に近い `description` を `package.json` に持つワークスペースと導入済みの依存を探し、短い一覧にしてプロンプトに添える。対象の依存はルートと各ワークスペースが直接挙げているもので、`node_modules` から読む。
 
 一覧は `kogane:` で始まり、各行に種類（`workspace` か `dependency`）とディレクトリの絶対パスが付く。
 
@@ -13,7 +13,7 @@ kogane は、プロンプトの内容に近い `description` を `package.json` 
 
 1. 新しいコードを書く前に、候補がワークスペースなら AGENTS.md か README を、依存なら README と同梱のスキルを読む。
 2. 候補で用が足りるなら、そのワークスペースを使うか広げる。依存ならそのまま使う。
-3. 候補が当てはまるかもしれないうちは、「そのようなツールは無い」と答えない。
+3. 候補を確かめ終えるまでは、「そのようなツールは無い」と答えない。
 
 候補は手がかりにすぎない。合わなければ使わずに作業を進める。
 
@@ -32,7 +32,7 @@ claude plugin install kogane@masseater
 
 ## 候補が出ないとき
 
-- 候補が一度も出ない: プラグインのディレクトリで `node hooks/server.ts` を実行すると、サーバーが止まる理由が分かる。
+- 候補が一度も出ない: プラグインのディレクトリで `node hooks/server.ts` を実行し、サーバーが止まる理由を見る。
 - 特定のワークスペースが出ない: その `package.json` に `description` があるかを確かめる。
 
 このスキルは [`hooks`](../../hooks)、[`plugin.ts`](../../plugin.ts)、[`README.md`](../../README.md) の内容を説明している。

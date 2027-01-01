@@ -27,8 +27,8 @@ MIT
 
 <!-- skills:generated -->
 
-| 呼び出し                     | 使う場面                                                                                                                                                                                                                                                      | 本体のスキル |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `/kogane:suggest-workspaces` | Use when the kogane Claude Code plugin adds a "kogane:" list of existing workspaces and installed dependencies to a prompt, when installing or troubleshooting that plugin, or when writing the package.json description that kogane matches prompts against. |              |
+| 呼び出し                     | 使う場面                                                                                                | 本体のスキル |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- | ------------ |
+| `/kogane:suggest-workspaces` | kogane が既存のワークスペースと導入済みの依存をプロンプトに並べる仕組みと、その候補の扱い方を説明する。 |              |
 
 <!-- /skills:generated -->
