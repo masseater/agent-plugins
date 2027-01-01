@@ -60,16 +60,14 @@ DAW が計画どおり鳴らしたかではなく、原曲の読み取り（耳�
 
 ## ユースケース
 
-| ユースケース                                                 | 使う場面                                                                                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| [`analyze-reference`](usecases/analyze-reference.md)         | リファレンス曲を分離・解析する                                                                                      |
-| [`apply-genre-technique`](usecases/apply-genre-technique.md) | ジャンルの制作手法を調べて参照曲の実測値を当てはめる                                                                |
-| [`make-medley`](usecases/make-medley.md)                     | 既存曲を打ち込み直して 1 本のメドレー（ニコメド）やマッシュアップにする                                             |
-| [`make-mv`](usecases/make-mv.md)                             | 曲に合わせてブラウザで描く MV を作り、動画にも書き出す                                                              |
-| [`make-pattern`](usecases/make-pattern.md)                   | ドラムパターンを組む                                                                                                |
-| [`make-song`](usecases/make-song.md)                         | パターンに楽器を重ねて曲に仕上げる                                                                                  |
-| [`verify-audio`](usecases/verify-audio.md)                   | 書き出したステムを聴かずに数値で検証する                                                                            |
-| [`use-luna`](usecases/use-luna.md)                           | 持ち主の PC にある LUNA へクラウドから SSH でつなぎ、セッションにトラックやクリップ、ノートを置いてステムを書き出す |
-| [`connect-to-luna`](usecases/connect-to-luna.md)             | クラウドから SSH で LUNA につなぐ                                                                                   |
-| [`build-session`](usecases/build-session.md)                 | セッションにトラックやクリップ、ノートを配置する                                                                    |
-| [`export-stems`](usecases/export-stems.md)                   | ステムとメインを書き出す                                                                                            |
+| ユースケース                                                 | 使う場面                                                                |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [`analyze-reference`](usecases/analyze-reference.md)         | リファレンス曲を分離・解析する                                          |
+| [`apply-genre-technique`](usecases/apply-genre-technique.md) | ジャンルの制作手法を調べて参照曲の実測値を当てはめる                    |
+| [`make-medley`](usecases/make-medley.md)                     | 既存曲を打ち込み直して 1 本のメドレー（ニコメド）やマッシュアップにする |
+| [`make-mv`](usecases/make-mv.md)                             | 曲に合わせてブラウザで描く MV を作り、動画にも書き出す                  |
+| [`make-pattern`](usecases/make-pattern.md)                   | ドラムパターンを組む                                                    |
+| [`make-song`](usecases/make-song.md)                         | パターンに楽器を重ねて曲に仕上げる                                      |
+| [`verify-audio`](usecases/verify-audio.md)                   | 書き出したステムを聴かずに数値で検証する                                |
+| [`connect-to-luna`](usecases/connect-to-luna.md)             | クラウドから SSH で LUNA につなぐ                                       |
+| [`build-session`](usecases/build-session.md)                 | セッションにトラックやクリップ、ノートを配置する                        |
