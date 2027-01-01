@@ -1,6 +1,6 @@
 ---
 name: lessons-playwright
-description: Playwright でページの切り替えの動き（view transition）を確かめるとき、リクエストを止めたり差し替えたりしながらサイトを点検するとき、ページを離れるときに送る計測やビーコンが届くかを確かめるとき、ヘッドレスの Chromium で WebGL の画面を撮るとき、ページから大量のデータを受け取るとき、ブラウザ拡張機能を読み込んでテストするとき、`page.evaluate()` に文字列を渡すときに読む。
+description: Playwright でページの切り替えの動き（view transition）を確かめるとき、リクエストを止めたり差し替えたりしながらサイトを点検するとき、ページを離れるときに送る計測やビーコンが届くかを確かめるとき、ヘッドレスの Chromium で WebGL の画面を撮るとき、ページから大量のデータを受け取るとき、ブラウザ拡張機能を読み込んでテストするとき、テストを本物のサイトから切り離すとき、`page.evaluate()` に文字列を渡すときに読む。
 ---
 
 # lessons-playwright
@@ -11,7 +11,7 @@ description: Playwright でページの切り替えの動き（view transition�
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 起きたこと | 計測の送信を止めようと、計測の URL にだけ `page.route()` を付けて公開中のサイトを点検したら、ページの切り替えの動きが取り消された。サイトは正常だった。                                                                                                                                         |
 | 原因       | `page.route()` は、対象の URL に関係なく HTTP キャッシュを切る。`@view-transition` を書いた CSS が毎回読み直され、次のページの最初の描画に間に合わないことがある（間に合わないという部分は推測）。                                                                                              |
-| 避け方     | view transition を確かめるときは `page.route()` も `context.route()` も使わない。特定のホストへの送信だけを止めるなら、`chromium.launch({ args: ["--host-resolver-rules=MAP <ホスト名> ~NOTFOUND"] })` で名前解決を失敗させる。                                                                 |
+| 避け方     | view transition を確かめるときは `page.route()` も `context.route()` も使わない。特定のホストへの送信だけを止めるなら、`chromium.launch({ args: ["--host-resolver-rules=MAP <ホスト名> ~NOTFOUND"] })` で名前解決を失敗させる。プロキシのある環境では、これだけでは止まらない（下の項目）。     |
 | 根拠       | <https://playwright.dev/docs/api/class-page#page-route> の「Enabling routing disables http cache.」。CSS を外部ファイルに置いた 2 ページを Chromium 159 で 20 回行き来すると、`page.route()` なしでは 20 回、ありでは 10〜13 回だけ動いた。CSS をキャッシュさせないと、なしでも 17 回に減った。 |
 
 ## ページを離れるときに送られるリクエストは、Playwright の `request` イベントに出ない
@@ -49,6 +49,15 @@ description: Playwright でページの切り替えの動き（view transition�
 | 原因       | 正規版の Chrome は 137 でこの引数を外した。Chromium と Chrome for Testing には残っている。クラウドセッションの `google-chrome` は Chrome for Testing を呼ぶだけなので、手元で動いても正規版で動く証拠にならない。                                                                                                                                                                    |
 | 避け方     | `launchPersistentContext` に `args: ["--enable-unsafe-extension-debugging"]` と `ignoreDefaultArgs: ["--disable-extensions"]` を渡し、`context.browser().newBrowserCDPSession()` から `Extensions.loadUnpacked` に `{ path }` を送る。返る `id` で `chrome-extension://<id>/` を開ける。`ignoreDefaultArgs` を忘れると、`id` は返るのにページが `ERR_BLOCKED_BY_CLIENT` で開かない。 |
 | 根拠       | <https://groups.google.com/a/chromium.org/g/chromium-extensions/c/1-g8EFx2BBY> 、<https://playwright.dev/docs/chrome-extensions> 。避け方と `ignoreDefaultArgs` の有無の差は Chrome for Testing 159 で確かめた。実装は <https://github.com/masseater/nicovault/blob/831879907048a7f2fd69eb65978aa99416596ea8/apps/nicovault-extension/src/e2e/extension.fixture.ts>                  |
+
+## プロキシのある環境では、`--host-resolver-rules` で塞いだホストにもテストが届く
+
+| 項目       | 内容                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | 拡張機能のテストを本物のサイトから切り離すつもりで `--host-resolver-rules=MAP *.nicovideo.jp ~NOTFOUND` を渡したが、クラウドセッションでは、`context.route()` を付ける前の Service Worker の `fetch` が本物のサイトの応答を受け取った。                                                                                                                                                                 |
+| 原因       | Chromium は環境変数 `HTTPS_PROXY` のプロキシを使い、名前解決をプロキシに任せる。ブラウザの中の名前解決の規則は使われない。                                                                                                                                                                                                                                                                              |
+| 避け方     | 模擬の応答を返す `context.route()` を、`Extensions.loadUnpacked` より前に付ける。Service Worker が起動直後に出す `fetch` も、ページとコンテンツスクリプトが開くサイトも、これで差し替わる。付け忘れを失敗にするには `--no-proxy-server` も渡す。ほかのホストへは出たいなら、代わりに `--proxy-server=<プロキシ>` と `--proxy-bypass-list=<塞ぐホスト>` を渡す。`--proxy-bypass-list` だけでは効かない。 |
+| 根拠       | Chromium 159 のクラウドセッションで、起動時に `fetch` する拡張機能を 3 回ずつ試した。規則だけでは 3 回とも本物が返り、`--no-proxy-server` を足すと 3 回とも失敗し、読み込む前に `context.route()` を付けると 3 回とも模擬の応答が返った。                                                                                                                                                               |
 
 ## `page.evaluate()` に関数を文字列で渡すと、呼ばれずに `undefined` が返る
 
