@@ -1,7 +1,7 @@
 import { Array as Arr, pipe } from "effect";
 import { expect, it } from "vite-plus/test";
 
-import { launchesIn } from "./index.ts";
+import { launchesIn } from "./shell.ts";
 
 /** @hime5 agent-effect-plugins-kit.shell.test.many */
 const MANY = 100;

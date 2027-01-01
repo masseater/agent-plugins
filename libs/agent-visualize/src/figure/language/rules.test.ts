@@ -2,7 +2,7 @@ import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, Effect, Result, String as Str, pipe } from "effect";
 
-import { readFigure } from "./index.ts";
+import { readFigure } from "./language.ts";
 
 /** @hime5 agent-visualize.figure.test.rules.checkpoint */
 const CHECKPOINT = "problems";

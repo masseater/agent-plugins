@@ -51,7 +51,7 @@ export default defineConfig({
       outputOptions: { codeSplitting: false },
     },
     {
-      entry: { bridge: "src/bridge/index.ts" },
+      entry: { bridge: "src/bridge/bridge.ts" },
       outDir: "dist/client",
       clean: false,
       platform: "browser",

@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Schema, pipe } from "effect";
 
 import { defineLanguage } from "#/language/index.ts";
 
-import { checkDraft } from "./index.ts";
+import { checkDraft } from "./draft.ts";
 
 /** @hime5 schema-dsl.test.define-language.dish */
 const Dish = Schema.Struct({ name: Schema.NonEmptyString, price: Schema.Finite });

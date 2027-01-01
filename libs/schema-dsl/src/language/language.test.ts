@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 
-import { defineLanguage, guideOf } from "./index.ts";
+import { defineLanguage, guideOf } from "./language.ts";
 
 /** @hime5 schema-dsl.language.test-size */
 const Size = Schema.Struct({ width: Schema.Finite }).annotate({ identifier: "Size" });
