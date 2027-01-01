@@ -1,3 +1,4 @@
+import { dot } from "@r_masseater/quinvaro";
 import { Array as Arr, Number as Num, Order, pipe } from "effect";
 
 import type { Vector } from "#hooks/embedder.ts";
@@ -19,13 +20,6 @@ export interface Candidate<Item> {
   readonly vector: Vector;
 }
 
-const similarity = (left: Vector, right: Vector): number =>
-  pipe(
-    left,
-    Arr.zipWith(right, (one, other) => one * other),
-    Num.sumAll,
-  );
-
 const byScore = <Item>(): Order.Order<Scored<Item>> =>
   Order.flip(Order.mapInput(Num.Order, ({ score }: Scored<Item>) => score));
 
@@ -46,7 +40,7 @@ export const rank =
   <Item>(candidates: readonly Candidate<Item>[]): readonly Scored<Item>[] =>
     pipe(
       candidates,
-      Arr.map(({ item, vector }): Scored<Item> => ({ item, score: similarity(query, vector) })),
+      Arr.map(({ item, vector }): Scored<Item> => ({ item, score: dot(query, vector) })),
       Arr.sortWith((scored) => scored, byScore<Item>()),
       Arr.match({ onEmpty: (): readonly Scored<Item>[] => [], onNonEmpty: closeTo }),
     );
