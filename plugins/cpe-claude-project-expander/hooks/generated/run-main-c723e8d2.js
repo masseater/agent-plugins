@@ -1,5 +1,5 @@
-import { C as getErrorReported, D as make$15, E as isRedacted, I as sumAll, O as value, P as toEpochMillis, S as make$18, T as error, a as pipeTo, b as make$19, c as ExitCode, d as makeHandle, i as parseFdName, j as makeUnsafe, l as ProcessId, n as isPipedCommand, o as display, p as run, r as make$16, s as ChildProcessSpawner, t as fdName, u as make$17, v as QuitError, w as makeRunMain, x as Stdio, y as Terminal } from "./ChildProcess.js";
-import { $ as logWarning, $n as isSuccess, $o as setStackTraceLimit, $r as loggerMake, $s as identity, $t as void_$1, A as failCause, Aa as zipWith, Ai as infinity, An as sync$1, Ar as FiberImpl, As as or, At as runSyncExit, B as forever$1, Ba as match, Bi as append, Bn as CurrentLogSpans, Bo as PipeInspectableProto, Bt as tap, C as context, Ci as nativeTracer, Cn as effect, Co as some, Cr as pretty, Ct as repeat, D as ensuring, Di as TaggedError, Dn as provide$1, Ds as isUndefined, Dt as runForkWith, Ei as Error$1, En as mergeAll, Er as squash, Fn as close, Fo as make$20, Fs as pipeArguments, Ft as sleep, G as fromResult, Ga as normalizeNonEmpty, Gn as doneUnsafe, Gs as symbol$1, Gt as tracer, Ha as succeed$1, Hn as TracerEnabled, Ht as tapError$1, Ia as isFailure$1, Ii as nanos, Io as strictEqual, Is as asEquivalence, It as succeed, J as ignoreCause, Ja as Service, Jn as isDoneUnsafe, Jo as isEffect, K as gen, Ki as drop, Kn as fail$4, Ks as constFalse, Kt as tryPromise, Li as seconds, Ln as makeUnsafe$1, Mn as Scope, Mt as scoped, Na as fail, Ni as max, Nn as addFinalizer, O as exit, On as provideMerge, P as flatMap, Pi as millis, Pn as addFinalizerExit, Qa as getOrUndefined$1, Qn as isFailure, Qo as getStackTraceLimit, Qs as flow, Qt as useSpan, R as fnUntraced$1, Ra as isSuccess$1, Ri as toMillis, Rn as provide, Rs as symbol, Rt as suspend, S as catch_, Si as make$21, Sn as build, St as raceFirst, Ta as tailNonEmpty, Ti as random, Tn as effectDiscard, Ts as isString, U as forkScoped, Ua as try_, Un as TracerTimingEnabled, Va as merge$2, Vt as tapCause, Wa as normalize, Wn as _await, Ws as structure, Wt as timeoutOption, X as interruptible, Xa as empty$5, Xi as filter, Xn as fail$3, Xt as uninterruptibleMask, Y as interrupt, Ya as add, Yi as ensure, Yn as makeUnsafe$2, Yr as fnUntraced, Ys as constVoid, Yt as uninterruptible, Za as get$3, Zo as withFiber$1, Zs as dual, Zt as updateContext, _a as of, _o as liftPredicate, _r as isFailReason, _s as isNotUndefined, _t as promise, aa as head, an as withTracerEnabled, ar as UnknownError, bi as Tracer, bo as match$2, bt as provideService, c as andThen, co as firstSomeOf, cr as done, dn as isSchedule, do as fromNullishOr, dr as fromReasons, ds as hasProperty, dt as onExit, ea as flatMap$2, er as match$1, es as BaseProto, et as makeSpanScoped, fa as join, fo as fromUndefinedOr, fr as hasInterrupts, gn as catchDone, go as isSome, gt as orElseSucceed, h as catchCause, ha as map$2, hn as toStep, ho as isNone, hr as isDieReason, hs as isNotNull, ht as orDie, i as acquireRelease, ia as groupBy, in as withSpan, is as format, it as mapError, j as failSync, ja as makeEquivalence$1, ji as isFinite, jn as unwrap$2, jt as scope, k as fail$1, ki as fromInputUnsafe, kn as succeed$2, kr as CurrentLoggers$1, ks as not, kt as runSync, l as annotateLogs, ln as forever, lo as flatMap$1, lr as fail$2, ls as redact$2, m as callback, ma as makeEquivalence, mo as getOrUndefined, mt as option, n as badArgument, na as fromIterable$1, nc as pipe, nn as withFiber, nr as void_, ns as NodeInspectSymbol, o as addFinalizer$1, oa as headNonEmpty, p as cached, pa as last, pn as passthrough, po as getOrElse, pr as hasInterruptsOnly, pt as onInterrupt, q as ignore, qa as Reference, qn as failCause$1, qr as filterDisablePropagation, qs as constTrue, qt as try_$1, r as systemError, ra as getSomes, rn as withParentSpan, rr as Done, s as all, sn as addDelay, so as filter$1, st as matchCauseEffect, to as merge$1, tr as succeed$3, ts as Class, tt as map, u as as, un as fromStep, us as symbolRedactable, ut as onError, va as prepend, vi as DisablePropagation, vo as liftThrowable, vr as isInterruptReason, vs as isNull, w as contextWith, wi as encode, wo as toArray, wr as prettyErrors, wt as result, xa as scan, xi as externalSpan, xn as Random$1, xo as none, xs as isObject, xt as race, yn as isDoneCause, yo as map$1, yr as isTimeoutError, ys as isNullish, yt as provideContext, z as forEach, zi as zero, zn as CurrentLogAnnotations, zs as array, zt as sync } from "./PlatformError.js";
+import { A as make$14, C as getErrorReported, D as make$15, E as layer$7, L as toEpochMillis, O as error, P as makeUnsafe, S as make$18, a as pipeTo, b as make$19, c as ExitCode, d as makeHandle, i as parseFdName, j as value, k as isRedacted, l as ProcessId, n as isPipedCommand, o as display, p as run, r as make$16, s as ChildProcessSpawner, t as fdName, u as make$17, v as QuitError, w as makeRunMain, x as Stdio, y as Terminal, z as sumAll } from "./ChildProcess.js";
+import { $ as logWarning, $a as get$3, $n as isSuccess, $s as dual, $t as void_$1, A as failCause, Ai as fromInputUnsafe, An as sync$1, Ar as FiberImpl, At as runSyncExit, B as forever$1, Ba as isSuccess$1, Bi as zero, Bn as CurrentLogSpans, Bs as symbol, Bt as tap, C as context, Ci as make$21, Cn as effect, Co as none, Cr as pretty, Cs as isObject, Ct as repeat, D as ensuring, Di as Error$1, Dn as provide$1, Ds as isString, Dt as runForkWith, Ea as tailNonEmpty, Ei as random, En as mergeAll, Eo as toArray, Er as squash, Fa as fail, Fi as millis, Fn as close, Ft as sleep, G as fromResult, Ga as try_, Gn as doneUnsafe, Gt as tracer, Ha as match, Hn as TracerEnabled, Ho as PipeInspectableProto, Ht as tapError$1, It as succeed, J as ignoreCause, Jn as isDoneUnsafe, Jr as filterDisablePropagation, Js as constFalse, K as gen, Ka as normalize, Kn as fail$4, Ks as structure, Kt as tryPromise, Li as nanos, Ln as makeUnsafe$1, Lo as make$20, Ls as pipeArguments, Ma as zipWith, Mi as isFinite, Mn as Scope, Ms as or, Mt as scoped, Na as makeEquivalence$1, Nn as addFinalizer, O as exit, Oi as TaggedError, On as provideMerge, P as flatMap, Pi as max, Pn as addFinalizerExit, Qa as empty$5, Qn as isFailure, Qt as useSpan, R as fnUntraced, Ra as isFailure$1, Ri as seconds, Rn as provide, Ro as strictEqual, Rs as asEquivalence, Rt as suspend, S as catch_, Sa as scan, Si as externalSpan, Sn as build, So as match$2, St as raceFirst, Ti as encode, Tn as effectDiscard, To as some, U as forkScoped, Ua as merge$2, Un as TracerTimingEnabled, Vi as append, Vs as array, Vt as tapCause, Wa as succeed$1, Wn as _await, Wt as timeoutOption, X as interruptible, Xa as Service, Xi as ensure, Xn as fail$3, Xt as uninterruptibleMask, Y as interrupt, Ya as Reference, Yn as makeUnsafe$2, Ys as constTrue, Yt as uninterruptible, Za as add, Zi as filter, Zs as constVoid, Zt as updateContext, _o as isNone, _r as isFailReason, _s as isNotNull, _t as promise, aa as groupBy, an as withTracerEnabled, ar as UnknownError, bo as liftThrowable, bs as isNull, bt as provideService, c as andThen, cr as done, dn as isSchedule, do as flatMap$1, dr as fromReasons, ds as redact$2, dt as onExit, ec as flow, eo as getOrUndefined$1, er as match$1, es as getStackTraceLimit, et as makeSpanScoped, fr as hasInterrupts, fs as symbolRedactable, ga as map$2, gn as catchDone, go as getOrUndefined, gt as orElseSucceed, h as catchCause, ha as makeEquivalence, hn as toStep, ho as getOrElse, hr as isDieReason, ht as orDie, i as acquireRelease, ia as getSomes, ic as pipe, in as withSpan, is as NodeInspectSymbol, it as mapError, j as failSync, ji as infinity, jn as unwrap$2, js as not, jt as scope, k as fail$1, kn as succeed$2, ks as isUndefined, kt as runSync, l as annotateLogs, ln as forever, lo as filter$1, lr as fail$2, m as callback, ma as last, mo as fromUndefinedOr, mt as option, n as badArgument, nn as withFiber, nr as void_, ns as BaseProto, o as addFinalizer$1, oa as head, os as format, p as cached, pa as join, pn as passthrough, po as fromNullishOr, pr as hasInterruptsOnly, ps as hasProperty, pt as onInterrupt, q as ignore, qa as normalizeNonEmpty, qi as drop, qn as failCause$1, qs as symbol$1, qt as try_$1, r as systemError, ra as fromIterable$1, rn as withParentSpan, ro as merge$1, rr as Done, rs as Class, s as all, sa as headNonEmpty, sn as addDelay, st as matchCauseEffect, ta as flatMap$2, tc as identity, tr as succeed$3, ts as setStackTraceLimit, tt as map, u as as, un as fromStep, uo as firstSomeOf, ut as onError, va as of, vo as isSome, vr as isInterruptReason, w as contextWith, wi as nativeTracer, wr as prettyErrors, wt as result, xi as Tracer, xn as Random$1, xo as map$1, xs as isNullish, xt as race, ya as prepend, yi as DisablePropagation, yn as isDoneCause, yo as liftPredicate, yr as isTimeoutError, ys as isNotUndefined, yt as provideContext, z as forEach, zi as toMillis, zn as CurrentLogAnnotations, zt as sync } from "./PlatformError.js";
 import { $ as decodeUnknownOption, At as Clock, C as option$1, Ct as startsWith, D as fromEnv, E as withDefault, F as Finite, G as TaggedError$1, H as String$1, J as UndefinedOr, O as layerAdd, S as map$3, T as schema, U as StringFromUriComponent, Ut as toEntries, W as Struct, Wt as values, _ as NonEmptyString, b as URL$1, bt as replaceAll, et as encodeEffect, g as Literals, h as Int, ht as isNonEmpty, it as isBetween, k as ArraySchema, m as Boolean, mt as isEmpty, nt as fromJsonString, p as Array$1, t as KeyValueStore, ut as encode$1, v as Record, w as orElse, x as all$1, y as String$2, zt as makeEquivalence$2 } from "./KeyValueStore.js";
 import { i as Path, t as layer$8 } from "./NodePath.js";
 import { $ as takeN, A as toReadableStreamEffect, B as makeUnsafe$3, E as suspend$1, F as isSink, G as make$25, I as fromTransform, J as sliding, K as offerUnsafe, L as mapDone, M as unwrap$3, N as drain, O as tapError$2, P as fromChannel, Q as make$22, R as make$24, S as run$1, U as endUnsafe, X as append$1, Y as take, Z as clear, _ as merge$3, b as mkUint8Array, c as ensuring$1, et as awaitAll, f as fromReadableStream, g as map$4, it as runIn, j as transduce, k as toReadableStream, l as fail$5, m as isStream, n as handleErrnoException, nt as interrupt$1, p as interruptWhen, q as poll, r as FileSystem, rt as join$1, s as empty$6, t as layer$9, tt as getCurrent, u as fromChannel$1, v as mkArrayBuffer, z as make$23 } from "./NodeFileSystem.js";
@@ -34,7 +34,7 @@ const Proto$5 = {
 		return pipeArguments(this, arguments);
 	}
 };
-const make$14 = (cookies) => {
+const make$13 = (cookies) => {
 	const self = Object.create(Proto$5);
 	self.cookies = cookies;
 	return self;
@@ -171,7 +171,7 @@ function parseSetCookie(header) {
 		options: Object.keys(options).length > 0 ? options : void 0
 	});
 }
-const empty$4 = make$14([]);
+const empty$4 = make$13([]);
 const cookieNameRegExp = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 const cookieWhitespaceRegExp = /^[\t ]+|[\t ]+$/g;
 const maxAgeRegExp = /^-?[0-9]+$/;
@@ -196,7 +196,7 @@ const setAllCookie = dual(2, (self, cookies) => {
 		if (index !== -1) result.splice(index, 1);
 		result.push(cookie);
 	}
-	return make$14(result);
+	return make$13(result);
 });
 const tryDecodeURIComponent = (str) => {
 	try {
@@ -223,7 +223,7 @@ const Proto$4 = Object.defineProperties(Object.create(null), {
 	toString: { value: BaseProto.toString },
 	[NodeInspectSymbol]: { value: BaseProto[NodeInspectSymbol] }
 });
-const make$13 = (input) => Object.assign(Object.create(Proto$4), input);
+const make$12 = (input) => Object.assign(Object.create(Proto$4), input);
 const Equivalence$1 = makeEquivalence$2(strictEqual());
 const empty$3 = Object.create(Proto$4);
 const fromInput$1 = (input) => {
@@ -244,21 +244,21 @@ const fromInput$1 = (input) => {
 const fromRecordUnsafe = (input) => Object.setPrototypeOf(input, Proto$4);
 const get$2 = dual(2, (self, key) => fromUndefinedOr(self[key.toLowerCase()]));
 const set = dual(3, (self, key, value) => {
-	const out = make$13(self);
+	const out = make$12(self);
 	out[key.toLowerCase()] = value;
 	return out;
 });
-const setAll$1 = dual(2, (self, headers) => make$13({
+const setAll$1 = dual(2, (self, headers) => make$12({
 	...self,
 	...fromInput$1(headers)
 }));
 const merge = dual(2, (self, headers) => {
-	const out = make$13(self);
+	const out = make$12(self);
 	Object.assign(out, headers);
 	return out;
 });
 const remove = dual(2, (self, key) => {
-	const out = make$13(self);
+	const out = make$12(self);
 	delete out[key.toLowerCase()];
 	return out;
 });
@@ -267,8 +267,8 @@ const redact$1 = dual(2, (self, key) => {
 	const modify = (key) => {
 		if (typeof key === "string") {
 			const k = key.toLowerCase();
-			if (k in self) out[k] = make$15(self[k]);
-		} else for (const name in self) if (name.search(key) !== -1) out[name] = make$15(self[name]);
+			if (k in self) out[k] = make$14(self[k]);
+		} else for (const name in self) if (name.search(key) !== -1) out[name] = make$14(self[name]);
 	};
 	if (Array.isArray(key)) for (let i = 0; i < key.length; i++) modify(key[i]);
 	else modify(key);
@@ -405,7 +405,7 @@ const Proto$3 = {
 		return array(this.params.flat());
 	}
 };
-const make$12 = (params) => {
+const make$11 = (params) => {
 	const self = Object.create(Proto$3);
 	self.params = params;
 	return self;
@@ -418,7 +418,7 @@ const fromInput = (input) => {
 		const [keys, value] = parsed[i];
 		out.push([`${keys[0]}[${keys.slice(1).join("][")}]`, value]);
 	} else out.push(parsed[i]);
-	return make$12(out);
+	return make$11(out);
 };
 const fromInputNested = (input) => {
 	const entries = typeof input[Symbol.iterator] === "function" ? fromIterable$1(input) : Object.entries(input);
@@ -434,7 +434,7 @@ const fromInputNested = (input) => {
 const coerce = (value) => isRedacted(value) ? value : String(value);
 const Equivalence = make$20((a, b) => arrayEquivalence(a.params, b.params));
 const arrayEquivalence = makeEquivalence(makeEquivalence$1([strictEqual(), asEquivalence()]));
-const empty$2 = make$12([]);
+const empty$2 = make$11([]);
 const setAll = dual(2, (self, input) => {
 	const params = fromInput(input).params.slice();
 	const keys = new Set();
@@ -443,11 +443,11 @@ const setAll = dual(2, (self, input) => {
 		if (keys.has(self.params[i][0])) continue;
 		params.push(self.params[i]);
 	}
-	return make$12(params);
+	return make$11(params);
 });
 const redact = dual(2, (self, key) => {
 	const patterns = Array.isArray(key) ? key : [key];
-	return self.params.map(([name, value]) => [name, typeof value === "string" && isRedactedName(name, patterns) ? make$15(value) : value]);
+	return self.params.map(([name, value]) => [name, typeof value === "string" && isRedactedName(name, patterns) ? make$14(value) : value]);
 });
 const isRedactedName = isRedactedName$1;
 const redactUrl = (url, redactedNames = currentRedactedNames()) => {
@@ -526,7 +526,7 @@ var RcRefImpl = class {
 		this.idleTimeToLive = idleTimeToLive;
 	}
 };
-const make$11 = (options) => withFiber((fiber) => {
+const make$10 = (options) => withFiber((fiber) => {
 	const context = fiber.context;
 	const scope = get$3(context, Scope);
 	const ref = new RcRefImpl(options.acquire, context, scope, options.idleTimeToLive !== void 0 ? fromInputUnsafe(options.idleTimeToLive) : void 0);
@@ -620,15 +620,8 @@ const release = (self, state) => {
 	})), runForkWith(self.context), runIn(self.scope));
 	return void_$1;
 };
-const make$10 = make$11;
+const make$9 = make$10;
 const get = get$1;
-const CurrentLoggers = CurrentLoggers$1;
-const make$9 = loggerMake;
-const layer$7 = (loggers, options) => effect(CurrentLoggers, withFiber$1(fnUntraced(function* (fiber) {
-	const currentLoggers = new Set(options?.mergeWithExisting === true ? fiber.getRef(CurrentLoggers$1) : []);
-	for (const logger of loggers) currentLoggers.add(isEffect(logger) ? yield* logger : logger);
-	return currentLoggers;
-})));
 let currentVersion = "4.2.3";
 const getCurrentVersion = () => currentVersion;
 const runMain = makeRunMain(({ fiber, teardown }) => {
@@ -1613,7 +1606,7 @@ const layerFlusher = sync$1(Flusher, () => {
 		})
 	};
 });
-const make$5 = fnUntraced$1(function* (options) {
+const make$5 = fnUntraced(function* (options) {
 	const services = yield* context();
 	const clock = get$3(services, Clock);
 	const scope = get$3(services, Scope);
@@ -1747,7 +1740,7 @@ const make$4 = (options) => ({
 	})),
 	droppedAttributesCount: 0
 });
-const fromConfig = fnUntraced$1(function* (options) {
+const fromConfig = fnUntraced(function* (options) {
 	const env = yield* Record(StringFromUriComponent, StringFromUriComponent, "OTEL_RESOURCE_ATTRIBUTES", {
 		trim: true,
 		keepEmptyValues: true
@@ -1812,7 +1805,7 @@ const layerJson = succeed$2(OtlpSerialization, {
 		};
 	}
 });
-const make$3 = fnUntraced$1(function* (options) {
+const make$3 = fnUntraced(function* (options) {
 	const serialization = yield* OtlpSerialization;
 	const otelResource = yield* fromConfig(options.resource);
 	const scope = {
@@ -1843,7 +1836,7 @@ const make$3 = fnUntraced$1(function* (options) {
 		excludeLogSpans: options.excludeLogSpans ?? false,
 		clock: yield* Clock
 	};
-	return make$9((options) => {
+	return make$15((options) => {
 		exporter.push(makeLogRecord(options, opts));
 	});
 });
@@ -1957,7 +1950,7 @@ const ESeverityNumber = {
 	SEVERITY_NUMBER_FATAL3: 23,
 	SEVERITY_NUMBER_FATAL4: 24
 };
-const make$2 = fnUntraced$1(function* (options) {
+const make$2 = fnUntraced(function* (options) {
 	const clock = yield* Clock;
 	const serialization = yield* OtlpSerialization;
 	const startTimeNanos = yield* clock.currentTimeNanos;
@@ -2243,7 +2236,7 @@ const EAggregationTemporality = {
 	AGGREGATION_TEMPORALITY_DELTA: 1,
 	AGGREGATION_TEMPORALITY_CUMULATIVE: 2
 };
-const make$1 = fnUntraced$1(function* (options) {
+const make$1 = fnUntraced(function* (options) {
 	const otelResource = yield* fromConfig(options.resource);
 	const serialization = yield* OtlpSerialization;
 	const scope = {
@@ -2876,10 +2869,10 @@ const spawnDirect = (command, args, options, halfOpen) => {
 	}
 	return childProcess;
 };
-const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn, supportsInheritedFds) {
+const layer$2 = effect(ChildProcessSpawner, fnUntraced(function* (prepareSpawn, supportsInheritedFds) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
-	const resolveWorkingDirectory = fnUntraced$1(function* (options) {
+	const resolveWorkingDirectory = fnUntraced(function* (options) {
 		if (isUndefined(options.cwd)) return void 0;
 		yield* fs.access(options.cwd);
 		return path.resolve(options.cwd);
@@ -2956,7 +2949,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 	const feedUnforwardedSink = (readable, stream, sink, pipeline) => run$1(stream, sink).pipe(catchCause((cause) => failCause$1(pipeline.failure, cause)), ensuring(sync(() => readable.unpipe().resume())), forkScoped, map((fiber) => {
 		pipeline.feeders.push(fiber);
 	}));
-	const setupAdditionalFds = fnUntraced$1(function* (command, childProcess, additionalFds, pipeline, forwarded, buffers) {
+	const setupAdditionalFds = fnUntraced(function* (command, childProcess, additionalFds, pipeline, forwarded, buffers) {
 		const inputFailure = pipeline.failure;
 		if (additionalFds.length === 0) return {
 			getInputFd: () => drain,
@@ -3107,7 +3100,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		poll();
 		return sync(stop);
 	});
-	const terminateProcessGroup = fnUntraced$1(function* (command, childProcess, exitSignal, options) {
+	const terminateProcessGroup = fnUntraced(function* (command, childProcess, exitSignal, options) {
 		const signalGroup = (signal) => globalThis.process.platform === "win32" || ownsProcessGroup(command) ? killProcessGroup(command, childProcess, signal).pipe(catch_((error) => succeed(hasExited(childProcess) && isUnsignallableProcessGroup(error.cause))), flatMap((signalled) => signalled ? void_$1 : killProcess(command, childProcess, signal))) : killProcess(command, childProcess, signal);
 		yield* signalGroup(options?.killSignal ?? "SIGTERM");
 		if (isUndefined(options?.forceKillAfter)) {
@@ -3123,7 +3116,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 		yield* _await(exitSignal);
 	});
 	const getSourceStream = (handle, fd) => fd === "all" ? handle.all : fd === 1 ? handle.stdout : fd === 2 ? handle.stderr : handle.getOutputFd(fd);
-	const spawnCommand = fnUntraced$1(function* (cmd, forwarded, parent) {
+	const spawnCommand = fnUntraced(function* (cmd, forwarded, parent) {
 		switch (cmd._tag) {
 			case "StandardCommand": {
 				if (cmd.options.shell !== void 0 && cmd.options.shell !== false && cmd.args.length > 0) return yield* fail$1(badArgument({
@@ -3147,7 +3140,7 @@ const layer$2 = effect(ChildProcessSpawner, fnUntraced$1(function* (prepareSpawn
 				const cwd = yield* resolveWorkingDirectory(cmd.options);
 				const env = resolveEnvironment(cmd.options);
 				const halfOpen = resolvedAdditionalFds.flatMap(({ config, fd }) => typeof config === "object" && config.type === "duplex" ? [fd] : []);
-				const releaseProcess = fnUntraced$1(function* (childProcess, exitSignal) {
+				const releaseProcess = fnUntraced(function* (childProcess, exitSignal) {
 					if (childProcess.lost === true || !isReferenced) return;
 					if (isDoneUnsafe(exitSignal)) {
 						const [code] = yield* orDie(_await(exitSignal));
@@ -3366,7 +3359,7 @@ const layer$1 = succeed$2(Stdio, make$18({
 		closeOnDone: false
 	})))
 }));
-const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShouldQuit) {
+const layer = effect(Terminal, fnUntraced(function* (shouldQuit = defaultShouldQuit) {
 	const lines = yield* make$25();
 	let inputEnded = false;
 	let readlineActive = false;
@@ -3384,7 +3377,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		return stdin;
 	};
 	yield* addFinalizer$1(() => sync(() => stdin?.off("end", onStdinEnd)));
-	const rlRef = yield* make$10({
+	const rlRef = yield* make$9({
 		acquire: acquireRelease(sync(() => {
 			const stdin = getStdin();
 			const rl = readline.createInterface({
@@ -3418,7 +3411,7 @@ const layer = effect(Terminal, fnUntraced$1(function* (shouldQuit = defaultShoul
 		const stdin = getStdin();
 		if (stdin.isTTY) stdin.setRawMode(enabled);
 	});
-	const rawModeRef = yield* make$10({
+	const rawModeRef = yield* make$9({
 		acquire: acquireRelease(setRawMode(true), () => setRawMode(false)),
 		idleTimeToLive: "10 millis"
 	});
@@ -3512,7 +3505,7 @@ const profilerOf = (session) => ({
 		session.disconnect();
 	})))
 });
-const startCpuProfiler = (() => fnUntraced$1(function* startCpuProfiler(intervalMicros) {
+const startCpuProfiler = (() => fnUntraced(function* startCpuProfiler(intervalMicros) {
 	const session = new (yield* promise(() => import("node:inspector/promises"))).Session();
 	session.connect();
 	yield* promise(() => session.post("Profiler.enable"));
@@ -3751,7 +3744,7 @@ const hooked = (tracer, timeline) => make$21({
 });
 const newProfileId = () => encode(crypto.getRandomValues(new Uint8Array(PROFILE_ID_BYTES)));
 const bodyOf = (requests) => [pipe(requests, head, getOrUndefined, jsonUnsafe), void_$1];
-const exporterOf = (() => fnUntraced$1(function* exporterOf(url) {
+const exporterOf = (() => fnUntraced(function* exporterOf(url) {
 	const headers = yield* orElseSucceed(profilesHeaders, () => ({}));
 	return yield* make$5({
 		url: url.href,
@@ -3763,7 +3756,7 @@ const exporterOf = (() => fnUntraced$1(function* exporterOf(url) {
 		shutdownTimeout: SHUTDOWN_TIMEOUT
 	});
 }))();
-const windowSender = (() => fnUntraced$1(function* windowSender(serviceName, url, timeline) {
+const windowSender = (() => fnUntraced(function* windowSender(serviceName, url, timeline) {
 	const exporter = yield* exporterOf(url);
 	const resource = yield* fromConfig({ serviceName });
 	const clock = systemClock();
@@ -3779,7 +3772,7 @@ const windowSender = (() => fnUntraced$1(function* windowSender(serviceName, url
 	};
 }))();
 const sendWindow = (profiler, send) => profiler.cut.pipe(map(send), uninterruptible);
-const startProfiling = (() => fnUntraced$1(function* startProfiling(serviceName, url, context) {
+const startProfiling = (() => fnUntraced(function* startProfiling(serviceName, url, context) {
 	const timeline = new SpanTimeline(() => performance.now());
 	const send = yield* windowSender(serviceName, url, timeline).pipe(provideContext(context));
 	const profiler = yield* startCpuProfiler(INTERVAL_MICROS);
@@ -3837,7 +3830,7 @@ const spanPlan = (path, command) => {
 		}
 	};
 };
-const spawnInSpan = (() => fnUntraced$1(function* spawnInSpan(spawner, path, command) {
+const spawnInSpan = (() => fnUntraced(function* spawnInSpan(spawner, path, command) {
 	const { name, attributes } = spanPlan(path, command);
 	const span = yield* makeSpanScoped(name, { attributes });
 	const handle = yield* spawner.spawn(withTraceparent(span)(command));
@@ -3851,7 +3844,7 @@ const spawnInSpan = (() => fnUntraced$1(function* spawnInSpan(spawner, path, com
 		}))
 	});
 }))();
-const spawnTraced = (() => fnUntraced$1(function* spawnTraced(spawner, path, command) {
+const spawnTraced = (() => fnUntraced(function* spawnTraced(spawner, path, command) {
 	if ((yield* tracer) === nativeTracer) return yield* spawner.spawn(command);
 	return yield* spawnInSpan(spawner, path, command);
 }))();

@@ -43,6 +43,7 @@ allowBuilds:
 allowUnusedPatches: true
 patchedDependencies:
   '@alchemy.run/cloudflare@2.0.0-beta.88': patches/-alchemy.run__cloudflare-2.0.0-beta.88.patch
+  '@r_masseater/kelvorin@0.4.0': patches/-r_masseater__kelvorin-0.4.0.patch
   alchemy@2.0.0-beta.88: patches/alchemy-2.0.0-beta.88.patch
   effect@^4.2.2: patches/effect.patch
 registry: https://npm.flatt.tech/

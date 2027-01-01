@@ -1,0 +1,29 @@
+diff --git a/dist/worker.d.mts b/dist/worker.d.mts
+index 10a5a3f2a50cad8b8da9a9baff17ff25d59c06fb..aff2008a5d25ba67c325c309ad18f34530d7e239 100644
+--- a/dist/worker.d.mts
++++ b/dist/worker.d.mts
+@@ -23,5 +23,22 @@ export declare const modulesIn: (directory: string, main: string) => Effect.Effe
+ /** @stability experimental */
+ export declare const openedDatabase: (id: string) => Effect.Effect<D1Database, import("@alchemy.run/cloudflare-runtime/core").RuntimeError, D1.D1 | import("@alchemy.run/cloudflare-runtime/core/registry/RegistryProxy").RegistryProxy | import("@alchemy.run/cloudflare-runtime/core").Runtime | import("effect/Scope").Scope>;
+ /** @stability experimental */
+-export declare const servedWorker: any;
++export declare const servedWorker: (worker: Readonly<{
++  name: string;
++  modules: import("@alchemy.run/cloudflare-runtime/core/RuntimeWorker").RuntimeWorker["modules"];
++  compatibility: Readonly<{ date: string; flags: readonly string[] }>;
++  bindings?: readonly import("@alchemy.run/cloudflare-runtime/core/PluginContext").BindingHook<import("@alchemy.run/cloudflare-runtime/core/RuntimeServices").BindingServices>[];
++  vars?: Readonly<Record<string, string>>;
++  databases?: Readonly<Record<string, string>>;
++  buckets?: readonly string[];
++  services?: Readonly<Record<string, string>>;
++  assets?: Readonly<Pick<import("@alchemy.run/cloudflare-runtime/core/RuntimeWorker").Assets, "basePath" | "notFoundHandling"> & {
++    binding?: string;
++    directory: string;
++    runWorkerFirst?: readonly string[];
++  }>;
++  answer?: (url: string, body: string) => unknown;
++  tracedAs?: string;
++  logging?: import("@alchemy.run/cloudflare-runtime/core/RuntimeWorker").WorkerdLogging;
++}>) => Effect.Effect<Readonly<{ url: URL; client: import("effect/http").HttpClient.HttpClient }>, NoMigrations | import("effect/PlatformError").PlatformError | import("@alchemy.run/cloudflare-runtime/core").RuntimeError | import("effect/Cause").YieldableError, Layer.Success<typeof localRuntime> | import("effect/Scope").Scope>;
+ export {};
+\ No newline at end of file

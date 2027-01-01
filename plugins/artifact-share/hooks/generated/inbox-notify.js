@@ -1,7 +1,7 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
-import { $ as map$2, $a as match, $i as isReadonlyArrayNonEmpty, $t as when, Ba as filter, Bi as findFirst, Bt as tapError, Ca as succeed, Ci as fromInputUnsafe, Es as dual, F as fn, Fi as contains, Ga as fromUndefinedOr, Gi as getSomes, Ha as flatMap, Ho as hasProperty, Ht as timeout, Ja as isNone, Jo as isNotUndefined, Ka as getOrElse, L as forEach, Lt as sync, M as filterOrFail, N as flatMap$2, Os as identity, Pt as succeed$1, Qa as map, Qi as isReadonlyArrayEmpty, Qo as isObject, Ra as all, U as gen, Ua as flatMapNullishOr, Ui as flatMap$1, Va as firstSomeOf, Vt as tapErrorTag, X as logError, Xa as liftPredicate, Y as logDebug, Ya as isSome, Yi as isArray, ds as pipeArguments, ea as join, eo as none, ft as option, ga as getSuccess, gt as provide, js as pipe, la as some$1, ma as fail, mt as orElseSucceed, no as some, pt as orDie, qi as head, ra as map$1, to as orElse, ts as isString, va as isResult, wa as try_, ya as isSuccess, za as exists, zi as filter$1 } from "./PlatformError.js";
-import { $ as keys, A as variadic$1, D as String$2, O as argumentKind, P as Stdio, Q as getSomes$1, T as provide$1, X as filter$2, Z as get, f as schemaBodyJson, g as post, k as isParam, m as bodyJsonUnsafe, p as bearerToken, r as filterStatusOk, t as HttpClient, tt as values, w as make } from "./HttpClient.js";
-import { $ as decodeUnknownOption, A as ArraySchema, B as NonEmptyString, Ct as trim, D as withDefault, G as Struct, H as Record, I as Finite, K as TaggedError, L as Json, Q as decodeUnknownEffect, R as Literal, U as String$3, V as NullOr, X as Unknown, Y as Union, Z as decodeEffect, _t as replaceAll, a as SqlClient, b as String$4, bt as startsWith, et as encodeEffect, ft as includes, gt as lastIndexOf, ht as isNonEmpty, it as isStartingWith, j as Boolean, nt as is, ot as optionalKey, pt as indexOf, r as toSchemaStore, t as KeyValueStore, tt as fromJsonString, vt as slice, xt as takeLeft, yt as split, z as Literals } from "./KeyValueStore.js";
+import { $ as map$2, $i as isReadonlyArrayEmpty, $o as isNumber$1, $t as when, As as identity, Ba as all, Bi as filter$1, Bt as tapError, Ea as try_, F as fn, Ga as flatMapNullishOr, Ha as filter, Ht as timeout, Ii as contains, Ja as getOrElse, Ji as head, Ki as getSomes, L as forEach, Li as drop, Lt as sync, M as filterOrFail, N as flatMap$1, Ns as pipe, Os as dual, Pt as succeed$1, Qa as liftPredicate, Ta as succeed, U as gen, Ua as firstSomeOf, Va as exists, Vi as findFirst, Vt as tapErrorTag, Wa as flatMap$2, Wi as flatMap, Wo as hasProperty, X as logError, Xa as isNone, Xi as isArray, Xo as isNotUndefined, Y as logDebug, Ya as getOrUndefined, Z as logWarning, Za as isSome, ar as fail$1, b as catchTag, ba as isResult, ea as isReadonlyArrayNonEmpty, eo as map, es as isObject, ft as option, ga as fail, gt as provide, ia as map$1, io as some, mt as orElseSucceed, no as none, pa as take, ps as pipeArguments, pt as orDie, qa as fromUndefinedOr, ro as orElse, rs as isString, ta as join, to as match, u as as, ua as some$1, va as getSuccess, vt as provideService, wi as fromInputUnsafe, xa as isSuccess } from "./PlatformError.js";
+import { $ as filter$2, A as variadic$1, D as String$2, O as argumentKind, P as Stdio, R as LogToStderr, T as provide$1, et as get, f as schemaBodyJson, g as post, it as values, k as isParam, m as bodyJsonUnsafe, nt as keys, p as bearerToken, r as filterStatusOk, t as HttpClient, tt as getSomes$1, w as make } from "./HttpClient.js";
+import { $ as decodeUnknownOption, A as ArraySchema, B as NonEmptyString, D as withDefault, G as Struct, H as Record, I as Finite, K as TaggedError, L as Json, Q as decodeUnknownEffect, R as Literal, St as trim, U as String$3, V as NullOr, X as Unknown, Y as Union, Z as decodeEffect, _t as slice, a as SqlClient, b as String$4, bt as takeLeft, et as encodeEffect, ft as includes, gt as replaceAll, ht as lastIndexOf, it as isStartingWith, j as Boolean, mt as isNonEmpty, nt as is, ot as optionalKey, r as toSchemaStore, t as KeyValueStore, tt as fromJsonString, vt as split, yt as startsWith, z as Literals } from "./KeyValueStore.js";
 import { S as run, h as make$1, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
 import { n as localStore } from "./local-state-dda0a95d.js";
 enableCompileCache();
@@ -556,31 +556,46 @@ const CLAUDE_NAMES = {
 	lookup_skill: "Skill",
 	lookup_skills: "Skill"
 };
-const START$2 = 0;
+const FIRST_LINE = 1;
+const INCLUSIVE = 1;
 const EAGER_MCP_SEPARATOR = "_";
-const splitPrefixed = (prefix, separator, tool) => {
-	if (!startsWith(prefix)(tool)) return none();
-	const rest = slice(prefix.length)(tool);
-	return pipe(indexOf(separator)(rest), flatMap((at) => {
-		const server = slice(START$2, at)(rest);
-		const name = slice(at + separator.length)(rest);
-		return liftPredicate([server, name], () => isNonEmpty(server) && isNonEmpty(name));
-	}));
-};
 const stringArg = (args, key) => pipe(get(args, key), filter((value) => typeof value === "string"), getOrElse(() => ""));
-const eagerMcpName = (tool) => map(splitPrefixed(EAGER_MCP_PREFIX, EAGER_MCP_SEPARATOR, tool), ([server, name]) => `${MCP_PREFIX$1}${server}${MCP_SEPARATOR}${name}`);
-const claudeToolOf = (tool, args) => {
-	if (tool === LAZY_MCP) return `${MCP_PREFIX$1}${stringArg(args, "ServerName")}${MCP_SEPARATOR}${stringArg(args, "ToolName")}`;
-	return pipe(get(CLAUDE_NAMES, tool), orElse(() => eagerMcpName(tool)), getOrElse(() => tool));
+const numberArg = (args, key) => pipe(get(args, key), filter(isNumber$1));
+const claudeMcpName = (server, name) => `${MCP_PREFIX$1}${server}${MCP_SEPARATOR}${name}`;
+const eagerMcpNames = (tool) => {
+	if (!startsWith(EAGER_MCP_PREFIX)(tool) || startsWith(MCP_PREFIX$1)(tool)) return [];
+	const words = pipe(tool, slice(4), split(EAGER_MCP_SEPARATOR));
+	return pipe(words, map$1((_word, at) => {
+		const server = pipe(words, take(at), join(EAGER_MCP_SEPARATOR));
+		const name = pipe(words, drop(at), join(EAGER_MCP_SEPARATOR));
+		return liftPredicate(claudeMcpName(server, name), () => isNonEmpty(server) && isNonEmpty(name));
+	}), getSomes);
+};
+const eagerMcpName = (tool, accepts) => {
+	const names = eagerMcpNames(tool);
+	return pipe(findFirst(names, accepts), orElse(() => head(names)));
+};
+const claudeToolOf = (tool, args, accepts) => {
+	if (tool === LAZY_MCP) return claudeMcpName(stringArg(args, "ServerName"), stringArg(args, "ToolName"));
+	return pipe(get(CLAUDE_NAMES, tool), orElse(() => eagerMcpName(tool, accepts)), getOrElse(() => tool));
 };
 const defined = (entries) => pipe(entries, filter$2(isNotUndefined));
 const objectArg = (args, key) => pipe(get(args, key), filter((value) => typeof value === "object" && value !== null && !isArray(value)), getOrElse(() => ({})));
+const linesOf = (args) => {
+	const start = numberArg(args, "StartLine");
+	const first = getOrElse(start, () => FIRST_LINE);
+	const limit = pipe(numberArg(args, "EndLine"), filter((last) => last >= first), map((last) => last - first + INCLUSIVE));
+	return {
+		offset: getOrUndefined(start),
+		limit: getOrUndefined(limit)
+	};
+};
 const claudeToolInputOf = (tool, args) => {
 	switch (tool) {
 		case "run_command": return { command: stringArg(args, "CommandLine") };
 		case "read_file": return defined({
 			file_path: stringArg(args, "Path"),
-			offset: args["StartLine"]
+			...linesOf(args)
 		});
 		case "write_file": return {
 			file_path: stringArg(args, "Path"),
@@ -817,13 +832,13 @@ const hasAntigravityArguments = (tool, args) => pipe(get(ANTIGRAVITY_ARGUMENTS, 
 	onNone: () => true,
 	onSome: (key) => hasProperty(args, key)
 }));
-const nativeCallOf = ({ tool_name: tool = "", tool_input: given }) => pipe(liftPredicate(given, isFields), filter((args) => hasAntigravityArguments(tool, args)), match({
+const nativeCallOf = ({ tool_name: tool = "", tool_input: given }, accepts) => pipe(liftPredicate(given, isFields), filter((args) => hasAntigravityArguments(tool, args)), match({
 	onNone: () => ({
 		tool_name: tool,
 		tool_input: given
 	}),
 	onSome: (args) => ({
-		tool_name: claudeToolOf(tool, args),
+		tool_name: claudeToolOf(tool, args, accepts),
 		tool_input: claudeToolInputOf(tool, args)
 	})
 }));
@@ -873,7 +888,7 @@ const profiledCallsOf = (native, profile) => {
 				file_path: input.path
 			}
 		}],
-		"file.modify": ({ input }) => pipe(input.operations, flatMap$1(modifiedBy(fields))),
+		"file.modify": ({ input }) => pipe(input.operations, flatMap(modifiedBy(fields))),
 		"web.fetch": ({ input }) => [{
 			tool_name: "WebFetch",
 			tool_input: {
@@ -891,16 +906,16 @@ const profiledCallsOf = (native, profile) => {
 		})))
 	}));
 };
-const claudeCallsOf = (input) => {
-	const native = nativeCallOf(input);
+const claudeCallsOf = (input, accepts) => {
+	const native = nativeCallOf(input, accepts);
 	return match(profileOf(input), {
 		onNone: () => [native],
 		onSome: (profile) => profiledCallsOf(native, profile)
 	});
 };
 const decodeJson = (() => decodeEffect(fromJsonString(Unknown)))();
-const readInput = (() => Stdio.pipe(flatMap$2((stdio) => stdio.stdin.pipe(decodeText, mkString, orDie)), flatMap$2(decodeJson)))();
-const writeAnswer = (text) => Stdio.pipe(flatMap$2((stdio) => make$1(text).pipe(run(stdio.stdout()), orDie)));
+const readInput = (() => Stdio.pipe(flatMap$1((stdio) => stdio.stdin.pipe(decodeText, mkString, orDie)), flatMap$1(decodeJson)))();
+const writeAnswer = (text) => Stdio.pipe(flatMap$1((stdio) => make$1(text).pipe(run(stdio.stdout()), orDie)));
 const schemaOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map(() => HookInputs[event]));
 const EVENTS$1 = (() => keys(HookInputs))();
 const inputSchemaOf = (on) => {
@@ -919,10 +934,14 @@ const isFor = (on) => (input) => pipe(eventCallOf(input), exists(({ hook_event_n
 	onNone: () => true,
 	onSome: (tools) => listed(tools, tool)
 }))));
-const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap(({ hook_event_name: event, tool_name: tool, source }) => all([pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.matcher)), fromUndefinedOr(tool ?? source)])), match({
+const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap$2(({ hook_event_name: event, tool_name: tool, source }) => all([pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.matcher)), fromUndefinedOr(tool ?? source)])), match({
 	onNone: () => true,
 	onSome: ([matcher, value]) => matchesOf(matcher)(value)
 }));
+const acceptsTool = (on, event) => (tool) => {
+	const { tools = [tool], matcher = "" } = on[event] ?? {};
+	return contains(tools, tool) && matchesOf(matcher)(tool);
+};
 const takes = (triggers, event) => isSome(fromUndefinedOr(triggers[event]));
 const nonEmpty = (text) => pipe(text, filter(isNonEmpty));
 const specificField = (output, key) => pipe(fromUndefinedOr(output.hookSpecificOutput), filter(hasProperty(key)), map((specific) => specific[key]), filter(isString));
@@ -932,7 +951,7 @@ const isBlocking = (output) => output.decision === "block" || output.continue ==
 const UNEXPLAINED = "A hook of a plugin stopped this without giving a reason.";
 const CONTEXT_SEPARATOR = "\n\n";
 const responseOf$1 = (input) => pipe(profileOf(input), flatMapNullishOr(({ result }) => result), getOrElse(() => input.tool_result));
-const toolCallsOf = (input) => pipe(claudeCallsOf(input), map$1((call) => ({
+const toolCallsOf = (input, accepts) => pipe(claudeCallsOf(input, accepts), map$1((call) => ({
 	...call,
 	tool_use_id: input.tool_use_id ?? ""
 })));
@@ -941,12 +960,12 @@ const FIELDS$1 = {
 	UserPromptSubmit: (input) => [{ prompt: input.prompt ?? "" }],
 	Stop: (input) => [{ stop_hook_active: input.continuation_active ?? false }],
 	PreToolUse: toolCallsOf,
-	PostToolUse: (input) => pipe(toolCallsOf(input), map$1((call) => ({
+	PostToolUse: (input, accepts) => pipe(toolCallsOf(input, accepts), map$1((call) => ({
 		...call,
 		tool_response: responseOf$1(input)
 	})))
 };
-const claudeInputsOf = (input) => pipe(FIELDS$1[input.hook_event_name](input), map$1((fields) => ({
+const claudeInputsOf = (input, accepts) => pipe(FIELDS$1[input.hook_event_name](input, accepts), map$1((fields) => ({
 	session_id: input.session_id,
 	transcript_path: "",
 	cwd: input.cwd,
@@ -1000,12 +1019,12 @@ const combinedAnswer = (answers) => {
 	return firstSomeOf([
 		findFirst(given, (output) => "reason" in output),
 		joined(contexts),
-		pipe(liftPredicate(given, ({ length }) => length === answers.length), flatMap(head))
+		pipe(liftPredicate(given, ({ length }) => length === answers.length), flatMap$2(head))
 	]);
 };
 const decodePortable = (() => decodeUnknownEffect(PortableInputSchema))();
 const encodePortable = (() => encodeEffect(fromJsonString(PortableOutputSchema)))();
-const runPortable = (hook, input) => forEach(claudeInputsOf(input), (fields) => gen(function* runForAgentPlugins() {
+const runPortable = (hook, input) => forEach(claudeInputsOf(input, acceptsTool(hook.on, input.hook_event_name)), (fields) => gen(function* runForAgentPlugins() {
 	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(fields);
 	if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) return none();
 	const output = yield* hook.run(decoded);
@@ -1042,20 +1061,20 @@ const fieldOf = (key, value) => match(value, {
 	onSome: (found) => ({ [key]: found })
 });
 const cwdOf = (input) => pipe(nonEmpty(fromUndefinedOr(input.cwd)), orElse(() => head(input.workspacePaths ?? [])), getOrElse(() => ""));
-const toolCallOf = (input) => {
+const toolCallOf = (input, accepts) => {
 	const call = input.toolCall ?? {
 		id: "",
 		name: ""
 	};
 	const args = call.args ?? {};
 	return {
-		tool_name: claudeToolOf(call.name, args),
+		tool_name: claudeToolOf(call.name, args, accepts),
 		tool_input: claudeToolInputOf(call.name, args),
 		tool_use_id: call.id
 	};
 };
-const responseOf = (input) => ({
-	...toolCallOf(input),
+const responseOf = (input, accepts) => ({
+	...toolCallOf(input, accepts),
 	tool_response: fieldOf("error", nonEmpty(fromUndefinedOr(input.error)))
 });
 const FIELDS = {
@@ -1068,12 +1087,12 @@ const FIELDS = {
 	PreToolUse: toolCallOf,
 	PostToolUse: responseOf
 };
-const claudeInputOf = (input, event) => ({
+const claudeInputOf = (input, event, accepts) => ({
 	session_id: input.conversationId ?? "",
 	transcript_path: input.transcriptPath ?? "",
 	cwd: cwdOf(input),
 	hook_event_name: event,
-	...pipe(fromUndefinedOr(FIELDS[event]), map((fields) => fields(input)), getOrElse(() => ({})))
+	...pipe(fromUndefinedOr(FIELDS[event]), map((fields) => fields(input, accepts)), getOrElse(() => ({})))
 });
 const NEUTRAL = { PreToolUse: ALLOW };
 const neutralOutputOf = (event) => NEUTRAL[event] ?? SILENT$1;
@@ -1082,7 +1101,7 @@ const terminated = (reason) => ({
 	injectSteps: [{ errorMessage: { userMessage: reason } }],
 	terminationBehavior: "terminate"
 });
-const permissionOf = (output) => pipe(specificField(output, "permissionDecision"), flatMap((decision) => get(DECISIONS, decision)), map((decision) => ({
+const permissionOf = (output) => pipe(specificField(output, "permissionDecision"), flatMap$2((decision) => get(DECISIONS, decision)), map((decision) => ({
 	decision,
 	...fieldOf("reason", firstSomeOf([specificField(output, "permissionDecisionReason"), fromUndefinedOr(output.reason)]))
 })));
@@ -1129,6 +1148,7 @@ const PromptSeen = (() => fromJsonString(Struct({
 })))();
 const UNNUMBERED = -1;
 const follows = ({ prompt, invocation }) => (before) => before.prompt === prompt && (invocation === UNNUMBERED || invocation > before.invocation);
+const runAgain = (failure) => logWarning("The last prompt of Antigravity cannot be kept, so this hook runs on every invocation of a turn.", fail$1(failure)).pipe(provideService(LogToStderr, true), as(true));
 const freshPrompt = (entry, input) => {
 	const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
 	const now = {
@@ -1142,12 +1162,12 @@ const freshPrompt = (entry, input) => {
 			const before = yield* store.get(key);
 			const text = yield* encodeEffect(PromptSeen)(now);
 			yield* store.set(key, text);
-			return !pipe(fromUndefinedOr(before), flatMap(decodeUnknownOption(PromptSeen)), exists(follows(now)));
+			return !pipe(fromUndefinedOr(before), flatMap$2(decodeUnknownOption(PromptSeen)), exists(follows(now)));
 		}));
-	}).pipe(provide([prompts]), orElseSucceed(() => true));
+	}).pipe(provide([prompts]), catchTag(["SqlError", "KeyValueStoreError"], runAgain));
 };
 const runAntigravity = (hook, input, event) => gen(function* runForAntigravity() {
-	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(claudeInputOf(input, event));
+	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(claudeInputOf(input, event, acceptsTool(hook.on, event)));
 	if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) return neutralOutputOf(event);
 	return yield* hook.run(decoded).pipe(map$2((output) => antigravityOutputOf(event, answerOf(output), input)));
 });
@@ -1165,7 +1185,7 @@ const handleAntigravity = (hook, raw) => gen(function* handleForAntigravity() {
 		onNone: () => succeed$1({}),
 		onSome: (event) => answerAntigravity(hook, input, event)
 	});
-	yield* encodeAntigravity(answer).pipe(orDie, flatMap$2(writeAnswer));
+	yield* encodeAntigravity(answer).pipe(orDie, flatMap$1(writeAnswer));
 });
 const SILENT = "{}";
 const encodeAnswer = (() => encodeEffect(fromJsonString(HookOutputSchema)))();
@@ -1291,7 +1311,7 @@ const answerIn = decodeUnknownOption(Answer);
 const manyIn = decodeUnknownOption(ArraySchema(Unknown));
 const fieldsIn = decodeUnknownOption(Record(String$3, Unknown));
 const jsonIn = decodeUnknownOption(fromJsonString(Json));
-const listeningIn = (response) => answerIn(response).pipe(map(({ listening }) => listening), orElse(() => jsonIn(response).pipe(flatMap(listeningIn))), orElse(() => manyIn(response).pipe(orElse(() => fieldsIn(response).pipe(map(values))), map(map$1(listeningIn)), flatMap(firstSomeOf))));
+const listeningIn = (response) => answerIn(response).pipe(map(({ listening }) => listening), orElse(() => jsonIn(response).pipe(flatMap$2(listeningIn))), orElse(() => manyIn(response).pipe(orElse(() => fieldsIn(response).pipe(map(values))), map(map$1(listeningIn)), flatMap$2(firstSomeOf))));
 const Code = Struct({ code: String$3 });
 const codeIn = decodeUnknownOption(Code);
 const calls = (tool, input, wanted) => pipe(tool, includes(wanted)) || codeIn(input).pipe(exists(({ code }) => pipe(code, includes(wanted))));
@@ -8445,12 +8465,12 @@ function parseFragment(fragmentContext, html, options) {
 }
 const isElement = (node) => "attrs" in node;
 const childNamed = (parent, name) => pipe(parent.childNodes, filter$1(isElement), findFirst(({ tagName }) => tagName === name));
-const attributeOf = (element, name) => element.pipe(flatMap(({ attrs }) => pipe(attrs, findFirst((attribute) => attribute.name === name))), map(({ value }) => value), filter(isNonEmpty));
+const attributeOf = (element, name) => element.pipe(flatMap$2(({ attrs }) => pipe(attrs, findFirst((attribute) => attribute.name === name))), map(({ value }) => value), filter(isNonEmpty));
 const WAKE = "<wake ";
-const wakeIn = (prompt) => pipe(prompt, lastIndexOf(WAKE), map((start) => pipe(prompt, slice(start))), flatMap((envelope) => childNamed(parseFragment(envelope), "wake")));
+const wakeIn = (prompt) => pipe(prompt, lastIndexOf(WAKE), map((start) => pipe(prompt, slice(start))), flatMap$2((envelope) => childNamed(parseFragment(envelope), "wake")));
 const placeIn = (prompt) => {
-	const project = wakeIn(prompt).pipe(flatMap((wake) => childNamed(wake, "project")));
-	const thread = project.pipe(flatMap((found) => childNamed(found, "thread")));
+	const project = wakeIn(prompt).pipe(flatMap$2((wake) => childNamed(wake, "project")));
+	const thread = project.pipe(flatMap$2((found) => childNamed(found, "thread")));
 	return getSomes$1({
 		project: attributeOf(project, "id"),
 		thread: attributeOf(thread, "ts")
@@ -8485,7 +8505,7 @@ const rememberPlace = fn(function* rememberPlace(sessionId, prompt) {
 const homeProject = fn(function* homeProject() {
 	const fs = yield* FileSystem;
 	const file = yield* String$4("ARTIFACT_SHARE_PROJECT_HOME").pipe(withDefault(PROJECT_HOME));
-	const { project } = yield* fs.readFileString(file).pipe(flatMap$2(decodeUnknownEffect(Home)));
+	const { project } = yield* fs.readFileString(file).pipe(flatMap$1(decodeUnknownEffect(Home)));
 	return project;
 });
 const projectOf = fn(function* projectOf({ project }) {
