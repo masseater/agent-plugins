@@ -12,7 +12,7 @@ description: 依存を上げてページが読み込む JavaScript が増えた�
 | 起きたこと | plover を 0.6 に上げたページの JavaScript が、gzip で 327 kB から 514 kB に増えた。使っていない部品の集まりと、その依存先の `effect/ui/kit` がほぼ丸ごと入っていた。                                                                                                                                                |
 | 原因       | `sideEffects: false` はファイルの単位でしか効かない。部品を 1 つのファイルにまとめると、1 つでも使えばファイル全体が対象になり、トップレベルの呼び出しの結果を持つ変数はどれも副作用があると見なされて残る。呼び出しに `/* @__PURE__ */` を付けても、引数の中のスプレッドとプロパティの読み取りが副作用として残る。 |
 | 避け方     | msch の `library()` で作る。`sideEffects` が `false` かファイルの一覧なら、トップレベルの初期化を丸ごと純粋な関数の呼び出しで包む。import しただけで何かを走らせるファイルは `sideEffects` に挙げる。原因を探すときは、名前から見当を付けず、ソースマップでバイト数をパッケージごとに集計する。                     |
-| 根拠       | https://github.com/masseater/msch/pull/160 、https://github.com/masseater/decision-bench/pull/29                                                                                                                                                                                                                    |
+| 根拠       | <https://github.com/masseater/msch/pull/160> 、<https://github.com/masseater/decision-bench/pull/29>                                                                                                                                                                                                                |
 
 ## `rollup-plugin-tree-shakeable` を `vp pack` に入れると、型宣言のファイルでビルドが落ちる
 
@@ -21,7 +21,7 @@ description: 依存を上げてページが読み込む JavaScript が増えた�
 | 起きたこと | 2.0.0 を `library()` の `plugins` に足すと、「Expected a semicolon」でビルドが落ちた。                                                                                                  |
 | 原因       | `vp pack` は `.d.mts` も同じプラグインに通し、このプラグインはそれを JavaScript として読む。また、代入しない文にも純粋の印を付けるため、import で処理を始めるファイルの処理まで消える。 |
 | 避け方     | 入れない。msch の `library()` が同じことを、型宣言と文を除いて行う。                                                                                                                    |
-| 根拠       | https://github.com/masseater/msch/pull/160                                                                                                                                              |
+| 根拠       | <https://github.com/masseater/msch/pull/160>                                                                                                                                            |
 
 ## 後読みに分けても、1 つのファイルにまとめたライブラリの部品は、最初に読むチャンクに残る
 
@@ -30,7 +30,7 @@ description: 依存を上げてページが読み込む JavaScript が増えた�
 | 起きたこと | plover でページと確認ダイアログを動的 import に分けたのに、ボタンしか使わないページが、ダイアログの約 14 kB（gzip）を最初に読んでいた。                                                                                                                                                                                                                                        |
 | 原因       | rolldown はモジュールの単位でチャンクに割り当てる。ボタンとダイアログが `dist` の同じファイルにあると、どちらかを使うページの両方に、そのファイルと依存先がすべて付いてくる。使わない export は、アプリのどこかで使われていれば落ちない。                                                                                                                                      |
 | 避け方     | msch の `library()` に `unbundle: true` を渡し、ソースのファイルごとに公開する。部品を 1 つの `kit.ts` に並べず、種類ごとのファイルに分ける。`dist` の階層が変わるので、`import.meta.url` からの相対パスは `import.meta.resolve("#package.json")` などに直す。出力のパスに `src/` が入ると msch の `ignored-sources` に止められるため、`outputOptions.entryFileNames` で外す。 |
-| 根拠       | https://github.com/masseater/plover/pull/212                                                                                                                                                                                                                                                                                                                                   |
+| 根拠       | <https://github.com/masseater/plover/pull/212>                                                                                                                                                                                                                                                                                                                                 |
 
 ## gzip で大きく縮む並べ替えが、本番の転送量には効かない
 
@@ -48,7 +48,7 @@ description: 依存を上げてページが読み込む JavaScript が増えた�
 | 起きたこと | `workers-otel` を別のリポジトリへ移すと、`analytics-engine` の入口が `does not provide an export named 'finiteOrZero'` で起動しなくなった。`vp pack` は成功し、警告だけを出す。                                                                                                                                          |
 | 原因       | tsdown はチャンクの名前に、中身ではなく含むモジュールのパスのハッシュを付ける。`groups` ごとのビルドは同じ `dist` に書くので、同じモジュールから別の部分だけを取り込むと名前が重なる。ライブラリを workspace のソースから取り込んでいた間はモジュールが細かく分かれて重ならず、npm の 1 ファイルから取り込むと重なった。 |
 | 避け方     | `groups` があれば msch が `hash: "content"` を既定にするので、msch を 0.208.1 より新しい版に上げる。上げられないときは `library()` に `hash: "content"` を渡す。`vp pack` の出力に `Multiple configs write different content to the same file` がないことを確かめる。                                                    |
-| 根拠       | https://github.com/masseater/plover/pull/112 、 https://github.com/masseater/msch/pull/181                                                                                                                                                                                                                               |
+| 根拠       | <https://github.com/masseater/plover/pull/112> 、 <https://github.com/masseater/msch/pull/181>                                                                                                                                                                                                                           |
 
 ## Vite で作っていた Worker を Alchemy の `Worker` に替えると、`import.meta.glob` が配備した後に落ちる
 
@@ -57,4 +57,4 @@ description: 依存を上げてページが読み込む JavaScript が増えた�
 | 起きたこと | `Website.Vite` を `Workers.Worker` に替えた後、型検査とテストは通るのに、Alchemy が作ったファイルを起動すると `import.meta.glob is not a function` で落ちた。                                                        |
 | 原因       | `import.meta.glob` は Vite の機能で、Alchemy の rolldown のビルドには無い。Vitest は Vite で変換するので、テストでは動いてしまう。                                                                                   |
 | 避け方     | Durable Object の移行ファイルは、drizzle-kit の `driver: "durable-sqlite"` が書く `migrations.js` を import する。`@r_masseater/kelvorin/startup` の `workerStarts` で、配備と同じビルドが起動することをテストする。 |
-| 根拠       | https://github.com/masseater/mirucord/blob/main/apps/web/src/server/index.startup.test.ts                                                                                                                            |
+| 根拠       | <https://github.com/masseater/mirucord/blob/main/apps/web/src/server/index.startup.test.ts>                                                                                                                          |

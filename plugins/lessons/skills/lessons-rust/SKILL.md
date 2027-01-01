@@ -12,7 +12,7 @@ description: Rust で aho-corasick を使って利用者の入力から語の一
 | 起きたこと | `x` を 40,000 個並べた語 1 つで、`AhoCorasick::new` が 15 秒かかった。                                                                                        |
 | 原因       | 語が 100 個以下だと aho-corasick 1.1.5 は DFA を選ぶ。繰り返しの多い語では DFA の組み立てが 2 乗になる。                                                      |
 | 避け方     | 語が利用者の入力から来るときは `AhoCorasick::builder().kind(Some(AhoCorasickKind::ContiguousNFA))` で組む。同じ語が 1.6 ms で済み、探すのも遅くならなかった。 |
-| 根拠       | https://github.com/masseater/h56m/pull/89                                                                                                                     |
+| 根拠       | <https://github.com/masseater/h56m/pull/89>                                                                                                                   |
 
 ## napi-rs の `serde-json` で返すと、結果が大きいときだけ `Exceeded maximum JSON value count` で失敗する
 
@@ -21,7 +21,7 @@ description: Rust で aho-corasick を使って利用者の入力から語の一
 | 起きたこと | 1 件が 12 個の値を持つ指摘を 83,334 件返したところで、アドオンの呼び出しが失敗した。                                         |
 | 原因       | napi-rs は `serde_json::Value` との変換を値 1,000,000 個までに制限している。                                                 |
 | 避け方     | 結果は `#[napi(object, object_from_js = false)]` の構造体で返す。上限が無くなり、3,000 件の指摘で 26 ms が 5.5 ms になった。 |
-| 根拠       | https://github.com/masseater/h56m/pull/89                                                                                    |
+| 根拠       | <https://github.com/masseater/h56m/pull/89>                                                                                  |
 
 ## `webp` クレートで一部だけ透明な大きい画像を不可逆で書き出すと、時間の半分以上が透明度の圧縮に消える
 
@@ -30,4 +30,4 @@ description: Rust で aho-corasick を使って利用者の入力から語の一
 | 起きたこと | 2560×1440 の画像にタイルを並べて `method` 6、品質 80 で書き出すと、CPU 時間の約 52% が透明度の圧縮で、色の圧縮の約 37% より多かった。全部が埋まった画像では起きない。                                                                                                                                                                           |
 | 原因       | libwebp は不可逆でも透明度を可逆形式（VP8L）で圧縮し、`method` の値をその手間にも使う。透明度の手間だけを下げる設定は無い。                                                                                                                                                                                                                     |
 | 避け方     | 透明度がタイルの有無だけで決まるなら、不透明な画像として書き出し、透明度の `ALPH` を自分で書いて `VP8X` でつなぐ。`ALPH` は 2 色の表と「上の行と同じ」の写しで数百バイトになり、書き出しは 77.4 秒が 31.2 秒になった。タイルの高さが奇数のときは、隣の空いた行にタイルの端の行を写しておく。色は 2 行で共有されるので、写さないと端の色が濁る。 |
-| 根拠       | https://github.com/masseater/mosaic/pull/39                                                                                                                                                                                                                                                                                                     |
+| 根拠       | <https://github.com/masseater/mosaic/pull/39>                                                                                                                                                                                                                                                                                                   |

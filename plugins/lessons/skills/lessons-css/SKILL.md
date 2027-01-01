@@ -12,7 +12,7 @@ description: CSS の `animation` をビルドで縮めるとき、スクロー�
 | 起きたこと | 長さや `both` を共通の規則に置き、`animation-name` だけを要素ごとの規則で足したら、開発中は動くのに、ビルドしたページでは最後のコマと止め絵が消えた。                                                                                   |
 | 原因       | 名前のない `animation` は単独では何も動かさないので、Vite のビルドの CSS の縮小が `animation: none` に書き換える。別の規則が名前を足すことは見ていない。                                                                                |
 | 避け方     | 名前を別の規則で足すときは、`animation-duration`、`animation-timing-function`、`animation-fill-mode` を 1 つずつ書く。条件で変える値はカスタムプロパティに入れて親で切り替えると、`!important` も詳細度の高いセレクターも要らなくなる。 |
-| 根拠       | Vite+ 1.12 の `vp build` の出力。https://github.com/masseater/plover/blob/main/libs/plover/src/design-system/kit.css の `data-act-stage` の規則                                                                                         |
+| 根拠       | Vite+ 1.12 の `vp build` の出力。<https://github.com/masseater/plover/blob/main/libs/plover/src/design-system/kit.css> の `data-act-stage` の規則                                                                                       |
 
 ## CSP の `style-src` が `'unsafe-inline'` を許さないと、開発サーバーが当てる CSS は 1 つも効かない
 
@@ -21,7 +21,7 @@ description: CSS の `animation` をビルドで縮めるとき、スクロー�
 | 起きたこと | plover の開発サーバーで `import "./x.css"` した CSS が当たらなかった。ビルドしたページでは当たった。                                                                            |
 | 原因       | Vite の開発サーバーは CSS を `<style>` として差し込み、CSP がそれを止める。                                                                                                     |
 | 避け方     | `import text from "./x.css?inline"` で文字列として読み、`new CSSStyleSheet()` に `replaceSync` して `document.adoptedStyleSheets` に足す。この形は `style-src` に止められない。 |
-| 根拠       | https://github.com/masseater/plover/blob/main/libs/plover/src/split-build/act-preview.ts                                                                                        |
+| 根拠       | <https://github.com/masseater/plover/blob/main/libs/plover/src/split-build/act-preview.ts>                                                                                      |
 
 ## 文字のはみ出しを要素の `getBoundingClientRect()` で測ると、箱からあふれた文字を見落とす
 
@@ -30,7 +30,7 @@ description: CSS の `animation` をビルドで縮めるとき、スクロー�
 | 起きたこと | `white-space: nowrap` の長い文が画面の外まで伸びているのに、検査は画面の中にあると答えた。 |
 | 原因       | 要素の矩形は箱の大きさで、箱からあふれた文字を含まない。                                   |
 | 避け方     | 文字のノードを `Range` で囲み、`range.getClientRects()` で行ごとに測る。                   |
-| 根拠       | https://github.com/masseater/plover/blob/main/libs/plover-act/src/replay/words.ts          |
+| 根拠       | <https://github.com/masseater/plover/blob/main/libs/plover-act/src/replay/words.ts>        |
 
 ## `scroll-padding` を持つページでは、`view()` の始まりと終わりがその分ずれる
 
@@ -39,7 +39,7 @@ description: CSS の `animation` をビルドで縮めるとき、スクロー�
 | 起きたこと | `scroll-padding-top` のあるページへ `view()` の動きを移したら、元のページと同じ割合を書いても、動きの始まりと終わりがヘッダーの高さだけずれた。 |
 | 原因       | `view-timeline-inset` の既定の `auto` は 0 ではなく、スクロールする箱の `scroll-padding` を使う。                                               |
 | 避け方     | `view-timeline-inset: 0` を書くか、`view(block 0px)` のように端の値を渡す。                                                                     |
-| 根拠       | https://drafts.csswg.org/scroll-animations-1/#view-timeline-inset 、https://github.com/masseater/plover/pull/187                                |
+| 根拠       | <https://drafts.csswg.org/scroll-animations-1/#view-timeline-inset> 、<https://github.com/masseater/plover/pull/187>                            |
 
 ## カスタムプロパティに単位のない `0` を入れて `calc()` で足すと、その宣言が丸ごと無効になる
 
@@ -48,4 +48,4 @@ description: CSS の `animation` をビルドで縮めるとき、スクロー�
 | 起きたこと | `--x: 0` を位置の計算 `calc(-50% + var(--x))` に渡した要素だけ、ほかの移動も含めて動かなかった。エラーは出ない。           |
 | 原因       | `calc()` の中の `0` は数で、長さではない。数と長さは足せないので、値を計算する時点で宣言が無効になり、位置は初期値に戻る。 |
 | 避け方     | 長さとして使うカスタムプロパティには `0px` と書く。                                                                        |
-| 根拠       | https://drafts.csswg.org/css-values-4/#calc-type-checking                                                                  |
+| 根拠       | <https://drafts.csswg.org/css-values-4/#calc-type-checking>                                                                |
