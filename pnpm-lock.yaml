@@ -1379,6 +1379,9 @@ importers:
       parse5:
         specifier: 8.1.1
         version: 8.1.1
+      textlint-rule-ux-writing-dead-cliche:
+        specifier: 0.23.3
+        version: 0.23.3
 
   plugins/mstyle-principles:
     dependencies:
@@ -8688,6 +8691,11 @@ packages:
 
   textlint-rule-sentence-length@5.2.1:
     resolution: {integrity: sha512-z4HylabPy+e1I5DcuzDmcT65hvyytTlsD+uM49JkCBTSJBWqzQQ3kCGk4b1cF+kANS2HifWNnpTG/jfSOeavIw==}
+
+  textlint-rule-ux-writing-dead-cliche@0.23.3:
+    resolution: {integrity: sha512-jiNSONMPvZLhfctsR+xXYttbQ3tqblt4FqMDlz5TqpuUg4EQQOQx8IJH2RrU3+vTo3Ag43sB/n4TDf4fBd8qCA==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   textlint-tester@13.4.1:
     resolution: {integrity: sha512-Ubm9kUZ/NyY0Ggo1RkW2o5QSx6EJ/ogMT1kD5b5pk4cdFTWpUSs8StDMROgcz29wPhvS6sY/35qYALzqyZh8ew==}
@@ -16202,6 +16210,10 @@ snapshots:
       sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
       textlint-util-to-string: 3.3.6
+
+  textlint-rule-ux-writing-dead-cliche@0.23.3:
+    dependencies:
+      js-yaml: 4.3.3
 
   textlint-tester@13.4.1(supports-color@10.2.2):
     dependencies:
