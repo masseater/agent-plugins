@@ -1,6 +1,6 @@
 ---
 name: lessons-playwright
-description: Playwright でページの切り替えの動き（view transition）を確かめるとき、リクエストを止めたり差し替えたりしながらサイトを点検するとき、ページを離れるときに送る計測やビーコンが届くかを確かめるとき、ヘッドレスの Chromium で WebGL の画面を撮るとき、ページから大量のデータを受け取るとき、ブラウザ拡張機能を読み込んでテストするときに読む。
+description: Playwright でページの切り替えの動き（view transition）を確かめるとき、リクエストを止めたり差し替えたりしながらサイトを点検するとき、ページを離れるときに送る計測やビーコンが届くかを確かめるとき、ヘッドレスの Chromium で WebGL の画面を撮るとき、ページから大量のデータを受け取るとき、ブラウザ拡張機能を読み込んでテストするとき、`page.evaluate()` に文字列を渡すときに読む。
 ---
 
 # lessons-playwright
@@ -49,3 +49,12 @@ description: Playwright でページの切り替えの動き（view transition�
 | 原因       | 正規版の Chrome は 137 でこの引数を外した。Chromium と Chrome for Testing には残っている。クラウドセッションの `google-chrome` は Chrome for Testing を呼ぶだけなので、手元で動いても正規版で動く証拠にならない。                                                                                                                                                                    |
 | 避け方     | `launchPersistentContext` に `args: ["--enable-unsafe-extension-debugging"]` と `ignoreDefaultArgs: ["--disable-extensions"]` を渡し、`context.browser().newBrowserCDPSession()` から `Extensions.loadUnpacked` に `{ path }` を送る。返る `id` で `chrome-extension://<id>/` を開ける。`ignoreDefaultArgs` を忘れると、`id` は返るのにページが `ERR_BLOCKED_BY_CLIENT` で開かない。 |
 | 根拠       | <https://groups.google.com/a/chromium.org/g/chromium-extensions/c/1-g8EFx2BBY> 、<https://playwright.dev/docs/chrome-extensions> 。避け方と `ignoreDefaultArgs` の有無の差は Chrome for Testing 159 で確かめた。実装は <https://github.com/masseater/nicovault/blob/831879907048a7f2fd69eb65978aa99416596ea8/apps/nicovault-extension/src/e2e/extension.fixture.ts>                  |
+
+## `page.evaluate()` に関数を文字列で渡すと、呼ばれずに `undefined` が返る
+
+| 項目       | 内容                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | 型の都合でブラウザ側の処理を文字列にして `page.evaluate("() => …")` と渡すと、処理が動かず、例外も出ずに `undefined` が返った。                                            |
+| 原因       | Node.js 版の `page.evaluate()` は、渡した値が関数のときだけ呼ぶ。文字列は式として評価するだけなので、式の値である関数は呼ばれず、送り返せない値として `undefined` になる。 |
+| 避け方     | 文字列で渡すなら、値になる式（`({ … })`）か、その場で呼ぶ形（`(() => …)()`）にする。                                                                                       |
+| 根拠       | Chromium 159 で `"() => 1"` は `undefined`、`"(() => 1)()"` と `"1"` は `1` を返した。                                                                                     |

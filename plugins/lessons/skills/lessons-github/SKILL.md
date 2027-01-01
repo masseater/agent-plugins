@@ -44,9 +44,9 @@ description: GitHub の PR をマージするとき、gh api で PR を操作す
 
 ## main の verify が 1 つの手順で進まないと、後の push の verify も npm への公開もすべて待つ
 
-| 項目       | 内容                                                                                                                                                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 起きたこと | `playwright-core install --with-deps` の apt の取得が 47 分かかり、その間に入った 8 件の変更の verify が 1 件も始まらず、公開も出なかった。                                                                           |
-| 原因       | verify は push ごとに同じ concurrency の組に入り、前の実行が終わるまで待つ。GitHub の実行機のうち Azure にあるものは `azure.archive.ubuntu.com` を使い、遅い日は 300 kB/s ほどしか出なかった。                        |
-| 避け方     | `gh api -X POST repos/{owner}/{repo}/actions/workflows/verify.yml/dispatches -f ref=main` で走らせる。組が別なので待たされず、最新の main を確かめて公開まで進む。外から取得する手順には `timeout-minutes` を付ける。 |
-| 根拠       | <https://github.com/masseater/plover/actions/runs/52564476670> 、<https://github.com/masseater/plover/pull/192>                                                                                                       |
+| 項目       | 内容                                                                                                                                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | `playwright-core install --with-deps` の apt の取得が 47 分かかり、その間に入った 8 件の変更の verify が 1 件も始まらず、公開も出なかった。                                                                                                          |
+| 原因       | verify は push ごとに同じ concurrency の組に入り、前の実行が終わるまで待つ。GitHub の実行機のうち Azure にあるものは `azure.archive.ubuntu.com` を使い、遅い日は 300 kB/s ほどしか出なかった。                                                       |
+| 避け方     | `gh api -X POST repos/{owner}/{repo}/actions/workflows/verify.yml/dispatches -f ref=main` で走らせる。組が別なので待たされず、最新の main を確かめて公開まで進む。外から取得する手順には `timeout-minutes` を付ける。                                |
+| 根拠       | <https://github.com/masseater/plover/actions/runs/52564476670> 、<https://github.com/masseater/plover/pull/192> 、<https://github.com/masseater/plover/actions/runs/53174494416> （15 分で打ち切られた再発。次の実行では同じ手順が 19 秒で終わった） |
