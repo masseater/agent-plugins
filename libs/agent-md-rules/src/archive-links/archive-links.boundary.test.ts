@@ -159,13 +159,13 @@ const keepsAccountPages = Effect.fn(function* keepsAccountPages() {
   const { fs, root, list } = yield* repositoryOf({
     [FIRST]: `<${ACCOUNT_PAGE}>\n\n<${SHARED_PAGE}>\n`,
   });
-  const asked = yield* archiveRepository(() => Effect.succeedSome(TIMESTAMP), root);
+  const asked = yield* archiveRepository(() => Effect.succeedSome(TIMESTAMP), root).pipe(
+    Effect.map(Arr.map(({ url }) => url)),
+  );
   const written = yield* fs.readFileString(list);
 
-  expect({
-    asked: Arr.map(asked, ({ url }) => url),
-    isListed: written.includes(ACCOUNT_PAGE),
-  }).toStrictEqual({ asked: [SHARED_PAGE], isListed: false });
+  expect(asked).toStrictEqual([SHARED_PAGE]);
+  expect(written).not.toContain(ACCOUNT_PAGE);
 }, Effect.scoped);
 
 layer(Layer.merge(nodeServices, FetchHttpClient.layer))("archiveRepository", (it) => {
