@@ -32,7 +32,7 @@ test("the backend sends to OpenRouter with Span-01 Lite and data collection deni
       session_id: "s1",
     },
     headers: {
-      "HTTP-Referer": "https://github.com/masseater/cc-jev-teacher",
+      "HTTP-Referer": "https://github.com/masseater/agent-plugins",
       "X-OpenRouter-Title": "cc-jev-teacher",
     },
     textState: true,
@@ -76,7 +76,7 @@ test("Respan models get the state as Markdown sections with the request's origin
   ]).toEqual([
     "https://openrouter.ai/api/v1/systemone",
     "Bearer or",
-    "https://github.com/masseater/cc-jev-teacher",
+    "https://github.com/masseater/agent-plugins",
     {
       provider: { data_collection: "deny" },
       user: "cloud:app:script-edit",

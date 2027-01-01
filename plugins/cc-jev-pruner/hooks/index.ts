@@ -47,7 +47,7 @@ export interface SystemOneRequest {
 
 /** @hime5 cc-jev-pruner.hooks-index.attribution-headers */
 const ATTRIBUTION_HEADERS = {
-  "HTTP-Referer": "https://github.com/masseater/cc-jev-teacher",
+  "HTTP-Referer": "https://github.com/masseater/agent-plugins",
   "X-OpenRouter-Title": "cc-jev-teacher",
 };
 /** @hime5 cc-jev-pruner.hooks-index.default-openrouter-model */

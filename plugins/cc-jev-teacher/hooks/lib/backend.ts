@@ -2,7 +2,7 @@ import { Array as Arr, Config, Effect, Option, Record as Rec, String as Str, pip
 
 /** @hime5 cc-jev-teacher.hooks-lib-backend.attribution-headers */
 const ATTRIBUTION_HEADERS = {
-  "HTTP-Referer": "https://github.com/masseater/cc-jev-teacher",
+  "HTTP-Referer": "https://github.com/masseater/agent-plugins",
   "X-OpenRouter-Title": "cc-jev-teacher",
 };
 
