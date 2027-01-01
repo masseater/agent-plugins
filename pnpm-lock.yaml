@@ -207,6 +207,9 @@ catalogs:
     '@csstools/css-tokenizer':
       specifier: 4.0.3
       version: 4.0.3
+    '@distilled.cloud/cloudflare':
+      specifier: 1.0.0-rc.23
+      version: 1.0.0-rc.23
     '@effect/platform-node':
       specifier: 4.2.3
       version: 4.2.3
@@ -381,9 +384,6 @@ catalogs:
     micromark-extension-gfm-footnote:
       specifier: 2.1.0
       version: 2.1.0
-    miniflare:
-      specifier: 5.20261217.1
-      version: 5.20261217.1
     oxc-parser:
       specifier: 0.164.0
       version: 0.164.0
@@ -826,6 +826,9 @@ importers:
       '@r_masseater/tarnivel':
         specifier: 'catalog:'
         version: 0.1.1(@effect/sql-d1@4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261223.1)(@effect/sql-d1@4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(@effect/sql-sqlite-node@4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(@opentelemetry/api@1.10.0)(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(zod@4.6.7))(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))
+      '@r_masseater/worker-runtime':
+        specifier: workspace:*
+        version: link:../worker-runtime
       '@r_masseater/workers-otel':
         specifier: 'catalog:'
         version: 0.23.2(be1685985cc3b542561f0a21a6aa8ecc)
@@ -859,9 +862,6 @@ importers:
       micromark-extension-gfm:
         specifier: 'catalog:'
         version: 3.0.0
-      miniflare:
-        specifier: 'catalog:'
-        version: 5.20261217.1(@types/node@26.6.12)
       parse5:
         specifier: 'catalog:'
         version: 8.1.1
@@ -910,6 +910,9 @@ importers:
       '@r_masseater/tarnivel':
         specifier: 'catalog:'
         version: 0.1.1(@effect/sql-d1@4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261223.1)(@effect/sql-d1@4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(@effect/sql-sqlite-node@4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(@opentelemetry/api@1.10.0)(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(zod@4.6.7))(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))
+      '@r_masseater/worker-runtime':
+        specifier: workspace:*
+        version: link:../worker-runtime
       '@r_masseater/workers-otel':
         specifier: 'catalog:'
         version: 0.23.2(be1685985cc3b542561f0a21a6aa8ecc)
@@ -931,9 +934,6 @@ importers:
       jose:
         specifier: 'catalog:'
         version: 6.3.1
-      miniflare:
-        specifier: 'catalog:'
-        version: 5.20261217.1(@types/node@26.6.12)
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -1022,6 +1022,34 @@ importers:
       string-width:
         specifier: 'catalog:'
         version: 9.0.0
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
+
+  libs/worker-runtime:
+    dependencies:
+      '@alchemy.run/cloudflare-runtime':
+        specifier: 'catalog:'
+        version: 2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)))(@effect/platform-node@4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(redis@6.3.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(rolldown@1.2.16)
+      '@cloudflare/workers-types':
+        specifier: 'catalog:'
+        version: 5.20261223.1
+      '@distilled.cloud/cloudflare':
+        specifier: 'catalog:'
+        version: 1.0.0-rc.23(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(redis@6.3.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/quinvaro':
+        specifier: 'catalog:'
+        version: 0.5.5(@r_masseater/glossary@0.2.3)(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(minimatch@11.0.31)
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1)
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
       vite-plus:
         specifier: 'catalog:'
         version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
