@@ -1,10 +1,16 @@
-import { launchedBrowser } from "@r_masseater/plover/harness";
-import type { servedWorker } from "@r_masseater/worker-runtime";
+import type { servedWorker } from "@r_masseater/kelvorin/worker";
 import { Effect, Option, Schedule, pipe } from "effect";
 import { HttpBody, HttpClientRequest } from "effect/http";
+import { chromium } from "playwright-core";
 import type { Page, Request as PageRequest, Route } from "playwright-core";
 
 import { ORIGIN, TOKEN } from "./planned.ts";
+
+/** @hime5 artifact-host.deploy.fixture.browsed.launched-browser */
+const launchedBrowser = Effect.acquireRelease(
+  Effect.promise(() => chromium.launch({ channel: "chrome" })),
+  (browser) => Effect.promise(() => browser.close()),
+);
 
 type ServedWorker = Effect.Success<ReturnType<typeof servedWorker>>;
 

@@ -1,6 +1,8 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { gitServer, servedWorker } from "@r_masseater/worker-runtime";
-import { Effect } from "effect";
+import { modulesIn, servedWorker } from "@r_masseater/kelvorin/worker";
+import { Effect, Path } from "effect";
+
+import { gitServer } from "#/git-server/index.ts";
 
 import { TOKEN, plan } from "./planned.ts";
 
@@ -9,11 +11,12 @@ const servedHost = Effect.gen(function* deployed() {
   const { ArtifactHost, ArtifactHostData, ArtifactHostViewerState } = yield* plan;
   const { binding } = yield* gitServer;
   const { main, compatibility, assets, env } = ArtifactHost;
+  const path = yield* Path.Path;
   return yield* servedWorker({
     name: "pages",
-    main,
+    modules: yield* modulesIn(path.dirname(main), path.basename(main)),
     compatibility,
-    assets: { ...assets, binding: "ASSETS" },
+    assets,
     databases: {
       DB: ArtifactHostData.migrations,
       PLOVER_STATE: ArtifactHostViewerState.migrations,

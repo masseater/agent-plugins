@@ -21,7 +21,7 @@ import { answerTo } from "./repository.ts";
 import type { Hosted } from "./repository.ts";
 import { answeredByGit } from "./smart-http.ts";
 
-/** @hime5 worker-runtime.git-server.server.repositories */
+/** @hime5 artifact-host.git-server.server.repositories */
 const Repositories = Schema.declare(
   (input: unknown): input is Artifacts =>
     Predicate.hasProperty(input, "create") && Predicate.hasProperty(input, "get"),
@@ -72,10 +72,10 @@ const repositoriesOn = Effect.fn(function* repositoriesOn(hosted: Hosted) {
   });
 });
 
-/** @hime5 worker-runtime.git-server.server.serving */
+/** @hime5 artifact-host.git-server.server.serving */
 const serving = Effect.gen(function* serve() {
   const fs = yield* FileSystem.FileSystem;
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: "worker-runtime-git-" });
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "artifact-host-git-" });
   const server = yield* HttpServer.HttpServer;
   const origin = HttpServer.formatAddress(server.address);
   const hosted: Hosted = { root, origin, grants: MutableHashMap.empty() };
@@ -84,7 +84,7 @@ const serving = Effect.gen(function* serve() {
 });
 
 /**
- * @hime5 worker-runtime.git-server.server.git-server
+ * @hime5 artifact-host.git-server.server.git-server
  * @stability experimental
  */
 export const gitServer = layerTest.pipe(

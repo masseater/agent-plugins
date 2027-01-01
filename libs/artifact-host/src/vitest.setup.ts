@@ -1,8 +1,8 @@
 import { makeD1, makeR2 } from "@r_masseater/kelvorin";
-import { gitServer } from "@r_masseater/worker-runtime";
 import { Array as Arr, Effect, Exit, Layer, Option, Scope, String as Str, pipe } from "effect";
 import { afterAll, beforeAll } from "vite-plus/test";
 
+import { gitServer } from "#/git-server/index.ts";
 import { Host, Screener, hostLayer } from "#/host/index.server.ts";
 import type { HostSettings, HostShape } from "#/host/index.server.ts";
 import { databaseOf } from "#/store/index.server.ts";

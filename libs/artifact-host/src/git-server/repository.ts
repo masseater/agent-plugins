@@ -16,14 +16,14 @@ import type { ChildProcessSpawner } from "effect/process";
 import type { Call, Grant } from "./call.ts";
 import { gitOutput } from "./git-command.ts";
 
-/** @hime5 worker-runtime.git-server.repository.hosted */
+/** @hime5 artifact-host.git-server.repository.hosted */
 export type Hosted = Readonly<{
   root: string;
   origin: string;
   grants: MutableHashMap.MutableHashMap<string, Grant>;
 }>;
 
-/** @hime5 worker-runtime.git-server.repository.answer */
+/** @hime5 artifact-host.git-server.repository.answer */
 type Answer = Effect.Effect<
   unknown,
   PlatformError.PlatformError,
@@ -35,15 +35,15 @@ const textOf = (bytes: Uint8Array): string => pipe(new TextDecoder().decode(byte
 const linesIn = (bytes: Uint8Array): readonly (readonly string[])[] =>
   pipe(textOf(bytes), Str.split("\n"), Arr.filter(Str.isNonEmpty), Arr.map(Str.split("\t")));
 
-/** @hime5 worker-runtime.git-server.repository.ref */
+/** @hime5 artifact-host.git-server.repository.ref */
 type Ref = Readonly<{ name: string; hash: string }>;
 
 const refIn = ([hash = "", name = ""]: readonly string[]): Ref => ({ name, hash });
 
-/** @hime5 worker-runtime.git-server.repository.entry */
+/** @hime5 artifact-host.git-server.repository.entry */
 type Entry = Ref & Readonly<{ mode: string; type: string }>;
 
-/** @hime5 worker-runtime.git-server.repository.entry-types */
+/** @hime5 artifact-host.git-server.repository.entry-types */
 const ENTRY_TYPES: Readonly<Record<string, string>> = {
   "40000": "tree",
   "100644": "blob",
@@ -67,7 +67,7 @@ const nullable = <Value>(found: Option.Option<Value>): Value | null => Option.ge
 
 type Lookup = Extract<typeof Call.Type, Readonly<{ method: "readTree" }>>["args"][number];
 
-/** @hime5 worker-runtime.git-server.repository.read */
+/** @hime5 artifact-host.git-server.repository.read */
 type Read = (...args: readonly string[]) => ReturnType<typeof gitOutput>;
 
 const treeFrom = (read: Read, lookup: Lookup): Answer => {
