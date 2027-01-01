@@ -22,7 +22,7 @@ routine の作成と API トークンの発行は claude.ai の画面でしか�
 
 routine は Claude のアカウントごとに 1 つずつ登録し、すべて同時に使う。broker は通知 1 件につき、残り容量がいちばん多いアカウントを 1 つだけ起こす。残り容量は、5 時間枠と週の枠のうち使用率が高いほうで比べる。
 
-残り容量は masseater.dev の `claude-usage` ワークフローが測る。アカウントごとの長期トークンで Claude Code を Haiku で 1 回動かし、応答に付く使用率だけを broker へ送る。長期トークンはアカウントごとの GitHub の Environment にだけ置き、broker には渡さない。使用率は公開のログに出さない。
+残り容量は masseater.dev の `claude-usage` タスクが測る。broker が既存の `task` ワークフローで動かし、アカウントごとの長期トークンで Claude Code を Haiku で 1 回動かして、応答に付く使用率だけを broker へ返す。長期トークンは broker が暗号化して持つ。使用率は公開のログに出さない。
 
 | 起きたこと                                 | broker の動作                                                                           |
 | ------------------------------------------ | --------------------------------------------------------------------------------------- |
@@ -56,12 +56,13 @@ routine は Claude のアカウントごとに 1 つずつ登録し、すべて�
 
 ## 初回の設定
 
-Claude のアカウントごとに、持ち主が行う。トークンはどちらもチャットに貼らず、画面へ直接入れる。
+Claude のアカウントごとに行う。1 と 2、トークンの発行は持ち主が、登録は Claude が行う。
 
 1. そのアカウントの claude.ai で、ポータルのコネクタに holon が接続済みであることを確かめる。
 2. 依頼の受付を置くプロジェクトの routine を新規作成し、トリガーに **API** を選ぶ。プロンプトは上の受付スレッドの動作だけを書く（[`write-scheduled-task-prompt`](write-scheduled-task-prompt.md) の 5 行形式に従い、依頼を解釈させない）。
-3. [ポータルの認証情報ページ](https://portal.masseater.dev/credentials)の「Claude の依頼受付」に、アカウントを見分ける短い名前（英小文字、数字、`-`）、`trig_` で始まるトリガー ID、`sk-ant-oat01-` で始まるトリガーのトークンを入れて登録する。同じ名前で登録し直すと、そのアカウントの routine だけが入れ替わる。
-4. そのアカウントで `claude setup-token` を実行する。出た長期トークンを、masseater.dev の [GitHub の Environments](https://github.com/masseater/masseater.dev/settings/environments) に作った `claude-usage-<アカウントの名前>` の secret へ、`CLAUDE_USAGE_TOKEN` という名前で保存する。長期トークンは 1 年で切れる。
+3. そのアカウントで `claude setup-token` を実行し、長期トークンを出す。1 年で切れる。
+4. 持ち主は、アカウントを見分ける短い名前（英小文字、数字、`-`）、`trig_` で始まるトリガー ID、トリガーのトークン、長期トークンをチャットに貼る。トークンは途中で改行せず、前後をバッククォートで囲む。囲まないと、会話の保存先で伏せられずに残ることがある。
+5. Claude は `register_claude_routine` にトリガー ID とトリガーのトークンを、`register_claude_usage_token` に長期トークンを、同じ `account` で渡す。トークンを返信、コミット、メモリ、ログに書き写さない。同じ名前で登録し直すと、そのアカウントの分だけが入れ替わる。
 
 登録の後、Claude が `send_request` で 1 件を送り、1 つのアカウントの受付スレッドだけに届くことを確かめる。
 
