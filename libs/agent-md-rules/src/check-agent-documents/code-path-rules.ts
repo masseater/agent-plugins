@@ -30,6 +30,7 @@ const looksLikePath = (text: string): boolean =>
   !Str.startsWith(SEPARATOR)(text) &&
   !Str.startsWith(EXPORT_PREFIX)(text);
 
+/** @hime5 agent-md-rules.code-path-rules.bases */
 type Bases = (context: RuleContext) => readonly string[];
 
 const ownBase: Bases = ({ filename }) => [parent(filename)];

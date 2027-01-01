@@ -3,7 +3,7 @@ import { $a as exists, $i as isArray, Ai as toMillis, Bi as every$1, Ca as zip, 
 import { C as get$1, D as values, S as filter$2, a as argumentKind, b as isLessThan, d as Stdio, i as String$2, n as provide$1, o as isParam, s as variadic$1, t as make, w as keys, y as isGreaterThan } from "./Command.js";
 import { $ as decodeUnknownEffect, A as ArraySchema, B as Literals, Dt as currentTimeMillis, H as NullOr, I as Finite, K as Struct, L as Int, Q as decodeEffect, R as Json, St as startsWith, Tt as trim, U as Record, V as NonEmptyString, W as String$3, X as Union, Z as Unknown, _t as padStart, a as SqlClient, bt as slice, dt as codePointAt, et as decodeUnknownOption, ft as endsWith, gt as isNonEmpty, ht as isEmpty, j as Boolean, mt as indexOf, nt as fromJsonString, ot as optionalKey, pt as includes, q as TaggedError, r as toSchemaStore, rt as is, t as KeyValueStore, tt as encodeEffect, vt as replace, xt as split, yt as replaceAll, z as Literal } from "./KeyValueStore.js";
 import { S as run, h as make$1, i as decodeText, y as mkString } from "./NodeFileSystem.js";
-import { n as localStore, o as baseName } from "./local-state-dda0a95d.js";
+import { n as localStore } from "./local-state-dda0a95d.js";
 enableCompileCache();
 const { launch } = await import("./run-main-c723e8d2.js");
 setSourceMapsSupport(true, { nodeModules: true });
@@ -8042,6 +8042,8 @@ var Parser = class {
 		};
 	}
 };
+const segments = (path) => split(path, "/");
+const baseName = (path) => pipe(segments(path), filter$1(isNonEmpty), last, getOrElse(() => ""));
 const FIRST_CHARACTER = 0;
 const INDEX_START = "[";
 const APPEND_SIGN = "+";
