@@ -3,6 +3,7 @@ import { expect, layer, vi } from "@effect/vitest";
 import { toJson } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
+import { openBranch, saveBranch } from "./lib/branch.ts";
 import { continueThread, joinProject, markArchived, nowIso, openRepository } from "./lib/index.ts";
 import { called, chatWakeOf, heard, remembered, wakeOf } from "./test-lines.ts";
 import {
@@ -117,6 +118,16 @@ const joinedProjects = Effect.gen(function* joinedProjects() {
   return { ...world, first, second, report };
 });
 
+const lose = Effect.fn(
+  function* lose(place: Place) {
+    const directory = yield* openRepository("owner/store");
+    const draft = yield* openBranch(directory, FIRST);
+    yield* draft.set("state.json", toJson({ name: "曲作り", projects: [place.project] }));
+    yield* saveBranch(draft, { project: FIRST, files: draft.changed(), message: "失う" });
+  },
+  (effect, place) => inside(place)(effect),
+);
+
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.clashed-file */
 const clashedFile = Effect.gen(function* clashedFile() {
   const world = yield* joinedProjects;
@@ -229,6 +240,30 @@ layer(nodeServices, { excludeTestServices: true })("projects that share a record
     TIMEOUT,
   );
 });
+
+layer(nodeServices, { excludeTestServices: true })(
+  "a record that lost one of its projects",
+  (test) => {
+    test.effect(
+      "gets it back, and never overwrites what it does not have",
+      () =>
+        Effect.gen(function* recovers() {
+          const { first, second, stored } = yield* joinedProjects;
+          yield* lose(second);
+          yield* worked(second, "cmsg_b");
+          const state = yield* stored(BRANCH, "state.json");
+          const list = yield* stored("main", "projects.json");
+          yield* asked(first);
+          const others = yield* read(first, `${OWN}/others/README.md`);
+
+          expect(Option.getOrThrow(state)).toContain(FIRST);
+          expect(archivedIn(list)).toStrictEqual({ [FIRST]: false, [SECOND]: false });
+          expect(Option.getOrThrow(others)).toContain("cmsg_b");
+        }),
+      TIMEOUT,
+    );
+  },
+);
 
 layer(nodeServices, { excludeTestServices: true })("a file that both places changed", (test) => {
   test.effect(

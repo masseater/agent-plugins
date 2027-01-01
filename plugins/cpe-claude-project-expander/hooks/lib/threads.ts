@@ -7,6 +7,7 @@ import {
   Predicate,
   Record as Rec,
   Schema,
+  String as Str,
   pipe,
 } from "effect";
 
@@ -73,6 +74,20 @@ export const writeThreads = Effect.fn(function* writeThreads(draft: Draft, threa
   yield* draft.set(FILE, pretty(threads));
 });
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.project-id */
+const PROJECT_ID = "01JesTUctbJfGUiUdfwsg2pk".length;
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.prefix */
+const PREFIX = "cmsg_";
+
+const projectOf = (thread: string, unknown: string): string => {
+  const start = PREFIX.length;
+  const id = pipe(thread, Str.slice(start, start + PROJECT_ID));
+  return Bool.match(Str.startsWith(PREFIX)(thread) && id.length === PROJECT_ID, {
+    onTrue: () => `chan_${id}`,
+    onFalse: () => unknown,
+  });
+};
+
 /** @internal */
 export const ownThreads = Effect.fn(function* ownThreads(draft: Draft, project: string) {
   const threads = yield* readThreads(draft);
@@ -80,7 +95,7 @@ export const ownThreads = Effect.fn(function* ownThreads(draft: Draft, project: 
     draft,
     pipe(
       threads,
-      Rec.map((thread) => ({ project, ...thread })),
+      Rec.map((thread, id) => ({ project: projectOf(id, project), ...thread })),
     ),
   );
 });

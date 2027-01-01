@@ -1,5 +1,5 @@
 import { D as tap, S as run$1, h as make, i as decodeText$1, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
-import { $s as identity, $t as void_, Co as some, Da as takeWhile, Do as String$2, Ds as isUndefined, Ea as takeRight, Eo as Number$1, Es as isTagged$1, Fa as getSuccess, Fs as pipeArguments, Gi as difference, Ha as succeed, Hi as contains, It as succeed$1, K as gen, L as fn, La as isResult, Ls as equals, Lt as succeedNone, M as filterOrFail, Mt as scoped, N as findFirst$1, Na as fail, No as mapInput, Oa as unfold, Oo as flip, P as flatMap$2, Po as max, Qs as flow, R as fnUntraced, Ra as isSuccess, Sa as some$1, So as orElse$2, Ta as tailNonEmpty, To as zipWith, Ts as isString, Tt as retry, Ua as try_, Ui as dedupe, Ut as timeout, Vi as chunksOf, W as fromOption, Wi as dedupeWith, Xi as filter$1, Yi as ensure, Zi as findFirst, Zs as dual, _o as liftPredicate, _s as isNotUndefined, aa as head, ao as contains$1, as as formatJson, b as catchTag, ba as reduce, bo as match$1, c as andThen, cn as exponential, co as firstSomeOf, d as asSome, da as isReadonlyArrayNonEmpty, ds as hasProperty, ea as flatMap$1, en as when, fa as join, fn as jittered, fo as fromUndefinedOr, fs as isBoolean, go as isSome, gt as orElseSucceed, ha as map$1, ho as isNone, ht as orDie, ia as groupBy, io as as, k as fail$1, ka as zip, ki as fromInputUnsafe, ks as not, lo as flatMap, mt as option, na as fromIterable, nc as pipe, oo as exists, pa as last, po as getOrElse, q as ignore, qi as dropRight, ra as getSomes, ro as all, s as all$1, sa as isArray, so as filter, ta as flatten, tt as map$2, ua as isReadonlyArrayEmpty, uo as flatMapNullishOr, v as catchIf, vt as provide, wa as sortBy, wo as toArray, ws as isReadonlyObject, xo as none, xs as isObject, yo as map, z as forEach, zt as sync } from "./PlatformError.js";
+import { $s as identity, $t as void_, Bi as append, Co as some, Da as takeWhile, Do as String$2, Ds as isUndefined, Ea as takeRight, Eo as Number$1, Es as isTagged$1, Fa as getSuccess, Fs as pipeArguments, Gi as difference, Ha as succeed, Hi as contains, It as succeed$1, K as gen, L as fn, La as isResult, Ls as equals, Lt as succeedNone, M as filterOrFail, Mt as scoped, N as findFirst$1, Na as fail, No as mapInput, Oa as unfold, Oo as flip, P as flatMap$2, Po as max, Qs as flow, R as fnUntraced, Ra as isSuccess, Sa as some$1, So as orElse$2, Ta as tailNonEmpty, To as zipWith, Ts as isString, Tt as retry, Ua as try_, Ui as dedupe, Ut as timeout, Vi as chunksOf, W as fromOption, Wi as dedupeWith, Xi as filter$1, Yi as ensure, Zi as findFirst, Zs as dual, _o as liftPredicate, _s as isNotUndefined, aa as head, ao as contains$1, as as formatJson, b as catchTag, ba as reduce, bo as match$1, c as andThen, cn as exponential, co as firstSomeOf, d as asSome, da as isReadonlyArrayNonEmpty, ds as hasProperty, ea as flatMap$1, en as when, fa as join, fn as jittered, fo as fromUndefinedOr, fs as isBoolean, go as isSome, gt as orElseSucceed, ha as map$1, ho as isNone, ht as orDie, ia as groupBy, io as as, k as fail$1, ka as zip, ki as fromInputUnsafe, ks as not, lo as flatMap, mt as option, na as fromIterable, nc as pipe, oo as exists, pa as last, po as getOrElse, q as ignore, qi as dropRight, ra as getSomes, ro as all, s as all$1, sa as isArray, so as filter, ta as flatten, tt as map$2, ua as isReadonlyArrayEmpty, uo as flatMapNullishOr, v as catchIf, vt as provide, wa as sortBy, wo as toArray, ws as isReadonlyObject, xo as none, xs as isObject, yo as map, z as forEach, zt as sync } from "./PlatformError.js";
 import { $ as decodeUnknownOption, A as Boolean, B as NullOr, Bt as map$3, Ct as startsWith, Dt as trim, E as withDefault, Et as toUpperCase, F as Finite, Ft as get, G as TaggedError, H as String$3, Ht as size, I as Int, It as has$1, K as TaggedStruct, L as Literal, Lt as isEmptyReadonlyRecord, Nt as filter$2, Ot as trimEnd, Pt as fromEntries, Q as decodeUnknownEffect, R as Literals, Rt as keys, St as split, Ut as toEntries, V as Record, Vt as remove, W as Struct, Wt as values, X as Unknown, Y as Union, Z as decodeEffect, _t as padStart, bt as replaceAll, dt as endsWith, et as encodeEffect, ft as includes, gt as lastIndexOf, ht as isNonEmpty, i as SqlClient, k as ArraySchema, kt as trimStart, lt as get$1, mt as isEmpty, nt as fromJsonString, ot as optionalKey, pt as indexOf$1, rt as is, t as KeyValueStore, vt as repeat, xt as slice, y as String$4, yt as replace, z as NonEmptyString } from "./KeyValueStore.js";
 import { A as make$3, F as increment, M as now, N as subtract, _ as variadic$1, f as make$1, g as isParam, h as argumentKind, j as makeUnsafe, k as formatIso, m as String$5, r as make$2, s as ChildProcessSpawner, x as Stdio } from "./ChildProcess.js";
 import { c as markdownTable, d as textOf$1, f as toJson, l as sha256Of, n as localStore, o as attributeOf, s as isElement, u as stringsIn } from "./local-state-dda0a95d.js";
@@ -9005,13 +9005,20 @@ const readCatalog = fn(function* readCatalog(tree) {
 	return pipe(text, flatMap((found) => decodeCatalog(found)), getOrElse(() => ({})));
 });
 const dayOf = slice(0, DATE);
+const statusOf = ({ archived, at }) => {
+	if (at === "") return "\u672A\u78BA\u8A8D";
+	return match(archived, {
+		onTrue: () => "\u30A2\u30FC\u30AB\u30A4\u30D6\u6E08\u307F",
+		onFalse: () => "\u7D9A\u3044\u3066\u3044\u308B"
+	});
+};
 const pageOf = (catalog, repository) => {
 	const rows = pipe(toEntries(catalog), sortBy(mapInput(String$2, ([, { name }]) => name)), flatMap$1(([project, { name, members }]) => pipe(toEntries(members), map$1(([id, { archived, at }]) => ({
 		\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8: `[${name}](https://github.com/${repository}/tree/${branchOf(project)})`,
 		ID: id,
-		\u72B6\u614B: match(archived, {
-			onTrue: () => "\u30A2\u30FC\u30AB\u30A4\u30D6\u6E08\u307F",
-			onFalse: () => "\u7D9A\u3044\u3066\u3044\u308B"
+		\u72B6\u614B: statusOf({
+			archived,
+			at
 		}),
 		"\u78BA\u304B\u3081\u305F\u65E5\u6642\uFF08UTC\uFF09": minute(at)
 	})))));
@@ -9040,7 +9047,7 @@ const withMembers = (catalog, change) => pipe(catalog, map$3(({ name, members })
 	members: pipe(members, map$3(change))
 })));
 const withListing = (account) => (catalog, listing) => withMembers(catalog, memberAfter(listing, account));
-const withSelf = (catalog, { project, self }, { name, now, account }) => {
+const withSelf = (catalog, { project, self }, { state, now, account }) => {
 	const { members = {} } = catalog[project] ?? {};
 	const before = get(members, self);
 	const me = {
@@ -9051,14 +9058,20 @@ const withSelf = (catalog, { project, self }, { name, now, account }) => {
 			onSome: (known) => known.at
 		}))
 	};
+	const all = {
+		...pipe(state.projects, map$1((id) => [id, {
+			account: "",
+			archived: false,
+			at: ""
+		}]), fromEntries),
+		...members,
+		[self]: me
+	};
 	return {
 		...catalog,
 		[project]: {
-			name,
-			members: {
-				...members,
-				[self]: me
-			}
+			name: state.name,
+			members: all
 		}
 	};
 };
@@ -9082,7 +9095,7 @@ const updateCatalog = fn(function* updateCatalog(directory, home, { state, turne
 	const before = yield* readCatalog(tree);
 	const listed = reduce(listingsIn(turned), before, withListing(account));
 	const catalog = withSelf(listed, home, {
-		name: state.name,
+		state,
 		now,
 		account
 	});
@@ -9287,10 +9300,19 @@ const readThreads = fn(function* readThreads(draft) {
 const writeThreads = fn(function* writeThreads(draft, threads) {
 	yield* draft.set(FILE$5, pretty(threads));
 });
+const PROJECT_ID = 24;
+const PREFIX = "cmsg_";
+const projectOf = (thread, unknown) => {
+	const id = pipe(thread, slice(5, 29));
+	return match(startsWith(PREFIX)(thread) && id.length === PROJECT_ID, {
+		onTrue: () => `chan_${id}`,
+		onFalse: () => unknown
+	});
+};
 const ownThreads = fn(function* ownThreads(draft, project) {
 	const threads = yield* readThreads(draft);
-	yield* writeThreads(draft, pipe(threads, map$3((thread) => ({
-		project,
+	yield* writeThreads(draft, pipe(threads, map$3((thread, id) => ({
+		project: projectOf(id, project),
 		...thread
 	}))));
 });
@@ -9542,7 +9564,7 @@ const StateSchema = Struct({
 	name: String$3
 });
 const decodeState = decodeUnknownOption(fromJsonString(StateSchema));
-const sharedWith = (self) => ({ projects }) => pipe(projects, some$1((project) => project !== self));
+const isShared$1 = (state, { project, self }) => pipe(toArray(state), flatMap$1(({ projects }) => projects), append(project), some$1((member) => member !== self));
 const readState = fn(function* readState(draft) {
 	const text = yield* draft.read(FILE$2);
 	return pipe(text, flatMap((found) => decodeState(found)));
@@ -9591,7 +9613,7 @@ const layOutIncoming = fn(function* layOutIncoming(pages, conflicts) {
 const layOut = fn(function* layOut(draft, home, arriving) {
 	yield* layOutIncoming(arriving.pages, arriving.conflicts);
 	const state = yield* readState(draft);
-	if (exists(state, sharedWith(home.self))) {
+	if (isShared$1(state, home)) {
 		const threads = yield* readThreads(draft);
 		yield* layOutOthers(draft.tree, home, threads);
 	}
@@ -9925,7 +9947,8 @@ const firstInstructions = fn(function* firstInstructions(draft, project) {
 	const settings = yield* draft.read(FIRST_SETTINGS);
 	const instructions = pipe(settings, flatMap((text) => instructionsIn(text)));
 	if (isNone(instructions)) return [];
-	yield* draft.set(INSTRUCTIONS, instructions.value);
+	const shared = yield* draft.read(INSTRUCTIONS);
+	if (isNone(shared)) yield* draft.set(INSTRUCTIONS, instructions.value);
 	yield* draft.set(textFile(project, INSTRUCTIONS), instructions.value);
 	const agreed = yield* markOf(instructions);
 	return [[INSTRUCTIONS, {
@@ -10086,7 +10109,11 @@ const enroll = fn(function* enroll(draft, { project, self }, name) {
 	}));
 	const state = {
 		name: getOrElse(name, () => before.name),
-		projects: dedupe([...before.projects, self])
+		projects: dedupe([
+			project,
+			...before.projects,
+			self
+		])
 	};
 	yield* writeState(draft, state);
 	return state;
@@ -10271,8 +10298,8 @@ const settlePlans = fn(function* settlePlans(before, plans, ignored) {
 	yield* writeManifest(manifest);
 	return manifest;
 });
-const pullFiles = fn(function* pullFiles(draft, { project, self }, ignored) {
-	const before = yield* readManifest(project);
+const pullFiles = fn(function* pullFiles(draft, home, ignored) {
+	const before = yield* readManifest(home.project);
 	const told = yield* readTold();
 	if (isNone(draft.tree.commit)) return {
 		manifest: before,
@@ -10280,7 +10307,7 @@ const pullFiles = fn(function* pullFiles(draft, { project, self }, ignored) {
 		told
 	};
 	const state = yield* readState(draft);
-	const sole = !exists(state, sharedWith(self));
+	const sole = !isShared$1(state, home);
 	const plans = yield* planned(draft.tree, before, {
 		told,
 		ignored,
