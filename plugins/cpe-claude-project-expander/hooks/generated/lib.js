@@ -1228,57 +1228,6 @@ const launchWords = (() => ({ words: String$1("word").pipe(variadic()) }))();
 const runHook = (hook, serviceName) => {
 	start(UNVERSIONED, { command: make$1(serviceName, launchWords, () => handleHook(hook)) });
 };
-const Prompt = TaggedStruct("Prompt", {
-	at: String$3,
-	text: String$3
-});
-const Text = TaggedStruct("Text", {
-	at: String$3,
-	text: String$3
-});
-const Tool = TaggedStruct("Tool", {
-	at: String$3,
-	name: String$3,
-	input: Record(String$3, Unknown),
-	result: Unknown,
-	failed: Boolean,
-	agent: optionalKey(String$3)
-});
-const Stopped = TaggedStruct("Stopped", {
-	at: String$3,
-	error: String$3,
-	message: String$3
-});
-const EventSchema = Union([
-	Prompt,
-	Text,
-	Tool,
-	Stopped
-]);
-const decodeEvent = decodeUnknownOption(fromJsonString(EventSchema));
-const isTool = (event) => isTagged$1(event, "Tool");
-const jsonLines = (values) => pipe(values, map$1((value) => `${toJson(value)}\n`), join(""));
-const fromLines = (text) => pipe(split("\n")(text), map$1((line) => decodeEvent(line)), getSomes);
-const isImage = (value) => "type" in value && value.type === "image" && "source" in value;
-const withoutImages = (value) => {
-	if (isArray(value)) return pipe(value, map$1((inner) => withoutImages(inner)));
-	if (!isReadonlyObject(value)) return value;
-	return match(isImage(value), {
-		onTrue: () => ({
-			type: "image",
-			omitted: toJson(value).length
-		}),
-		onFalse: () => pipe(value, map$3((inner) => withoutImages(inner)))
-	});
-};
-const decodeText = decodeUnknownOption(Struct({ text: String$3 }));
-const resultText = (result) => {
-	if (isString(result)) return result;
-	return pipe(ensure(result), map$1((block) => decodeText(block)), getSomes, map$1(({ text }) => text), join("\n"));
-};
-const jsonLinesIn = (text) => pipe(split("\n")(text), map$1(trim), filter$1(startsWith("{")));
-const jsonLineIn = (event) => jsonLinesIn(resultText(event.result));
-const inputText = (event, key) => liftPredicate(event.input[key], isString);
 const taggedError$3 = (() => TaggedError)();
 var CommandFailed = class extends (() => taggedError$3()("CommandFailed", {
 	command: String$3,
@@ -1439,6 +1388,308 @@ const openRepository = fn(function* openRepository(repository) {
 	]);
 	return directory;
 });
+const MISSING_BRANCH = "couldn't find remote ref";
+const REGULAR = "100644";
+const REMOVED = `0 ${repeat(40)("0")}`;
+const INDEX_FROM_FILE = "git -C \"$1\" update-index -z --index-info < \"$2\"";
+const branchOf = (project) => `project/${project}`;
+const fetchTree = fn(function* fetchTree(directory, branch) {
+	const ref = `refs/heads/${branch}`;
+	return {
+		directory,
+		commit: yield* git(directory, [
+			...[
+				"fetch",
+				"--quiet",
+				"--depth=1",
+				"--filter=blob:none",
+				"--no-tags"
+			],
+			"origin",
+			`+${ref}:${ref}`
+		]).pipe(andThen(git(directory, ["rev-parse", ref])), asSome, catchIf(({ message }) => includes(MISSING_BRANCH)(message), () => succeedNone))
+	};
+});
+const namesUnder = fn(function* namesUnder(tree, folder) {
+	if (isNone(tree.commit)) return [];
+	const listed = yield* git(tree.directory, [
+		"-c",
+		"core.quotepath=off",
+		"ls-tree",
+		"-r",
+		"--name-only",
+		tree.commit.value,
+		"--",
+		folder
+	]);
+	return pipe(split("\n")(listed), filter$1(isNonEmpty));
+});
+const readFile = fn(function* readFile(tree, file) {
+	const spawner = yield* ChildProcessSpawner;
+	const names = yield* namesUnder(tree, file);
+	if (isNone(tree.commit) || !contains(names, file)) return none();
+	const blob = `${tree.commit.value}:${file}`;
+	yield* git(tree.directory, [
+		"cat-file",
+		"-e",
+		blob
+	]);
+	const args = [
+		"-C",
+		tree.directory,
+		"cat-file",
+		"blob",
+		blob
+	];
+	const text = yield* spawner.string(make$2("git", args, {
+		extendEnv: true,
+		stdin: "ignore",
+		stderr: "ignore"
+	}));
+	return some(text);
+});
+const writeBytes = fn(function* writeBytes(file, bytes) {
+	const fs = yield* FileSystem;
+	if (isString(bytes)) return yield* fs.writeFileString(file, bytes);
+	return yield* fs.writeFile(file, bytes);
+});
+const entryOf$1 = fn(function* entryOf(directory, file, [name, content]) {
+	if (isNone(content)) return `${REMOVED}\t${name}`;
+	yield* writeBytes(file, content.value);
+	const hash = yield* git(directory, [
+		"hash-object",
+		"-w",
+		"--no-filters",
+		"--",
+		file
+	]);
+	return `${REGULAR} ${hash}\t${name}`;
+});
+const writeTree = fn(function* writeTree(directory, base, files) {
+	const fs = yield* FileSystem;
+	const path = yield* Path;
+	const work = yield* fs.makeTempDirectoryScoped({ prefix: "cpe-claude-project-expander-" });
+	const env = { GIT_INDEX_FILE: path.join(work, "index") };
+	const list = path.join(work, "entries");
+	yield* git(directory, ["read-tree", base], env);
+	const entries = yield* forEach(fromIterable(files), (entry, order) => entryOf$1(directory, path.join(work, String(order)), entry), { concurrency: 8 });
+	yield* fs.writeFileString(list, `${join(entries, "\0")}\0`);
+	yield* run("sh", [
+		"-c",
+		INDEX_FROM_FILE,
+		"sh",
+		directory,
+		list
+	], { env });
+	return yield* git(directory, ["write-tree", "--missing-ok"], env);
+}, scoped);
+const commitFiles = fn(function* commitFiles({ directory, commit }, files, message) {
+	const base = getOrElse(commit, () => "--empty");
+	const tree = yield* writeTree(directory, base, files);
+	const parents = pipe(toArray(commit), flatMap$1((sha) => ["-p", sha]));
+	return yield* git(directory, [
+		"commit-tree",
+		tree,
+		...parents,
+		"-m",
+		message
+	]);
+});
+const makeDraft = (tree) => {
+	const files = new Map();
+	return {
+		tree,
+		changed: () => files,
+		read: (file) => match$1(fromUndefinedOr(files.get(file)), {
+			onNone: () => readFile(tree, file),
+			onSome: (content) => succeed$1(pipe(content, filter(isString)))
+		}),
+		set: (file, bytes) => sync(() => {
+			files.set(file, some(bytes));
+		}),
+		remove: (file) => sync(() => {
+			files.set(file, none());
+		})
+	};
+};
+const PROJECT_FILES = "/mnt/project-files";
+const OWN_FOLDER = ".cpe-claude-project-expander";
+const FILES = "files";
+const WAITING_FILE = "waiting-memory.json";
+const UNSURE_FILE = "unsure";
+const FAILURES_FILE = "failures.json";
+const STORAGE_FILE = "storage";
+const INCOMING_FOLDER = "incoming";
+const OTHERS_FOLDER = "others";
+const REPLACED_FOLDER = "replaced";
+const projectFiles = String$4("CLAUDE_PROJECT_EXPANDER_FILES").pipe(withDefault(PROJECT_FILES));
+const inHome = fn(function* inHome(...parts) {
+	const path = yield* Path;
+	const root = yield* projectFiles;
+	return path.join(root, OWN_FOLDER, ...parts);
+});
+const writeText = fn(function* writeText(file, text) {
+	const fs = yield* FileSystem;
+	const path = yield* Path;
+	yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+	yield* fs.writeFileString(file, text);
+});
+const INDENT = 2;
+const pretty = (value) => `${formatJson(value, { space: INDENT })}\n`;
+const readText = fn(function* readText(file) {
+	return yield* (yield* FileSystem).readFileString(file).pipe(option);
+});
+const namesIn$1 = fn(function* namesIn(directory) {
+	return yield* (yield* FileSystem).readDirectory(directory).pipe(map$2(sortBy(String$2)), orElseSucceed(() => []));
+});
+const nowIso = now.pipe(map$2(formatIso));
+const readStorage = fn(function* readStorage() {
+	const file = yield* inHome(STORAGE_FILE);
+	const text = yield* readText(file);
+	return pipe(text, map(trim), filter(isNonEmpty));
+});
+const HomeSchema = Struct({
+	project: String$3,
+	self: String$3
+});
+const HomeJson = fromJsonString(HomeSchema);
+const decodeHome = decodeUnknownOption(HomeJson);
+const encodeHome = encodeEffect(HomeJson);
+const readHome = fn(function* readHome() {
+	const file = yield* inHome("home.json");
+	const text = yield* readText(file);
+	const repository = yield* readStorage();
+	return pipe(text, flatMap((found) => decodeHome(found)), zipWith(repository, (home, name) => ({
+		...home,
+		repository: name
+	})));
+});
+const writeHome = fn(function* writeHome(home) {
+	const file = yield* inHome("home.json");
+	const text = yield* encodeHome(home);
+	yield* writeText(file, `${text}\n`);
+});
+const SessionSchema = Struct({
+	self: String$3,
+	thread: String$3,
+	until: String$3,
+	told: Boolean
+});
+const SessionJson = fromJsonString(SessionSchema);
+const decodeSession = decodeUnknownOption(SessionJson);
+const encodeSession = encodeEffect(SessionJson);
+const readSession = fn(function* readSession(id) {
+	const file = yield* inHome("sessions", `${id}.json`);
+	const text = yield* readText(file);
+	return pipe(text, flatMap((found) => decodeSession(found)));
+});
+const writeSession = fn(function* writeSession(id, session) {
+	const file = yield* inHome("sessions", `${id}.json`);
+	const text = yield* encodeSession(session);
+	yield* writeText(file, `${text}\n`);
+});
+const SUFFIX = ".cpe-parts";
+const WHOLE_UNTIL = 0xa00000;
+const PART_SIZE = 4194304;
+const NEWLINE = 10;
+const DIGITS = 4;
+const START$5 = 0;
+const bytesOf = (content) => {
+	if (isString(content)) return new TextEncoder().encode(content);
+	return content;
+};
+const endOfPart = (bytes, start) => {
+	const limit = start + PART_SIZE;
+	if (bytes.length <= limit) return bytes.length;
+	const newline = bytes.lastIndexOf(NEWLINE, limit);
+	if (newline < start) return limit;
+	return increment(newline);
+};
+const cut = (bytes) => unfold(START$5, (start) => {
+	if (start >= bytes.length) return none();
+	const end = endOfPart(bytes, start);
+	return some([bytes.subarray(start, end), end]);
+});
+const partName = (name, order) => `${name}${SUFFIX}/${pipe(String(order), padStart(DIGITS, "0"))}`;
+const stored = ([name, content]) => {
+	const bytes = pipe(content, map(bytesOf));
+	if (!exists(bytes, ({ length }) => length > WHOLE_UNTIL)) return [[name, content]];
+	return pipe(toArray(bytes), flatMap$1(cut), map$1((part, order) => [partName(name, order), some(part)]));
+};
+const wholeName = (name) => pipe(lastIndexOf(`${SUFFIX}/`)(name), match$1({
+	onNone: () => name,
+	onSome: (end) => slice(START$5, end)(name)
+}));
+const splitLarge = fn(function* splitLarge(tree, files) {
+	const known = yield* namesUnder(tree, FILES);
+	const outdated = pipe(known, filter$1((name) => files.has(wholeName(name))), map$1((name) => [name, none()]));
+	return new Map([...outdated, ...pipe(fromIterable(files), flatMap$1(stored))]);
+});
+const wholeFiles = flow(sortBy(String$2), groupBy(wholeName));
+const openBranch = fn(function* openBranch(directory, project) {
+	const tree = yield* fetchTree(directory, branchOf(project));
+	return makeDraft(tree);
+});
+const saveBranch = fn(function* saveBranch({ tree }, { project, files, message }) {
+	const parts = yield* splitLarge(tree, files);
+	const commit = yield* commitFiles(tree, parts, message);
+	yield* push(tree.directory, commit, branchOf(project));
+	return makeDraft({
+		directory: tree.directory,
+		commit: some(commit)
+	});
+});
+const Prompt = TaggedStruct("Prompt", {
+	at: String$3,
+	text: String$3
+});
+const Text = TaggedStruct("Text", {
+	at: String$3,
+	text: String$3
+});
+const Tool = TaggedStruct("Tool", {
+	at: String$3,
+	name: String$3,
+	input: Record(String$3, Unknown),
+	result: Unknown,
+	failed: Boolean,
+	agent: optionalKey(String$3)
+});
+const Stopped = TaggedStruct("Stopped", {
+	at: String$3,
+	error: String$3,
+	message: String$3
+});
+const EventSchema = Union([
+	Prompt,
+	Text,
+	Tool,
+	Stopped
+]);
+const decodeEvent = decodeUnknownOption(fromJsonString(EventSchema));
+const isTool = (event) => isTagged$1(event, "Tool");
+const jsonLines = (values) => pipe(values, map$1((value) => `${toJson(value)}\n`), join(""));
+const fromLines = (text) => pipe(split("\n")(text), map$1((line) => decodeEvent(line)), getSomes);
+const isImage = (value) => "type" in value && value.type === "image" && "source" in value;
+const withoutImages = (value) => {
+	if (isArray(value)) return pipe(value, map$1((inner) => withoutImages(inner)));
+	if (!isReadonlyObject(value)) return value;
+	return match(isImage(value), {
+		onTrue: () => ({
+			type: "image",
+			omitted: toJson(value).length
+		}),
+		onFalse: () => pipe(value, map$3((inner) => withoutImages(inner)))
+	});
+};
+const decodeText = decodeUnknownOption(Struct({ text: String$3 }));
+const resultText = (result) => {
+	if (isString(result)) return result;
+	return pipe(ensure(result), map$1((block) => decodeText(block)), getSomes, map$1(({ text }) => text), join("\n"));
+};
+const jsonLinesIn = (text) => pipe(split("\n")(text), map$1(trim), filter$1(startsWith("{")));
+const jsonLineIn = (event) => jsonLinesIn(resultText(event.result));
+const inputText = (event, key) => liftPredicate(event.input[key], isString);
 const UNDEFINED_CODE_POINTS = new Set([
 	65534,
 	65535,
@@ -8661,10 +8912,10 @@ const SPOKEN_KEYS = [
 	"instructions",
 	"context"
 ];
-const START$5 = 0;
+const START$4 = 0;
 const MINUTE = 16;
 const quoted = (text) => pipe(split("\n")(text), map$1((line) => trimEnd(`> ${line}`)), join("\n"));
-const minute = (at) => pipe(at, slice(START$5, MINUTE), replace("T", " "));
+const minute = (at) => pipe(at, slice(START$4, MINUTE), replace("T", " "));
 const chatTool = ({ name }) => pipe(liftPredicate(name, startsWith(CHAT_TOOLS)), map(slice(16)), filter((tool) => contains(SPOKEN, tool)));
 const optionsOf = ({ input }) => pipe(ensure(input["options"]), filter$1(hasProperty("label")), map$1(({ label }) => `- ${String(label)}`));
 const spokenBy = (event) => map(chatTool(event), (tool) => {
@@ -8674,7 +8925,7 @@ const spokenBy = (event) => map(chatTool(event), (tool) => {
 });
 const saidAt = (at) => ({ who, text }) => `**${who}** ${minute(at)}\n\n${quoted(text)}`;
 const notedIn = (event) => pipe(liftPredicate(event, ({ name }) => name === NOTIFICATIONS), map(({ at, result }) => map$1(relayedIn(resultText(result)), saidAt(at))), getOrElse(() => []));
-const entryOf$1 = typeTags()({
+const entryOf = typeTags()({
 	Prompt: ({ at, text }) => map$1(saidIn$1(text), saidAt(at)),
 	Tool: (event) => [...toArray(spokenBy(event)), ...notedIn(event)],
 	Stopped: ({ at, error, message }) => [`**\u505C\u6B62** ${minute(at)}\n\n${quoted(`${error} ${message}`)}`],
@@ -8682,7 +8933,7 @@ const entryOf$1 = typeTags()({
 });
 const toolCounts = (events) => pipe(events, filter$1(isTool), filter$1(({ name }) => !startsWith(CHAT_TOOLS)(name)), groupBy(({ name }) => name), toEntries, map$1(([name, { length }]) => `${name} ${String(length)} \u56DE`), join("\u3001"));
 const logOf = (turn, events) => {
-	const entries = pipe(events, flatMap$1(entryOf$1));
+	const entries = pipe(events, flatMap$1(entryOf));
 	const tools = toolCounts(events);
 	const whole = `[\u3053\u306E\u56DE\u306E\u5168\u90E8](turns/${turn}.jsonl)`;
 	const footer = match(isEmpty(tools), {
@@ -8714,89 +8965,13 @@ const withoutEnvironment = (environment) => (text) => {
 	}
 	return hidden;
 };
-const PROJECT_FILES = "/mnt/project-files";
-const OWN_FOLDER = ".cpe-claude-project-expander";
-const FILES = "files";
-const WAITING_FILE = "waiting-memory.json";
-const UNSURE_FILE = "unsure";
-const FAILURES_FILE = "failures.json";
-const STORAGE_FILE = "storage";
-const INCOMING_FOLDER = "incoming";
-const OTHERS_FOLDER = "others";
-const REPLACED_FOLDER = "replaced";
-const projectFiles = String$4("CLAUDE_PROJECT_EXPANDER_FILES").pipe(withDefault(PROJECT_FILES));
-const inHome = fn(function* inHome(...parts) {
-	const path = yield* Path;
-	const root = yield* projectFiles;
-	return path.join(root, OWN_FOLDER, ...parts);
-});
-const writeText = fn(function* writeText(file, text) {
-	const fs = yield* FileSystem;
-	const path = yield* Path;
-	yield* fs.makeDirectory(path.dirname(file), { recursive: true });
-	yield* fs.writeFileString(file, text);
-});
-const INDENT = 2;
-const pretty = (value) => `${formatJson(value, { space: INDENT })}\n`;
-const readText = fn(function* readText(file) {
-	return yield* (yield* FileSystem).readFileString(file).pipe(option);
-});
-const namesIn$1 = fn(function* namesIn(directory) {
-	return yield* (yield* FileSystem).readDirectory(directory).pipe(map$2(sortBy(String$2)), orElseSucceed(() => []));
-});
-const nowIso = now.pipe(map$2(formatIso));
-const readStorage = fn(function* readStorage() {
-	const file = yield* inHome(STORAGE_FILE);
-	const text = yield* readText(file);
-	return pipe(text, map(trim), filter(isNonEmpty));
-});
-const HomeSchema = Struct({
-	project: String$3,
-	self: String$3
-});
-const HomeJson = fromJsonString(HomeSchema);
-const decodeHome = decodeUnknownOption(HomeJson);
-const encodeHome = encodeEffect(HomeJson);
-const readHome = fn(function* readHome() {
-	const file = yield* inHome("home.json");
-	const text = yield* readText(file);
-	const repository = yield* readStorage();
-	return pipe(text, flatMap((found) => decodeHome(found)), zipWith(repository, (home, name) => ({
-		...home,
-		repository: name
-	})));
-});
-const writeHome = fn(function* writeHome(home) {
-	const file = yield* inHome("home.json");
-	const text = yield* encodeHome(home);
-	yield* writeText(file, `${text}\n`);
-});
-const SessionSchema = Struct({
-	self: String$3,
-	thread: String$3,
-	until: String$3,
-	told: Boolean
-});
-const SessionJson = fromJsonString(SessionSchema);
-const decodeSession = decodeUnknownOption(SessionJson);
-const encodeSession = encodeEffect(SessionJson);
-const readSession = fn(function* readSession(id) {
-	const file = yield* inHome("sessions", `${id}.json`);
-	const text = yield* readText(file);
-	return pipe(text, flatMap((found) => decodeSession(found)));
-});
-const writeSession = fn(function* writeSession(id, session) {
-	const file = yield* inHome("sessions", `${id}.json`);
-	const text = yield* encodeSession(session);
-	yield* writeText(file, `${text}\n`);
-});
 const EXTENSION$2 = ".jsonl";
 const PUNCTUATION = [
 	"-",
 	":",
 	"."
 ];
-const START$4 = 0;
+const START$3 = 0;
 const compact = (at) => pipe(fromIterable(at), difference(PUNCTUATION), join(""));
 const safeLines = fn(function* safeLines(events) {
 	const environment = yield* sync(() => ({ ...env }));
@@ -8816,7 +8991,7 @@ const waitingIn = fn(function* waitingIn(outbox, thread, name) {
 	return {
 		file,
 		thread,
-		turn: slice(START$4, -6)(name),
+		turn: slice(START$3, -6)(name),
 		text: getOrElse(text, () => "")
 	};
 });
@@ -8855,113 +9030,6 @@ const discard = fn(function* discard(files) {
 		concurrency: 8,
 		discard: true
 	});
-});
-const MISSING_BRANCH = "couldn't find remote ref";
-const REGULAR = "100644";
-const REMOVED = `0 ${repeat(40)("0")}`;
-const INDEX_FROM_FILE = "git -C \"$1\" update-index -z --index-info < \"$2\"";
-const branchOf = (project) => `project/${project}`;
-const fetchTree = fn(function* fetchTree(directory, branch) {
-	const ref = `refs/heads/${branch}`;
-	return {
-		directory,
-		commit: yield* git(directory, [
-			...[
-				"fetch",
-				"--quiet",
-				"--depth=1",
-				"--filter=blob:none",
-				"--no-tags"
-			],
-			"origin",
-			`+${ref}:${ref}`
-		]).pipe(andThen(git(directory, ["rev-parse", ref])), asSome, catchIf(({ message }) => includes(MISSING_BRANCH)(message), () => succeedNone))
-	};
-});
-const namesUnder = fn(function* namesUnder(tree, folder) {
-	if (isNone(tree.commit)) return [];
-	const listed = yield* git(tree.directory, [
-		"-c",
-		"core.quotepath=off",
-		"ls-tree",
-		"-r",
-		"--name-only",
-		tree.commit.value,
-		"--",
-		folder
-	]);
-	return pipe(split("\n")(listed), filter$1(isNonEmpty));
-});
-const readFile = fn(function* readFile(tree, file) {
-	const spawner = yield* ChildProcessSpawner;
-	const names = yield* namesUnder(tree, file);
-	if (isNone(tree.commit) || !contains(names, file)) return none();
-	const blob = `${tree.commit.value}:${file}`;
-	yield* git(tree.directory, [
-		"cat-file",
-		"-e",
-		blob
-	]);
-	const args = [
-		"-C",
-		tree.directory,
-		"cat-file",
-		"blob",
-		blob
-	];
-	const text = yield* spawner.string(make$2("git", args, {
-		extendEnv: true,
-		stdin: "ignore",
-		stderr: "ignore"
-	}));
-	return some(text);
-});
-const writeBytes = fn(function* writeBytes(file, bytes) {
-	const fs = yield* FileSystem;
-	if (isString(bytes)) return yield* fs.writeFileString(file, bytes);
-	return yield* fs.writeFile(file, bytes);
-});
-const entryOf = fn(function* entryOf(directory, file, [name, content]) {
-	if (isNone(content)) return `${REMOVED}\t${name}`;
-	yield* writeBytes(file, content.value);
-	const hash = yield* git(directory, [
-		"hash-object",
-		"-w",
-		"--no-filters",
-		"--",
-		file
-	]);
-	return `${REGULAR} ${hash}\t${name}`;
-});
-const writeTree = fn(function* writeTree(directory, base, files) {
-	const fs = yield* FileSystem;
-	const path = yield* Path;
-	const work = yield* fs.makeTempDirectoryScoped({ prefix: "cpe-claude-project-expander-" });
-	const env = { GIT_INDEX_FILE: path.join(work, "index") };
-	const list = path.join(work, "entries");
-	yield* git(directory, ["read-tree", base], env);
-	const entries = yield* forEach(fromIterable(files), (entry, order) => entryOf(directory, path.join(work, String(order)), entry), { concurrency: 8 });
-	yield* fs.writeFileString(list, `${join(entries, "\0")}\0`);
-	yield* run("sh", [
-		"-c",
-		INDEX_FROM_FILE,
-		"sh",
-		directory,
-		list
-	], { env });
-	return yield* git(directory, ["write-tree", "--missing-ok"], env);
-}, scoped);
-const commitFiles = fn(function* commitFiles({ directory, commit }, files, message) {
-	const base = getOrElse(commit, () => "--empty");
-	const tree = yield* writeTree(directory, base, files);
-	const parents = pipe(toArray(commit), flatMap$1((sha) => ["-p", sha]));
-	return yield* git(directory, [
-		"commit-tree",
-		tree,
-		...parents,
-		"-m",
-		message
-	]);
 });
 const MAIN = "main";
 const PAGE = "README.md";
@@ -9622,74 +9690,6 @@ const readIncoming = fn(function* readIncoming() {
 	const file = yield* inHome(FILE$1);
 	const text = yield* readText(file);
 	return pipe(text, flatMap((found) => decodeArrivals(found)), getOrElse(() => []));
-});
-const makeDraft = (tree) => {
-	const files = new Map();
-	return {
-		tree,
-		changed: () => files,
-		read: (file) => match$1(fromUndefinedOr(files.get(file)), {
-			onNone: () => readFile(tree, file),
-			onSome: (content) => succeed$1(pipe(content, filter(isString)))
-		}),
-		set: (file, bytes) => sync(() => {
-			files.set(file, some(bytes));
-		}),
-		remove: (file) => sync(() => {
-			files.set(file, none());
-		})
-	};
-};
-const SUFFIX = ".cpe-parts";
-const WHOLE_UNTIL = 0xa00000;
-const PART_SIZE = 4194304;
-const NEWLINE = 10;
-const DIGITS = 4;
-const START$3 = 0;
-const bytesOf = (content) => {
-	if (isString(content)) return new TextEncoder().encode(content);
-	return content;
-};
-const endOfPart = (bytes, start) => {
-	const limit = start + PART_SIZE;
-	if (bytes.length <= limit) return bytes.length;
-	const newline = bytes.lastIndexOf(NEWLINE, limit);
-	if (newline < start) return limit;
-	return increment(newline);
-};
-const cut = (bytes) => unfold(START$3, (start) => {
-	if (start >= bytes.length) return none();
-	const end = endOfPart(bytes, start);
-	return some([bytes.subarray(start, end), end]);
-});
-const partName = (name, order) => `${name}${SUFFIX}/${pipe(String(order), padStart(DIGITS, "0"))}`;
-const stored = ([name, content]) => {
-	const bytes = pipe(content, map(bytesOf));
-	if (!exists(bytes, ({ length }) => length > WHOLE_UNTIL)) return [[name, content]];
-	return pipe(toArray(bytes), flatMap$1(cut), map$1((part, order) => [partName(name, order), some(part)]));
-};
-const wholeName = (name) => pipe(lastIndexOf(`${SUFFIX}/`)(name), match$1({
-	onNone: () => name,
-	onSome: (end) => slice(START$3, end)(name)
-}));
-const splitLarge = fn(function* splitLarge(tree, files) {
-	const known = yield* namesUnder(tree, FILES);
-	const outdated = pipe(known, filter$1((name) => files.has(wholeName(name))), map$1((name) => [name, none()]));
-	return new Map([...outdated, ...pipe(fromIterable(files), flatMap$1(stored))]);
-});
-const wholeFiles = flow(sortBy(String$2), groupBy(wholeName));
-const openBranch = fn(function* openBranch(directory, project) {
-	const tree = yield* fetchTree(directory, branchOf(project));
-	return makeDraft(tree);
-});
-const saveBranch = fn(function* saveBranch({ tree }, { project, files, message }) {
-	const parts = yield* splitLarge(tree, files);
-	const commit = yield* commitFiles(tree, parts, message);
-	yield* push(tree.directory, commit, branchOf(project));
-	return makeDraft({
-		directory: tree.directory,
-		commit: some(commit)
-	});
 });
 const MEMORY_TOOLS = "mcp__memory__memory_";
 const PRIVATE_FOLDER = "/account/";
@@ -11025,4 +11025,4 @@ fn(function* continueThread(home, taking) {
 	const directory = yield* openRepository(home.repository);
 	yield* attempt(directory, home, taking).pipe(retry(retryRejected));
 });
-export { addressOf as C, defineHook as D, addContext as E, runHook as O, CHAT as S, withoutImages as T, readHome as _, readIncoming as a, readText as b, repeatedFailure as c, keepPending as d, putTurn as f, nowIso as g, inHome as h, tellOnce as i, match as k, discard as l, WAITING_FILE as m, syncNow as n, othersIndex as o, UNSURE_FILE as p, INSTRUCTIONS as r, takenBy as s, sessionKind as t, gatherPending as u, readSession as v, changedInstructions as w, writeSession as x, readStorage as y };
+export { readStorage as C, defineHook as D, addContext as E, runHook as O, readSession as S, writeSession as T, UNSURE_FILE as _, readIncoming as a, nowIso as b, repeatedFailure as c, keepPending as d, putTurn as f, withoutImages as g, changedInstructions as h, tellOnce as i, match as k, discard as l, addressOf as m, syncNow as n, othersIndex as o, CHAT as p, INSTRUCTIONS as r, takenBy as s, sessionKind as t, gatherPending as u, WAITING_FILE as v, readText as w, readHome as x, inHome as y };

@@ -3,8 +3,15 @@ import { expect, layer, vi } from "@effect/vitest";
 import { toJson } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
-import { openBranch, saveBranch } from "./lib/branch.ts";
-import { continueThread, joinProject, markArchived, nowIso, openRepository } from "./lib/index.ts";
+import {
+  continueThread,
+  joinProject,
+  markArchived,
+  nowIso,
+  openBranch,
+  openRepository,
+  saveBranch,
+} from "./lib/index.ts";
 import { called, chatWakeOf, heard, remembered, wakeOf } from "./test-lines.ts";
 import {
   ask,
