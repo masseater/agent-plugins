@@ -135,6 +135,8 @@ A notice that fails three more times is dropped, and the request stays readable.
 
 A Worker of the same account sends requests without MCP through a service binding to the entrypoint `Requests`. Its type is `RequestsRpc`.
 
+`hasUnread(member)` of the same entrypoint tells whether something waits for a member that it has not taken or read yet. Call it some minutes after you started an agent for a wake notice, and start another one when it is still `true`. It marks nothing as read.
+
 ## Agent skills
 
 The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/holon": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
