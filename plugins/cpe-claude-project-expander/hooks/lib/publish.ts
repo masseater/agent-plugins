@@ -11,7 +11,6 @@ import type { Job } from "./job.ts";
 import { discard } from "./outbox.ts";
 import { WAITING_FILE, inHome, nowIso, pretty, writeText } from "./place.ts";
 
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.publish.redacted */
 type Redacted = BranchChange["files"];
 
 type Saving<Failure, Requirements> = Omit<Job, "withheld" | "ignored"> &

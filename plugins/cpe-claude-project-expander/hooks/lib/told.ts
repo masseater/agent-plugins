@@ -14,7 +14,6 @@ const ToldSchema = Schema.Struct({
   last: Schema.String,
   ours: Schema.String,
 });
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.told.told */
 export type Told = Readonly<Record<string, typeof ToldSchema.Type>>;
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.told.news */
