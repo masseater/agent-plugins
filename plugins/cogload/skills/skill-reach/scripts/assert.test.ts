@@ -58,7 +58,7 @@ const scoreOf = (patterns: readonly string[], transcript: readonly unknown[]): S
 };
 
 describe("expectation grades", () => {
-  it("passes a playbook that was suggested, read before the change and named", () => {
+  it("passes a use case that was suggested, read before the change and named", () => {
     const found = scoreOf([FIX_BUG], TRANSCRIPT);
 
     expect(grades.suggested(found)).toMatchObject({ pass: true, score: 1 });
@@ -68,7 +68,7 @@ describe("expectation grades", () => {
     expect(found.denied).toBe(ONE);
   });
 
-  it("gives the share of the expected playbooks that were read", () => {
+  it("gives the share of the expected use cases that were read", () => {
     const found = scoreOf([FIX_BUG, MEASURE], TRANSCRIPT);
 
     expect(grades.read(found)).toMatchObject({ pass: false, score: HALF });
@@ -76,7 +76,7 @@ describe("expectation grades", () => {
 });
 
 describe("control grades", () => {
-  it("fails a control case that was shown or read a playbook", () => {
+  it("fails a control case that was shown or read a use case", () => {
     const found = scoreOf([], TRANSCRIPT);
 
     expect(grades.controlSuggested(found)).toMatchObject({ pass: false, score: 0 });

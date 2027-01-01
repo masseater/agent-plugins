@@ -1,7 +1,10 @@
-import { defineHook, deny, runHook } from "@r_masseater/agent-effect-plugins";
+import { defineHook, deny, runHookWithServices } from "@r_masseater/agent-effect-plugins";
 import { Array as Arr, Effect, Option, pipe } from "effect";
+import { Digest } from "effect/crypto";
 
 import {
+  GUARDED_TOOLS,
+  enteredTool,
   gatewayGuard,
   generatedGuard,
   hookBypassGuard,
@@ -39,17 +42,17 @@ export const preToolGuard = defineHook({
   entry: import.meta.url,
   command: ["hooks/generated/pre-tool-guard.js"],
   onFailure: "block",
-  on: {
-    PreToolUse: {
-      matcher: String.raw`^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$`,
-    },
-  },
+  on: { PreToolUse: { matcher: GUARDED_TOOLS } },
   run: (input) =>
-    decided(toolCallOf(input), input.cwd).pipe(
-      Effect.map(Option.getOrElse((): HookOutput => ({}))),
-    ),
+    Effect.gen(function* guarding() {
+      const guarded = yield* decided(toolCallOf(input), input.cwd);
+      if (Option.isSome(guarded)) {
+        return guarded.value;
+      }
+      return yield* enteredTool(input);
+    }),
 });
 
 if (import.meta.main) {
-  runHook(preToolGuard, "mstyle");
+  runHookWithServices(preToolGuard, { serviceName: "mstyle", services: Digest.layerWebCrypto });
 }

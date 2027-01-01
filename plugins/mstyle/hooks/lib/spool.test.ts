@@ -1,23 +1,36 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Effect } from "effect";
+import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { append, dropSent, readCursor, readSpool, writeCursor } from "./spool.ts";
+import type { SpooledLine } from "./spool.ts";
 
 /** @hime5 mstyle.hooks.lib.spool.test.first */
 const FIRST = { count: 1 };
 /** @hime5 mstyle.hooks.lib.spool.test.second */
 const SECOND = { count: 2 };
 
+/** @hime5 mstyle.hooks.lib.spool.test.nothing */
+const NOTHING = 0;
+
+const lastOf = (rows: readonly SpooledLine[]): number =>
+  Option.match(Arr.last(rows), { onNone: () => NOTHING, onSome: ({ id }) => id });
+
+const linesOf = (rows: readonly SpooledLine[]): readonly string[] =>
+  pipe(
+    rows,
+    Arr.map(({ line }) => line),
+  );
+
 const sendTwice = Effect.fn(function* sendTwice(session: string) {
   yield* append(session, FIRST);
   const sent = yield* readSpool(session);
   yield* append(session, SECOND);
-  yield* dropSent(session, sent);
+  yield* dropSent(session, lastOf(sent));
   const kept = yield* readSpool(session);
-  yield* dropSent(session, kept);
+  yield* dropSent(session, lastOf(kept));
   const emptied = yield* readSpool(session);
-  return [kept.text, emptied.text] as const;
+  return [linesOf(kept), linesOf(emptied)] as const;
 });
 
 layer(nodeServices)("spool", (test) => {
@@ -26,7 +39,7 @@ layer(nodeServices)("spool", (test) => {
       const session = `test-spool-${process.pid}`;
       const result = yield* sendTwice(session);
 
-      expect(result).toStrictEqual(['{"count":2}\n', ""]);
+      expect(result).toStrictEqual([['{"count":2}'], []]);
     }),
   );
 

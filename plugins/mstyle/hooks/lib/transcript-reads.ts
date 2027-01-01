@@ -3,7 +3,7 @@ import { Array as Arr, Effect, FileSystem, Option, Schema, String as Str, pipe }
 import { NOTHING_READ } from "./reads.ts";
 import type { Reads } from "./reads.ts";
 import { readsStyleNow } from "./require-style.ts";
-import { readsUsecaseNow } from "./require-usecase.ts";
+import { readsUsecase, usecaseFilesIn } from "./require-usecase.ts";
 
 /** @hime5 mstyle.hooks.lib.transcript-reads.tool-use */
 const ToolUse = Schema.Struct({
@@ -34,30 +34,33 @@ const callsOf = (raw: string): readonly (typeof ToolUse.Type)[] =>
     Option.getOrElse((): readonly (typeof ToolUse.Type)[] => []),
   );
 
-export const readsInTranscript = (text: string): Reads => {
+/** @internal */
+export const readsInTranscript = Effect.fn(function* readsInTranscript(text: string) {
   const calls = pipe(
     Str.split("\n")(text),
     Arr.filter(Str.includes('"tool_use"')),
     Arr.flatMap(callsOf),
   );
+  const files = pipe(
+    calls,
+    Arr.flatMap((call) => usecaseFilesIn(call.name, call.input)),
+  );
+  const usecase = yield* readsUsecase(files);
   return {
     style: pipe(
       calls,
       Arr.some((call) => readsStyleNow(call.name, call.input)),
     ),
-    usecase: pipe(
-      calls,
-      Arr.some((call) => readsUsecaseNow(call.name, call.input)),
-    ),
-  };
-};
+    usecase,
+  } satisfies Reads;
+});
 
 /** @internal */
 export const readTranscriptReads = Effect.fn(
   function* readTranscriptReads(transcript: string) {
     const fs = yield* FileSystem.FileSystem;
     const text = yield* fs.readFileString(transcript);
-    return readsInTranscript(text);
+    return yield* readsInTranscript(text);
   },
   Effect.orElseSucceed(() => NOTHING_READ),
 );

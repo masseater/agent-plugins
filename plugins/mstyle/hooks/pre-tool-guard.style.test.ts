@@ -6,6 +6,7 @@ import {
   ConfigProvider,
   Effect,
   FileSystem,
+  Layer,
   Predicate,
   Ref,
   Schema,
@@ -13,36 +14,48 @@ import {
   Stdio,
   Stream,
 } from "effect";
+import { Digest } from "effect/crypto";
 
 import { STYLE_REASON } from "./lib/index.ts";
-import { requireStyle } from "./require-style.ts";
+import { preToolGuard } from "./pre-tool-guard.ts";
+import { preToolStyle } from "./pre-tool-style.ts";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-const runAntigravity = Effect.fn(function* runAntigravity(dataDir: string, input: object) {
+/** @hime5 mstyle.hooks.pre-tool-guard.style.test.call */
+interface Call {
+  readonly hook: typeof preToolGuard | typeof preToolStyle;
+  readonly input: object;
+}
+
+const runAntigravity = Effect.fn(function* runAntigravity(dataDir: string, call: Call) {
   const chunks = yield* Ref.make<readonly string[]>([]);
   const record = (parts: readonly (string | Uint8Array)[]): Effect.Effect<void> =>
     Ref.update(chunks, Arr.appendAll(Arr.filter(Predicate.isString)(parts)));
-  const text = yield* encodeJson(input);
+  const text = yield* encodeJson(call.input);
   const stdio = Stdio.make({
     args: Effect.succeed([]),
     stdout: () => Sink.forEachArray(record),
     stderr: () => Sink.drain,
     stdin: Stream.make(new TextEncoder().encode(text)),
   });
-  yield* handleHook(requireStyle).pipe(
+  yield* handleHook(call.hook).pipe(
     Effect.provideService(Stdio.Stdio, stdio),
     Effect.provideService(
       ConfigProvider.ConfigProvider,
-      ConfigProvider.fromEnvRecord({ XDG_CACHE_HOME: dataDir }),
+      ConfigProvider.fromEnvRecord({
+        XDG_CACHE_HOME: dataDir,
+        CLAUDE_CONFIG_DIR: dataDir,
+        CLAUDE_PROJECT_DIR: dataDir,
+      }),
     ),
   );
   const output = yield* Ref.get(chunks);
   return yield* decodeJson(Arr.join(output, ""));
 });
 
-const toolCall = (conversationId: string, name: string, args: object): object => ({
+const toolInput = (conversationId: string, name: string, args: object): object => ({
   conversationId,
   transcriptPath: "",
   cwd: "/repo",
@@ -50,12 +63,28 @@ const toolCall = (conversationId: string, name: string, args: object): object =>
   toolCall: { id: "t", name, args },
 });
 
-const runCommand = (conversationId: string): object =>
-  toolCall(conversationId, "run_command", { CommandLine: "git status" });
+const toolCall = (conversationId: string, name: string, args: object): Call => ({
+  hook: preToolStyle,
+  input: toolInput(conversationId, name, args),
+});
 
-const unlocksAfterLookupSkills = Effect.fn(function* unlocksAfterLookupSkills() {
+const runCommand = (conversationId: string): Call => ({
+  hook: preToolGuard,
+  input: toolInput(conversationId, "run_command", { CommandLine: "git status" }),
+});
+
+const makeDataDir = Effect.fn(function* makeDataDir() {
   const fs = yield* FileSystem.FileSystem;
   const dataDir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-reads-" });
+  yield* fs.writeFileString(
+    `${dataDir}/settings.json`,
+    '{"enabledPlugins":{"mstyle-principles@masseater":true}}',
+  );
+  return dataDir;
+});
+
+const unlocksAfterLookupSkills = Effect.fn(function* unlocksAfterLookupSkills() {
+  const dataDir = yield* makeDataDir();
   const conv = "antigravity-multi-skill";
   const answers = yield* Effect.forEach(
     [
@@ -79,8 +108,7 @@ const unlocksAfterLookupSkills = Effect.fn(function* unlocksAfterLookupSkills() 
 });
 
 const unlocksAfterLookupSkill = Effect.fn(function* unlocksAfterLookupSkill() {
-  const fs = yield* FileSystem.FileSystem;
-  const dataDir = yield* fs.makeTempDirectoryScoped({ prefix: "mstyle-reads-" });
+  const dataDir = yield* makeDataDir();
   const conv = "antigravity-single-skill";
 
   const readStyle = yield* runAntigravity(
@@ -95,12 +123,15 @@ const unlocksAfterLookupSkill = Effect.fn(function* unlocksAfterLookupSkill() {
   ]);
 });
 
-layer(nodeServices)("require-style.ts: Antigravity lookup_skills flow", (test) => {
-  test.effect("recognizes reading mstyle via lookup_skills and unlocks later tool calls", () =>
-    unlocksAfterLookupSkills(),
-  );
+layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))(
+  "pre-tool-guard.ts and pre-tool-style.ts: Antigravity lookup_skills flow",
+  (test) => {
+    test.effect("recognizes reading mstyle via lookup_skills and unlocks later tool calls", () =>
+      unlocksAfterLookupSkills(),
+    );
 
-  test.effect("recognizes reading qualified mstyle via lookup_skill", () =>
-    unlocksAfterLookupSkill(),
-  );
-});
+    test.effect("recognizes reading qualified mstyle via lookup_skill", () =>
+      unlocksAfterLookupSkill(),
+    );
+  },
+);

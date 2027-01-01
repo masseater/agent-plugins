@@ -61,7 +61,7 @@ const NO_TITLES = new Map<string, string>();
 const control: LiveCase = { id: "control", prompt: "17 × 23", expect: [] };
 
 describe("score", () => {
-  it("counts a playbook read before the first change and named in the reply", () => {
+  it("counts a use case read before the first change and named in the reply", () => {
     const trace = traceWith(
       [step("Skill", "mstyle"), step("Read", "/s/usecases/fix-bug.md"), edit("/a.ts")],
       "fix-bug に沿って直した",
@@ -78,7 +78,7 @@ describe("score", () => {
     });
   });
 
-  it("does not count a playbook read after the first change", () => {
+  it("does not count a use case read after the first change", () => {
     const trace = traceWith([edit("/a.ts"), step("Read", "/s/usecases/fix-bug.md")], "直した", "");
     const result = score(bugCase, trace, NO_TITLES);
 
@@ -86,7 +86,7 @@ describe("score", () => {
     expect(result.denied).toBe(ONE);
   });
 
-  it("counts a reply that names the playbook by its title", () => {
+  it("counts a reply that names the use case by its title", () => {
     const trace = traceWith([step("Read", "/s/usecases/fix-bug.md")], "バグを直す手順に沿った", "");
     const result = score(bugCase, trace, new Map([["fix-bug", "バグを直す"]]));
 
@@ -95,7 +95,7 @@ describe("score", () => {
 });
 
 describe("score of a control case", () => {
-  it("lists the playbooks a control case read", () => {
+  it("lists the use cases a control case read", () => {
     const trace = traceWith([step("Read", "/s/usecases/fix-bug.md")], "391", "");
     const result = score(control, trace, NO_TITLES);
 

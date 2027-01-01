@@ -57,6 +57,9 @@ export const directoriesOf = (filePath: string): readonly string[] =>
 
 export const principleIn = (directory: string): string => joined(directory, PRINCIPLE_FILE);
 
+export const isPrinciple = (filePath: string): boolean =>
+  Option.exists(Arr.last(segmentsOf(filePath)), (name) => name === PRINCIPLE_FILE);
+
 export const rootMarkerIn = (directory: string): string => joined(directory, ROOT_MARKER);
 
 const upToRoot = (directories: readonly Directory[]): readonly Directory[] =>

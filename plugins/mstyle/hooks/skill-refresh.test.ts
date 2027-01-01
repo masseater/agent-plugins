@@ -146,10 +146,8 @@ const refreshed = Effect.fn(function* refreshed(place: Place, extra: object) {
     session_id: "session",
     transcript_path: place.transcript,
     cwd: "/",
-    hook_event_name: "PreToolUse",
-    tool_name: "Read",
-    tool_input: { file_path: "/x" },
-    tool_use_id: "t",
+    hook_event_name: "UserPromptSubmit",
+    prompt: "hi",
     ...extra,
   });
   return yield* spawner.string(
@@ -302,16 +300,10 @@ layer(nodeServices)("skill-refresh.ts: a new version of a plugin", (test) => {
         const place = yield* placed();
         yield* release(place, FIRST, BODY);
         yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY)]);
-        const before = yield* refreshed(place, {
-          hook_event_name: "UserPromptSubmit",
-          prompt: "hi",
-        });
+        const before = yield* refreshed(place, {});
         yield* release(place, SECOND_GENERATION, NEW_BODY);
 
-        const after = yield* refreshed(place, {
-          hook_event_name: "UserPromptSubmit",
-          prompt: "hi",
-        });
+        const after = yield* refreshed(place, {});
 
         expect(delivers(before, BODY)).toBe(false);
         expect(delivers(after, NEW_BODY)).toBe(true);
@@ -357,7 +349,7 @@ layer(nodeServices)("skill-refresh.ts: what the hook leaves out", (test) => {
   );
 
   test.effect(
-    "leaves a subagent's tool calls alone",
+    "leaves a subagent alone",
     () =>
       Effect.gen(function* subagent() {
         const place = yield* placed();

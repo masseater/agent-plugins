@@ -1,7 +1,7 @@
 import { deny } from "@r_masseater/agent-effect-plugins";
 import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import { checkCommand } from "block-no-verify";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
 import { commandOf, editedFile, pathSegments } from "./call-target.ts";
 import type { HookOutput, ToolCall } from "./tool-call.ts";
@@ -15,6 +15,10 @@ export const REASON_HEAD =
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.runtime-reason */
 const RUNTIME_REASON =
   "git が実行するフックの実体（.git/hooks、.vite-hooks/_、.husky/_、hooks-init.sh）は書き換えない。Vite+ が vp config で生成する。";
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.inline-code-reason */
+const INLINE_CODE_REASON =
+  "git フックのファイルを、node や python3 などに渡したコードから触らない。読むなら Read か cat を使い、フックの中身を変えるなら Edit か Write で変えてコミットに含める。";
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.rule */
 type Rule = (call: ToolCall) => Option.Option<string>;
@@ -45,6 +49,19 @@ const INTERPRETERS: ReadonlySet<string> = new Set([
   "deno",
   "php",
 ]);
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.inline-code-flags */
+const INLINE_CODE_FLAGS: ReadonlySet<string> = new Set([
+  "-e",
+  "-c",
+  "-p",
+  "-r",
+  "--eval",
+  "--print",
+]);
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.string-quote */
+const STRING_QUOTE = /["'`]/u;
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.plain-word */
 const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
@@ -295,6 +312,29 @@ const writesGithubContents = ({ program, args }: Launch): boolean => {
   return program === "curl" && curlWrites(args);
 };
 
+const inlineCodeOf = ({ program, args }: Launch): readonly string[] => {
+  if (!INTERPRETERS.has(program)) {
+    return [];
+  }
+  return pipe(
+    args,
+    Arr.filterMap((arg, index) =>
+      pipe(
+        Arr.get(args, index - NEXT),
+        Option.filter((flag) => INLINE_CODE_FLAGS.has(flag)),
+        Option.as(arg),
+        Option.match({ onNone: () => Result.failVoid, onSome: Result.succeed }),
+      ),
+    ),
+  );
+};
+
+const namesHookFile = (code: string): boolean =>
+  pipe(Str.split(STRING_QUOTE)(code), Arr.some(isHookFile));
+
+const inlineCodeTouchesHook = (launch: Launch): boolean =>
+  pipe(inlineCodeOf(launch), Arr.some(namesHookFile));
+
 const SHELL_RULES: readonly (readonly [(launch: Launch) => boolean, string])[] = [
   [setsVitePlusSkip, "VP_GIT_HOOKS=0 と VITE_GIT_HOOKS=0 は Vite+ の git フックを止める。"],
   [writes(isHookRuntimeFile), RUNTIME_REASON],
@@ -302,6 +342,7 @@ const SHELL_RULES: readonly (readonly [(launch: Launch) => boolean, string])[] =
     writes(isHookFile),
     "git フックのファイル（.vite-hooks、.git/hooks、.husky、hooks-init.sh）をシェルで消したり書き換えたりすると、フックが動かなくなる。フックの中身を変えるなら Edit か Write で変え、コミットに含める。",
   ],
+  [inlineCodeTouchesHook, INLINE_CODE_REASON],
   [
     writesGithubContents,
     "GitHub API でファイルや ref を直接書き込むと、ローカルの pre-commit と pre-push を通らない。git でコミットして push すること。",
@@ -383,6 +424,14 @@ const brokenRule = (launches: readonly Launch[]): Option.Option<string> =>
 const shellRules: Rule = (call) =>
   pipe(commandOf(call), Option.map(launchesIn), Option.flatMap(brokenRule));
 
+const stdinCode: Rule = (call) =>
+  pipe(
+    commandOf(call),
+    Option.filter((command) => pipe(launchesIn(command), Arr.some(readsProgramFromStdin))),
+    Option.filter(namesHookFile),
+    Option.as(INLINE_CODE_REASON),
+  );
+
 const hookRuntimeWrite: Rule = (call) =>
   Option.liftPredicate(RUNTIME_REASON, () => Option.exists(editedFile(call), isHookRuntimeFile));
 
@@ -392,7 +441,13 @@ const githubMcpWrite: Rule = ({ toolName }) =>
     () => isGithubMcpWrite(toolName),
   );
 
-const RULES: readonly Rule[] = [bypassFlags, shellRules, hookRuntimeWrite, githubMcpWrite];
+const RULES: readonly Rule[] = [
+  bypassFlags,
+  shellRules,
+  stdinCode,
+  hookRuntimeWrite,
+  githubMcpWrite,
+];
 
 export const findBypass = (call: ToolCall): Option.Option<string> =>
   pipe(
