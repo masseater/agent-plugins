@@ -12,25 +12,36 @@ import {
 
 import {
   CHAT,
+  INSTRUCTIONS,
+  UNSURE_FILE,
   WAITING_FILE,
   addressOf,
+  arrived,
+  changedInstructions,
+  continuedBy,
   discard,
   failing,
   gatherPending,
   identity,
   inHome,
   keepPending,
-  moved,
-  movedTo,
+  listAgain,
+  newInstructions,
   nowIso,
+  othersIndex,
   putTurn,
   readHome,
+  readIncoming,
   readSession,
+  readSettings,
   readStorage,
   readText,
   reread,
   sessionKind,
   repeatedFailure,
+  syncNow,
+  takenBy,
+  tellOnce,
   unregistered,
   writeSession,
 } from "./lib/index.ts";
@@ -62,15 +73,99 @@ const staleMemory = Effect.fn(function* staleMemory() {
   );
 });
 
-const registered = Effect.fn(function* registered(home: Home, told: boolean) {
-  const elsewhere = yield* movedTo(home);
-  if (Option.isSome(elsewhere)) {
-    return [moved(elsewhere.value)];
+const memoryNews = Effect.fn(function* memoryNews() {
+  const arrivals = yield* readIncoming();
+  const due = yield* tellOnce(
+    pipe(
+      arrivals,
+      Arr.filter(({ key }) => key !== INSTRUCTIONS),
+    ),
+  );
+  return pipe(Option.liftPredicate(due, Arr.isReadonlyArrayNonEmpty), Option.map(arrived));
+});
+
+const continuedNews = Effect.fn(function* continuedNews(prompt: string) {
+  const address = addressOf(prompt);
+  const thread = pipe(
+    address,
+    Option.flatMap((found) => found.thread),
+  );
+  if (Option.isNone(thread)) {
+    return Option.none<string>();
   }
+  const taken = yield* takenBy(thread.value);
+  const news = pipe(
+    taken,
+    Option.map((one) => ({ ...one, key: `threads/${thread.value}`, version: one.by })),
+    Option.toArray,
+  );
+  const due = yield* tellOnce(news);
+  return pipe(Arr.head(due), Option.map(continuedBy));
+});
+
+const threadNews = Effect.fn(function* threadNews(home: Home, prompt: string) {
+  yield* syncNow(home);
+  const continued = yield* continuedNews(prompt);
+  const memory = yield* memoryNews();
+  return Arr.getSomes([continued, memory]);
+});
+
+const instructionNews = Effect.fn(function* instructionNews(prompt: string) {
+  if (changedInstructions(prompt)) {
+    return Option.some(readSettings);
+  }
+  const arrivals = yield* readIncoming();
+  const due = yield* tellOnce(
+    pipe(
+      arrivals,
+      Arr.filter(({ key }) => key === INSTRUCTIONS),
+      Arr.map((arrival) =>
+        Bool.match(arrival.known, {
+          onTrue: () => arrival,
+          onFalse: () => ({ ...arrival, key: `unread/${arrival.key}` }),
+        }),
+      ),
+    ),
+  );
+  return pipe(Arr.head(due), Option.map(newInstructions));
+});
+
+const unsureNews = Effect.fn(function* unsureNews() {
+  const file = yield* inHome(UNSURE_FILE);
+  const text = yield* readText(file);
+  yield* discard([file]);
+  return pipe(text, Option.as(listAgain));
+});
+
+const coordinatorNews = Effect.fn(function* coordinatorNews(prompt: string) {
+  const instructions = yield* instructionNews(prompt);
+  const unsure = yield* unsureNews();
+  return Arr.getSomes([instructions, unsure]);
+});
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.session.asked */
+interface Asked {
+  readonly coordinates: boolean;
+  readonly told: boolean;
+  readonly prompt: string;
+}
+
+const registered = Effect.fn(function* registered(
+  home: Home,
+  { coordinates, told, prompt }: Asked,
+) {
+  const arrivals = yield* Bool.match(coordinates, {
+    onTrue: () => coordinatorNews(prompt),
+    onFalse: () => threadNews(home, prompt),
+  });
   const stale = yield* staleMemory();
   const failure = yield* repeatedFailure();
-  const news = [...stale, ...pipe(failure, Option.map(failing), Option.toArray)];
-  return Bool.match(told, { onTrue: () => news, onFalse: () => [identity(home), ...news] });
+  const others = yield* othersIndex();
+  const news = [...arrivals, ...stale, ...pipe(failure, Option.map(failing), Option.toArray)];
+  return Bool.match(told, {
+    onTrue: () => news,
+    onFalse: () => [identity(home, others), ...news],
+  });
 });
 
 const sessionAt = (prompt: string, before: Option.Option<Session>): Option.Option<Session> =>
@@ -105,7 +200,7 @@ const prompted = Effect.fn(function* prompted(
   const told = yield* toldBefore(id, prompt);
   const home = yield* readHome();
   if (Option.isSome(home)) {
-    return yield* registered(home.value, told);
+    return yield* registered(home.value, { coordinates, told, prompt });
   }
   const storage = yield* readStorage();
   return Bool.match(coordinates && !told, {
@@ -127,10 +222,11 @@ const stopped = Effect.fn(function* stopped(input: InputOf<"Stop" | "StopFailure
 
 const started = Effect.fn(function* started({ source }: InputOf<"SessionStart">) {
   const home = yield* readHome();
+  const others = yield* othersIndex();
   return pipe(
     home,
     Option.filter(() => source === "compact" || source === "clear"),
-    Option.map(identity),
+    Option.map((known) => identity(known, others)),
     Option.toArray,
   );
 });

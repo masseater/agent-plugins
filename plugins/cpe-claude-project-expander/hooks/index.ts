@@ -1,10 +1,13 @@
 export {
-  continueProject,
+  continueThread,
   fetchTree,
+  joinProject,
+  markArchived,
   openRepository,
   pretty,
   privateStorage,
   readFile,
+  readHome,
   registerProject,
 } from "./lib/index.ts";
 export { publishHook } from "./publish.ts";

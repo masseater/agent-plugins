@@ -13,7 +13,7 @@ import {
 import type { Draft } from "./draft.ts";
 import { inputText, isTool, jsonLineIn } from "./event.ts";
 import type { Event, ToolEvent } from "./event.ts";
-import { pretty } from "./state.ts";
+import { pretty } from "./place.ts";
 import { CHAT, addressOf } from "./wake.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.file */
@@ -34,10 +34,12 @@ const ThreadSchema = Schema.Struct({
   updated: Schema.String,
   logged: Schema.Boolean,
   whole: Schema.optionalKey(Schema.Boolean),
+  project: Schema.optionalKey(Schema.String),
+  takenBy: Schema.optionalKey(Schema.String),
 });
 export type Thread = typeof ThreadSchema.Type;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.threads.threads */
-type Threads = Readonly<Record<string, Thread>>;
+export type Threads = Readonly<Record<string, Thread>>;
 
 const decodeThreads = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Record(Schema.String, ThreadSchema)),
@@ -63,6 +65,23 @@ export const readThreads = Effect.fn(function* readThreads(draft: Draft) {
     text,
     Option.flatMap((found) => decodeThreads(found)),
     Option.getOrElse((): Threads => ({})),
+  );
+});
+
+/** @internal */
+export const writeThreads = Effect.fn(function* writeThreads(draft: Draft, threads: Threads) {
+  yield* draft.set(FILE, pretty(threads));
+});
+
+/** @internal */
+export const ownThreads = Effect.fn(function* ownThreads(draft: Draft, project: string) {
+  const threads = yield* readThreads(draft);
+  yield* writeThreads(
+    draft,
+    pipe(
+      threads,
+      Rec.map((thread) => ({ project, ...thread })),
+    ),
   );
 });
 
@@ -110,7 +129,7 @@ const lastOf = <Value>(
 /** @internal */
 export const applyThread = Effect.fn(function* applyThread(
   draft: Draft,
-  thread: string,
+  { thread, project }: Readonly<{ thread: string; project: string }>,
   events: readonly Event[],
 ) {
   const threads = yield* readThreads(draft);
@@ -128,8 +147,9 @@ export const applyThread = Effect.fn(function* applyThread(
       before.updated,
     ),
     logged: true,
+    project,
   };
-  yield* draft.set(FILE, pretty({ ...threads, [thread]: after }));
+  yield* writeThreads(draft, { ...threads, [thread]: after });
 });
 
 /** @internal */
@@ -141,11 +161,15 @@ export const markHistory = Effect.fn(function* markHistory(
   const threads = yield* readThreads(draft);
   const before = threadIn(threads, thread);
   const whole = reached || before.whole === true;
-  yield* draft.set(FILE, pretty({ ...threads, [thread]: { ...before, whole } }));
+  yield* writeThreads(draft, { ...threads, [thread]: { ...before, whole } });
 });
 
 /** @internal */
-export const applyThreadList = Effect.fn(function* applyThreadList(draft: Draft, event: ToolEvent) {
+export const applyThreadList = Effect.fn(function* applyThreadList(
+  draft: Draft,
+  project: string,
+  event: ToolEvent,
+) {
   const sessions = pipe(
     Option.liftPredicate(event, ({ name }) => name === LIST),
     Option.map(jsonLineIn),
@@ -161,8 +185,18 @@ export const applyThreadList = Effect.fn(function* applyThreadList(draft: Draft,
     Arr.map(({ thread_id: id, title, last_activity_at: active, resolved = false }) => {
       const before = threadIn(threads, id);
       const updated = later(before.updated, active);
-      return [id, { ...before, title, resolved, updated }] as const;
+      return [id, { ...before, title, resolved, updated, project }] as const;
     }),
   );
-  yield* draft.set(FILE, pretty({ ...threads, ...Rec.fromEntries(listed) }));
+  yield* writeThreads(draft, { ...threads, ...Rec.fromEntries(listed) });
+});
+
+/** @internal */
+export const takeThread = Effect.fn(function* takeThread(
+  draft: Draft,
+  { thread, by }: Readonly<{ thread: string; by: string }>,
+) {
+  const threads = yield* readThreads(draft);
+  const taken = { ...threadIn(threads, thread), takenBy: by };
+  yield* writeThreads(draft, { ...threads, [thread]: taken });
 });

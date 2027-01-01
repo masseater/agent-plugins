@@ -2,11 +2,11 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer, vi } from "@effect/vitest";
 import { Effect, Option, String as Str } from "effect";
 
-import { continueProject } from "./lib/index.ts";
+import { joinProject } from "./lib/index.ts";
 import { called, heard } from "./test-lines.ts";
 import type { Place } from "./test-world.ts";
 import {
-  continuation,
+  homeOf,
   inside,
   makeWorld,
   read,
@@ -59,7 +59,7 @@ const continuedProject = Effect.gen(function* continuedProject() {
   const { placeOf, stored } = yield* loggedProject(LARGE);
   const second = placeOf("chan_second");
   yield* storeAt(second);
-  yield* continueProject(continuation(PROJECT, second)).pipe(inside(second));
+  yield* joinProject(homeOf(PROJECT, second)).pipe(inside(second));
   return { second, stored };
 });
 

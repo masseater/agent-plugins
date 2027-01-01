@@ -2,8 +2,7 @@ import { Effect, Option, Schema, pipe } from "effect";
 
 import { lacksAccess } from "./git.ts";
 import { discard } from "./outbox.ts";
-import { FAILURES_FILE, inHome, readText, writeText } from "./place.ts";
-import { pretty } from "./state.ts";
+import { FAILURES_FILE, inHome, readText, writeText, pretty } from "./place.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.failures.repeated */
 const REPEATED = 3;
