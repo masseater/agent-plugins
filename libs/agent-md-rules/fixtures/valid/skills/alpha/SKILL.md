@@ -18,3 +18,4 @@ description: Use when a fixture needs a skill that follows every rule of the dia
 
 - [upstream](https://github.com/example/upstream/blob/0123456789abcdef0123456789abcdef01234567/README.md)
 - [article](https://example.com/article)
+- [the page that only its account opens](https://claude.ai/artifact/0123456789abcdef)

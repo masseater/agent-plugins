@@ -17,6 +17,7 @@ import {
   isSkillUrl,
   isWebUrl,
   keyOf,
+  needsArchive,
   pageOf,
   parseSkillUrl,
 } from "#/skill/index.ts";
@@ -164,9 +165,9 @@ const checkListed = ({ index, report }: Place, url: string): readonly Finding[] 
     ],
   });
 
-const checkPage = (place: Place, url: string): readonly Finding[] =>
+const checkCopy = (place: Place, url: string): readonly Finding[] =>
   Option.match(archivedLinkOf(url), {
-    onNone: () => checkListed(place, url),
+    onNone: () => NONE,
     onSome: ({ original }) => [
       place.report(
         "archived-url",
@@ -185,7 +186,8 @@ const checkLink =
         Match.value(destination).pipe(
           Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
           Match.when(isGithubUrl, (url) => checkGithub(place, url)),
-          Match.when(isWebUrl, (url) => checkPage(place, url)),
+          Match.when(needsArchive, (url) => checkListed(place, url)),
+          Match.when(isWebUrl, (url) => checkCopy(place, url)),
           Match.when(
             (url) => URL.canParse(url),
             () => NONE,
