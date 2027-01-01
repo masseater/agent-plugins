@@ -1,4 +1,5 @@
 export { addToRequest, cancelRequest, handOverRequest } from "./direct.server.ts";
+export { hasUnread } from "./has-unread.server.ts";
 export { listRoles } from "./list-roles.server.ts";
 export { readReplies } from "./read-replies.server.ts";
 export { refused } from "./refused.ts";

@@ -4,7 +4,7 @@ import { Effect } from "effect";
 
 import type { RequestsRpc, RpcAnswer, RpcRequest } from "#/contract/index.ts";
 import { liveLayer } from "#/live.server.ts";
-import { sendRequest } from "#/requests/index.server.ts";
+import { hasUnread, sendRequest } from "#/requests/index.server.ts";
 
 import { serve } from "./serve.server.ts";
 
@@ -30,5 +30,9 @@ export class Requests extends WorkerEntrypoint implements RequestsRpc {
         Effect.annotateLogs({ entrypoint: this.ctx.props }),
       ),
     );
+  }
+
+  public hasUnread(member: string): Promise<boolean> {
+    return runHolon(hasUnread(member).pipe(Effect.annotateLogs({ entrypoint: this.ctx.props })));
   }
 }

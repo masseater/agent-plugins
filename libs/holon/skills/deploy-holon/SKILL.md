@@ -112,7 +112,7 @@ When the database has migrations of its own, copy the directories in `holonMigra
 
 ### Send from another Worker
 
-Bind the entrypoint `Requests` of the Worker as a service, type it with `RequestsRpc` and call `send`. It takes the same input as the tool `send_request` and returns `{ id, role }`.
+Bind the entrypoint `Requests` of the Worker as a service, type it with `RequestsRpc` and call `send`. It takes the same input as the tool `send_request` and returns `{ id, role }`. `hasUnread(member)` of the same entrypoint returns whether something still waits for that member, so a Worker that starts agents for wake notices can start another one when the first did not read it.
 
 ## Completion
 
