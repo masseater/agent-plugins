@@ -54,7 +54,8 @@ description: 各リポジトリの役割とコードの置き場所を確認す�
 ├─ orvelka                 ブラウザだけで動く WebGPU の 2 対 2 のロボット対戦アクション
 ├─ garvendo                ブラウザだけで動く、影にも当たり判定がある 1 対 1 の格闘ゲーム
 ├─ ilvanter                ブラウザだけで動く、石化の潮から持ち帰るものを選ぶターン制の戦術ゲーム
-└─ pelgorna                ボカロ P の工程で AI が曲を作れるかの実験
+├─ pelgorna                ボカロ P の工程で AI が曲を作れるかの実験
+└─ nicovault               ニコニコの動画を 1 クリックで手元に保存し、条件と判断モデルで切り出すブラウザ拡張機能
 
 アーカイブ済み（本番とデータは消してあり、書き込まない）
 └─ konomi・yohaku・yogoto・yakusu・shirushi・kikite・ai-produced-site・fushi・aredoko

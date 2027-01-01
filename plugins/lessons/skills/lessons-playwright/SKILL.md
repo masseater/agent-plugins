@@ -1,6 +1,6 @@
 ---
 name: lessons-playwright
-description: Playwright でページの切り替えの動き（view transition）を確かめるとき、リクエストを止めたり差し替えたりしながらサイトを点検するとき、ページを離れるときに送る計測やビーコンが届くかを確かめるとき、ヘッドレスの Chromium で WebGL の画面を撮るとき、ページから大量のデータを受け取るときに読む。
+description: Playwright でページの切り替えの動き（view transition）を確かめるとき、リクエストを止めたり差し替えたりしながらサイトを点検するとき、ページを離れるときに送る計測やビーコンが届くかを確かめるとき、ヘッドレスの Chromium で WebGL の画面を撮るとき、ページから大量のデータを受け取るとき、ブラウザ拡張機能を読み込んでテストするときに読む。
 ---
 
 # lessons-playwright
@@ -40,3 +40,12 @@ description: Playwright でページの切り替えの動き（view transition�
 | 原因       | 本文をバイト列のまま渡すと、Playwright が送った分を抱え続ける（そのスレッドの見立てで、確かめていない）。           |
 | 避け方     | 本文を Blob にして送る。速さが要るなら、ページの中で YUV に変換して WebSocket で送ると 1080p で毎秒約 12 コマ出た。 |
 | 根拠       | 1080p60・約 5 分の MV の書き出し。Blob に替えると最後まで通った。                                                   |
+
+## 正規版の Chrome は `--load-extension` で拡張機能を読み込まない
+
+| 項目       | 内容                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 起きたこと | `channel: "chrome"` と `--load-extension` で拡張機能を読み込む書き方は、手元のクラウドセッションでは動くが、正規版の Chrome では使えない。                                                                                                                                                                                                                                           |
+| 原因       | 正規版の Chrome は 137 でこの引数を外した。Chromium と Chrome for Testing には残っている。クラウドセッションの `google-chrome` は Chrome for Testing を呼ぶだけなので、手元で動いても正規版で動く証拠にならない。                                                                                                                                                                    |
+| 避け方     | `launchPersistentContext` に `args: ["--enable-unsafe-extension-debugging"]` と `ignoreDefaultArgs: ["--disable-extensions"]` を渡し、`context.browser().newBrowserCDPSession()` から `Extensions.loadUnpacked` に `{ path }` を送る。返る `id` で `chrome-extension://<id>/` を開ける。`ignoreDefaultArgs` を忘れると、`id` は返るのにページが `ERR_BLOCKED_BY_CLIENT` で開かない。 |
+| 根拠       | https://groups.google.com/a/chromium.org/g/chromium-extensions/c/1-g8EFx2BBY 、https://playwright.dev/docs/chrome-extensions 。避け方と `ignoreDefaultArgs` の有無の差は Chrome for Testing 159 で確かめた。実装は https://github.com/masseater/nicovault/blob/8318799/apps/nicovault-extension/src/e2e/extension.fixture.ts                                                         |
