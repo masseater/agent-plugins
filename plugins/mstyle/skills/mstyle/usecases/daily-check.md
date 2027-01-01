@@ -18,6 +18,7 @@ description: 全リポジトリの監査を定期タスクで実行するとき�
 | ---------------------------------------------------------------------- | ---------------------------------------------- |
 | [CI の遅延](../references/daily-check-ci-duration.md)                  | 恒常的に遅くなった CI                          |
 | [Cloudflare の費用](../references/daily-check-cloudflare-cost.md)      | Cloudflare の請求増大要因と上限のない従量課金  |
+| [計測](../references/daily-check-measurement.md)                       | 届いていない計測、問いに答えられない計測       |
 | [モンキーテスト](../references/daily-check-monkey-test.md)             | モンキーテストの失敗と Access 配下の異常       |
 | [文書の構造と日本語](../references/daily-check-prose-and-structure.md) | スキルと文書の構造、日本語品質の劣化           |
 | [繰り返される指摘](../references/daily-check-repeated-corrections.md)  | 検査をすり抜ける違反、暗黙の状態機械           |
