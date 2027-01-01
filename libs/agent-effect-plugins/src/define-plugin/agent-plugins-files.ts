@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Number as Num, Option, Record, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Equal, Number as Num, Option, Record, pipe } from "effect";
 
 import {
   AgentPluginsManifestSchema,
@@ -15,6 +15,7 @@ import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import {
   DEFAULT_TIMEOUT,
   FAILURE_REASON,
+  isLaunch,
   launchOf,
   launcherAlone,
   launcherArgsOf,
@@ -26,19 +27,16 @@ import {
   triggersOf,
 } from "./hook-commands.ts";
 import type { HookCall } from "./hook-commands.ts";
+import { jsonFile } from "./json-file.ts";
 import type { Launcher } from "./launcher.ts";
-import { formatted } from "./layout.ts";
 import { sharedFields } from "./manifest.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
 
 /** @hime5 agent-effect-plugins.agent-plugins-files.manifest-file */
-const MANIFEST_FILE = "plugin.json";
+export const AGENT_PLUGINS_MANIFEST_FILE = "plugin.json";
 
 /** @hime5 agent-effect-plugins.agent-plugins-files.hooks-file */
 const HOOKS_FILE = "hooks.json";
-
-/** @hime5 agent-effect-plugins.agent-plugins-files.indent */
-const INDENT = 2;
 
 /** @hime5 agent-effect-plugins.agent-plugins-files.plugin-root */
 const PLUGIN_ROOT = `\${PLUGIN_ROOT}`;
@@ -55,6 +53,9 @@ const DENY_ON_FAILURE = Arr.join(
   ],
   "; ",
 );
+
+/** @hime5 agent-effect-plugins.agent-plugins-files.denying-words */
+const DENYING_WORDS = ["sh", "-c", DENY_ON_FAILURE, "sh"] as const;
 
 /** @hime5 agent-effect-plugins.agent-plugins-files.event-handler */
 type EventHandler = readonly [HookEvent, PortableHandler];
@@ -82,7 +83,8 @@ const deniesOnFailure = ({ hook, event }: HookCall): boolean =>
 const handlerOf = (launcher: Option.Option<Launcher>, call: HookCall): PortableHandler => {
   const words = wordsOf(launcher, call);
   if (deniesOnFailure(call)) {
-    return { command: "sh", args: ["-c", DENY_ON_FAILURE, "sh", ...words] };
+    const [command, ...args] = DENYING_WORDS;
+    return { command, args: [...args, ...words] };
   }
   return { command: Arr.headNonEmpty(words), args: Arr.tailNonEmpty(words) };
 };
@@ -126,13 +128,33 @@ const launcherHandlers = (plugin: PluginData): readonly EventHandler[] =>
     Option.toArray,
   );
 
-const encodeManifest = Schema.encodeEffect(
-  Schema.fromJsonString(AgentPluginsManifestSchema, { space: INDENT }),
-);
+/** @hime5 agent-effect-plugins.agent-plugins-files.manifest-json */
+const manifestJson = jsonFile(AgentPluginsManifestSchema);
 
-const encodeHooks = Schema.encodeEffect(
-  Schema.fromJsonString(PortableHooksFileSchema, { space: INDENT }),
-);
+/** @hime5 agent-effect-plugins.agent-plugins-files.hooks-json */
+const hooksJson = jsonFile(PortableHooksFileSchema);
+
+export const agentPluginsManifestIn = manifestJson.generatedIn;
+
+const withoutDenial = (words: readonly string[]): readonly string[] =>
+  pipe(
+    Option.liftPredicate(Arr.take(words, DENYING_WORDS.length), (head) =>
+      Equal.equals(head, DENYING_WORDS),
+    ),
+    Option.match({ onNone: () => words, onSome: () => Arr.drop(words, DENYING_WORDS.length) }),
+  );
+
+export const isGeneratedAgentPluginsHooks = (text: string): boolean =>
+  pipe(
+    hooksJson.generatedIn(text),
+    Option.map(({ hooks }) => Arr.flatten(Record.values(hooks))),
+    Option.filter((handlers) => Arr.isReadonlyArrayNonEmpty(handlers)),
+    Option.exists(
+      Arr.every(({ command, args = [] }) =>
+        isLaunch(PLUGIN_ROOT, withoutDenial([command, ...args]), Option.none()),
+      ),
+    ),
+  );
 
 const hooksFileOf = Effect.fn(function* hooksFileOf(plugin: PluginData) {
   const handlers = yield* perHook(plugin, handlersOf);
@@ -144,8 +166,8 @@ const hooksFileOf = Effect.fn(function* hooksFileOf(plugin: PluginData) {
   if (Record.isEmptyRecord(hooks)) {
     return [];
   }
-  const text = yield* encodeHooks({ $schema: HOOKS_SCHEMA_URL, hooks }).pipe(Effect.orDie);
-  const files: readonly PluginFile[] = [{ path: HOOKS_FILE, text: `${formatted(text)}\n` }];
+  const text = yield* hooksJson.textOf({ $schema: HOOKS_SCHEMA_URL, hooks });
+  const files: readonly PluginFile[] = [{ path: HOOKS_FILE, text }];
   return files;
 });
 
@@ -154,12 +176,12 @@ export const agentPluginsManifestFile = Effect.fn(function* agentPluginsManifest
   { name, ...described }: PackageFields,
   version: keyof typeof MANIFEST_SCHEMA_URL,
 ) {
-  const manifest = yield* encodeManifest({
+  const manifest = yield* manifestJson.textOf({
     $schema: MANIFEST_SCHEMA_URL[version],
     name,
     ...sharedFields(plugin.manifest, described),
   });
-  const file: PluginFile = { path: MANIFEST_FILE, text: `${formatted(manifest)}\n` };
+  const file: PluginFile = { path: AGENT_PLUGINS_MANIFEST_FILE, text: manifest };
   return file;
 });
 

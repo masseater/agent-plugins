@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Effect, FileSystem, Option, Path, Schema, pipe } from "effect";
 
-import { moduleFiles, pluginNameOf, staleFiles } from "#/define-plugin/index.ts";
+import { moduleFiles, orphanedFiles, pluginNameOf, staleFiles } from "#/define-plugin/index.ts";
 import type { PluginFile } from "#/define-plugin/index.ts";
 
 /** @hime5 agent-effect-plugins.sync.definition-file */
@@ -30,7 +30,11 @@ export class PluginUnloadable extends taggedError<
 >()("PluginUnloadable", { directory: Schema.String, reason: Schema.String }) {}
 
 /** @hime5 agent-effect-plugins.sync.plugin-sync */
-export type PluginSync = Readonly<{ directory: string; stale: readonly PluginFile[] }>;
+export type PluginSync = Readonly<{
+  directory: string;
+  stale: readonly PluginFile[];
+  orphaned: readonly string[];
+}>;
 
 const isDefinitionDirectory = Effect.fn(function* isDefinitionDirectory(directory: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -101,25 +105,29 @@ export const planPlugin = Effect.fn(function* planPlugin(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const files = yield* generated(directory).pipe(Effect.mapError(unloadable(directory)));
+  const read = (file: string): Effect.Effect<Option.Option<string>> =>
+    fs.readFileString(path.join(directory, file)).pipe(Effect.option);
   const current = yield* Effect.forEach(
     files,
-    ({ path: file }) =>
-      fs.readFileString(path.join(directory, file)).pipe(
-        Effect.option,
-        Effect.map((text) => [file, text] as const),
-      ),
+    ({ path: file }) => read(file).pipe(Effect.map((text) => [file, text] as const)),
     { concurrency: 4 },
   );
   const texts = new Map(current);
+  const orphaned = yield* orphanedFiles(files, read);
   const plan: PluginSync = {
     directory,
+    orphaned,
     stale: staleFiles(files, (file) => Option.flatten(Option.fromUndefinedOr(texts.get(file)))),
   };
   return plan;
 });
 
 /** @internal */
-export const writePlugin = Effect.fn(function* writePlugin({ directory, stale }: PluginSync) {
+export const writePlugin = Effect.fn(function* writePlugin({
+  directory,
+  stale,
+  orphaned,
+}: PluginSync) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* Effect.forEach(
@@ -132,4 +140,8 @@ export const writePlugin = Effect.fn(function* writePlugin({ directory, stale }:
     },
     { concurrency: 1, discard: true },
   );
+  yield* Effect.forEach(orphaned, (file) => fs.remove(path.join(directory, file)), {
+    concurrency: 1,
+    discard: true,
+  });
 });

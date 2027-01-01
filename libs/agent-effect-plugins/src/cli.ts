@@ -26,7 +26,7 @@ const plansIn = Effect.fn(function* plansIn(given: readonly string[]) {
   return yield* Effect.forEach(Arr.dedupe(Arr.flatten(found)), planPlugin, { concurrency: 4 });
 });
 
-const filesOf = (plans: readonly PluginSync[]): readonly string[] =>
+const staleIn = (plans: readonly PluginSync[]): readonly string[] =>
   pipe(
     plans,
     Arr.flatMap(({ directory, stale }) =>
@@ -37,34 +37,74 @@ const filesOf = (plans: readonly PluginSync[]): readonly string[] =>
     ),
   );
 
+const orphanedIn = (plans: readonly PluginSync[]): readonly string[] =>
+  pipe(
+    plans,
+    Arr.flatMap(({ directory, orphaned }) =>
+      pipe(
+        orphaned,
+        Arr.map((path) => `${directory}/${path}`),
+      ),
+    ),
+  );
+
 /** @hime5 agent-effect-plugins.cli.sync-command */
 const sync = Command.make("sync", { directories }, ({ directories: given }) =>
   Effect.gen(function* syncPlugins() {
     const plans = yield* plansIn(given);
     yield* Effect.forEach(plans, writePlugin, { concurrency: 1, discard: true });
-    yield* Effect.forEach(filesOf(plans), (file) => Console.log(`wrote ${file}`), {
-      concurrency: 1,
-      discard: true,
-    });
+    const lines = [
+      ...pipe(
+        plans,
+        staleIn,
+        Arr.map((file) => `wrote ${file}`),
+      ),
+      ...pipe(
+        plans,
+        orphanedIn,
+        Arr.map((file) => `deleted ${file}`),
+      ),
+    ];
+    yield* Effect.forEach(lines, (line) => Console.log(line), { concurrency: 1, discard: true });
   }),
-).pipe(Command.withDescription("Write the generated files of every plugin.ts"));
+).pipe(
+  Command.withDescription(
+    "Write the generated files of every plugin.ts and delete those it no longer makes",
+  ),
+);
 
 /** @hime5 agent-effect-plugins.cli.check-command */
 const check = Command.make("check", { directories }, ({ directories: given }) =>
   Effect.gen(function* checkPlugins() {
     const path = yield* Path.Path;
     const plans = yield* plansIn(given);
-    const findings = pipe(
-      filesOf(plans),
+    const here = path.resolve(CURRENT_DIRECTORY);
+    const stale = pipe(
+      plans,
+      staleIn,
       Arr.map((file) => ({
         rule: "stale-plugin-file",
-        file: path.relative(path.resolve(CURRENT_DIRECTORY), file),
+        file: path.relative(here, file),
         message: "This is not what plugin.ts describes. Run agent-effect-plugins sync.",
       })),
     );
-    yield* reportFindings({ findings });
+    const orphaned = pipe(
+      plans,
+      orphanedIn,
+      Arr.map((file) => ({
+        rule: "orphaned-plugin-file",
+        file: path.relative(here, file),
+        message:
+          "plugin.ts no longer makes this file, but agents still read it. Run agent-effect-plugins sync to delete it.",
+      })),
+    );
+    yield* reportFindings({ findings: [...stale, ...orphaned] });
   }),
-).pipe(Command.withDescription("Fail when a generated file differs from its plugin.ts"));
+).pipe(
+  Command.withDescription(
+    "Fail when a generated file differs from its plugin.ts or is no longer made by it",
+  ),
+);
 
 /**
  * @hime5 agent-effect-plugins.cli.root-command

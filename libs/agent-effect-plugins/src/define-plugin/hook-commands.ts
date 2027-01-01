@@ -14,7 +14,7 @@ import type { HookEvent } from "#/claude/index.ts";
 
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import { HookOutsidePlugin } from "./errors.ts";
-import { HOOKS_DIR } from "./launcher.ts";
+import { HOOKS_DIR, LAUNCHER_EXTENSION } from "./launcher.ts";
 import type { Launcher } from "./launcher.ts";
 
 /** @hime5 agent-effect-plugins.hook-commands.hooks-dir-length */
@@ -81,12 +81,65 @@ export const launchTimeoutOf = (
 /** @hime5 agent-effect-plugins.hook-commands.process-millis-per-second */
 const PROCESS_MILLIS_PER_SECOND = 900;
 
+/** @hime5 agent-effect-plugins.hook-commands.process-timeout-flag */
+const PROCESS_TIMEOUT_FLAG = "--process-timeout=";
+
 const millisOf = (seconds: number): string =>
   String(Math.floor(seconds * PROCESS_MILLIS_PER_SECOND));
 
-const processTimeoutOf = (seconds: number): string => `--process-timeout=${millisOf(seconds)}ms`;
+export const processTimeoutOf = (seconds: number): string =>
+  `${PROCESS_TIMEOUT_FLAG}${millisOf(seconds)}ms`;
 
-const withinOf = (seconds: number): string => `--within=${millisOf(seconds)}`;
+/** @hime5 agent-effect-plugins.hook-commands.within-flag */
+const WITHIN_FLAG = "--within=";
+
+const withinOf = (seconds: number): string => `${WITHIN_FLAG}${millisOf(seconds)}`;
+
+const isLimit = (word: string): boolean =>
+  Str.startsWith(WITHIN_FLAG)(word) || Str.startsWith(PROCESS_TIMEOUT_FLAG)(word);
+
+const isLaunchedByNode = (
+  root: string,
+  words: readonly string[],
+  timeout: Option.Option<number>,
+): boolean =>
+  pipe(
+    Arr.findFirstIndex(words, Str.startsWith(`${root}/`)),
+    Option.exists((at) =>
+      Option.match(timeout, {
+        onNone: () => true,
+        onSome: (seconds) => Arr.contains(Arr.take(words, at), processTimeoutOf(seconds)),
+      }),
+    ),
+  );
+
+const isLaunchedByScript = (
+  root: string,
+  words: readonly string[],
+  timeout: Option.Option<number>,
+): boolean =>
+  pipe(
+    Arr.head(words),
+    Option.filter(Str.startsWith(`${root}/${HOOKS_DIR}`)),
+    Option.filter(Str.endsWith(LAUNCHER_EXTENSION)),
+    Option.exists(() => Option.isNone(timeout) || Option.exists(Arr.last(words), isLimit)),
+  );
+
+/** @hime5 agent-effect-plugins.hook-commands.command-length */
+const COMMAND_LENGTH = 1;
+
+export const isLaunch = (
+  root: string,
+  launch: readonly string[],
+  timeout: Option.Option<number>,
+): boolean => {
+  const command = Option.getOrElse(Arr.head(launch), () => "");
+  const words = Arr.drop(launch, COMMAND_LENGTH);
+  return (
+    (command === "node" && isLaunchedByNode(root, words, timeout)) ||
+    (command === "sh" && isLaunchedByScript(root, words, timeout))
+  );
+};
 
 export const nodeFlagsOf = (hook: HookData, timeout: Option.Option<number>): readonly string[] => [
   ...(hook.node ?? []),

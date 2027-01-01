@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Record, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Predicate, Record, String as Str, pipe } from "effect";
 
 import {
   AntigravityHooksFileSchema,
@@ -37,9 +37,9 @@ import {
   triggersOf,
 } from "./hook-commands.ts";
 import type { HookCall } from "./hook-commands.ts";
+import { jsonFile } from "./json-file.ts";
 import { LAUNCHER_EXTENSION } from "./launcher.ts";
 import type { Launcher } from "./launcher.ts";
-import { formatted } from "./layout.ts";
 import { sharedFields } from "./manifest.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
 
@@ -48,9 +48,6 @@ export const ANTIGRAVITY_MANIFEST_FILE = ".antigravity-plugin/plugin.json";
 
 /** @hime5 agent-effect-plugins.antigravity-files.hooks-file */
 export const ANTIGRAVITY_HOOKS_FILE = "hooks.json";
-
-/** @hime5 agent-effect-plugins.antigravity-files.indent */
-const INDENT = 2;
 
 /** @hime5 agent-effect-plugins.antigravity-files.plain-word */
 const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
@@ -71,6 +68,9 @@ const GROUP_EXTENSIONS: readonly string[] = [
   ".cjs",
   ".cjsx",
 ];
+
+/** @hime5 agent-effect-plugins.antigravity-files.here */
+export const HERE = ".";
 
 /** @hime5 agent-effect-plugins.antigravity-files.start */
 const START = 0;
@@ -124,6 +124,21 @@ const ANSWERS_ON_FAILURE: Readonly<Partial<Record<HookEvent, string>>> = {
   UserPromptSubmit: `{'injectSteps':[{'errorMessage':{'userMessage':'${FAILURE_REASON}'}}],'terminationBehavior':'terminate'}`,
 };
 
+const insteadOf = (answer: string): string =>
+  ` || node -p "JSON.stringify(${answer})" || echo ${quoted(Str.replaceAll(SINGLE_QUOTE, DOUBLE_QUOTE)(answer))}`;
+
+export const withoutAnswer = (command: string): string =>
+  pipe(
+    [ANSWERS_ON_FAILURE.PreToolUse, ANSWERS_ON_FAILURE.UserPromptSubmit],
+    Arr.filter(Predicate.isNotUndefined),
+    Arr.map(insteadOf),
+    Arr.findFirst((instead) => Str.endsWith(instead)(command)),
+    Option.match({
+      onNone: () => command,
+      onSome: (instead) => Str.slice(START, command.length - instead.length)(command),
+    }),
+  );
+
 const answeringOnFailure =
   ({ hook, event }: HookCall) =>
   (command: string): string =>
@@ -132,12 +147,11 @@ const answeringOnFailure =
       Option.filter(() => stopsOnFailure(hook, event)),
       Option.match({
         onNone: () => command,
-        onSome: (answer) =>
-          `${command} || node -p "JSON.stringify(${answer})" || echo ${quoted(Str.replaceAll(SINGLE_QUOTE, DOUBLE_QUOTE)(answer))}`,
+        onSome: (answer) => `${command}${insteadOf(answer)}`,
       }),
     );
 
-const pathOf = ({ script }: Launcher): string => `./${script}`;
+const pathOf = ({ script }: Launcher): string => `${HERE}/${script}`;
 
 const commandOf =
   (launcher: Option.Option<Launcher>) =>
@@ -147,7 +161,7 @@ const commandOf =
         onNone: () => {
           const { file, args } = launchOf(call.module, call.hook);
           const flags = nodeFlagsOf(call.hook, call.timeout);
-          return commandLine(["node", ...flags, `./${file}`, ...args]);
+          return commandLine(["node", ...flags, `${HERE}/${file}`, ...args]);
         },
         onSome: (found) => commandLine(["sh", pathOf(found), ...launcherArgsOf(call)]),
       }),
@@ -201,7 +215,7 @@ const groupOf = (entries: readonly Entry[]): AntigravityHookGroup => ({
   ...present(handlersOf(entries, FLAT_EVENT.Stop), (list) => ({ Stop: list })),
 });
 
-const groupNameOf = (module: string): string =>
+export const groupNameOf = (module: string): string =>
   pipe(
     GROUP_EXTENSIONS,
     Arr.findFirst((extension) => Str.endsWith(extension)(module)),
@@ -283,13 +297,11 @@ const hooksFileOf = Effect.fn(function* hooksFileOf(plugin: PluginData) {
   return file;
 });
 
-const encodeManifest = Schema.encodeEffect(
-  Schema.fromJsonString(AntigravityManifestSchema, { space: INDENT }),
-);
+/** @hime5 agent-effect-plugins.antigravity-files.manifest-json */
+export const antigravityManifestJson = jsonFile(AntigravityManifestSchema);
 
-const encodeHooks = Schema.encodeEffect(
-  Schema.fromJsonString(AntigravityHooksFileSchema, { space: INDENT }),
-);
+/** @hime5 agent-effect-plugins.antigravity-files.hooks-json */
+export const antigravityHooksJson = jsonFile(AntigravityHooksFileSchema);
 
 const manifestOf = (
   plugin: PluginData,
@@ -304,20 +316,18 @@ export const antigravityFiles = Effect.fn(function* antigravityFiles(
   plugin: PluginData,
   fields: PackageFields,
 ) {
-  const manifest = yield* encodeManifest(manifestOf(plugin, fields)).pipe(Effect.orDie);
+  const manifest = yield* antigravityManifestJson.textOf(manifestOf(plugin, fields));
   const hooks = yield* hooksFileOf(plugin);
   const hooksText = yield* pipe(
     Option.liftPredicate(hooks, (file) => !Record.isEmptyRecord(file)),
-    Option.map((file) => encodeHooks(file).pipe(Effect.orDie)),
+    Option.map(antigravityHooksJson.textOf),
     Effect.transposeOption,
   );
   return [
-    { path: ANTIGRAVITY_MANIFEST_FILE, text: `${formatted(manifest)}\n` },
+    { path: ANTIGRAVITY_MANIFEST_FILE, text: manifest },
     ...Option.match(hooksText, {
       onNone: (): readonly PluginFile[] => [],
-      onSome: (text): readonly PluginFile[] => [
-        { path: ANTIGRAVITY_HOOKS_FILE, text: `${formatted(text)}\n` },
-      ],
+      onSome: (text): readonly PluginFile[] => [{ path: ANTIGRAVITY_HOOKS_FILE, text }],
     }),
   ];
 });

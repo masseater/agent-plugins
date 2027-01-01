@@ -1,16 +1,8 @@
-import {
-  Array as Arr,
-  Effect,
-  Option,
-  Predicate,
-  Record,
-  Schema,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, Option, Predicate, Record, String as Str, pipe } from "effect";
 
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import {
+  isLaunch,
   launchOf,
   launchTimeoutOf,
   launcherAlone,
@@ -24,9 +16,9 @@ import {
   triggersOf,
 } from "./hook-commands.ts";
 import type { HookCall, RunOptions } from "./hook-commands.ts";
+import { jsonFile } from "./json-file.ts";
 import { PLUGIN_ROOT } from "./launcher.ts";
 import type { Launcher } from "./launcher.ts";
-import { formatted } from "./layout.ts";
 import { HooksFileSchema, PluginManifestSchema } from "./manifest.ts";
 import type { HookGroup, HooksFile, PluginManifest } from "./manifest.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
@@ -35,10 +27,7 @@ import type { PackageFields, PluginFile } from "./plugin-file.ts";
 export const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
 
 /** @hime5 agent-effect-plugins.claude-files.manifest-file */
-const MANIFEST_FILE = ".claude-plugin/plugin.json";
-
-/** @hime5 agent-effect-plugins.claude-files.indent */
-const INDENT = 2;
+export const MANIFEST_FILE = ".claude-plugin/plugin.json";
 
 /** @hime5 agent-effect-plugins.claude-files.exact-characters */
 const EXACT_CHARACTERS: ReadonlySet<string> = new Set(
@@ -164,11 +153,32 @@ const hooksFileOf = Effect.fn(function* hooksFileOf(plugin: PluginData) {
   );
 });
 
-const encodeManifest = Schema.encodeEffect(
-  Schema.fromJsonString(PluginManifestSchema, { space: INDENT }),
-);
+/** @hime5 agent-effect-plugins.claude-files.manifest-json */
+const manifestJson = jsonFile(PluginManifestSchema);
 
-const encodeHooks = Schema.encodeEffect(Schema.fromJsonString(HooksFileSchema, { space: INDENT }));
+/** @hime5 agent-effect-plugins.claude-files.hooks-json */
+const hooksJson = jsonFile(HooksFileSchema);
+
+export const isGeneratedClaudeHooks = (text: string): boolean =>
+  pipe(
+    hooksJson.generatedIn(text),
+    Option.exists(({ modules = [], hooks }) => {
+      const commands = pipe(
+        Record.values(hooks),
+        Arr.flatten,
+        Arr.flatMap((group) => group.hooks),
+      );
+      return (
+        Arr.isReadonlyArrayNonEmpty([...modules, ...commands]) &&
+        pipe(
+          commands,
+          Arr.every(({ command, args, timeout }) =>
+            isLaunch(PLUGIN_ROOT, [command, ...args], Option.fromUndefinedOr(timeout)),
+          ),
+        )
+      );
+    }),
+  );
 
 const manifestOf = (
   plugin: PluginData,
@@ -196,19 +206,17 @@ export const claudeFiles = Effect.fn(function* claudeFiles(
     Option.liftPredicate(hooksPath, () => writesHooks),
     Option.filter((path) => path !== DEFAULT_HOOKS_FILE),
   );
-  const manifest = yield* encodeManifest(manifestOf(plugin, fields, named)).pipe(Effect.orDie);
+  const manifest = yield* manifestJson.textOf(manifestOf(plugin, fields, named));
   const hooksText = yield* pipe(
     Option.liftPredicate(plugin, () => writesHooks),
-    Option.map((data) =>
-      hooksFileOf(data).pipe(Effect.flatMap((file) => encodeHooks(file).pipe(Effect.orDie))),
-    ),
+    Option.map((data) => hooksFileOf(data).pipe(Effect.flatMap(hooksJson.textOf))),
     Effect.transposeOption,
   );
   return [
-    { path: MANIFEST_FILE, text: `${formatted(manifest)}\n` },
+    { path: MANIFEST_FILE, text: manifest },
     ...Option.match(hooksText, {
       onNone: (): readonly PluginFile[] => [],
-      onSome: (text): readonly PluginFile[] => [{ path: hooksPath, text: `${formatted(text)}\n` }],
+      onSome: (text): readonly PluginFile[] => [{ path: hooksPath, text }],
     }),
   ];
 });

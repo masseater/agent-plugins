@@ -100,7 +100,9 @@ vp exec agent-effect-plugins sync [directory...]
 vp exec agent-effect-plugins check [directory...]
 ```
 
-Both look for each `plugin.ts` next to a `package.json` under the directories. `check` fails when a file differs from what `plugin.ts` makes.
+Both look for each `plugin.ts` next to a `package.json` under the directories. `check` fails when a file differs from what `plugin.ts` makes, and when a hooks file or an Antigravity manifest is left that `plugin.ts` no longer makes; `sync` deletes such a file. Only a file in the exact form that this package writes counts, so a hooks file that you wrote or edited yourself stays.
+
+A tool that writes the files itself does the same with `staleFiles(files, current)` and `orphanedFiles(files, read)`, where `files` is the result of `pluginFiles` and `read` returns an Effect of the text at a path of the plugin. Call `orphanedFiles` before writing anything: the old `.claude-plugin/plugin.json` is what names a hooks file that `hooksFile` put elsewhere.
 
 ## Agent skills
 
