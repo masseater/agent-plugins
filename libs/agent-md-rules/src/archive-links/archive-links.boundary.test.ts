@@ -16,6 +16,12 @@ const SECOND = "skills/second/SKILL.md";
 /** @hime5 agent-md-rules.test.archive-links.page */
 const PAGE = "https://example.com/article";
 
+/** @hime5 agent-md-rules.test.archive-links.account-page */
+const ACCOUNT_PAGE = "https://claude.ai/artifact/0123456789abcdef";
+
+/** @hime5 agent-md-rules.test.archive-links.shared-page */
+const SHARED_PAGE = "https://claude.ai/share/0123456789abcdef";
+
 /** @hime5 agent-md-rules.test.archive-links.timestamp */
 const TIMESTAMP = "20260101000000";
 
@@ -149,6 +155,19 @@ const asksOnce = Effect.fn(function* asksOnce() {
   expect({ first, second }).toStrictEqual({ first: [PAGE], second: [] });
 }, Effect.scoped);
 
+const keepsAccountPages = Effect.fn(function* keepsAccountPages() {
+  const { fs, root, list } = yield* repositoryOf({
+    [FIRST]: `<${ACCOUNT_PAGE}>\n\n<${SHARED_PAGE}>\n`,
+  });
+  const asked = yield* archiveRepository(() => Effect.succeedSome(TIMESTAMP), root).pipe(
+    Effect.map(Arr.map(({ url }) => url)),
+  );
+  const written = yield* fs.readFileString(list);
+
+  expect(asked).toStrictEqual([SHARED_PAGE]);
+  expect(written).not.toContain(ACCOUNT_PAGE);
+}, Effect.scoped);
+
 layer(Layer.merge(nodeServices, FetchHttpClient.layer))("archiveRepository", (it) => {
   it.effect("lists the copy of each linked page and leaves the link as it is", () =>
     listsSavedPages(),
@@ -171,4 +190,8 @@ layer(Layer.merge(nodeServices, FetchHttpClient.layer))("archiveRepository", (it
   it.effect("leaves a document that is not UTF-8 byte for byte", () => leavesOtherEncodings());
 
   it.effect("asks once for a page, and for none on a second run", () => asksOnce());
+
+  it.effect("never asks for a copy of a page that only its account opens", () =>
+    keepsAccountPages(),
+  );
 });

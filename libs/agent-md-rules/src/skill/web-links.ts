@@ -13,6 +13,12 @@ const GITHUB_HOSTS: ReadonlySet<string> = new Set([
 /** @hime5 agent-md-rules.web-links.wayback-host */
 const WAYBACK_HOST = "web.archive.org";
 
+/** @hime5 agent-md-rules.web-links.account-host */
+const ACCOUNT_HOST = "claude.ai";
+
+/** @hime5 agent-md-rules.web-links.open-sections */
+const OPEN_SECTIONS: ReadonlySet<string> = new Set(["public", "share"]);
+
 /** @hime5 agent-md-rules.web-links.timestamp-pattern */
 const TIMESTAMP_PATTERN = /^\d{14}$/u;
 
@@ -45,6 +51,12 @@ export const isGithubUrl = (url: string): boolean =>
     (parsed) => parsed.protocol === "https:" && GITHUB_HOSTS.has(parsed.hostname),
   );
 
+const isAccountUrl = (url: string): boolean =>
+  Option.exists(parseUrl(url), ({ hostname, pathname }) => {
+    const [, section = ""] = Str.split(pathname, "/");
+    return hostname === ACCOUNT_HOST && !OPEN_SECTIONS.has(section);
+  });
+
 /** @internal */
 export const archivedLinkOf = (url: string): Option.Option<ArchivedLink> => {
   const [web, timestamp, ...rest] = pipe(Str.split(url, "/"), Arr.drop(ORIGIN_SEGMENTS));
@@ -67,4 +79,4 @@ export const snapshotUrlOf = ({ original, timestamp }: ArchivedLink): string =>
 
 /** @internal */
 export const needsArchive = (url: string): boolean =>
-  isWebUrl(url) && !isGithubUrl(url) && Option.isNone(archivedLinkOf(url));
+  isWebUrl(url) && !isGithubUrl(url) && !isAccountUrl(url) && Option.isNone(archivedLinkOf(url));
