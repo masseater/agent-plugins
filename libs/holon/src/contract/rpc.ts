@@ -11,4 +11,5 @@ export type RpcAnswer = Readonly<{ id: number; role: string }>;
 export interface RequestsRpc {
   readonly __WORKER_ENTRYPOINT_BRAND: never;
   readonly send: (request: RpcRequest) => Promise<RpcAnswer>;
+  readonly hasUnread: (member: string) => Promise<boolean>;
 }
