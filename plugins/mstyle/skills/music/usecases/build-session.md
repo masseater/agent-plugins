@@ -19,5 +19,5 @@ description: LUNA のセッションにトラック、クリップ、ノート�
 6. `clip.gain.set(dB)` は `bounce` の出音に反映されないため、1 発ごとの音量差は音量を振ったサンプルソースの差し替えで表す。
 7. トラック全体のレベルは `track.gain.real.set(dB)` で設定する。
 8. クリップのソースだけを差し替える API は SDK にないため、サンプルを替えるときは対象トラックのクリップを消してから新しいソースで置き直す。
-9. MIDI パートは Polymax トラックにノートとして置く（[`luna-facts`](../references/luna-facts.md) の「Polymax のプリセットとノート」も読むこと）。
+9. MIDI パートは Polymax トラックにノートとして置く。
 10. 区切りごとに `session.save({ label })` で保存する。

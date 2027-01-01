@@ -52,7 +52,6 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 - [点検する、監査する](usecases/audit.md)
 - [全リポジトリを監査する（定期タスク）](usecases/daily-check.md)
 - [仕組み全体から減らせるものを探す](usecases/simplify-mechanisms.md)
-- [メモリを整理する](usecases/promote-memory.md)
 - [上流に報告する、上流から逸れる](usecases/upstream.md)
 - [issue を立てる](usecases/issue.md)
 - [別のセッションへ投げるプロンプトを出す](usecases/handoff.md)
