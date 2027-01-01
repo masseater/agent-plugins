@@ -1,6 +1,6 @@
 ---
 name: lessons-github
-description: GitHub の PR をマージするとき、gh api で PR を操作するとき、クラウドセッションの自動判定で GitHub の操作が止められたとき、main に入れる前の変更を GitHub Actions で確かめたいとき、main の verify がいつまでも終わらないとき、公開リポジトリのコードやコミット、PR で非公開リポジトリに触れるときに読む。
+description: GitHub の PR をマージするとき、gh api で PR を操作するとき、クラウドセッションの自動判定で GitHub の操作が止められたとき、main に入れる前の変更を GitHub Actions で確かめたいとき、main の verify がいつまでも終わらないとき、`playwright install` が時間切れになったとき、公開リポジトリのコードやコミット、PR で非公開リポジトリに触れるときに読む。
 ---
 
 # lessons-github
@@ -50,3 +50,12 @@ description: GitHub の PR をマージするとき、gh api で PR を操作す
 | 原因       | verify は push ごとに同じ concurrency の組に入り、前の実行が終わるまで待つ。GitHub の実行機のうち Azure にあるものは `azure.archive.ubuntu.com` を使い、遅い日は 300 kB/s ほどしか出なかった。                        |
 | 避け方     | `gh api -X POST repos/{owner}/{repo}/actions/workflows/verify.yml/dispatches -f ref=main` で走らせる。組が別なので待たされず、最新の main を確かめて公開まで進む。外から取得する手順には `timeout-minutes` を付ける。 |
 | 根拠       | https://github.com/masseater/plover/actions/runs/52564476670 、https://github.com/masseater/plover/pull/192                                                                                                           |
+
+## `playwright install --with-deps` は GitHub Actions でまれに 15 分を超えて main の verify を落とす
+
+| 項目       | 内容                                                                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | plover の main の verify が、WebKit と Firefox を入れる手順の時間切れで落ち、配備も止まった。普段は 20 秒台で終わる手順で、約 30 回に 2 回起きた。        |
+| 原因       | ブラウザ本体はキャッシュから戻っていた。`--with-deps` が毎回取り直す 130 個を超える Ubuntu のパッケージが、ミラーから毎秒 100 KB ほどでしか届かなかった。 |
+| 避け方     | 変更を疑う前に、落ちた手順のログで apt の取得の進み方を見る。遅いだけなら、次の main の実行を待つか、失敗したジョブを 1 度だけ流し直す。                  |
+| 根拠       | https://github.com/masseater/plover/actions/runs/53174494416 。次の実行では同じ手順が 19 秒で終わり、変更も通った。                                       |
