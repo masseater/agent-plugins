@@ -18,7 +18,7 @@ description: 標準スタックで使うテストツールと実行コマンド�
 
 ## Cloudflare Workers
 
-`plover` アプリはビルドした Worker を Miniflare で動かし Playwright の Chrome で操作する `plover` のテストで確かめる。`plover` を使わない Worker は `@cloudflare/vitest-plugin` を使う（旧 `@cloudflare/vitest-pool-workers` は使わない）。
+`plover` アプリはビルドした Worker を `@alchemy.run/cloudflare-runtime` で動かし Playwright の Chrome で操作する `plover` のテストで確かめる。`plover` を使わない Worker は `@cloudflare/vitest-plugin` を使う（旧 `@cloudflare/vitest-pool-workers` は使わない）。
 
 `cloudflare:workers` から `env` と `exports` を取得でき、`exports.default.fetch(request)` で同一 isolate 内のメイン Worker を直接呼べる。
 

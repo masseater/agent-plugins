@@ -23,7 +23,7 @@ metadata:
 4. アプリやツール、独立した画面・公開入口を新しく作るときは、内部実装より先に完成前提の LP を作る。<skill:cogload#landing-page> に従い、経緯や内部用語を知らない人向けの実物 HTML で組んで決定論的検査を通す。
 5. 外部サービスのデータを読む機能は、普段の利用で起こることと振る舞いの一覧を [テストケース設計](../references/test-design.md) に従って先に作る。[テスト手法の選び方](../references/choose-test-technique.md) から検証手法を選び、成功条件を確かめる検査（単体テスト・E2E・ピクセル比較）を先に書き、`vp test run <ファイル>` で失敗することを確かめる。
 6. [計測する](measure.md) に従って計装を先に組み込む。
-7. 実装する。ライブラリが型を付けた値は `unknown` へ落とさず、そのまま `Schema.decode*` に渡す。環境変数へ入れるのは環境ごとに変わる値だけで、固定値はコード、Alchemy の設定、CLI のフラグへ置く。文字列や入力の一致判定、抽出、パースを書くときは [一致・抽出を書く](match-input.md) に従う。判定や生成をモデルへ任せる処理は [ステップごとの AI 呼び出し](../references/run-ai-step-by-step.md) に沿って組み、呼び出し経路は [`model-calls`](../references/model-calls.md) と揃える。従量課金が増える場合は、<skill:mstyle-principles#principle-estimate-worst-case> に従って実装前に費用を見積もり、実装後に実測する。
+7. <skill:mstyle#domain-naming> に従って名前を決め、実装する。ライブラリが型を付けた値は `unknown` へ落とさず、そのまま `Schema.decode*` に渡す。環境変数へ入れるのは環境ごとに変わる値だけで、固定値はコード、Alchemy の設定、CLI のフラグへ置く。文字列や入力の一致判定、抽出、パースを書くときは [一致・抽出を書く](match-input.md) に従う。判定や生成をモデルへ任せる処理は [ステップごとの AI 呼び出し](../references/run-ai-step-by-step.md) に沿って組み、呼び出し経路は [`model-calls`](../references/model-calls.md) と揃える。従量課金が増える場合は、<skill:mstyle-principles#principle-estimate-worst-case> に従って実装前に費用を見積もり、実装後に実測する。
 8. 本番環境で持ち主と同じログイン経路を通り、自分で動かして確かめる。経路の組み方は [認証経路](../references/auth-paths.md) を読む。
 9. [設計項目の点検](../references/check-project.md) に従い、抜けている設計項目がないか実物で判定する。
 10. PR を出して main へ入れる。
