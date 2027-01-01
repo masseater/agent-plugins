@@ -91,12 +91,11 @@ export const resultText = (result: unknown): string => {
   );
 };
 
+export const jsonLinesIn = (text: string): readonly string[] =>
+  pipe(Str.split("\n")(text), Arr.map(Str.trim), Arr.filter(Str.startsWith("{")));
+
 export const jsonLineIn = (event: ToolEvent): readonly string[] =>
-  pipe(
-    Str.split("\n")(resultText(event.result)),
-    Arr.map(Str.trim),
-    Arr.filter(Str.startsWith("{")),
-  );
+  jsonLinesIn(resultText(event.result));
 
 export const inputText = (event: ToolEvent, key: string): Option.Option<string> =>
   Option.liftPredicate(event.input[key], Predicate.isString);

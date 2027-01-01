@@ -1,7 +1,7 @@
 {
   "name": "cpe-claude-project-expander",
   "private": true,
-  "description": "Claude Projects のメモリ、ファイル、会話とツールコールのログを private リポジトリに残し、別のアカウントのプロジェクトで続きから始める",
+  "description": "Claude Projects のメモリ、ファイル、会話とツールコールのログを private リポジトリに残し、別のアカウントのプロジェクトと双方向に同期する",
   "type": "module",
   "imports": {
     "#hooks": "./hooks/index.ts"

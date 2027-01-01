@@ -48,9 +48,7 @@ const published = Effect.fn(function* published(input: Input) {
   const home = yield* readHome();
   if (Option.isSome(session) && Option.isSome(home)) {
     const { redactSecrets: redact } = yield* loadRedaction;
-    yield* publish({ ...session.value, home: home.value, redact }).pipe(
-      Effect.catchTag("Moved", () => Effect.void),
-    );
+    yield* publish({ ...session.value, home: home.value, redact });
     yield* forgetFailures();
   }
 });

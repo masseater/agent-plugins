@@ -3,6 +3,7 @@ import {
   Array as Arr,
   Boolean as Bool,
   Effect,
+  Option,
   Order,
   Predicate,
   Record as Rec,
@@ -11,6 +12,7 @@ import {
 
 import type { Draft } from "./draft.ts";
 import { minute } from "./log.ts";
+import { readSkipped } from "./skipped.ts";
 import type { Skipped } from "./skipped.ts";
 import type { State } from "./state.ts";
 import { readThreads } from "./threads.ts";
@@ -41,12 +43,26 @@ const historyOf = (id: string, { whole, logged }: Thread): string => {
   return `[${reach}](threads/${id}/history.jsonl)`;
 };
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.front-page.taken */
+const TAKEN = "別のスレッドが続けている";
+
+export const conditionOf = ({ resolved, takenBy }: Thread): string => {
+  if (resolved) {
+    return "終わり";
+  }
+  return Option.match(Option.fromUndefinedOr(takenBy), {
+    onNone: () => "続いている",
+    onSome: (by) => `${TAKEN}（${by}）`,
+  });
+};
+
 const rowOf = ([id, thread]: readonly [string, Thread]): Readonly<Record<string, string>> => ({
   スレッド: Bool.match(thread.logged, {
     onTrue: () => `[${thread.title}](threads/${id}/log.md)`,
     onFalse: () => thread.title,
   }),
-  状態: Bool.match(thread.resolved, { onTrue: () => "終わり", onFalse: () => "続いている" }),
+  状態: conditionOf(thread),
+  プロジェクト: thread.project ?? "",
   [UPDATED]: minute(thread.updated),
   [BEFORE]: historyOf(id, thread),
 });
@@ -66,19 +82,20 @@ const skippedSections = (skipped: Skipped): readonly string[] => {
 };
 
 /** @internal */
-export const writeReadme = Effect.fn(function* writeReadme(
-  draft: Draft,
-  state: State,
-  skipped: Skipped,
-) {
+export const writeReadme = Effect.fn(function* writeReadme(draft: Draft, state: State) {
+  const skipped = yield* readSkipped(draft);
   const threads = yield* readThreads(draft);
   const rows = pipe(Rec.toEntries(threads), Arr.sortBy(latestFirst), Arr.map(rowOf));
   const sections = [
     `# ${state.name}`,
-    `今進めているプロジェクト: \`${state.active}\``,
-    "- [自動メモリ](memory)\n- [ファイル](files)\n- [名前、説明、指示](settings.md)",
+    `この記録を読み書きするプロジェクト: ${pipe(
+      state.projects,
+      Arr.map((project) => `\`${project}\``),
+      Arr.join("、"),
+    )}`,
+    "- [自動メモリ](memory)\n- [ファイル](files)\n- [指示欄](instructions.md)\n- [そのほかの設定](settings.md)",
     "## スレッド",
-    markdownTable(["スレッド", "状態", UPDATED, BEFORE])(rows),
+    markdownTable(["スレッド", "状態", "プロジェクト", UPDATED, BEFORE])(rows),
     ...skippedSections(skipped),
   ];
   yield* draft.set(FILE, `${Arr.join(sections, "\n\n")}\n`);

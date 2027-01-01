@@ -33,7 +33,7 @@
     {
       "name": "cpe-claude-project-expander",
       "source": "./plugins/cpe-claude-project-expander",
-      "description": "Claude Projects のメモリ、ファイル、会話とツールコールのログを private リポジトリに残し、別のアカウントのプロジェクトで続きから始める"
+      "description": "Claude Projects のメモリ、ファイル、会話とツールコールのログを private リポジトリに残し、別のアカウントのプロジェクトと双方向に同期する"
     },
     {
       "name": "cross-similar-code",
