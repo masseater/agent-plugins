@@ -6,7 +6,7 @@ description: 日次点検で上流逸脱の撤退条件と再実装元リリー�
 
 override やパッチ、`packageExtensions`、Cargo パッチといった一時的な上流からの逸脱は、不要になった瞬間を誰も見ておらず放置される。自前の再実装も、元にした上流が進化して再実装の理由を満たすようになったとき、個別のスレッドは気づかない。撤退条件を満たした逸脱は撤去し、再実装元の上流に新リリースが出たらこの監査の場で 1 度だけ読んで方針を決める。
 
-masseater.dev と ecosystems の最新の `daily.yml` から、ルートの `daily` タスクのログを GitHub MCP ツールで読む。`daily.yml` を持たない公開リポジトリの検出項目は、masseater.dev の `daily.yml` にある `upstream-check` ジョブのログに、リポジトリ名で始まる行として出る。クラウドのセッションから GitHub API を直接叩くと 403 になるため、`msch audit` はこの 2 つで CI 側に走らせている。指摘があると `daily` タスクは失敗し、`upstream-check` は成功のまま終わる。`daily.yml` は手動起動だけなので、最新の実行が 24 時間より古ければこの監査を飛ばす。どちらの節でも、`could not be checked` の行は独立した検出事項として報告する。
+masseater.dev と ecosystems の `daily.yml` は手動起動だけである。最新の実行が 24 時間より古ければ、この監査の中から起動し、終わるのを待って読む。起動は `gh api -X POST repos/masseater/<リポジトリ>/actions/workflows/daily.yml/dispatches -f ref=main` で行う。読むのはルートの `daily` タスクのログである。`daily.yml` を持たない公開リポジトリの検出項目は、masseater.dev の `daily.yml` にある `upstream-check` ジョブのログに、リポジトリ名で始まる行として出る。指摘があると `daily` タスクは失敗し、`upstream-check` は成功のまま終わる。どちらの節でも、`could not be checked` の行は独立した検出事項として報告する。
 
 ## 撤退条件を満たした逸脱（`met-exit`）
 
