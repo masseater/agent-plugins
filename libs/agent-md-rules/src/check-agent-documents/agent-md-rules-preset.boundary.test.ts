@@ -15,17 +15,7 @@ afterAll(() => services.dispose());
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.recommended */
 const RECOMMENDED: ReturnType<typeof agentMdRules> = {
-  extends: [
-    recommended(),
-    agentMdRules({
-      agents: {
-        sections: [["Tech stack"], ["Commands"], ["Rules"]],
-        commands: ["Commands"],
-        stack: ["Tech stack"],
-      },
-      skills: { skillNames: { index: "index" } },
-    }),
-  ],
+  extends: [recommended(), agentMdRules({ index: "index" })],
 };
 
 const lintRepository = (

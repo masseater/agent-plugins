@@ -14,10 +14,11 @@ import type { MarkdownNode, Report, Rule, RuleContext } from "#/check-agent-docu
 import { fieldOf } from "./skill-fields.ts";
 import { skillPlaceOf } from "./skill-place.ts";
 
-/** @hime5 agent-md-rules.skill-names.skill-name-options */
-export interface SkillNameOptions {
-  readonly index?: string;
-}
+/** @hime5 agent-md-rules.skill-names.index-skill */
+const INDEX_SKILL = Schema.Struct({ index: Schema.optionalKey(Schema.String) });
+
+/** @internal */
+export type IndexSkill = typeof INDEX_SKILL.Type;
 
 /** @hime5 agent-md-rules.skill-names.hyphen */
 const HYPHEN = "-";
@@ -61,15 +62,11 @@ const writtenNames = (context: RuleContext): readonly string[] => {
   );
 };
 
-const isIndex = (context: RuleContext, indexName: Option.Option<string>): boolean =>
-  pipe(
-    indexName,
-    Option.exists((index) => Option.contains(declaredName(context), index)),
-  );
-
-const bannedNames = (context: RuleContext, indexName: Option.Option<string>): readonly string[] => {
+const bannedNames = (context: RuleContext, { index }: IndexSkill): readonly string[] => {
   const written = writtenNames(context);
-  if (Arr.isReadonlyArrayEmpty(written) || isIndex(context, indexName)) {
+  const indexName = Option.fromUndefinedOr(index);
+  const isIndex = Option.exists(indexName, (name) => Option.contains(declaredName(context), name));
+  if (Arr.isReadonlyArrayEmpty(written) || isIndex) {
     return [];
   }
   const allowed = Arr.getSomes([indexName, ownName(context)]);
@@ -114,8 +111,8 @@ const isInSkillLink = (node: MarkdownNode): boolean =>
     ),
   );
 
-const reportsOf = (context: RuleContext, indexName: Option.Option<string>): readonly Report[] => {
-  const names = bannedNames(context, indexName);
+const reportsOf = (context: RuleContext, options: IndexSkill): readonly Report[] => {
+  const names = bannedNames(context, options);
   if (Arr.isReadonlyArrayEmpty(names)) {
     return [];
   }
@@ -136,10 +133,10 @@ const reportsOf = (context: RuleContext, indexName: Option.Option<string>): read
 /** @hime5 agent-md-rules.skill-names.no-skill-names */
 export const noSkillNames: Rule = defineRule({
   meta: { description: "Only the index skill names other skills", readsOtherFiles: true },
-  options: Schema.Struct({ index: Schema.optionalKey(Schema.String) }),
+  options: INDEX_SKILL,
   create: (context) => ({
     document: (): void => {
-      for (const report of reportsOf(context, Option.fromUndefinedOr(context.options.index))) {
+      for (const report of reportsOf(context, context.options)) {
         context.report(report);
       }
     },

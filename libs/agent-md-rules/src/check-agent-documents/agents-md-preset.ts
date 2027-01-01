@@ -1,17 +1,14 @@
 import { definePlugin } from "@r_masseater/y8";
-import { noShouting, noTimeSensitive, turned } from "@r_masseater/y8-rules";
+import { maxLines, noShouting, noTimeSensitive, turned } from "@r_masseater/y8-rules";
 
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
-import type { SkillNameOptions } from "#/check-agent-documents/skill-names.ts";
-import type { RuleSet, Rules, Y8Settings } from "#/check-agent-documents/y8-types.ts";
+import type { IndexSkill } from "#/check-agent-documents/skill-names.ts";
+import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import {
-  COMMANDS,
-  ROOT_LINES,
-  STACK,
   agentsCommands,
   agentsEnglish,
-  agentsLength,
+  agentsNoDirectoryTree,
   agentsNoStructure,
   agentsOpening,
   agentsSections,
@@ -20,14 +17,14 @@ import {
   agentsTitle,
   agentsWorkspaceShape,
 } from "./agents-rules.ts";
-import { codePathExists } from "./code-path-rules.ts";
-import { withOptions } from "./with-options.ts";
+import { agentsCodePathExists } from "./code-path-rules.ts";
 
 /** @hime5 agent-md-rules.agents-md-preset.plugin */
 const PLUGIN = "agents-md";
 
-/** @hime5 agent-md-rules.agents-md-preset.workspace-lines */
-const WORKSPACE_LINES = 20;
+/** @hime5 agent-md-rules.agents-md-preset.length-description */
+const LENGTH_DESCRIPTION =
+  "Agent instructions stay short: the code and the skills hold the details";
 
 /** @hime5 agent-md-rules.agents-md-preset.every */
 const EVERY: RuleSet = {
@@ -38,11 +35,11 @@ const EVERY: RuleSet = {
     opening: agentsOpening,
     "skill-owned": agentsSkillOwned,
     "no-structure": agentsNoStructure,
+    "no-directory-tree": agentsNoDirectoryTree,
     "no-skill-names": noSkillNames,
     "no-shouting": noShouting(),
     "no-time-sensitive": noTimeSensitive(),
-    length: agentsLength,
-    "code-paths-exist": codePathExists,
+    "code-paths-exist": agentsCodePathExists,
   },
 };
 
@@ -53,39 +50,25 @@ const ROOT: RuleSet = {
     sections: agentsSections,
     commands: agentsCommands,
     "stack-sentence": agentsStackSentence,
+    length: maxLines({ max: 100, description: LENGTH_DESCRIPTION }),
   },
 };
 
 /** @hime5 agent-md-rules.agents-md-preset.workspace */
-const WORKSPACE: RuleSet = { plugin: PLUGIN, rules: { "workspace-shape": agentsWorkspaceShape } };
+const WORKSPACE: RuleSet = {
+  plugin: PLUGIN,
+  rules: {
+    "workspace-shape": agentsWorkspaceShape,
+    "workspace-length": maxLines({ max: 20, description: LENGTH_DESCRIPTION }),
+  },
+};
 
 /** @hime5 agent-md-rules.agents-md-preset.agents-md-plugin */
 export const agentsMdPlugin: ReturnType<typeof definePlugin> = definePlugin({
   rules: { ...EVERY.rules, ...ROOT.rules, ...WORKSPACE.rules },
 });
 
-/** @hime5 agent-md-rules.agents-md-preset.agents-md-options */
-export interface AgentsMdOptions {
-  readonly sections?: readonly (readonly string[])[];
-  readonly commands?: readonly string[];
-  readonly stack?: readonly string[];
-  readonly skillNames?: SkillNameOptions;
-}
-
-const option = withOptions(PLUGIN);
-
-const rootRules = ({
-  sections = [],
-  commands = COMMANDS,
-  stack = STACK,
-}: AgentsMdOptions): Rules => ({
-  ...option("length", { max: ROOT_LINES }),
-  ...option("sections", { sections }),
-  ...option("commands", { headings: commands }),
-  ...option("stack-sentence", { headings: stack }),
-});
-
-export const agentsMd = (options: AgentsMdOptions = {}): Y8Settings => ({
+export const agentsMd = (indexSkill: IndexSkill): Y8Settings => ({
   plugins: { [PLUGIN]: agentsMdPlugin },
   rules: { ...turned("off")(EVERY), ...turned("off")(ROOT), ...turned("off")(WORKSPACE) },
   overrides: [
@@ -93,14 +76,13 @@ export const agentsMd = (options: AgentsMdOptions = {}): Y8Settings => ({
       files: ["**/AGENTS.md", "**/CLAUDE.md"],
       rules: {
         ...turned("error")(EVERY),
-        ...option("length", { max: WORKSPACE_LINES }),
-        ...option("no-skill-names", { ...options.skillNames }),
+        [`${PLUGIN}/no-skill-names`]: ["error", indexSkill],
         ...turned("error")(WORKSPACE),
       },
     },
     {
       files: ["AGENTS.md", "CLAUDE.md"],
-      rules: { ...turned("off")(WORKSPACE), ...turned("error")(ROOT), ...rootRules(options) },
+      rules: { ...turned("off")(WORKSPACE), ...turned("error")(ROOT) },
     },
   ],
 });

@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/agent-md-rules",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "Agent skill and AGENTS.md rules for y8: the agent-md dialect (frontmatter with only name and description, skill references written as <skill:package#skill>, fixed section headings, GitHub links pinned to a commit, web pages listed with an archived copy) and the shape of SKILL.md and AGENTS.md, plus commands that archive links and write TanStack Intent frontmatter.",
   "keywords": [
     "agent-skills",

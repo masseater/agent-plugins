@@ -10,7 +10,7 @@ import {
   titleOf,
 } from "@r_masseater/y8";
 import { bannedHeading } from "@r_masseater/y8-rules";
-import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 
@@ -112,16 +112,11 @@ export const skillNoWhenSection: Rule = bannedHeading({
 /** @hime5 agent-md-rules.skill-rules.step-heading */
 const isStepHeading = /^(?:step|ステップ|手順)\s*\d+|^\d+(?:[)．]|\.(?!\d|x(?![\p{L}\p{N}])))/iu;
 
-/** @hime5 agent-md-rules.skill-rules.max-steps-option */
-const MaxSteps = Schema.Finite.pipe(Schema.withDecodingDefaultKey(Effect.succeed(ORDERED_MAX)));
-
 /** @hime5 agent-md-rules.skill-rules.skill-no-steps */
 export const skillNoSteps: Rule = defineRule({
   meta: { description: "SKILL.md has no numbered steps; procedures go to usecases" },
-  options: Schema.Struct({ max: MaxSteps }),
   create: (context) => ({
     document: (): void => {
-      const { max } = context.options;
       for (const heading of pipe(
         subHeadingsOf(context),
         Arr.filter(({ text }) => isStepHeading.test(text)),
@@ -131,12 +126,12 @@ export const skillNoSteps: Rule = defineRule({
       const lists = pipe(
         descendants(context.root),
         Arr.filter((node) => node.type === tag().list && node.data.ordered),
-        Arr.filter((node) => node.children.length > max),
+        Arr.filter((node) => node.children.length > ORDERED_MAX),
       );
       for (const node of lists) {
         context.report({
           node,
-          message: `Ordered list of more than ${String(max)} steps; move it to a use case`,
+          message: `Ordered list of more than ${String(ORDERED_MAX)} steps; move it to a use case`,
         });
       }
     },
