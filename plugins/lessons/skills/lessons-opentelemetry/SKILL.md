@@ -30,4 +30,4 @@ description: Effect の OTLP で一度に多くのスパンを送るとき、Rus
 | 起きたこと | 画面を描く Worker が binding で別の Worker に問い合わせる形へ替えると、`workers-traces` がその問い合わせ先のスパンを待ち続ける。                               |
 | 原因       | `workers-traces --request` が読むのは、要求のヘッダー `x-trace-verify` の印が付いたログだけで、RPC の呼び出しにはヘッダーが付かない。                          |
 | 避け方     | `@r_masseater/workers-otel/workers-tracing/effect` の `verifyMarkerIn` で印を取り出し、cookie と同じように呼び出しの引数で渡す。呼ばれた側はその印を記録する。 |
-| 根拠       | <https://github.com/masseater/mirucord/blob/main/apps/site/src/dashboard-api/ask-dashboard.server.ts>                                                          |
+| 根拠       | <https://github.com/masseater/mirucord/blob/aafa390a997746a6f5df7e25a0b28556c9f4ec22/apps/site/src/dashboard-api/ask-dashboard.server.ts>                      |

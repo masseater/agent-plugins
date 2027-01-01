@@ -57,4 +57,4 @@ description: 依存を上げてページが読み込む JavaScript が増えた�
 | 起きたこと | `Website.Vite` を `Workers.Worker` に替えた後、型検査とテストは通るのに、Alchemy が作ったファイルを起動すると `import.meta.glob is not a function` で落ちた。                                                        |
 | 原因       | `import.meta.glob` は Vite の機能で、Alchemy の rolldown のビルドには無い。Vitest は Vite で変換するので、テストでは動いてしまう。                                                                                   |
 | 避け方     | Durable Object の移行ファイルは、drizzle-kit の `driver: "durable-sqlite"` が書く `migrations.js` を import する。`@r_masseater/kelvorin/startup` の `workerStarts` で、配備と同じビルドが起動することをテストする。 |
-| 根拠       | <https://github.com/masseater/mirucord/blob/main/apps/web/src/server/index.startup.test.ts>                                                                                                                          |
+| 根拠       | <https://github.com/masseater/mirucord/blob/aafa390a997746a6f5df7e25a0b28556c9f4ec22/apps/web/src/server/index.startup.test.ts>                                                                                      |

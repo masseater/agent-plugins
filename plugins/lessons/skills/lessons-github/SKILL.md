@@ -16,12 +16,12 @@ description: GitHub の PR をマージするとき、gh api で PR を操作す
 
 ## 作業ブランチで verify を dispatch すると、資格情報の段で 401 になり、テストが 1 件も走らない
 
-| 項目       | 内容                                                                                                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 起きたこと | クラウドセッションに無いブラウザのテストを main に入れる前に流そうとして、plover の `verify` を作業ブランチで dispatch した。共有の `verify` アクションの最初の段が「POST / returned 401」で落ち、検査もテストも走らなかった。 |
-| 原因       | 資格情報を配る broker は、`refs/heads/main` で動くワークフローにだけ資格情報を渡す。                                                                                                                                           |
-| 避け方     | 手元で `vp run ci` を流す。クラウドセッションにあるブラウザは Chromium だけなので、Firefox と WebKit のテストは main の verify で初めて走る。マージで手を離さず、main の verify が終わるまで見届ける。                         |
-| 根拠       | <https://github.com/masseater/plover/actions/runs/51471742745> 、<https://github.com/masseater/masseater.dev/blob/main/infra/repositories/src/credential/github-oidc.ts> の `TRUSTED_CLAIMS`                                   |
+| 項目       | 内容                                                                                                                                                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | クラウドセッションに無いブラウザのテストを main に入れる前に流そうとして、plover の `verify` を作業ブランチで dispatch した。共有の `verify` アクションの最初の段が「POST / returned 401」で落ち、検査もテストも走らなかった。   |
+| 原因       | 資格情報を配る broker は、`refs/heads/main` で動くワークフローにだけ資格情報を渡す。                                                                                                                                             |
+| 避け方     | 手元で `vp run ci` を流す。クラウドセッションにあるブラウザは Chromium だけなので、Firefox と WebKit のテストは main の verify で初めて走る。マージで手を離さず、main の verify が終わるまで見届ける。                           |
+| 根拠       | <https://github.com/masseater/plover/actions/runs/51471742745> 、<https://github.com/masseater/masseater.dev/blob/5f130a366eaa17067e4f0244634af7a67faaed1d/infra/repositories/src/credential/github-oidc.ts> の `TRUSTED_CLAIMS` |
 
 ## 公開リポジトリに非公開リポジトリの名前を書くと、マージ後の main で初めて止まり、名前は履歴に残る
 
