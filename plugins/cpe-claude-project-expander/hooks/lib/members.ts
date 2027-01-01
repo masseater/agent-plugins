@@ -31,7 +31,7 @@ export const enroll = Effect.fn(function* enroll(
   const before = Option.getOrElse(known, (): State => ({ projects: [], name: project }));
   const state: State = {
     name: Option.getOrElse(name, () => before.name),
-    projects: Arr.dedupe([...before.projects, self]),
+    projects: Arr.dedupe([project, ...before.projects, self]),
   };
   yield* writeState(draft, state);
   return state;

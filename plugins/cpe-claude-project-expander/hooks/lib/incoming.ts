@@ -6,7 +6,7 @@ import type { Incoming } from "./mirrors.ts";
 import { layOutOthers } from "./others.ts";
 import { INCOMING_FOLDER, inHome, pretty, readText, writeText } from "./place.ts";
 import type { Home } from "./place.ts";
-import { readState, sharedWith } from "./state.ts";
+import { readState, isShared } from "./state.ts";
 import { readThreads } from "./threads.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.incoming.file */
@@ -75,7 +75,7 @@ export interface Arriving {
 export const layOut = Effect.fn(function* layOut(draft: Draft, home: Home, arriving: Arriving) {
   yield* layOutIncoming(arriving.pages, arriving.conflicts);
   const state = yield* readState(draft);
-  if (Option.exists(state, sharedWith(home.self))) {
+  if (isShared(state, home)) {
     const threads = yield* readThreads(draft);
     yield* layOutOthers(draft.tree, home, threads);
   }

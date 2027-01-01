@@ -142,7 +142,10 @@ const firstInstructions = Effect.fn(function* firstInstructions(draft: Draft, pr
   if (Option.isNone(instructions)) {
     return [];
   }
-  yield* draft.set(INSTRUCTIONS, instructions.value);
+  const shared = yield* draft.read(INSTRUCTIONS);
+  if (Option.isNone(shared)) {
+    yield* draft.set(INSTRUCTIONS, instructions.value);
+  }
   yield* draft.set(textFile(project, INSTRUCTIONS), instructions.value);
   const agreed = yield* markOf(instructions);
   return [[INSTRUCTIONS, { ...NEW_MIRROR, gone: false, agreed }] satisfies Named];

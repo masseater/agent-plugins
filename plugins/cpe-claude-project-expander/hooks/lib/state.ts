@@ -2,6 +2,7 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
 import type { Draft } from "./draft.ts";
 import { pretty } from "./place.ts";
+import type { Home } from "./place.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.state.file */
 const FILE = "state.json";
@@ -15,13 +16,13 @@ export type State = typeof StateSchema.Type;
 
 const decodeState = Schema.decodeUnknownOption(Schema.fromJsonString(StateSchema));
 
-export const sharedWith =
-  (self: string) =>
-  ({ projects }: State): boolean =>
-    pipe(
-      projects,
-      Arr.some((project) => project !== self),
-    );
+export const isShared = (state: Option.Option<State>, { project, self }: Home): boolean =>
+  pipe(
+    Option.toArray(state),
+    Arr.flatMap(({ projects }) => projects),
+    Arr.append(project),
+    Arr.some((member) => member !== self),
+  );
 
 /** @internal */
 export const readState = Effect.fn(function* readState(draft: Draft) {

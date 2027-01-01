@@ -1,3 +1,4 @@
+export { openBranch, saveBranch } from "./branch.ts";
 export { markArchived } from "./catalog.ts";
 export { withoutImages } from "./event.ts";
 export { countFailure, forgetFailures, repeatedFailure } from "./failures.ts";

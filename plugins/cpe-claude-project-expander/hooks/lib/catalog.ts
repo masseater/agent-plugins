@@ -113,6 +113,13 @@ const START = 0;
 
 const dayOf = Str.slice(START, DATE);
 
+const statusOf = ({ archived, at }: Omit<Member, "account">): string => {
+  if (at === "") {
+    return "未確認";
+  }
+  return Bool.match(archived, { onTrue: () => "アーカイブ済み", onFalse: () => "続いている" });
+};
+
 const pageOf = (catalog: Catalog, repository: string): string => {
   const rows = pipe(
     Rec.toEntries(catalog),
@@ -123,10 +130,7 @@ const pageOf = (catalog: Catalog, repository: string): string => {
         Arr.map(([id, { archived, at }]) => ({
           プロジェクト: `[${name}](https://github.com/${repository}/tree/${branchOf(project)})`,
           ID: id,
-          状態: Bool.match(archived, {
-            onTrue: () => "アーカイブ済み",
-            onFalse: () => "続いている",
-          }),
+          状態: statusOf({ archived, at }),
           "確かめた日時（UTC）": minute(at),
         })),
       ),
@@ -189,7 +193,7 @@ interface Report {
 const withSelf = (
   catalog: Catalog,
   { project, self }: Home,
-  { name, now, account }: Readonly<{ name: string; now: string; account: string }>,
+  { state, now, account }: Readonly<{ state: State; now: string; account: string }>,
 ): Catalog => {
   const { members = {} } = catalog[project] ?? {};
   const before = Rec.get(members, self);
@@ -199,7 +203,13 @@ const withSelf = (
     Option.match({ onNone: () => now, onSome: (known) => known.at }),
   );
   const me = { account, archived: false, at };
-  return { ...catalog, [project]: { name, members: { ...members, [self]: me } } };
+  const unseen = pipe(
+    state.projects,
+    Arr.map((id) => [id, { account: "", archived: false, at: "" }] as const),
+    Rec.fromEntries,
+  );
+  const all = { ...unseen, ...members, [self]: me };
+  return { ...catalog, [project]: { name: state.name, members: all } };
 };
 
 const isUnsure = (catalog: Catalog, account: string, limit: string): boolean =>
@@ -243,7 +253,7 @@ export const updateCatalog = Effect.fn(function* updateCatalog(
   const tree = yield* fetchTree(directory, MAIN);
   const before = yield* readCatalog(tree);
   const listed = Arr.reduce(listingsIn(turned), before, withListing(account));
-  const catalog = withSelf(listed, home, { name: state.name, now, account });
+  const catalog = withSelf(listed, home, { state, now, account });
   if (!Equal.equals(catalog, before)) {
     yield* putCatalog(tree, home.repository, { catalog, message: `${state.name} を一覧に載せる` });
   }

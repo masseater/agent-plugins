@@ -18,7 +18,7 @@ import { wholeFiles } from "./parts.ts";
 import { FILES, INCOMING_FOLDER, REPLACED_FOLDER, inHome, projectFiles } from "./place.ts";
 import type { Home } from "./place.ts";
 import { isIgnored } from "./skipped.ts";
-import { readState, sharedWith } from "./state.ts";
+import { readState, isShared } from "./state.ts";
 import type { Tree } from "./store.ts";
 import { isAnswered, readTold } from "./told.ts";
 import type { News, Told } from "./told.ts";
@@ -284,16 +284,16 @@ const settlePlans = Effect.fn(function* settlePlans(
 /** @internal */
 export const pullFiles = Effect.fn(function* pullFiles(
   draft: Draft,
-  { project, self }: Home,
+  home: Home,
   ignored: readonly string[],
 ) {
-  const before = yield* readManifest(project);
+  const before = yield* readManifest(home.project);
   const told = yield* readTold();
   if (Option.isNone(draft.tree.commit)) {
     return { manifest: before, conflicts: [], told } satisfies Pulled;
   }
   const state = yield* readState(draft);
-  const sole = !Option.exists(state, sharedWith(self));
+  const sole = !isShared(state, home);
   const plans = yield* planned(draft.tree, before, { told, ignored, sole });
   yield* carryOutAll(draft.tree.directory, plans);
   const manifest = yield* settlePlans(before, plans, ignored);
