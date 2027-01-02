@@ -99,3 +99,15 @@ export const jsonLineIn = (event: ToolEvent): readonly string[] =>
 
 export const inputText = (event: ToolEvent, key: string): Option.Option<string> =>
   Option.liftPredicate(event.input[key], Predicate.isString);
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.event.project-input */
+const PROJECT_INPUT = "project_id";
+
+export const isAbout =
+  (project: string) =>
+  (event: ToolEvent): boolean =>
+    pipe(
+      inputText(event, PROJECT_INPUT),
+      Option.getOrElse(() => project),
+      (named) => named === project,
+    );
