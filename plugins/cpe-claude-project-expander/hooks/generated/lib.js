@@ -1710,6 +1710,8 @@ const resultText = (result) => {
 const jsonLinesIn = (text) => pipe(split("\n")(text), map$1(trim), filter$1(startsWith("{")));
 const jsonLineIn = (event) => jsonLinesIn(resultText(event.result));
 const inputText = (event, key) => liftPredicate(event.input[key], isString);
+const PROJECT_INPUT = "project_id";
+const isAbout = (project) => (event) => pipe(inputText(event, PROJECT_INPUT), getOrElse(() => project), (named) => named === project);
 const UNDEFINED_CODE_POINTS = new Set([
 	65534,
 	65535,
@@ -10703,7 +10705,7 @@ const addLog = fn(function* addLog(draft, file, text) {
 	yield* draft.set(file, `${getOrElse(before, () => "")}${text}`);
 });
 const applyTools = fn(function* applyTools(draft, events, owner) {
-	const tools = pipe(events, filter$1(isTool), filter$1(({ failed }) => !failed));
+	const tools = pipe(events, filter$1(isTool), filter$1(({ failed }) => !failed), filter$1(isAbout(owner.project)));
 	yield* forEach(tools, (event) => applyTool(draft, owner, event), {
 		concurrency: 1,
 		discard: true

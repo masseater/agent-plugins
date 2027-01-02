@@ -19,6 +19,9 @@ const TIMEOUT = 60_000;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.history-test.listed */
 const LISTED = ["cmsg_part", "cmsg_full", "cmsg_never"];
 
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.history-test.another */
+const ANOTHER = "chan_another";
+
 const page = (thread: string, more: boolean): string =>
   toJson({
     thread_id: thread,
@@ -34,7 +37,7 @@ const readBy = (thread: string, more: boolean): readonly unknown[] =>
     result: page(thread, more),
   });
 
-const listing = (): readonly unknown[] => {
+const listing = (input: Readonly<Record<string, string>> = {}): readonly unknown[] => {
   const sessions = pipe(
     LISTED,
     Arr.map((thread) => ({ thread_id: thread, title: thread, last_activity_at: AT })),
@@ -42,10 +45,32 @@ const listing = (): readonly unknown[] => {
   return called({
     at: AT,
     name: "mcp__hearthbot__list_threads",
-    input: {},
+    input,
     result: toJson({ sessions }),
   });
 };
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.history-test.settings */
+type Settings = Readonly<{ at: string; project_id: string; instructions: string }>;
+
+const settingsOf = ({ at, project_id, instructions }: Settings): readonly unknown[] =>
+  called({
+    at,
+    name: "mcp__hearthbot__get_project_settings",
+    input: { project_id },
+    result: toJson({ project_id, instructions }),
+  });
+
+const aboutAnother = (): readonly unknown[] => [
+  ...settingsOf({ at: AFTER, project_id: ANOTHER, instructions: "絵の指示" }),
+  ...listing({ project_id: ANOTHER }),
+  ...called({
+    at: AFTER,
+    name: "mcp__hearthbot__read_project_chat",
+    input: { project_id: ANOTHER },
+    result: page("cmsg_never", false),
+  }),
+];
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.history-test.registered */
 const registered = Effect.gen(function* registered() {
@@ -128,6 +153,34 @@ layer(nodeServices, { excludeTestServices: true })("a tool call of a subagent", 
 
         expect(Option.getOrThrow(early)).not.toContain("Bash");
         expect(Option.getOrThrow(late)).toContain("Bash 1 回");
+      }),
+    TIMEOUT,
+  );
+});
+
+layer(nodeServices, { excludeTestServices: true })("an answer about another project", (test) => {
+  test.effect(
+    "stays in the turn and changes nothing else in the record",
+    () =>
+      Effect.gen(function* keepsApart() {
+        const { place, stored, lines } = yield* registered;
+        const own = settingsOf({ at: AT, project_id: PROJECT, instructions: "曲の指示" });
+        yield* stop(place, [...lines, ...own, ...aboutAnother()]);
+        const texts = yield* Effect.forEach(
+          ["instructions.md", "settings.md", "threads.json"],
+          (file) => stored(BRANCH, file),
+          { concurrency: 1 },
+        );
+        const [instructions, settings, threads] = pipe(
+          texts,
+          Arr.map((text) => Option.getOrThrow(text)),
+        );
+        const chat = yield* stored(BRANCH, "threads/chat/history.jsonl");
+
+        expect(instructions).toBe("曲の指示");
+        expect(settings).not.toContain("絵の指示");
+        expect(threads).not.toContain("cmsg_never");
+        expect(chat).toStrictEqual(Option.none());
       }),
     TIMEOUT,
   );

@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import type { Draft } from "./draft.ts";
-import { fromLines, isTool, jsonLines, resultText } from "./event.ts";
+import { fromLines, isAbout, isTool, jsonLines, resultText } from "./event.ts";
 import type { Event, ToolEvent } from "./event.ts";
 import { applyHistory, markOldHistories } from "./histories.ts";
 import { logOf } from "./log.ts";
@@ -60,6 +60,7 @@ const applyTools = Effect.fn(function* applyTools(
     events,
     Arr.filter(isTool),
     Arr.filter(({ failed }) => !failed),
+    Arr.filter(isAbout(owner.project)),
   );
   yield* Effect.forEach(tools, (event) => applyTool(draft, owner, event), {
     concurrency: 1,
