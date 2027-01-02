@@ -1,8 +1,8 @@
 import { defineRule, skillNameFromPath } from "@r_masseater/y8";
-import { Array as Arr, Option, Predicate, Record as Rec, Struct, pipe } from "effect";
+import { Array as Arr, Option, Predicate, Struct, pipe } from "effect";
 
 import { SNAPSHOT_LIST, installedSkillFile, keyOf, snapshotsIn } from "#/skill/index.ts";
-import type { SkillIndex, SkillReference, Snapshots } from "#/skill/index.ts";
+import type { SkillIndex, SkillReference } from "#/skill/index.ts";
 
 import { checkFrontmatter } from "./check-frontmatter.ts";
 import { checkHeadings } from "./check-headings.ts";
@@ -46,7 +46,7 @@ const installed = (context: RuleContext, reference: SkillReference): boolean => 
 const indexes = new WeakMap<RuleContext["filesUnder"], ReadonlySet<string>>();
 
 /** @hime5 agent-md-rules.dialect-rules.snapshots-cache */
-const snapshotLists = new WeakMap<RuleContext["filesUnder"], Snapshots>();
+const snapshotLists = new WeakMap<RuleContext["filesUnder"], SkillIndex["snapshots"]>();
 
 const indexOf = (context: RuleContext): SkillIndex => {
   const local = indexes.getOrInsertComputed(context.filesUnder, () => localKeysOf(context));
@@ -54,7 +54,7 @@ const indexOf = (context: RuleContext): SkillIndex => {
     snapshotsIn(context.readText(SNAPSHOT_LIST)),
   );
   return {
-    hasSnapshot: (page) => Rec.has(snapshots, page),
+    snapshots,
     hasSkill: (reference) => local.has(keyOf(reference)) || installed(context, reference),
   };
 };

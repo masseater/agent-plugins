@@ -1,9 +1,7 @@
 import type { EngineInterface, Register } from "claude-code";
 
-import { resolveBashConfig } from "./bash-config.js";
-import { bashOutput } from "./bash-hook.js";
-import { resolveHookConfig } from "./compaction-config.js";
-import { compactSession, shouldCompact } from "./compaction-hook.js";
+import { bashOutput, resolveBashConfig } from "./bash/index.js";
+import { compactSession, resolveHookConfig, shouldCompact } from "./compaction/index.js";
 import { Engine, log } from "./engine.js";
 import type { EngineShape } from "./engine.js";
 import { Effect, MutableRef, Option, Predicate, Record as Rec } from "./vendor/effect.js";

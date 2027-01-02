@@ -52,7 +52,7 @@ const stripMarkdownSuffix = withoutSuffix(MARKDOWN_EXTENSION);
 const ONE_LEVEL = 1;
 
 /** @hime5 agent-visualize.skill-site.book.data-first-arity */
-const DATA_FIRST_ARITY = 2;
+export const DATA_FIRST_ARITY = 2;
 
 const typeIndex = (type: string): number =>
   pipe(

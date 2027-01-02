@@ -5,6 +5,8 @@ import {
   Match,
   Option,
   Predicate,
+  Record as Rec,
+  Result,
   String as Str,
   pipe,
 } from "effect";
@@ -155,14 +157,24 @@ const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
   );
 
 const checkListed = ({ index, report }: Place, url: string): readonly Finding[] =>
-  Bool.match(index.hasSnapshot(pageOf(url)), {
-    onTrue: () => NO_FINDINGS,
-    onFalse: () => [
+  Result.match(index.snapshots, {
+    onFailure: ({ message }) => [
       report(
         "unarchived-url",
-        `"${url}" has no archived copy in ${SNAPSHOT_LIST}. Run \`agent-md-rules archive\`.`,
+        `"${url}" cannot be looked up, because ${SNAPSHOT_LIST} is not readable: ${message}`,
       ),
     ],
+    onSuccess: (snapshots) => {
+      if (Rec.has(snapshots, pageOf(url))) {
+        return NO_FINDINGS;
+      }
+      return [
+        report(
+          "unarchived-url",
+          `"${url}" has no archived copy in ${SNAPSHOT_LIST}. Run \`agent-md-rules archive\`.`,
+        ),
+      ];
+    },
   });
 
 const checkCopy = (place: Place, url: string): readonly Finding[] =>

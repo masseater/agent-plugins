@@ -1,6 +1,6 @@
 import * as NodePath from "node:path";
 import * as NodeUrl from "node:url";
-import { Ao as some, Dn as succeed, Jt as try_, Oo as none, t as BadArgument, to as Service } from "./PlatformError.js";
+import { On as succeed, Yt as try_, jo as some, ko as none, no as Service, t as BadArgument } from "./PlatformError.js";
 const TypeId = "~effect/Path";
 const Path = Service("effect/Path");
 const make = (impl) => Path.of({

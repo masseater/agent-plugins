@@ -1,4 +1,4 @@
-import { Option, Schema } from "effect";
+import { Option, Result, Schema } from "effect";
 
 /** @hime5 agent-md-rules.snapshot-list.indent */
 const INDENT = 2;
@@ -24,5 +24,10 @@ export const decodeSnapshots = Schema.decodeEffect(SnapshotsSchema);
 export const encodeSnapshots = Schema.encodeEffect(SnapshotsSchema);
 
 /** @internal */
-export const snapshotsIn = (text: string | undefined): Snapshots =>
-  Option.getOrElse(Schema.decodeUnknownOption(SnapshotsSchema)(text), (): Snapshots => ({}));
+export const snapshotsIn = (
+  text: string | undefined,
+): Result.Result<Snapshots, Schema.SchemaError> =>
+  Option.match(Option.fromUndefinedOr(text), {
+    onNone: () => Result.succeed({}),
+    onSome: Schema.decodeResult(SnapshotsSchema),
+  });

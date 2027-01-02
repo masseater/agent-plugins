@@ -150,7 +150,7 @@ const legacyDecisionOf = (output: AnyOutput): AntigravityOutput =>
 const stopAnswer = (input: AntigravityInput, reason: string): AntigravityOutput =>
   Option.match(
     Option.liftPredicate(input, ({ continuationActive }) => continuationActive === true),
-    { onNone: () => ({ decision: "continue", reason }), onSome: () => SILENT },
+    { onNone: () => ({ decision: PERMISSION_DECISION.continue, reason }), onSome: () => SILENT },
   );
 
 const contextAnswer: Answer = (output) =>

@@ -25,13 +25,13 @@ Alchemy スタックではプロバイダーへ `withWorkersTracing` を渡す�
 
 CI のスパン検証には自前の sink を使わず、[`@r_masseater/workers-tracing`](github:masseater/plover/libs/workers-tracing) の `workers-traces` を各デプロイ後に回す。引数は `--request <url> --expect <span> --wait <seconds>` である。検証マーカー付きリクエストは強制的に出される。そのため `head_sampling_rate < 1` の Worker でも、届くはずのスパンが途絶えた時点でデプロイジョブを落とせる。Telemetry Query API（`POST /accounts/{account_id}/workers/observability/telemetry/query`）を直接叩くときは `view: "events"` と `parameters: { datasets: ["otel"] }` の両方が要る。
 
-## Analytics Engine と R2 アーカイブの使い分け
+## Analytics Engine と R2 への保存の使い分け
 
-| 用途                                                                     | 手段                                                                                                                             | 特徴                                                                                                                        |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 定型メトリクス（ルート・ステータス・所要時間・キャッシュ成否・bot 区分） | `@r_masseater/workers-otel/analytics-engine` 経由で Workers Analytics Engine（`writeDataPoint`）へ書く                           | Observability の枠を消費せず母集団 100% で集計できる（3 か月保持）                                                          |
-| 全量トレース・生ログの 7 日超保持                                        | `observability.traces.persist: false` で標準保持を切り、`@r_masseater/workers-otel/r2-archive` で R2 へ Gzip NDJSON をバッチ保存 | 直近 7 日の Telemetry Query API と R2 アーカイブを plover の `worker-logs`（`tools/cloudflare-logs`）で同じ条件で検索できる |
-| 外部 OTLP バックエンドへの転送のみ                                       | [export destinations](https://developers.cloudflare.com/workers/observability/exporting-opentelemetry-data/) と `persist: false` | ダッシュボード側に控えを残さず送れる（有料の Workers プランが必要で、メトリクスはエクスポートできない）                     |
+| 用途                                                                     | 手段                                                                                                                             | 特徴                                                                                                                                                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 定型メトリクス（ルート・ステータス・所要時間・キャッシュ成否・bot 区分） | `@r_masseater/workers-otel/analytics-engine` 経由で Workers Analytics Engine（`writeDataPoint`）へ書く                           | Observability の枠を消費せず母集団 100% で集計できる（3 か月保持）                                                                                                                             |
+| 全量トレース・生ログの 7 日超保持                                        | `@r_masseater/workers-otel/workers-tracing/effect` の `withTailSampling` に `tailSampleRate: 1` と、R2 へ書く `onFlush` を渡す   | リクエストごとのログとスパンの要約が 1 件の Wide Event として R2 に残る。`onFlush` は標準のログ出力と置き換わるので、直近 7 日を Telemetry Query API でも引くなら `onFlush` の中でログにも出す |
+| 外部 OTLP バックエンドへの転送のみ                                       | [export destinations](https://developers.cloudflare.com/workers/observability/exporting-opentelemetry-data/) と `persist: false` | ダッシュボード側に控えを残さず送れる（有料の Workers プランが必要で、メトリクスはエクスポートできない）                                                                                        |
 
 ## ランタイムと分析の補足
 

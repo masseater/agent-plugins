@@ -13,6 +13,7 @@ import {
 import { Digest } from "effect/crypto";
 
 import {
+  EmbeddingTaskTypeSchema,
   cosineSimilarity,
   embedText,
   failOpenWithTimeout,
@@ -71,7 +72,7 @@ const rerankCached = Effect.fn(function* rerankCached(
   apiKey: Option.Option<string>,
 ) {
   const call = { apiKey, timeout: Duration.seconds(TIMEOUT_SECONDS) };
-  const embedded = yield* embedText(call, prompt, "RETRIEVAL_QUERY");
+  const embedded = yield* embedText(call, prompt, EmbeddingTaskTypeSchema.enums.retrievalQuery);
   const rough = selectRoughCandidates(cached, truncateVector(embedded));
   const docs = pipe(
     rough,

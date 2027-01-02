@@ -1,5 +1,5 @@
 import { B as defineHook, F as launchesIn, M as commandOf$1, N as editedFile, P as pathSegments, V as deny, W as runHookWithServices, a as toolCallOf, g as principlesPresent, h as blocksWithoutPrinciples, j as hookBypassGuard, m as MISSING, q as layerWebCrypto, r as enteredTool, t as GUARDED_TOOLS } from "./lib.js";
-import { As as isString, Co as isSome, Eo as map, L as fn, Oa as some, Oo as none, So as isNone, Vi as contains, Yi as filter$1, Zi as findFirst, bo as getOrElse, ca as init, ea as flatMap, mo as filter, oa as head, oc as pipe, po as exists, wo as liftPredicate } from "./PlatformError.js";
+import { Co as isNone, Do as map, Hi as contains, Qi as findFirst, R as fn, To as liftPredicate, Xi as filter$1, ho as filter, js as isString, ka as some, ko as none, la as init, mo as exists, sa as head, sc as pipe, ta as flatMap, wo as isSome, xo as getOrElse } from "./PlatformError.js";
 import { St as split, gt as isNonEmpty, mt as indexOf, pt as includes, xt as slice } from "./KeyValueStore.js";
 const AI_RUN = "/ai/run";
 const GATEWAY_HEADER = "cf-aig-gateway-id";

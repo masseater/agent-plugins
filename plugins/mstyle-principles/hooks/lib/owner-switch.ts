@@ -1,6 +1,7 @@
 import { textOf as nodeTextOf } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
+  Console,
   Effect,
   FileSystem,
   Option,
@@ -198,6 +199,10 @@ export const transcriptSwitchedOn = Effect.fn(function* transcriptSwitchedOn(
   commands: readonly string[],
 ) {
   const fs = yield* FileSystem.FileSystem;
-  const transcript = yield* fs.readFileString(transcriptPath).pipe(Effect.orElseSucceed(() => ""));
+  const transcript = yield* fs.readFileString(transcriptPath).pipe(
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed("")),
+    Effect.tapError(({ message }) => Console.error(`mstyle-principles: ${message}`)),
+    Effect.orElseSucceed(() => ""),
+  );
   return switchedOnIn(transcript, commands);
 });

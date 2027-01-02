@@ -35,15 +35,15 @@ export const ReasoningEffortSchema = Schema.Enum({
 export type ReasoningEffort = typeof ReasoningEffortSchema.Type;
 
 /** @hime5 sarashina-equipment.hooks.lib.schema.embedding-task-type-schema */
-export const EmbeddingTaskTypeSchema = Schema.Literals([
-  "RETRIEVAL_DOCUMENT",
-  "RETRIEVAL_QUERY",
-  "QUESTION_ANSWERING",
-  "FACT_VERIFICATION",
-  "SEMANTIC_SIMILARITY",
-  "CLASSIFICATION",
-  "CLUSTERING",
-]);
+export const EmbeddingTaskTypeSchema = Schema.Enum({
+  retrievalDocument: "RETRIEVAL_DOCUMENT",
+  retrievalQuery: "RETRIEVAL_QUERY",
+  questionAnswering: "QUESTION_ANSWERING",
+  factVerification: "FACT_VERIFICATION",
+  semanticSimilarity: "SEMANTIC_SIMILARITY",
+  classification: "CLASSIFICATION",
+  clustering: "CLUSTERING",
+} as const);
 export type EmbeddingTaskType = typeof EmbeddingTaskTypeSchema.Type;
 
 /** @hime5 sarashina-equipment.hooks.lib.schema.rerank-task-type-by-name */

@@ -1,0 +1,66 @@
+import type { ToolCallResult } from "claude-code";
+
+import type { RequestCount } from "../request-count.js";
+import { Effect, Option, String as Str } from "../vendor/effect.js";
+import { askFor } from "./archive.js";
+import type { Scoring } from "./archive.js";
+import { trimOutput } from "./output/index.js";
+import { planned } from "./plan.js";
+import { publishedRecord } from "./record.js";
+import { answeredRecord, screenedOutput, sourceOutput } from "./steps.js";
+import type { Step } from "./steps.js";
+import { pruningOf, report, skipWhen, traced } from "./trace.js";
+
+/** @hime5 cc-jev-pruner.hooks-bash-output.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-output.step */
+const STEP = 1;
+
+const trimmedBy = Effect.fn(function* trimmedBy(
+  scoring: Scoring,
+  output: string,
+  combined: string,
+) {
+  const { step, record } = scoring;
+  const plan = yield* planned(step, record, combined);
+  yield* traced(step.trace, { stage: "scoring" });
+  const ask = yield* askFor(scoring, plan, combined);
+  const input = {
+    command: step.call.command,
+    goal: plan.goal,
+    output,
+    fullOutputPath: plan.path,
+    messages: plan.messages,
+  };
+  const result = yield* trimOutput(input, ask, {
+    ...step.context.config,
+    maxChars: Option.getOrElse(plan.maxChars, () => ABSENT_AMOUNT),
+    compactMarkers: true,
+    maxScoringRequests: plan.requestLimit - STEP,
+  });
+  yield* traced(step.trace, { pruning: pruningOf(result) });
+  yield* skipWhen(step.trace, result.decision, !result.trimmed);
+  return { plan, result };
+});
+
+const published = Effect.fn(function* published(
+  scoring: Scoring,
+  output: string,
+  combined: string,
+) {
+  const { plan, result } = yield* trimmedBy(scoring, output, combined);
+  yield* traced(scoring.step.trace, {
+    stage: "publish",
+    hookStdoutCharsAfter: Option.some(Str.length(result.output)),
+  });
+  yield* report(result);
+  const answer: ToolCallResult = { result: publishedRecord(scoring.record, result.output) };
+  return { path: plan.path, answer };
+});
+
+export const trimmedAnswer = Effect.fn(function* trimmedAnswer(step: Step, tally: RequestCount) {
+  const record = yield* answeredRecord(step);
+  const output = yield* sourceOutput(step, record);
+  const combined = yield* screenedOutput(step, record, output);
+  return yield* published({ step, record, tally }, output, combined);
+});

@@ -1,6 +1,6 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
-import { $a as exists, Aa as getSuccess, Ca as takeWhile, F as fn, Fi as dedupe, Hi as filter$1, Ii as drop, Ji as fromIterable, Ki as flatMap, L as forEach, La as succeed, Li as dropRight, M as filterOrFail, Ma as isResult, Mi as append, N as flatMap$1, Na as isSuccess, Ni as chunksOf, Nt as succeed$1, Oa as fail, Pi as contains, Q as map$2, Qa as all, Qi as head, Ra as try_, Ri as dropWhile, Sa as take, U as gen, Ui as findFirst, Vi as every$1, Vs as identity, W as ignore, Wi as findFirstIndex, Ws as pipe, X as logWarning, Xi as getSomes, Yi as get, _a as reduce, _o as toArray, _t as provideService, aa as join, ao as fromUndefinedOr, b as catchTag, co as isNone, ds as isObject, ea as isArray, eo as filter, fa as matchLeft, fo as map, ft as orDie, ga as range, go as some, gs as isUndefined, ho as orElse$2, ht as provide, ia as isReadonlyArrayNonEmpty, io as fromNullishOr, la as map$1, lo as isSome, mo as none, ms as isString$1, no as flatMap$2, nr as fail$1, oa as last, oo as getOrElse, pa as matchRight, po as match$1, pt as orElseSucceed, qi as flatten, ra as isReadonlyArrayEmpty, ro as flatMapNullishOr, sa as lastNonEmpty, so as getOrUndefined, ss as isNotUndefined, to as firstSomeOf, ts as hasProperty, u as as, ua as mapAccum, uo as liftPredicate, us as isNumber$1, wa as zip, ws as pipeArguments, xs as ownEnumerableKeys, ya as some$1, zi as empty, zs as dual } from "./PlatformError.js";
-import { E as keys, S as isLessThan, T as get$1, a as isParam, i as argumentKind, k as values, m as LogToStderr, o as variadic$1, r as String$2, t as make, u as Stdio, w as filter$2, x as isGreaterThan } from "./Command.js";
+import { $a as exists, Aa as getSuccess, Ca as takeWhile, F as fn, Fi as dedupe, Hi as filter$1, Ii as drop, Ji as fromIterable, Ki as flatMap, L as forEach, La as succeed, Li as dropRight, M as filterOrFail, Ma as isResult, Mi as append, N as flatMap$1, Na as isSuccess, Ni as chunksOf, Nt as succeed$1, Oa as fail, Pi as contains, Q as map$2, Qa as all, Qi as head, Ra as try_, Ri as dropWhile, Sa as take, U as gen, Ui as findFirst, Vi as every$1, Vs as identity, W as ignore, Wi as findFirstIndex, Ws as pipe, X as logWarning, Xi as getSomes, Yi as get, _a as reduce, _o as toArray, _t as provideService, aa as join, ao as fromUndefinedOr, b as catchTag, co as isNone, ds as isObject, ea as isArray, eo as filter, fa as matchLeft, fo as map, ft as orDie, ga as range, go as some, gs as isUndefined, ho as orElse$2, ht as provide, ia as isReadonlyArrayNonEmpty, io as fromNullishOr, la as map$1, lo as isSome, mo as none, ms as isString$1, no as flatMap$2, nr as fail$1, oa as last, oo as getOrElse, pa as matchRight, po as match$1, pt as orElseSucceed, qi as flatten, ra as isReadonlyArrayEmpty, ro as flatMapNullishOr, sa as lastNonEmpty, so as getOrUndefined, ss as isNotUndefined, to as firstSomeOf, ts as hasProperty, u as as, ua as mapAccum, uo as liftPredicate, us as isNumber$1, wa as zip, ws as pipeArguments, xs as ownEnumerableKeys, y as catchReason, ya as some$1, zi as empty, zs as dual, zt as tapError } from "./PlatformError.js";
+import { E as keys, S as isLessThan, T as get$1, _ as error, a as isParam, i as argumentKind, k as values, m as LogToStderr, o as variadic$1, r as String$2, t as make, u as Stdio, w as filter$2, x as isGreaterThan } from "./Command.js";
 import { $ as encodeEffect, A as ArraySchema, B as NullOr, Ct as trim, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Q as decodeUnknownOption, R as Literals, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as replaceAll, a as SqlClient, bt as startsWith, dt as includes, et as fromJsonString, ft as indexOf, gt as replace, ht as padStart, it as optionalKey, j as Boolean, lt as codePointAt, mt as isNonEmpty, pt as isEmpty, r as toSchemaStore, rt as optional, t as KeyValueStore, tt as is, ut as endsWith, vt as slice, wt as trimStart, yt as split, z as NonEmptyString } from "./KeyValueStore.js";
 import { S as run, h as make$1, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
 import { c as withoutSuffix, n as localStore, o as baseName, s as textOf$2 } from "./local-state-dda0a95d.js";
@@ -8469,7 +8469,7 @@ const mentionsAny = (commands) => (line) => pipe(commands, some$1((command) => i
 const switchOf = (commands) => (line) => flatMap$2(promptOf(line), (prompt) => ownerSwitch(prompt, commands));
 const switchedOnIn = (transcript, commands) => pipe(split(transcript, LINE), filter$1(mentionsAny(commands)), map$1(switchOf(commands)), getSomes, last, getOrElse(() => false));
 const transcriptSwitchedOn = fn(function* transcriptSwitchedOn(transcriptPath, commands) {
-	const transcript = yield* (yield* FileSystem).readFileString(transcriptPath).pipe(orElseSucceed(() => ""));
+	const transcript = yield* (yield* FileSystem).readFileString(transcriptPath).pipe(catchReason("PlatformError", "NotFound", () => succeed$1("")), tapError(({ message }) => error(`mstyle-principles: ${message}`)), orElseSucceed(() => ""));
 	return switchedOnIn(transcript, commands);
 });
 const PRINCIPLE_FILE$1 = "PRINCIPLE.md";
@@ -16375,39 +16375,43 @@ const stringField = (keys) => ({ toolInput }) => pipe(findFirst(keys, stringIn(t
 const pathOf = stringField(["file_path", "notebook_path"]);
 const commandOf = stringField(["command"]);
 const pushedPathsOf = ({ toolInput }) => [...toArray(stringIn(toolInput)("path")), ...pipe(decodePushedFiles(toolInput["files"]), map(map$1((file) => file.path)), getOrElse(() => []))];
-const ONE = 1;
-const TWO = 2;
+const SEGMENT_STEP = 1;
+const FILE_NAME_POSITION = -1;
+const PARENT_NAME_POSITION = -2;
+const OPTION_WORDS = 1;
+const OPTION_WORDS_WITH_VALUE = 2;
+const EQUALS_SIGN = "=";
 const isGithubWrite = (toolName) => startsWith("mcp__")(toolName) && includes("github")(toolName) && pipe(GITHUB_WRITE_SUFFIXES, some$1((suffix) => endsWith(suffix)(toolName)));
 const hasPrincipleSkillSegment = (segments) => pipe(segments, some$1((segment, index) => {
-	const next = segments.at(index + ONE) ?? "";
+	const next = segments.at(index + SEGMENT_STEP) ?? "";
 	return segment === "skills" && startsWith("principle-")(next);
 }));
 const CURRENT_SEGMENT = ".";
 const PARENT_SEGMENT = "..";
 const settledSegments = (segments) => reduce(segments, empty(), (kept, segment) => {
 	if (segment === CURRENT_SEGMENT) return kept;
-	if (segment === PARENT_SEGMENT) return dropRight(kept, ONE);
+	if (segment === PARENT_SEGMENT) return dropRight(kept, SEGMENT_STEP);
 	return append(kept, segment);
 });
 const isPrinciplePath = (path) => {
 	if (isEmpty(path)) return false;
 	const normalized = replaceAll("\\", "/")(path);
 	const segments = pipe(normalized, split("/"), filter$1(isNonEmpty), settledSegments);
-	const last = segments.at(-1);
+	const last = segments.at(FILE_NAME_POSITION);
 	if (last === PRINCIPLE_FILE || last === "mstyle-principles") return true;
-	if (segments.length >= TWO && segments.at(-2) === "mstyle-principles" && last === "skills") return true;
+	if (segments.at(PARENT_NAME_POSITION) === "mstyle-principles" && last === "skills") return true;
 	return hasPrincipleSkillSegment(segments);
 };
 const gitSubcommand = (args) => pipe(head(args), flatMap$2((arg) => {
-	if (GIT_OPTIONS_WITH_VALUE.has(arg)) return gitSubcommand(drop(args, TWO));
-	if (startsWith("-")(arg)) return gitSubcommand(drop(args, ONE));
+	if (GIT_OPTIONS_WITH_VALUE.has(arg)) return gitSubcommand(drop(args, OPTION_WORDS_WITH_VALUE));
+	if (startsWith("-")(arg)) return gitSubcommand(drop(args, OPTION_WORDS));
 	return some(arg);
 }));
 const mayWrite = ({ program, args }) => INTERPRETERS.has(program) || program === "git" && exists(gitSubcommand(args), (sub) => GIT_MUTATORS.has(sub));
 const tokenTouchesPrinciple = (token) => {
 	if (isPrinciplePath(token)) return true;
-	const eqIndex = indexOf("=")(token);
-	if (isSome(eqIndex)) return isPrinciplePath(slice(eqIndex.value + ONE)(token));
+	const eqIndex = indexOf(EQUALS_SIGN)(token);
+	if (isSome(eqIndex)) return isPrinciplePath(slice(eqIndex.value + 1)(token));
 	return false;
 };
 const launchTouchesPrinciple = (launch) => pipe(launch.written, some$1(isPrinciplePath)) || mayWrite(launch) && pipe(launch.words, some$1(tokenTouchesPrinciple));
@@ -16417,12 +16421,14 @@ const touchesPrinciple = (call) => {
 	if (isGithubWrite(call.toolName)) return pipe(pushedPathsOf(call), some$1(isPrinciplePath));
 	return call.toolName === "Bash" && shellTouches(commandOf(call));
 };
+const isThere = fn(function* isThere(path) {
+	return yield* (yield* FileSystem).exists(path).pipe(tapError(({ message }) => error(`mstyle-principles: ${message}`)), orElseSucceed(() => false));
+});
 fn(function* directoryAt(path) {
-	const fs = yield* FileSystem;
 	return {
 		path,
-		principle: yield* fs.exists(principleIn(path)).pipe(orElseSucceed(() => false)),
-		root: yield* fs.exists(rootMarkerIn(path)).pipe(orElseSucceed(() => false))
+		principle: yield* isThere(principleIn(path)),
+		root: yield* isThere(rootMarkerIn(path))
 	};
 });
 const Files = ArraySchema(String$3);
@@ -16432,6 +16438,7 @@ const stored = localStore({
 });
 const ofReaders = KeyValueStore.pipe(map$2((store) => toSchemaStore(store, Files)));
 const nothingRead = () => [];
+const reportFailure = ({ message }) => error(`mstyle-principles: ${message}`);
 const keyOf = ({ session_id, agent_id = "" }) => `${session_id}\u0000${agent_id}`;
 fn(function* recordPrinciple(reader, principle) {
 	if (isEmpty(reader.session_id)) return;
@@ -16443,14 +16450,14 @@ fn(function* recordPrinciple(reader, principle) {
 		yield* readers.set(keyOf(reader), dedupe([...files, principle]));
 	});
 	yield* sql.withTransaction(adding);
-}, (recording) => recording.pipe(provide([stored]), ignore));
+}, (recording) => recording.pipe(provide([stored]), tapError(reportFailure), ignore));
 const decodeFields = decodeUnknownOption(Record(String$3, Unknown));
 const preToolGuard = defineHook({
 	entry: import.meta.url,
 	command: ["hooks/generated/pre-tool-guard.js"],
 	onFailure: "block",
 	on: { PreToolUse: { matcher: String.raw`^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$` } },
-	run: (input) => gen(function* guarding() {
+	run: fn(function* guarding(input) {
 		const call = {
 			toolName: input.tool_name,
 			toolInput: getOrElse(decodeFields(input.tool_input), () => ({}))

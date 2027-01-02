@@ -1,6 +1,7 @@
 import { and, asc, eq, ne } from "drizzle-orm";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
+import { ROLE_KIND, State } from "#/contract/index.ts";
 import type { SendRequestInput, SendRequestOutput } from "#/contract/index.ts";
 import { attempts, isOpen, now, query, requests } from "#/store/index.server.ts";
 import type { Database, RequestRow } from "#/store/index.server.ts";
@@ -47,7 +48,7 @@ const unfinishedBeside = Effect.fn(function* unfinishedBeside({ id, project }: R
         and(
           eq(attempts.requestId, requests.id),
           eq(attempts.number, requests.attempt),
-          ne(requests.state, "queued"),
+          ne(requests.state, State.enums.queued),
         ),
       )
       .where(and(eq(requests.project, project), ne(requests.id, id), isOpen))
@@ -77,7 +78,7 @@ const saved = Effect.fn(function* saved(
         role,
         createdAt,
         member: Option.getOrNull(member),
-        state: "queued",
+        state: State.enums.queued,
         directorUrl: input.url,
         project: input.project,
         key: input.key,
@@ -99,7 +100,7 @@ const created = Effect.fn(function* created(input: Input, source: Source) {
 });
 
 export const sendRequest = Effect.fn(function* sendRequest(input: Input, source: Source) {
-  yield* callerOf(input.as, "director");
+  yield* callerOf(input.as, ROLE_KIND.director);
   const earlier = yield* earlierRequest(input);
   const added = yield* Option.match(earlier, {
     onNone: () => created(input, source),

@@ -1,8 +1,9 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Effect, Layer, Option, pipe } from "effect";
+import { Array as Arr, Console, Effect, Layer, Option, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
 import {
+  EmbeddingTaskTypeSchema,
   embedText,
   loadConfig,
   pruneRemovedVectors,
@@ -19,7 +20,11 @@ const EMBED_CONCURRENCY = 2;
 const indexOneEntry = Effect.fn(
   function* indexOneEntry(apiKey: Option.Option<string>, entry: ScannedEntry) {
     const doc = `${entry.name} (${entry.kind}, ${entry.directory})\n${entry.description}`;
-    const vector = yield* embedText({ apiKey }, doc, "RETRIEVAL_DOCUMENT");
+    const vector = yield* embedText(
+      { apiKey },
+      doc,
+      EmbeddingTaskTypeSchema.enums.retrievalDocument,
+    );
     yield* upsertVector({
       id: entry.id,
       root: entry.root,
@@ -78,7 +83,7 @@ export const indexWarmup = defineHook({
       }
       return {};
     },
-    Effect.tapError(Effect.logDebug),
+    Effect.tapError(({ message }) => Console.error(`sarashina index: ${message}`)),
     Effect.orElseSucceed(() => ({})),
   ),
 });

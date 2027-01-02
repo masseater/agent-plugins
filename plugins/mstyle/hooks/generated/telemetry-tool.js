@@ -1,5 +1,5 @@
 import { A as quietly, B as defineHook, D as destination, O as toolEvent, U as runHook, i as fieldsOf, k as nowIso, y as append } from "./lib.js";
-import { Do as match, L as fn, So as isNone, en as void_, u as as } from "./PlatformError.js";
+import { Co as isNone, Oo as match, R as fn, tn as void_, u as as } from "./PlatformError.js";
 const telemetryTool = defineHook({
 	entry: import.meta.url,
 	command: ["hooks/generated/telemetry-tool.js"],

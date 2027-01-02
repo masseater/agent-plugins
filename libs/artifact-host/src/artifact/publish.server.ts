@@ -19,7 +19,7 @@ const cspModeFor = (
   pipe(
     Option.fromNullishOr(cspMode),
     Option.orElse(() => existing.pipe(Option.map(Struct.get("cspMode")))),
-    Option.getOrElse(() => "strict" as const),
+    Option.getOrElse(() => CSP_MODE.strict),
   );
 
 const titleFor = (

@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Predicate, pipe } from "effect";
 
-import { Closed, EntryKind, Finished, State } from "#/contract/index.ts";
+import { Closed, EntryKind, Finished, ROLE_KIND, State } from "#/contract/index.ts";
 import type {
   AddToRequestInput,
   CancelRequestInput,
@@ -48,7 +48,7 @@ const moved = ({ before: { request }, state }: Changed): typeof Moved.Type => ({
 const additionTo = ({
   request: { state },
 }: Current): Readonly<{ state: typeof State.Type; kind: typeof EntryKind.Type }> => {
-  if (state === "waiting") {
+  if (state === State.enums.waiting) {
     return { state: State.enums.working, kind: EntryKind.enums.answer };
   }
   return { state, kind: EntryKind.enums.note };
@@ -59,7 +59,7 @@ export const addToRequest = Effect.fn(function* addToRequest({
   id,
   text,
 }: typeof AddToRequestInput.Type) {
-  yield* callerOf(as, "director");
+  yield* callerOf(as, ROLE_KIND.director);
   const changed = yield* changeRequest(id, (current) => {
     const { state, kind } = additionTo(current);
     return Effect.succeed({
@@ -80,12 +80,12 @@ export const cancelRequest = Effect.fn(function* cancelRequest({
   id,
   text,
 }: typeof CancelRequestInput.Type) {
-  yield* callerOf(as, "director");
+  yield* callerOf(as, ROLE_KIND.director);
   const changed = yield* changeRequest(id, (current) =>
     Effect.succeed({
       change: {
-        state: "canceled",
-        entry: { kind: "cancel", author: as, text },
+        state: State.enums.canceled,
+        entry: { kind: EntryKind.enums.cancel, author: as, text },
         attempt: "ends",
       },
       allowed: requireNot(current, Finished.literals),
@@ -115,13 +115,13 @@ export const handOverRequest = Effect.fn(function* handOverRequest(
   input: typeof HandOverRequestInput.Type,
 ) {
   const { as, id, text, attempt, outputs } = input;
-  yield* callerOf(as, "director");
+  yield* callerOf(as, ROLE_KIND.director);
   const changed = yield* changeRequest(id, (current) =>
     destinationOf({ role: input.role ?? current.request.role, member: input.member }).pipe(
       Effect.map(({ role, member }) => ({
         change: {
-          state: "queued" as const,
-          entry: { kind: "handover" as const, author: as, text },
+          state: State.enums.queued,
+          entry: { kind: EntryKind.enums.handover, author: as, text },
           attempt: "ends" as const,
           outputs,
           set: { role, member: Option.getOrNull(member) },

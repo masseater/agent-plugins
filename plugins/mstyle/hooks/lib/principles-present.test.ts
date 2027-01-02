@@ -3,6 +3,7 @@ import { describe, expect, it, layer } from "@effect/vitest";
 import {
   Array as Arr,
   ConfigProvider,
+  Console,
   Effect,
   FileSystem,
   Option,
@@ -215,7 +216,7 @@ describe("principlesSwitch", () => {
   });
 
   it("has no switch when no layer names the plugin", () => {
-    expect(principlesSwitch([OTHER_PLUGIN, "broken", "{}"])).toStrictEqual(Option.none());
+    expect(principlesSwitch([OTHER_PLUGIN, {}])).toStrictEqual(Option.none());
   });
 });
 
@@ -223,11 +224,11 @@ describe("principlesSynced", () => {
   it("finds the plugin synced from the account", () => {
     const synced = { plugins: [{ name: "mstyle" }, { name: PRINCIPLES_PLUGIN }] };
 
-    expect(principlesSynced([{}, synced])).toBe(true);
+    expect(principlesSynced([{ plugins: [] }, synced])).toBe(true);
   });
 
   it("is off when no account syncs the plugin", () => {
-    expect(principlesSynced([{ plugins: [{ name: "mstyle" }] }, "broken"])).toBe(false);
+    expect(principlesSynced([{ plugins: [{ name: "mstyle" }] }])).toBe(false);
   });
 });
 
@@ -246,7 +247,56 @@ layer(nodeServices)("settingsFiles", (test) => {
   );
 });
 
+const presentWithWarnings = Effect.fn(function* presentWithWarnings(
+  env: Readonly<Record<string, string>>,
+  cwd: string,
+) {
+  const warnings: string[] = [];
+  const error = (...words: readonly unknown[]): void => {
+    warnings.push(...pipe(words, Arr.map(String)));
+  };
+  const present = yield* withEnv(env, principlesPresent(cwd)).pipe(
+    Effect.provideService(Console.Console, { ...console, error }),
+  );
+  return { present, warnings };
+});
+
+const staysQuietAboutMissingFiles = Effect.fn(function* staysQuietAboutMissingFiles() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const box = yield* makeSandbox();
+  const synced = path.join(box.claude, "plugins", "synced");
+  yield* writeJson(path.join(synced, "account", "manifest.json"), { plugins: [MANIFEST_BODY] });
+  yield* fs.writeFileString(path.join(synced, ".bucket"), "");
+
+  const found = yield* presentWithWarnings(box.env, box.project);
+
+  expect(found).toStrictEqual({ present: true, warnings: [] });
+});
+
+const warnsAboutUnreadableFiles = Effect.fn(function* warnsAboutUnreadableFiles() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const box = yield* makeSandbox();
+  const broken = path.join(box.claude, "settings.json");
+  const odd = path.join(box.project, ".claude", "settings.json");
+  yield* writeJson(odd, { enabledPlugins: [] });
+  yield* fs.makeDirectory(box.claude, { recursive: true });
+  yield* fs.writeFileString(broken, "{");
+
+  const found = yield* presentWithWarnings(box.env, box.project);
+
+  expect(found).toStrictEqual({
+    present: false,
+    warnings: [expect.stringContaining(broken), expect.stringContaining(odd)],
+  });
+});
+
 layer(nodeServices)("principlesPresent", (test) => {
+  test.effect("says nothing about files that do not exist", () => staysQuietAboutMissingFiles());
+
+  test.effect("warns about each file it cannot read", () => warnsAboutUnreadableFiles());
+
   test.effect("uses hook input cwd when CLAUDE_PROJECT_DIR is unset", () => usesHookCwd());
 
   test.effect("prefers CLAUDE_PROJECT_DIR over hook input cwd and ignores Antigravity config", () =>

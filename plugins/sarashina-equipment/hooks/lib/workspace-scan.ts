@@ -21,6 +21,7 @@ import type { PlatformError } from "effect";
 import { Digest } from "effect/crypto";
 
 import { inputError } from "./schema.ts";
+import type { SarashinaError } from "./schema.ts";
 import { codePointsOf } from "./text-units.ts";
 
 /** @hime5 sarashina-equipment.hooks.lib.workspace-scan.readme-cap */
@@ -193,7 +194,9 @@ const depPairsFrom = (
   );
 };
 
-const readWorkspacePatterns = (root: string): Effect.Effect<Option.Option<readonly string[]>> =>
+const readWorkspacePatterns = (
+  root: string,
+): Effect.Effect<Option.Option<readonly string[]>, SarashinaError> =>
   Effect.tryPromise({
     try: () => readWorkspaceManifest(root),
     catch: (cause) => inputError(`Failed to read workspace manifest: ${String(cause)}`),
@@ -203,8 +206,6 @@ const readWorkspacePatterns = (root: string): Effect.Effect<Option.Option<readon
         Option.fromUndefinedOr(found.packages),
       ),
     ),
-    Effect.tapError(Effect.logDebug),
-    Effect.orElseSucceed(() => Option.none<readonly string[]>()),
   );
 
 const joinDescription = (pkgDesc: string | undefined, readme: string): string => {
@@ -338,10 +339,7 @@ const scanProjectList = Effect.fn(function* scanProjectList(
   const projects = yield* Effect.tryPromise({
     try: () => findWorkspaceProjectsNoCheck(root, { patterns: [...patterns] }),
     catch: (cause) => inputError(`Failed to find workspace projects: ${String(cause)}`),
-  }).pipe(
-    Effect.tapError(Effect.logDebug),
-    Effect.orElseSucceed(() => []),
-  );
+  });
   if (Arr.isReadonlyArrayEmpty(projects)) {
     return yield* scanRootPackage(root);
   }
@@ -369,7 +367,7 @@ const collectRootBatch = (
   patternsOpt: Option.Option<readonly string[]>,
 ): Effect.Effect<
   ScanBatch,
-  PlatformError.PlatformError,
+  PlatformError.PlatformError | SarashinaError,
   FileSystem.FileSystem | Path.Path | Digest.Digest
 > => {
   if (Option.isSome(patternsOpt) && Arr.isReadonlyArrayNonEmpty(patternsOpt.value)) {

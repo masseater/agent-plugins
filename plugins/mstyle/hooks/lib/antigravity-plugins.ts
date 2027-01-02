@@ -1,5 +1,6 @@
 import {
   Array as Arr,
+  Console,
   Effect,
   FileSystem,
   Option,
@@ -139,9 +140,16 @@ export const nonEmptyText = (value: Option.Option<string>): Option.Option<string
 /** @internal */
 export const readJsonFile = Effect.fn(function* readJsonFile(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  return yield* fs
-    .readFileString(file)
-    .pipe(Effect.flatMap(decodeJson), Effect.tapError(Effect.logDebug), Effect.option);
+  return yield* fs.readFileString(file).pipe(
+    Effect.flatMap(decodeJson),
+    Effect.asSome,
+    Effect.catchReasons("PlatformError", {
+      NotFound: () => Effect.succeedNone,
+      BadResource: () => Effect.succeedNone,
+    }),
+    Effect.tapError(({ message }) => Console.error(`mstyle: ${file}: ${message}`)),
+    Effect.orElseSucceed(() => Option.none<unknown>()),
+  );
 });
 
 const expandHome = (raw: string, homeDir: string, path: Path.Path): string => {

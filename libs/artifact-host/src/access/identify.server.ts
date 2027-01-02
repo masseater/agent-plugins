@@ -76,9 +76,12 @@ const verifiedEmail = (
 ): Effect.Effect<Option.Option<string>> =>
   Effect.tryPromise({
     try: () => jwtVerify(token, keys, { issuer, audience, algorithms: ["RS256"] }),
-    catch: () => refused("The sign-in is not valid."),
+    catch: (cause) => refused(String(cause)),
   }).pipe(
     Effect.map(({ payload }) => emailIn(payload)),
+    Effect.tapError(({ message }) =>
+      Effect.logWarning("artifact-host.sign-in-rejected", { reason: message }),
+    ),
     Effect.orElseSucceed(() => Option.none()),
   );
 

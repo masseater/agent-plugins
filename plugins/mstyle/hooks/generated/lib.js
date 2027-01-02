@@ -1,5 +1,5 @@
 import { n as __exportAll, r as __toESM, t as __commonJSMin } from "./rolldown-runtime.js";
-import { $ as logWarning, Aa as sortWith, Ao as some, As as isString, Ba as failVoid, Bi as chunksOf, Bo as mapInput, Bs as pipeArguments, Bt as sync, Ci as encode, Co as isSome, Cs as isNotUndefined, Ct as reduce$1, Do as match, Ds as isObject, Ea as reduce, Eo as map$1, Es as isNumber$1, F as flatMap, Fa as zip, Fo as flip, G as gen, Ga as isSuccess, Gi as dropWhile, Ha as getSuccess, Hi as dedupe, Ji as every$1, K as ignore, Ki as empty, Ko as PipeInspectableProto, L as fn, Ls as ownEnumerableKeys, Lt as succeed, Ma as take, Mo as Number$1, Ms as isUndefined, N as filter$2, Na as takeRight, Nt as scoped, Oa as some$1, Oo as none, P as filterOrFail, Pa as takeWhile, Q as logError, Qi as findFirstIndex, Rt as succeedNone, Sa as matchRight, So as isNone, T as die, Ta as range, Ui as drop, Ut as tapError, Vi as contains, Vt as tap, Wa as isResult, Wi as dropRight, Wt as timeout, Xa as try_, Xi as filterMap, Ya as succeed$1, Yi as filter$1, Z as logDebug, Zi as findFirst, _o as flatMapNullishOr, _s as hasProperty, _t as promise, b as catchTag, bo as getOrElse, bt as provideService, d as asSome, do as as$1, ea as flatMap$1, eo as Reference, fa as isReadonlyArrayEmpty, fo as contains$1, ga as lastNonEmpty, go as flatMap$2, gt as orElseSucceed, h as catchCause, ha as last, ho as firstSomeOf, ht as orDie, ia as getSomes, jo as toArray, ko as orElse$2, la as isArray, ma as join, mo as filter, mt as option, na as fromIterable, oa as head, oc as pipe, pa as isReadonlyArrayNonEmpty, po as exists, ra as get$1, rc as identity, sa as headNonEmpty, sr as fail$1, ta as flatten, tc as dual, tn as when$2, to as Service, tt as map, u as as, uo as all$1, va as map$2, vo as fromNullishOr, vs as isBoolean, vt as provide, wo as liftPredicate, xa as matchLeft, xn as effect, xo as getOrUndefined, ya as mapAccum, yo as fromUndefinedOr, z as forEach, za as fail, zt as suspend } from "./PlatformError.js";
+import { $ as logError, $i as findFirstIndex, Ao as orElse$2, B as forEach, Ba as fail, Bt as suspend, Ca as matchRight, Co as isNone, Da as reduce, Do as map$1, Ds as isNumber$1, E as die, Ea as range, F as filterOrFail, Fa as takeWhile, Ga as isResult, Gi as dropRight, Gt as timeout, Hi as contains, Ht as tap, I as flatMap, Ia as zip, Io as flip, K as gen, Ka as isSuccess, Ki as dropWhile, Mo as toArray, Na as take, No as Number$1, Ns as isUndefined, Oo as match, Os as isObject, P as filter$2, Pa as takeRight, Pt as scoped, Q as logDebug, Qi as findFirst, R as fn, Rs as ownEnumerableKeys, Rt as succeed, Sa as matchLeft, Sn as effect, So as getOrUndefined, To as liftPredicate, Ua as getSuccess, Ui as dedupe, Va as failVoid, Vi as chunksOf, Vo as mapInput, Vs as pipeArguments, Vt as sync, Wi as drop, Wt as tapError, Xa as succeed$1, Xi as filter$1, Yi as every$1, Za as try_, Zi as filterMap, _a as lastNonEmpty, _o as flatMap$2, _t as orElseSucceed, aa as getSomes, b as catchReasons, ba as mapAccum, bo as fromUndefinedOr, ca as headNonEmpty, cr as fail$1, d as asSome, do as all$1, et as logWarning, fo as as$1, ga as last, go as firstSomeOf, gt as orDie, h as catchCause, ha as join, ho as filter, ht as option, ia as get$1, ic as identity, ja as sortWith, jo as some, js as isString, ka as some$1, ko as none, ma as isReadonlyArrayNonEmpty, mo as exists, na as flatten, nc as dual, nn as when$2, no as Service, nt as map, pa as isReadonlyArrayEmpty, po as contains$1, q as ignore, qi as empty, qo as PipeInspectableProto, ra as fromIterable, sa as head, sc as pipe, ta as flatMap$1, to as Reference, u as as, ua as isArray, vo as flatMapNullishOr, vs as hasProperty, vt as promise, wi as encode, wo as isSome, ws as isNotUndefined, wt as reduce$1, x as catchTag, xo as getOrElse, xt as provideService, y as catchReason, ya as map$2, yo as fromNullishOr, ys as isBoolean, yt as provide, zt as succeedNone } from "./PlatformError.js";
 import { E as LogToStderr, F as now, H as get$2, J as set, K as map$3, L as clamp, N as formatIso, R as isGreaterThan, S as Stdio, V as filter$3, W as keys, X as values, Y as toEntries, _ as isParam, f as make$1, g as argumentKind, h as String$2, k as error, p as provide$1, q as remove, r as make$2, s as ChildProcessSpawner, v as variadic$1, z as isLessThan } from "./ChildProcess.js";
 import { $ as encodeEffect, A as ArraySchema, At as trimStart, B as NullOr, C as map$4, Ct as startsWith, D as withDefault, Dt as toUpperCase, Et as toLowerCase, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Ot as trim, Q as decodeUnknownOption, R as Literals, St as split, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as lastIndexOf, a as SqlClient, at as optionalKey, b as String$4, bt as replaceAll, ct as withDecodingDefaultKey, dt as codePointAt, et as fromJsonString, ft as endsWith, gt as isNonEmpty, ht as isEmpty, j as Boolean$1, kt as trimEnd$1, mt as indexOf, pt as includes, r as toSchemaStore, rt as mutable, t as KeyValueStore, tt as is, vt as padStart, w as option$1, wt as takeLeft, xt as slice, yt as replace, z as NonEmptyString } from "./KeyValueStore.js";
 import { c as textOf$2, l as withoutLeadingNewline, n as localStore, o as attributeOf, s as baseName$4, u as withoutSuffix } from "./local-state-dda0a95d.js";
@@ -12531,7 +12531,10 @@ const decodeGeminiConfig = decodeUnknownOption(GeminiConfigSchema);
 const decodeJson = decodeUnknownEffect(fromJsonString(Unknown));
 const nonEmptyText = (value) => pipe(value, map$1(trim), filter(isNonEmpty));
 const readJsonFile = fn(function* readJsonFile(file) {
-	return yield* (yield* FileSystem).readFileString(file).pipe(flatMap(decodeJson), tapError(logDebug), option);
+	return yield* (yield* FileSystem).readFileString(file).pipe(flatMap(decodeJson), asSome, catchReasons("PlatformError", {
+		NotFound: () => succeedNone,
+		BadResource: () => succeedNone
+	}), tapError(({ message }) => error(`mstyle: ${file}: ${message}`)), orElseSucceed(() => none()));
 });
 const expandHome = (raw, homeDir, path) => {
 	if (raw === TILDE) return homeDir;
@@ -12625,7 +12628,7 @@ const entryHasPlugin = fn(function* entryHasPlugin(entry, context) {
 		onSome: (items) => includedItemsMatch(resolved, items, options)
 	});
 });
-const readManifest = fn(function* readManifest(file) {
+const readManifest$1 = fn(function* readManifest(file) {
 	const raw = yield* readJsonFile(file);
 	return pipe(raw, flatMap$2(decodePluginsManifest));
 });
@@ -12633,7 +12636,7 @@ const collectManifest = fn(function* collectOne(source, state) {
 	const path = yield* Path;
 	const file = path.resolve(source.file);
 	if (state.visited.has(file)) return [];
-	const parsed = yield* readManifest(file);
+	const parsed = yield* readManifest$1(file);
 	if (isNone(parsed)) return [];
 	const nextVisited = new Set(state.visited).add(file);
 	const nested = yield* forEach(fromUndefinedOr(parsed.value.inherits).pipe(getOrElse(() => [])), (entry) => gen(function* loadOne() {
@@ -12709,14 +12712,11 @@ const CLAUDE_DIR = ".claude";
 const GEMINI_DIR = ".gemini";
 const CONFIG_SEGMENT = "config";
 const PLUGINS_DIR = "plugins";
-const SettingsLayer = Struct({ enabledPlugins: Record(String$3, Unknown) });
-const decodeLayer = decodeUnknownOption(SettingsLayer);
-const switchesIn = (layer) => pipe(decodeLayer(layer), map$1((settings) => pipe(toEntries(settings.enabledPlugins), filter$1(([key]) => startsWith(PREFIX)(key)), map$2(([, value]) => value), filter$1(isBoolean))), getOrElse(() => []));
+const SettingsLayer = Struct({ enabledPlugins: Record(String$3, Unknown).pipe(optionalKey) });
+const switchesIn = ({ enabledPlugins = {} }) => pipe(toEntries(enabledPlugins), filter$1(([key]) => startsWith(PREFIX)(key)), map$2(([, value]) => value), filter$1(isBoolean));
 const principlesSwitch = (layers) => pipe(layers, flatMap$1(switchesIn), last);
 const SyncedManifest = Struct({ plugins: ArraySchema(Struct({ name: String$3 })) });
-const decodeManifest$1 = decodeUnknownOption(SyncedManifest);
-const syncedNames = (manifest) => pipe(decodeManifest$1(manifest), map$1(({ plugins }) => pipe(plugins, map$2(({ name }) => name))), getOrElse(() => []));
-const principlesSynced = (manifests) => pipe(manifests, flatMap$1(syncedNames), some$1((name) => name === PRINCIPLES_PLUGIN));
+const principlesSynced = (manifests) => pipe(manifests, flatMap$1(({ plugins }) => plugins), some$1(({ name }) => name === PRINCIPLES_PLUGIN));
 const envString = (name) => option$1(String$4(name)).pipe(map$4(nonEmptyText));
 const settingsFiles = fn(function* settingsFiles(dirs) {
 	const path = yield* Path;
@@ -12746,17 +12746,26 @@ const resolvedDirs = fn(function* resolvedDirs(cwd) {
 		claudeProjectSet: isSome(claudeProject)
 	};
 });
-const readLayer = fn(function* readLayer(file) {
-	const found = yield* readJsonFile(file);
-	return getOrElse(found, () => ({}));
-});
+const readAs = (schema) => {
+	const decode = decodeUnknownEffect(schema);
+	return fn(function* readDecoded(file) {
+		const found = yield* readJsonFile(file);
+		return yield* match(found, {
+			onNone: () => succeedNone,
+			onSome: (content) => decode(content).pipe(asSome, tapError(({ message }) => error(`mstyle: ${file}: ${message}`)), orElseSucceed(() => none()))
+		});
+	});
+};
+const readLayer = readAs(SettingsLayer);
+const readManifest = readAs(SyncedManifest);
 const syncedManifests = fn(function* syncedManifests(configDir) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
 	const root = path.join(configDir, PLUGINS_DIR, "synced");
-	const accounts = yield* fs.readDirectory(root).pipe(tapError(logDebug), orElseSucceed(() => []));
+	const accounts = yield* fs.readDirectory(root).pipe(catchReason("PlatformError", "NotFound", () => succeed([])), tapError(({ message }) => error(`mstyle: ${root}: ${message}`)), orElseSucceed(() => []));
 	const manifests = pipe(accounts, map$2((account) => path.join(root, account, "manifest.json")));
-	return yield* forEach(manifests, readLayer, { concurrency: 1 });
+	const read = yield* forEach(manifests, readManifest, { concurrency: 1 });
+	return getSomes(read);
 });
 const principlesPresent = fn(function* principlesPresent(cwd) {
 	const dirs = yield* resolvedDirs(cwd);
@@ -12773,7 +12782,7 @@ const principlesPresent = fn(function* principlesPresent(cwd) {
 	});
 	const layers = yield* forEach(files, readLayer, { concurrency: 1 });
 	const manifests = yield* syncedManifests(dirs.configDir);
-	return getOrElse(principlesSwitch(layers), () => principlesSynced(manifests));
+	return getOrElse(principlesSwitch(getSomes(layers)), () => principlesSynced(manifests));
 });
 const FILE_TOOLS = new Set([
 	"Write",

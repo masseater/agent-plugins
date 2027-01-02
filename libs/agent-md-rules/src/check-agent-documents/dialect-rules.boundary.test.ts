@@ -14,6 +14,9 @@ const FIXTURES = new URL("../../fixtures", import.meta.url).pathname;
 /** @hime5 agent-md-rules.test.dialect-rules.expected */
 const EXPECTED = "expected.json";
 
+/** @hime5 agent-md-rules.test.dialect-rules.line */
+const LINE = "\n";
+
 /** @hime5 agent-md-rules.test.dialect-rules.config */
 const CONFIG: ReturnType<typeof agentMdRules> = { extends: [recommended(), agentMdRules()] };
 
@@ -32,15 +35,19 @@ const byPlace = Order.combine(
   Order.mapInput(Order.Number, (reported: typeof Reported.Type) => reported.line),
 );
 
-const reportsExpected = Effect.fn(function* reportsExpected(name: string) {
+const lintFixture = Effect.fn(function* lintFixture(name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const { root, lint } = yield* testRepository(y8(), {});
   yield* fs.copy(path.join(FIXTURES, name), root);
   const text = yield* fs.readFileString(path.join(root, EXPECTED));
   yield* fs.remove(path.join(root, EXPECTED));
+  return { text, findings: yield* lint(CONFIG) };
+});
+
+const reportsExpected = Effect.fn(function* reportsExpected(name: string) {
+  const { text, findings } = yield* lintFixture(name);
   const expected = yield* Schema.decodeEffect(Expected)(text);
-  const findings = yield* lint(CONFIG);
   const reported = pipe(
     findings,
     Arr.filter(({ rule }) => SHOWN.test(rule)),
@@ -80,5 +87,24 @@ layer(nodeServices)("the agent-md dialect", (it) => {
 
   it.effect("judges a skill of a package that stands in a directory named skills", () =>
     reportsExpected("nested"),
+  );
+});
+
+layer(nodeServices)("the list of archived copies", (it) => {
+  it.effect("is reported on a linked page when it is not readable", () =>
+    reportsExpected("unreadable-archive"),
+  );
+
+  it.effect("is named in the finding when it is not readable", () =>
+    Effect.gen(function* unreadable() {
+      const { findings } = yield* lintFixture("unreadable-archive");
+      const messages = pipe(
+        findings,
+        Arr.map(({ message }) => message),
+        Arr.join(LINE),
+      );
+
+      expect(messages).toContain("archived-links.json is not readable");
+    }).pipe(Effect.scoped),
   );
 });

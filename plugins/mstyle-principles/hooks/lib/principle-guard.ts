@@ -98,10 +98,18 @@ const pushedPathsOf = ({ toolInput }: ToolCall): readonly string[] => [
   ),
 ];
 
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.one */
-const ONE = 1;
-/** @hime5 mstyle-principles.hooks.lib.principle-guard.two */
-const TWO = 2;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.segment-step */
+const SEGMENT_STEP = 1;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.file-name-position */
+const FILE_NAME_POSITION = -1;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.parent-name-position */
+const PARENT_NAME_POSITION = -2;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.option-words */
+const OPTION_WORDS = 1;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.option-words-with-value */
+const OPTION_WORDS_WITH_VALUE = 2;
+/** @hime5 mstyle-principles.hooks.lib.principle-guard.equals-sign */
+const EQUALS_SIGN = "=";
 
 const isGithubWrite = (toolName: string): boolean =>
   Str.startsWith("mcp__")(toolName) &&
@@ -115,7 +123,7 @@ const hasPrincipleSkillSegment = (segments: readonly string[]): boolean =>
   pipe(
     segments,
     Arr.some((segment, index) => {
-      const next = segments.at(index + ONE) ?? "";
+      const next = segments.at(index + SEGMENT_STEP) ?? "";
       return segment === "skills" && Str.startsWith("principle-")(next);
     }),
   );
@@ -131,7 +139,7 @@ const settledSegments = (segments: readonly string[]): readonly string[] =>
       return kept;
     }
     if (segment === PARENT_SEGMENT) {
-      return Arr.dropRight(kept, ONE);
+      return Arr.dropRight(kept, SEGMENT_STEP);
     }
     return Arr.append(kept, segment);
   });
@@ -142,11 +150,11 @@ const isPrinciplePath = (path: string): boolean => {
   }
   const normalized = Str.replaceAll("\\", "/")(path);
   const segments = pipe(normalized, Str.split("/"), Arr.filter(Str.isNonEmpty), settledSegments);
-  const last = segments.at(-ONE);
+  const last = segments.at(FILE_NAME_POSITION);
   if (last === PRINCIPLE_FILE || last === "mstyle-principles") {
     return true;
   }
-  if (segments.length >= TWO && segments.at(-TWO) === "mstyle-principles" && last === "skills") {
+  if (segments.at(PARENT_NAME_POSITION) === "mstyle-principles" && last === "skills") {
     return true;
   }
   return hasPrincipleSkillSegment(segments);
@@ -157,10 +165,10 @@ const gitSubcommand = (args: readonly string[]): Option.Option<string> =>
     Arr.head(args),
     Option.flatMap((arg) => {
       if (GIT_OPTIONS_WITH_VALUE.has(arg)) {
-        return gitSubcommand(Arr.drop(args, TWO));
+        return gitSubcommand(Arr.drop(args, OPTION_WORDS_WITH_VALUE));
       }
       if (Str.startsWith("-")(arg)) {
-        return gitSubcommand(Arr.drop(args, ONE));
+        return gitSubcommand(Arr.drop(args, OPTION_WORDS));
       }
       return Option.some(arg);
     }),
@@ -174,9 +182,9 @@ const tokenTouchesPrinciple = (token: string): boolean => {
   if (isPrinciplePath(token)) {
     return true;
   }
-  const eqIndex = Str.indexOf("=")(token);
+  const eqIndex = Str.indexOf(EQUALS_SIGN)(token);
   if (Option.isSome(eqIndex)) {
-    return isPrinciplePath(Str.slice(eqIndex.value + ONE)(token));
+    return isPrinciplePath(Str.slice(eqIndex.value + EQUALS_SIGN.length)(token));
   }
   return false;
 };
