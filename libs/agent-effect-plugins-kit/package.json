@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/agent-effect-plugins-kit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "What several agent plugins written with @r_masseater/agent-effect-plugins need beyond the plugin formats: an installer that gives installed hooks their npm packages, a reader that lists every program a shell command would start, and a shortener that fits a conversation into the token limit of another model.",
   "keywords": [
     "agent-plugin",
