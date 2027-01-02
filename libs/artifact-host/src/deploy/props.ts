@@ -19,6 +19,16 @@ export type SignIn = Readonly<{
 }>;
 
 /**
+ * @hime5 artifact-host.deploy.props.screening-gateway
+ * @stability experimental
+ */
+export type ScreeningGateway = Readonly<{
+  url: string;
+  token: Redacted.Redacted;
+  openRouterApiKey: Redacted.Redacted;
+}>;
+
+/**
  * @hime5 artifact-host.deploy.props.artifact-host-props
  * @stability experimental
  */
@@ -30,7 +40,7 @@ export type ArtifactHostProps = Readonly<{
   ownerToken?: Redacted.Redacted;
   contentDomain?: Readonly<{ name: string; zoneId: string }>;
   webhook?: Readonly<{ url: string; secret: Redacted.Redacted }>;
-  openRouterApiKey?: Redacted.Redacted;
+  screening?: ScreeningGateway;
   location?: Location;
   placement?: WorkerPlacement;
   cpuMs?: number;

@@ -16,6 +16,9 @@ export type Screen = (text: string) => Effect.Effect<Screening>;
 /** @hime5 artifact-host.host.screen.time-limit */
 const TIME_LIMIT = "8 seconds";
 
+/** @hime5 artifact-host.host.screen.screening-access */
+type ScreeningAccess = Readonly<{ apiKey: string; url: string; token: string }>;
+
 export class Screener extends Context.Service<Screener, Screen>()(
   "@r_masseater/artifact-host/host/screen.server/Screener",
 ) {}
@@ -41,14 +44,18 @@ const screenWith =
       ),
     );
 
-/** @hime5 artifact-host.host.screen.without-key */
-const withoutKey = Layer.succeed(Screener, () => Effect.succeed("unscreened"));
+/** @hime5 artifact-host.host.screen.without-gateway */
+const withoutGateway = Layer.succeed(Screener, () => Effect.succeed("unscreened"));
 
-const withKey = (apiKey: string): Layer.Layer<Screener> =>
+const throughGateway = ({ apiKey, url, token }: ScreeningAccess): Layer.Layer<Screener> =>
   Layer.effect(
     Screener,
     InjectionJudge.pipe(Effect.map((judge) => screenWith(judge, apiKey))),
-  ).pipe(Layer.provide(openRouterPerRequest), Layer.orDie);
+  ).pipe(
+    Layer.provide(
+      openRouterPerRequest({ url, headers: { "cf-aig-authorization": `Bearer ${token}` } }),
+    ),
+  );
 
-export const screenerLayer = (apiKey: Option.Option<string>): Layer.Layer<Screener> =>
-  Option.match(apiKey, { onNone: () => withoutKey, onSome: withKey });
+export const screenerLayer = (access: Option.Option<ScreeningAccess>): Layer.Layer<Screener> =>
+  Option.match(access, { onNone: () => withoutGateway, onSome: throughGateway });

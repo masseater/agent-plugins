@@ -71,7 +71,7 @@ The receiver checks the Standard Webhooks signature and reads `notify` to decide
 
 ### Screen what other people write
 
-Pass `openRouterApiKey`, also a `Redacted` value. Without it, text from people other than the owner reaches agents marked as not screened.
+Pass `screening: { url, token, openRouterApiKey }`. `url` is the OpenRouter address of your AI Gateway, `https://gateway.ai.cloudflare.com/v1/<account id>/<gateway id>/openrouter/v1`, and `token` is a Cloudflare API token with the AI Gateway Run permission. `token` and `openRouterApiKey` are `Redacted` values. Without `screening`, text from people other than the owner reaches agents marked as not screened.
 
 ### Serve pages from their own hosts
 

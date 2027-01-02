@@ -25,14 +25,14 @@ rustls = { version = "=0.23.49", default-features = false, features = [
 ] }
 rustls-native-certs = "=0.8.5"
 serde = { version = "=1.0.230", features = ["derive"] }
-serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
+serde_json = { version = "=1.0.158", features = ["float_roundtrip"] }
 ureq = { version = "=3.6.1", default-features = false, features = ["rustls-no-provider"] }
 url = "=2.5.9"
 
 mimalloc = { version = "=3.7.3", features = ["no_thp"] }
 [dev-dependencies]
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio"] }
-rmcp = { version = "=3.17.0", default-features = false, features = [
+rmcp = { version = "=3.17.1", default-features = false, features = [
   "server",
   "skill-digest",
   "transport-streamable-http-server",

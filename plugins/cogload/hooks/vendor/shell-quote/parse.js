@@ -32,10 +32,10 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var ansiCAt = new RegExp("\\$'" + ANSI_C_BODY + "(?:(')|\\\\?$)", "g");
 	var ANSI_C_LETTERS = "abeEfnrtv";
 	var ANSI_C_CHARS = "\x07\b\x1B\x1B\f\n\r	\v";
-	var hash = /^#$/;
 	var SQ = /** @type {const} */ ("'");
 	var DQ = /** @type {const} */ ("\"");
 	var DS = /** @type {const} */ ("$");
+	var BT = /** @type {const} */ ("`");
 	var TOKEN = "";
 	var mult = /** @type {const} */ (4294967296);
 	for (var i = 0; i < 4; i++) TOKEN += (mult * Math.random()).toString(16);
@@ -45,14 +45,14 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	* @param {RegExp} r
 	*/
 	function matchAll(s, r) {
-		var origIndex = r.lastIndex;
+		r.lastIndex = 0;
 		var matches = [];
 		var matchObj;
 		while (matchObj = r.exec(s)) {
 			matches[matches.length] = matchObj;
 			if (r.lastIndex === matchObj.index) r.lastIndex += 1;
 		}
-		r.lastIndex = origIndex;
+		r.lastIndex = 0;
 		return matches;
 	}
 	/**
@@ -99,6 +99,10 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		ansiCAt.lastIndex = i;
 		return !!ansiCAt.exec(s) /** @type {RegExpExecArray} */[1];
 	}
+	var chunkerBS = "";
+	var chunker = /(?:)/g;
+	var continuable = /(?:)/g;
+	var escapes = /(?:)/g;
 	/**
 	* @param {string} string
 	* @param {Env} [env]
@@ -109,26 +113,44 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		if (!opts) opts = {};
 		var BS = opts.escape || "\\";
 		var ifs = opts.splitUnquoted === true ? " 	\n" : typeof opts.splitUnquoted === "string" ? opts.splitUnquoted : "";
-		var BAREWORD = "(\\" + BS + "['\"$\\" + BS + META + "]|\\$\\$|\\$(?!" + ANSI_C_QUOTE.slice(2) + ")|[^\\s'\"$" + META + "])+";
-		var DOUBLE_QUOTE = "\"(?:\\" + BS + "[\\s\\S]|[^\"\\" + BS + "])*\"";
-		var matches = matchAll(string, new RegExp(["(" + CONTROL + ")", "(" + ANSI_C_QUOTE + "|" + BAREWORD + "|" + DOUBLE_QUOTE + "|" + SINGLE_QUOTE + ")+"].join("|"), "g"));
+		if (BS !== chunkerBS) {
+			var BAREWORD = "(\\" + BS + "['\"$\\" + BS + META + "]|\\$\\$|\\$(?!" + ANSI_C_QUOTE.slice(2) + ")|[^ \\t\\n\\r\\v\\f'\"$" + META + "])+";
+			var DOUBLE_QUOTE = "\"(?:\\" + BS + "[\\s\\S]|[^\"\\" + BS + "])*\"";
+			chunker = new RegExp([
+				"(" + CONTROL + ")",
+				"#[^\\n]*",
+				"(" + ANSI_C_QUOTE + "|" + BAREWORD + "|" + DOUBLE_QUOTE + "|" + SINGLE_QUOTE + ")+"
+			].join("|"), "g");
+			continuable = new RegExp([
+				"(^|[\\n\\r\\v\\f" + META + "])(?:\\" + BS + "\\n)*(#[^\\n]*)",
+				"\\$\\$|" + ANSI_C_QUOTE + "|" + DOUBLE_QUOTE + "|" + SINGLE_QUOTE,
+				"\\" + BS + "[\\s\\S]"
+			].join("|"), "g");
+			escapes = new RegExp("(\\" + BS + "[^\\n])|\\" + BS + "\\n", "g");
+			chunkerBS = BS;
+		}
+		if (typeof string === "string" && string.indexOf(BS + "\n") >= 0) string = string.replace(continuable, function(m, before, comment) {
+			if (comment) return before + comment;
+			return m.charAt(0) === DQ || m === BS + "\n" ? m.replace(escapes, "$1") : m;
+		});
+		var matches = matchAll(string, chunker);
 		if (matches.length === 0) return [];
 		if (!env) env = {};
-		var commented = false;
 		return matches.map(function(match) {
 			var s = match[0];
-			if (!s || commented) return;
+			if (s.charAt(0) === "#") return { comment: s.slice(1) };
 			if (controlRE.test(s)) return { op: s } /** @type {ControlOperator} */;
 			/** @type {string | boolean} */
 			var quote = false;
 			var esc = false;
 			var out = "";
-			/** @type {string[]} */
+			/** @type {(string | GlobPattern)[]} */
 			var words = [];
 			var sawQuote = false;
 			/** @type {number | null} */
 			var pendingNw = null;
 			var isGlob = false;
+			var sawObject = false;
 			/** @type {number} */
 			var i;
 			function parseEnvVar() {
@@ -171,24 +193,36 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					/** @type {NonNullable<typeof env>} */
 				);
 			}
+			function pushWord() {
+				if (out !== "" || !sawObject) words[words.length] = isGlob ? {
+					op: "glob",
+					pattern: out
+				} /** @type {GlobPattern} */ : out;
+				out = "";
+				isGlob = false;
+				sawObject = false;
+			}
 			function flushRun() {
 				if (pendingNw === null) return;
-				if (pendingNw === 0) {
-					if (out !== "") {
-						words[words.length] = out;
-						out = "";
-					}
-				} else {
-					words[words.length] = out;
-					out = "";
-					for (var fe = 1; fe < pendingNw; fe += 1) words[words.length] = "";
-				}
+				if (pendingNw > 0 || out !== "" || sawObject) pushWord();
+				for (var fe = 1; fe < pendingNw; fe += 1) words[words.length] = "";
 				pendingNw = null;
+			}
+			/** @param {string} value */
+			function append(value) {
+				flushRun();
+				if (!startsWithToken.test(value)) {
+					out += value;
+					return;
+				}
+				if (out !== "") pushWord();
+				words[words.length] = value;
+				sawObject = true;
 			}
 			for (i = 0; i < s.length; i++) {
 				var c = s.charAt(i);
 				if (ifs && c !== DS) flushRun();
-				isGlob = isGlob || !quote && (c === "*" || c === "?");
+				isGlob = isGlob || !esc && !quote && (c === "*" || c === "?");
 				if (esc) {
 					out += c;
 					esc = false;
@@ -198,20 +232,15 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					else if (c === BS) {
 						i += 1;
 						c = s.charAt(i);
-						if (c === DQ || c === BS || c === DS) out += c;
+						if (c === DQ || c === BS || c === DS || c === BT) out += c;
 						else out += BS + c;
-					} else if (c === DS) out += parseEnvVar();
+					} else if (c === DS) append(parseEnvVar());
 					else out += c;
 				} else if (c === DQ || c === SQ) {
 					quote = c;
 					sawQuote = true;
 				} else if (controlRE.test(c)) return { op: s } /** @type {ControlOperator} */;
-				else if (hash.test(c)) {
-					commented = true;
-					var commentObj = { comment: string.slice(match.index + i + 1) };
-					if (out.length) return [out, commentObj] /** @type {const} */;
-					return [commentObj] /** @type {const} */;
-				} else if (c === BS) esc = true;
+				else if (c === BS) esc = true;
 				else if (c === DS && s.charAt(i + 1) === SQ && closesAnsiC(s, i)) {
 					flushRun();
 					sawQuote = true;
@@ -219,7 +248,7 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					i = ansiCAt.lastIndex - 1;
 				} else if (c === DS) {
 					var value = parseEnvVar();
-					if (!ifs) out += value;
+					if (!ifs || startsWithToken.test(value)) append(value);
 					else for (var vi = 0; vi < value.length; vi += 1) {
 						var vc = value.charAt(vi);
 						if (ifs.indexOf(vc) < 0) {
@@ -230,23 +259,11 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					}
 				} else out += c;
 			}
-			if (isGlob) return {
-				op: "glob",
-				pattern: out
-			} /** @type {GlobPattern} */;
-			if (ifs) {
-				if (pendingNw !== null && pendingNw > 0) {
-					words[words.length] = out;
-					out = "";
-					for (var te = 1; te < pendingNw; te += 1) words[words.length] = "";
-				}
-				if (out !== "" || sawQuote && words.length === 0) words[words.length] = out;
-				return words;
-			}
-			return out;
+			flushRun();
+			if (out !== "" || !ifs || sawQuote && words.length === 0) pushWord();
+			return words;
 		}).reduce(
 			function(prev, arg) {
-				if (typeof arg === "undefined") return prev;
 				/** @type {ParseEntry[]} */ [].concat(arg).forEach(function(entry) {
 					prev[prev.length] = entry;
 				});
@@ -259,24 +276,9 @@ var require_parse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = function parse(s, env, opts) {
 		var mapped = parseInternal(s, env, opts);
 		if (typeof env !== "function") return mapped;
-		return mapped.reduce(
-			function(acc, s) {
-				if (typeof s === "object") {
-					acc[acc.length] = s;
-					return acc;
-				}
-				var xs = s.split(RegExp("(" + TOKEN + ".*?" + TOKEN + ")", "g"));
-				if (xs.length === 1) {
-					acc[acc.length] = xs[0];
-					return acc;
-				}
-				xs.filter(Boolean).forEach(function(x) {
-					acc[acc.length] = startsWithToken.test(x) ? JSON.parse(x.split(TOKEN)[1]) : x;
-				});
-				return acc;
-			} /** @type {ParseEntry[]} */,
-			[]
-		);
+		return mapped.map(function(entry) {
+			return typeof entry === "string" && startsWithToken.test(entry) ? JSON.parse(entry.split(TOKEN)[1]) : entry;
+		});
 	};
 }));
 export default require_parse();
