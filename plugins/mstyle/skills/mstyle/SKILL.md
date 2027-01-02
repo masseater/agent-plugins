@@ -46,7 +46,8 @@ masseater が「これが欲しい」と言うだけで、手作業なしで作�
 - [やらかしや手作業を仕組みにする](usecases/mechanize.md)
 - [Claude のフックや拡張を作る](usecases/build-claude-extension.md)
 - [リポジトリを作る、切り出す](usecases/create-repo.md)
-- [減らす、まとめる](usecases/simplify.md)
+- [リポジトリ全体を監査してリファクタする（リファクタ用の playbook）](usecases/refactor-repo.md)：msch の導入、仕様を固定するテスト、依存更新、パッケージ分割、語彙の統一まで一度にやり切る
+- [減らす、まとめる](usecases/simplify.md)：要らないコード、設定、仕組みを消す、統合するだけのとき
 - [依存を更新する](usecases/update-dependencies.md)
 - [赤い main を直す](usecases/red-main.md)
 - [変更を main へ入れる](usecases/land-pr.md)
