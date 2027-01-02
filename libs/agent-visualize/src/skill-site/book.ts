@@ -40,9 +40,6 @@ const TYPE_ORDER: readonly string[] = [
   "security",
 ];
 
-/** @hime5 agent-visualize.skill-site.book.untyped-skill-type */
-const OTHER = "other";
-
 /** @hime5 agent-visualize.skill-site.book.no-depth */
 const NO_DEPTH = 0;
 
@@ -93,7 +90,7 @@ const orderedByDepth = (skills: readonly Skill[]): readonly Skill[] => {
   return Arr.sort(skills, Order.combine(compareDepth, compareName));
 };
 
-export const typeOf = (skill: Skill): string => Option.getOrElse(skill.type, Fn.constant(OTHER));
+export const typeOf = (skill: Skill): string => Option.getOrElse(skill.type, Fn.constant("other"));
 
 export const groupSkills = (skills: readonly Skill[]): readonly Group[] => {
   const grouped = Arr.groupBy(skills, typeOf);

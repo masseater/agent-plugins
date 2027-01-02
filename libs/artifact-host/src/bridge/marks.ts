@@ -1,7 +1,7 @@
 import { Array as Arr, MutableRef, Number as Num, Option, pipe } from "effect";
 
 import { placeOf, rectOf } from "./anchor.ts";
-import { makingIn, shade } from "./shade.ts";
+import { drawnAt, makingIn, shade } from "./shade.ts";
 import type { News, Orders, Surface } from "./wire.ts";
 
 /** @hime5 artifact-host.bridge.marks.css */
@@ -49,7 +49,7 @@ const openedAt = (threadId: string, place: Element): News => ({
 type Mark = Orders["marks"][number];
 
 /** @hime5 artifact-host.bridge.marks.drawn */
-type Drawn = Readonly<{ button: HTMLElement; point: Point }>;
+type Drawn = Readonly<{ button: HTMLElement; point: Point; spot: Point }>;
 
 const markButton = (
   { page, tell }: Surface,
@@ -64,18 +64,16 @@ const markButton = (
       const { right, top } = place.getBoundingClientRect();
       const x = pipe(right, Num.clamp({ minimum: EDGE, maximum: innerWidth - EDGE }));
       const point = freeOf(taken, { x, y: Math.max(top, EDGE - scrollY) });
-      button.style.left = `${point.x + scrollX}px`;
-      button.style.top = `${point.y + scrollY}px`;
       button.addEventListener("click", () => {
         tell(openedAt(threadId, place));
       });
-      return { button, point };
+      return { button, point, spot: { x: point.x + scrollX, y: point.y + scrollY } };
     }),
   );
 
 const markButtons = (surface: Surface, marks: Orders["marks"]): readonly HTMLElement[] => {
   const points: Point[] = [];
-  const buttons: HTMLElement[] = [];
+  const buttons: Drawn[] = [];
   for (const [index, mark] of marks.entries()) {
     const drawn = markButton(
       surface,
@@ -84,10 +82,10 @@ const markButtons = (surface: Surface, marks: Orders["marks"]): readonly HTMLEle
     );
     if (Option.isSome(drawn)) {
       points.push(drawn.value.point);
-      buttons.push(drawn.value.button);
+      buttons.push(drawn.value);
     }
   }
-  return buttons;
+  return drawnAt(surface.page, buttons);
 };
 
 /** @hime5 artifact-host.bridge.marks.middle */

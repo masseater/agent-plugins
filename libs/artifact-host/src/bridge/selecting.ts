@@ -1,7 +1,7 @@
 import { Boolean as Bool, MutableRef, Number as Num, Option, Record, pipe } from "effect";
 
 import { rectOf, selectedAnchor } from "./anchor.ts";
-import { makingIn, shade } from "./shade.ts";
+import { drawnAt, makingIn, shade } from "./shade.ts";
 import type { Orders, Surface } from "./wire.ts";
 
 /** @hime5 artifact-host.bridge.selecting.css */
@@ -94,13 +94,10 @@ export const selecting = ({ page, tell }: Surface): ((orders: Orders) => void) =
           root.replaceChildren();
           tell({ _tag: "Picked", anchor, rect: rectOf(line) });
         });
-        const { x, y } = spotBy(line);
-        button.style.left = `${x}px`;
-        button.style.top = `${y}px`;
-        return button;
+        return { button, spot: spotBy(line) };
       }),
     );
-    root.replaceChildren(...Option.toArray(offered));
+    root.replaceChildren(...drawnAt(page, Option.toArray(offered)));
   };
   for (const [name, handle] of Record.toEntries(handlersFor(isPressed, draw))) {
     addEventListener(name, handle, { capture: true, passive: true });
