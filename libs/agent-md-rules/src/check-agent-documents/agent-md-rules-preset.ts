@@ -2,12 +2,11 @@ import { definePlugin } from "@r_masseater/y8";
 import { agnix, turned } from "@r_masseater/y8-rules";
 import { Struct } from "effect";
 
-import type { IndexSkill } from "#/check-agent-documents/skill-names.ts";
-import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
-
 import { agentsMd } from "./agents-md-preset.ts";
 import { DIALECT_RULES } from "./dialect-rules.ts";
+import type { RuleSet, Y8Settings } from "./rule-set.ts";
 import { skillMd } from "./skill-md-preset.ts";
+import type { IndexSkill } from "./skill-names.ts";
 
 /** @hime5 agent-md-rules.agent-md-rules-preset.dialect */
 const DIALECT: RuleSet = { plugin: "agent-md", rules: DIALECT_RULES };

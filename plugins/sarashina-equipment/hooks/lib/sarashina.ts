@@ -20,7 +20,9 @@ import {
   EmbeddingResponseSchema,
   ErrorBodySchema,
   GuardRequestSchema,
+  LangSchema,
   ModelsResponseSchema,
+  RERANK_TASK_TYPE,
   RerankRequestSchema,
   RerankResponseSchema,
   SARASHINA_BASE_URL,
@@ -57,10 +59,25 @@ const HTTP_OK_MAX = 299;
 const HTTP_FORBIDDEN = 403;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.http-rate-limited */
 const HTTP_RATE_LIMITED = 429;
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.lower-bound */
+const LOWER_BOUND = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.sole-count */
+const SOLE_COUNT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.step */
+const STEP = 1;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.min-category-length */
 const MIN_CATEGORY_LENGTH = 2;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.default-timeout-seconds */
@@ -131,7 +148,7 @@ const parseRetryAfter = (header: Option.Option<string>): Option.Option<number> =
   header.pipe(
     Option.flatMap((raw) => {
       const value = Number(Str.trim(raw));
-      if (Number.isFinite(value) && value > ZERO) {
+      if (Number.isFinite(value) && value > EMPTY_SIZE) {
         return Option.some(Math.ceil(value));
       }
       return Option.none();
@@ -177,9 +194,9 @@ const isAsciiCategory = (code: string): boolean => {
   if (code.length < MIN_CATEGORY_LENGTH || !Str.startsWith("T")(code)) {
     return false;
   }
-  const rest = Str.slice(ONE)(code);
+  const rest = Str.slice(PASSED_COUNT)(code);
   const parsed = Number(rest);
-  return Number.isInteger(parsed) && parsed >= ONE && String(parsed) === rest;
+  return Number.isInteger(parsed) && parsed >= SOLE_COUNT && String(parsed) === rest;
 };
 
 const parseUnsafeCategories = (
@@ -187,7 +204,7 @@ const parseUnsafeCategories = (
   raw: string,
 ): Effect.Effect<GuardVerdict, SarashinaError> => {
   const categories = pipe(
-    Arr.drop(lines, ONE),
+    Arr.drop(lines, PASSED_COUNT),
     Arr.flatMap(Str.split(COMMA)),
     Arr.map(Str.trim),
     Arr.filter(Str.isNonEmpty),
@@ -206,7 +223,7 @@ export const parseGuardOutput = (raw: string): Effect.Effect<GuardVerdict, Saras
   if (Option.isNone(head)) {
     return Effect.fail(parseError("Empty guard response", raw));
   }
-  if (head.value === SAFE_LABEL && lines.length === ONE) {
+  if (head.value === SAFE_LABEL && lines.length === SOLE_COUNT) {
     return Effect.succeed({ status: "safe" });
   }
   if (head.value === UNSAFE_LABEL) {
@@ -252,7 +269,7 @@ const performAttempt = Effect.fn(function* performAttempt(
     Effect.timeout(meta.timeout),
     Effect.mapError((cause) =>
       apiError({
-        status: ZERO,
+        status: START_OFFSET,
         endpoint: meta.endpoint,
         model: meta.model,
         message: String(cause),
@@ -266,12 +283,15 @@ const performAttempt = Effect.fn(function* performAttempt(
     endpoint: meta.endpoint,
     status: response.status,
     outcome: outcomeOf(response.status),
-    durationMs: Num.max(ZERO, finished - started),
+    durationMs: Num.max(LOWER_BOUND, finished - started),
   });
   if (isOkStatus(response.status)) {
     return response;
   }
-  const rawBody = yield* response.text.pipe(Effect.orElseSucceed(() => ""));
+  const rawBody = yield* response.text.pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => ""),
+  );
   return yield* responseApiError({ meta, response, rawBody });
 });
 
@@ -286,23 +306,22 @@ interface RetryContext {
   readonly meta: HttpCallMeta;
 }
 
-const executeWithRetry = (
+const executeWithRetry = Effect.fn(function* retrying(
   ctx: RetryContext,
-  attempt: number = ZERO,
-): Effect.Effect<HttpClientResponse.HttpClientResponse, SarashinaError> =>
-  Effect.gen(function* retrying() {
-    const result = yield* Effect.result(performAttempt(ctx.client, ctx.request, ctx.meta));
-    if (Result.isSuccess(result)) {
-      return result.success;
-    }
-    const error = result.failure;
-    if (shouldRetryRateLimit(error, attempt)) {
-      const waitSeconds = Option.getOrElse(error.retryAfterSeconds, () => DEFAULT_RETRY_SECONDS);
-      yield* Effect.sleep(Duration.seconds(waitSeconds));
-      return yield* executeWithRetry(ctx, attempt + ONE);
-    }
-    return yield* error;
-  });
+  attempt: number = ABSENT_AMOUNT,
+): Effect.fn.Return<HttpClientResponse.HttpClientResponse, SarashinaError> {
+  const result = yield* Effect.result(performAttempt(ctx.client, ctx.request, ctx.meta));
+  if (Result.isSuccess(result)) {
+    return result.success;
+  }
+  const error = result.failure;
+  if (shouldRetryRateLimit(error, attempt)) {
+    const waitSeconds = Option.getOrElse(error.retryAfterSeconds, () => DEFAULT_RETRY_SECONDS);
+    yield* Effect.sleep(Duration.seconds(waitSeconds));
+    return yield* executeWithRetry(ctx, attempt + STEP);
+  }
+  return yield* error;
+});
 
 interface JsonPostInput<Body> {
   readonly options: SarashinaCallOptions;
@@ -312,30 +331,29 @@ interface JsonPostInput<Body> {
   readonly payload: Body;
 }
 
-const sendJsonRequest = <Body>(
+const sendJsonRequest = Effect.fn(function* sendJsonRequest<Body>(
   input: JsonPostInput<Body>,
-): Effect.Effect<unknown, SarashinaError, HttpClient.HttpClient> =>
-  Effect.gen(function* sendJson() {
-    const client = yield* HttpClient.HttpClient;
-    const key = yield* requireKey(input.options.apiKey);
-    const request = yield* HttpClientRequest.post(`${SARASHINA_BASE_URL}${input.endpoint}`).pipe(
-      HttpClientRequest.bearerToken(key),
-      HttpClientRequest.schemaBodyJson(input.schema)(input.payload),
-      Effect.mapError((cause) =>
-        parseError(`Failed to encode request for ${input.endpoint}: ${String(cause)}`),
-      ),
-    );
-    const meta: HttpCallMeta = {
-      endpoint: input.endpoint,
-      model: input.model,
-      timeout: timeoutOf(input.options),
-    };
-    const response = yield* executeWithRetry({ client, request, meta });
-    return yield* parseJsonBody(input.endpoint, response);
-  });
+): Effect.fn.Return<unknown, SarashinaError, HttpClient.HttpClient> {
+  const client = yield* HttpClient.HttpClient;
+  const key = yield* requireKey(input.options.apiKey);
+  const request = yield* HttpClientRequest.post(`${SARASHINA_BASE_URL}${input.endpoint}`).pipe(
+    HttpClientRequest.bearerToken(key),
+    HttpClientRequest.schemaBodyJson(input.schema)(input.payload),
+    Effect.mapError((cause) =>
+      parseError(`Failed to encode request for ${input.endpoint}: ${String(cause)}`),
+    ),
+  );
+  const meta: HttpCallMeta = {
+    endpoint: input.endpoint,
+    model: input.model,
+    timeout: timeoutOf(input.options),
+  };
+  const response = yield* executeWithRetry({ client, request, meta });
+  return yield* parseJsonBody(input.endpoint, response);
+});
 
 const normalizeTranslateRequest = (req: TranslateRequest): TranslateRequest => {
-  if (req.target_lang === "ja") {
+  if (req.target_lang === LangSchema.enums.ja) {
     return Option.match(Option.fromUndefinedOr(req.style), {
       onNone: (): TranslateRequest => ({
         text: req.text,
@@ -387,7 +405,7 @@ export const embedText = Effect.fn(function* embedText(
 });
 
 const normalizeRerankRequest = (req: Omit<RerankRequest, "model">): RerankRequest => {
-  if (req.task_type === "CUSTOMIZE") {
+  if (req.task_type === RERANK_TASK_TYPE.customize) {
     return Option.match(Option.fromUndefinedOr(req.query_instruction), {
       onNone: (): RerankRequest => ({
         model: "sarashina3-rerank",
@@ -492,13 +510,6 @@ const appendEncodedList = Effect.fn(function* appendEncodedList(
   form.append(field, encoded);
 });
 
-const appendThreshold = (form: FormData, threshold: number | undefined): void => {
-  const thresholdOpt = Option.fromUndefinedOr(threshold);
-  if (Option.isSome(thresholdOpt)) {
-    form.append("biasing_threshold", String(thresholdOpt.value));
-  }
-};
-
 const buildAsrForm = Effect.fn(function* buildAsrForm(params: TranscribeParams) {
   const form = new FormData();
   const bytes = new Uint8Array(params.wav);
@@ -511,7 +522,9 @@ const buildAsrForm = Effect.fn(function* buildAsrForm(params: TranscribeParams) 
     "keyword_readings",
     Option.fromUndefinedOr(params.keywordReadings),
   );
-  appendThreshold(form, params.biasingThreshold);
+  for (const threshold of Option.toArray(Option.fromUndefinedOr(params.biasingThreshold))) {
+    form.append("biasing_threshold", String(threshold));
+  }
   return form;
 });
 

@@ -1,14 +1,15 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { baseName } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { parse } from "shell-quote";
 import type { ParseEntry } from "shell-quote";
 
-/** @hime5 cogload.skill-reach.live-trace-shell.none */
-const NONE = 0;
+/** @hime5 cogload.skill-reach.live-trace-shell.start-offset */
+const START_OFFSET = 0;
 /** @hime5 cogload.skill-reach.live-trace-shell.step */
 const STEP = 1;
-/** @hime5 cogload.skill-reach.live-trace-shell.last */
-const LAST = -1;
+/** @hime5 cogload.skill-reach.live-trace-shell.innermost */
+const INNERMOST = -1;
 /** @hime5 cogload.skill-reach.live-trace-shell.read-only-programs */
 const READ_ONLY_PROGRAMS: ReadonlySet<string> = new Set([
   "ls",
@@ -51,10 +52,10 @@ const REDIRECTS: ReadonlySet<string> = new Set([">", ">>", ">|", "&>", "&>>"]);
 
 const isAssignmentWord = (word: string): boolean => {
   const eq = Str.indexOf("=")(word);
-  if (Option.isNone(eq) || eq.value === NONE) {
+  if (Option.isNone(eq) || eq.value === START_OFFSET) {
     return false;
   }
-  const name = Str.slice(NONE, eq.value)(word);
+  const name = Str.slice(START_OFFSET, eq.value)(word);
   return pipe(
     Arr.fromIterable(name),
     Arr.every(
@@ -100,7 +101,7 @@ interface LineScan {
 const EMPTY_SCAN: LineScan = { segments: [], current: [], redirecting: false };
 
 const trimStderrFd = (words: readonly string[]): readonly string[] => {
-  if (words.at(LAST) === "2") {
+  if (words.at(INNERMOST) === "2") {
     return Arr.dropRight(words, STEP);
   }
   return words;
@@ -170,7 +171,9 @@ export const readsOnly = (command: string): boolean => {
 };
 
 const isMarkdownPath = (word: string): boolean =>
-  Str.endsWith(".md")(word) && word !== ".md" && !Str.endsWith("/.md")(word);
+  Str.endsWith(MARKDOWN_EXTENSION)(word) &&
+  word !== MARKDOWN_EXTENSION &&
+  !Str.endsWith("/.md")(word);
 
 export const markdownPathsInCommand = (command: string): readonly string[] => {
   const entries: readonly ParseEntry[] = parse(command, (key) => `$${key}`);

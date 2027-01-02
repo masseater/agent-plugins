@@ -3,8 +3,14 @@ import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "ef
 import type { HookOutput, Step, Trace } from "./live-score.ts";
 import { markdownPathsInCommand, readsOnly } from "./live-trace-shell.ts";
 
-/** @hime5 cogload.skill-reach.live-trace.none */
-const NONE = 0;
+/** @hime5 cogload.skill-reach.live-trace.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cogload.skill-reach.live-trace.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cogload.skill-reach.live-trace.absent-amount */
+const ABSENT_AMOUNT = 0;
 /** @hime5 cogload.skill-reach.live-trace.target-length */
 const TARGET_LENGTH = 1000;
 /** @hime5 cogload.skill-reach.live-trace.mutating */
@@ -45,8 +51,8 @@ const HookAttachment = Schema.Struct({
     content: Schema.Array(Schema.String),
   }),
 });
-/** @hime5 cogload.skill-reach.live-trace.result */
-const Result = Schema.Struct({
+/** @hime5 cogload.skill-reach.live-trace.finished-run */
+const FinishedRun = Schema.Struct({
   type: Schema.Literal("result"),
   session_id: Schema.String,
   num_turns: Schema.Finite,
@@ -65,7 +71,7 @@ const decodeApiMessage = Schema.decodeUnknownOption(ApiMessage);
 const decodeToolUse = Schema.decodeUnknownOption(ToolUse);
 const decodeHook = Schema.decodeUnknownOption(HookResponse);
 const decodeHookAttachment = Schema.decodeUnknownOption(HookAttachment);
-const decodeResult = Schema.decodeUnknownOption(Result);
+const decodeResult = Schema.decodeUnknownOption(FinishedRun);
 const decodeInit = Schema.decodeUnknownOption(
   Schema.Struct({
     type: Schema.Literal("system"),
@@ -76,16 +82,16 @@ const decodeInit = Schema.decodeUnknownOption(
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
 type ToolUseBlock = typeof ToolUse.Type;
-type ResultMessage = typeof Result.Type;
+type ResultMessage = typeof FinishedRun.Type;
 
 /** @hime5 cogload.skill-reach.live-trace.empty-usage */
 const EMPTY_USAGE = {
-  turns: NONE,
-  costUsd: NONE,
-  durationMs: NONE,
-  inputTokens: NONE,
-  outputTokens: NONE,
-  cacheReadTokens: NONE,
+  turns: INITIAL_COUNT,
+  costUsd: INITIAL_COUNT,
+  durationMs: START_OFFSET,
+  inputTokens: INITIAL_COUNT,
+  outputTokens: INITIAL_COUNT,
+  cacheReadTokens: INITIAL_COUNT,
 };
 
 const stringIn = (input: Readonly<Record<string, unknown>>, key: string): Option.Option<string> =>
@@ -227,7 +233,7 @@ export const traceOf = (id: string, messages: readonly unknown[]): Trace => {
         durationMs: found.duration_ms,
         inputTokens: found.usage.input_tokens,
         outputTokens: found.usage.output_tokens,
-        cacheReadTokens: found.usage.cache_read_input_tokens ?? NONE,
+        cacheReadTokens: found.usage.cache_read_input_tokens ?? ABSENT_AMOUNT,
       }),
     }),
   };

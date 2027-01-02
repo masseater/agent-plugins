@@ -99,8 +99,20 @@ const GET = "GET";
 const DELETE = "DELETE";
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.post */
 const POST = "POST";
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.next */
-const NEXT = 1;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.step */
+const STEP = 1;
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.passed-count */
+const PASSED_COUNT = 1;
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.github-mcp-write-suffixes */
 const GITHUB_MCP_WRITE_SUFFIXES: readonly string[] = [
@@ -111,10 +123,10 @@ const GITHUB_MCP_WRITE_SUFFIXES: readonly string[] = [
 
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.tail-segments */
 const TAIL_SEGMENTS = 2;
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.second-last */
-const SECOND_LAST = -2;
-/** @hime5 mstyle.hooks.lib.hook-bypass-guard.last */
-const LAST = -1;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.parent-offset */
+const PARENT_OFFSET = -2;
+/** @hime5 mstyle.hooks.lib.hook-bypass-guard.closing-offset */
+const CLOSING_OFFSET = -1;
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.resource-offset */
 const RESOURCE_OFFSET = 3;
 /** @hime5 mstyle.hooks.lib.hook-bypass-guard.sub-resource-offset */
@@ -127,8 +139,8 @@ const hasConsecutiveSegments = (
   first: string,
   second: string,
 ): boolean => {
-  for (let index = 0; index + NEXT < segments.length; index += NEXT) {
-    if (segments[index] === first && segments[index + NEXT] === second) {
+  for (let index = 0; index + NUMBER_BASE < segments.length; index += STEP) {
+    if (segments[index] === first && segments[index + NUMBER_BASE] === second) {
       return true;
     }
   }
@@ -137,8 +149,8 @@ const hasConsecutiveSegments = (
 
 const endsWithSegments = (segments: readonly string[], first: string, second: string): boolean =>
   segments.length >= TAIL_SEGMENTS &&
-  segments.at(SECOND_LAST) === first &&
-  segments.at(LAST) === second;
+  segments.at(PARENT_OFFSET) === first &&
+  segments.at(CLOSING_OFFSET) === second;
 
 const isGitHookOrInit = (segments: readonly string[]): boolean =>
   hasConsecutiveSegments(segments, ".git", "hooks") ||
@@ -178,7 +190,7 @@ const apiPathnameSegments = (arg: string): readonly string[] => {
 
 const isGithubWritePath = (arg: string): boolean => {
   const segments = apiPathnameSegments(arg);
-  for (let index = 0; index + RESOURCE_OFFSET < segments.length; index += NEXT) {
+  for (let index = 0; index + RESOURCE_OFFSET < segments.length; index += STEP) {
     if (segments[index] === "repos") {
       const resource = segments[index + RESOURCE_OFFSET];
       if (resource === "contents") {
@@ -199,7 +211,7 @@ const isGithubWritePath = (arg: string): boolean => {
 
 const isBranchRef = (arg: string): boolean => {
   const segments = apiPathnameSegments(arg);
-  for (let index = 0; index + HEADS_OFFSET < segments.length; index += NEXT) {
+  for (let index = 0; index + HEADS_OFFSET < segments.length; index += STEP) {
     if (
       segments[index] === "repos" &&
       segments[index + RESOURCE_OFFSET] === "git" &&
@@ -237,7 +249,7 @@ const assignmentsOf = ({ program, args, words }: Launch): readonly string[] => {
   if (VARIABLE_SETTERS.has(program)) {
     return args;
   }
-  return Arr.take(words, words.length - args.length - NEXT);
+  return Arr.take(words, words.length - args.length - FINAL_OFFSET);
 };
 
 const setsVitePlusSkip = (launch: Launch): boolean =>
@@ -251,7 +263,7 @@ const writes =
 const separateMethod = (args: readonly string[]): Option.Option<string> =>
   pipe(
     Arr.findFirstIndex(args, (arg) => METHOD_FLAGS.has(arg)),
-    Option.flatMap((at) => Arr.get(args, at + NEXT)),
+    Option.flatMap((at) => Arr.get(args, at + ADJACENT_OFFSET)),
   );
 
 const joinedMethod = (args: readonly string[]): Option.Option<string> =>
@@ -287,7 +299,7 @@ const writesUnverifiedContent =
     isGithubWritePath(arg) && !(method === DELETE && isBranchRef(arg));
 
 const ghWrites = (args: readonly string[]): boolean => {
-  const rest = Arr.drop(args, NEXT);
+  const rest = Arr.drop(args, PASSED_COUNT);
   const method = methodOf(
     rest,
     anyMatches(rest, (arg) => GH_WRITE_FLAGS.has(arg)),
@@ -321,7 +333,7 @@ const inlineCodeOf = ({ program, args }: Launch): readonly string[] => {
     args,
     Arr.filterMap((arg, index) =>
       pipe(
-        Arr.get(args, index - NEXT),
+        Arr.get(args, index - ADJACENT_OFFSET),
         Option.filter((flag) => INLINE_CODE_FLAGS.has(flag)),
         Option.as(arg),
         Option.match({ onNone: () => Result.failVoid, onSome: Result.succeed }),

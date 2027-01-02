@@ -12,22 +12,40 @@ export const MAX_IMAGE_PIXELS = 2_304_000;
 export const MAX_ASPECT_RATIO = 200;
 /** @hime5 sarashina-equipment.hooks.lib.image-prep.max-raw-bytes */
 export const MAX_RAW_IMAGE_BYTES = 5_500_000;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.three */
-const THREE = 3;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.four */
-const FOUR = 4;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.five */
-const FIVE = 5;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.seven */
-const SEVEN = 7;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.nine */
-const NINE = 9;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.signature-at */
+const SIGNATURE_AT = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.success-code */
+const SUCCESS_CODE = 0;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.adjacent-byte */
+const ADJACENT_BYTE = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.smallest-side */
+const SMALLEST_SIDE = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.shrink-step */
+const SHRINK_STEP = 1;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.marker-size */
+const MARKER_SIZE = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.shortest-segment */
+const SHORTEST_SEGMENT = 2;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.segment-length-end */
+const SEGMENT_LENGTH_END = 3;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.smallest-jpeg */
+const SMALLEST_JPEG = 4;
+
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.jpeg-quality */
+const JPEG_QUALITY = 4;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.height-at */
+const HEIGHT_AT = 5;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.width-at */
+const WIDTH_AT = 7;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.frame-header-size */
+const FRAME_HEADER_SIZE = 9;
 /** @hime5 sarashina-equipment.hooks.lib.image-prep.png-min-header */
 const PNG_MIN_HEADER = 24;
 /** @hime5 sarashina-equipment.hooks.lib.image-prep.ihdr-offset */
@@ -94,7 +112,7 @@ const matchesBytes = (bytes: Uint8Array, offset: number, expected: readonly numb
   );
 
 const isPng = (bytes: Uint8Array): boolean =>
-  bytes.byteLength >= PNG_MIN_HEADER && matchesBytes(bytes, ZERO, PNG_SIG);
+  bytes.byteLength >= PNG_MIN_HEADER && matchesBytes(bytes, SIGNATURE_AT, PNG_SIG);
 
 const readPngInfo = (bytes: Uint8Array): Option.Option<ImageInfo> => {
   if (!isPng(bytes) || !matchesBytes(bytes, IHDR_OFFSET, IHDR_BYTES)) {
@@ -103,7 +121,7 @@ const readPngInfo = (bytes: Uint8Array): Option.Option<ImageInfo> => {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = view.getUint32(PNG_WIDTH_OFFSET, false);
   const height = view.getUint32(PNG_HEIGHT_OFFSET, false);
-  if (width === ZERO || height === ZERO) {
+  if (width === EMPTY_SIZE || height === EMPTY_SIZE) {
     return Option.none();
   }
   return Option.some({
@@ -123,13 +141,16 @@ const nextJpegMarker = (
   start: number,
 ): Option.Option<{ readonly offset: number; readonly marker: number }> => {
   let offset = start;
-  while (offset + ONE < bytes.byteLength && bytes[offset] !== JPEG_PREFIX) {
-    offset += ONE;
+  while (offset + ADJACENT_BYTE < bytes.byteLength && bytes[offset] !== JPEG_PREFIX) {
+    offset += ADJACENT_BYTE;
   }
-  while (offset + ONE < bytes.byteLength && bytes[offset + ONE] === JPEG_PREFIX) {
-    offset += ONE;
+  while (
+    offset + ADJACENT_BYTE < bytes.byteLength &&
+    bytes[offset + ADJACENT_BYTE] === JPEG_PREFIX
+  ) {
+    offset += ADJACENT_BYTE;
   }
-  const markerOpt = Option.fromUndefinedOr(bytes[offset + ONE]);
+  const markerOpt = Option.fromUndefinedOr(bytes[offset + ADJACENT_BYTE]);
   if (Option.isNone(markerOpt) || markerOpt.value === JPEG_EOI || markerOpt.value === JPEG_SOS) {
     return Option.none();
   }
@@ -141,12 +162,12 @@ const readSofDimensions = (
   view: DataView,
   offset: number,
 ): Option.Option<ImageInfo> => {
-  if (offset + NINE > bytes.byteLength) {
+  if (offset + FRAME_HEADER_SIZE > bytes.byteLength) {
     return Option.none();
   }
-  const height = view.getUint16(offset + FIVE, false);
-  const width = view.getUint16(offset + SEVEN, false);
-  if (width === ZERO || height === ZERO) {
+  const height = view.getUint16(offset + HEIGHT_AT, false);
+  const width = view.getUint16(offset + WIDTH_AT, false);
+  if (width === EMPTY_SIZE || height === EMPTY_SIZE) {
     return Option.none();
   }
   return Option.some({
@@ -169,11 +190,11 @@ const parseSizedSegment = (
   view: DataView,
   markerInfo: Readonly<{ readonly offset: number; readonly marker: number }>,
 ): JpegScanStep => {
-  if (markerInfo.offset + THREE >= bytes.byteLength) {
+  if (markerInfo.offset + SEGMENT_LENGTH_END >= bytes.byteLength) {
     return { kind: "stop" };
   }
-  const segLen = view.getUint16(markerInfo.offset + TWO, false);
-  if (segLen < TWO) {
+  const segLen = view.getUint16(markerInfo.offset + MARKER_SIZE, false);
+  if (segLen < SHORTEST_SEGMENT) {
     return { kind: "stop" };
   }
   if (JPEG_SOF_MARKERS.has(markerInfo.marker)) {
@@ -182,7 +203,7 @@ const parseSizedSegment = (
       onSome: (info): JpegScanStep => ({ kind: "found", info }),
     });
   }
-  return { kind: "next", offset: markerInfo.offset + TWO + segLen };
+  return { kind: "next", offset: markerInfo.offset + MARKER_SIZE + segLen };
 };
 
 const stepJpegSegment = (bytes: Uint8Array, view: DataView, start: number): JpegScanStep => {
@@ -191,17 +212,19 @@ const stepJpegSegment = (bytes: Uint8Array, view: DataView, start: number): Jpeg
     return { kind: "stop" };
   }
   if (isStandaloneMarker(nextOpt.value.marker)) {
-    return { kind: "next", offset: nextOpt.value.offset + TWO };
+    return { kind: "next", offset: nextOpt.value.offset + MARKER_SIZE };
   }
   return parseSizedSegment(bytes, view, nextOpt.value);
 };
 
 const isJpegHeader = (bytes: Uint8Array): boolean =>
-  bytes.byteLength >= FOUR && bytes[ZERO] === JPEG_PREFIX && bytes[ONE] === JPEG_SOI;
+  bytes.byteLength >= SMALLEST_JPEG &&
+  bytes[SIGNATURE_AT] === JPEG_PREFIX &&
+  bytes[ADJACENT_BYTE] === JPEG_SOI;
 
 const scanJpegLoop = (bytes: Uint8Array, view: DataView): Option.Option<ImageInfo> => {
-  let offset = TWO;
-  while (offset + ONE < bytes.byteLength) {
+  let offset = MARKER_SIZE;
+  while (offset + ADJACENT_BYTE < bytes.byteLength) {
     const step = stepJpegSegment(bytes, view, offset);
     if (step.kind === "found") {
       return Option.some(step.info);
@@ -232,11 +255,14 @@ const shrinkIntoMaxPixels = (
 ): { readonly width: number; readonly height: number } => {
   let targetW = initialWidth;
   let targetH = initialHeight;
-  while (targetW * targetH > MAX_IMAGE_PIXELS && (targetW > ONE || targetH > ONE)) {
-    if (targetW >= targetH && targetW > ONE) {
-      targetW -= ONE;
-    } else if (targetH > ONE) {
-      targetH -= ONE;
+  while (
+    targetW * targetH > MAX_IMAGE_PIXELS &&
+    (targetW > SMALLEST_SIDE || targetH > SMALLEST_SIDE)
+  ) {
+    if (targetW >= targetH && targetW > SMALLEST_SIDE) {
+      targetW -= SHRINK_STEP;
+    } else if (targetH > SMALLEST_SIDE) {
+      targetH -= SHRINK_STEP;
     }
   }
   return { width: targetW, height: targetH };
@@ -250,14 +276,14 @@ const scaledDimensions = (
   if (pixels < MIN_IMAGE_PIXELS) {
     const scaleUp = Math.sqrt(MIN_IMAGE_PIXELS / pixels);
     return {
-      width: Num.max(ONE, Math.ceil(width * scaleUp)),
-      height: Num.max(ONE, Math.ceil(height * scaleUp)),
+      width: Num.max(SMALLEST_SIDE, Math.ceil(width * scaleUp)),
+      height: Num.max(SMALLEST_SIDE, Math.ceil(height * scaleUp)),
     };
   }
   const scaleDown = Math.sqrt(MAX_IMAGE_PIXELS / pixels);
   return {
-    width: Num.max(ONE, Math.floor(width * scaleDown)),
-    height: Num.max(ONE, Math.floor(height * scaleDown)),
+    width: Num.max(SMALLEST_SIDE, Math.floor(width * scaleDown)),
+    height: Num.max(SMALLEST_SIDE, Math.floor(height * scaleDown)),
   };
 };
 
@@ -270,7 +296,11 @@ export const computeTargetDimensions = (
   width: number,
   height: number,
 ): Option.Option<{ readonly width: number; readonly height: number }> => {
-  if (width <= ZERO || height <= ZERO || aspectRatioOf(width, height) > MAX_ASPECT_RATIO) {
+  if (
+    width <= EMPTY_SIZE ||
+    height <= EMPTY_SIZE ||
+    aspectRatioOf(width, height) > MAX_ASPECT_RATIO
+  ) {
     return Option.none();
   }
   const pixels = width * height;
@@ -332,7 +362,7 @@ const ffmpegArgsFor = (
     onNone: (): readonly string[] => [],
     onSome: (size) => ["-vf", `scale=${size.width}:${size.height}`],
   });
-  return [...base, ...scale, "-q:v", String(FOUR), outPath];
+  return [...base, ...scale, "-q:v", String(JPEG_QUALITY), outPath];
 };
 
 const readAndCheckPrepared = Effect.fn(function* readAndCheckPrepared(outPath: string) {
@@ -363,7 +393,7 @@ const convertWithFfmpeg = Effect.fn(function* convertWithFfmpeg(
         inputError(`ffmpeg is required to resize or convert this image: ${String(cause)}`),
       ),
     );
-  if (exit !== ZERO) {
+  if (exit !== SUCCESS_CODE) {
     return yield* inputError(`ffmpeg failed with exit code ${exit}`);
   }
   return yield* readAndCheckPrepared(outPath);

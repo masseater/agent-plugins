@@ -14,16 +14,13 @@ import {
   pipe,
 } from "effect";
 
-import { fromLines, isTool, jsonLineIn } from "./event.ts";
-import { push } from "./git.ts";
-import { minute } from "./log.ts";
-import { discard } from "./outbox.ts";
-import type { Waiting } from "./outbox.ts";
-import { UNSURE_FILE, inHome, nowIso, writeText, pretty } from "./place.ts";
+import { UNSURE_FILE, inHome, nowIso, pretty, writeText } from "./place.ts";
 import type { Home } from "./place.ts";
-import type { State } from "./state.ts";
-import { branchOf, commitFiles, fetchTree, readFile } from "./store.ts";
-import type { Bytes, Tree } from "./store.ts";
+import { minute } from "./project-pages/index.ts";
+import { discard, fromLines, isTool, jsonLineIn } from "./recording/index.ts";
+import type { Waiting } from "./recording/index.ts";
+import { branchOf, commitFiles, fetchTree, push, readFile } from "./storage/index.ts";
+import type { Bytes, State, Tree } from "./storage/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.catalog.main */
 const MAIN = "main";

@@ -41,14 +41,13 @@ const unreadPrinciples = Effect.fn(function* unreadPrinciples(
 export const principleLoader = defineHook({
   entry: import.meta.url,
   on: { PostToolUse: { tools: ["Read", "Write", "Edit", "NotebookEdit"] } },
-  run: (input) =>
-    Effect.gen(function* loading() {
-      const unread = yield* unreadPrinciples(input);
-      if (!Arr.isReadonlyArrayNonEmpty(unread)) {
-        return {};
-      }
-      return addContext("PostToolUse", instruction(unread));
-    }),
+  run: Effect.fn(function* loading(input) {
+    const unread = yield* unreadPrinciples(input);
+    if (!Arr.isReadonlyArrayNonEmpty(unread)) {
+      return {};
+    }
+    return addContext("PostToolUse", instruction(unread));
+  }),
 });
 
 if (import.meta.main) {

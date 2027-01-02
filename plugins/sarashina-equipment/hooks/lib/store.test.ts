@@ -24,20 +24,29 @@ import {
   writeMessage,
 } from "./store.ts";
 
-/** @hime5 sarashina-equipment.hooks.lib.store.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.store.test.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.store.test.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.store.test.five */
-const FIVE = 5;
-/** @hime5 sarashina-equipment.hooks.lib.store.test.ten */
-const TEN = 10;
+/** @hime5 sarashina-equipment.hooks.lib.store.test.off-axis */
+const OFF_AXIS = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.store.test.unrelated */
+const UNRELATED = 0;
+/** @hime5 sarashina-equipment.hooks.lib.store.test.on-axis */
+const ON_AXIS = 1;
+/** @hime5 sarashina-equipment.hooks.lib.store.test.stale-days */
+const STALE_DAYS = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.store.test.longer-side */
+const LONGER_SIDE = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.store.test.stored-rows */
+const STORED_ROWS = 2;
+/** @hime5 sarashina-equipment.hooks.lib.store.test.long-y */
+const LONG_Y = 5;
+/** @hime5 sarashina-equipment.hooks.lib.store.test.long-x */
+const LONG_X = 10;
 /** @hime5 sarashina-equipment.hooks.lib.store.test.full-dims */
 const FULL_DIMS = 1536;
 /** @hime5 sarashina-equipment.hooks.lib.store.test.expire-days */
-const EXPIRE_DAYS = Duration.days(TWO);
+const EXPIRE_DAYS = Duration.days(STALE_DAYS);
 /** @hime5 sarashina-equipment.hooks.lib.store.test.services */
 const TEST_SERVICES = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 
@@ -54,9 +63,13 @@ layer(TEST_SERVICES)("store vectors", (it) => {
   it("computes true cosine similarity for unnormalized vectors and truncates to 256 dims", () => {
     const truncated = truncateVector(Arr.makeBy(FULL_DIMS, (idx) => idx));
 
-    expect(cosineSimilarity([TEN, ZERO, ZERO], [ONE, ZERO, ZERO])).toBeCloseTo(ONE);
-    expect(cosineSimilarity([ONE, ZERO, ZERO], [ZERO, FIVE, ZERO])).toBeCloseTo(ZERO);
-    expect(cosineSimilarity([ZERO, ZERO], [ONE, TWO])).toBe(ZERO);
+    expect(
+      cosineSimilarity([LONG_X, OFF_AXIS, OFF_AXIS], [ON_AXIS, OFF_AXIS, OFF_AXIS]),
+    ).toBeCloseTo(ON_AXIS);
+    expect(
+      cosineSimilarity([ON_AXIS, OFF_AXIS, OFF_AXIS], [OFF_AXIS, LONG_Y, OFF_AXIS]),
+    ).toBeCloseTo(UNRELATED);
+    expect(cosineSimilarity([UNRELATED, UNRELATED], [ON_AXIS, LONGER_SIDE])).toBe(UNRELATED);
     expect(truncated).toHaveLength(VECTOR_DIMS);
   });
 
@@ -70,7 +83,7 @@ layer(TEST_SERVICES)("store vectors", (it) => {
         directory: "packages/a",
         description: "desc a",
         hash: "h1",
-        vector: [ONE, ZERO, ZERO],
+        vector: [ON_AXIS, OFF_AXIS, OFF_AXIS],
       });
       yield* upsertVector({
         id: "r:b",
@@ -80,13 +93,13 @@ layer(TEST_SERVICES)("store vectors", (it) => {
         directory: "node_modules/dep-b",
         description: "desc b",
         hash: "h2",
-        vector: [ZERO, ONE, ZERO],
+        vector: [OFF_AXIS, ON_AXIS, OFF_AXIS],
       });
       const before = yield* readVectorsForRoot("/r");
       yield* pruneRemovedVectors("/r", new Set(["r:a"]));
       const after = yield* readVectorsForRoot("/r");
 
-      expect(before).toHaveLength(TWO);
+      expect(before).toHaveLength(STORED_ROWS);
       expect(
         pipe(
           after,

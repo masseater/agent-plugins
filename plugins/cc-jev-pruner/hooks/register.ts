@@ -1,15 +1,12 @@
-import type { EngineInterface, On, Register } from "claude-code";
+import type { EngineInterface, Register } from "claude-code";
 
-import { resolveBashConfig } from "./bash-config.js";
-import { bashOutput } from "./bash-hook.js";
-import { resolveHookConfig } from "./compaction-config.js";
-import { compactSession, shouldCompact } from "./compaction-hook.js";
+import { bashOutput, resolveBashConfig } from "./bash/index.js";
+import { compactSession, resolveHookConfig, shouldCompact } from "./compaction/index.js";
 import { Engine, log } from "./engine.js";
 import type { EngineShape } from "./engine.js";
 import { Effect, MutableRef, Option, Predicate, Record as Rec } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-register.env-read */
-type EnvRead = () => Promise<string | undefined>;
+type EnvRead = EngineInterface["env"]["get"];
 
 const envReadsOf = (host: EngineInterface): Readonly<Record<string, EnvRead>> => ({
   CLOUDFLARE_ACCOUNT_ID: () => host.env.get("CLOUDFLARE_ACCOUNT_ID"),
@@ -27,7 +24,7 @@ const engineOf = (host: EngineInterface): EngineShape => {
   const reads = envReadsOf(host);
   return {
     now: () => host.clock.now(),
-    env: (name) => Option.getOrElse(Rec.get(reads, name), () => unset)(),
+    env: (name) => Option.getOrElse(Rec.get(reads, name), () => unset)(name),
     fetch: (url, init) => host.http.fetch(url, init),
     sessionId: () => host.session.id(),
     sessionRoot: () => host.session.root(),
@@ -48,16 +45,16 @@ const engineOf = (host: EngineInterface): EngineShape => {
   };
 };
 
-const run = <Value>(
+const hosted = <Value>(
   host: EngineInterface,
   effect: Effect.Effect<Value, never, Engine>,
-): Promise<Value> => effect.pipe(Effect.provideService(Engine, engineOf(host)), Effect.runPromise);
+): Effect.Effect<Value> => Effect.provideService(effect, Engine, engineOf(host));
 
-const registerCompaction = (on: On, options: Readonly<Record<string, unknown>>): void => {
+const registerCompaction: Register = (on, options) => {
   const config = resolveHookConfig(options);
   const compacting = MutableRef.make(false);
   on("session.compact", (host, event, next) =>
-    run(
+    hosted(
       host,
       Effect.gen(function* sessionCompact() {
         const outcome = yield* compactSession(event.messages, config, options);
@@ -66,10 +63,10 @@ const registerCompaction = (on: On, options: Readonly<Record<string, unknown>>):
         }
         return yield* Effect.promise(() => next(event));
       }),
-    ),
+    ).pipe(Effect.runPromise),
   );
   on("turn.complete", (host, event, next) =>
-    run(
+    hosted(
       host,
       Effect.gen(function* turnComplete() {
         if (MutableRef.get(compacting)) {
@@ -89,11 +86,11 @@ const registerCompaction = (on: On, options: Readonly<Record<string, unknown>>):
         );
         return yield* Effect.promise(() => next(event));
       }),
-    ),
+    ).pipe(Effect.runPromise),
   );
 };
 
-const registerBash = (on: On, options: Readonly<Record<string, unknown>>): void => {
+const registerBash: Register = (on, options) => {
   const config = resolveBashConfig(options);
   const archives = MutableRef.make<ReadonlySet<string>>(new Set());
   const context = {
@@ -102,7 +99,7 @@ const registerBash = (on: On, options: Readonly<Record<string, unknown>>): void 
     archives: (): ReadonlySet<string> => MutableRef.get(archives),
   };
   on("tool.call", { tool: "Bash" }, (host, event, next) =>
-    run(
+    hosted(
       host,
       Effect.gen(function* bashCall() {
         const answer = yield* Effect.promise(() => next(event));
@@ -117,11 +114,10 @@ const registerBash = (on: On, options: Readonly<Record<string, unknown>>): void 
         }
         return trimmed.answer;
       }),
-    ),
+    ).pipe(Effect.runPromise),
   );
 };
 
-/** @hime5 cc-jev-pruner.hooks-register.register */
 export const register: Register = (on, options) => {
   registerCompaction(on, options);
   registerBash(on, options);

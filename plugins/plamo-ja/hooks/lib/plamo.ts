@@ -1,4 +1,5 @@
-import { Array as Arr, Duration, Effect, Option, Schema, String as Str, pipe } from "effect";
+import type { Duration } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 
 import { Completion } from "./schema.ts";
@@ -24,10 +25,6 @@ const MAX_TOKENS = 8192;
 const TOKENS_PER_CHARACTER = 3;
 /** @hime5 plamo-ja.hooks.lib.plamo.token-margin */
 const TOKEN_MARGIN = 256;
-/** @hime5 plamo-ja.hooks.lib.plamo.health-timeout-seconds */
-const HEALTH_TIMEOUT_SECONDS = 3;
-/** @hime5 plamo-ja.hooks.lib.plamo.health-timeout */
-const HEALTH_TIMEOUT = Duration.seconds(HEALTH_TIMEOUT_SECONDS);
 
 /** @hime5 plamo-ja.hooks.lib.plamo.model-alias */
 export const MODEL_ALIAS = "plamo-3-translate";
@@ -67,7 +64,16 @@ const messagesOf = (
   { role: "user", content: en },
 ];
 
-const kwargsOf = (options: PlamoOptions): Readonly<Record<string, unknown>> => ({
+/** @hime5 plamo-ja.hooks.lib.plamo.kwargs */
+type Kwargs = Pick<PlamoOptions, "context"> &
+  Partial<Pick<PlamoOptions, "glossary">> &
+  Readonly<{
+    source_lang: "en";
+    target_lang: "ja";
+    form?: Option.Option.Value<PlamoOptions["form"]>;
+  }>;
+
+const kwargsOf = (options: PlamoOptions): Kwargs => ({
   source_lang: "en",
   target_lang: "ja",
   context: options.context,
@@ -104,12 +110,3 @@ export const translate = Effect.fn(function* translate(
   const completion = yield* decodeCompletion(body);
   return Str.trim(Arr.headNonEmpty(completion.choices).message.content);
 });
-
-/** @internal */
-export const isServerUp = (url: string): Effect.Effect<boolean, never, HttpClient.HttpClient> =>
-  HttpClient.HttpClient.pipe(
-    Effect.flatMap((client) => HttpClient.filterStatusOk(client).get(`${url}/health`)),
-    Effect.as(true),
-    Effect.timeout(HEALTH_TIMEOUT),
-    Effect.orElseSucceed(() => false),
-  );

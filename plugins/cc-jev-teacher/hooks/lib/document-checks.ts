@@ -1,4 +1,5 @@
-import { Option } from "effect";
+import { AGENTS_FILE, CLAUDE_FILE, SKILL_FILE } from "@r_masseater/glossary";
+import { Option, Record as Rec } from "effect";
 
 import { aiJapanese } from "./japanese.ts";
 import { checkOf } from "./jev.ts";
@@ -78,25 +79,15 @@ export const docChecks: Checks = {
   ),
 };
 
-/** @hime5 cc-jev-teacher.hooks-lib-document-checks.skill */
-export const SKILL = "SKILL.md";
-/** @hime5 cc-jev-teacher.hooks-lib-document-checks.docs */
-const DOCS = new Set(["README.md", "AGENTS.md", "CLAUDE.md"]);
-
-export const checksFor = (name: string): Checks => {
-  const skill = Option.match(
-    Option.liftPredicate(name, (file) => file === SKILL),
-    {
-      onNone: () => ({}),
-      onSome: () => skillChecks,
-    },
-  );
-  const doc = Option.match(
-    Option.liftPredicate(name, (file) => DOCS.has(file)),
-    {
-      onNone: () => ({}),
-      onSome: () => docChecks,
-    },
-  );
-  return { ...proseChecks, ...skill, ...doc };
+/** @hime5 cc-jev-teacher.hooks-lib-document-checks.checks-by-file */
+const CHECKS_BY_FILE: Readonly<Record<string, Checks>> = {
+  [SKILL_FILE]: skillChecks,
+  "README.md": docChecks,
+  [AGENTS_FILE]: docChecks,
+  [CLAUDE_FILE]: docChecks,
 };
+
+export const checksFor = (name: string): Checks => ({
+  ...proseChecks,
+  ...Option.getOrElse(Rec.get(CHECKS_BY_FILE, name), (): Checks => ({})),
+});

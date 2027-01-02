@@ -9,6 +9,8 @@ import {
 } from "effect";
 import { Base64 } from "effect/encoding";
 
+import { GIT_ACCESS } from "#/contract/index.ts";
+
 import type { Grant } from "./call.ts";
 import { gitOutput } from "./git-command.ts";
 import type { Hosted } from "./repository.ts";
@@ -67,7 +69,7 @@ export const answeredByGit = Effect.fn(function* answeredByGit(hosted: Hosted, r
   const isAllowed = Option.exists(
     grant,
     ({ name, scope }) =>
-      pipe(pathname, Str.startsWith(`/${name}.git/`)) && (scope === "write" || !writes),
+      pipe(pathname, Str.startsWith(`/${name}.git/`)) && (scope === GIT_ACCESS.write || !writes),
   );
   if (!isAllowed) {
     return refused(UNAUTHORIZED);

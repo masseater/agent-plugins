@@ -47,7 +47,21 @@ const panelFor = Effect.fn(function* panelFor(definition: string) {
   return Str.replace('"__DEFINITION__"', specifier)(panel);
 });
 
-const pagePlugin = (entry: string, html: string): object => ({
+/** @hime5 cogload.tuning-page.build.page-hook */
+interface PageHook {
+  readonly filter: { readonly id: RegExp };
+  readonly handler: () => string;
+}
+
+/** @hime5 cogload.tuning-page.build.page-plugin */
+interface PagePlugin {
+  readonly name: string;
+  readonly enforce: "pre";
+  readonly resolveId: PageHook;
+  readonly load: PageHook;
+}
+
+const pagePlugin = (entry: string, html: string): PagePlugin => ({
   name: "tuning-page",
   enforce: "pre",
   resolveId: { filter: { id: PAGE_ID }, handler: () => entry },

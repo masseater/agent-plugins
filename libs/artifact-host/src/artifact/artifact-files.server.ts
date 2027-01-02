@@ -5,6 +5,7 @@ import { Mime } from "effect/http";
 
 import { openRepository } from "#/git/index.server.ts";
 import { Host } from "#/host/index.server.ts";
+import { REVISION_KIND } from "#/store/index.server.ts";
 import type { ArtifactRevision } from "#/store/index.server.ts";
 
 /** @hime5 artifact-host.artifact.artifact-files.data-file */
@@ -40,23 +41,22 @@ export const contentTypeOf = (path: string): string =>
 export const blobKey = ({ artifactId, hash }: Pick<RevisionKey, "artifactId" | "hash">): string =>
   `blobs/${artifactId}/${hash}`;
 
-const treePage = (
+const treePage = Effect.fn(function* readPage(
   repository: string,
   ref: string,
   cursor: Readonly<{ cursor?: string }>,
-): Effect.Effect<readonly ArtifactsTreePathEntry[], never, Host> =>
-  Effect.gen(function* readPage() {
-    const opened = yield* openRepository(repository);
-    const page = yield* Effect.promise(() => opened.readTree({ ref, recursive: true, ...cursor }));
-    if (page === null) {
-      return [];
-    }
-    const rest = yield* Option.match(Option.fromNullishOr(page.cursor), {
-      onNone: () => Effect.succeed([]),
-      onSome: (next) => treePage(repository, ref, { cursor: next }),
-    });
-    return [...page.entries, ...rest];
+): Effect.fn.Return<readonly ArtifactsTreePathEntry[], never, Host> {
+  const opened = yield* openRepository(repository);
+  const page = yield* Effect.promise(() => opened.readTree({ ref, recursive: true, ...cursor }));
+  if (page === null) {
+    return [];
+  }
+  const rest = yield* Option.match(Option.fromNullishOr(page.cursor), {
+    onNone: () => Effect.succeed([]),
+    onSome: (next) => treePage(repository, ref, { cursor: next }),
   });
+  return [...page.entries, ...rest];
+});
 
 export const filesAt = ({
   artifactId,
@@ -72,7 +72,6 @@ export const filesAt = ({
 
 const depthOf = (path: string): number => pipe(path, Str.split("/"), Arr.length);
 
-/** @hime5 artifact-host.artifact.artifact-files.shallow-first */
 const shallowFirst = Order.combine(
   Order.mapInput(Order.Number, depthOf),
   Order.mapInput(Order.String, (path: string) => path),
@@ -122,42 +121,40 @@ export const changedPaths = Effect.fn(function* changedPaths(
   );
 });
 
-const gitFile = (
+const gitFile = Effect.fn(function* gitFile(
   { artifactId, hash }: RevisionKey,
   path: string,
-): Effect.Effect<Option.Option<ArtifactFile>, never, Host> =>
-  Effect.gen(function* readGitFile() {
-    const repository = yield* openRepository(artifactId);
-    const file = yield* Effect.promise(() => repository.readFile({ ref: hash, path }));
-    if (file === null) {
-      return Option.none();
-    }
-    const bytes = yield* Effect.promise(() => file.arrayBuffer());
-    return Option.some({ bytes, contentType: contentTypeOf(path) });
-  });
+): Effect.fn.Return<Option.Option<ArtifactFile>, never, Host> {
+  const repository = yield* openRepository(artifactId);
+  const file = yield* Effect.promise(() => repository.readFile({ ref: hash, path }));
+  if (file === null) {
+    return Option.none();
+  }
+  const bytes = yield* Effect.promise(() => file.arrayBuffer());
+  return Option.some({ bytes, contentType: contentTypeOf(path) });
+});
 
-const storedFile = (
+const storedFile = Effect.fn(function* storedFile(
   revision: RevisionKey,
   path: string,
-): Effect.Effect<Option.Option<ArtifactFile>, never, Host> =>
-  Effect.gen(function* readStoredFile() {
-    if (path !== revision.entryPath) {
-      return Option.none();
-    }
-    const { blobs } = yield* Host;
-    const object = yield* Effect.promise(() => blobs.get(blobKey(revision)));
-    if (object === null) {
-      return Option.none();
-    }
-    const bytes = yield* Effect.promise(() => object.arrayBuffer());
-    return Option.some({ bytes, contentType: revision.contentType });
-  });
+): Effect.fn.Return<Option.Option<ArtifactFile>, never, Host> {
+  if (path !== revision.entryPath) {
+    return Option.none();
+  }
+  const { blobs } = yield* Host;
+  const object = yield* Effect.promise(() => blobs.get(blobKey(revision)));
+  if (object === null) {
+    return Option.none();
+  }
+  const bytes = yield* Effect.promise(() => object.arrayBuffer());
+  return Option.some({ bytes, contentType: revision.contentType });
+});
 
 export const fileOf = (
   revision: RevisionKey,
   path: string,
 ): Effect.Effect<Option.Option<ArtifactFile>, never, Host> => {
-  if (revision.kind === "blob") {
+  if (revision.kind === REVISION_KIND.blob) {
     return storedFile(revision, path);
   }
   return gitFile(revision, path);

@@ -2,6 +2,7 @@ import { and, eq, ne } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { Array as Arr, Effect, Option, Struct, pipe } from "effect";
 
+import { ROLE_KIND } from "#/contract/index.ts";
 import type {
   SaveMemberInput,
   SaveMemberOutput,
@@ -13,8 +14,10 @@ import { Database, memberRoles, members, now, query, roles } from "#/store/index
 import { listed } from "./caller.server.ts";
 import { refused } from "./refused.ts";
 
-const isReplacedBy = (name: string, chosen: boolean): SQL | undefined =>
-  and(eq(roles.isDefault, chosen), ne(roles.name, name));
+const othersLike = (name: string, chosen: boolean): readonly SQL[] => [
+  eq(roles.isDefault, chosen),
+  ne(roles.name, name),
+];
 
 export const saveRole = Effect.fn(function* saveRole({
   name,
@@ -22,20 +25,22 @@ export const saveRole = Effect.fn(function* saveRole({
   takes,
   isDefault,
 }: typeof SaveRoleInput.Type) {
-  const found = yield* query((db) => db.select().from(roles).where(eq(roles.name, name)));
-  const saved = Arr.head(found);
+  const saved = yield* query((db) => db.select().from(roles).where(eq(roles.name, name))).pipe(
+    Effect.map(Arr.head),
+  );
   if (Option.exists(saved, (role) => role.kind !== kind)) {
     return yield* refused(
       `The role "${name}" keeps the kind it was saved with. Save a role with another name.`,
     );
   }
-  if (kind === "director" && isDefault === true) {
+  if (kind === ROLE_KIND.director && isDefault === true) {
     return yield* refused("Only a worker role can be the default one.");
   }
   const chosen = isDefault ?? Option.exists(saved, Struct.get("isDefault"));
   const { db, atomically } = yield* Database;
+  const others = and(...othersLike(name, chosen));
   yield* atomically([
-    db.update(roles).set({ isDefault: false }).where(isReplacedBy(name, chosen)),
+    db.update(roles).set({ isDefault: false }).where(others),
     db
       .insert(roles)
       .values({ name, kind, takes, isDefault: chosen })

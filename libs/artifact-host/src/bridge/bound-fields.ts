@@ -88,7 +88,7 @@ const BINDINGS: readonly Binding[] = [
   ),
 ];
 
-const isElement = (target: unknown): target is Element => target instanceof Element;
+const isElement = (target: EventTarget | null): target is Element => target instanceof Element;
 
 const readField = (field: Element): Option.Option<unknown> =>
   pipe(
@@ -112,36 +112,34 @@ const keepFrom =
     }
   };
 
-const show = (field: Element, value: unknown): void => {
-  pipe(
-    BINDINGS,
-    Arr.findFirst(({ write }) => write(field, value)),
-  );
-};
-
 /** @hime5 artifact-host.bridge.bound-fields.changes */
 const CHANGES = ["input", "change", "toggle"] as const;
 
-export const bindFields = (state: KeptState): void => {
-  const bound = MutableHashMap.empty<Element, () => void>();
-  const bind = (field: Element): void => {
-    const key = field.getAttribute(ATTRIBUTE);
-    if (key !== null && !MutableHashMap.has(bound, field)) {
-      const stop = state.subscribe(key, (value) => {
-        show(field, value);
-      });
-      MutableHashMap.set(bound, field, stop);
+export const bindingFields =
+  (page: Document, state: KeptState): (() => void) =>
+  () => {
+    const bound = MutableHashMap.empty<Element, () => void>();
+    const bind = (field: Element): void => {
+      const key = field.getAttribute(ATTRIBUTE);
+      if (key !== null && !MutableHashMap.has(bound, field)) {
+        const stop = state.subscribe(key, (value) => {
+          pipe(
+            BINDINGS,
+            Arr.findFirst(({ write }) => write(field, value)),
+          );
+        });
+        MutableHashMap.set(bound, field, stop);
+      }
+    };
+    const bindAll = (): void => {
+      for (const field of page.querySelectorAll(`[${ATTRIBUTE}]`)) {
+        bind(field);
+      }
+    };
+    const keep = keepFrom(state);
+    for (const change of CHANGES) {
+      page.addEventListener(change, keep, true);
     }
+    new MutationObserver(bindAll).observe(page, { childList: true, subtree: true });
+    bindAll();
   };
-  const bindAll = (): void => {
-    for (const field of document.querySelectorAll(`[${ATTRIBUTE}]`)) {
-      bind(field);
-    }
-  };
-  const keep = keepFrom(state);
-  for (const change of CHANGES) {
-    document.addEventListener(change, keep, true);
-  }
-  new MutationObserver(bindAll).observe(document, { childList: true, subtree: true });
-  bindAll();
-};

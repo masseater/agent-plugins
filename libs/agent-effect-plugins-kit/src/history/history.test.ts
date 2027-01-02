@@ -11,8 +11,8 @@ const ROOMY = 100_000;
 /** @hime5 agent-effect-plugins-kit.test.history.recent */
 const RECENT = 1;
 
-/** @hime5 agent-effect-plugins-kit.test.history.second */
-const SECOND = 1;
+/** @hime5 agent-effect-plugins-kit.test.history.collapsed-index */
+const COLLAPSED_INDEX = 1;
 
 /** @hime5 agent-effect-plugins-kit.test.history.short-inputs */
 const SHORT_INPUTS = 150;
@@ -29,8 +29,8 @@ const MOST = 0.8;
 /** @hime5 agent-effect-plugins-kit.test.history.less-than-half */
 const LESS_THAN_HALF = 0.45;
 
-/** @hime5 agent-effect-plugins-kit.test.history.none */
-const NONE = 0;
+/** @hime5 agent-effect-plugins-kit.test.history.no-offset */
+const NO_OFFSET = 0;
 
 /** @hime5 agent-effect-plugins-kit.test.history.many */
 const MANY = 40;
@@ -200,7 +200,7 @@ describe("fitHistory with long texts", () => {
           Arr.map(({ text }) => Str.includes("chars omitted")(text)),
         ),
       ).toStrictEqual([false, true, false, false]);
-      expect(Arr.get(collapsed.history, SECOND)).toStrictEqual(
+      expect(Arr.get(collapsed.history, COLLAPSED_INDEX)).toStrictEqual(
         Option.some({ index: 1, role: "assistant", text: "[… 3607 chars omitted …]" }),
       );
     }),
@@ -218,7 +218,7 @@ describe("fitHistory with many calls", () => {
         "old calls compacted",
         "old calls merged",
       ]);
-      expect(Arr.get(compacted.history, SECOND)).toStrictEqual(
+      expect(Arr.get(compacted.history, COLLAPSED_INDEX)).toStrictEqual(
         Option.some({
           index: 1,
           role: "assistant",
@@ -232,9 +232,9 @@ describe("fitHistory with many calls", () => {
           Arr.map(({ text, tool_calls: own = [] }) => [text, own.length]),
         ),
       ).toStrictEqual([
-        ["start", NONE],
+        ["start", NO_OFFSET],
         ["", MANY],
-        ["done", NONE],
+        ["done", NO_OFFSET],
       ]);
     }),
   );

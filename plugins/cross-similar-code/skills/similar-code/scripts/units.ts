@@ -1,24 +1,34 @@
+import { SCRIPT_EXTENSION } from "@r_masseater/glossary";
 import { hasExtension } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
 /** @hime5 cross-similar-code.similar-code-units.source-extensions */
 const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
-  ".js",
-  ".jsx",
-  ".ts",
-  ".tsx",
-  ".mjs",
-  ".mts",
-  ".cjs",
-  ".cts",
+  SCRIPT_EXTENSION.js,
+  SCRIPT_EXTENSION.jsx,
+  SCRIPT_EXTENSION.ts,
+  SCRIPT_EXTENSION.tsx,
+  SCRIPT_EXTENSION.mjs,
+  SCRIPT_EXTENSION.mts,
+  SCRIPT_EXTENSION.cjs,
+  SCRIPT_EXTENSION.cts,
   ".vue",
   ".svelte",
   ".astro",
 ]);
 /** @hime5 cross-similar-code.similar-code-units.warm-functions */
 const WARM_FUNCTIONS = 300;
-/** @hime5 cross-similar-code.similar-code-units.next */
-const NEXT = 1;
+/** @hime5 cross-similar-code.similar-code-units.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 cross-similar-code.similar-code-units.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 cross-similar-code.similar-code-units.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 cross-similar-code.similar-code-units.sole-count */
+const SOLE_COUNT = 1;
 /** @hime5 cross-similar-code.similar-code-units.start */
 const START = 0;
 /** @hime5 cross-similar-code.similar-code-units.separator */
@@ -55,7 +65,7 @@ const relativeOf = (unit: Unit, file: string): string => {
   if (Str.isEmpty(unit.dir)) {
     return file;
   }
-  return Str.slice(unit.dir.length + NEXT)(file);
+  return Str.slice(unit.dir.length + ADJACENT_OFFSET)(file);
 };
 
 const headOf = (unit: Unit, file: string): Option.Option<string> => {
@@ -119,24 +129,23 @@ export const unitName = (unit: Unit): string => {
   return where;
 };
 
-export const warmTargets = <Failure, Needs>(
+export const warmTargets = Effect.fn(function* warmTargetsOf<Failure, Needs>(
   unit: Unit,
   countOf: (unit: Unit) => Effect.Effect<number, Failure, Needs>,
-): Effect.Effect<readonly Unit[], Failure, Needs> =>
-  Effect.gen(function* warmTargetsOf() {
-    const count = yield* countOf(unit);
-    if (count <= WARM_FUNCTIONS || !splittable(unit)) {
-      return [unit];
-    }
-    const parts = yield* Effect.all(
-      pipe(
-        split(unit),
-        Arr.map((child) => warmTargets(child, countOf)),
-      ),
-      { concurrency: 1 },
-    );
-    return Arr.flatten(parts);
-  });
+): Effect.fn.Return<readonly Unit[], Failure, Needs> {
+  const count = yield* countOf(unit);
+  if (count <= WARM_FUNCTIONS || !splittable(unit)) {
+    return [unit];
+  }
+  const parts = yield* Effect.all(
+    pipe(
+      split(unit),
+      Arr.map((child) => warmTargets(child, countOf)),
+    ),
+    { concurrency: 1 },
+  );
+  return Arr.flatten(parts);
+});
 
 const byCount = Order.mapInput(Order.flip(Order.Number), (counted: Counted) => counted.count);
 
@@ -161,7 +170,8 @@ const packed = (
 ): readonly Bin[] =>
   Option.match(Arr.head(sorted), {
     onNone: () => bins,
-    onSome: (next) => packed(Arr.drop(sorted, NEXT), placed(capacity)(bins, next), capacity),
+    onSome: (next) =>
+      packed(Arr.drop(sorted, PASSED_COUNT), placed(capacity)(bins, next), capacity),
   });
 
 export const binsOf = (counted: readonly Counted[], capacity: number): readonly Bin[] =>
@@ -176,14 +186,14 @@ const besideEach = (left: Bin, rights: readonly Bin[]): readonly (readonly Unit[
 const everyPairOf = (bins: readonly Bin[]): readonly (readonly Unit[])[] =>
   pipe(
     bins,
-    Arr.flatMap((left, index) => besideEach(left, Arr.drop(bins, index + NEXT))),
+    Arr.flatMap((left, index) => besideEach(left, Arr.drop(bins, index + NUMBER_BASE))),
   );
 
 export const groupsOf = (
   targets: readonly Bin[],
   others: readonly Bin[],
 ): readonly (readonly Unit[])[] => {
-  if (targets.length <= NEXT && Arr.isReadonlyArrayEmpty(others)) {
+  if (targets.length <= SOLE_COUNT && Arr.isReadonlyArrayEmpty(others)) {
     return pipe(
       targets,
       Arr.map((bin) => bin.units),

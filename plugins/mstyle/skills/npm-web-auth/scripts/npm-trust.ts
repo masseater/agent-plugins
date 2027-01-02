@@ -4,7 +4,7 @@ import { pace } from "./approval.ts";
 import type { Job } from "./approval.ts";
 import { write, writeAll } from "./approvals.ts";
 import { escaped, npmCall, optionsFor, otpOf, say } from "./npm-registry.ts";
-import type { NpmFailed, Options, Session } from "./npm-registry.ts";
+import type { NpmFailed, Options, Response, Session } from "./npm-registry.ts";
 
 /** @hime5 mstyle.mstyle.npm-trust.publisher */
 export interface Publisher {
@@ -13,10 +13,10 @@ export interface Publisher {
   readonly environment: string;
 }
 
-/** @hime5 mstyle.mstyle.npm-trust.first */
-const FIRST = 0;
-/** @hime5 mstyle.mstyle.npm-trust.next */
-const NEXT = 1;
+/** @hime5 mstyle.mstyle.npm-trust.start-offset */
+const START_OFFSET = 0;
+/** @hime5 mstyle.mstyle.npm-trust.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 /** @hime5 mstyle.mstyle.npm-trust.sequential */
 const sequential = { concurrency: 1 } as const;
 /** @hime5 mstyle.mstyle.npm-trust.trust-config */
@@ -35,7 +35,7 @@ const Packument = Schema.StructWithRest(
 
 const sent =
   (session: Session, path: string, options: Options) =>
-  (code: Option.Option<string>): Effect.Effect<unknown, NpmFailed> =>
+  (code: Option.Option<string>): Effect.Effect<Response, NpmFailed> =>
     npmCall(() => session.fetch(path, { ...options, ...otpOf(code) }));
 
 const idsOf = (listed: Option.Option<unknown>): readonly string[] =>
@@ -112,13 +112,13 @@ export const trust = Effect.fn(function* trust(
 const targetOf = (target: string): readonly [string, Option.Option<readonly string[]>] =>
   pipe(
     Str.lastIndexOf("@")(target),
-    Option.filter((at) => at > FIRST),
+    Option.filter((at) => at > START_OFFSET),
     Option.match({
       onNone: () => [target, Option.none()] as const,
       onSome: (at) =>
         [
-          Str.slice(FIRST, at)(target),
-          Option.some(Str.split(",")(Str.slice(at + NEXT)(target))),
+          Str.slice(START_OFFSET, at)(target),
+          Option.some(Str.split(",")(Str.slice(at + ADJACENT_OFFSET)(target))),
         ] as const,
     }),
   );

@@ -5,9 +5,9 @@ This workspace turns one remote MCP server into a standalone CLI. The Rust crate
 - Keep secrets out of the wrapped executable: `wrap` stores environment variable names and never reads their values. At run time the values go to the server unchanged and never appear in output.
 - Send requests only to the configured host. A redirect to another host stops the command and prints only that host.
 - Every message ends with the next command to run. Do not print the server URL, header values or the query string.
-- A wrapped macOS executable must pass `codesign --verify --strict`: the settings sit inside `__LINKEDIT` (`native/cli/src/macho.rs`), and `release:check:macos` checks this on a real Mac.
+- A wrapped macOS executable must pass `codesign --verify --strict`: the settings sit inside `__LINKEDIT` (`native/cli/src/executable/macho.rs`), and `release:check:macos` checks this on a real Mac.
 - `vp run native` builds the executable for the launcher and `vp run cargo-test` runs the Rust tests, including end-to-end tests that run the wrapped CLI in process against an MCP server of each protocol era.
 - `native/cli/src/replay.jsonl` holds what a server answers and what the wrapped CLI must then send, print and return, and `replay.rs` plays it in process, without a socket or a clock. A change of behavior changes the recorded cases it affects, in the same commit.
 - Randomized tests take their inputs from `native/cli/src/random.rs`, with fixed seeds, so a failure repeats.
 - Release builds set `AWS_LC_SYS_NO_JITTER_ENTROPY`, so that aws-lc takes its seed from the operating system and `rdrand` or `rndr` instead of measuring CPU jitter for 40 ms at the start of each command that opens TLS.
-- `native/cli/src/socket.rs` opens its own TCP connections to acknowledge each packet at once on Linux. Without that, a server that leaves Nagle's algorithm on, which rmcp servers do, adds 40 ms to each streamed answer.
+- `native/cli/src/transport/socket.rs` opens its own TCP connections to acknowledge each packet at once on Linux. Without that, a server that leaves Nagle's algorithm on, which rmcp servers do, adds 40 ms to each streamed answer.

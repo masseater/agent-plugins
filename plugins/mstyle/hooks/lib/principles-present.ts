@@ -4,6 +4,7 @@ import { launchesIn } from "@r_masseater/agent-effect-plugins-kit/shell";
 import {
   Array as Arr,
   Config,
+  Console,
   Effect,
   FileSystem,
   Option,
@@ -41,52 +42,31 @@ const PLUGINS_DIR = "plugins";
 
 /** @hime5 mstyle.hooks.lib.principles-present.settings-layer */
 const SettingsLayer = Schema.Struct({
-  enabledPlugins: Schema.Record(Schema.String, Schema.Unknown),
+  enabledPlugins: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optionalKey),
 });
 
-const decodeLayer = Schema.decodeUnknownOption(SettingsLayer);
-
-const switchesIn = (layer: unknown): readonly boolean[] =>
+const switchesIn = ({ enabledPlugins = {} }: typeof SettingsLayer.Type): readonly boolean[] =>
   pipe(
-    decodeLayer(layer),
-    Option.map((settings) =>
-      pipe(
-        Rec.toEntries(settings.enabledPlugins),
-        Arr.filter(([key]) => Str.startsWith(PREFIX)(key)),
-        Arr.map(([, value]) => value),
-        Arr.filter(Predicate.isBoolean),
-      ),
-    ),
-    Option.getOrElse((): readonly boolean[] => []),
+    Rec.toEntries(enabledPlugins),
+    Arr.filter(([key]) => Str.startsWith(PREFIX)(key)),
+    Arr.map(([, value]) => value),
+    Arr.filter(Predicate.isBoolean),
   );
 
-export const principlesSwitch = (layers: readonly unknown[]): Option.Option<boolean> =>
-  pipe(layers, Arr.flatMap(switchesIn), Arr.last);
+export const principlesSwitch = (
+  layers: readonly (typeof SettingsLayer.Type)[],
+): Option.Option<boolean> => pipe(layers, Arr.flatMap(switchesIn), Arr.last);
 
 /** @hime5 mstyle.hooks.lib.principles-present.synced-manifest */
 const SyncedManifest = Schema.Struct({
   plugins: Schema.Array(Schema.Struct({ name: Schema.String })),
 });
 
-const decodeManifest = Schema.decodeUnknownOption(SyncedManifest);
-
-const syncedNames = (manifest: unknown): readonly string[] =>
-  pipe(
-    decodeManifest(manifest),
-    Option.map(({ plugins }) =>
-      pipe(
-        plugins,
-        Arr.map(({ name }) => name),
-      ),
-    ),
-    Option.getOrElse((): readonly string[] => []),
-  );
-
-export const principlesSynced = (manifests: readonly unknown[]): boolean =>
+export const principlesSynced = (manifests: readonly (typeof SyncedManifest.Type)[]): boolean =>
   pipe(
     manifests,
-    Arr.flatMap(syncedNames),
-    Arr.some((name) => name === PRINCIPLES_PLUGIN),
+    Arr.flatMap(({ plugins }) => plugins),
+    Arr.some(({ name }) => name === PRINCIPLES_PLUGIN),
   );
 
 /** @hime5 mstyle.hooks.lib.principles-present.settings-dirs */
@@ -138,23 +118,43 @@ const resolvedDirs = Effect.fn(function* resolvedDirs(cwd?: string) {
   };
 });
 
-const readLayer = Effect.fn(function* readLayer(file: string) {
-  const found = yield* readJsonFile(file);
-  return Option.getOrElse(found, (): unknown => ({}));
-});
+const readAs = <Decoded>(
+  schema: Schema.Decoder<Decoded>,
+): ((file: string) => Effect.Effect<Option.Option<Decoded>, never, FileSystem.FileSystem>) => {
+  const decode = Schema.decodeUnknownEffect(schema);
+  return Effect.fn(function* readDecoded(file: string) {
+    const found = yield* readJsonFile(file);
+    return yield* Option.match(found, {
+      onNone: () => Effect.succeedNone,
+      onSome: (content) =>
+        decode(content).pipe(
+          Effect.asSome,
+          Effect.tapError(({ message }) => Console.error(`mstyle: ${file}: ${message}`)),
+          Effect.orElseSucceed(() => Option.none<Decoded>()),
+        ),
+    });
+  });
+};
+
+const readLayer = readAs(SettingsLayer);
+
+const readManifest = readAs(SyncedManifest);
 
 const syncedManifests = Effect.fn(function* syncedManifests(configDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = path.join(configDir, PLUGINS_DIR, "synced");
-  const accounts = yield* fs
-    .readDirectory(root)
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+  const accounts = yield* fs.readDirectory(root).pipe(
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed<readonly string[]>([])),
+    Effect.tapError(({ message }) => Console.error(`mstyle: ${root}: ${message}`)),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
   const manifests = pipe(
     accounts,
     Arr.map((account) => path.join(root, account, "manifest.json")),
   );
-  return yield* Effect.forEach(manifests, readLayer, { concurrency: 1 });
+  const read = yield* Effect.forEach(manifests, readManifest, { concurrency: 1 });
+  return Arr.getSomes(read);
 });
 
 /** @internal */
@@ -173,7 +173,9 @@ export const principlesPresent = Effect.fn(function* principlesPresent(cwd?: str
   const files = yield* settingsFiles({ configDir: dirs.configDir, projectDir: dirs.projectDir });
   const layers = yield* Effect.forEach(files, readLayer, { concurrency: 1 });
   const manifests = yield* syncedManifests(dirs.configDir);
-  return Option.getOrElse(principlesSwitch(layers), () => principlesSynced(manifests));
+  return Option.getOrElse(principlesSwitch(Arr.getSomes(layers)), () =>
+    principlesSynced(manifests),
+  );
 });
 
 /** @hime5 mstyle.hooks.lib.principles-present.file-tools */

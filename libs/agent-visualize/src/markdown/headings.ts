@@ -19,10 +19,10 @@ type Seen = Readonly<Record<string, number>>;
 const NOT_WORD = /[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\s-]/gu;
 /** @hime5 agent-visualize.markdown.headings.space */
 const SPACE = /\s/gu;
-/** @hime5 agent-visualize.markdown.headings.first */
-const FIRST = 0;
-/** @hime5 agent-visualize.markdown.headings.next */
-const NEXT = 1;
+/** @hime5 agent-visualize.markdown.headings.unused-count */
+const UNUSED_COUNT = 0;
+/** @hime5 agent-visualize.markdown.headings.step */
+const STEP = 1;
 /** @hime5 agent-visualize.markdown.headings.section */
 const SECTION = 2;
 /** @hime5 agent-visualize.markdown.headings.subsection */
@@ -54,7 +54,7 @@ const baseOf = (text: string): string =>
 const freeSlug = (seen: Seen, base: string, count: number): readonly [string, number] => {
   const slug = `${base}-${count}`;
   if (Rec.has(seen, slug)) {
-    return freeSlug(seen, base, count + NEXT);
+    return freeSlug(seen, base, count + STEP);
   }
   return [slug, count];
 };
@@ -62,10 +62,10 @@ const freeSlug = (seen: Seen, base: string, count: number): readonly [string, nu
 const slugged = (seen: Seen, heading: Heading): readonly [Seen, string] => {
   const base = baseOf(plainText(heading.content));
   return Option.match(Rec.get(seen, base), {
-    onNone: () => [Rec.set(seen, base, FIRST), base],
+    onNone: () => [Rec.set(seen, base, UNUSED_COUNT), base],
     onSome: (count) => {
-      const [slug, used] = freeSlug(seen, base, count + NEXT);
-      return [pipe(seen, Rec.set(base, used), Rec.set(slug, FIRST)), slug];
+      const [slug, used] = freeSlug(seen, base, count + STEP);
+      return [pipe(seen, Rec.set(base, used), Rec.set(slug, UNUSED_COUNT)), slug];
     },
   });
 };

@@ -1,21 +1,9 @@
 import { Array as Arr, Effect, Predicate, String as Str, pipe } from "effect";
 
-/** @hime5 plamo-ja.hooks.lib.tool-input.translated-fields */
-export const TRANSLATED_FIELDS: Readonly<Record<string, readonly string[]>> = {
-  AskUserQuestion: [
-    "questions[].question",
-    "questions[].options[].label",
-    "questions[].options[].description",
-  ],
-  mcp__hearthbot__post_message: ["text"],
-  mcp__hearthbot__edit_message: ["text"],
-  mcp__hearthbot__update_progress_checklist: ["text"],
-};
-
-/** @hime5 plamo-ja.hooks.lib.tool-input.list */
-const LIST = "[]";
-/** @hime5 plamo-ja.hooks.lib.tool-input.none */
-const NONE = 0;
+/** @hime5 plamo-ja.hooks.lib.tool-input.array-mark */
+const ARRAY_MARK = "[]";
+/** @hime5 plamo-ja.hooks.lib.tool-input.start-offset */
+const START_OFFSET = 0;
 
 /** @hime5 plamo-ja.hooks.lib.tool-input.node */
 type Node = Readonly<Record<string, unknown>>;
@@ -26,7 +14,7 @@ type Replaced = readonly [unknown, readonly string[]];
 const segmentsOf = (path: string): readonly string[] => Str.split(path, ".");
 
 const listName = (segment: string): string =>
-  Str.slice(NONE, segment.length - LIST.length)(segment);
+  Str.slice(START_OFFSET, segment.length - ARRAY_MARK.length)(segment);
 
 const itemsOf = (node: Node, segment: string): readonly unknown[] => {
   const items = node[listName(segment)];
@@ -51,7 +39,7 @@ const textsAt = (node: unknown, segments: readonly string[]): readonly string[] 
   return Arr.match(segments, {
     onEmpty: (): readonly string[] => [],
     onNonEmpty: ([segment, ...rest]) => {
-      if (Str.endsWith(LIST)(segment)) {
+      if (Str.endsWith(ARRAY_MARK)(segment)) {
         return pipe(
           itemsOf(node, segment),
           Arr.flatMap((item) => textsAt(item, rest)),
@@ -102,7 +90,7 @@ const replacedAt = (
   return Arr.match(segments, {
     onEmpty: (): Replaced => [node, supply],
     onNonEmpty: ([segment, ...rest]): Replaced => {
-      if (Str.endsWith(LIST)(segment)) {
+      if (Str.endsWith(ARRAY_MARK)(segment)) {
         return replacedItems(segment, rest);
       }
       if (!Arr.isReadonlyArrayNonEmpty(rest)) {

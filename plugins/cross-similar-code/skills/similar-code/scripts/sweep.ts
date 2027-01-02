@@ -19,7 +19,7 @@ import { Command, Flag } from "effect/cli";
 import { ensureRuntime } from "#/hooks/index.ts";
 
 import { strongestFirst } from "./report.ts";
-import type { Pair } from "./report.ts";
+import type { SimilarPair } from "./report.ts";
 import { compareGroup, countOf, warm } from "./runs.ts";
 import type { Counter, Work } from "./runs.ts";
 import { checkTarget, groupsFor } from "./target.ts";
@@ -29,10 +29,10 @@ import type { Unit } from "./units.ts";
 
 /** @hime5 cross-similar-code.similar-code-sweep.default-budget-minutes */
 const DEFAULT_BUDGET_MINUTES = 150;
-/** @hime5 cross-similar-code.similar-code-sweep.one */
-const ONE = 1;
-/** @hime5 cross-similar-code.similar-code-sweep.none */
-const NONE = 0;
+/** @hime5 cross-similar-code.similar-code-sweep.failure-code */
+const FAILURE_CODE = 1;
+/** @hime5 cross-similar-code.similar-code-sweep.initial-count */
+const INITIAL_COUNT = 0;
 /** @hime5 cross-similar-code.similar-code-sweep.version */
 const VERSION = "0.0.0";
 /** @hime5 cross-similar-code.similar-code-sweep.indent */
@@ -46,7 +46,7 @@ class SweepIncomplete extends taggedError<SweepIncomplete, { readonly brand: uni
   "SweepIncomplete",
   { out: Schema.String },
 ) {
-  public override readonly [Runtime.errorExitCode] = ONE;
+  public override readonly [Runtime.errorExitCode] = FAILURE_CODE;
   public override readonly [Runtime.errorReported] = false;
 }
 
@@ -59,7 +59,7 @@ interface State {
   readonly unresolved: readonly (readonly Unit[])[];
   readonly failed: readonly string[];
   readonly skipped: readonly string[];
-  readonly pairs: readonly Pair[];
+  readonly pairs: readonly SimilarPair[];
   readonly finished: boolean;
 }
 
@@ -253,7 +253,7 @@ const startRun = Effect.fn(function* startRun({ out, budgetMinutes }: Options) {
 const workFor = Effect.fn(function* workFor(clones: Clones, target: Target) {
   const dir = yield* localDirectory({ owner: "cross-similar-code", name: "work" });
   const bin = yield* ensureRuntime();
-  const counter = yield* Ref.make(NONE);
+  const counter = yield* Ref.make(INITIAL_COUNT);
   return { dir, bin, counter, clones, target } satisfies Work;
 });
 

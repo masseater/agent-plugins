@@ -2,13 +2,6 @@ import { Schema } from "effect";
 
 import { ArtifactSlug, ShortName } from "./artifact.ts";
 
-/** @hime5 artifact-host.contract.feedback.ask-option */
-const AskOption = Schema.Struct({
-  value: Schema.NonEmptyString,
-  label: Schema.NonEmptyString,
-  description: Schema.optionalKey(Schema.String),
-});
-
 /** @hime5 artifact-host.contract.feedback.anchor-limit */
 const ANCHOR_LIMIT = 262_144;
 
@@ -44,40 +37,21 @@ export const FeedbackAnchor = Schema.Union([
 ]);
 
 /**
- * @hime5 artifact-host.contract.feedback.ask-card-spec
+ * @hime5 artifact-host.contract.feedback.review-decision-by-name
  * @stability experimental
  */
-export const AskCardSpec = Schema.Struct({
-  questionKey: Schema.NonEmptyString,
-  prompt: Schema.NonEmptyString,
-  options: Schema.NonEmptyArray(AskOption),
-  allowFreeText: Schema.optionalKey(Schema.Boolean),
-});
+export const REVIEW_DECISION = {
+  approve: "approve",
+  approveWithNotes: "approve_with_notes",
+  sendFeedback: "send_feedback",
+} as const;
 
-/**
- * @hime5 artifact-host.contract.feedback.review-decision
- * @stability experimental
- */
-export const ReviewDecision = Schema.Literals(["approve", "approve_with_notes", "send_feedback"]);
-
-/**
- * @hime5 artifact-host.contract.feedback.decision-record
- * @stability experimental
- */
-export const DecisionRecord = Schema.Struct({
-  decisionId: Schema.NonEmptyString,
-  kind: Schema.Literals(["ask", "review"]),
-  artifactSlug: ArtifactSlug,
-  revision: Schema.Finite,
-  revisionHash: Schema.NonEmptyString,
-  questionKey: Schema.NonEmptyString,
-  prompt: Schema.String,
-  chosenValue: Schema.NonEmptyString,
-  rationale: Schema.String,
-  injectionFlagged: Schema.Boolean,
-  decidedBy: Schema.NonEmptyString,
-  decidedAt: Schema.NonEmptyString,
-});
+/** @stability experimental */
+export const ReviewDecision = Schema.Literals([
+  REVIEW_DECISION.approve,
+  REVIEW_DECISION.approveWithNotes,
+  REVIEW_DECISION.sendFeedback,
+]);
 
 /** @hime5 artifact-host.contract.feedback.body-limit */
 const BODY_LIMIT = 8000;

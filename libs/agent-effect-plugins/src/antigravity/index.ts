@@ -1,3 +1,4 @@
+export { isAntigravityInput } from "./antigravity-input-guard.ts";
 export { AntigravityHooksFileSchema, FLAT_EVENT, TOOL_EVENT, TOOL_EVENTS } from "./hooks-file.ts";
 export type {
   AntigravityEvent,
@@ -8,7 +9,7 @@ export type {
   AntigravityToolEvent,
   FlatEvent,
 } from "./hooks-file.ts";
-export { AntigravityInputSchema, isAntigravityInput } from "./inputs.ts";
+export { AntigravityInputSchema } from "./inputs.ts";
 export type { AntigravityInput } from "./inputs.ts";
 export { AntigravityManifestSchema, MANIFEST_SCHEMA_URL } from "./manifest.ts";
 export type { AntigravityManifest } from "./manifest.ts";

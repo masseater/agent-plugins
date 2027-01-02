@@ -60,16 +60,15 @@ const rootUrl = (slug: string, revision: number): Effect.Effect<string, never, H
     ),
   );
 
-export const frameUrl = (
+export const frameUrl = Effect.fn(function* frameUrl(
   { slug }: Pick<Artifact, "slug">,
   { number }: Pick<ArtifactRevision, "number">,
-): Effect.Effect<string, never, Host> =>
-  Effect.gen(function* signUrl() {
-    const root = yield* rootUrl(slug, number);
-    const expiresAt = yield* passExpiry;
-    const pass = yield* viewPass.sealUntil({ slug, revision: number }, expiresAt);
-    return `${root}${PASS_MARK}${pass}/`;
-  });
+): Effect.fn.Return<string, never, Host> {
+  const root = yield* rootUrl(slug, number);
+  const expiresAt = yield* passExpiry;
+  const pass = yield* viewPass.sealUntil({ slug, revision: number }, expiresAt);
+  return `${root}${PASS_MARK}${pass}/`;
+});
 
 const decoded = (segments: readonly string[]): Option.Option<string> =>
   pipe(

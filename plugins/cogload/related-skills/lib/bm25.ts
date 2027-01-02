@@ -16,12 +16,24 @@ import { tokenize } from "./tokenize.ts";
 const K1 = 1.2;
 /** @hime5 cogload.related-skills.lib.bm25.length-weight */
 const LENGTH_WEIGHT = 0.75;
-/** @hime5 cogload.related-skills.lib.bm25.one */
-const ONE = 1;
-/** @hime5 cogload.related-skills.lib.bm25.half */
-const HALF = 0.5;
-/** @hime5 cogload.related-skills.lib.bm25.none */
-const NONE = 0;
+/** @hime5 cogload.related-skills.lib.bm25.smoothing */
+const SMOOTHING = 1;
+
+/** @hime5 cogload.related-skills.lib.bm25.nonzero-default */
+const NONZERO_DEFAULT = 1;
+
+/** @hime5 cogload.related-skills.lib.bm25.full-weight */
+const FULL_WEIGHT = 1;
+
+/** @hime5 cogload.related-skills.lib.bm25.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+/** @hime5 cogload.related-skills.lib.bm25.document-smoothing */
+const DOCUMENT_SMOOTHING = 0.5;
+/** @hime5 cogload.related-skills.lib.bm25.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cogload.related-skills.lib.bm25.empty-size */
+const EMPTY_SIZE = 0;
 /** @hime5 cogload.related-skills.lib.bm25.head-weight */
 const HEAD_WEIGHT = 2;
 /** @hime5 cogload.related-skills.lib.bm25.body-weight */
@@ -47,7 +59,7 @@ const fieldOf = (text: string): Field => {
 
 const averageOf = (docs: readonly Field[]): number => {
   if (Arr.isReadonlyArrayEmpty(docs)) {
-    return NONE;
+    return ABSENT_AMOUNT;
   }
   return (
     Num.sumAll(
@@ -72,19 +84,21 @@ const indexOf = (texts: readonly string[]): FieldIndex => {
 const countIn = (counts: Readonly<Record<string, number>>, term: string): number =>
   pipe(
     Rec.get(counts, term),
-    Option.getOrElse(() => NONE),
+    Option.getOrElse(() => ABSENT_AMOUNT),
   );
 
 const termScore = (index: FieldIndex, doc: Field, term: string): number => {
   const count = countIn(doc.counts, term);
-  if (count === NONE) {
-    return NONE;
+  if (count === EMPTY_SIZE) {
+    return ABSENT_AMOUNT;
   }
   const df = countIn(index.frequency, term);
-  const idf = Math.log(ONE + (index.docs.length - df + HALF) / (df + HALF));
-  const average = index.averageLength || ONE;
-  const norm = ONE - LENGTH_WEIGHT + (LENGTH_WEIGHT * doc.length) / average;
-  return (idf * count * (K1 + ONE)) / (count + K1 * norm);
+  const idf = Math.log(
+    SMOOTHING + (index.docs.length - df + DOCUMENT_SMOOTHING) / (df + DOCUMENT_SMOOTHING),
+  );
+  const average = index.averageLength || NONZERO_DEFAULT;
+  const norm = FULL_WEIGHT - LENGTH_WEIGHT + (LENGTH_WEIGHT * doc.length) / average;
+  return (idf * count * (K1 + ADJACENT_OFFSET)) / (count + K1 * norm);
 };
 
 const scoreField = (index: FieldIndex, position: number, terms: readonly string[]): number =>
@@ -98,7 +112,7 @@ const scoreField = (index: FieldIndex, position: number, terms: readonly string[
         ),
       ),
     ),
-    Option.getOrElse(() => NONE),
+    Option.getOrElse(() => ABSENT_AMOUNT),
   );
 
 /** @hime5 cogload.related-skills.lib.bm25.searchable */
@@ -144,7 +158,7 @@ export const rank = <Item extends Searchable>(
         HEAD_WEIGHT * scoreField(heads, position, terms) +
         BODY_WEIGHT * scoreField(bodies, position, terms),
     })),
-    Arr.filter((hit) => hit.score > NONE),
+    Arr.filter((hit) => hit.score > EMPTY_SIZE),
     Arr.sortBy(byScore),
   );
 };

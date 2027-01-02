@@ -1,6 +1,7 @@
 import { and, asc, count, eq } from "drizzle-orm";
 import { Array as Arr, Effect, Option, Predicate, Record as Rec, Struct, pipe } from "effect";
 
+import { ROLE_KIND } from "#/contract/index.ts";
 import { isOpen, memberRoles, members, query, requests, roles } from "#/store/index.server.ts";
 import type { Database } from "#/store/index.server.ts";
 
@@ -11,8 +12,8 @@ import type { Refused } from "./refused.ts";
 /** @hime5 holon.requests.destination.unfinished-limit */
 const UNFINISHED_LIMIT = 200;
 
-/** @hime5 holon.requests.destination.none */
-const NONE = 0;
+/** @hime5 holon.requests.destination.absent-amount */
+const ABSENT_AMOUNT = 0;
 
 /** @hime5 holon.requests.destination.worker-role */
 export type WorkerRole = Readonly<{
@@ -44,7 +45,7 @@ export const workerRoles: Effect.Effect<readonly WorkerRole[], never, Database> 
     .from(roles)
     .leftJoin(memberRoles, eq(memberRoles.role, roles.name))
     .leftJoin(members, eq(members.name, memberRoles.member))
-    .where(eq(roles.kind, "worker"))
+    .where(eq(roles.kind, ROLE_KIND.worker))
     .orderBy(asc(roles.name), asc(members.createdAt), asc(members.name)),
 ).pipe(
   Effect.map((rows) =>
@@ -142,7 +143,7 @@ export const requireRoom = Effect.fn(function* requireRoom(role: string) {
   );
   const unfinished = pipe(
     Arr.head(rows),
-    Option.match({ onNone: () => NONE, onSome: Struct.get("unfinished") }),
+    Option.match({ onNone: () => ABSENT_AMOUNT, onSome: Struct.get("unfinished") }),
   );
   if (unfinished >= UNFINISHED_LIMIT) {
     return yield* refused(

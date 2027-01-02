@@ -20,10 +20,22 @@ export interface Rendered {
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
 /** @hime5 plamo-ja.hooks.lib.render.newline */
 const NEWLINE = "\n";
-/** @hime5 plamo-ja.hooks.lib.render.none */
-const NONE = 0;
-/** @hime5 plamo-ja.hooks.lib.render.one */
-const ONE = 1;
+/** @hime5 plamo-ja.hooks.lib.render.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 plamo-ja.hooks.lib.render.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 plamo-ja.hooks.lib.render.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 plamo-ja.hooks.lib.render.start-offset */
+const START_OFFSET = 0;
+/** @hime5 plamo-ja.hooks.lib.render.step */
+const STEP = 1;
+
+/** @hime5 plamo-ja.hooks.lib.render.final-offset */
+const FINAL_OFFSET = 1;
 /** @hime5 plamo-ja.hooks.lib.render.japanese-weight */
 const JAPANESE_WEIGHT = 3;
 /** @hime5 plamo-ja.hooks.lib.render.long-latin */
@@ -43,14 +55,14 @@ const isAsciiLetter = (char: string): boolean =>
 const countJapanese = (text: string): number =>
   pipe(
     Str.match(JAPANESE)(text),
-    Option.match({ onNone: () => NONE, onSome: (found) => found.length }),
+    Option.match({ onNone: () => ABSENT_AMOUNT, onSome: (found) => found.length }),
   );
 
 const countLatin = (text: string): number => {
-  let total = NONE;
+  let total = INITIAL_COUNT;
   for (const char of text) {
     if (isAsciiLetter(char)) {
-      total += ONE;
+      total += STEP;
     }
   }
   return total;
@@ -107,7 +119,7 @@ const latinIn = (text: string): number => countLatin(visibleProse(text));
 const needsTranslation = (text: string): boolean => {
   const prose = visibleProse(text);
   const latin = countLatin(prose);
-  return latin > NONE && countJapanese(prose) * JAPANESE_WEIGHT <= latin;
+  return latin > EMPTY_SIZE && countJapanese(prose) * JAPANESE_WEIGHT <= latin;
 };
 
 export const looksBroken = (en: string, ja: string): boolean => {
@@ -144,11 +156,11 @@ interface Fold {
 const textOf = (raw: string): Segment => ({ kind: "text", text: raw });
 
 const indentOf = (line: string): string =>
-  Str.slice(NONE, line.length - Str.trimStart(line).length)(line);
+  Str.slice(START_OFFSET, line.length - Str.trimStart(line).length)(line);
 
 const stripLineEnd = (raw: string): string => {
   if (Str.endsWith(NEWLINE)(raw)) {
-    return Str.slice(NONE, -NEWLINE.length)(raw);
+    return Str.slice(START_OFFSET, -NEWLINE.length)(raw);
   }
   return raw;
 };
@@ -262,7 +274,7 @@ export const splitLines = (text: string): readonly string[] => {
     return [];
   }
   const parts = Str.split(NEWLINE)(text);
-  const lastIndex = parts.length - ONE;
+  const lastIndex = parts.length - FINAL_OFFSET;
   const lines = pipe(
     Arr.take(parts, lastIndex),
     Arr.map((part) => `${part}${NEWLINE}`),
@@ -291,7 +303,7 @@ const shownOf = (segment: Segment, translations: readonly string[], next: number
 const joined = (segments: readonly Segment[], translations: readonly string[]): string =>
   pipe(
     segments,
-    Arr.mapAccum(NONE, (next, segment): [number, string] => [
+    Arr.mapAccum(START_OFFSET, (next, segment): [number, string] => [
       next + Number(segment.kind === "unit"),
       shownOf(segment, translations, next),
     ]),

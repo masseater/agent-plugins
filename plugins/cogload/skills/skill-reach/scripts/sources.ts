@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 
+import { MARKDOWN_EXTENSION, NODE_MODULES_DIRECTORY, SKILL_FILE } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -24,10 +25,8 @@ const DESCRIPTION_CAP = 1536;
 const HUB = "mstyle";
 /** @hime5 cogload.skill-reach.sources.scope */
 const SCOPE = ":";
-/** @hime5 cogload.skill-reach.sources.skill-file */
-const SKILL_FILE = "SKILL.md";
 /** @hime5 cogload.skill-reach.sources.skipped */
-const SKIPPED: ReadonlySet<string> = new Set(["node_modules", "assets"]);
+const SKIPPED: ReadonlySet<string> = new Set([NODE_MODULES_DIRECTORY, "assets"]);
 /** @hime5 cogload.skill-reach.sources.after */
 const AFTER = 1;
 
@@ -50,15 +49,17 @@ const cachedCopies = Effect.fn(function* cachedCopies(scope: string, name: strin
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const cache = path.join(homedir(), ".claude", "plugins", "cache");
-  const marketplaces = yield* fs
-    .readDirectory(cache)
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+  const marketplaces = yield* fs.readDirectory(cache).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
   const copies = yield* Effect.forEach(
     marketplaces,
     (marketplace) => {
       const plugin = path.join(cache, marketplace, scope);
       return fs.readDirectory(plugin).pipe(
         Effect.map(Arr.map((version) => path.join(plugin, version, "skills", name))),
+        Effect.tapError(Effect.logDebug),
         Effect.orElseSucceed((): readonly string[] => []),
       );
     },
@@ -94,7 +95,10 @@ const directoryAmong = Effect.fn(function* directoryAmong(candidates: readonly s
   return yield* pipe(
     candidates,
     Effect.findFirst((candidate) =>
-      fs.exists(path.join(candidate, SKILL_FILE)).pipe(Effect.orElseSucceed(() => false)),
+      fs.exists(path.join(candidate, SKILL_FILE)).pipe(
+        Effect.tapError(Effect.logDebug),
+        Effect.orElseSucceed(() => false),
+      ),
     ),
   );
 });
@@ -134,38 +138,37 @@ export const entryOf = Effect.fn(function* entryOf(
 });
 
 /** @hime5 cogload.skill-reach.sources.walk */
-type Walk = Effect.Effect<
+type Walk = Effect.fn.Return<
   readonly string[],
   PlatformError.PlatformError,
   FileSystem.FileSystem | Path.Path
 >;
 
-const markdownIn = (directory: string): Walk =>
-  Effect.gen(function* walk() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const names = yield* fs.readDirectory(directory);
-    const kept = pipe(
-      names,
-      Arr.filter((name) => !SKIPPED.has(name)),
-      Arr.map((name) => path.join(directory, name)),
-    );
-    const nested = yield* Effect.forEach(
-      kept,
-      (file) =>
-        fs.stat(file).pipe(
-          Effect.flatMap((info) => {
-            if (info.type === "Directory") {
-              return markdownIn(file);
-            }
-            const markdown = pipe([file], Arr.filter(Str.endsWith(".md")));
-            return Effect.succeed(markdown);
-          }),
-        ),
-      { concurrency: 1 },
-    );
-    return Arr.flatten(nested);
-  });
+const markdownIn = Effect.fn(function* walkMarkdown(directory: string): Walk {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const names = yield* fs.readDirectory(directory);
+  const kept = pipe(
+    names,
+    Arr.filter((name) => !SKIPPED.has(name)),
+    Arr.map((name) => path.join(directory, name)),
+  );
+  const nested = yield* Effect.forEach(
+    kept,
+    (file) =>
+      fs.stat(file).pipe(
+        Effect.flatMap((info) => {
+          if (info.type === "Directory") {
+            return markdownIn(file);
+          }
+          const markdown = pipe([file], Arr.filter(Str.endsWith(MARKDOWN_EXTENSION)));
+          return Effect.succeed(markdown);
+        }),
+      ),
+    { concurrency: 1 },
+  );
+  return Arr.flatten(nested);
+});
 
 const markdownTexts = Effect.fn(function* markdownTexts(directory: string) {
   const fs = yield* FileSystem.FileSystem;

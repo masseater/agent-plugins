@@ -38,7 +38,7 @@ import {
 } from "./hook-commands.ts";
 import type { HookCall } from "./hook-commands.ts";
 import { jsonFile } from "./json-file.ts";
-import { LAUNCHER_EXTENSION } from "./launcher.ts";
+import { GROUP_EXTENSIONS } from "./launcher.ts";
 import type { Launcher } from "./launcher.ts";
 import { sharedFields } from "./manifest.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
@@ -51,23 +51,6 @@ export const ANTIGRAVITY_HOOKS_FILE = "hooks.json";
 
 /** @hime5 agent-effect-plugins.antigravity-files.plain-word */
 const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
-
-/** @hime5 agent-effect-plugins.antigravity-files.group-extensions */
-const GROUP_EXTENSIONS: readonly string[] = [
-  LAUNCHER_EXTENSION,
-  ".ts",
-  ".tsx",
-  ".mts",
-  ".mtsx",
-  ".cts",
-  ".ctsx",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".mjsx",
-  ".cjs",
-  ".cjsx",
-];
 
 /** @hime5 agent-effect-plugins.antigravity-files.here */
 export const HERE = ".";

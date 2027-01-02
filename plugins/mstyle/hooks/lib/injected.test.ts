@@ -3,7 +3,7 @@ import { expect, layer } from "@effect/vitest";
 import { ConfigProvider, Effect, Schema } from "effect";
 
 import { recordInjected } from "./injected.ts";
-import { readSpool } from "./spool.ts";
+import { readSpool } from "./telemetry/index.ts";
 
 /** @hime5 mstyle.hooks.lib.injected.test.injection */
 const INJECTION = { name: "mstyle:mstyle", sha: "0123", source: "session-start" };

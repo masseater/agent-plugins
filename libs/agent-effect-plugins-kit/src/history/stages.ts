@@ -24,8 +24,8 @@ const TEXT_TAIL = 150;
 /** @hime5 agent-effect-plugins-kit.history-stages.abridge-margin */
 const ABRIDGE_MARGIN = 40;
 
-/** @hime5 agent-effect-plugins-kit.history-stages.one */
-const ONE = 1;
+/** @hime5 agent-effect-plugins-kit.history-stages.sole-count */
+const SOLE_COUNT = 1;
 
 /** @hime5 agent-effect-plugins-kit.history-stages.conversation */
 interface Conversation {
@@ -103,7 +103,7 @@ const linesIn = ({ tool_calls: calls = [] }: HistoryEntry): readonly string[] =>
 
 const mergedRun = (run: Arr.NonEmptyReadonlyArray<SizedEntry>): SizedEntry => {
   const first = Arr.headNonEmpty(run);
-  if (run.length === ONE) {
+  if (run.length === SOLE_COUNT) {
     return first;
   }
   const lines = pipe(

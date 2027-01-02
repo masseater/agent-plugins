@@ -239,8 +239,10 @@ const isCurrent = (
 const generatedIn = Effect.fn(function* generatedIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const read = (file: string): Effect.Effect<string> =>
-    fs.readFileString(path.join(directory, file)).pipe(Effect.orElseSucceed(() => ""));
+  const read = (file: string): Effect.Effect<string, PlatformError.PlatformError> =>
+    fs
+      .readFileString(path.join(directory, file))
+      .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed("")));
   const manifest = yield* read(".claude-plugin/plugin.json");
   const claude = yield* read("hooks/hooks.json");
   const portableHooksFile = yield* read("hooks.json");
@@ -330,7 +332,7 @@ const rejectsADefaultExport = Effect.gen(function* rejectsADefaultExport() {
     Option.none(),
     pluginWith(Str.replace(NAMED_EXPORT, DEFAULT_EXPORT)),
   );
-  yield* Effect.ignore(synced(directory));
+  yield* synced(directory).pipe(Effect.ignore({ log: "Debug" }));
   const problems = yield* pluginProblems(directory);
 
   expect(problems).toStrictEqual([

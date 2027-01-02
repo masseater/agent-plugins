@@ -9,8 +9,11 @@ export const DEFAULT_URL = "http://127.0.0.1:8000";
 
 /** @hime5 plamo-ja.hooks.lib.config.default-history-budget */
 const DEFAULT_HISTORY_BUDGET = 8000;
-/** @hime5 plamo-ja.hooks.lib.config.none */
-const NONE = 0;
+/** @hime5 plamo-ja.hooks.lib.config.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 plamo-ja.hooks.lib.config.empty-size */
+const EMPTY_SIZE = 0;
 /** @hime5 plamo-ja.hooks.lib.config.timeout-minutes */
 const TIMEOUT_MINUTES = 1;
 
@@ -20,7 +23,7 @@ const TRAILING_ONE = -1;
 const trimTrailingSlashes = (value: string): string => {
   let current = value;
   while (Str.endsWith("/")(current)) {
-    current = Str.slice(NONE, TRAILING_ONE)(current);
+    current = Str.slice(START_OFFSET, TRAILING_ONE)(current);
   }
   return current;
 };
@@ -29,12 +32,6 @@ const trimTrailingSlashes = (value: string): string => {
 export interface Settings extends PlamoOptions {
   readonly historyBudget: number;
 }
-
-/** @hime5 plamo-ja.hooks.lib.config.auto-on */
-export const autoOn = Config.String("PLAMO_JA_AUTO").pipe(
-  Config.map((value) => value === "on"),
-  Config.withDefault(false),
-);
 
 /** @hime5 plamo-ja.hooks.lib.config.server-command */
 export const serverCommand = Config.option(Config.NonEmptyString("PLAMO_JA_SERVER_COMMAND"));
@@ -52,7 +49,7 @@ const form = Config.option(Config.Literals(["plain", "polite"], "PLAMO_JA_FORM")
 
 /** @hime5 plamo-ja.hooks.lib.config.history-budget */
 const historyBudget = Config.Finite("PLAMO_JA_HISTORY_BUDGET").pipe(
-  Config.map((budget) => Option.liftPredicate(budget, (value) => value > NONE)),
+  Config.map((budget) => Option.liftPredicate(budget, (value) => value > EMPTY_SIZE)),
   Config.orElse(() => Config.succeed(Option.none<number>())),
   Config.map(Option.getOrElse(() => DEFAULT_HISTORY_BUDGET)),
 );

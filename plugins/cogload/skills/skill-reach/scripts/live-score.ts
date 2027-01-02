@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { countsOf } from "#/counts/index.ts";
@@ -18,8 +19,8 @@ const LAST_SEGMENT = 1;
 const isDocPath = (filePath: string): boolean => {
   const normalized = Str.replaceAll("\\", "/")(filePath);
   if (
-    !Str.endsWith(".md")(normalized) ||
-    normalized === ".md" ||
+    !Str.endsWith(MARKDOWN_EXTENSION)(normalized) ||
+    normalized === MARKDOWN_EXTENSION ||
     Str.endsWith("/.md")(normalized)
   ) {
     return false;

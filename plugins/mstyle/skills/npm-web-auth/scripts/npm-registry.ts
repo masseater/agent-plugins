@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Config,
@@ -103,19 +104,31 @@ export const say = Effect.fn(function* say(kind: string, text: string) {
 
 export const escaped = (name: string): string => Str.replace("/", "%2f")(name);
 
-export const otpOf = (code: Option.Option<string>): Options =>
+export const otpOf = (code: Option.Option<string>): Readonly<{ otp?: string }> =>
   Option.match(code, { onNone: () => ({}), onSome: (otp) => ({ otp }) });
 
-const isFetch = (value: unknown): value is Fetch =>
-  Predicate.isFunction(value) &&
-  Predicate.hasProperty(value, "json") &&
-  Predicate.isFunction(value.json);
+const isFetch = Schema.is(
+  Schema.declare(
+    (value): value is Fetch =>
+      Predicate.isFunction(value) &&
+      Predicate.hasProperty(value, "json") &&
+      Predicate.isFunction(value.json),
+  ),
+);
 
-const isPublisher = (value: unknown): value is { readonly publish: Publish } =>
-  Predicate.hasProperty(value, "publish") && Predicate.isFunction(value.publish);
+const isPublisher = Schema.is(
+  Schema.declare(
+    (value): value is { readonly publish: Publish } =>
+      Predicate.hasProperty(value, "publish") && Predicate.isFunction(value.publish),
+  ),
+);
 
-const isPacote = (value: unknown): value is { readonly tarball: Tarball } =>
-  Predicate.hasProperty(value, "tarball") && Predicate.isFunction(value.tarball);
+const isPacote = Schema.is(
+  Schema.declare(
+    (value): value is { readonly tarball: Tarball } =>
+      Predicate.hasProperty(value, "tarball") && Predicate.isFunction(value.tarball),
+  ),
+);
 
 const loaded = <Value>(
   load: (name: string) => unknown,
@@ -135,7 +148,7 @@ const npmRequire = Effect.fn(function* npmRequire() {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const path = yield* Path.Path;
   const root = yield* spawner.string(ChildProcess.make("npm", ["root", "-g"]));
-  return createRequire(path.join(Str.trim(root), "npm", "package.json"));
+  return createRequire(path.join(Str.trim(root), "npm", PACKAGE_JSON_FILE));
 });
 
 const settings = Effect.fn(function* settings() {

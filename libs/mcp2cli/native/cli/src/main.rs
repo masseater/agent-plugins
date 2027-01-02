@@ -1,20 +1,14 @@
 mod argument;
 mod auth;
-mod content;
 #[cfg(test)]
 mod e2e;
-mod embed;
 mod events;
+mod executable;
 mod fail;
-mod http;
 mod io;
-mod json;
 mod listings;
-mod macho;
-mod model;
-mod net;
 mod params;
-mod proxy;
+mod protocol;
 #[cfg(test)]
 mod random;
 mod refusal;
@@ -23,9 +17,9 @@ mod replay;
 mod requests;
 mod session;
 mod skills;
-mod socket;
 mod synced;
 mod tools;
+mod transport;
 mod wire;
 mod wrap;
 mod wrapped;
@@ -33,7 +27,7 @@ mod wrapped;
 use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 
-use embed::Config;
+use executable::Config;
 use fail::Fail;
 use io::{say, written};
 
@@ -54,7 +48,7 @@ The output is one executable that talks only to <mcp-url>. Run `<cli-name> --hel
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let outcome = embed::own_config().and_then(|config| {
+    let outcome = executable::own_config().and_then(|config| {
         let name = config.as_ref().map_or("mcp2cli", |config| &config.name);
         install_panic_hook(name);
         let mut out = BufWriter::new(std::io::stdout().lock());
@@ -81,7 +75,7 @@ fn run_wrapped(config: &Config, args: &[String], out: &mut dyn Write) -> Result<
             out,
             input: &mut std::io::stdin().lock(),
             env: &env,
-            wire: &mut http::Http::new(&env),
+            wire: &mut transport::Http::new(&env),
         },
     )
 }

@@ -1,67 +1,16 @@
 import { and, asc, eq } from "drizzle-orm";
-import { Array as Arr, Effect, Option, Record, Struct, pipe } from "effect";
+import { Array as Arr, Effect, Option, Struct, pipe } from "effect";
 
-import { ROLE, actorIdOf, enterAsMember, revisionFor } from "#/access/index.server.ts";
+import { actorIdOf, enterAsMember, revisionFor } from "#/access/index.server.ts";
 import type { Actor, Entrance } from "#/access/index.server.ts";
-import { AuthorKind } from "#/contract/index.ts";
-import type { CommentInput, CommentThread, ReplyInput, ResolveInput } from "#/contract/index.ts";
+import { AuthorKind, ROLE } from "#/contract/index.ts";
+import type { CommentInput, ReplyInput, ResolveInput } from "#/contract/index.ts";
 import { missing, newId } from "#/host/index.server.ts";
 import type { Host, HostError } from "#/host/index.server.ts";
 import { recordEvent, screened } from "#/inbox/index.server.ts";
 import type { ScreenedText } from "#/inbox/index.server.ts";
 import { feedbackItems, nowIso, query } from "#/store/index.server.ts";
 import type { Artifact, Database, FeedbackItem } from "#/store/index.server.ts";
-
-type Thread = typeof CommentThread.Type;
-
-export const listComments = ({
-  id,
-}: Pick<Artifact, "id">): Effect.Effect<readonly FeedbackItem[], never, Database> =>
-  query((db) =>
-    db
-      .select()
-      .from(feedbackItems)
-      .where(eq(feedbackItems.artifactId, id))
-      .orderBy(asc(feedbackItems.seq)),
-  );
-
-const threadOf = (items: readonly [FeedbackItem, ...FeedbackItem[]]): Thread => {
-  const { threadId, status, anchor } = Arr.headNonEmpty(items);
-  const comments = pipe(
-    items,
-    Arr.map(
-      Struct.pick([
-        "id",
-        "revision",
-        "author",
-        "authorKind",
-        "body",
-        "injectionFlagged",
-        "sentToAi",
-        "createdAt",
-      ]),
-    ),
-  );
-  const thread = { threadId, resolved: status === "resolved", comments };
-  if (anchor === null) {
-    return thread;
-  }
-  return { ...thread, anchor };
-};
-
-export const listThreads = (
-  artifact: Pick<Artifact, "id">,
-): Effect.Effect<readonly Thread[], never, Database> =>
-  listComments(artifact).pipe(
-    Effect.map((items) =>
-      pipe(
-        items,
-        Arr.groupBy(({ threadId }) => threadId),
-        Record.values,
-        Arr.map(threadOf),
-      ),
-    ),
-  );
 
 const requireThread = (
   { id }: Artifact,
@@ -78,27 +27,24 @@ const requireThread = (
     Effect.mapError(missing),
   );
 
-export const setResolved = (
+export const setResolved = Effect.fn(function* setResolved(
   { slug, threadId, resolved }: typeof ResolveInput.Type,
   actor: Actor,
-): Effect.Effect<void, HostError, Database | Host> =>
-  Effect.gen(function* resolve() {
-    const { artifact } = yield* enterAsMember(slug, actor);
-    yield* requireThread(artifact, threadId);
-    const status = pipe(
-      Option.some("resolved" as const),
-      Option.filter(() => resolved),
-      Option.getOrElse(() => "open" as const),
-    );
-    yield* query((db) =>
-      db
-        .update(feedbackItems)
-        .set({ status })
-        .where(
-          and(eq(feedbackItems.artifactId, artifact.id), eq(feedbackItems.threadId, threadId)),
-        ),
-    );
-  });
+): Effect.fn.Return<void, HostError, Database | Host> {
+  const { artifact } = yield* enterAsMember(slug, actor);
+  yield* requireThread(artifact, threadId);
+  const status = pipe(
+    Option.some("resolved" as const),
+    Option.filter(() => resolved),
+    Option.getOrElse(() => "open" as const),
+  );
+  yield* query((db) =>
+    db
+      .update(feedbackItems)
+      .set({ status })
+      .where(and(eq(feedbackItems.artifactId, artifact.id), eq(feedbackItems.threadId, threadId))),
+  );
+});
 
 export const isTrusted = ({ actor, role }: Entrance): boolean =>
   actor.kind === "token" || role === ROLE.owner;
@@ -159,45 +105,43 @@ const placeOf = (
       requireThread(artifact, known).pipe(Effect.map(Struct.pick(["anchor", "threadId"]))),
   });
 
-export const addComment = (
+export const addComment = Effect.fn(function* addComment(
   { slug, revision, body, sendToAi = false, consumerId, ...place }: typeof CommentInput.Type,
   actor: Actor,
-): Effect.Effect<Pick<FeedbackItem, "id" | "threadId">, HostError, Database | Host> =>
-  Effect.gen(function* comment() {
-    const entrance = yield* enterAsMember(slug, actor);
-    const { artifact } = entrance;
-    const shown = yield* revisionFor(entrance, Option.fromNullishOr(revision));
-    const id = yield* newId;
-    const { threadId, anchor } = yield* placeOf(artifact, place, id);
-    const createdAt = yield* nowIso;
-    const verdict = yield* screened(body, { trusted: isTrusted(entrance) });
-    const item = {
-      id,
-      threadId,
-      anchor,
-      artifactId: artifact.id,
-      revision: shown.number,
-      authorKind: authorKindOf(actor),
-      author: consumerId ?? actorIdOf(actor),
-      body,
-      injectionFlagged: verdict.injectionFlagged,
-      sentToAi: sendToAi,
-      status: "open" as const,
-      createdAt,
-    };
-    yield* saveComment({ artifact, item, verdict });
-    return { id, threadId };
-  });
+): Effect.fn.Return<Pick<FeedbackItem, "id" | "threadId">, HostError, Database | Host> {
+  const entrance = yield* enterAsMember(slug, actor);
+  const { artifact } = entrance;
+  const shown = yield* revisionFor(entrance, Option.fromNullishOr(revision));
+  const id = yield* newId;
+  const { threadId, anchor } = yield* placeOf(artifact, place, id);
+  const createdAt = yield* nowIso;
+  const verdict = yield* screened(body, { trusted: isTrusted(entrance) });
+  const item = {
+    id,
+    threadId,
+    anchor,
+    artifactId: artifact.id,
+    revision: shown.number,
+    authorKind: authorKindOf(actor),
+    author: consumerId ?? actorIdOf(actor),
+    body,
+    injectionFlagged: verdict.injectionFlagged,
+    sentToAi: sendToAi,
+    status: "open" as const,
+    createdAt,
+  };
+  yield* saveComment({ artifact, item, verdict });
+  return { id, threadId };
+});
 
-export const reply = (
+export const reply = Effect.fn(function* reply(
   { slug, threadId, body, resolved, ...consumer }: typeof ReplyInput.Type,
   actor: Actor,
-): Effect.Effect<void, HostError, Database | Host> =>
-  Effect.gen(function* answerThread() {
-    if (typeof body === "string") {
-      yield* addComment({ slug, threadId, body, ...consumer }, actor);
-    }
-    if (typeof resolved === "boolean") {
-      yield* setResolved({ slug, threadId, resolved }, actor);
-    }
-  });
+): Effect.fn.Return<void, HostError, Database | Host> {
+  if (typeof body === "string") {
+    yield* addComment({ slug, threadId, body, ...consumer }, actor);
+  }
+  if (typeof resolved === "boolean") {
+    yield* setResolved({ slug, threadId, resolved }, actor);
+  }
+});

@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, inArray, isNull, or } from "drizzle-orm";
 import { Array as Arr, Effect, Option, Struct, pipe } from "effect";
 
+import { ROLE_KIND, State } from "#/contract/index.ts";
 import type { ReadRequestsInput, ReadRequestsOutput } from "#/contract/index.ts";
 import { attempts, entries, isOpen, query, requests } from "#/store/index.server.ts";
 import type { Database } from "#/store/index.server.ts";
@@ -17,7 +18,7 @@ const WAITING_SHOWN = 10;
 const waitingFor = ({ name, roles }: Caller): Effect.Effect<readonly number[], never, Database> => {
   const isForCaller = and(
     inArray(requests.role, roles),
-    eq(requests.state, "queued"),
+    eq(requests.state, State.enums.queued),
     isOpen,
     or(isNull(requests.member), eq(requests.member, name)),
   );
@@ -60,7 +61,7 @@ export const readRequests = Effect.fn(function* readRequests({
   id,
   after,
 }: typeof ReadRequestsInput.Type) {
-  const caller = yield* callerOf(as, "worker");
+  const caller = yield* callerOf(as, ROLE_KIND.worker);
   return yield* Option.match(Option.fromUndefinedOr(id), {
     onNone: () => readMail(caller, after),
     onSome: (one) => readOne(caller, one, after),

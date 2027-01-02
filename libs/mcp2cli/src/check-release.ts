@@ -69,18 +69,17 @@ const problemsOf = ([help, auth, tools]: readonly [Ran, Ran, Ran]): readonly str
     Arr.map(([, problem]) => problem),
   );
 
-const signingProblems = (
+const signingProblems = Effect.fn(function* signingProblems(
   wrapped: string,
-): Effect.Effect<readonly string[], never, ChildProcessSpawner.ChildProcessSpawner> =>
-  Effect.gen(function* verified() {
-    if (process.platform !== "darwin") {
-      return [];
-    }
-    return yield* run(CODESIGN, ["--verify", "--strict", wrapped]).pipe(
-      Effect.as<readonly string[]>([]),
-      Effect.catchTag("CommandFailed", ({ message }) => Effect.succeed([message])),
-    );
-  });
+): Effect.fn.Return<readonly string[], never, ChildProcessSpawner.ChildProcessSpawner> {
+  if (process.platform !== "darwin") {
+    return [];
+  }
+  return yield* run(CODESIGN, ["--verify", "--strict", wrapped]).pipe(
+    Effect.as<readonly string[]>([]),
+    Effect.catchTag("CommandFailed", ({ message }) => Effect.succeed([message])),
+  );
+});
 
 /** @hime5 mcp2cli.check-release.host-target */
 const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).pipe(

@@ -6,7 +6,7 @@ import { defineLanguage } from "#/language/index.ts";
 import { checkDraft } from "./draft.ts";
 
 /** @hime5 schema-dsl.draft.test-item-node */
-const Item = Schema.Struct({
+const ShoppingEntry = Schema.Struct({
   id: Schema.String,
   detail: Schema.optionalKey(Schema.String),
   place: Schema.optionalKey(Schema.Struct({ left: Schema.Finite })),
@@ -14,18 +14,18 @@ const Item = Schema.Struct({
 /** @hime5 schema-dsl.draft.test-rule-node */
 const Rule = Schema.TaggedStruct("rule", {});
 /** @hime5 schema-dsl.draft.test-list-node */
-const List = Schema.Struct({
-  items: Schema.Array(Item),
+const ShoppingList = Schema.Struct({
+  items: Schema.Array(ShoppingEntry),
   rules: Rule.pipe(Schema.Array, Schema.optionalKey),
 });
 
 /** @hime5 schema-dsl.draft.test-list-language */
-const list = defineLanguage<typeof List.Type>({
+const shopping = defineLanguage<typeof ShoppingList.Type>({
   name: "list",
   from: "list",
-  nodes: { list: List, item: Item, rule: Rule },
+  nodes: { list: ShoppingList, item: ShoppingEntry, rule: Rule },
   roots: ["list"],
-  schema: List,
+  schema: ShoppingList,
   rules: [],
   outputs: {},
 });
@@ -34,7 +34,7 @@ const draftOf = (items: string): string =>
   `import { list, item } from "list";\nexport default list({ items: [\n${items}\n] });\n`;
 
 const messagesOf = Effect.fn(function* messagesOf(source: string) {
-  const { diagnostics } = yield* checkDraft(list, source, "a.ts");
+  const { diagnostics } = yield* checkDraft(shopping, source, "a.ts");
   return pipe(
     diagnostics,
     Arr.map(({ line, column, message }) => `${String(line)}:${String(column)} ${message}`),
@@ -44,7 +44,7 @@ const messagesOf = Effect.fn(function* messagesOf(source: string) {
 describe(checkDraft, () => {
   it.effect("reads the values of a draft without running it", () =>
     Effect.gen(function* readsTheValuesOfADraftWithoutRunningIt() {
-      const { value } = yield* checkDraft(list, draftOf('item({ id: "a" })'), "a.ts");
+      const { value } = yield* checkDraft(shopping, draftOf('item({ id: "a" })'), "a.ts");
 
       expect(Option.getOrNull(value)).toStrictEqual({ items: [{ id: "a" }] });
     }),
@@ -52,7 +52,7 @@ describe(checkDraft, () => {
 
   it.effect("reads a template literal without placeholders as a string", () =>
     Effect.gen(function* readsATemplateLiteralWithoutPlaceholdersAsAString() {
-      const { value } = yield* checkDraft(list, draftOf("item({ id: `a\\nb` })"), "a.ts");
+      const { value } = yield* checkDraft(shopping, draftOf("item({ id: `a\\nb` })"), "a.ts");
 
       expect(Option.getOrNull(value)).toStrictEqual({ items: [{ id: "a\nb" }] });
     }),
@@ -61,7 +61,7 @@ describe(checkDraft, () => {
   it.effect("reads a negative number", () =>
     Effect.gen(function* readsANegativeNumber() {
       const { value } = yield* checkDraft(
-        list,
+        shopping,
         draftOf('item({ id: "a", place: { left: -1.5 } })'),
         "a.ts",
       );
@@ -118,7 +118,7 @@ describe("positions", () => {
 
   it.effect("places a path, or its nearest written parent, for rules over several drafts", () =>
     Effect.gen(function* placesAPath() {
-      const { positionOf } = yield* checkDraft(list, draftOf(""), "a.ts");
+      const { positionOf } = yield* checkDraft(shopping, draftOf(""), "a.ts");
 
       expect(positionOf(["items"])).toStrictEqual({ line: 2, column: 23 });
       expect(positionOf(["title"])).toStrictEqual({ line: 2, column: 21 });

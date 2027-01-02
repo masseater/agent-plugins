@@ -6,8 +6,8 @@ import type { ParsedScript, SyntaxNode } from "unbash";
 /** @hime5 agent-md-rules.shell-words.start */
 const START = 0;
 
-/** @hime5 agent-md-rules.shell-words.next */
-const NEXT = 1;
+/** @hime5 agent-md-rules.shell-words.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 
 /** @hime5 agent-md-rules.shell-words.stray-errors */
 const STRAY_ERRORS: readonly string[] = ["unterminated", "unexpected token"];
@@ -123,7 +123,7 @@ const wordsIn = (source: string): readonly ShellWord[] =>
             Arr.filter((word) => word.at < end),
             Arr.map(movedBy(at)),
           );
-          return [words, at + end + NEXT] as const;
+          return [words, at + end + ADJACENT_OFFSET] as const;
         }),
       ),
     ),

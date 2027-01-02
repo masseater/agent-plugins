@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION, NODE_MODULES_DIRECTORY, SKILL_FILE } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -25,21 +26,20 @@ export interface Skill {
 /** @hime5 cogload.related-skills.lib.docs.skip */
 export const SKIP: ReadonlySet<string> = new Set([
   ".git",
-  "node_modules",
+  NODE_MODULES_DIRECTORY,
   "dist",
   "build",
   ".cache",
 ]);
-/** @hime5 cogload.related-skills.lib.docs.skill-file */
-export const SKILL_FILE = "SKILL.md";
 
 export const keywordsOf = (fields: Readonly<Record<string, string>>): string =>
   Option.getOrElse(Rec.get(fields, "metadata.keywords"), () => "");
 
+/** @hime5 cogload.related-skills.lib.docs.doc-directory */
+type DocDirectory = "usecases" | "references";
+
 /** @hime5 cogload.related-skills.lib.docs.doc-directories */
-const DOC_DIRECTORIES = ["usecases", "references"] as const;
-/** @hime5 cogload.related-skills.lib.docs.markdown */
-const MARKDOWN = ".md";
+const DOC_DIRECTORIES: readonly DocDirectory[] = ["usecases", "references"];
 
 export const ownerDirectory = (owner: Skill): string =>
   Str.takeLeft(owner.file, owner.file.length - SKILL_FILE.length);
@@ -71,7 +71,7 @@ const docIn = (doc: DocFile, content: string): Option.Option<Skill> => {
 const isDoc =
   (sep: string) =>
   (entry: string): boolean =>
-    Str.endsWith(MARKDOWN)(entry) &&
+    Str.endsWith(MARKDOWN_EXTENSION)(entry) &&
     !Str.endsWith(SKILL_FILE)(entry) &&
     !pipe(
       Str.split(sep)(entry),
@@ -82,6 +82,7 @@ const docAt = Effect.fn(function* docAt(doc: DocFile) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readFileString(doc.file).pipe(
     Effect.map((content) => docIn(doc, content)),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed(() => Option.none<Skill>()),
   );
 });
@@ -89,15 +90,19 @@ const docAt = Effect.fn(function* docAt(doc: DocFile) {
 const docsUnder = Effect.fn(function* docsUnder(owner: Skill, base: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const entries = yield* fs
-    .readDirectory(base, { recursive: true })
-    .pipe(Effect.orElseSucceed((): string[] => []));
+  const entries = yield* fs.readDirectory(base, { recursive: true }).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): string[] => []),
+  );
   const files = pipe(
     entries,
     Arr.filter(isDoc(path.sep)),
     Arr.map((entry): DocFile => ({
       owner,
-      name: path.join(path.basename(base), Str.takeLeft(entry, entry.length - MARKDOWN.length)),
+      name: path.join(
+        path.basename(base),
+        Str.takeLeft(entry, entry.length - MARKDOWN_EXTENSION.length),
+      ),
       file: path.join(base, entry),
     })),
   );

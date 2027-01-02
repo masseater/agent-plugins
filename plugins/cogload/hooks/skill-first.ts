@@ -1,9 +1,10 @@
-import { isPagePublish } from "./artifact-publish.js";
-import { commandNames, pluginName, readAtom, updateAtom } from "./engine.js";
-import type { CogloadState, Engine } from "./engine.js";
-import { fieldsOf } from "./tool-input.js";
+import { isPagePublish } from "./artifact-publish.ts";
+import { commandNames, pluginName, readAtom, updateAtom } from "./engine.ts";
+import type { CogloadState, Engine } from "./engine.ts";
+import { fieldsOf } from "./tool-input.ts";
+import { SCRIPT_EXTENSION } from "./vendor/_r_masseater/glossary.js";
 import { hasExtension, toPosix } from "./vendor/_r_masseater/quinvaro.js";
-import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
+import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 import { parseFragment } from "./vendor/parse5.js";
 
 /** @hime5 cogload.hooks.skill-first.figure-keywords */
@@ -36,8 +37,8 @@ const WORD_SEGMENTER = new Intl.Segmenter("ja", { granularity: "word" });
 
 /** @hime5 cogload.hooks.skill-first.ui-extensions */
 const UI_EXTENSIONS: ReadonlySet<string> = new Set([
-  ".tsx",
-  ".jsx",
+  SCRIPT_EXTENSION.tsx,
+  SCRIPT_EXTENSION.jsx,
   ".vue",
   ".svelte",
   ".html",
@@ -49,8 +50,8 @@ const SVG_EXTENSIONS: ReadonlySet<string> = new Set([".svg"]);
 const FIGURE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".html",
   ".svg",
-  ".tsx",
-  ".jsx",
+  SCRIPT_EXTENSION.tsx,
+  SCRIPT_EXTENSION.jsx,
   ".vue",
   ".svelte",
 ]);
@@ -70,11 +71,6 @@ const isFigureFile = matchesExtension(FIGURE_EXTENSIONS);
 const isSlidesBuildCommand = (command: string): boolean => Str.includes(SLIDES_BUILD)(command);
 const isLpCheckCommand = (command: string): boolean => Str.includes(LP_CHECK)(command);
 
-const isTaggedNode = (
-  child: unknown,
-): child is { readonly tagName: unknown; readonly childNodes?: unknown } =>
-  typeof child === "object" && child !== null && "tagName" in child;
-
 const isLabelTag = (tag: string): boolean => tag === "text" || tag === "marker";
 
 const nodeHasSvgLabel = (
@@ -82,14 +78,18 @@ const nodeHasSvgLabel = (
   insideSvg: boolean,
   recurse: (nodes: readonly unknown[], inSvg: boolean) => boolean,
 ): boolean => {
-  if (!isTaggedNode(child)) {
+  if (!Predicate.hasProperty(child, "tagName")) {
     return false;
   }
   const tag = Str.toLowerCase(String(child.tagName));
   if (insideSvg && isLabelTag(tag)) {
     return true;
   }
-  return Arr.isArray(child.childNodes) && recurse(child.childNodes, insideSvg || tag === "svg");
+  return (
+    Predicate.hasProperty(child, "childNodes") &&
+    Arr.isArray(child.childNodes) &&
+    recurse(child.childNodes, insideSvg || tag === "svg")
+  );
 };
 
 const hasSvgLabel = (nodes: readonly unknown[], insideSvg: boolean): boolean =>

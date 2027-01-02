@@ -5,12 +5,12 @@ import type { Publishing } from "#/artifact/index.server.ts";
 import { placeOnApp, placeOnContentDomain, serveRaw } from "#/delivery/index.server.ts";
 import { missing, settings } from "#/host/index.server.ts";
 import type { Host, HostError } from "#/host/index.server.ts";
-import { serveMcp } from "#/mcp/index.server.ts";
 import type { Database } from "#/store/index.server.ts";
-import { gitOperationAt, receiveBlob, relayGit, uploadPassAt } from "#/transfer/index.server.ts";
 
 import { serveApi } from "./api.server.ts";
 import { listeningAt } from "./listen.server.ts";
+import { serveMcp } from "./mcp/index.server.ts";
+import { gitOperationAt, receiveBlob, relayGit, uploadPassAt } from "./transfer/index.server.ts";
 
 /** @hime5 artifact-host.http.serve.found */
 const FOUND = 302;

@@ -100,7 +100,9 @@ const runInstaller = Effect.fn(function* runInstaller(
 
 const callsOf = Effect.fn(function* callsOf(places: Places) {
   const fs = yield* FileSystem.FileSystem;
-  const text = yield* fs.readFileString(places.calls).pipe(Effect.orElseSucceed(() => ""));
+  const text = yield* fs
+    .readFileString(places.calls)
+    .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed("")));
   return pipe(text, Str.trimEnd, Str.split("\n"), Arr.filter(Str.isNonEmpty));
 });
 

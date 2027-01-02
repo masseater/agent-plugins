@@ -1,5 +1,5 @@
-import { resultsOf } from "./compaction-types.js";
-import type { Message } from "./compaction-types.js";
+import { resultsOf } from "./message.js";
+import type { Message } from "./message.js";
 import { Array as Arr, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-goal.messages */

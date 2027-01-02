@@ -52,27 +52,26 @@ const placesOf = (
   ];
 };
 
-export const orphanedFiles = <Failure, Requirements>(
+export const orphanedFiles = Effect.fn(function* orphanedFiles<Failure, Requirements>(
   files: readonly PluginFile[],
   current: (path: string) => Effect.Effect<Option.Option<string>, Failure, Requirements>,
-): Effect.Effect<readonly string[], Failure, Requirements> =>
-  Effect.gen(function* findOrphaned() {
-    const manifest = yield* current(MANIFEST_FILE);
-    const written = new Set(
-      pipe(
-        files,
-        Arr.map(({ path }) => path),
-      ),
-    );
-    const unwritten = pipe(
-      placesOf(files, manifest),
-      Arr.filter(({ path }) => !written.has(path)),
-    );
-    const found = yield* Effect.forEach(
-      unwritten,
-      ({ path, isGenerated }) =>
-        current(path).pipe(Effect.map(Option.filter(isGenerated)), Effect.map(Option.as(path))),
-      { concurrency: 1 },
-    );
-    return Arr.getSomes(found);
-  });
+): Effect.fn.Return<readonly string[], Failure, Requirements> {
+  const manifest = yield* current(MANIFEST_FILE);
+  const written = new Set(
+    pipe(
+      files,
+      Arr.map(({ path }) => path),
+    ),
+  );
+  const unwritten = pipe(
+    placesOf(files, manifest),
+    Arr.filter(({ path }) => !written.has(path)),
+  );
+  const found = yield* Effect.forEach(
+    unwritten,
+    ({ path, isGenerated }) =>
+      current(path).pipe(Effect.map(Option.filter(isGenerated)), Effect.map(Option.as(path))),
+    { concurrency: 1 },
+  );
+  return Arr.getSomes(found);
+});

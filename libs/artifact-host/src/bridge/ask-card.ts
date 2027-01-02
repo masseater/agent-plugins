@@ -2,9 +2,8 @@ import { Array as Arr, Equal, MutableRef, Option, Schema, pipe } from "effect";
 
 import { AskCardSpec } from "#/contract/index.ts";
 
-import { make, shade } from "./shade.ts";
-import { tell } from "./wire.ts";
-import type { Orders } from "./wire.ts";
+import { makingIn, shade } from "./shade.ts";
+import type { Orders, Surface } from "./wire.ts";
 
 type Spec = typeof AskCardSpec.Type;
 
@@ -30,14 +29,14 @@ output { display: block; margin-block-start: .6em; font-size: .875em; }
 output:empty { display: none; }
 `;
 
-/** @hime5 artifact-host.bridge.ask-card.choose */
-type Choose = (value: string) => void;
+/** @hime5 artifact-host.bridge.ask-card.choosing */
+type Choosing = Readonly<{ page: Document; chosen: string; choose: (value: string) => void }>;
 
 const optionButton = (
+  { page, chosen, choose }: Choosing,
   { value, label, description }: Spec["options"][number],
-  chosen: string,
-  choose: Choose,
 ): HTMLButtonElement => {
+  const make = makingIn(page);
   const notes = pipe(
     Option.fromUndefinedOr(description),
     Option.map((text) => make("small", {}, text)),
@@ -51,20 +50,20 @@ const optionButton = (
   return button;
 };
 
-const optionsOf = ({ options }: Spec, chosen: string, choose: Choose): HTMLElement => {
+const optionsOf = (choosing: Choosing, { options }: Spec): HTMLElement => {
   const buttons = pipe(
     options,
-    Arr.map((option) => optionButton(option, chosen, choose)),
+    Arr.map((option) => optionButton(choosing, option)),
   );
-  return make("div", { class: "options" }, ...buttons);
+  return makingIn(choosing.page)("div", { class: "options" }, ...buttons);
 };
 
 const freeTextForm = (
+  { page, chosen, choose }: Choosing,
   { freeText, send }: Orders["words"],
-  written: string,
-  choose: Choose,
 ): HTMLFormElement => {
-  const input = make("input", { "aria-label": freeText, placeholder: freeText, value: written });
+  const make = makingIn(page);
+  const input = make("input", { "aria-label": freeText, placeholder: freeText, value: chosen });
   const form = make("form", {}, input, make("button", { type: "submit" }, send));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -96,19 +95,30 @@ const answerTo = ({ questionKey }: Spec, { answers }: Orders): Answer =>
     Option.getOrElse(() => UNANSWERED),
   );
 
-const cardOf = (spec: Spec, orders: Orders): HTMLElement => {
+const choosingFor =
+  (tell: Surface["tell"], question: Pick<Spec, "prompt" | "questionKey">) =>
+  (value: string): void => {
+    tell({ _tag: "Answered", ...question, chosenValue: value });
+  };
+
+const cardOf = ({ page, tell }: Surface, spec: Spec, orders: Orders): HTMLElement => {
   const { chosenValue, caption } = answerTo(spec, orders);
   const { questionKey, prompt, allowFreeText = false } = spec;
-  const choose = (value: string): void => {
-    tell({ _tag: "Answered", questionKey, prompt, chosenValue: value });
-  };
-  const freeText = pipe(
-    [freeTextForm(orders.words, writtenAnswer(spec, chosenValue), choose)],
+  const choose = choosingFor(tell, { questionKey, prompt });
+  const make = makingIn(page);
+  const written = { page, chosen: writtenAnswer(spec, chosenValue), choose };
+  const forms = pipe(
+    [freeTextForm(written, orders.words)],
     Arr.filter(() => allowFreeText),
   );
-  const legend = make("legend", {}, prompt);
-  const options = optionsOf(spec, chosenValue, choose);
-  const card = make("fieldset", {}, legend, options, ...freeText, make("output", {}, caption));
+  const card = make(
+    "fieldset",
+    {},
+    make("legend", {}, prompt),
+    optionsOf({ page, chosen: chosenValue, choose }, spec),
+    ...forms,
+    make("output", {}, caption),
+  );
   card.disabled = !orders.canAnswer;
   return card;
 };
@@ -125,13 +135,13 @@ export type AskCards = Readonly<{
   collect: () => void;
 }>;
 
-export const askCards = (first: Orders): AskCards => {
+export const askCards = (surface: Surface, first: Orders): AskCards => {
   const latest = MutableRef.make(first);
   const cards = MutableRef.make<readonly ((orders: Orders) => void)[]>([]);
   const render = (spec: Spec, element: Element): void => {
     const root = shade(element, CSS_TEXT);
     const draw = (orders: Orders): void => {
-      root.replaceChildren(cardOf(spec, orders));
+      root.replaceChildren(cardOf(surface, spec, orders));
     };
     draw(latest.current);
     MutableRef.update(cards, Arr.append(draw));
@@ -146,10 +156,10 @@ export const askCards = (first: Orders): AskCards => {
     }
   };
   const collect = (): void => {
-    for (const script of document.querySelectorAll(`script[type="${CARD_TYPE}"]`)) {
+    for (const script of surface.page.querySelectorAll(`script[type="${CARD_TYPE}"]`)) {
       const spec = specIn(script.textContent);
       if (Option.isSome(spec)) {
-        const place = make("div");
+        const place = makingIn(surface.page)("div");
         script.replaceWith(place);
         render(spec.value, place);
       }

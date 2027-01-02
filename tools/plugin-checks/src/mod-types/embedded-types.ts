@@ -13,8 +13,8 @@ const HEAD = "// Claude Code function hooks:";
 const PROBE = 65_536;
 /** @hime5 plugin-checks.mod-types-embedded-types.not-found */
 const NOT_FOUND = -1;
-/** @hime5 plugin-checks.mod-types-embedded-types.next */
-const NEXT = 1;
+/** @hime5 plugin-checks.mod-types-embedded-types.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 /** @hime5 plugin-checks.mod-types-embedded-types.start */
 const START = 0;
 
@@ -42,7 +42,7 @@ const frameStarts = (binary: Buffer): readonly number[] =>
   Arr.unfold(binary.indexOf(FRAME), (at) =>
     pipe(
       Option.liftPredicate(at, (offset) => offset !== NOT_FOUND),
-      Option.map((offset) => [offset, binary.indexOf(FRAME, offset + NEXT)] as const),
+      Option.map((offset) => [offset, binary.indexOf(FRAME, offset + ADJACENT_OFFSET)] as const),
     ),
   );
 

@@ -3,39 +3,35 @@ import { expect, layer, vi } from "@effect/vitest";
 import { toJson } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
-import {
-  continueThread,
-  joinProject,
-  markArchived,
-  nowIso,
-  openBranch,
-  openRepository,
-  saveBranch,
-} from "./lib/index.ts";
-import { called, chatWakeOf, heard, remembered, wakeOf } from "./test-lines.ts";
+import { continueThread, joinProject, markArchived, nowIso, openRepository } from "./lib/index.ts";
 import {
   ask,
+  called,
+  chatWakeOf,
+  heard,
   homeOf,
   inside,
   makeWorld,
   read,
   register,
+  remembered,
   removeFile,
   stop,
   storeAt,
+  wakeOf,
   withSettings,
   write,
-} from "./test-world.ts";
-import type { Place } from "./test-world.ts";
+} from "./test/index.ts";
+import type { Place } from "./test/index.ts";
 
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.first */
-const FIRST = "chan_first";
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.second */
-const SECOND = "chan_second";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.own-project */
+const OWN_PROJECT = "chan_first";
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.other-project */
+const OTHER_PROJECT = "chan_second";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.other */
 const OTHER = "chan_other";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.branch */
-const BRANCH = `project/${FIRST}`;
+const BRANCH = `project/${OWN_PROJECT}`;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.timeout */
 const TIMEOUT = 60_000;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.own */
@@ -67,7 +63,7 @@ const settings = (at: string, instructions: string): readonly unknown[] =>
   });
 
 const joins = (place: Place): ReturnType<typeof joinProject> =>
-  joinProject(homeOf(FIRST, place)).pipe(inside(place));
+  joinProject(homeOf(OWN_PROJECT, place)).pipe(inside(place));
 
 const coordinatorOf = (place: Place): Place => withSettings(place, COORDINATOR);
 
@@ -115,8 +111,8 @@ const archivedIn = (text: Option.Option<string>): Readonly<Record<string, boolea
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.joined-projects */
 const joinedProjects = Effect.gen(function* joinedProjects() {
   const world = yield* makeWorld();
-  const first = world.placeOf(FIRST);
-  const second = world.placeOf(SECOND);
+  const first = world.placeOf(OWN_PROJECT);
+  const second = world.placeOf(OTHER_PROJECT);
   yield* register(first);
   yield* storeAt(second);
   yield* write(first, "score.md", "一番");
@@ -124,16 +120,6 @@ const joinedProjects = Effect.gen(function* joinedProjects() {
   const report = yield* joins(second);
   return { ...world, first, second, report };
 });
-
-const lose = Effect.fn(
-  function* lose(place: Place) {
-    const directory = yield* openRepository("owner/store");
-    const draft = yield* openBranch(directory, FIRST);
-    yield* draft.set("state.json", toJson({ name: "曲作り", projects: [place.project] }));
-    yield* saveBranch(draft, { project: FIRST, files: draft.changed(), message: "失う" });
-  },
-  (effect, place) => inside(place)(effect),
-);
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.clashed-file */
 const clashedFile = Effect.gen(function* clashedFile() {
@@ -148,8 +134,8 @@ const clashedFile = Effect.gen(function* clashedFile() {
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.sync-test.recorded-projects */
 const recordedProjects = Effect.gen(function* recordedProjects() {
   const world = yield* makeWorld();
-  const first = world.placeOf(FIRST);
-  const second = world.placeOf(SECOND);
+  const first = world.placeOf(OWN_PROJECT);
+  const second = world.placeOf(OTHER_PROJECT);
   yield* register(first);
   yield* worked(first, "cmsg_a", (at) => remembered(at, "一番"));
   yield* register(second);
@@ -162,8 +148,8 @@ const recordedProjects = Effect.gen(function* recordedProjects() {
 const accounts = Effect.gen(function* accounts() {
   const { placeOf, stored } = yield* makeWorld();
   const mine = { CLAUDE_CODE_ACCOUNT_UUID: "a" };
-  const first = withSettings(placeOf(FIRST), mine);
-  const second = withSettings(placeOf(SECOND), mine);
+  const first = withSettings(placeOf(OWN_PROJECT), mine);
+  const second = withSettings(placeOf(OTHER_PROJECT), mine);
   const other = withSettings(placeOf(OTHER), { CLAUDE_CODE_ACCOUNT_UUID: "b" });
   yield* Effect.forEach([first, second, other], register, { concurrency: 1, discard: true });
   yield* worked(first, "cmsg_a");
@@ -255,16 +241,16 @@ layer(nodeServices, { excludeTestServices: true })(
       "gets it back, and never overwrites what it does not have",
       () =>
         Effect.gen(function* recovers() {
-          const { first, second, stored } = yield* joinedProjects;
-          yield* lose(second);
+          const { first, second, stored, put } = yield* joinedProjects;
+          yield* put("state.json", toJson({ name: "曲作り", projects: [second.project] }), BRANCH);
           yield* worked(second, "cmsg_b");
           const state = yield* stored(BRANCH, "state.json");
           const list = yield* stored("main", "projects.json");
           yield* asked(first);
           const others = yield* read(first, `${OWN}/others/README.md`);
 
-          expect(Option.getOrThrow(state)).toContain(FIRST);
-          expect(archivedIn(list)).toStrictEqual({ [FIRST]: false, [SECOND]: false });
+          expect(Option.getOrThrow(state)).toContain(OWN_PROJECT);
+          expect(archivedIn(list)).toStrictEqual({ [OWN_PROJECT]: false, [OTHER_PROJECT]: false });
           expect(Option.getOrThrow(others)).toContain("cmsg_b");
         }),
       TIMEOUT,
@@ -385,7 +371,7 @@ layer(nodeServices, { excludeTestServices: true })("a project with a record of i
         const log = yield* stored(BRANCH, "threads/cmsg_b/log.md");
         const own = yield* stored(BRANCH, "files/own.md");
 
-        expect(archivedIn(list)).toStrictEqual({ [FIRST]: false });
+        expect(archivedIn(list)).toStrictEqual({ [OWN_PROJECT]: false });
         expect(Option.isSome(log)).toBe(true);
         expect(own).toStrictEqual(Option.some("自分の"));
       }),
@@ -400,7 +386,7 @@ layer(nodeServices, { excludeTestServices: true })("a thread that the other took
       Effect.gen(function* takes() {
         const { first, second } = yield* joinedProjects;
         const taking = { thread: "cmsg_a", by: "cmsg_b" };
-        yield* continueThread(homeOf(FIRST, second), taking).pipe(inside(second));
+        yield* continueThread(homeOf(OWN_PROJECT, second), taking).pipe(inside(second));
         yield* worked(second, "cmsg_b");
         const told = yield* asked(first, "cmsg_a");
 
@@ -425,13 +411,17 @@ layer(nodeServices, { excludeTestServices: true })("the list of the projects", (
     () =>
       Effect.gen(function* shows() {
         const { stored, first, second } = yield* accounts;
-        yield* worked(second, "cmsg_b", (at) => listed(at, [SECOND]));
+        yield* worked(second, "cmsg_b", (at) => listed(at, [OTHER_PROJECT]));
         const list = yield* stored("main", "projects.json");
         yield* worked(first, "cmsg_a");
         const again = yield* stored("main", "projects.json");
 
-        expect(archivedIn(list)).toStrictEqual({ [FIRST]: true, [SECOND]: false, [OTHER]: false });
-        expect(archivedIn(again)).toHaveProperty(FIRST, false);
+        expect(archivedIn(list)).toStrictEqual({
+          [OWN_PROJECT]: true,
+          [OTHER_PROJECT]: false,
+          [OTHER]: false,
+        });
+        expect(archivedIn(again)).toHaveProperty(OWN_PROJECT, false);
       }),
     TIMEOUT,
   );
@@ -442,7 +432,7 @@ layer(nodeServices, { excludeTestServices: true })("the list of the projects", (
       Effect.gen(function* keeps() {
         const { stored, first } = yield* accounts;
         yield* openRepository("owner/store").pipe(
-          Effect.flatMap((directory) => markArchived(directory, "owner/store", FIRST)),
+          Effect.flatMap((directory) => markArchived(directory, "owner/store", OWN_PROJECT)),
           inside(first),
         );
         const page = yield* stored("main", "README.md");

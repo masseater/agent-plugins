@@ -115,3 +115,33 @@ it.effect("fails when the description is missing", () =>
     expect(failure.skill).toBe("bad");
   }),
 );
+
+it.effect.each([
+  ["library_version", "library_version: 1.5"],
+  ["type", "type: [core]"],
+  ["requires", "requires: server-setup"],
+  ["sources", "sources: [1]"],
+])("fails when %s is written in a form that cannot be read", ([key, line]) =>
+  Effect.gen(function* unreadable() {
+    const failure = yield* readSkill({
+      name: "odd",
+      text: `---\nname: odd\ndescription: Odd fields.\n${line}\n---\n\n# Odd`,
+      references: [],
+    }).pipe(Effect.flip);
+
+    expect(failure.skill).toBe("odd");
+    expect(failure.reason).toContain(key);
+  }),
+);
+
+it.effect("reads a field without a value as missing", () =>
+  Effect.gen(function* empty() {
+    const skill = yield* readSkill({
+      name: "odd",
+      text: "---\nname: odd\ndescription: Empty fields.\ntype:\nrequires:\n---\n\n# Odd",
+      references: [],
+    });
+
+    expect(skill).toMatchObject({ type: Option.none(), requires: [] });
+  }),
+);

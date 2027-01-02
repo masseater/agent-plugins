@@ -20,8 +20,8 @@ const REGISTER =
   'import { Option } from "./vendor/effect.js";\nexport const register = () => Option.none();\n';
 /** @hime5 plugin-checks.mod-vendor-mod-vendor-test.vendor */
 const VENDOR = "plugins/mod/hooks/vendor";
-/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.one */
-const ONE = 1;
+/** @hime5 plugin-checks.mod-vendor-mod-vendor-test.sole-count */
+const SOLE_COUNT = 1;
 
 const withEffect = Effect.fn(function* withEffect(register: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -79,7 +79,7 @@ const bundlesOnce = Effect.gen(function* bundlesOnce() {
   const root = yield* withEffect(REGISTER);
   const first = yield* checkModVendor(root);
 
-  expect(first).toHaveLength(ONE);
+  expect(first).toHaveLength(SOLE_COUNT);
   expect(firstMessage(first)).toContain("rewrote the vendor directory");
 
   const vendored = yield* vendoredEffect(root);
@@ -108,7 +108,7 @@ const removesStale = Effect.gen(function* removesStale() {
   );
   const problems = yield* checkModVendor(root);
 
-  expect(problems).toHaveLength(ONE);
+  expect(problems).toHaveLength(SOLE_COUNT);
 
   const left = yield* vendoredFiles(root);
 

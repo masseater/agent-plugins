@@ -14,8 +14,8 @@ import type { Refused } from "./refused.ts";
 /** @hime5 holon.requests.change.retries */
 const RETRIES = 5;
 
-/** @hime5 holon.requests.change.one */
-const ONE = 1;
+/** @hime5 holon.requests.change.step */
+const STEP = 1;
 
 /** @hime5 holon.requests.change.no-entry */
 const NO_ENTRY = 0;
@@ -68,13 +68,13 @@ const isRepeated = ({ request, latest }: Current, { state, entry, attempt }: Cha
 
 const nextNumber = ({ latest }: Current): number => {
   const last = Option.match(latest, { onNone: () => NO_ENTRY, onSome: Struct.get("number") });
-  return last + ONE;
+  return last + STEP;
 };
 
 const takeStatement = ({ db, request, at }: Moment, { member, url }: Taker): Statement =>
   db.insert(attempts).values({
     requestId: request.id,
-    number: request.attempt + ONE,
+    number: request.attempt + STEP,
     member,
     url,
     takenAt: at,
@@ -107,7 +107,7 @@ const attemptChange = (
 ): Readonly<{ number: number; statements: readonly Statement[] }> => {
   const { attempt: number } = moment.request;
   if (typeof attempt === "object") {
-    return { number: number + ONE, statements: [takeStatement(moment, attempt)] };
+    return { number: number + STEP, statements: [takeStatement(moment, attempt)] };
   }
   return { number, statements: stampStatements(moment, attempt) };
 };
@@ -158,11 +158,11 @@ export type Decision<Services> = Readonly<{
 const isOvertaken = ({ _tag }: Readonly<EffectDrizzleQueryError | Refused>): boolean =>
   _tag === "EffectDrizzleQueryError";
 
-export const changeRequest = <Services>(
-  id: number,
-  decide: (current: Current) => Effect.Effect<Decision<Services>, Refused, Services>,
-): Effect.Effect<Changed, Refused, Database | Services> =>
-  Effect.gen(function* change() {
+export const changeRequest = Effect.fn(
+  function* changeRequest<Services>(
+    id: number,
+    decide: (current: Current) => Effect.Effect<Decision<Services>, Refused, Services>,
+  ) {
     const before = yield* currentOf(id);
     const { change: decided, allowed } = yield* decide(before);
     const { state } = decided;
@@ -172,7 +172,7 @@ export const changeRequest = <Services>(
     yield* allowed;
     const seq = yield* write(before, decided);
     return { before, state, seq: Option.some(seq) };
-  }).pipe(
-    Effect.retry({ while: isOvertaken, times: RETRIES }),
-    Effect.catchTag("EffectDrizzleQueryError", Effect.die),
-  );
+  },
+  Effect.retry({ while: isOvertaken, times: RETRIES }),
+  Effect.catchTag("EffectDrizzleQueryError", Effect.die),
+);

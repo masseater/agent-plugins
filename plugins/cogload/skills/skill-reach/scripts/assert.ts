@@ -1,15 +1,18 @@
 import { homedir } from "node:os";
 
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Config,
   Effect,
   FileSystem,
+  ManagedRuntime,
   Option,
   Path,
   Schema,
   String as Str,
+  flow,
   pipe,
 } from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
@@ -19,8 +22,17 @@ import { score, stemOf } from "./live-score.ts";
 import type { Expectation, LiveCase, Score, Titles, Trace } from "./live-score.ts";
 import { traceOf } from "./live-trace.ts";
 
-/** @hime5 cogload.skill-reach.assert.none */
-const NONE = 0;
+/** @hime5 cogload.skill-reach.assert.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cogload.skill-reach.assert.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cogload.skill-reach.assert.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cogload.skill-reach.assert.start-offset */
+const START_OFFSET = 0;
 /** @hime5 cogload.skill-reach.assert.full */
 const FULL = 1;
 
@@ -88,7 +100,10 @@ const transcriptOf = Effect.fn(function* transcriptOf(session: string) {
     Arr.map((directory) => path.join(projects, directory, `${session}.jsonl`)),
   );
   const found = yield* Effect.findFirst(candidates, (file) =>
-    fs.exists(file).pipe(Effect.orElseSucceed(() => false)),
+    fs.exists(file).pipe(
+      Effect.tapError(Effect.logDebug),
+      Effect.orElseSucceed(() => false),
+    ),
   );
   const text = yield* Option.match(found, {
     onNone: () => Effect.succeed(""),
@@ -99,7 +114,10 @@ const transcriptOf = Effect.fn(function* transcriptOf(session: string) {
 
 const titleOf = Effect.fn(function* titleOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  const text = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
+  const text = yield* fs.readFileString(file).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => ""),
+  );
   const tree = fromMarkdown(text);
   return pipe(
     Arr.findFirst(tree.children, (node) => node.type === "heading" && node.depth === FULL),
@@ -111,7 +129,7 @@ const titlesOf = Effect.fn(function* titlesOf(trace: Trace) {
   const files = pipe(
     trace.steps,
     Arr.flatMap((step) => step.reads),
-    Arr.filter((read) => Str.startsWith("/")(read) && Str.endsWith(".md")(read)),
+    Arr.filter((read) => Str.startsWith("/")(read) && Str.endsWith(MARKDOWN_EXTENSION)(read)),
     Arr.dedupe,
   );
   const found = yield* Effect.forEach(files, titleOf, { concurrency: 1 });
@@ -147,16 +165,30 @@ const textsOf = (transcript: readonly unknown[]): readonly string[] =>
     Arr.map((block) => block.text),
   );
 
-const resultOf = (context: AssertionContext, transcript: readonly unknown[]): unknown => {
+/** @hime5 cogload.skill-reach.assert.run-result */
+interface RunResult {
+  readonly type: "result";
+  readonly session_id: string;
+  readonly num_turns: number;
+  readonly total_cost_usd: number;
+  readonly duration_ms: number;
+  readonly result: string;
+  readonly usage: { readonly input_tokens: number; readonly output_tokens: number };
+  readonly permission_denials: NonNullable<
+    AssertionContext["providerResponse"]["metadata"]["permissionDenials"]
+  >;
+}
+
+const resultOf = (context: AssertionContext, transcript: readonly unknown[]): RunResult => {
   const response = context.providerResponse;
   return {
     type: "result",
     session_id: response.sessionId,
-    num_turns: response.metadata.numTurns ?? NONE,
-    total_cost_usd: response.cost ?? NONE,
-    duration_ms: response.metadata.durationMs ?? NONE,
+    num_turns: response.metadata.numTurns ?? ABSENT_AMOUNT,
+    total_cost_usd: response.cost ?? ABSENT_AMOUNT,
+    duration_ms: response.metadata.durationMs ?? ABSENT_AMOUNT,
     result: Arr.join([...textsOf(transcript), replyOf(response.output)], "\n"),
-    usage: { input_tokens: NONE, output_tokens: NONE },
+    usage: { input_tokens: INITIAL_COUNT, output_tokens: INITIAL_COUNT },
     permission_denials: response.metadata.permissionDenials ?? [],
   };
 };
@@ -170,7 +202,7 @@ export const scoreFrom = (context: AssertionContext, trace: Trace, titles: Title
 };
 
 const gradeOf = (passed: number, total: number, reason: string): Grade => {
-  if (total === NONE) {
+  if (total === EMPTY_SIZE) {
     return { pass: true, score: FULL, reason };
   }
   return { pass: passed === total, score: passed / total, reason };
@@ -200,7 +232,7 @@ const controlGrade =
   (noiseOf: (found: Score) => readonly string[], label: string) =>
   (found: Score): Grade => {
     const noise = noiseOf(found);
-    return gradeOf(NONE, noise.length, `${label}: ${Arr.join(noise, ", ")}`);
+    return gradeOf(START_OFFSET, noise.length, `${label}: ${Arr.join(noise, ", ")}`);
   };
 
 /** @hime5 cogload.skill-reach.assert.grades */
@@ -213,7 +245,7 @@ export const grades = {
   controlDocs: controlGrade((found) => found.docsRead, "対照で読んだ手順"),
 };
 
-const graded = Effect.fn(function* graded(grade: (found: Score) => Grade, raw: unknown) {
+const gradedBy = Effect.fn(function* gradedBy(grade: (found: Score) => Grade, raw: unknown) {
   const context = yield* decodeContext(raw);
   const transcript = yield* transcriptOf(context.providerResponse.sessionId);
   const trace = traceFrom(context, transcript);
@@ -223,12 +255,15 @@ const graded = Effect.fn(function* graded(grade: (found: Score) => Grade, raw: u
 
 const assertion =
   (grade: (found: Score) => Grade) =>
-  (_output: unknown, raw: unknown): Promise<Grade> =>
-    Effect.runPromise(graded(grade, raw).pipe(Effect.provide(nodeServices)));
+  (_output: unknown, raw: unknown): ReturnType<typeof gradedBy> =>
+    gradedBy(grade, raw);
 
-export const suggested = assertion(grades.suggested);
-export const read = assertion(grades.read);
-export const beforeAction = assertion(grades.beforeAction);
-export const named = assertion(grades.named);
-export const controlSuggested = assertion(grades.controlSuggested);
-export const controlDocs = assertion(grades.controlDocs);
+/** @hime5 cogload.skill-reach.assert.runtime */
+const runtime = ManagedRuntime.make(nodeServices);
+
+export const suggested = flow(assertion(grades.suggested), runtime.runPromise);
+export const read = flow(assertion(grades.read), runtime.runPromise);
+export const beforeAction = flow(assertion(grades.beforeAction), runtime.runPromise);
+export const named = flow(assertion(grades.named), runtime.runPromise);
+export const controlSuggested = flow(assertion(grades.controlSuggested), runtime.runPromise);
+export const controlDocs = flow(assertion(grades.controlDocs), runtime.runPromise);

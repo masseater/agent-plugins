@@ -22,14 +22,35 @@ import { promptContext } from "./prompt-context.ts";
 const STATUS_OK = 200;
 /** @hime5 sarashina-equipment.hooks.context-hooks.test.status-forbidden */
 const STATUS_FORBIDDEN = 403;
-/** @hime5 sarashina-equipment.hooks.context-hooks.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.context-hooks.test.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.context-hooks.test.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.context-hooks.test.three */
-const THREE = 3;
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.head-index */
+const HEAD_INDEX = 0;
+
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.off-axis */
+const OFF_AXIS = 0;
+
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.warmup-x */
+const WARMUP_X = 1;
+
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.step */
+const STEP = 1;
+
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.runner-up-index */
+const RUNNER_UP_INDEX = 1;
+
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.on-axis */
+const ON_AXIS = 1;
+
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.sole-count */
+const SOLE_COUNT = 1;
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.warmup-y */
+const WARMUP_Y = 2;
+/** @hime5 sarashina-equipment.hooks.context-hooks.test.warmup-z */
+const WARMUP_Z = 3;
 /** @hime5 sarashina-equipment.hooks.context-hooks.test.score-top */
 const SCORE_TOP = 0.99;
 /** @hime5 sarashina-equipment.hooks.context-hooks.test.score-second */
@@ -56,14 +77,14 @@ const withEnv = (env: Readonly<Record<string, string>>): Layer.Layer<never> =>
   ConfigProvider.layer(ConfigProvider.fromUnknown(env));
 
 /** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.context-hooks-test.warmup-payload */
-const warmupPayload = { data: [{ index: ZERO, embedding: [ONE, TWO, THREE] }] };
+const warmupPayload = { data: [{ index: HEAD_INDEX, embedding: [WARMUP_X, WARMUP_Y, WARMUP_Z] }] };
 
 const makeWarmupHttp = (calls: Ref.Ref<number>): Layer.Layer<HttpClient.HttpClient> =>
   Layer.succeed(
     HttpClient.HttpClient,
     HttpClient.make((request) => {
       const encode = Effect.orDie(encodeJson(warmupPayload));
-      return Ref.update(calls, (prev) => prev + ONE).pipe(
+      return Ref.update(calls, (prev) => prev + STEP).pipe(
         Effect.andThen(encode),
         Effect.map((json) =>
           HttpClientResponse.fromWeb(request, new Response(json, { status: STATUS_OK })),
@@ -80,14 +101,14 @@ const promptOkHttp = Layer.succeed(
       data: [
         {
           result: [
-            { document_id: ONE, score: SCORE_TOP },
-            { document_id: ZERO, score: SCORE_SECOND },
+            { document_id: RUNNER_UP_INDEX, score: SCORE_TOP },
+            { document_id: HEAD_INDEX, score: SCORE_SECOND },
           ],
         },
       ],
     };
     if (Str.endsWith("/v1/embeddings")(request.url)) {
-      payload = { data: [{ index: ZERO, embedding: [QUERY_VEC_A, QUERY_VEC_B] }] };
+      payload = { data: [{ index: HEAD_INDEX, embedding: [QUERY_VEC_A, QUERY_VEC_B] }] };
     }
     return encodeJson(payload).pipe(
       Effect.orDie,
@@ -125,7 +146,7 @@ const setupRepoWithVectors = Effect.fn(function* setupRepoWithVectors() {
     directory: "packages/alpha",
     description: "Auth module",
     hash: "h1",
-    vector: [ONE, ZERO],
+    vector: [ON_AXIS, OFF_AXIS],
   });
   yield* upsertVector({
     id: `${repo}:b`,
@@ -135,14 +156,14 @@ const setupRepoWithVectors = Effect.fn(function* setupRepoWithVectors() {
     directory: "packages/beta",
     description: "Billing module",
     hash: "h2",
-    vector: [ZERO, ONE],
+    vector: [OFF_AXIS, ON_AXIS],
   });
   return repo;
 });
 
 layer(TEST_SERVICES)("indexWarmup enabled", (it) => {
   it.effect("embeds missing workspace entries when enabled", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* enabledWarmup() {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -159,8 +180,8 @@ layer(TEST_SERVICES)("indexWarmup enabled", (it) => {
       const rows = yield* readVectorsForRoot(repo);
       const count = yield* Ref.get(calls);
 
-      expect(count).toBe(ONE);
-      expect(rows).toHaveLength(ONE);
+      expect(count).toBe(SOLE_COUNT);
+      expect(rows).toHaveLength(SOLE_COUNT);
     }).pipe(
       Effect.provide([
         freshStore("warm-on"),
@@ -173,7 +194,7 @@ layer(TEST_SERVICES)("indexWarmup enabled", (it) => {
 
 layer(TEST_SERVICES)("indexWarmup disabled", (it) => {
   it.effect("skips embedding when disabled", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* disabledWarmup() {
       yield* indexWarmup.run({
         session_id: "sess-1",
@@ -184,7 +205,7 @@ layer(TEST_SERVICES)("indexWarmup disabled", (it) => {
       });
       const count = yield* Ref.get(calls);
 
-      expect(count).toBe(ZERO);
+      expect(count).toBe(ABSENT_AMOUNT);
     }).pipe(
       Effect.provide([
         freshStore("warm-off"),

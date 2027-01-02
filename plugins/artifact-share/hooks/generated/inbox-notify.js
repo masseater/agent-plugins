@@ -8510,7 +8510,7 @@ const homeProject = fn(function* homeProject() {
 });
 const projectOf = fn(function* projectOf({ project }) {
 	const chosen = yield* filled("ARTIFACT_SHARE_PROJECT");
-	const first = yield* homeProject().pipe(option);
+	const first = yield* homeProject().pipe(tapError(logDebug), option);
 	return firstSomeOf([
 		chosen,
 		first,

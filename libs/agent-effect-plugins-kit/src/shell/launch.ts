@@ -6,8 +6,8 @@ import { afterOptions, hasLetter, optionValue, valued } from "./options.ts";
 import type { Valued } from "./options.ts";
 import type { Program, Start } from "./simple.ts";
 
-/** @hime5 agent-effect-plugins-kit.shell.launch.next */
-const NEXT = 1;
+/** @hime5 agent-effect-plugins-kit.shell.launch.positional-argument */
+const POSITIONAL_ARGUMENT = 1;
 /** @hime5 agent-effect-plugins-kit.shell.launch.top-level */
 const TOP_LEVEL = 0;
 /** @hime5 agent-effect-plugins-kit.shell.launch.argument-feeder */
@@ -39,10 +39,16 @@ const WRAPPERS: ReadonlyMap<string, Wrapper> = new Map([
   [ASKER, wrapper()],
   ["builtin", wrapper()],
   ["busybox", wrapper()],
-  ["chroot", wrapper(valued("", ["groups", "userspec"]), NEXT)],
-  ["chrt", wrapper(valued("TPD", ["sched-runtime", "sched-period", "sched-deadline"]), NEXT)],
+  ["chroot", wrapper(valued("", ["groups", "userspec"]), POSITIONAL_ARGUMENT)],
+  [
+    "chrt",
+    wrapper(
+      valued("TPD", ["sched-runtime", "sched-period", "sched-deadline"]),
+      POSITIONAL_ARGUMENT,
+    ),
+  ],
   ["exec", wrapper(valued("a"))],
-  ["flock", wrapper(valued("wE", ["timeout", "wait", "conflict-exit-code"]), NEXT)],
+  ["flock", wrapper(valued("wE", ["timeout", "wait", "conflict-exit-code"]), POSITIONAL_ARGUMENT)],
   ["ionice", wrapper(valued("cn", ["class", "classdata"]))],
   ["nice", wrapper(valued("n", ["adjustment"]))],
   ["nohup", wrapper()],
@@ -92,9 +98,9 @@ const WRAPPERS: ReadonlyMap<string, Wrapper> = new Map([
     ),
   ],
   ["doas", environment(valued("uC"))],
-  ["taskset", wrapper(valued(), NEXT)],
+  ["taskset", wrapper(valued(), POSITIONAL_ARGUMENT)],
   ["time", wrapper(valued("fo", ["format", "output"]))],
-  ["timeout", wrapper(valued("ks", ["kill-after", "signal"]), NEXT)],
+  ["timeout", wrapper(valued("ks", ["kill-after", "signal"]), POSITIONAL_ARGUMENT)],
   [
     "unshare",
     wrapper(
@@ -176,7 +182,7 @@ const afterWrapper = (
 ): number => {
   const after = afterOptions(words, at, taking);
   if (setsVariables && words.at(after) === EMPTIES_ENVIRONMENT) {
-    return after + NEXT;
+    return after + POSITIONAL_ARGUMENT;
   }
   return after;
 };
@@ -194,11 +200,15 @@ const launchAfter = (
         onNone: () => Option.some({ at, fed, script: Option.none() }),
         onSome: (wrapping) => {
           const { operands, setsVariables } = wrapping;
-          const after = afterWrapper(words, at + NEXT, wrapping);
-          if (isAsked(name, pipe(words, Arr.take(after), Arr.drop(at + NEXT)))) {
+          const after = afterWrapper(words, at + POSITIONAL_ARGUMENT, wrapping);
+          if (isAsked(name, pipe(words, Arr.take(after), Arr.drop(at + POSITIONAL_ARGUMENT)))) {
             return Option.none();
           }
-          const script = scriptGiven(words, name, { from: at + NEXT, after, operands });
+          const script = scriptGiven(words, name, {
+            from: at + POSITIONAL_ARGUMENT,
+            after,
+            operands,
+          });
           if (Option.isSome(script)) {
             return Option.some({ at: words.length, fed, script });
           }
@@ -223,7 +233,7 @@ const programAt = (words: readonly string[], index: number): Option.Option<Progr
     Arr.get(words, index),
     Option.map((first) => ({
       name: baseName(first),
-      args: Arr.drop(words, index + NEXT),
+      args: Arr.drop(words, index + POSITIONAL_ARGUMENT),
     })),
   );
 

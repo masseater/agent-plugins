@@ -1,9 +1,16 @@
 import { and, asc, countDistinct, eq, inArray } from "drizzle-orm";
-import { Array as Arr, Effect, Record, pipe } from "effect";
-import type { Option } from "effect";
+import { Array as Arr, Effect, Option, Record, Schema, pipe } from "effect";
 
-import type { ReviewDecision } from "#/contract/index.ts";
-import { artifacts, decisions, feedbackItems, query } from "#/store/index.server.ts";
+import { isViewer } from "#/access/index.server.ts";
+import type { Entrance } from "#/access/index.server.ts";
+import { DECISION_KIND, ReviewDecision } from "#/contract/index.ts";
+import {
+  FEEDBACK_STATUS,
+  artifacts,
+  decisions,
+  feedbackItems,
+  query,
+} from "#/store/index.server.ts";
 import type { Artifact, Database, Decision } from "#/store/index.server.ts";
 
 /** @hime5 artifact-host.viewing.read-review.standing */
@@ -11,6 +18,12 @@ export type Standing = Readonly<{
   answers: readonly Decision[];
   review: Option.Option<Decision>;
 }>;
+
+export const seenReview = (entrance: Entrance, { review }: Standing): Standing["review"] =>
+  pipe(
+    review,
+    Option.filter(() => !isViewer(entrance)),
+  );
 
 export const readStanding = (
   { id }: Pick<Artifact, "id">,
@@ -26,14 +39,14 @@ export const readStanding = (
     Effect.map((rows) => ({
       answers: pipe(
         rows,
-        Arr.filter(({ kind }) => kind === "ask"),
+        Arr.filter(({ kind }) => kind === DECISION_KIND.ask),
         Arr.map((row) => [row.questionKey, row] as const),
         Record.fromEntries,
         Record.values,
       ),
       review: pipe(
         rows,
-        Arr.findLast((row) => row.kind === "review" && row.revision === revision),
+        Arr.findLast((row) => row.kind === DECISION_KIND.review && row.revision === revision),
       ),
     })),
   );
@@ -55,7 +68,7 @@ const latestReviews = (
         artifacts,
         and(eq(artifacts.id, decisions.artifactId), eq(artifacts.headRevision, decisions.revision)),
       )
-      .where(and(inArray(decisions.artifactId, [...ids]), eq(decisions.kind, "review")))
+      .where(and(inArray(decisions.artifactId, [...ids]), eq(decisions.kind, DECISION_KIND.review)))
       .orderBy(asc(decisions.decidedAt)),
   ).pipe(
     Effect.map((rows) =>
@@ -74,7 +87,12 @@ const openThreadCounts = (
     db
       .select({ id: feedbackItems.artifactId, threads: countDistinct(feedbackItems.threadId) })
       .from(feedbackItems)
-      .where(and(inArray(feedbackItems.artifactId, [...ids]), eq(feedbackItems.status, "open")))
+      .where(
+        and(
+          inArray(feedbackItems.artifactId, [...ids]),
+          eq(feedbackItems.status, FEEDBACK_STATUS.open),
+        ),
+      )
       .groupBy(feedbackItems.artifactId),
   ).pipe(
     Effect.map((rows) =>
@@ -96,11 +114,5 @@ export const readShelfStanding = (
 
 type DecisionName = typeof ReviewDecision.Type;
 
-/** @hime5 artifact-host.viewing.read-review.decision-names */
-const DECISION_NAMES: readonly DecisionName[] = ["approve", "approve_with_notes", "send_feedback"];
-
-export const decisionNameOf = (chosen: string): Option.Option<DecisionName> =>
-  pipe(
-    DECISION_NAMES,
-    Arr.findFirst((name) => name === chosen),
-  );
+export const decisionNameOf: (chosen: unknown) => Option.Option<DecisionName> =
+  Schema.decodeUnknownOption(ReviewDecision);

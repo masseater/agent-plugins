@@ -42,17 +42,16 @@ const STYLES = "deck.css";
 const SPACES = /\s+/u;
 /** @hime5 agent-visualize.slides.deck.sequential */
 const sequential = { concurrency: 1 } as const;
-/** @hime5 agent-visualize.slides.deck.child-node */
-type ChildNode = DefaultTreeAdapterTypes.ChildNode;
-/** @hime5 agent-visualize.slides.deck.element */
-type Element = DefaultTreeAdapterTypes.Element;
+const isElement = (
+  node: DefaultTreeAdapterTypes.ChildNode,
+): node is DefaultTreeAdapterTypes.Element => "tagName" in node && "childNodes" in node;
 
-const isElement = (node: ChildNode): node is Element => "tagName" in node && "childNodes" in node;
-
-const isWhitespaceText = (node: ChildNode): boolean =>
+const isWhitespaceText = (node: DefaultTreeAdapterTypes.ChildNode): boolean =>
   "value" in node && Str.isEmpty(Str.trim(node.value));
 
-const isNotesAside = (node: ChildNode): node is Element =>
+const isNotesAside = (
+  node: DefaultTreeAdapterTypes.ChildNode,
+): node is DefaultTreeAdapterTypes.Element =>
   isElement(node) &&
   node.tagName === "aside" &&
   Option.exists(attributeOf("class")(node), (value) =>
@@ -64,15 +63,21 @@ const SINGLE_NODE = 1;
 
 /** @hime5 agent-visualize.slides.deck.extracted-notes */
 interface ExtractedNotes {
-  readonly kept: readonly ChildNode[];
-  readonly notes: readonly Element[];
+  readonly kept: readonly DefaultTreeAdapterTypes.ChildNode[];
+  readonly notes: readonly DefaultTreeAdapterTypes.Element[];
 }
 
-const extractNotes = (nodes: readonly ChildNode[]): ExtractedNotes => {
+const extractNotes = (nodes: readonly DefaultTreeAdapterTypes.ChildNode[]): ExtractedNotes => {
   const [notes, kept] = Arr.mapAccum(
     Arr.fromIterable(nodes),
-    [] as readonly Element[],
-    (found, child): readonly [readonly Element[], readonly ChildNode[]] => {
+    [] as readonly DefaultTreeAdapterTypes.Element[],
+    (
+      found,
+      child,
+    ): readonly [
+      readonly DefaultTreeAdapterTypes.Element[],
+      readonly DefaultTreeAdapterTypes.ChildNode[],
+    ] => {
       if (isNotesAside(child)) {
         return [[...found, child], []];
       }
@@ -86,13 +91,13 @@ const extractNotes = (nodes: readonly ChildNode[]): ExtractedNotes => {
   return { kept: Arr.flatten(kept), notes };
 };
 
-const hasOnlyClassAttr = (element: Element): boolean =>
+const hasOnlyClassAttr = (element: DefaultTreeAdapterTypes.Element): boolean =>
   pipe(
     element.attrs,
     Arr.every((attr) => attr.name === "class"),
   );
 
-const parseSection = (text: string): Option.Option<Element> => {
+const parseSection = (text: string): Option.Option<DefaultTreeAdapterTypes.Element> => {
   const meaningful = pipe(
     parseFragment(text).childNodes,
     Arr.filter((node) => !isWhitespaceText(node)),
@@ -108,9 +113,9 @@ const parseSection = (text: string): Option.Option<Element> => {
 };
 
 const buildSlide = (
-  section: Element,
+  section: DefaultTreeAdapterTypes.Element,
   placed: Placed,
-  rewrittenChildren: readonly ChildNode[],
+  rewrittenChildren: readonly DefaultTreeAdapterTypes.ChildNode[],
 ): Slide => {
   const { kept, notes } = extractNotes(rewrittenChildren);
   return {
@@ -144,7 +149,7 @@ const readSection = Effect.fn(function* readSection(contents: Contents, source: 
   return section.value;
 });
 
-const idsIn = (nodes: readonly ChildNode[]): readonly string[] =>
+const idsIn = (nodes: readonly DefaultTreeAdapterTypes.ChildNode[]): readonly string[] =>
   pipe(
     nodes,
     Arr.filter(isElement),

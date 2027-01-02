@@ -33,4 +33,8 @@ export const repositoryOf = (
   Option.Option<Repository>,
   never,
   ChildProcessSpawner.ChildProcessSpawner | Path.Path
-> => found(file).pipe(Effect.orElseSucceed(() => Option.none<Repository>()));
+> =>
+  found(file).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => Option.none<Repository>()),
+  );

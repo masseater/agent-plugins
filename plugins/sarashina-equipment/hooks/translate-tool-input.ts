@@ -80,10 +80,13 @@ const hasTranslatableProse = (texts: readonly string[]): boolean =>
 
 const recordRefusalIfUnknown = Effect.fn(function* recordRefusalIfUnknown(sessionId: string) {
   const mode = yield* rewriteMode(sessionId).pipe(
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed(() => RewriteSchema.enums.unknown),
   );
   if (mode === RewriteSchema.enums.unknown) {
-    yield* setRewriteMode(sessionId, RewriteSchema.enums.refused).pipe(Effect.ignore);
+    yield* setRewriteMode(sessionId, RewriteSchema.enums.refused).pipe(
+      Effect.ignore({ log: "Debug" }),
+    );
   }
 });
 
@@ -214,9 +217,10 @@ const rewriteOrSkip = Effect.fn(function* rewriteOrSkip(ctx: TranslateCallContex
     return partialFailureOutput(failures, json);
   }
   yield* markIssued(ctx.sessionId, extractFieldTexts(translated.value, ctx.paths)).pipe(
-    Effect.ignore,
+    Effect.ignore({ log: "Debug" }),
   );
   const mode = yield* rewriteMode(ctx.sessionId).pipe(
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed(() => RewriteSchema.enums.unknown),
   );
   return buildRewriteOutput({
@@ -231,7 +235,12 @@ const shouldSkipTranslation = Effect.fn(function* shouldSkipTranslation(
   sessionId: string,
   texts: readonly string[],
 ) {
-  if (yield* wasIssued(sessionId, texts).pipe(Effect.orElseSucceed(() => false))) {
+  if (
+    yield* wasIssued(sessionId, texts).pipe(
+      Effect.tapError(Effect.logDebug),
+      Effect.orElseSucceed(() => false),
+    )
+  ) {
     yield* recordRefusalIfUnknown(sessionId);
     return true;
   }

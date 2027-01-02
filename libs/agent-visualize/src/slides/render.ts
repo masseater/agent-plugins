@@ -19,8 +19,11 @@ interface NavSection {
   readonly items: readonly Numbered[];
 }
 
-/** @hime5 agent-visualize.slides.render.next */
-const NEXT = 1;
+/** @hime5 agent-visualize.slides.render.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 agent-visualize.slides.render.passed-count */
+const PASSED_COUNT = 1;
 
 /** @hime5 agent-visualize.slides.render.blocks */
 const BLOCKS: ReadonlySet<string> = new Set([
@@ -80,7 +83,9 @@ const textOf = (html: string): string =>
 export const script = (deck: Deck): string => {
   const parts = pipe(
     deck.slides,
-    Arr.map((slide, index) => `## ${index + NEXT}. ${slide.title}\n\n${textOf(slide.notes)}`),
+    Arr.map(
+      (slide, index) => `## ${index + NUMBER_BASE}. ${slide.title}\n\n${textOf(slide.notes)}`,
+    ),
   );
   return `# ${deck.title}\n\n${Arr.join(parts, "\n\n")}\n`;
 };
@@ -92,7 +97,7 @@ const grouped = (sections: readonly NavSection[], item: Numbered): readonly NavS
     Option.match({
       onNone: () => [...sections, { title: item.slide.group, items: [item] }],
       onSome: (last) => [
-        ...Arr.dropRight(sections, NEXT),
+        ...Arr.dropRight(sections, PASSED_COUNT),
         { ...last, items: [...last.items, item] },
       ],
     }),
@@ -112,7 +117,7 @@ const navSection = (section: NavSection): string => {
 const navOf = (deck: Deck): string => {
   const numbered = pipe(
     deck.slides,
-    Arr.map((slide, index) => ({ slide, number: index + NEXT })),
+    Arr.map((slide, index) => ({ slide, number: index + NUMBER_BASE })),
   );
   const [sections] = Arr.mapAccum(numbered, [] as readonly NavSection[], (state, item) => [
     grouped(state, item),
@@ -122,7 +127,7 @@ const navOf = (deck: Deck): string => {
 };
 
 const overviewCard = (slide: Slide, index: number): string => {
-  const number = index + NEXT;
+  const number = index + NUMBER_BASE;
   const group = Option.match(slide.group, {
     onNone: () => `Slide ${number}`,
     onSome: (name) => `Slide ${number} · ${escape(name)}`,
@@ -133,7 +138,7 @@ const overviewCard = (slide: Slide, index: number): string => {
 const overviewOf = (deck: Deck): string => pipe(deck.slides, Arr.map(overviewCard), Arr.join(""));
 
 const sectionOf = (slide: Slide, index: number): string => {
-  const number = index + NEXT;
+  const number = index + NUMBER_BASE;
   const className = pipe(["slide", slide.className], Arr.filter(Str.isNonEmpty), Arr.join(" "));
   const title = escape(slide.title);
   return `<section class="${className}" id="slide-${number}" data-title="${title}" aria-label="${number}. ${title}">${slide.body}</section>`;

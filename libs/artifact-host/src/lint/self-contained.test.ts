@@ -1,7 +1,10 @@
 import { expect, it } from "@effect/vitest";
 import { Array as Arr, pipe } from "effect";
 
-import { externalReferences, markdownPage, pageText, pageTitle } from "./index.ts";
+import { markdownPage } from "./markdown-page.ts";
+import { pageText } from "./page-text.ts";
+import { pageTitle } from "./page-title.ts";
+import { externalReferences } from "./self-contained.ts";
 
 const linesOf = (html: string): readonly string[] =>
   pipe(

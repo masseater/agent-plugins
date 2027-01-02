@@ -183,17 +183,16 @@ export const translateToolInputHook = defineHook({
       ],
     },
   },
-  run: (input) =>
-    Effect.gen(function* translating() {
-      const call = toolCall(input);
-      if (Option.isNone(call)) {
-        return NOTHING;
-      }
-      if (!(yield* isActive(call.value.input.session_id))) {
-        return NOTHING;
-      }
-      return yield* translatedWhenNeeded(call.value);
-    }),
+  run: Effect.fn(function* run(input) {
+    const call = toolCall(input);
+    if (Option.isNone(call)) {
+      return NOTHING;
+    }
+    if (!(yield* isActive(call.value.input.session_id))) {
+      return NOTHING;
+    }
+    return yield* translatedWhenNeeded(call.value);
+  }),
 });
 
 if (import.meta.main) {

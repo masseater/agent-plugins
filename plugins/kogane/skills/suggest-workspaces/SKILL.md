@@ -32,7 +32,7 @@ claude plugin install kogane@masseater
 
 ## 候補が出ないとき
 
-- 候補が一度も出ない: プラグインのディレクトリで `node hooks/server.ts` を実行し、サーバーが止まる理由を見る。
+- 候補が一度も出ない: プラグインのディレクトリで `node hooks/ask-suggestions/server.ts` を実行し、サーバーが止まる理由を見る。
 - 特定のワークスペースが出ない: その `package.json` に `description` があるかを確かめる。
 
 このスキルは [`hooks`](../../hooks)、[`plugin.ts`](../../plugin.ts)、[`README.md`](../../README.md) の内容を説明している。

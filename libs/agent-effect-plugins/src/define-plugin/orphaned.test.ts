@@ -41,18 +41,18 @@ const bundled = defineHook({
   run: () => Effect.succeed({}),
 });
 
-/** @hime5 agent-effect-plugins.test.orphaned.empty */
-const EMPTY: PluginDefinition = { entry: `${ROOT}plugin.ts`, manifest: { license: "MIT" } };
+/** @hime5 agent-effect-plugins.test.orphaned.without-hooks */
+const WITHOUT_HOOKS: PluginDefinition = { entry: `${ROOT}plugin.ts`, manifest: { license: "MIT" } };
 
 /** @hime5 agent-effect-plugins.test.orphaned.launcher */
 const launcher = { script: "hooks/start.sh", sessionStartTimeout: 120 };
 
 /** @hime5 agent-effect-plugins.test.orphaned.hooked */
 const HOOKED: readonly PluginDefinition[] = [
-  { ...EMPTY, hooks: [guard, limited, bundled] },
-  { ...EMPTY, hooks: [guard, limited, bundled], launcher },
-  { ...EMPTY, hooks: [limited], launcher },
-  { ...EMPTY, modules: ["./mod.ts"], hooks: [limited] },
+  { ...WITHOUT_HOOKS, hooks: [guard, limited, bundled] },
+  { ...WITHOUT_HOOKS, hooks: [guard, limited, bundled], launcher },
+  { ...WITHOUT_HOOKS, hooks: [limited], launcher },
+  { ...WITHOUT_HOOKS, modules: ["./mod.ts"], hooks: [limited] },
 ];
 
 const writtenBy = (plugin: PluginDefinition, fields = FIELDS): Effect.Effect<Files> =>
@@ -75,7 +75,7 @@ const orphanedIn = Effect.fn(function* orphanedIn(
 const listsWhatTheHooksLeft = Effect.gen(function* listsWhatTheHooksLeft() {
   const orphaned = yield* Effect.forEach(
     HOOKED,
-    (plugin) => writtenBy(plugin).pipe(Effect.flatMap((files) => orphanedIn(files, EMPTY))),
+    (plugin) => writtenBy(plugin).pipe(Effect.flatMap((files) => orphanedIn(files, WITHOUT_HOOKS))),
     { concurrency: 1 },
   );
 
@@ -94,14 +94,14 @@ const listsWhatAntigravityLeft = Effect.gen(function* listsWhatAntigravityLeft()
     HOOKED,
     (plugin) =>
       writtenBy({ ...plugin, rootHooks }).pipe(
-        Effect.flatMap((files) => orphanedIn(files, { ...EMPTY, rootHooks })),
+        Effect.flatMap((files) => orphanedIn(files, { ...WITHOUT_HOOKS, rootHooks })),
       ),
     { concurrency: 1 },
   );
-  const files = yield* writtenBy({ ...EMPTY, hooks: [guard], rootHooks });
+  const files = yield* writtenBy({ ...WITHOUT_HOOKS, hooks: [guard], rootHooks });
   const moved = yield* orphanedIn(
     files,
-    { ...EMPTY, hooks: [guard] },
+    { ...WITHOUT_HOOKS, hooks: [guard] },
     { name: "guard", description: "Guards more" },
   );
 
@@ -116,7 +116,7 @@ const listsWhatAntigravityLeft = Effect.gen(function* listsWhatAntigravityLeft()
 
 /** @hime5 agent-effect-plugins.test.orphaned.lists-a-moved-hooks-file */
 const listsAMovedHooksFile = Effect.gen(function* listsAMovedHooksFile() {
-  const byDefault: PluginDefinition = { ...EMPTY, hooks: [guard] };
+  const byDefault: PluginDefinition = { ...WITHOUT_HOOKS, hooks: [guard] };
   const named = { ...byDefault, hooksFile: "related/hooks.json" };
   const before = yield* writtenBy(byDefault);
   const after = yield* writtenBy(named);
@@ -129,7 +129,7 @@ const listsAMovedHooksFile = Effect.gen(function* listsAMovedHooksFile() {
 /** @hime5 agent-effect-plugins.test.orphaned.lists-nothing-that-is-generated */
 const listsNothingThatIsGenerated = Effect.gen(function* listsNothingThatIsGenerated() {
   const orphaned = yield* Effect.forEach(
-    [...HOOKED, EMPTY],
+    [...HOOKED, WITHOUT_HOOKS],
     (plugin) => writtenBy(plugin).pipe(Effect.flatMap((files) => orphanedIn(files, plugin))),
     { concurrency: 1 },
   );
@@ -199,7 +199,7 @@ const BY_HAND: readonly Files[] = [
 
 /** @hime5 agent-effect-plugins.test.orphaned.keeps-what-a-person-wrote */
 const keepsWhatAPersonWrote = Effect.gen(function* keepsWhatAPersonWrote() {
-  const generated = yield* writtenBy({ ...EMPTY, hooks: [guard] });
+  const generated = yield* writtenBy({ ...WITHOUT_HOOKS, hooks: [guard] });
   const edits = [
     Str.replace(`"command": "node"`, `"command": "python3"`),
     Str.replace(`"hooks": {`, `"description": "mine",\n  "hooks": {`),
@@ -211,7 +211,7 @@ const keepsWhatAPersonWrote = Effect.gen(function* keepsWhatAPersonWrote() {
   );
   const orphaned = yield* Effect.forEach(
     [...BY_HAND, ...edited],
-    (files) => orphanedIn(files, EMPTY),
+    (files) => orphanedIn(files, WITHOUT_HOOKS),
     { concurrency: 1 },
   );
 

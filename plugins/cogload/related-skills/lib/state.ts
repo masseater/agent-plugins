@@ -23,16 +23,17 @@ export const readShown = Effect.fn(function* readShown(session: string) {
   const store = yield* shownStore;
   const names = yield* store.get(shownKey(session)).pipe(
     Effect.map(Option.getOrElse((): readonly string[] => [])),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed((): readonly string[] => []),
   );
   return new Set(names);
 });
 
 /** @internal */
-export const recordShown = Effect.fn(function* recordShown(
-  session: string,
-  shown: ReadonlySet<string>,
-) {
-  const store = yield* shownStore;
-  yield* store.set(shownKey(session), Arr.fromIterable(shown));
-}, Effect.ignore());
+export const recordShown = Effect.fn(
+  function* recordShown(session: string, shown: ReadonlySet<string>) {
+    const store = yield* shownStore;
+    yield* store.set(shownKey(session), Arr.fromIterable(shown));
+  },
+  Effect.ignore({ log: "Debug" }),
+);

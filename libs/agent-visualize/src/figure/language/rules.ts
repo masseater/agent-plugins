@@ -157,7 +157,7 @@ const oneValueForEachLabel: Rule = {
 };
 
 /** @hime5 agent-visualize.figure.rules.first-index */
-const FIRST = 0;
+const LOWEST_INDEX = 0;
 
 /** @hime5 agent-visualize.figure.rules.hero-target */
 const heroTarget: Rule = {
@@ -169,7 +169,7 @@ const heroTarget: Rule = {
         pipe(
           Option.fromNullishOr(hero),
           Option.flatMap(({ to }) => Option.fromNullishOr(to)),
-          Option.filter((to) => to < FIRST || to >= nodes.length),
+          Option.filter((to) => to < LOWEST_INDEX || to >= nodes.length),
           Option.map((to) => ({
             path: ["hero", "to"],
             message: `no node has the index ${String(to)}`,

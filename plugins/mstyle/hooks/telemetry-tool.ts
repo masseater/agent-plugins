@@ -13,8 +13,8 @@ export const telemetryTool = defineHook({
   on: {
     PostToolUse: { matcher: "^(Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Glob|Grep|Skill)$" },
   },
-  run: (input) =>
-    Effect.gen(function* recording() {
+  run: Effect.fn(
+    function* run(input) {
       const to = yield* destination();
       if (Option.isNone(to)) {
         return;
@@ -28,7 +28,10 @@ export const telemetryTool = defineHook({
         onNone: () => Effect.void,
         onSome: (found) => append(input.session_id, found),
       });
-    }).pipe(quietly, Effect.as({})),
+    },
+    (effect) => quietly(effect),
+    Effect.as({}),
+  ),
 });
 
 if (import.meta.main) {

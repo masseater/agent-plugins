@@ -1,13 +1,13 @@
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
-import type { Draft } from "./draft.ts";
 import type { Conflict } from "./folder.ts";
-import type { Incoming } from "./mirrors.ts";
 import { layOutOthers } from "./others.ts";
 import { INCOMING_FOLDER, inHome, pretty, readText, writeText } from "./place.ts";
 import type { Home } from "./place.ts";
-import { readState, isShared } from "./state.ts";
-import { readThreads } from "./threads.ts";
+import { readThreads } from "./project-pages/index.ts";
+import type { Incoming } from "./project-pages/index.ts";
+import { isShared, readState } from "./storage/index.ts";
+import type { Draft } from "./storage/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.incoming.file */
 const FILE = "incoming.json";
@@ -24,9 +24,7 @@ const ArrivalSchema = Schema.Struct({
 });
 export type Arrival = typeof ArrivalSchema.Type;
 
-const decodeArrivals = Schema.decodeUnknownOption(
-  Schema.fromJsonString(Schema.Array(ArrivalSchema)),
-);
+const decodeArrivals = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(ArrivalSchema)));
 
 const putPage = Effect.fn(function* putPage({ key, version, text, known }: Incoming) {
   const file = yield* inHome(INCOMING_FOLDER, key);
@@ -85,9 +83,12 @@ export const layOut = Effect.fn(function* layOut(draft: Draft, home: Home, arriv
 export const readIncoming = Effect.fn(function* readIncoming() {
   const file = yield* inHome(FILE);
   const text = yield* readText(file);
-  return pipe(
-    text,
-    Option.flatMap((found) => decodeArrivals(found)),
-    Option.getOrElse((): readonly Arrival[] => []),
+  const none: readonly Arrival[] = [];
+  if (Option.isNone(text)) {
+    return none;
+  }
+  return yield* decodeArrivals(text.value).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => none),
   );
 });

@@ -3,7 +3,7 @@ import { Array as Arr, Effect, FileSystem, pipe } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 
 import { holonMigrations } from "./files.ts";
-import { DATABASE_SOLUTIONS, migrationsOf, plan } from "./fixture/index.ts";
+import { DATABASE_SOLUTIONS, migrationsOf, plan } from "./test/index.ts";
 
 test("serves on the given domain only and carries the migrations it names", () =>
   Effect.gen(function* declared() {

@@ -7,8 +7,8 @@ import type { Inline } from "./inline.ts";
 /** @hime5 agent-visualize.markdown.lines.align */
 export type Align = "left" | "center" | "right" | "none";
 
-/** @hime5 agent-visualize.markdown.lines.item */
-export interface Item {
+/** @hime5 agent-visualize.markdown.lines.list-entry */
+export interface ListEntry {
   readonly checked: Option.Option<boolean>;
   readonly blocks: readonly Block[];
 }
@@ -22,7 +22,7 @@ export type Block =
       readonly type: "list";
       readonly ordered: boolean;
       readonly start: number;
-      readonly items: readonly Item[];
+      readonly items: readonly ListEntry[];
     }
   | { readonly type: "quote"; readonly children: readonly Block[] }
   | { readonly type: "callout"; readonly kind: CalloutKind; readonly children: readonly Block[] }

@@ -1,27 +1,27 @@
 import { Array as Arr, Match, Option, pipe } from "effect";
 
-import { EMPTY, el, optional, raw } from "#/document/index.ts";
+import { NO_MARKUP, el, optional, raw } from "#/document/index.ts";
 import type { Html } from "#/document/index.ts";
 
 import { Callout, CodeBlock, InlineContent, TableBlock } from "./blocks.ts";
 import type { Context } from "./blocks.ts";
-import type { Block, Item } from "./lines.ts";
+import type { Block, ListEntry } from "./lines.ts";
 
 type List = Extract<Block, { readonly type: "list" }>;
 type Heading = Extract<Block, { readonly type: "heading" }>;
 /** @hime5 agent-visualize.markdown.content.nested */
 type Nested = (blocks: readonly Block[]) => Html;
 
-/** @hime5 agent-visualize.markdown.content.first */
-const FIRST = 1;
+/** @hime5 agent-visualize.markdown.content.default-start */
+const DEFAULT_START = 1;
 
-const checkboxOf = ({ checked }: Item): Html =>
+const checkboxOf = ({ checked }: ListEntry): Html =>
   Option.match(checked, {
-    onNone: () => EMPTY,
+    onNone: () => NO_MARKUP,
     onSome: (done) => el("input", { type: "checkbox", disabled: true, checked: done }),
   });
 
-const listItem = (item: Item, ctx: Context, nested: Nested): Html =>
+const listItem = (item: ListEntry, ctx: Context, nested: Nested): Html =>
   Arr.match(item.blocks, {
     onEmpty: () => el("li", {}, checkboxOf(item)),
     onNonEmpty: ([first, ...rest]) => {
@@ -37,7 +37,10 @@ const listItem = (item: Item, ctx: Context, nested: Nested): Html =>
   });
 
 const ListBlock = (block: List, ctx: Context, nested: Nested): Html => {
-  const start = Option.liftPredicate(block.start, (value) => block.ordered && value !== FIRST);
+  const start = Option.liftPredicate(
+    block.start,
+    (value) => block.ordered && value !== DEFAULT_START,
+  );
   const items = pipe(
     block.items,
     Arr.map((item) => listItem(item, ctx, nested)),
@@ -51,7 +54,7 @@ const ListBlock = (block: List, ctx: Context, nested: Nested): Html => {
 const footnote =
   (back: string, nested: Nested) =>
   (note: readonly Block[], index: number): Html => {
-    const number = index + FIRST;
+    const number = index + DEFAULT_START;
     const link = el("a", { href: `#fnref:${number}`, "aria-label": back }, "↩");
     return el("li", { id: `fn:${number}` }, nested(note), link);
   };

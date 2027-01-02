@@ -8,7 +8,8 @@ import type { Host } from "#/host/index.server.ts";
 import { artifacts, query } from "#/store/index.server.ts";
 import type { Database } from "#/store/index.server.ts";
 
-import { recordEvent, watch } from "./index.server.ts";
+import { watch } from "./read-inbox.server.ts";
+import { recordEvent } from "./record-event.server.ts";
 
 /** @hime5 artifact-host.inbox.webhook.test.delivery */
 type Delivery = Readonly<{ id: string; signature: string; body: string }>;
@@ -59,26 +60,27 @@ const receive = (request: Request): Effect.Effect<Response> =>
     }),
   );
 
-const prepared = (answers: readonly number[]): Effect.Effect<void, never, Database> =>
-  Effect.gen(function* prepare() {
-    MutableRef.set(deliveries, []);
-    MutableRef.set(statuses, answers);
-    yield* artifactHost.reset;
-    yield* query((db) =>
-      db.insert(artifacts).values({
-        ...ARTIFACT,
-        title: "Plan",
-        searchKey: "plan",
-        headRevision: 0,
-        createdBy: "a",
-        createdAt: AT,
-        updatedAt: AT,
-      }),
-    );
-    yield* watch(ARTIFACT.id, { consumerId: "one", notify: "project:chan_A" });
-    yield* watch(ARTIFACT.id, { consumerId: "two", notify: "agent:antigravity" });
-    yield* watch(ARTIFACT.id, { consumerId: "silent" });
-  });
+const prepared = Effect.fn(function* prepared(
+  answers: readonly number[],
+): Effect.fn.Return<void, never, Database> {
+  MutableRef.set(deliveries, []);
+  MutableRef.set(statuses, answers);
+  yield* artifactHost.reset;
+  yield* query((db) =>
+    db.insert(artifacts).values({
+      ...ARTIFACT,
+      title: "Plan",
+      searchKey: "plan",
+      headRevision: 0,
+      createdBy: "a",
+      createdAt: AT,
+      updatedAt: AT,
+    }),
+  );
+  yield* watch(ARTIFACT.id, { consumerId: "one", notify: "project:chan_A" });
+  yield* watch(ARTIFACT.id, { consumerId: "two", notify: "agent:antigravity" });
+  yield* watch(ARTIFACT.id, { consumerId: "silent" });
+});
 
 const answered = (actorId: string): Effect.Effect<void, never, Host | Database> =>
   recordEvent({
@@ -115,20 +117,19 @@ const pushed = recordEvent({
 /** @hime5 artifact-host.inbox.webhook.test.moment */
 const moment = TestClock.withLive(Effect.sleep("50 millis"));
 
-const throughRetries = <Success, Requirements>(
+const throughRetries = Effect.fn(function* throughRetries<Success, Requirements>(
   work: Effect.Effect<Success, never, Requirements>,
-): Effect.Effect<Success, never, Requirements> =>
-  Effect.gen(function* passTime() {
-    const running = yield* Effect.forkChild(work);
-    const clock = yield* TestClock.adjust("1 second").pipe(
-      Effect.andThen(moment),
-      Effect.forever,
-      Effect.forkChild,
-    );
-    const result = yield* Fiber.join(running);
-    yield* Fiber.interrupt(clock);
-    return result;
-  });
+): Effect.fn.Return<Success, never, Requirements> {
+  const running = yield* Effect.forkChild(work);
+  const clock = yield* TestClock.adjust("1 second").pipe(
+    Effect.andThen(moment),
+    Effect.forever,
+    Effect.forkChild,
+  );
+  const result = yield* Fiber.join(running);
+  yield* Fiber.interrupt(clock);
+  return result;
+});
 
 const idsDelivered = (): readonly string[] =>
   pipe(MutableRef.get(deliveries), Arr.map(Struct.get("id")));

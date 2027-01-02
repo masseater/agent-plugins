@@ -1,6 +1,6 @@
 import { Array as Arr, Match, Option, pipe } from "effect";
 
-import { EMPTY, el, escape, optional, raw } from "#/document/index.ts";
+import { NO_MARKUP, el, escape, optional, raw } from "#/document/index.ts";
 import type { CalloutKind, Child, Html, Labels } from "#/document/index.ts";
 
 import { highlight } from "./highlight.ts";
@@ -70,7 +70,7 @@ const languageOf = (lang: string): Option.Option<string> =>
 export const CodeBlock = (lang: string, code: string): Html => {
   const language = languageOf(lang);
   const label = Option.match(language, {
-    onNone: () => EMPTY,
+    onNone: () => NO_MARKUP,
     onSome: (name) => el("span", { class: "code-lang" }, name),
   });
   const codeClass = pipe(

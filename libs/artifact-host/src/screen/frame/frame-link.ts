@@ -23,9 +23,6 @@ const BATCH = { size: 100, within: "400 millis" } as const;
 
 const decodeNews = Schema.decodeUnknownOption(FrameNews);
 
-const isAllowed = (news: News): boolean =>
-  !Predicate.isTagged(news, "Answered") || navigator.userActivation.isActive;
-
 const portsFrom = (frame: HTMLIFrameElement): Stream.Stream<MessagePort> =>
   Stream.fromEventListener<MessageEvent>(globalThis, "message").pipe(
     Stream.filter(({ source }) => source === frame.contentWindow),
@@ -39,7 +36,9 @@ const newsThrough = (port: MessagePort): Stream.Stream<News> =>
         port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
           pipe(
             decodeNews(data),
-            Option.filter(isAllowed),
+            Option.filter(
+              (news) => !Predicate.isTagged(news, "Answered") || navigator.userActivation.isActive,
+            ),
             Option.map((news) => Queue.offerUnsafe(queue, news)),
           );
         });
@@ -78,7 +77,6 @@ const keptBy = (news: Stream.Stream<News>): Stream.Stream<Kept> =>
   );
 
 /**
- * @hime5 artifact-host.screen.frame-link.frame-link
  * @stability experimental
  */
 export const FrameLink = Mount.makeStream(

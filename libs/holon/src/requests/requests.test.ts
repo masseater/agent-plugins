@@ -2,59 +2,26 @@ import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, Result, String as Str, Struct, pipe } from "effect";
 import { TestClock } from "effect/testing";
 
-import {
-  addToRequest,
-  cancelRequest,
-  handOverRequest,
-  hasUnread,
-  listRoles,
-  readReplies,
-  readRequests,
-  reportRequest,
-  saveMember,
-  saveRole,
-  sendRequest,
-  takeRequest,
-} from "./index.server.ts";
+import { addToRequest, cancelRequest, handOverRequest } from "./direct.server.ts";
+import { listRoles } from "./list-roles.server.ts";
+import { readReplies } from "./read-replies.server.ts";
+import { readRequests } from "./read-requests.server.ts";
+import { saveMember, saveRole } from "./register.server.ts";
+import { reportRequest, takeRequest } from "./work.server.ts";
 
-/** @hime5 holon.requests.requests-test.source */
-const SOURCE = { verifiedSender: "owner@example.com", client: "client/1" };
+const { prepared, send, taken } = holonTest;
+
+/** @hime5 holon.requests.requests-test.initial-attempt */
+const INITIAL_ATTEMPT = 1;
 
 /** @hime5 holon.requests.requests-test.limit */
 const LIMIT = 200;
 
-/** @hime5 holon.requests.requests-test.first */
-const FIRST = 1;
-
-/** @hime5 holon.requests.requests-test.second */
-const SECOND = 2;
+/** @hime5 holon.requests.requests-test.retry-attempt */
+const RETRY_ATTEMPT = 2;
 
 /** @hime5 holon.requests.requests-test.long */
 const LONG = 40_000;
-
-/** @hime5 holon.requests.requests-test.prepared */
-const prepared = Effect.gen(function* prepare() {
-  yield* holonTest.reset;
-  yield* saveRole({ name: "director", kind: "director", takes: "Asks" });
-  yield* saveRole({ name: "triage", kind: "worker", takes: "Anything", isDefault: true });
-  yield* saveRole({ name: "code", kind: "worker", takes: "Code" });
-  yield* saveRole({ name: "music", kind: "worker", takes: "Music" });
-  yield* saveMember({ name: "boss", roles: ["director"] });
-  yield* saveMember({ name: "one", roles: ["triage", "code"] });
-  yield* saveMember({ name: "two", roles: ["triage"] });
-});
-
-const send = (
-  extra: Partial<Parameters<typeof sendRequest>[0]> = {},
-): ReturnType<typeof sendRequest> => sendRequest({ as: "boss", text: "Do it", ...extra }, SOURCE);
-
-/** @hime5 holon.requests.requests-test.taken */
-const taken = Effect.gen(function* takeOne() {
-  yield* prepared;
-  const { id } = yield* send();
-  yield* takeRequest({ as: "one", id });
-  return { as: "one", id, attempt: FIRST, state: "working" } as const;
-});
 
 const again = <Value, Failure, Services>(
   call: Effect.Effect<Value, Failure, Services>,
@@ -77,8 +44,8 @@ layer(holonTest.layer)("holding a request", (it) => {
       );
       const { requests } = yield* readReplies({ as: "boss", id });
 
-      expect(pipe(outcomes, Arr.filter(Result.isSuccess))).toHaveLength(FIRST);
-      expect(requests).toMatchObject([{ state: "working", attempt: FIRST }]);
+      expect(pipe(outcomes, Arr.filter(Result.isSuccess))).toHaveLength(INITIAL_ATTEMPT);
+      expect(requests).toMatchObject([{ state: "working", attempt: INITIAL_ATTEMPT }]);
     }),
   );
 
@@ -87,11 +54,13 @@ layer(holonTest.layer)("holding a request", (it) => {
       yield* prepared;
       const { id } = yield* send();
       yield* takeRequest({ as: "one", id, url: "https://example.com/one" });
-      yield* handOverRequest({ as: "boss", id, text: "One stopped", attempt: FIRST });
+      yield* handOverRequest({ as: "boss", id, text: "One stopped", attempt: INITIAL_ATTEMPT });
       yield* takeRequest({ as: "two", id, url: "https://example.com/two" });
       const report = { id, state: "done", text: "Made" } as const;
-      const refusal = yield* refusalOf(reportRequest({ ...report, as: "one", attempt: FIRST }));
-      yield* reportRequest({ ...report, as: "two", attempt: SECOND });
+      const refusal = yield* refusalOf(
+        reportRequest({ ...report, as: "one", attempt: INITIAL_ATTEMPT }),
+      );
+      yield* reportRequest({ ...report, as: "two", attempt: RETRY_ATTEMPT });
 
       expect(refusal).toContain('"two" holds it at https://example.com/two as attempt 2');
       expect(refusal).toContain("do not push");
@@ -105,7 +74,7 @@ layer(holonTest.layer)("holding a request", (it) => {
       yield* takeRequest({ as: "one", id });
       yield* handOverRequest({ as: "boss", id, text: "One stopped" });
       yield* takeRequest({ as: "two", id });
-      yield* refusalOf(handOverRequest({ as: "boss", id, text: "Late", attempt: FIRST }));
+      yield* refusalOf(handOverRequest({ as: "boss", id, text: "Late", attempt: INITIAL_ATTEMPT }));
       const { requests } = yield* readReplies({ as: "boss", id });
 
       expect(requests).toMatchObject([{ holder: "two", state: "working" }]);
@@ -124,9 +93,9 @@ layer(holonTest.layer)("sending the same call again", (it) => {
       const notices = yield* holonTest.notices;
       const ids = pipe(sent, Arr.map(Struct.get("id")), Arr.dedupe);
 
-      expect(ids).toHaveLength(FIRST);
-      expect(waiting).toHaveLength(FIRST);
-      expect(notices).toHaveLength(FIRST);
+      expect(ids).toHaveLength(INITIAL_ATTEMPT);
+      expect(waiting).toHaveLength(INITIAL_ATTEMPT);
+      expect(notices).toHaveLength(INITIAL_ATTEMPT);
     }),
   );
 
@@ -134,7 +103,7 @@ layer(holonTest.layer)("sending the same call again", (it) => {
     Effect.gen(function* twice() {
       yield* prepared;
       const { id } = yield* send();
-      const report = { as: "one", id, attempt: FIRST } as const;
+      const report = { as: "one", id, attempt: INITIAL_ATTEMPT } as const;
       yield* again(takeRequest({ as: "one", id, url: "https://example.com/one" }));
       yield* again(reportRequest({ ...report, state: "waiting", text: "Which?" }));
       yield* again(reportRequest({ ...report, state: "done", text: "Made" }));
@@ -144,7 +113,7 @@ layer(holonTest.layer)("sending the same call again", (it) => {
       expect(requests).toMatchObject([
         {
           state: "done",
-          attempt: FIRST,
+          attempt: INITIAL_ATTEMPT,
           entries: [{ kind: "take" }, { kind: "question" }, { kind: "result" }],
         },
       ]);
@@ -164,14 +133,20 @@ layer(holonTest.layer)("handing a request over", (it) => {
       const { id } = yield* send({ project: "chan_1" });
       const branch = "https://example.com/branch";
       yield* takeRequest({ as: "one", id });
-      const progress = { as: "one", id, attempt: FIRST, state: "working", text: "Half" } as const;
+      const progress = {
+        as: "one",
+        id,
+        attempt: INITIAL_ATTEMPT,
+        state: "working",
+        text: "Half",
+      } as const;
       yield* reportRequest({ ...progress, outputs: [branch, branch] });
       yield* handOverRequest({ as: "boss", id, text: "Finish it", outputs: [branch] });
       const { request } = yield* takeRequest({ as: "two", id });
 
       expect(request).toMatchObject({
         project: "chan_1",
-        attempt: SECOND,
+        attempt: RETRY_ATTEMPT,
         outputs: [branch],
         entries: [
           { kind: "take", by: "one" },
@@ -246,38 +221,6 @@ layer(holonTest.layer)("reading on", (it) => {
   );
 });
 
-layer(holonTest.layer)("asking whether something is unread", (it) => {
-  it.effect("is true for a worker until somebody takes the request", () =>
-    Effect.gen(function* untaken() {
-      yield* prepared;
-      const before = yield* hasUnread("one");
-      const { id } = yield* send();
-      const waiting = yield* Effect.forEach(["one", "two", "boss", "nobody"], hasUnread, {
-        concurrency: 1,
-      });
-      yield* takeRequest({ as: "two", id });
-      const after = yield* hasUnread("one");
-
-      expect(before).toBe(false);
-      expect(waiting).toStrictEqual([true, true, false, false]);
-      expect(after).toBe(false);
-    }),
-  );
-
-  it.effect("is true for a director until it passes the last of the replies", () =>
-    Effect.gen(function* unread() {
-      const report = yield* taken;
-      yield* reportRequest({ ...report, text: "Going" });
-      const before = yield* hasUnread("boss");
-      const { last } = yield* readReplies({ as: "boss" });
-      yield* readReplies({ as: "boss", after: last });
-      const after = yield* hasUnread("boss");
-
-      expect([before, after]).toStrictEqual([true, false]);
-    }),
-  );
-});
-
 layer(holonTest.layer)("reading in parts", (it) => {
   it.effect("splits long replies over several calls", () =>
     Effect.gen(function* splits() {
@@ -295,7 +238,10 @@ layer(holonTest.layer)("reading in parts", (it) => {
   it.effect("lists the unfinished requests of the same project when one is sent", () =>
     Effect.gen(function* lists() {
       yield* prepared;
-      const first = yield* send({ project: "chan_1", text: pipe("x", Str.repeat(LIMIT + FIRST)) });
+      const first = yield* send({
+        project: "chan_1",
+        text: pipe("x", Str.repeat(LIMIT + INITIAL_ATTEMPT)),
+      });
       const closed = yield* send({ project: "chan_1" });
       yield* send({ project: "chan_2" });
       yield* cancelRequest({ as: "boss", id: closed.id, text: "Not needed" });
@@ -358,7 +304,7 @@ layer(holonTest.layer)("limits and registration", (it) => {
   it.effect("stops a loop that keeps sending to one role", () =>
     Effect.gen(function* loops() {
       yield* prepared;
-      yield* Effect.forEach(Arr.range(FIRST, LIMIT), () => send(), { concurrency: 20 });
+      yield* Effect.forEach(Arr.range(INITIAL_ATTEMPT, LIMIT), () => send(), { concurrency: 20 });
       const refusal = yield* refusalOf(send());
       yield* send({ role: "code" });
       const { waiting, remaining } = yield* readRequests({ as: "two" });

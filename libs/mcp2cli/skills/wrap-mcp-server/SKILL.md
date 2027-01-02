@@ -105,6 +105,6 @@ To use the new CLI from scripts and agents, continue with <skill:@r_masseater/mc
 - [README](../../README.md)
 - [wrap command](../../native/cli/src/wrap.rs)
 - [credential flags](../../native/cli/src/auth.rs)
-- [host and redirect rules](../../native/cli/src/net.rs)
+- [host and redirect rules](../../native/cli/src/transport/net.rs)
 - [end-to-end tests](../../native/cli/src/e2e.rs)
 - [launcher and supported hosts](../../src/target.ts)

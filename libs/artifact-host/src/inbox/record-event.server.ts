@@ -15,24 +15,23 @@ export type NewEvent = Readonly<{
   payload: typeof InboxEventPayload.Type;
 }>;
 
-export const recordEvent = ({
+export const recordEvent = Effect.fn(function* recordEvent({
   artifact,
   actorId,
   blocking,
   payload,
-}: NewEvent): Effect.Effect<void, never, Database | Host> =>
-  Effect.gen(function* record() {
-    const createdAt = yield* nowIso;
-    const event = { actorId, blocking, payload, createdAt };
-    const rows = yield* query((db) =>
-      db
-        .insert(inboxEvents)
-        .values({ ...event, artifactId: artifact.id })
-        .returning({ seq: inboxEvents.seq }),
-    );
-    yield* Effect.forEach(
-      rows,
-      ({ seq }) => announce(artifact.id, { ...event, seq, artifactSlug: artifact.slug }),
-      { concurrency: 1, discard: true },
-    );
-  });
+}: NewEvent): Effect.fn.Return<void, never, Database | Host> {
+  const createdAt = yield* nowIso;
+  const event = { actorId, blocking, payload, createdAt };
+  const rows = yield* query((db) =>
+    db
+      .insert(inboxEvents)
+      .values({ ...event, artifactId: artifact.id })
+      .returning({ seq: inboxEvents.seq }),
+  );
+  yield* Effect.forEach(
+    rows,
+    ({ seq }) => announce(artifact.id, { ...event, seq, artifactSlug: artifact.slug }),
+    { concurrency: 1, discard: true },
+  );
+});

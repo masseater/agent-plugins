@@ -6,13 +6,13 @@ import { isLocalUrl, serverArchive, serverArgs } from "./runtime.ts";
 const nameOf = (platform: string, arch: string): Option.Option<string> =>
   Option.map(serverArchive(platform, arch), (archive) => archive.name);
 
-/** @hime5 plamo-ja.hooks.lib.runtime.test.next */
-const NEXT = 1;
+/** @hime5 plamo-ja.hooks.lib.runtime.test.number-base */
+const NUMBER_BASE = 1;
 
 const valueAfter = (args: readonly string[], flag: string): Option.Option<string> =>
   pipe(
     Arr.findFirstIndex(args, (arg) => arg === flag),
-    Option.flatMap((index) => Arr.get(args, index + NEXT)),
+    Option.flatMap((index) => Arr.get(args, index + NUMBER_BASE)),
   );
 
 describe("serverArchive", () => {

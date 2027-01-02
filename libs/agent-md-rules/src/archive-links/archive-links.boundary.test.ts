@@ -7,11 +7,11 @@ import { expect } from "vite-plus/test";
 
 import { archiveRepository } from "./archive-links.ts";
 
-/** @hime5 agent-md-rules.test.archive-links.first */
-const FIRST = "skills/first/SKILL.md";
+/** @hime5 agent-md-rules.test.archive-links.linked-skill */
+const LINKED_SKILL = "skills/first/SKILL.md";
 
-/** @hime5 agent-md-rules.test.archive-links.second */
-const SECOND = "skills/second/SKILL.md";
+/** @hime5 agent-md-rules.test.archive-links.other-skill */
+const OTHER_SKILL = "skills/second/SKILL.md";
 
 /** @hime5 agent-md-rules.test.archive-links.page */
 const PAGE = "https://example.com/article";
@@ -34,8 +34,8 @@ const LINKED = `[page](${PAGE})\n`;
 /** @hime5 agent-md-rules.test.archive-links.archived */
 const ARCHIVED = `[page](${COPY})\n`;
 
-/** @hime5 agent-md-rules.test.archive-links.list */
-const LIST = "archived-links.json";
+/** @hime5 agent-md-rules.test.archive-links.archive-list */
+const ARCHIVE_LIST = "archived-links.json";
 
 /** @hime5 agent-md-rules.test.archive-links.list-of-page */
 const LIST_OF_PAGE = `{\n  "${PAGE}": "${COPY}"\n}\n`;
@@ -59,9 +59,9 @@ const repositoryOf = Effect.fn(function* repositoryOf(files: Readonly<Record<str
   return {
     fs,
     root,
-    first: path.join(root, FIRST),
-    second: path.join(root, SECOND),
-    list: path.join(root, LIST),
+    first: path.join(root, LINKED_SKILL),
+    second: path.join(root, OTHER_SKILL),
+    list: path.join(root, ARCHIVE_LIST),
   };
 });
 
@@ -71,7 +71,7 @@ const savedAfter = (
   change.pipe(Effect.orDie, Effect.as(Option.some(TIMESTAMP)));
 
 const listsSavedPages = Effect.fn(function* listsSavedPages() {
-  const { fs, root, first, list } = yield* repositoryOf({ [FIRST]: LINKED });
+  const { fs, root, first, list } = yield* repositoryOf({ [LINKED_SKILL]: LINKED });
   yield* archiveRepository(() => Effect.succeedSome(TIMESTAMP), root);
   const text = yield* fs.readFileString(first);
   const written = yield* fs.readFileString(list);
@@ -81,8 +81,8 @@ const listsSavedPages = Effect.fn(function* listsSavedPages() {
 
 const movesCopies = Effect.fn(function* movesCopies() {
   const { fs, root, first, list } = yield* repositoryOf({
-    [FIRST]: `[page](${COPY}#part)\n`,
-    [LIST]: `{ "https://example.com/unlinked": "${COPY}" }`,
+    [LINKED_SKILL]: `[page](${COPY}#part)\n`,
+    [ARCHIVE_LIST]: `{ "https://example.com/unlinked": "${COPY}" }`,
   });
   const asked = yield* archiveRepository(() => Effect.succeedNone, root);
   const text = yield* fs.readFileString(first);
@@ -96,7 +96,7 @@ const movesCopies = Effect.fn(function* movesCopies() {
 }, Effect.scoped);
 
 const leavesNoEmptyList = Effect.fn(function* leavesNoEmptyList() {
-  const { fs, root, list } = yield* repositoryOf({ [FIRST]: LINKED });
+  const { fs, root, list } = yield* repositoryOf({ [LINKED_SKILL]: LINKED });
   yield* archiveRepository(() => Effect.succeedNone, root);
   const isThere = yield* fs.exists(list);
 
@@ -104,7 +104,10 @@ const leavesNoEmptyList = Effect.fn(function* leavesNoEmptyList() {
 }, Effect.scoped);
 
 const keepsABrokenList = Effect.fn(function* keepsABrokenList() {
-  const { fs, root, first, list } = yield* repositoryOf({ [FIRST]: ARCHIVED, [LIST]: "{" });
+  const { fs, root, first, list } = yield* repositoryOf({
+    [LINKED_SKILL]: ARCHIVED,
+    [ARCHIVE_LIST]: "{",
+  });
   yield* archiveRepository(() => Effect.succeedNone, root).pipe(Effect.flip);
   const text = yield* fs.readFileString(first);
   const written = yield* fs.readFileString(list);
@@ -113,7 +116,7 @@ const keepsABrokenList = Effect.fn(function* keepsABrokenList() {
 }, Effect.scoped);
 
 const keepsAnEdit = Effect.fn(function* keepsAnEdit() {
-  const { fs, root, first } = yield* repositoryOf({ [FIRST]: LINKED });
+  const { fs, root, first } = yield* repositoryOf({ [LINKED_SKILL]: LINKED });
   const edit = fs.writeFileString(first, `Edited.\n\n${LINKED}`);
   yield* archiveRepository(() => savedAfter(edit), root);
   const text = yield* fs.readFileString(first);
@@ -123,8 +126,8 @@ const keepsAnEdit = Effect.fn(function* keepsAnEdit() {
 
 const skipsAGoneDocument = Effect.fn(function* skipsAGoneDocument() {
   const { fs, root, first, second } = yield* repositoryOf({
-    [FIRST]: ARCHIVED,
-    [SECOND]: ARCHIVED,
+    [LINKED_SKILL]: ARCHIVED,
+    [OTHER_SKILL]: ARCHIVED,
   });
   yield* fs.remove(first);
   yield* archiveRepository(() => Effect.succeedNone, root);
@@ -135,7 +138,7 @@ const skipsAGoneDocument = Effect.fn(function* skipsAGoneDocument() {
 }, Effect.scoped);
 
 const leavesOtherEncodings = Effect.fn(function* leavesOtherEncodings() {
-  const { fs, root, first } = yield* repositoryOf({ [FIRST]: LINKED });
+  const { fs, root, first } = yield* repositoryOf({ [LINKED_SKILL]: LINKED });
   const bytes = Buffer.from(`${ARCHIVED}caf\u00E9\n`, "latin1");
   yield* fs.writeFile(first, bytes);
   yield* archiveRepository(() => Effect.succeedSome(TIMESTAMP), root);
@@ -145,7 +148,10 @@ const leavesOtherEncodings = Effect.fn(function* leavesOtherEncodings() {
 }, Effect.scoped);
 
 const asksOnce = Effect.fn(function* asksOnce() {
-  const { root } = yield* repositoryOf({ [FIRST]: `${LINKED}\n<${PAGE}>\n`, [SECOND]: LINKED });
+  const { root } = yield* repositoryOf({
+    [LINKED_SKILL]: `${LINKED}\n<${PAGE}>\n`,
+    [OTHER_SKILL]: LINKED,
+  });
   const ask = archiveRepository(() => Effect.succeedSome(TIMESTAMP), root).pipe(
     Effect.map(Arr.map(({ url }) => url)),
   );
@@ -157,7 +163,7 @@ const asksOnce = Effect.fn(function* asksOnce() {
 
 const keepsAccountPages = Effect.fn(function* keepsAccountPages() {
   const { fs, root, list } = yield* repositoryOf({
-    [FIRST]: `<${ACCOUNT_PAGE}>\n\n<${SHARED_PAGE}>\n`,
+    [LINKED_SKILL]: `<${ACCOUNT_PAGE}>\n\n<${SHARED_PAGE}>\n`,
   });
   const asked = yield* archiveRepository(() => Effect.succeedSome(TIMESTAMP), root).pipe(
     Effect.map(Arr.map(({ url }) => url)),

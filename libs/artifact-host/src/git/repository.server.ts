@@ -72,27 +72,29 @@ export const gitAccess = Effect.fn(function* gitAccess(
   return { remote, authorization: `Basic ${Base64.encode(`x:${plaintext}`)}` };
 });
 
-const push = (name: string, update: RefUpdate): Effect.Effect<void, HostError, Host> =>
-  Effect.gen(function* pushObjects() {
-    const { send } = yield* Host;
-    const { remote, authorization } = yield* gitAccess(name, "write");
-    const body = yield* receivePackBody(update);
-    const response = yield* send(
-      new Request(`${remote}/git-receive-pack`, {
-        method: "POST",
-        headers: { authorization, "content-type": RECEIVE_PACK_TYPE },
-        body: Uint8Array.from(body),
-      }),
-    );
-    const report = yield* Effect.promise(() => response.text());
-    yield* Option.match(refusalIn(report), {
-      onNone: () => Effect.void,
-      onSome: (reason) =>
-        Effect.fail(
-          rejected(`The version was not saved (HTTP ${response.status.toString()}): ${reason}`),
-        ),
-    });
+const push = Effect.fn(function* push(
+  name: string,
+  update: RefUpdate,
+): Effect.fn.Return<void, HostError, Host> {
+  const { send } = yield* Host;
+  const { remote, authorization } = yield* gitAccess(name, "write");
+  const body = yield* receivePackBody(update);
+  const response = yield* send(
+    new Request(`${remote}/git-receive-pack`, {
+      method: "POST",
+      headers: { authorization, "content-type": RECEIVE_PACK_TYPE },
+      body: Uint8Array.from(body),
+    }),
+  );
+  const report = yield* Effect.promise(() => response.text());
+  yield* Option.match(refusalIn(report), {
+    onNone: () => Effect.void,
+    onSome: (reason) =>
+      Effect.fail(
+        rejected(`The version was not saved (HTTP ${response.status.toString()}): ${reason}`),
+      ),
   });
+});
 
 const rootEntries = (
   repository: ArtifactsRepo,
@@ -104,22 +106,21 @@ const rootEntries = (
       Effect.promise(() => repository.readTree(hash)).pipe(Effect.map((tree) => tree ?? [])),
   });
 
-const commitTree = (
+const commitTree = Effect.fn(function* commitTree(
   { repository, author, message }: CommitNote,
   { before, tree, objects }: CommitTree,
-): Effect.Effect<string, HostError, Host> =>
-  Effect.gen(function* commitNewTree() {
-    const now = yield* Clock.currentTimeMillis;
-    const commit = yield* commitOf({
-      tree,
-      parents: Option.toArray(before),
-      author,
-      message,
-      seconds: Math.floor(now / MILLISECONDS),
-    });
-    yield* push(repository, { before, after: commit.hash, objects: [...objects, commit] });
-    return commit.hash;
+): Effect.fn.Return<string, HostError, Host> {
+  const now = yield* Clock.currentTimeMillis;
+  const commit = yield* commitOf({
+    tree,
+    parents: Option.toArray(before),
+    author,
+    message,
+    seconds: Math.floor(now / MILLISECONDS),
   });
+  yield* push(repository, { before, after: commit.hash, objects: [...objects, commit] });
+  return commit.hash;
+});
 
 const writtenBlobs = (
   changes: FileChanges,
@@ -141,37 +142,35 @@ const writtenBlobs = (
     { concurrency: 1 },
   );
 
-export const commitFiles = (
+export const commitFiles = Effect.fn(function* commitFiles(
   note: CommitNote,
   changes: FileChanges,
-): Effect.Effect<string, HostError, Host> =>
-  Effect.gen(function* commitChangedFiles() {
-    const repository = yield* openRepository(note.repository);
-    const before = yield* mainHash(note.repository);
-    const entries = yield* rootEntries(repository, before);
-    const blobs = yield* writtenBlobs(changes);
-    const kept = pipe(
-      entries,
-      Arr.filter(({ name }) => !Record.has(changes, name)),
-    );
-    const tree = yield* treeOf([...kept, ...blobs]);
-    const objects = pipe(
-      blobs,
-      Arr.map(({ object }) => object),
-    );
-    return yield* commitTree(note, { before, tree: tree.hash, objects: [...objects, tree] });
-  });
+): Effect.fn.Return<string, HostError, Host> {
+  const repository = yield* openRepository(note.repository);
+  const before = yield* mainHash(note.repository);
+  const entries = yield* rootEntries(repository, before);
+  const blobs = yield* writtenBlobs(changes);
+  const kept = pipe(
+    entries,
+    Arr.filter(({ name }) => !Record.has(changes, name)),
+  );
+  const tree = yield* treeOf([...kept, ...blobs]);
+  const objects = pipe(
+    blobs,
+    Arr.map(({ object }) => object),
+  );
+  return yield* commitTree(note, { before, tree: tree.hash, objects: [...objects, tree] });
+});
 
-export const restoreCommit = (
+export const restoreCommit = Effect.fn(function* restoreCommit(
   note: CommitNote,
   hash: string,
-): Effect.Effect<string, HostError, Host> =>
-  Effect.gen(function* commitOlderTree() {
-    const repository = yield* openRepository(note.repository);
-    const before = yield* mainHash(note.repository);
-    const older = yield* Effect.promise(() => repository.readCommit(hash));
-    const { treeHash } = yield* Effect.fromNullishOr(older).pipe(
-      Effect.mapError(() => rejected("This version is no longer in the repository.")),
-    );
-    return yield* commitTree(note, { before, tree: treeHash, objects: [] });
-  });
+): Effect.fn.Return<string, HostError, Host> {
+  const repository = yield* openRepository(note.repository);
+  const before = yield* mainHash(note.repository);
+  const older = yield* Effect.promise(() => repository.readCommit(hash));
+  const { treeHash } = yield* Effect.fromNullishOr(older).pipe(
+    Effect.mapError(() => rejected("This version is no longer in the repository.")),
+  );
+  return yield* commitTree(note, { before, tree: treeHash, objects: [] });
+});

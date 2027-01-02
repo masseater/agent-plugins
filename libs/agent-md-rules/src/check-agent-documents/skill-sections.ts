@@ -1,9 +1,8 @@
 import { defineRule, matchesAny, sectionLevel, sectionsOf, subHeadingsOf } from "@r_masseater/y8";
 import { Array as Arr, Option, Record as Rec, String as Str, Struct, pipe } from "effect";
 
-import type { Heading, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
-
 import { fieldOf } from "./skill-fields.ts";
+import type { Heading, Rule, RuleContext } from "./y8-types.ts";
 
 /** @hime5 agent-md-rules.skill-sections.names */
 type Names = Readonly<Record<"english" | "japanese", string>>;

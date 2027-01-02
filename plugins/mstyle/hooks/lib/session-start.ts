@@ -1,3 +1,4 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { Effect, FileSystem, Path, String as Str } from "effect";
 import { Digest } from "effect/crypto";
 
@@ -28,7 +29,7 @@ export interface StartOutput {
 /** @internal */
 export const entrySkillFile = Effect.fn(function* entrySkillFile() {
   const path = yield* Path.Path;
-  return path.join(import.meta.dirname, "..", "..", "skills", STYLE_SKILL, "SKILL.md");
+  return path.join(import.meta.dirname, "..", "..", "skills", STYLE_SKILL, SKILL_FILE);
 });
 
 /** @internal */

@@ -2,11 +2,11 @@ import { it } from "@effect/vitest";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { describe, expect } from "vite-plus/test";
 
-import type { Theme } from "#/figure/request/index.ts";
 import { attempt } from "#/render-error/index.ts";
 import type { RenderError } from "#/render-error/index.ts";
 
 import { renderFigure } from "./render.ts";
+import type { Theme } from "./request/index.ts";
 
 /** @hime5 agent-visualize.figure.test.skill-tasks.decoder */
 const decoder = new TextDecoder();

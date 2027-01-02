@@ -6,8 +6,8 @@ import type { Channel, Context, Probe, ReachCase, Verdict } from "./reach.ts";
 
 /** @hime5 cogload.skill-reach.report.wide */
 const WIDE = 10;
-/** @hime5 cogload.skill-reach.report.none */
-const NONE = 0;
+/** @hime5 cogload.skill-reach.report.empty-size */
+const EMPTY_SIZE = 0;
 /** @hime5 cogload.skill-reach.report.percent */
 const PERCENT = 100;
 /** @hime5 cogload.skill-reach.report.percent-digits */
@@ -24,7 +24,7 @@ export interface Report {
 }
 
 const percent = (count: number, total: number): string => {
-  if (total === NONE) {
+  if (total === EMPTY_SIZE) {
     return "-";
   }
   return `${((PERCENT * count) / total).toFixed(PERCENT_DIGITS)}%`;

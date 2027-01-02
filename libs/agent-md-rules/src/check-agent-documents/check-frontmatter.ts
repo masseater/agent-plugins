@@ -3,12 +3,12 @@ import { baseName, parent } from "@r_masseater/quinvaro";
 import { isPublished } from "@r_masseater/y8";
 import { Array as Arr, Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
-import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { DocumentFrontmatterSchema, FrontmatterSchema } from "#/skill/index.ts";
 
 import { FIRST_LINE } from "./finding.ts";
 import type { Finding } from "./finding.ts";
-import { skillPlaceOf } from "./skill-place.ts";
+import { REFERENCES_DIRECTORY, skillPlaceOf } from "./skill-place.ts";
+import type { RuleContext } from "./y8-types.ts";
 
 const decode = Schema.decodeUnknownResult(FrontmatterSchema, {
   onExcessProperty: "error",
@@ -74,9 +74,6 @@ const NO_USE_CASE_FRONTMATTER =
 /** @hime5 agent-md-rules.check-frontmatter.reference-frontmatter */
 const REFERENCE_FRONTMATTER =
   "A file under references/ in a published package is plain Markdown without frontmatter, as TanStack Intent requires.";
-
-/** @hime5 agent-md-rules.check-frontmatter.references-directory */
-const REFERENCES_DIRECTORY = "references";
 
 const isReference = (context: RuleContext): boolean =>
   pipe(

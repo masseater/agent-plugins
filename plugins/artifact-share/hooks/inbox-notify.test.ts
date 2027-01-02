@@ -59,15 +59,15 @@ const LISTENED_IN_CODE = used(
   { content: [{ type: "text", text: `{"result":${LISTENING}}` }] },
 );
 
-/** @hime5 artifact-share.hooks.inbox-notify-test.first */
-const FIRST = 7;
+/** @hime5 artifact-share.hooks.inbox-notify-test.older-seq */
+const OLDER_SEQ = 7;
 
-/** @hime5 artifact-share.hooks.inbox-notify-test.second */
-const SECOND = 8;
+/** @hime5 artifact-share.hooks.inbox-notify-test.newer-seq */
+const NEWER_SEQ = 8;
 
 /** @hime5 artifact-share.hooks.inbox-notify-test.comment */
 const COMMENT = {
-  seq: FIRST,
+  seq: OLDER_SEQ,
   artifactSlug: "plan",
   actorId: "reader@example.com",
   blocking: false,
@@ -82,7 +82,7 @@ const COMMENT = {
 /** @hime5 artifact-share.hooks.inbox-notify-test.review */
 const REVIEW = {
   ...COMMENT,
-  seq: SECOND,
+  seq: NEWER_SEQ,
   blocking: true,
   payload: {
     kind: "review_decided",
@@ -103,7 +103,7 @@ const inboxOf =
   (events: readonly object[], claimedSeqs: readonly number[]): Send =>
   (request, url) => {
     const answers = pipe(url.pathname, Str.endsWith("/poll"));
-    const body = { latestSeq: SECOND, hasMore: false, events, claimedSeqs };
+    const body = { latestSeq: NEWER_SEQ, hasMore: false, events, claimedSeqs };
     return Effect.orDie(encodeJson({ ...body, answers })).pipe(
       Effect.map((json) => HttpClientResponse.fromWeb(request, new Response(json))),
     );
@@ -129,7 +129,7 @@ const around = (
     ),
   );
 
-layer(around(inboxOf([COMMENT], [FIRST])))("a session that has not listened", (it) => {
+layer(around(inboxOf([COMMENT], [OLDER_SEQ])))("a session that has not listened", (it) => {
   it.effect("hears nothing, and is told its names at the first artifact tool", () =>
     Effect.gen(function* introduces() {
       const prompt = yield* inboxNotify.run(PROMPTED);
@@ -145,7 +145,7 @@ layer(around(inboxOf([COMMENT], [FIRST])))("a session that has not listened", (i
   );
 });
 
-layer(around(inboxOf([COMMENT, REVIEW], [FIRST])))("a prompt with unread events", (it) => {
+layer(around(inboxOf([COMMENT, REVIEW], [OLDER_SEQ])))("a prompt with unread events", (it) => {
   it.effect("tells only the events that this session claimed", () =>
     Effect.gen(function* tells() {
       yield* inboxNotify.run(LISTENED_IN_CODE);
@@ -158,7 +158,7 @@ layer(around(inboxOf([COMMENT, REVIEW], [FIRST])))("a prompt with unread events"
   );
 });
 
-layer(around(inboxOf([COMMENT, REVIEW], [FIRST, SECOND])))(
+layer(around(inboxOf([COMMENT, REVIEW], [OLDER_SEQ, NEWER_SEQ])))(
   "feedback at the end of a turn",
   (it) => {
     it.effect("goes on once and hides a flagged text", () =>
@@ -176,7 +176,7 @@ layer(around(inboxOf([COMMENT, REVIEW], [FIRST, SECOND])))(
   },
 );
 
-layer(around(inboxOf([COMMENT], [FIRST])))("a comment at the end of a turn", (it) => {
+layer(around(inboxOf([COMMENT], [OLDER_SEQ])))("a comment at the end of a turn", (it) => {
   it.effect("lets the turn end", () =>
     Effect.gen(function* ends() {
       yield* inboxNotify.run(LISTENED);

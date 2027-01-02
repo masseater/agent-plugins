@@ -2,11 +2,11 @@ import { it } from "@effect/vitest";
 import { Effect, String as Str } from "effect";
 import { expect } from "vite-plus/test";
 
-import type { Format, Theme } from "#/figure/request/index.ts";
 import { attempt } from "#/render-error/index.ts";
 import type { RenderError } from "#/render-error/index.ts";
 
 import { renderFigure } from "./render.ts";
+import type { Format, Theme } from "./request/index.ts";
 
 /** @hime5 agent-visualize.figure.test.render.pdf-header */
 const PDF_HEADER = "%PDF";

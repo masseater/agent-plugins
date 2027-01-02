@@ -26,8 +26,8 @@ export const escape = (text: string): string =>
 
 export const raw = (html: string): Html => ({ html });
 
-/** @hime5 agent-visualize.document.html.empty */
-export const EMPTY = raw("");
+/** @hime5 agent-visualize.document.html.no-markup */
+export const NO_MARKUP = raw("");
 
 const isChildren = (child: Child): child is readonly Child[] => Arr.isArray(child);
 

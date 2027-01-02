@@ -10,7 +10,7 @@ const NUL = "\0";
 const SKILLS = "skills";
 
 /** @hime5 agent-md-rules.read-repository.min-depth */
-const TWO = 2;
+const FILES_BELOW_SKILL = 2;
 
 /** @hime5 agent-md-rules.read-repository.fixtures */
 const FIXTURES = "fixtures";
@@ -22,7 +22,7 @@ const isSkillDocument = (file: string): boolean => {
     !Arr.contains(parts, FIXTURES) &&
     Option.exists(
       Arr.findFirstIndex(parts, (part) => part === SKILLS),
-      (index) => parts.length > index + TWO,
+      (index) => parts.length > index + FILES_BELOW_SKILL,
     )
   );
 };

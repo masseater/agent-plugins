@@ -5,6 +5,7 @@ import { Command, UiSchema } from "effect/ui";
 import type { View } from "effect/ui";
 import { Html } from "effect/ui/html";
 
+import { ROLE } from "#/contract/index.ts";
 import { messages } from "#/messages.ts";
 import type { LocalizedText } from "#/messages.ts";
 import { artifactPath, comparePath } from "#/screen/routes.ts";
@@ -54,7 +55,8 @@ const versionActions = (
     [
       { shown: number !== revision, action: compare },
       {
-        shown: number === revision && number !== latestRevision && role === "owner" && restorable,
+        shown:
+          number === revision && number !== latestRevision && role === ROLE.owner && restorable,
         action: restore,
       },
     ],

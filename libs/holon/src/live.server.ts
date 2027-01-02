@@ -5,17 +5,15 @@ import { Effect, Layer, Option, Predicate, Schema, String as Str, pipe } from "e
 import { FetchHttpClient } from "effect/http";
 import { createRemoteJWKSet } from "jose";
 
-import { Gate } from "#/access/index.server.ts";
-import { databaseOf } from "#/store/index.server.ts";
-import type { Database } from "#/store/index.server.ts";
-import { postingWaker } from "#/wake/index.server.ts";
-import type { Background, Waker } from "#/wake/index.server.ts";
-
-const isD1 = (value: unknown): value is D1Database => Predicate.hasProperty(value, "prepare");
+import { Gate } from "./access/index.server.ts";
+import { databaseOf } from "./store/index.server.ts";
+import type { Database } from "./store/index.server.ts";
+import { postingWaker } from "./wake/index.server.ts";
+import type { Background, Waker } from "./wake/index.server.ts";
 
 /** @hime5 holon.live.bindings */
 const Bindings = Schema.Struct({
-  DB: Schema.declare(isD1),
+  DB: Schema.declare((value): value is D1Database => Predicate.hasProperty(value, "prepare")),
   ACCESS_TEAM_DOMAIN: Schema.NonEmptyString,
   ACCESS_AUDIENCE: Schema.NonEmptyString,
   WAKE_URL: Schema.optionalKey(Schema.String),

@@ -4,8 +4,8 @@ import { Effect, FileSystem, Path, Schema, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
-/** @hime5 mstyle.hooks.pre-tool-guard.test.no-verify */
-const NO_VERIFY = ["--no", "verify"].join("-");
+/** @hime5 mstyle.hooks.pre-tool-guard.test.unchecked-push */
+const UNCHECKED_PUSH = "git push --no-verify";
 /** @hime5 mstyle.hooks.pre-tool-guard.test.principles-on */
 const PRINCIPLES_ON = '{"enabledPlugins":{"mstyle-principles@masseater":true}}';
 /** @hime5 mstyle.hooks.pre-tool-guard.test.deny */
@@ -98,7 +98,7 @@ layer(nodeServices)("pre-tool-guard.ts: the hook command Claude Code runs", (tes
       Effect.gen(function* denies() {
         const [bypass, gateway] = yield* Effect.all(
           [
-            guarded(bash(`git push ${NO_VERIFY}`), PRINCIPLES_ON),
+            guarded(bash(UNCHECKED_PUSH), PRINCIPLES_ON),
             guarded(
               bash("curl -X POST https://api.cloudflare.com/client/v4/accounts/a/ai/run/@cf/m"),
               PRINCIPLES_ON,

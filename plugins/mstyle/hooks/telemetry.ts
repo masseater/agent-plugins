@@ -34,8 +34,8 @@ import type { Repositories, Destination, TelemetryEvent } from "./lib/index.ts";
 
 /** @hime5 mstyle.hooks.telemetry.timeout-seconds */
 const TIMEOUT_SECONDS = 8;
-/** @hime5 mstyle.hooks.telemetry.next */
-const NEXT = 1;
+/** @hime5 mstyle.hooks.telemetry.number-base */
+const NUMBER_BASE = 1;
 /** @hime5 mstyle.hooks.telemetry.batch-version */
 const BATCH_VERSION = 2;
 
@@ -146,7 +146,7 @@ const flushed = Effect.fn(function* flushed(to: Destination, input: Input) {
       yield* dropSent(session, reached.spooled);
       yield* writeCursor(session, {
         offset: reached.offset,
-        sequence: sequence + index + NEXT,
+        sequence: sequence + index + NUMBER_BASE,
       });
     }),
     { concurrency: 1, discard: true },

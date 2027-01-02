@@ -3,28 +3,8 @@ import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { plover } from "@r_masseater/plover/vite";
 import { defineConfig } from "vite-plus";
 
-import { SITE_NAME } from "./src/site-name.ts";
-import { theme } from "./src/theme.ts";
-
-/** @hime5 artifact-host.vite-config.viewer */
-const VIEWER = `import Pages from "${import.meta.dirname}/dist/ssr/index.js";
-export const viewerOf = (context, env) => {
-  const pages = new Pages(context, env);
-  return (request) => pages.fetch(request);
-};`;
-
-/** @hime5 artifact-host.vite-config.worker-parts */
-const workerParts = {
-  name: "artifact-host-worker-parts",
-  load: {
-    filter: { id: "**/src/worker/viewer.server.ts" },
-    handler: (): string => VIEWER,
-  },
-  transform: {
-    filter: { id: "**/src/worker/index.server.ts" },
-    handler: (code: string): string => `${code}\nexport { ArtifactHostWorker as default };`,
-  },
-};
+import { workerPartsOf } from "./src/bundling/index.ts";
+import { SITE_NAME, theme } from "./src/site/index.ts";
 
 export default defineConfig({
   run: {
@@ -44,12 +24,12 @@ export default defineConfig({
   pack: [
     ...(await library({ directory: import.meta.dirname, outDir: "dist/lib" })),
     {
-      entry: { index: "src/worker/index.server.ts" },
+      entry: { index: "src/worker.server.ts" },
       outDir: "dist/worker",
       platform: "neutral",
       dts: false,
       minify: true,
-      plugins: [workerParts],
+      plugins: [workerPartsOf(import.meta.dirname)],
       copy: { from: "node_modules/@r_masseater/plover/migrations/state", to: "dist" },
       deps: { alwaysBundle: [/^(?!cloudflare:)/u] },
       inputOptions: {

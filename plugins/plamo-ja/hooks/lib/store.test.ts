@@ -5,8 +5,8 @@ import { Array as Arr, Clock, Duration, Effect, FileSystem, Layer, Option } from
 import { Digest } from "effect/crypto";
 import { SqlClient } from "effect/sql";
 
+import { emptyMessageState } from "./message-state.ts";
 import { pruneMessages, readMessage, writeMessage } from "./messages.ts";
-import { emptyMessageState } from "./schema.ts";
 import type { TranslationPair } from "./schema.ts";
 import {
   appendHistory,
@@ -20,28 +20,28 @@ import {
   wasIssued,
 } from "./store.ts";
 
-/** @hime5 plamo-ja.hooks.lib.store.test.pair */
-const PAIR = { en: "Hi.", ja: "やあ。" };
+/** @hime5 plamo-ja.hooks.lib.store.test.translation */
+const TRANSLATION = { en: "Hi.", ja: "やあ。" };
 /** @hime5 plamo-ja.hooks.lib.store.test.small */
 const SMALL = { en: "aaaa", ja: "bbbb" };
 /** @hime5 plamo-ja.hooks.lib.store.test.later */
 const LATER = { en: "cccc", ja: "dddd" };
-/** @hime5 plamo-ja.hooks.lib.store.test.five */
-const FIVE = { en: "12345", ja: "12345" };
+/** @hime5 plamo-ja.hooks.lib.store.test.long-translation */
+const LONG_TRANSLATION = { en: "12345", ja: "12345" };
 /** @hime5 plamo-ja.hooks.lib.store.test.roomy */
 const ROOMY = 100;
 /** @hime5 plamo-ja.hooks.lib.store.test.tight */
 const TIGHT = 20;
 /** @hime5 plamo-ja.hooks.lib.store.test.sixty */
 const SIXTY = 60;
-/** @hime5 plamo-ja.hooks.lib.store.test.one */
-const ONE = 1;
-/** @hime5 plamo-ja.hooks.lib.store.test.three */
-const THREE = 3;
-/** @hime5 plamo-ja.hooks.lib.store.test.four */
-const FOUR = 4;
-/** @hime5 plamo-ja.hooks.lib.store.test.six */
-const SIX = 6;
+/** @hime5 plamo-ja.hooks.lib.store.test.sole-count */
+const SOLE_COUNT = 1;
+/** @hime5 plamo-ja.hooks.lib.store.test.kept-entries */
+const KEPT_ENTRIES = 3;
+/** @hime5 plamo-ja.hooks.lib.store.test.under-limit */
+const UNDER_LIMIT = 4;
+/** @hime5 plamo-ja.hooks.lib.store.test.over-limit */
+const OVER_LIMIT = 6;
 /** @hime5 plamo-ja.hooks.lib.store.test.old-days */
 const OLD_DAYS = 2;
 /** @hime5 plamo-ja.hooks.lib.store.test.old */
@@ -113,35 +113,35 @@ layer(TestServices)("Store のモード", (it) => {
 layer(TestServices)("Store の履歴", (it) => {
   it.effect("履歴を足し、reset で消す", () =>
     Effect.gen(function* resets() {
-      yield* appendHistory("s", [PAIR]);
+      yield* appendHistory("s", [TRANSLATION]);
       const kept = yield* history("s", ROOMY);
       yield* clearHistory("s");
       const cleared = yield* history("s", ROOMY);
 
-      expect([kept, cleared]).toStrictEqual([[PAIR], []]);
+      expect([kept, cleared]).toStrictEqual([[TRANSLATION], []]);
     }).pipe(Effect.provide([freshStore()])),
   );
 
   it.effect("落とした後は、上限を超えるまで先頭を変えない", () =>
     Effect.gen(function* keeps() {
-      yield* appendedTimes(FOUR, SMALL);
+      yield* appendedTimes(UNDER_LIMIT, SMALL);
       const dropped = yield* history("s", TIGHT);
       yield* appendHistory("s", [LATER]);
       const kept = yield* history("s", TIGHT);
 
-      expect(dropped).toHaveLength(ONE);
+      expect(dropped).toHaveLength(SOLE_COUNT);
       expect(kept).toStrictEqual([SMALL, LATER]);
     }).pipe(Effect.provide([freshStore()])),
   );
 
   it.effect("上限に収まれば全部を返し、超えたら上限の半分まで一度に落とす", () =>
     Effect.gen(function* trims() {
-      yield* appendedTimes(SIX, FIVE);
+      yield* appendedTimes(OVER_LIMIT, LONG_TRANSLATION);
       const all = yield* history("s", SIXTY);
-      yield* appendedTimes(FOUR, FIVE);
+      yield* appendedTimes(UNDER_LIMIT, LONG_TRANSLATION);
       const trimmed = yield* history("s", SIXTY);
 
-      expect([all.length, trimmed.length]).toStrictEqual([SIX, THREE]);
+      expect([all.length, trimmed.length]).toStrictEqual([OVER_LIMIT, KEPT_ENTRIES]);
     }).pipe(Effect.provide([freshStore()])),
   );
 });

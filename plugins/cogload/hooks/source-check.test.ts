@@ -10,8 +10,8 @@ import {
   failedCall,
   runTest,
   withoutHost,
-} from "./hooks.test.kit.js";
-import { CONFIDENT, candidatesOf, urlsIn } from "./source-check.js";
+} from "./hooks.test.kit.ts";
+import { CONFIDENT, candidatesOf, urlsIn } from "./source-check.ts";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.source-check.test.stop */
@@ -47,7 +47,7 @@ const judged = (choices: readonly string[]): Promise<{ readonly value: HttpRespo
   );
 
 const sessionWith = (on: On, messages: readonly SessionMessage[]): void => {
-  withoutHost(on);
+  withoutHost(on, {});
   on("session.messages", () => ({ value: [...messages] }));
   on("classic.Stop", () => ({}));
 };

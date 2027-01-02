@@ -1,5 +1,6 @@
 import { Array as Arr, pipe } from "effect";
 
+import { ROLE } from "#/contract/index.ts";
 import type { FrameOrders } from "#/contract/index.ts";
 import { messages } from "#/messages.ts";
 import { signedStamp } from "#/screen/words/index.ts";
@@ -37,6 +38,6 @@ export const ordersFor = (shown: Shown, wanted: Wanted): Orders => ({
       caption: signedStamp(decidedBy, decidedAt, shown.timeZone),
     })),
   ),
-  canAnswer: shown.role !== "viewer" && !wanted.outlining,
+  canAnswer: shown.role !== ROLE.viewer && !wanted.outlining,
   marks: marksOf(shown),
 });

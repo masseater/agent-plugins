@@ -35,8 +35,11 @@ export interface Frontmatter {
   readonly body: string;
 }
 
-const isScalar = (value: unknown): value is string | number | boolean =>
-  Predicate.isString(value) || Predicate.isNumber(value) || Predicate.isBoolean(value);
+const isScalar = pipe(
+  Predicate.isString,
+  Predicate.or(Predicate.isNumber),
+  Predicate.or(Predicate.isBoolean),
+);
 
 const parsedYaml = Option.liftThrowable((block: string): unknown => parse(block));
 const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));

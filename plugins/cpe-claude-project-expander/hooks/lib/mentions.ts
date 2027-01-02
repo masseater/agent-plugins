@@ -1,9 +1,9 @@
 import { stringsIn } from "@r_masseater/quinvaro";
 import { Array as Arr, Boolean as Bool, Effect, Path, String as Str, pipe } from "effect";
 
-import { isTool } from "./event.ts";
-import type { Event } from "./event.ts";
 import { OWN_FOLDER, projectFiles } from "./place.ts";
+import { isTool } from "./recording/index.ts";
+import type { Event } from "./recording/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.mentions.quotes */
 const QUOTES = ["'", '"', "`"];
@@ -15,8 +15,8 @@ const OPERATORS = [";", "&", "|", "<", ">", "(", ")", "{", "}", "*", "?", "\\", 
 const LINE_END = "\n";
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.mentions.parent */
 const PARENT = "..";
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.mentions.last */
-const LAST = -1;
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.mentions.closing-offset */
+const CLOSING_OFFSET = -1;
 
 const upTo = (ends: readonly string[], text: string): string =>
   pipe(
@@ -26,7 +26,7 @@ const upTo = (ends: readonly string[], text: string): string =>
   );
 
 const nameAfter = (before: string, text: string): string => {
-  const quote = Str.slice(LAST)(before);
+  const quote = Str.slice(CLOSING_OFFSET)(before);
   return Bool.match(Arr.contains(QUOTES, quote), {
     onTrue: () => upTo([quote, LINE_END], text),
     onFalse: () => upTo([...QUOTES, ...SPACES, ...OPERATORS], text),

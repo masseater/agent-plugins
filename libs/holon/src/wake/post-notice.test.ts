@@ -17,7 +17,8 @@ import { Webhook } from "standardwebhooks";
 
 import { WakeNotice } from "#/contract/index.ts";
 
-import { postingWaker, wake } from "./index.server.ts";
+import { postingWaker } from "./post-notice.server.ts";
+import { wake } from "./waker.server.ts";
 
 /** @hime5 holon.wake.post-notice-test.phrase */
 const PHRASE = "a phrase of the test";

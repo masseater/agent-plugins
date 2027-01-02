@@ -3,7 +3,6 @@ import { Effect, Stream } from "effect";
 import { Component, Mount } from "effect/ui";
 
 /**
- * @hime5 artifact-host.screen.fill-below.fill-below
  * @stability experimental
  */
 export const FillBelow = Mount.makeStream("FillBelow", {}, (node: HTMLElement) => {

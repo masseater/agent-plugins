@@ -9,17 +9,23 @@ import type { MentionKind } from "./script-mentions.ts";
 /** @hime5 agent-md-rules.test.script-mentions.runs */
 const RUNS = 100;
 
-/** @hime5 agent-md-rules.test.script-mentions.one */
-const ONE = 1;
+/** @hime5 agent-md-rules.test.script-mentions.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 agent-md-rules.test.script-mentions.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 agent-md-rules.test.script-mentions.number-base */
+const NUMBER_BASE = 1;
 
 /** @hime5 agent-md-rules.test.script-mentions.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 agent-md-rules.test.script-mentions.authority */
 const AUTHORITY = "libs/agent-md-rules/fixtures/scripts/expected.json";
 
-/** @hime5 agent-md-rules.test.script-mentions.result */
-const RESULT = "result";
+/** @hime5 agent-md-rules.test.script-mentions.returned */
+const RETURNED = "result";
 
 /** @hime5 agent-md-rules.test.script-mentions.form */
 type Form = "inline" | "fence" | "commented" | "substituted" | "expression" | "link" | "prose";
@@ -89,11 +95,11 @@ const TITLE: readonly string[] = ["# Sweep", ""];
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RETURNED) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RETURNED };
 };
 
 /** @hime5 agent-md-rules.test.script-mentions.rows */
@@ -123,20 +129,22 @@ const wordAt = (block: Block, line: number, before: string): Mention => ({
   kind: "word",
   text: block.script.path,
   line,
-  column: before.length + ONE,
+  column: before.length + ADJACENT_OFFSET,
 });
 
 /** @hime5 agent-md-rules.test.script-mentions.mentioned */
 const MENTIONED: Readonly<Record<Form, (block: Block, line: number) => readonly Mention[]>> = {
   inline: (block, line) => [wordAt(block, line, "Run `node ")],
-  fence: (block, line) => [wordAt(block, line + ONE, "node ")],
+  fence: (block, line) => [wordAt(block, line + NUMBER_BASE, "node ")],
   commented: (block, line) => [
-    wordAt(block, line + ONE + ONE, ""),
-    wordAt(block, line + ONE + ONE, `${block.script.written} && `),
+    wordAt(block, line + NUMBER_BASE + ADJACENT_OFFSET, ""),
+    wordAt(block, line + NUMBER_BASE + ADJACENT_OFFSET, `${block.script.written} && `),
   ],
-  substituted: (block, line) => [wordAt(block, line + ONE, 'echo "Got $(')],
+  substituted: (block, line) => [wordAt(block, line + NUMBER_BASE, 'echo "Got $(')],
   expression: () => [],
-  link: (_block, line) => [{ kind: "link", text: LINKED, line, column: "See ".length + ONE }],
+  link: (_block, line) => [
+    { kind: "link", text: LINKED, line, column: "See ".length + ADJACENT_OFFSET },
+  ],
   prose: () => [],
 };
 
@@ -149,7 +157,7 @@ const headMentions = (plan: Plan): readonly Mention[] => {
 
 const mentionsSpec = (plan: Plan): readonly Mention[] => {
   const found: Mention[] = [...headMentions(plan)];
-  let line = headOf(plan).length + ONE;
+  let line = headOf(plan).length + ADJACENT_OFFSET;
   for (const block of plan.blocks) {
     found.push(...MENTIONED[block.form](block, line));
     line += rowsOf(block).length;
@@ -200,8 +208,8 @@ oracleProperty({
   },
   model: (plan: Plan) => mentionsSpec(plan),
   driver: (plan: Plan, observe) => {
-    observe(RESULT, scriptMentions(documentOf(plan)));
+    observe(RETURNED, scriptMentions(documentOf(plan)));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "script mentions and places", observedResult(observations), expected) ?? pass,
+    differs(RETURNED, "script mentions and places", observedResult(observations), expected) ?? pass,
 });

@@ -1,4 +1,4 @@
-import { Effect, FileSystem, Option, pipe } from "effect";
+import { Console, Effect, FileSystem, Option, pipe } from "effect";
 
 import { directoriesOf, principleIn, rootMarkerIn } from "./principle-files.ts";
 import type { Directory } from "./principle-files.ts";
@@ -15,10 +15,17 @@ export const filePathOf = ({ tool_input }: ToolUse): string =>
     Option.getOrElse(() => ""),
   );
 
-const directoryAt = Effect.fn(function* directoryAt(path: string) {
+const isThere = Effect.fn(function* isThere(path: string) {
   const fs = yield* FileSystem.FileSystem;
-  const principle = yield* fs.exists(principleIn(path)).pipe(Effect.orElseSucceed(() => false));
-  const root = yield* fs.exists(rootMarkerIn(path)).pipe(Effect.orElseSucceed(() => false));
+  return yield* fs.exists(path).pipe(
+    Effect.tapError(({ message }) => Console.error(`mstyle-principles: ${message}`)),
+    Effect.orElseSucceed(() => false),
+  );
+});
+
+const directoryAt = Effect.fn(function* directoryAt(path: string) {
+  const principle = yield* isThere(principleIn(path));
+  const root = yield* isThere(rootMarkerIn(path));
   return { path, principle, root } satisfies Directory;
 });
 

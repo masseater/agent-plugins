@@ -23,9 +23,6 @@ const ANTIGRAVITY_ARGUMENTS: Readonly<Record<string, string>> = {
   call_mcp_tool: "ServerName",
 };
 
-const isFields = (value: unknown): value is Fields =>
-  Predicate.isObject(value) && !Arr.isArray(value);
-
 const hasAntigravityArguments = (tool: string, args: Fields): boolean =>
   pipe(
     Record.get(ANTIGRAVITY_ARGUMENTS, tool),
@@ -37,7 +34,7 @@ const nativeCallOf = (
   accepts: Predicate.Predicate<string>,
 ): ClaudeCall =>
   pipe(
-    Option.liftPredicate(given, isFields),
+    Option.liftPredicate(given, Predicate.isReadonlyObject),
     Option.filter((args) => hasAntigravityArguments(tool, args)),
     Option.match({
       onNone: () => ({ tool_name: tool, tool_input: given }),
@@ -49,7 +46,7 @@ const nativeCallOf = (
   );
 
 const fieldsOf = ({ tool_input: given }: ClaudeCall): Fields =>
-  Option.getOrElse(Option.liftPredicate(given, isFields), () => ({}));
+  Option.getOrElse(Option.liftPredicate(given, Predicate.isReadonlyObject), () => ({}));
 
 const mcpToolOf = ({ tool_name: tool }: ClaudeCall, name: string): string =>
   pipe(

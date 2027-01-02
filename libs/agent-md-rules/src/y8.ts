@@ -1,1 +1,1 @@
-export { agentMdRules } from "#/check-agent-documents/index.ts";
+export { agentMdRules } from "./check-agent-documents/index.ts";

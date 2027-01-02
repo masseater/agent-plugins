@@ -18,20 +18,19 @@ export const preToolGuard = defineHook({
       matcher: String.raw`^(Bash|Write|Edit|MultiEdit|NotebookEdit)$|^mcp__.*github.*__(create_or_update_file|delete_file|push_files)$`,
     },
   },
-  run: (input) =>
-    Effect.gen(function* guarding() {
-      const call = {
-        toolName: input.tool_name,
-        toolInput: Option.getOrElse(decodeFields(input.tool_input), () => ({})),
-      };
-      if (!touchesPrinciple(call)) {
-        return {};
-      }
-      if (yield* transcriptSwitchedOn(input.transcript_path, ENTRY_COMMANDS)) {
-        return {};
-      }
-      return deny(REASON);
-    }),
+  run: Effect.fn(function* guarding(input) {
+    const call = {
+      toolName: input.tool_name,
+      toolInput: Option.getOrElse(decodeFields(input.tool_input), () => ({})),
+    };
+    if (!touchesPrinciple(call)) {
+      return {};
+    }
+    if (yield* transcriptSwitchedOn(input.transcript_path, ENTRY_COMMANDS)) {
+      return {};
+    }
+    return deny(REASON);
+  }),
 });
 
 if (import.meta.main) {

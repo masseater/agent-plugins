@@ -8,18 +8,18 @@ import { savedTimestamp, timestampIn } from "./wayback.ts";
 /** @hime5 agent-md-rules.test.wayback.runs */
 const RUNS = 100;
 
-/** @hime5 agent-md-rules.test.wayback.one */
-const ONE = 1;
+/** @hime5 agent-md-rules.test.wayback.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 agent-md-rules.test.wayback.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 agent-md-rules.test.wayback.authority */
 const AUTHORITY =
   "https://archive.org/help/wayback_api.php and the redirect of https://web.archive.org/save/";
 
-/** @hime5 agent-md-rules.test.wayback.result */
-const RESULT = "result";
+/** @hime5 agent-md-rules.test.wayback.returned */
+const RETURNED = "result";
 
 /** @hime5 agent-md-rules.test.wayback.nothing */
 const NOTHING = "no snapshot";
@@ -32,11 +32,11 @@ const TIMESTAMPS = ["20260101000000", "20261204084313", "20261204084641"] as con
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RETURNED) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RETURNED };
 };
 
 /** @hime5 agent-md-rules.test.wayback.closest */
@@ -97,10 +97,10 @@ oracleProperty({
       timestampIn(bodyOf(answer)),
       Option.getOrElse(() => NOTHING),
     );
-    observe(RESULT, read);
+    observe(RETURNED, read);
   },
   check: (_answer, observations, expected) =>
-    differs(RESULT, "the available snapshot is read", observedResult(observations), expected) ??
+    differs(RETURNED, "the available snapshot is read", observedResult(observations), expected) ??
     pass,
 });
 
@@ -156,9 +156,9 @@ oracleProperty({
       savedTimestamp,
       Option.getOrElse(() => NOTHING),
     );
-    observe(RESULT, read);
+    observe(RETURNED, read);
   },
   check: (_places, observations, expected) =>
-    differs(RESULT, "the first named snapshot is read", observedResult(observations), expected) ??
+    differs(RETURNED, "the first named snapshot is read", observedResult(observations), expected) ??
     pass,
 });

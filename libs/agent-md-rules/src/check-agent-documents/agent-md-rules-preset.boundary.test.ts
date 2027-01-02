@@ -6,7 +6,7 @@ import { Array as Arr, Effect, ManagedRuntime, Record as Rec, String as Str, pip
 import { afterAll, expect, test } from "vite-plus/test";
 
 import { agentMdRules } from "./agent-md-rules-preset.ts";
-import type { Y8Settings } from "./y8-types.ts";
+import type { Y8Settings } from "./rule-set.ts";
 
 /** @hime5 agent-md-rules.test.agent-md-rules-preset.services */
 const services = ManagedRuntime.make(nodeServices);
@@ -215,8 +215,8 @@ test("a long line is not reported, because documents keep one sentence per line"
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
-/** @hime5 agent-md-rules.test.agent-md-rules-preset.list-first */
-const LIST_FIRST = "skills/demo/SKILL.md skill-md/list-first";
+/** @hime5 agent-md-rules.test.agent-md-rules-preset.misplaced-list */
+const MISPLACED_LIST = "skills/demo/SKILL.md skill-md/list-first";
 
 const skillWith = (section: string): string =>
   `---\nname: demo\ndescription: Does a thing.\n---\n\n# demo\n\n## Purpose\n\nWhy.\n\n${section}\n`;
@@ -227,8 +227,11 @@ test.each([
     section: "## References\n\n| File | When |\n| --- | --- |\n| [a](references/a.md) | a |",
     expected: [],
   },
-  { section: "## Use cases\n\nRead one of these:\n\n- [a](usecases/a.md)", expected: [LIST_FIRST] },
-  { section: "## References\n\nRead one of these.", expected: [LIST_FIRST] },
+  {
+    section: "## Use cases\n\nRead one of these:\n\n- [a](usecases/a.md)",
+    expected: [MISPLACED_LIST],
+  },
+  { section: "## References\n\nRead one of these.", expected: [MISPLACED_LIST] },
   { section: "## Rules\n\nWrite a sentence here.", expected: [] },
 ])("a list section starts with its list: $section", ({ section, expected }) =>
   Effect.gen(function* listFirst() {
@@ -241,7 +244,7 @@ test.each([
     expect(
       pipe(
         errorsOf(diagnostics),
-        Arr.filter((line) => line === LIST_FIRST),
+        Arr.filter((line) => line === MISPLACED_LIST),
       ),
     ).toStrictEqual(expected);
   }).pipe(services.runPromise),

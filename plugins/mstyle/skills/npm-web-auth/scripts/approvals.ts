@@ -34,8 +34,8 @@ interface Done {
   readonly value: unknown;
 }
 
-/** @hime5 mstyle.mstyle.approvals.first */
-type First = Done | Pending;
+/** @hime5 mstyle.mstyle.approvals.attempted */
+type Attempted = Done | Pending;
 
 /** @hime5 mstyle.mstyle.approvals.gone */
 const GONE = 404;
@@ -48,7 +48,7 @@ const firstTry = Effect.fn(function* firstTry(job: Job, index: number) {
   const outcome = yield* Effect.result(attempt(job, Option.none(), RETRIES));
   if (Result.isSuccess(outcome)) {
     yield* say("DONE", job.label);
-    return { _tag: "Done", index, value: outcome.success } satisfies First;
+    return { _tag: "Done", index, value: outcome.success } satisfies Attempted;
   }
   const { failure } = outcome;
   if (failure.authUrl === "" || failure.doneUrl === "") {
@@ -59,7 +59,7 @@ const firstTry = Effect.fn(function* firstTry(job: Job, index: number) {
     job,
     index,
     approval: { url: failure.authUrl, doneUrl: failure.doneUrl },
-  } satisfies First;
+  } satisfies Attempted;
 });
 
 const isOpen = (state: State, item: Pending): boolean => Arr.contains(state.open, item);
@@ -130,17 +130,16 @@ const visited = Effect.fn(function* visited(writing: Writing, item: Pending) {
   });
 });
 
-const rounds = (writing: Writing): Effect.Effect<void> =>
-  Effect.gen(function* round() {
-    const state = yield* Ref.get(writing.state);
-    const now = yield* Clock.currentTimeMillis;
-    if (Arr.isReadonlyArrayEmpty(state.open) || now >= writing.deadline) {
-      return;
-    }
-    yield* Effect.forEach(state.open, (item) => visited(writing, item), sequential);
-    yield* Effect.sleep(TICK);
-    yield* rounds(writing);
-  });
+const rounds = Effect.fn(function* round(writing: Writing): Effect.fn.Return<void> {
+  const state = yield* Ref.get(writing.state);
+  const now = yield* Clock.currentTimeMillis;
+  if (Arr.isReadonlyArrayEmpty(state.open) || now >= writing.deadline) {
+    return;
+  }
+  yield* Effect.forEach(state.open, (item) => visited(writing, item), sequential);
+  yield* Effect.sleep(TICK);
+  yield* rounds(writing);
+});
 
 const announced = Effect.fn(function* announced(pending: readonly Pending[]) {
   yield* Effect.forEach(
@@ -153,9 +152,9 @@ const announced = Effect.fn(function* announced(pending: readonly Pending[]) {
   }
 });
 
-const isPending = (first: First): first is Pending => !("_tag" in first);
+const isPending = (first: Attempted): first is Pending => !("_tag" in first);
 
-const isDone = (first: First): first is Done => "_tag" in first;
+const isDone = (first: Attempted): first is Done => "_tag" in first;
 
 const indexOf = ([index]: readonly [number, unknown]): number => index;
 
@@ -177,7 +176,7 @@ const leftOf = Effect.fn(function* leftOf(state: State) {
   );
 });
 
-const valuesOf = (firsts: readonly First[], state: State): readonly unknown[] =>
+const valuesOf = (firsts: readonly Attempted[], state: State): readonly unknown[] =>
   pipe(
     firsts,
     Arr.filter(isDone),

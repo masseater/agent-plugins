@@ -7,8 +7,8 @@ const LIMITS = { maxTokens: 25_000, recent: 6 };
 /** @hime5 cc-jev-teacher.hooks-lib-session-history.parts */
 const PARTS = 10;
 
-/** @hime5 cc-jev-teacher.hooks-lib-session-history.first */
-const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-session-history.start-offset */
+const START_OFFSET = 0;
 
 type Fitted = ReturnType<typeof fitHistory>;
 
@@ -21,5 +21,5 @@ export const sessionHistory = (messages: Parameters<typeof fitHistory>[0]): Fitt
         () => Effect.suspend(() => fittedFrom(start + step)),
       ),
     );
-  return fittedFrom(FIRST);
+  return fittedFrom(START_OFFSET);
 };

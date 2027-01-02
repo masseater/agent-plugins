@@ -1,6 +1,6 @@
 import { i as __toESM, n as __exportAll, t as __commonJSMin } from "./rolldown-runtime.js";
 import { enableCompileCache, findPackageJSON, setSourceMapsSupport, createRequire as __createRequire } from "node:module";
-import { $ as interruptible, A as exit$1, Aa as head, Ai as reportCauseUnsafe, An as effect, Ao as exists, B as fnUntraced, Ba as map$3, Bn as unwrap, Bo as getOrUndefined, Cc as dual, Co as getUnsafe, Ct as promise, D as die, Da as get$2, Do as omit, Dr as fail$1, E as contextWith, Ea as fromIterable, Eo as merge, Et as provideService, F as filter$2, Fa as isReadonlyArrayEmpty, Fn as orDie$1, Fo as flatten, G as forkScoped, Gi as externalSpan, Gn as closeUnsafe, Go as map$2, Gs as isNullish, Gt as suspend, Hi as DisablePropagation, Hn as addFinalizer, Ho as isSome, Ht as sleep, I as filterOrFail, Ia as isReadonlyArrayNonEmpty, In as provide$2, Is as hasProperty, J as fromResult, Ja as sortBy, Ji as encode, Jn as makeUnsafe$3, Jo as orElse$2, Jt as tapCause, K as fromNullishOr, Ka as some$1, Kn as forkUnsafe, Ko as match, Ks as isNumber$1, Kt as sync, L as flatMap$2, La as join, Ls as isBoolean, M as failCause$1, Ma as isArray, Mn as effectDiscard, Mo as firstSomeOf, Mr as hasInterrupts, Mt as retryOrElse, Nn as launch$1, No as flatMap$3, Nr as hasInterruptsOnly, Oa as getSomes, Oc as pipe, Oo as all$1, Or as findError, Ot as raceFirst, Pn as mergeAll, Po as flatMapNullishOr, Pr as interruptors, Pt as runForkWith, Q as interrupt$1, Qi as TaggedError, Qo as Number$1, Qt as timeoutOrElse, Ra as last, Rn as succeed$2, Ro as fromUndefinedOr, Rt as scope, S as catchTag, Sc as constant, Sn as spaced, So as getOrUndefinedUnsafe, Sr as StackTrace, St as orElseSucceed, T as context$1, Ta as flatten$1, Tc as identity, To as makeUnsafe$2, Ts as BaseProto, Tt as provideContext, U as forkChild, Ui as ParentSpan, Un as addFinalizerExit, Uo as liftPredicate, Us as isNotUndefined, Ut as succeed, V as forEach, Vn as Scope, Vo as isNone, Vt as serviceOption, W as forkIn, Wn as close$1, Wo as liftThrowable, Wt as succeedNone, X as ignore, Xa as take, Xo as toArray, Xs as isString, Xt as timeout, Y as gen, Yn as provide$1, Yo as some, Yr as squash, Yt as tapError, Z as ignoreCause, Za as zip, Zs as isTagged, Zt as timeoutOption, _ as catchDefect, _a as drop, _c as symbol$2, _o as Service, _t as onExit, an as updateContext, ao as isFailure, ar as isDeferred, as as mapInput, at as makeSpanScoped, b as catchIf, ba as filter$1, bc as constUndefined, bn as min, bo as get$1, bt as option, c as andThen, cc as equals, cn as when, co as map$1, cr as succeed$3, d as asSome, da as toMillis, dc as combine, dn as withParentSpan, do as succeed$1, dr as failCause, ds as PipeInspectableProto, ea as divideUnsafe, es as flip, et as isEffect, f as asVoid, fc as hash, fn as withSpan, fo as try_, fr as interrupt, g as catchCauseIf, ga as dedupeWith, gn as exponential, go as Reference, gt as onError, h as catchCause, ha as dedupe, hc as string$2, hr as isSuccess$1, ht as never, i as acquireRelease, in as uninterruptibleMask, io as getSuccess, it as logWarning, j as fail$2, jn as effectContext, jo as filter, jr as hasDies, k as ensuring, ka as groupBy, kn as build, ko as contains$1, kt as repeat, l as annotateLogs, lc as symbol$1, ln as whileLoop, lr as die$1, m as callback, ma as contains, mc as optimize, mr as isFailure$1, mt as matchEffect, nc as assignProperty, no as flatMap, nt as logError, o as addFinalizer$1, oc as pipeArguments, on as useSpan, oo as isResult, or as isDoneUnsafe, ot as map, pc as number, pr as isExit, pt as matchCauseEffect, q as fromOption, qn as make$8, qo as none, qs as isObject, rn as uninterruptible, rt as logFatal, sa as min$1, sn as void_, so as isSuccess, sr as makeUnsafe$1, ta as fromInputUnsafe, to as fail, tr as _await, tt as logDebug, u as as, un as withFiber, ur as fail$3, ut as mapError, vo as add, w as catch_, wa as flatMap$1, wc as flow$2, wn as catchDone, wo as make$7, wt as provide, x as catchReason, xa as findFirst, xc as constVoid, xo as getOrUndefined$1, xt as orDie, yc as constTrue, yo as empty, yr as void_$1, yt as onInterrupt, z as fn, zn as sync$1, zo as getOrElse, zt as scoped } from "./PlatformError.js";
+import { $ as interruptible, A as exit$1, Aa as head, Ai as reportCauseUnsafe, An as effect, Ao as exists, B as fnUntraced, Ba as map$3, Bn as unwrap, Bo as getOrUndefined, Cc as dual, Co as getUnsafe, Ct as promise, D as die, Da as get$2, Do as omit, Dr as fail$1, E as contextWith, Ea as fromIterable, Eo as merge, Et as provideService, F as filter$2, Fa as isReadonlyArrayEmpty, Fn as orDie$1, Fo as flatten, G as forkScoped, Gi as externalSpan, Gn as closeUnsafe, Go as map$2, Gs as isNullish, Gt as suspend, Hi as DisablePropagation, Hn as addFinalizer, Ho as isSome, Ht as sleep, I as filterOrFail, Ia as isReadonlyArrayNonEmpty, In as provide$2, Is as hasProperty, J as fromResult, Ja as sortBy, Ji as encode, Jn as makeUnsafe$3, Jo as orElse$2, Jt as tapCause, K as fromNullishOr, Ka as some$1, Kn as forkUnsafe, Ko as match, Ks as isNumber$1, Kt as sync, L as flatMap$2, La as join, Ls as isBoolean, M as failCause$1, Ma as isArray, Mn as effectDiscard, Mo as firstSomeOf, Mr as hasInterrupts, Mt as retryOrElse, Nn as launch$1, No as flatMap$3, Nr as hasInterruptsOnly, Oa as getSomes, Oc as pipe, Oo as all$1, Or as findError, Ot as raceFirst, Pn as mergeAll, Po as flatMapNullishOr, Pr as interruptors, Pt as runForkWith, Q as interrupt$1, Qi as TaggedError, Qo as Number$1, Qt as timeoutOrElse, Ra as last, Rn as succeed$2, Ro as fromUndefinedOr, Rt as scope, S as catchTag, Sc as constant, Sn as spaced, So as getOrUndefinedUnsafe, Sr as StackTrace, St as orElseSucceed, T as context$1, Ta as flatten$1, Tc as identity, To as makeUnsafe$2, Ts as BaseProto, Tt as provideContext, U as forkChild, Ui as ParentSpan, Un as addFinalizerExit, Uo as liftPredicate, Us as isNotUndefined, Ut as succeed, V as forEach, Vn as Scope, Vo as isNone, Vt as serviceOption, W as forkIn, Wn as close$1, Wo as liftThrowable, Wt as succeedNone, X as ignore, Xa as take, Xo as toArray, Xs as isString, Xt as timeout, Y as gen, Yn as provide$1, Yo as some, Yr as squash, Yt as tapError, Z as ignoreCause, Za as zip, Zs as isTagged, Zt as timeoutOption, _ as catchDefect, _a as drop, _c as symbol$2, _o as Service, _t as onExit, an as updateContext, ao as isFailure, ar as isDeferred, as as mapInput, at as makeSpanScoped, b as catchIf, ba as filter$1, bc as constUndefined, bn as min, bo as get$1, bt as option, c as andThen, cc as equals, cn as when, co as map$1, cr as succeed$3, d as asSome, da as toMillis, dc as combine, dn as withParentSpan, do as succeed$1, dr as failCause, ds as PipeInspectableProto, ea as divideUnsafe, es as flip, et as isEffect, f as asVoid, fc as hash, fn as withSpan, fo as try_, fr as interrupt, g as catchCauseIf, ga as dedupeWith, gn as exponential, go as Reference, gt as onError, h as catchCause, ha as dedupe, hc as string$2, hr as isSuccess$1, ht as never, i as acquireRelease, in as uninterruptibleMask, io as getSuccess, it as logWarning, j as fail$2, jn as effectContext, jo as filter, jr as hasDies, k as ensuring, ka as groupBy, kn as build, ko as contains$1, kt as repeat, l as annotateLogs, lc as symbol$1, ln as whileLoop, lr as die$1, m as callback, ma as contains, mc as optimize, mr as isFailure$1, mt as matchEffect, nc as assignProperty, no as flatMap, nt as logError, o as addFinalizer$1, oc as pipeArguments, on as useSpan, oo as isResult, or as isDoneUnsafe, ot as map, pc as number, pr as isExit, pt as matchCauseEffect, q as fromOption, qn as make$8, qo as none, qs as isObject, rn as uninterruptible, rt as logFatal, sa as min$1, sn as void_, so as isSuccess, sr as makeUnsafe$1, ta as fromInputUnsafe, tc as or, to as fail, tr as _await, tt as logDebug, u as as, un as withFiber, ur as fail$3, ut as mapError, vo as add, w as catch_, wa as flatMap$1, wc as flow$2, wn as catchDone, wo as make$7, wt as provide, x as catchReason, xa as findFirst, xc as constVoid, xo as getOrUndefined$1, xt as orDie, yc as constTrue, yo as empty, yr as void_$1, yt as onInterrupt, z as fn, zn as sync$1, zo as getOrElse, zt as scoped } from "./PlatformError.js";
 import { B as set$1, C as run, E as runForEachArray, G as bounded, H as makeUnsafe$4, J as failCause$2, K as end, N as unwrap$1, Q as offerAll, U as fromInputUnsafe$1, W as isGreaterThan, X as make$11, Z as offer, d as fromQueue, dt as interrupt$2, h as make$10, i as decodeText$2, it as takeAll, m as isStream, pt as runIn, r as FileSystem, rt as take$1, tt as shutdownUnsafe, ut as getCurrent, x as provideContext$1, y as mkString, z as make$9 } from "./NodeFileSystem.js";
 import { $ as fromInput, A as argumentKind, B as LogToStderr, D as provide$3, E as make$12, I as Stdio, M as variadic$1, Q as empty$1, _ as make$13, _t as mapKeys, a as HttpClientErrorSchema, dt as value$3, ft as filter$3, gt as map$4, ht as keys, j as isParam, k as String$2, mt as get$3, pt as fromEntries, rt as merge$1, ut as make$14, vt as toEntries, yt as values } from "./HttpClientError.js";
 import { i as Path } from "./NodePath.js";
@@ -953,6 +953,8 @@ const PORTABLE_EVENTS = (() => [
 	...TOOL_EVENTS,
 	FLAT_EVENT.Stop
 ])();
+const SKILL_FILE = "SKILL.md";
+const NODE_MODULES_DIRECTORY = "node_modules";
 const addContext = (event, text) => ({ hookSpecificOutput: {
 	hookEventName: event,
 	additionalContext: text
@@ -6590,8 +6592,8 @@ var EmbeddingRpcs = class extends make$1(make$4("EmbedQuery", {
 const embeddingServer = localServer({
 	owner: "cogload",
 	rpcs: EmbeddingRpcs,
-	main: new URL("../../related-skills/embeddings/main.ts", import.meta.url),
-	stopAfter: "15 minutes"
+	stopAfter: "15 minutes",
+	main: new URL("../../related-skills/embeddings/main.ts", import.meta.url)
 });
 const INDEXER = new URL("../../related-skills/index-skills.ts", import.meta.url);
 const emptyOptions = {};
@@ -19264,7 +19266,7 @@ var import_dist = __commonJSMin(((exports) => {
 }))();
 const SPACES$1 = /\s+/gu;
 const noGroups = () => ({});
-const isScalar = (value) => isString(value) || isNumber$1(value) || isBoolean(value);
+const isScalar = pipe(isString, or(isNumber$1), or(isBoolean));
 const parsedYaml = liftThrowable((block) => (0, import_dist.parse)(block));
 const decodeFields = decodeUnknownOption(Record(String$3, Unknown));
 const flatText = (value) => trim(replaceAll(SPACES$1, " ")(String(value)));
@@ -19289,14 +19291,13 @@ const frontmatterOf = (text) => {
 };
 const SKIP = new Set([
 	".git",
-	"node_modules",
+	NODE_MODULES_DIRECTORY,
 	"dist",
 	"build",
 	".cache"
 ]);
 const keywordsOf = (fields) => getOrElse(get$3(fields, "metadata.keywords"), () => "");
 const DOC_DIRECTORIES = ["usecases", "references"];
-const MARKDOWN = ".md";
 const ownerDirectory = (owner) => takeLeft(owner.file, owner.file.length - 8);
 const docIn = (doc, content) => {
 	const { fields, body } = frontmatterOf(content);
@@ -19310,14 +19311,14 @@ const docIn = (doc, content) => {
 		owner: some(doc.owner.name)
 	})));
 };
-const isDoc = (sep) => (entry) => endsWith(MARKDOWN)(entry) && !endsWith("SKILL.md")(entry) && !pipe(split(sep)(entry), some$1((part) => SKIP.has(part)));
+const isDoc = (sep) => (entry) => endsWith(".md")(entry) && !endsWith("SKILL.md")(entry) && !pipe(split(sep)(entry), some$1((part) => SKIP.has(part)));
 const docAt = fn(function* docAt(doc) {
-	return yield* (yield* FileSystem).readFileString(doc.file).pipe(map((content) => docIn(doc, content)), orElseSucceed(() => none()));
+	return yield* (yield* FileSystem).readFileString(doc.file).pipe(map((content) => docIn(doc, content)), tapError(logDebug), orElseSucceed(() => none()));
 });
 const docsUnder = fn(function* docsUnder(owner, base) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
-	const entries = yield* fs.readDirectory(base, { recursive: true }).pipe(orElseSucceed(() => []));
+	const entries = yield* fs.readDirectory(base, { recursive: true }).pipe(tapError(logDebug), orElseSucceed(() => []));
 	const files = pipe(entries, filter$1(isDoc(path.sep)), map$3((entry) => ({
 		owner,
 		name: path.join(path.basename(base), takeLeft(entry, entry.length - 3)),
@@ -19333,7 +19334,7 @@ const docsOf = fn(function* docsOf(owner) {
 });
 const MAX_DEPTH = 5;
 const START_DEPTH = 0;
-const NEXT = 1;
+const STEP = 1;
 const skillIn = (file, fallbackName, content) => {
 	const { fields, body } = frontmatterOf(content);
 	const field = (key) => pipe(get$3(fields, key), filter(isNonEmpty));
@@ -19350,15 +19351,15 @@ const skillIn = (file, fallbackName, content) => {
 const skillOf = fn(function* skillOf(file) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
-	const text = yield* fs.readFileString(file).pipe(option);
+	const text = yield* fs.readFileString(file).pipe(tapError(logDebug), option);
 	const fallbackName = path.basename(path.dirname(file));
 	return pipe(text, map$2((content) => skillIn(file, fallbackName, content)));
 });
 const isDirectory = fn(function* isDirectory(dir) {
-	return yield* (yield* FileSystem).stat(dir).pipe(map((info) => info.type === "Directory"), orElseSucceed(() => false));
+	return yield* (yield* FileSystem).stat(dir).pipe(map((info) => info.type === "Directory"), tapError(logDebug), orElseSucceed(() => false));
 });
 const firstVisit = fn(function* firstVisit(seen, dir) {
-	const real = yield* (yield* FileSystem).realPath(dir).pipe(option);
+	const real = yield* (yield* FileSystem).realPath(dir).pipe(tapError(logDebug), option);
 	if (isNone(real)) return false;
 	const known = yield* get(seen);
 	if (known.has(real.value)) return false;
@@ -19368,7 +19369,7 @@ const firstVisit = fn(function* firstVisit(seen, dir) {
 const childrenOf = fn(function* childrenOf(dir, keep) {
 	const fs = yield* FileSystem;
 	const path = yield* Path;
-	const entries = yield* fs.readDirectory(dir).pipe(orElseSucceed(() => []));
+	const entries = yield* fs.readDirectory(dir).pipe(tapError(logDebug), orElseSucceed(() => []));
 	return pipe(entries, filter$1(keep), map$3((entry) => path.join(dir, entry)));
 });
 const childDirectories = fn(function* childDirectories(dir) {
@@ -19377,8 +19378,8 @@ const childDirectories = fn(function* childDirectories(dir) {
 });
 const skillFileIn = fn(function* skillFileIn(dir) {
 	const fs = yield* FileSystem;
-	const skillFile = (yield* Path).join(dir, "SKILL.md");
-	const isSkill = yield* fs.exists(skillFile).pipe(orElseSucceed(() => false));
+	const skillFile = (yield* Path).join(dir, SKILL_FILE);
+	const isSkill = yield* fs.exists(skillFile).pipe(tapError(logDebug), orElseSucceed(() => false));
 	return liftPredicate(skillFile, () => isSkill);
 });
 const stopAt = fn(function* stopAt(dir, state) {
@@ -19388,13 +19389,13 @@ const stopAt = fn(function* stopAt(dir, state) {
 	if (state.depth >= MAX_DEPTH) return some([]);
 	return none();
 });
-const walk = (dir, state) => gen(function* walkDir() {
+const walk = fn(function* walkDir(dir, state) {
 	const stopped = yield* stopAt(dir, state);
 	if (isSome(stopped)) return stopped.value;
 	const dirs = yield* childDirectories(dir);
 	const next = {
 		...state,
-		depth: state.depth + NEXT
+		depth: state.depth + STEP
 	};
 	const found = yield* forEach(dirs, (child) => walk(child, next), { concurrency: 1 });
 	return flatten$1(found);
@@ -19454,12 +19455,12 @@ const Shown = ArraySchema(String$3);
 const shownStore = KeyValueStore.pipe(map((store) => toSchemaStore(store, Shown)));
 const shownKey = (session) => `shown\u0000${session}`;
 const readShown = fn(function* readShown(session) {
-	const names = yield* (yield* shownStore).get(shownKey(session)).pipe(map(getOrElse(() => [])), orElseSucceed(() => []));
+	const names = yield* (yield* shownStore).get(shownKey(session)).pipe(map(getOrElse(() => [])), tapError(logDebug), orElseSucceed(() => []));
 	return new Set(names);
 });
 const recordShown = fn(function* recordShown(session, shown) {
 	yield* (yield* shownStore).set(shownKey(session), fromIterable(shown));
-}, ignore());
+}, ignore({ log: "Debug" }));
 const UNDEFINED_CODE_POINTS = new Set([
 	65534,
 	65535,
@@ -26661,22 +26662,24 @@ const HIRAGANA_ONLY = /^[\p{Script=Hiragana}\u30FC]+$/u;
 const CAMEL = /(?<lower>[a-z0-9])(?<upper>[A-Z])/gu;
 const NOT_WORD = /[^a-z0-9]+/u;
 const SHORTEST_WORD = 2;
-const PAIR = 2;
-const SINGLE = 1;
+const BIGRAM_SIZE = 2;
+const BIGRAM_OFFSET = 1;
 const latinTokens = (text) => pipe(text, replaceAll(CAMEL, "$<lower> $<upper>"), toLowerCase, split(NOT_WORD), filter$1((word) => word.length >= SHORTEST_WORD && !STOPWORDS.has(word)));
-const bigramsOf = (chars) => pipe(zip(chars, drop(chars, SINGLE)), map$3(([left, right]) => `${left}${right}`), filter$1((bigram) => !HIRAGANA_ONLY.test(bigram) && !JAPANESE_STOPWORDS.has(bigram)));
+const bigramsOf = (chars) => pipe(zip(chars, drop(chars, BIGRAM_OFFSET)), map$3(([left, right]) => `${left}${right}`), filter$1((bigram) => !HIRAGANA_ONLY.test(bigram) && !JAPANESE_STOPWORDS.has(bigram)));
 const runTokens = (run) => {
 	const chars = fromIterable(run);
-	if (chars.length < PAIR) return pipe(liftPredicate(run, (single) => !HIRAGANA_ONLY.test(single)), toArray);
+	if (chars.length < BIGRAM_SIZE) return pipe(liftPredicate(run, (single) => !HIRAGANA_ONLY.test(single)), toArray);
 	return bigramsOf(chars);
 };
 const japaneseTokens = (text) => pipe(match$1(JAPANESE)(text), map$2((runs) => [...runs]), getOrElse(() => []), flatMap$1(runTokens));
 const tokenize = (text) => [...latinTokens(text), ...japaneseTokens(text)];
 const K1 = 1.2;
 const LENGTH_WEIGHT = .75;
-const ONE = 1;
-const HALF = .5;
-const NONE$3 = 0;
+const SMOOTHING = 1;
+const NONZERO_DEFAULT = 1;
+const DOCUMENT_SMOOTHING = .5;
+const ABSENT_AMOUNT$2 = 0;
+const EMPTY_SIZE$1 = 0;
 const HEAD_WEIGHT = 2;
 const BODY_WEIGHT = 1;
 const fieldOf = (text) => {
@@ -26687,7 +26690,7 @@ const fieldOf = (text) => {
 	};
 };
 const averageOf = (docs) => {
-	if (isReadonlyArrayEmpty(docs)) return NONE$3;
+	if (isReadonlyArrayEmpty(docs)) return ABSENT_AMOUNT$2;
 	return sumAll(pipe(docs, map$3((doc) => doc.length))) / docs.length;
 };
 const indexOf = (texts) => {
@@ -26699,17 +26702,17 @@ const indexOf = (texts) => {
 		frequency
 	};
 };
-const countIn = (counts, term) => pipe(get$3(counts, term), getOrElse(() => NONE$3));
+const countIn = (counts, term) => pipe(get$3(counts, term), getOrElse(() => ABSENT_AMOUNT$2));
 const termScore = (index, doc, term) => {
 	const count = countIn(doc.counts, term);
-	if (count === NONE$3) return NONE$3;
+	if (count === EMPTY_SIZE$1) return ABSENT_AMOUNT$2;
 	const df = countIn(index.frequency, term);
-	const idf = Math.log(ONE + (index.docs.length - df + HALF) / (df + HALF));
-	const average = index.averageLength || ONE;
+	const idf = Math.log(SMOOTHING + (index.docs.length - df + DOCUMENT_SMOOTHING) / (df + DOCUMENT_SMOOTHING));
+	const average = index.averageLength || NONZERO_DEFAULT;
 	const norm = .25 + LENGTH_WEIGHT * doc.length / average;
 	return idf * count * 2.2 / (count + K1 * norm);
 };
-const scoreField = (index, position, terms) => pipe(get$2(index.docs, position), map$2((doc) => sumAll(pipe(terms, map$3((term) => termScore(index, doc, term))))), getOrElse(() => NONE$3));
+const scoreField = (index, position, terms) => pipe(get$2(index.docs, position), map$2((doc) => sumAll(pipe(terms, map$3((term) => termScore(index, doc, term))))), getOrElse(() => ABSENT_AMOUNT$2));
 const byScore = flip(mapInput(Number$1, (hit) => hit.score));
 const headOf = (item) => `${replaceAll("-", " ")(item.name)} ${item.description} ${item.keywords}`;
 const rank = (items, query) => {
@@ -26720,7 +26723,7 @@ const rank = (items, query) => {
 	return pipe(items, map$3((item, position) => ({
 		item,
 		score: HEAD_WEIGHT * scoreField(heads, position, terms) + BODY_WEIGHT * scoreField(bodies, position, terms)
-	})), filter$1((hit) => hit.score > NONE$3), sortBy(byScore));
+	})), filter$1((hit) => hit.score > EMPTY_SIZE$1), sortBy(byScore));
 };
 const POLICY = {
 	limit: 8,
@@ -26729,7 +26732,7 @@ const POLICY = {
 };
 const DESCRIPTION_CHARS = 120;
 const QUERY_CHARS = 4e3;
-const NONE$2 = 0;
+const ABSENT_AMOUNT$1 = 0;
 const HARNESS_TAGS = new Set([
 	"system-reminder",
 	"system-note",
@@ -26737,13 +26740,13 @@ const HARNESS_TAGS = new Set([
 	"local-command-stdout"
 ]);
 const SPACES = /\s+/gu;
-const emptyString = String$3.pipe(withDecodingDefaultKey(succeed("")));
+const blankWhenAbsent = String$3.pipe(withDecodingDefaultKey(succeed("")));
 const RelatedInputSchema = Struct({
-	hook_event_name: emptyString,
-	prompt: emptyString,
-	cwd: emptyString,
-	session_id: emptyString,
-	transcript_path: emptyString
+	hook_event_name: blankWhenAbsent,
+	prompt: blankWhenAbsent,
+	cwd: blankWhenAbsent,
+	session_id: blankWhenAbsent,
+	transcript_path: blankWhenAbsent
 });
 const collectVisibleText = (node) => {
 	const chunks = [];
@@ -26760,7 +26763,7 @@ const queryOf = (input) => flatMap$3(liftPredicate(input, ({ hook_event_name: ev
 const firstOfEachName = (hits) => dedupeWith(hits, (left, right) => left.item.name === right.item.name);
 const pick = (skills, query, skip) => {
 	const hits = pipe(rank(skills, query.text), filter$1((hit) => !skip(hit.item)), firstOfEachName);
-	const top = pipe(head(hits), map$2((hit) => hit.score), getOrElse(() => NONE$2));
+	const top = pipe(head(hits), map$2((hit) => hit.score), getOrElse(() => ABSENT_AMOUNT$1));
 	if (top < POLICY.minimum) return [];
 	return pipe(hits, filter$1((hit) => hit.score >= top * POLICY.ratio), take(POLICY.limit));
 };
@@ -26874,7 +26877,7 @@ const readSession = (text) => {
 	};
 };
 const readSessionFile = fn(function* readSessionFile(file) {
-	return yield* (yield* FileSystem).readFileString(file).pipe(map(readSession), orElseSucceed(() => ({
+	return yield* (yield* FileSystem).readFileString(file).pipe(map(readSession), tapError(logDebug), orElseSucceed(() => ({
 		listed: EMPTY.listed,
 		used: new Set(),
 		described: new Set()
@@ -26884,8 +26887,9 @@ const BODY_CHARS = 1500;
 const KEYWORDS_AT = 1;
 const DIGITS = 5;
 const KEY_LENGTH = 32;
-const NONE$1 = 0;
-const THIRD = 2;
+const ABSENT_AMOUNT = 0;
+const HEAD_INDEX = 0;
+const CONTRAST_RANK = 2;
 const SEMANTIC = {
 	limit: 3,
 	strong: .72,
@@ -26923,7 +26927,7 @@ const readVectors = fn(function* readVectors() {
 	return yield* (yield* vectorStore).get(KEY).pipe(map(match({
 		onNone: () => new Map(),
 		onSome: (stored) => new Map(toEntries(stored))
-	})), orElseSucceed(() => new Map()));
+	})), tapError(logDebug), orElseSucceed(() => new Map()));
 });
 const rounded = (value) => round(value, DIGITS);
 fn(function* writeVectors(vectors) {
@@ -26932,7 +26936,7 @@ fn(function* writeVectors(vectors) {
 	yield* store.set(KEY, stored);
 });
 const missing = (skills, vectors) => pipe(skills, filter$1((skill) => !vectors.has(skill.key)));
-const scoreAt = (hits, index) => pipe(get$2(hits, index), map$2((hit) => hit.score), getOrElse(() => NONE$1));
+const scoreAt = (hits, index) => pipe(get$2(hits, index), map$2((hit) => hit.score), getOrElse(() => ABSENT_AMOUNT));
 const isConfident = (top, third) => top >= SEMANTIC.strong || top >= SEMANTIC.minimum && top - third >= SEMANTIC.margin;
 const hitOf = (skill, vectors, query) => pipe(fromUndefinedOr(vectors.get(skill.key)), map$2((vector) => ({
 	item: skill.item,
@@ -26940,13 +26944,13 @@ const hitOf = (skill, vectors, query) => pipe(fromUndefinedOr(vectors.get(skill.
 })));
 const pickSemantic = (skills, vectors, query) => {
 	const ranked = pipe(skills, map$3((skill) => hitOf(skill, vectors, query.vector)), getSomes, sortBy(byScore), firstOfEachName);
-	const top = scoreAt(ranked, NONE$1);
-	if (!isConfident(top, scoreAt(ranked, THIRD))) return [];
+	const top = scoreAt(ranked, HEAD_INDEX);
+	if (!isConfident(top, scoreAt(ranked, CONTRAST_RANK))) return [];
 	return pipe(ranked, filter$1((hit) => hit.score >= top - SEMANTIC.band && !query.skip(hit.item)), take(SEMANTIC.limit));
 };
 const ANSWER_LIMIT = "3 seconds";
-const NONE = 0;
-const readyFor = (search, vectors) => vectors.size > NONE && isReadonlyArrayEmpty(missing(search.keyed, vectors));
+const EMPTY_SIZE = 0;
+const readyFor = (search, vectors) => vectors.size > EMPTY_SIZE && isReadonlyArrayEmpty(missing(search.keyed, vectors));
 const semantic = fn(function* semantic(search) {
 	const vectors = yield* readVectors();
 	if (!readyFor(search, vectors)) return none();
@@ -27028,7 +27032,7 @@ const relatedSkillsHook = defineHook({
 	entry: import.meta.url,
 	command: ["hooks/generated/related-skills.js"],
 	on: ON,
-	run: (input) => answer(input).pipe(orElseSucceed(() => ({})))
+	run: (input) => answer(input).pipe(tapError(logDebug), orElseSucceed(() => ({})))
 });
 if (import.meta.main) runHookWithServices(relatedSkillsHook, {
 	serviceName: "cogload",

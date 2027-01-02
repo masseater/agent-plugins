@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
 import {
@@ -38,8 +39,8 @@ interface Parts {
   readonly fragment: string;
 }
 
-/** @hime5 agent-visualize.site.resolve.first */
-const FIRST = 0;
+/** @hime5 agent-visualize.site.resolve.start-offset */
+const START_OFFSET = 0;
 /** @hime5 agent-visualize.site.resolve.top-of-page */
 const TOP_OF_PAGE: ReadonlySet<string> = new Set(["#", "#top"]);
 
@@ -47,7 +48,7 @@ const partsOf = (href: string): Parts =>
   Option.match(Str.indexOf("#")(href), {
     onNone: () => ({ target: href, fragment: "" }),
     onSome: (at) => ({
-      target: Str.slice(FIRST, at)(href),
+      target: Str.slice(START_OFFSET, at)(href),
       fragment: Str.slice(at)(href),
     }),
   });
@@ -119,7 +120,7 @@ export const resolveHref = Effect.fn(function* resolveHref(place: Place, href: s
     return yield* headingLink(place, href);
   }
   const path = yield* Path.Path;
-  if (Str.toLowerCase(path.extname(partsOf(href).target)) !== ".md") {
+  if (Str.toLowerCase(path.extname(partsOf(href).target)) !== MARKDOWN_EXTENSION) {
     return yield* assetLink(place, href);
   }
   return yield* pageLink(place, href);

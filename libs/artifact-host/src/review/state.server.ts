@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Effect, Record, Schema } from "effect";
 
-import { ROLE, actorIdOf, enterAsMember } from "#/access/index.server.ts";
+import { actorIdOf, canSetState, enterAsMember } from "#/access/index.server.ts";
 import type { Actor } from "#/access/index.server.ts";
 import type { SetStateInput } from "#/contract/index.ts";
 import { refused, rejected } from "#/host/index.server.ts";
@@ -52,30 +52,28 @@ const requireRoom = (state: PageState): Effect.Effect<void, HostError> =>
 
 const enterAsWriter = (slug: string, actor: Actor): ReturnType<typeof enterAsMember> =>
   enterAsMember(slug, actor).pipe(
-    Effect.filterOrFail(
-      ({ artifact, role }) => artifact.stateWritePolicy === "viewers" || role === ROLE.owner,
-      () => refused("Only the owner can change the state of this artifact."),
+    Effect.filterOrFail(canSetState, () =>
+      refused("Only the owner can change the state of this artifact."),
     ),
   );
 
-export const writeState = (
+export const writeState = Effect.fn(function* writeState(
   { slug, key, value }: typeof SetStateInput.Type,
   actor: Actor,
-): Effect.Effect<void, HostError, Database | Host> =>
-  Effect.gen(function* write() {
-    const { artifact } = yield* enterAsWriter(slug, actor);
-    const text = yield* jsonOf(value);
-    const state = yield* readState(artifact);
-    yield* requireRoom({ ...state, [key]: value });
-    const updatedAt = yield* nowIso;
-    const change = { value: text, updatedBy: actorIdOf(actor), updatedAt };
-    yield* query((db) =>
-      db
-        .insert(artifactStates)
-        .values({ artifactId: artifact.id, key, ...change })
-        .onConflictDoUpdate({
-          target: [artifactStates.artifactId, artifactStates.key],
-          set: change,
-        }),
-    );
-  });
+): Effect.fn.Return<void, HostError, Database | Host> {
+  const { artifact } = yield* enterAsWriter(slug, actor);
+  const text = yield* jsonOf(value);
+  const state = yield* readState(artifact);
+  yield* requireRoom({ ...state, [key]: value });
+  const updatedAt = yield* nowIso;
+  const change = { value: text, updatedBy: actorIdOf(actor), updatedAt };
+  yield* query((db) =>
+    db
+      .insert(artifactStates)
+      .values({ artifactId: artifact.id, key, ...change })
+      .onConflictDoUpdate({
+        target: [artifactStates.artifactId, artifactStates.key],
+        set: change,
+      }),
+  );
+});

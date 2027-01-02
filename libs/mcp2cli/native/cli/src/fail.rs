@@ -34,10 +34,10 @@ impl Fail {
     }
 
     pub fn render(&self) -> String {
-        match &self.next {
-            Some(next) => format!("{}\nNext: {next}\n", self.message),
-            None => format!("{}\n", self.message),
-        }
+        self.next.as_ref().map_or_else(
+            || format!("{}\n", self.message),
+            |next| format!("{}\nNext: {next}\n", self.message),
+        )
     }
 
     pub fn print(&self) {

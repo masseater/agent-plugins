@@ -1,11 +1,11 @@
 import { Effect } from "effect";
 
-import type { BrowserPage, EvalElement, Viewport } from "#/browser/index.ts";
-import { browserCall } from "#/browser/index.ts";
+import { browserCall } from "#/skills/browser/index.ts";
+import type { BrowserPage, EvalElement, Viewport } from "#/skills/browser/index.ts";
 
 import type { ViewportKind } from "./audit.ts";
-import type { RawDomNode } from "./dom-snapshot.ts";
 import { snapshotFromDom } from "./dom-snapshot.ts";
+import type { RawDomNode } from "./dom-snapshot.ts";
 
 /** @hime5 cogload.landing-page.inspect.desktop */
 export const DESKTOP: Viewport = { width: 1440, height: 900 };

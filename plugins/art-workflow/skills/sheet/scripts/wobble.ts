@@ -1,9 +1,18 @@
 import { Array as Arr, Number as Num, Order, pipe } from "effect";
 
-/** @hime5 art-workflow.sheet-wobble.none */
-const NONE = 0;
-/** @hime5 art-workflow.sheet-wobble.next */
-const NEXT = 1;
+/** @hime5 art-workflow.sheet-wobble.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 art-workflow.sheet-wobble.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 art-workflow.sheet-wobble.lower-bound */
+const LOWER_BOUND = 0;
+/** @hime5 art-workflow.sheet-wobble.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 art-workflow.sheet-wobble.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 /** @hime5 art-workflow.sheet-wobble.halves */
 const HALVES = 2;
 /** @hime5 art-workflow.sheet-wobble.min-half */
@@ -69,7 +78,7 @@ const wrapped = (angle: number): number => {
 const headingsOf = (points: readonly Point[]): readonly number[] =>
   pipe(
     points,
-    Arr.drop(NEXT),
+    Arr.drop(PASSED_COUNT),
     Arr.zip(points),
     Arr.map(([next, previous]) => Math.atan2(next.y - previous.y, next.x - previous.x)),
   );
@@ -78,14 +87,14 @@ const turnsOf = (points: readonly Point[]): readonly Turn[] => {
   const headings = headingsOf(points);
   return pipe(
     headings,
-    Arr.drop(NEXT),
+    Arr.drop(PASSED_COUNT),
     Arr.zip(headings),
     Arr.map(([next, previous], index): Turn => ({ index, angle: wrapped(next - previous) })),
   );
 };
 
 const isBend = (turn: Turn): boolean =>
-  Math.abs(turn.angle) <= REVERSAL && Math.sign(turn.angle) !== NONE;
+  Math.abs(turn.angle) <= REVERSAL && Math.sign(turn.angle) !== EMPTY_SIZE;
 
 const runOf = (turns: Arr.NonEmptyReadonlyArray<Turn>): Run => ({
   start: Arr.headNonEmpty(turns).index,
@@ -117,7 +126,7 @@ const alternationsOf = (runs: readonly Run[], settings: Settings): readonly Span
   );
   return pipe(
     kept,
-    Arr.drop(NEXT),
+    Arr.drop(PASSED_COUNT),
     Arr.zip(kept),
     Arr.filter(
       ([current, previous]) =>
@@ -130,7 +139,7 @@ const alternationsOf = (runs: readonly Run[], settings: Settings): readonly Span
 };
 
 const within = (points: readonly Point[], span: Span): readonly Point[] =>
-  pipe(points, Arr.drop(span.start), Arr.take(span.end - span.start + NEXT));
+  pipe(points, Arr.drop(span.start), Arr.take(span.end - span.start + ADJACENT_OFFSET));
 
 const meanOf = (values: readonly number[]): number => Num.sumAll(values) / values.length;
 
@@ -151,14 +160,14 @@ const offsetFrom = (point: Point, around: readonly Point[]): number => {
 };
 
 const widest = Arr.match({
-  onEmpty: () => NONE,
+  onEmpty: () => ABSENT_AMOUNT,
   onNonEmpty: Arr.max(Order.Number),
 });
 
 const amplitude = (points: readonly Point[], settings: Settings, span: Span): number => {
   const half = Math.max(MIN_HALF, Math.round(settings.window / settings.step / HALVES));
   const aroundOf = (index: number): Span => ({
-    start: Math.max(NONE, index - half),
+    start: Math.max(LOWER_BOUND, index - half),
     end: index + half,
   });
   return widest(
@@ -169,7 +178,7 @@ const amplitude = (points: readonly Point[], settings: Settings, span: Span): nu
   );
 };
 
-const reachOf = (span: Span): Span => ({ start: span.start, end: span.end + NEXT });
+const reachOf = (span: Span): Span => ({ start: span.start, end: span.end + ADJACENT_OFFSET });
 
 const reachedIn =
   (points: readonly Point[]) =>
@@ -184,7 +193,7 @@ const isWobbly =
 
 export const analyze = (points: readonly Point[], settings: Settings): Wobble => {
   const alternations = alternationsOf(runsOf(turnsOf(points)), settings);
-  const lasts = pipe(alternations, Arr.drop(settings.alternations - NEXT));
+  const lasts = pipe(alternations, Arr.drop(settings.alternations - ADJACENT_OFFSET));
   const windows = pipe(
     alternations,
     Arr.zip(lasts),

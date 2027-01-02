@@ -14,15 +14,15 @@ type Span = Readonly<{ start: number; end: number }>;
 /** @hime5 artifact-host.delivery.file-answer.range-unit */
 const RANGE_UNIT = "bytes=";
 
-/** @hime5 artifact-host.delivery.file-answer.last */
-const LAST = 1;
+/** @hime5 artifact-host.delivery.file-answer.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 
 const spanOf = (range: string, size: number): Option.Option<Span> => {
   const [first, last = ""] = pipe(range, Str.slice(RANGE_UNIT.length), Str.split("-"));
   const end = pipe(
     Num.parse(last),
-    Option.getOrElse(() => size - LAST),
-    Num.min(size - LAST),
+    Option.getOrElse(() => size - ADJACENT_OFFSET),
+    Num.min(size - ADJACENT_OFFSET),
   );
   return Num.parse(first).pipe(
     Option.filter(() => pipe(range, Str.startsWith(RANGE_UNIT))),
@@ -59,7 +59,7 @@ export const fileAnswer = (request: Request, file: AnsweredFile): Response => {
       onNone: () => new Response(bytes, { headers }),
       onSome: ({ start, end }) => {
         headers.set("content-range", `bytes ${start}-${end}/${size}`);
-        return new Response(bytes.slice(start, end + LAST), { status: 206, headers });
+        return new Response(bytes.slice(start, end + ADJACENT_OFFSET), { status: 206, headers });
       },
     }),
   );

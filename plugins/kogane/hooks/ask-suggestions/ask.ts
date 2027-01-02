@@ -1,7 +1,6 @@
 import { Array as Arr, Effect, Option } from "effect";
 
-import { koganeServer } from "#hooks/server.ts";
-
+import { koganeServer } from "./server.ts";
 import { suggestionsText } from "./suggestions-text.ts";
 
 /** @hime5 kogane.hooks-ask-suggestions-ask.answer-limit */

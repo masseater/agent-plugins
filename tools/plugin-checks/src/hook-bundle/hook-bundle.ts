@@ -26,7 +26,7 @@ const checkPlugin = Effect.fn(function* checkPlugin(bundled: BundledPlugin) {
   const rewritten = yield* hookFiles(bundled).pipe(
     Effect.flatMap((files) => syncDirectory(directory, files)),
     Effect.map((changed): readonly string[] => Arr.filter([REWRITTEN], () => changed)),
-    Effect.catch((error) => Effect.succeed([`The hooks could not be bundled. ${error}`])),
+    Effect.catch((error) => Effect.succeed([`The hooks could not be bundled. ${String(error)}`])),
   );
   return pipe(
     rewritten,

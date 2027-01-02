@@ -1,8 +1,8 @@
 import { Effect, Option, Record as Rec } from "effect";
 
-import { autoOn } from "./config.ts";
+import { autoOn } from "./auto-on.ts";
 import { isOn } from "./store.ts";
-import { TRANSLATED_FIELDS } from "./tool-input.ts";
+import { TRANSLATED_FIELDS } from "./translated-fields.ts";
 
 /** @hime5 plamo-ja.hooks.lib.hook.tool-use */
 export type ToolUse = Readonly<{ session_id: string; tool_name: string; tool_input: unknown }>;

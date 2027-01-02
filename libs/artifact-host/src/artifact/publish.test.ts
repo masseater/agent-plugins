@@ -4,15 +4,9 @@ import { expect } from "vite-plus/test";
 
 import { pollInbox } from "#/inbox/index.server.ts";
 
-import {
-  fileOf,
-  findArtifact,
-  findRevision,
-  putArtifact,
-  putArtifactData,
-  rollBack,
-  searchArtifacts,
-} from "./index.server.ts";
+import { fileOf } from "./artifact-files.server.ts";
+import { findArtifact, findRevision, searchArtifacts } from "./find-artifact.server.ts";
+import { putArtifact, putArtifactData, rollBack } from "./publish.server.ts";
 
 /** @hime5 artifact-host.artifact.publish-test.author */
 const AUTHOR = "project:one/thread:a";
@@ -20,14 +14,14 @@ const AUTHOR = "project:one/thread:a";
 /** @hime5 artifact-host.artifact.publish-test.reader */
 const READER = "project:one/thread:b";
 
-/** @hime5 artifact-host.artifact.publish-test.first */
-const FIRST = 1;
+/** @hime5 artifact-host.artifact.publish-test.oldest-revision */
+const OLDEST_REVISION = 1;
 
-/** @hime5 artifact-host.artifact.publish-test.second */
-const SECOND = 2;
+/** @hime5 artifact-host.artifact.publish-test.newer-revision */
+const NEWER_REVISION = 2;
 
-/** @hime5 artifact-host.artifact.publish-test.third */
-const THIRD = 3;
+/** @hime5 artifact-host.artifact.publish-test.restored-revision */
+const RESTORED_REVISION = 3;
 
 const page = (body: string): string => `<!doctype html><title>Report</title><p>${body}</p>`;
 
@@ -44,19 +38,19 @@ layer(artifactHost.layerOf({}))("publish", (it) => {
       const first = yield* putArtifact({ slug: "report", content: page("one") }, AUTHOR);
       const second = yield* putArtifact({ slug: "report", content: page("two") }, AUTHOR);
       const third = yield* rollBack({ slug: "report", revision: 1 }, AUTHOR);
-      const old = yield* textAt("report", SECOND, "index.html");
-      const restored = yield* textAt("report", THIRD, "index.html");
+      const old = yield* textAt("report", NEWER_REVISION, "index.html");
+      const restored = yield* textAt("report", RESTORED_REVISION, "index.html");
 
       expect([first.title, first.url, first.revision]).toStrictEqual([
         "Report",
         "https://app.example.com/a/report",
-        FIRST,
+        OLDEST_REVISION,
       ]);
       expect([second.url, second.revisionUrl]).toStrictEqual([
         first.url,
         "https://app.example.com/a/report/v/2",
       ]);
-      expect(third.revision).toBe(THIRD);
+      expect(third.revision).toBe(RESTORED_REVISION);
       expect([old, restored]).toStrictEqual([Option.some(page("two")), Option.some(page("one"))]);
     }),
   );
@@ -65,8 +59,8 @@ layer(artifactHost.layerOf({}))("publish", (it) => {
     Effect.gen(function* dataOnly() {
       yield* putArtifact({ slug: "chart", content: page("chart"), data: { total: 1 } }, AUTHOR);
       yield* putArtifactData({ slug: "chart", data: { total: 2 } }, AUTHOR);
-      const html = yield* textAt("chart", SECOND, "index.html");
-      const data = yield* textAt("chart", SECOND, "data.json");
+      const html = yield* textAt("chart", NEWER_REVISION, "index.html");
+      const data = yield* textAt("chart", NEWER_REVISION, "data.json");
 
       expect(html).toStrictEqual(Option.some(page("chart")));
       expect(data).toStrictEqual(Option.some('{"total":2}'));
@@ -84,7 +78,7 @@ layer(artifactHost.layerOf({}))("publish checks and finding", (it) => {
 
       expect(refusal.message).toContain("https://example.com/a.png");
       expect(found).toStrictEqual(Option.none());
-      expect(allowed.revision).toBe(FIRST);
+      expect(allowed.revision).toBe(OLDEST_REVISION);
     }),
   );
 

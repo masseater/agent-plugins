@@ -1,5 +1,6 @@
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { SCRIPT_EXTENSION } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -17,8 +18,6 @@ import { pluginsWith } from "#/plugin-directories.ts";
 const PLUGIN_MODULE = "plugin.ts";
 /** @hime5 plugin-checks.hook-bundle-bundled-hooks.generated */
 const GENERATED = "hooks/generated/";
-/** @hime5 plugin-checks.hook-bundle-bundled-hooks.extension */
-const EXTENSION = ".js";
 /** @hime5 plugin-checks.hook-bundle-bundled-hooks.concurrency */
 const CONCURRENCY = 4;
 
@@ -46,8 +45,10 @@ export interface BundledPlugin {
 const entryOf = ({ entry, command }: typeof Hook.Type): Option.Option<readonly [string, string]> =>
   pipe(
     Arr.head(command ?? []),
-    Option.filter((file) => Str.startsWith(GENERATED)(file) && Str.endsWith(EXTENSION)(file)),
-    Option.map((file) => Str.slice(GENERATED.length, -EXTENSION.length)(file)),
+    Option.filter(
+      (file) => Str.startsWith(GENERATED)(file) && Str.endsWith(SCRIPT_EXTENSION.js)(file),
+    ),
+    Option.map((file) => Str.slice(GENERATED.length, -SCRIPT_EXTENSION.js.length)(file)),
     Option.map((name) => [name, fileURLToPath(entry)] as const),
   );
 

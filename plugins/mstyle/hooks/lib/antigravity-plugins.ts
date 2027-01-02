@@ -1,5 +1,6 @@
 import {
   Array as Arr,
+  Console,
   Effect,
   FileSystem,
   Option,
@@ -33,10 +34,10 @@ const PLUGIN_MANIFEST_PATHS: readonly (readonly string[])[] = [
   ["plugin.json"],
 ];
 
-/** @hime5 mstyle.hooks.lib.antigravity-plugins.string-list */
-const StringList = Schema.Array(Schema.String);
+/** @hime5 mstyle.hooks.lib.antigravity-plugins.declared-paths */
+const DeclaredPaths = Schema.Array(Schema.String);
 /** @hime5 mstyle.hooks.lib.antigravity-plugins.optional-string-list */
-const OptionalStringList = StringList.pipe(Schema.optionalKey);
+const OptionalStringList = DeclaredPaths.pipe(Schema.optionalKey);
 
 /** @hime5 mstyle.hooks.lib.antigravity-plugins.plugin-entry */
 const PluginEntry = Schema.Struct({
@@ -139,7 +140,16 @@ export const nonEmptyText = (value: Option.Option<string>): Option.Option<string
 /** @internal */
 export const readJsonFile = Effect.fn(function* readJsonFile(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  return yield* fs.readFileString(file).pipe(Effect.flatMap(decodeJson), Effect.option);
+  return yield* fs.readFileString(file).pipe(
+    Effect.flatMap(decodeJson),
+    Effect.asSome,
+    Effect.catchReasons("PlatformError", {
+      NotFound: () => Effect.succeedNone,
+      BadResource: () => Effect.succeedNone,
+    }),
+    Effect.tapError(({ message }) => Console.error(`mstyle: ${file}: ${message}`)),
+    Effect.orElseSucceed(() => Option.none<unknown>()),
+  );
 });
 
 const expandHome = (raw: string, homeDir: string, path: Path.Path): string => {
@@ -262,9 +272,10 @@ const folderHasPlugin = Effect.fn(function* folderHasPlugin(
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const children = yield* fs
-    .readDirectory(dir)
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+  const children = yield* fs.readDirectory(dir).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
   for (const child of children) {
     const found = yield* inspectPluginDir(path.join(dir, child));
     if (Option.exists(found, (plugin) => pluginMatches(plugin, pluginName, allowDisabled))) {
@@ -291,9 +302,10 @@ const includedItemsMatch = Effect.fn(function* includedItemsMatch(
 const childDirsMatch = Effect.fn(function* childDirsMatch(resolved: string, options: MatchOptions) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const children = yield* fs
-    .readDirectory(resolved)
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+  const children = yield* fs.readDirectory(resolved).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
   for (const child of children) {
     if (yield* dirMatchesPlugin(path.join(resolved, child), child, options)) {
       return true;
@@ -331,42 +343,41 @@ const readManifest = Effect.fn(function* readManifest(file: string) {
   return pipe(raw, Option.flatMap(decodePluginsManifest));
 });
 
-const collectManifest = (
+const collectManifest = Effect.fn(function* collectOne(
   source: ManifestSource,
   state: CollectState,
-): Effect.Effect<readonly LoadedManifest[], never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* collectOne() {
-    const path = yield* Path.Path;
-    const file = path.resolve(source.file);
-    if (state.visited.has(file)) {
-      return [];
-    }
-    const parsed = yield* readManifest(file);
-    if (Option.isNone(parsed)) {
-      return [];
-    }
-    const nextVisited = new Set(state.visited).add(file);
-    const nested = yield* Effect.forEach(
-      Option.fromUndefinedOr(parsed.value.inherits).pipe(Option.getOrElse(() => [])),
-      (entry) =>
-        Effect.gen(function* loadOne() {
-          const nextFile = yield* resolveEntryPath(entry.path, source.baseDir, state.homeDir);
-          return yield* collectManifest(
-            { file: nextFile, baseDir: manifestBaseDir(nextFile, path) },
-            {
-              ...state,
-              visited: nextVisited,
-              allowed: state.allowed && inheritAllowsPlugin(entry, state.pluginName, path),
-            },
-          );
-        }),
-      { concurrency: 1 },
-    );
-    return [
-      { baseDir: source.baseDir, manifest: parsed.value, allowed: state.allowed },
-      ...Arr.flatten(nested),
-    ];
-  });
+): Effect.fn.Return<readonly LoadedManifest[], never, FileSystem.FileSystem | Path.Path> {
+  const path = yield* Path.Path;
+  const file = path.resolve(source.file);
+  if (state.visited.has(file)) {
+    return [];
+  }
+  const parsed = yield* readManifest(file);
+  if (Option.isNone(parsed)) {
+    return [];
+  }
+  const nextVisited = new Set(state.visited).add(file);
+  const nested = yield* Effect.forEach(
+    Option.fromUndefinedOr(parsed.value.inherits).pipe(Option.getOrElse(() => [])),
+    (entry) =>
+      Effect.gen(function* loadOne() {
+        const nextFile = yield* resolveEntryPath(entry.path, source.baseDir, state.homeDir);
+        return yield* collectManifest(
+          { file: nextFile, baseDir: manifestBaseDir(nextFile, path) },
+          {
+            ...state,
+            visited: nextVisited,
+            allowed: state.allowed && inheritAllowsPlugin(entry, state.pluginName, path),
+          },
+        );
+      }),
+    { concurrency: 1 },
+  );
+  return [
+    { baseDir: source.baseDir, manifest: parsed.value, allowed: state.allowed },
+    ...Arr.flatten(nested),
+  ];
+});
 
 const standardFoldersHavePlugin = Effect.fn(function* standardFoldersHavePlugin(
   dirs: AntigravityDirs,

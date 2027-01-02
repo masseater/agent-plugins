@@ -15,8 +15,8 @@ import type { TranscribeParams, ValidatedBias } from "#hooks/index.ts";
 import { requireConfig } from "./ops-text.ts";
 import type { ReadVisionArgs, TranscribeAudioArgs } from "./tools.ts";
 
-/** @hime5 sarashina-equipment.mcp-ops-media.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.mcp-ops-media.sequential */
+const SEQUENTIAL = 1;
 /** @hime5 sarashina-equipment.mcp-ops-media.default-vision-prompt */
 const DEFAULT_VISION_PROMPT =
   "この画像の内容を読み取り、文字・図表・数値を可能な限り構造化テキスト（Markdown の見出し・表・箇条書き）で正確に書き出してください。";
@@ -91,7 +91,7 @@ export const transcribeAudioOp = Effect.fn(function* transcribeAudioOp(args: Tra
           onSuccess: (result) => result.text,
         }),
       ),
-    { concurrency: ONE },
+    { concurrency: SEQUENTIAL },
   );
   return yield* writeOrReturnTranscript(
     Option.fromUndefinedOr(args.outputPath),

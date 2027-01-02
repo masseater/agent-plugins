@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Effect, Option } from "effect";
 
+import { ROLE_KIND } from "#/contract/index.ts";
 import type { ReadRepliesInput, ReadRepliesOutput } from "#/contract/index.ts";
 import { requests } from "#/store/index.server.ts";
 
@@ -14,20 +15,18 @@ export const readReplies = Effect.fn(function* readReplies({
   id,
   after,
 }: typeof ReadRepliesInput.Type) {
-  yield* callerOf(as, "director");
+  yield* callerOf(as, ROLE_KIND.director);
   const mailbox = { member: as, cursor: "repliesSeq" } as const;
   return yield* Option.match(Option.fromUndefinedOr(id), {
-    onNone: () =>
-      Effect.gen(function* readUnread() {
-        const unread = yield* unreadIn({ ...mailbox, addressed: eq(requests.director, as) }, after);
-        const { ids, entries, last, more } = unread;
-        return { requests: yield* previewsOf(ids, entries), last, more };
-      }),
-    onSome: (one) =>
-      Effect.gen(function* readOne() {
-        yield* currentOf(one);
-        const last = yield* cursorAt(mailbox, after);
-        return { requests: yield* fullViewsOf([one]), last, more: false };
-      }),
+    onNone: Effect.fn(function* onNone() {
+      const unread = yield* unreadIn({ ...mailbox, addressed: eq(requests.director, as) }, after);
+      const { ids, entries, last, more } = unread;
+      return { requests: yield* previewsOf(ids, entries), last, more };
+    }),
+    onSome: Effect.fn(function* onSome(one) {
+      yield* currentOf(one);
+      const last = yield* cursorAt(mailbox, after);
+      return { requests: yield* fullViewsOf([one]), last, more: false };
+    }),
   }) satisfies Effect.Effect<typeof ReadRepliesOutput.Type, unknown, unknown>;
 });

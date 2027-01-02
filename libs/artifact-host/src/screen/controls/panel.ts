@@ -16,7 +16,7 @@ const GAP = 6;
 const replyTo = <Msg>(
   { _tag: tag }: Readonly<{ _tag: string }>,
   replies: Readonly<Record<string, Msg>>,
-): Msg | undefined => pipe(replies, Record.get(tag), Option.getOrUndefined);
+): Option.Option<Msg> => pipe(replies, Record.get(tag));
 
 const whenOpen = <Portal, Drawn>(
   portal: Portal | undefined,
@@ -60,7 +60,11 @@ export const PressedPanel = <Msg, const Inside extends View.Children<Msg>>(
   Popover(html, {
     key: name,
     props: { open, side: "bottom", align, sideOffset: GAP, ...sheetIn(viewport) },
-    onEmit: (event) => replyTo(event, { RequestedOpen: onOpen, RequestedClose: onClose }),
+    onEmit: (event) =>
+      pipe(
+        replyTo(event, { RequestedOpen: onOpen, RequestedClose: onClose }),
+        Option.getOrUndefined,
+      ),
     view: (parts) => {
       const press = parts
         .trigger({
@@ -97,7 +101,7 @@ export const PlacedPanel = <Msg, const Inside extends View.Children<Msg>>(
       sideOffset: GAP,
       ...sheetIn(viewport),
     },
-    onEmit: (event) => replyTo(event, { RequestedClose: onClose }),
+    onEmit: (event) => pipe(replyTo(event, { RequestedClose: onClose }), Option.getOrUndefined),
     view: (parts) => {
       const name = parts.title(Heading(html, { level: 2, hidden: true })).children(title);
       const card = Stack(html.div, { gap: "sm" })

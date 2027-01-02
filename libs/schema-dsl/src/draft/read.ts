@@ -25,8 +25,8 @@ const PLAIN_VALUES = ["strings", "numbers", "booleans", "null", "arrays", "objec
 /** @hime5 schema-dsl.draft.path-separator */
 const PATH_SEPARATOR = "\u0000";
 
-/** @hime5 schema-dsl.draft.one */
-const ONE = 1;
+/** @hime5 schema-dsl.draft.sole-count */
+const SOLE_COUNT = 1;
 
 /** @hime5 schema-dsl.draft.finding */
 export interface Finding {
@@ -276,7 +276,7 @@ const arrayOf = (spot: Spot, array: ArrayExpression, recur: Recur): Read => {
 const argumentOf = (call: CallExpression): Option.Option<ObjectExpression> =>
   pipe(
     Arr.head(call.arguments),
-    Option.filter(() => call.arguments.length === ONE && !call.optional),
+    Option.filter(() => call.arguments.length === SOLE_COUNT && !call.optional),
     Option.filter((argument): argument is ObjectExpression => argument.type === "ObjectExpression"),
   );
 
@@ -440,7 +440,7 @@ const missingExport = (reader: Reader, statements: readonly Statement[]): readon
     statements,
     Arr.filter(({ type }) => type === "ExportDefaultDeclaration"),
   );
-  if (exports.length === ONE) {
+  if (exports.length === SOLE_COUNT) {
     return [];
   }
   return [deny(reader, Str.length(""), `write one export default ${rootCallsOf(reader)}`)];

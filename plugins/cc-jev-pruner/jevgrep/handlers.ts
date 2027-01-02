@@ -3,14 +3,14 @@ import type { FileSystem, Path } from "effect";
 import type { Digest } from "effect/crypto";
 import type { HttpClient } from "effect/http";
 
-import { renderResult } from "#jevgrep/render.ts";
-import { files } from "#jevgrep/search-env.ts";
-import type { FilesArgs } from "#jevgrep/search-env.ts";
-import { search } from "#jevgrep/search.ts";
-import type { SearchArgs } from "#jevgrep/search.ts";
-import { JevgrepTools } from "#jevgrep/tools.ts";
-import type { Parsers } from "#jevgrep/tree.ts";
-import type { TypeScriptParser } from "#jevgrep/typescript-parser.ts";
+import type { Parsers } from "./parsers.ts";
+import { renderResult } from "./render.ts";
+import { files } from "./search-env.ts";
+import type { FilesArgs } from "./search-env.ts";
+import { search } from "./search.ts";
+import type { SearchArgs } from "./search.ts";
+import type { TypeScriptParser } from "./source/index.ts";
+import { JevgrepTools } from "./tools.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-handlers.needs */
 type Needs =

@@ -10,6 +10,7 @@ import {
   findRevision,
 } from "#/artifact/index.server.ts";
 import type { ArtifactFile } from "#/artifact/index.server.ts";
+import { VISIBILITY } from "#/contract/index.ts";
 import { expired, missing, settings } from "#/host/index.server.ts";
 import type { Host, HostError } from "#/host/index.server.ts";
 import type { Artifact, ArtifactRevision, Database } from "#/store/index.server.ts";
@@ -26,30 +27,28 @@ type Shown = Readonly<{ artifact: Artifact; revision: ArtifactRevision; open: bo
 /** @hime5 artifact-host.delivery.serve-raw.found-file */
 type FoundFile = Readonly<{ file: ArtifactFile; path: string }>;
 
-const shownByPass = (
+const shownByPass = Effect.fn(function* shownByPass(
   { slug, revision }: RawPlace,
   pass: string,
-): Effect.Effect<Shown, HostError, Database | Host> =>
-  Effect.gen(function* readPass() {
-    const given = yield* viewPass.unseal(pass);
-    if (given.slug !== slug || !pipe(revision, Option.contains(given.revision))) {
-      return yield* missing();
-    }
-    const artifact = yield* findArtifact(slug);
-    const shown = yield* findRevision(artifact, given.revision);
-    return { artifact, revision: shown, open: true };
-  });
+): Effect.fn.Return<Shown, HostError, Database | Host> {
+  const given = yield* viewPass.unseal(pass);
+  if (given.slug !== slug || !pipe(revision, Option.contains(given.revision))) {
+    return yield* missing();
+  }
+  const artifact = yield* findArtifact(slug);
+  const shown = yield* findRevision(artifact, given.revision);
+  return { artifact, revision: shown, open: true };
+});
 
-const shownTo = (
+const shownTo = Effect.fn(function* shownTo(
   { slug, revision }: RawPlace,
   actor: Actor,
-): Effect.Effect<Shown, HostError, Database | Host> =>
-  Effect.gen(function* checkActor() {
-    const entrance = yield* enter(slug, actor);
-    const shown = yield* revisionFor(entrance, revision);
-    const { artifact } = entrance;
-    return { artifact, revision: shown, open: artifact.visibility === "unlisted" };
-  });
+): Effect.fn.Return<Shown, HostError, Database | Host> {
+  const entrance = yield* enter(slug, actor);
+  const shown = yield* revisionFor(entrance, revision);
+  const { artifact } = entrance;
+  return { artifact, revision: shown, open: artifact.visibility === VISIBILITY.unlisted };
+});
 
 const candidates = (path: string, entryPath: string): readonly string[] => {
   if (path === "") {
@@ -80,36 +79,34 @@ const firstFile = (
 
 const textOf = ({ bytes }: ArtifactFile): string => new TextDecoder().decode(bytes);
 
-const pageBytes = (
+const pageBytes = Effect.fn(function* pageBytes(
   revision: ArtifactRevision,
   file: ArtifactFile,
   bridgeUrl: string,
-): Effect.Effect<ArrayBuffer, never, Host> =>
-  Effect.gen(function* buildPage() {
-    const data = yield* fileOf(revision, DATA_FILE);
-    const html = injectedPage(textOf(file), bridgeUrl, pipe(data, Option.map(textOf)));
-    return new TextEncoder().encode(html).buffer;
-  });
+): Effect.fn.Return<ArrayBuffer, never, Host> {
+  const data = yield* fileOf(revision, DATA_FILE);
+  const html = injectedPage(textOf(file), bridgeUrl, pipe(data, Option.map(textOf)));
+  return new TextEncoder().encode(html).buffer;
+});
 
 const isPage = ({ contentType }: ArtifactFile): boolean =>
   pipe(contentType, Str.startsWith("text/html"));
 
-const served = (
+const served = Effect.fn(function* served(
   request: Request,
   { artifact, revision, open, base }: Shown & Pick<RawPlace, "base">,
   { file }: FoundFile,
-): Effect.Effect<Response, never, Host> =>
-  Effect.gen(function* answer() {
-    const { appUrl } = yield* settings;
-    const bridgeUrl = `${appUrl}/bridge.js`;
-    const policy = contentPolicy(artifact, { base, appUrl, bridgeUrl });
-    const { contentType, bytes } = file;
-    if (!isPage(file)) {
-      return fileAnswer(request, { bytes, contentType, policy, open });
-    }
-    const page = yield* pageBytes(revision, file, bridgeUrl);
-    return fileAnswer(request, { bytes: page, contentType, policy, open });
-  });
+): Effect.fn.Return<Response, never, Host> {
+  const { appUrl } = yield* settings;
+  const bridgeUrl = `${appUrl}/bridge.js`;
+  const policy = contentPolicy(artifact, { base, appUrl, bridgeUrl });
+  const { contentType, bytes } = file;
+  if (!isPage(file)) {
+    return fileAnswer(request, { bytes, contentType, policy, open });
+  }
+  const page = yield* pageBytes(revision, file, bridgeUrl);
+  return fileAnswer(request, { bytes: page, contentType, policy, open });
+});
 
 const movedTo = (base: string, path: string): Response =>
   new Response("", { status: 302, headers: { location: `${base}${encodeURI(path)}` } });
@@ -127,12 +124,8 @@ const EXPIRED_ANSWER = {
   headers: { "content-type": HTML_TYPE, "content-security-policy": "sandbox" },
 };
 
-export const serveRaw = (
-  request: Request,
-  place: RawPlace,
-  actor: Actor,
-): Effect.Effect<Response, HostError, Database | Host> =>
-  Effect.gen(function* serve() {
+export const serveRaw = Effect.fn(
+  function* serveRaw(request: Request, place: RawPlace, actor: Actor) {
     const shown = yield* Option.match(place.pass, {
       onNone: () => shownTo(place, actor),
       onSome: (pass) => shownByPass(place, pass),
@@ -143,10 +136,10 @@ export const serveRaw = (
       return movedTo(place.base, found.path);
     }
     return yield* served(request, { ...shown, base: place.base }, found);
-  }).pipe(
-    Effect.catchIf(
-      (error) => error === expired,
-      () => Effect.succeed(new Response(EXPIRED_PAGE, EXPIRED_ANSWER)),
-    ),
-    Effect.mapError(missing),
-  );
+  },
+  Effect.catchIf(
+    (error) => error === expired,
+    () => Effect.succeed(new Response(EXPIRED_PAGE, EXPIRED_ANSWER)),
+  ),
+  Effect.mapError(missing),
+);

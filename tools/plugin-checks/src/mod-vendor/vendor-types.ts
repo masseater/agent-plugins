@@ -1,3 +1,4 @@
+import { DECLARATION_EXTENSION } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -14,8 +15,6 @@ import { parseSync as parseAst } from "rolldown/utils";
 
 import { relativeSpecifier, resolvedFrom, vendorPathOf, vendoredName } from "./vendor-paths.ts";
 
-/** @hime5 plugin-checks.mod-vendor-vendor-types.declaration */
-const DECLARATION = ".d.ts";
 /** @hime5 plugin-checks.mod-vendor-vendor-types.start */
 const START = 0;
 /** @hime5 plugin-checks.mod-vendor-vendor-types.directive */
@@ -69,12 +68,9 @@ type ExportName =
   | { readonly type: "Identifier"; readonly name: string }
   | { readonly value: string };
 
-const isNode = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  Predicate.isObject(value) && !Arr.isArray(value);
-
 const literalOf = (value: unknown): Option.Option<Literal> =>
   pipe(
-    Option.liftPredicate(value, isNode),
+    Option.liftPredicate(value, Predicate.isObject),
     Option.filter(
       (node) =>
         node["type"] === "Literal" &&
@@ -104,7 +100,7 @@ const literalsIn = (value: unknown): readonly Literal[] => {
   if (Arr.isArray(value)) {
     return pipe(value, Arr.flatMap(literalsIn));
   }
-  if (!isNode(value)) {
+  if (!Predicate.isObject(value)) {
     return [];
   }
   const children = pipe(Rec.values(value), Arr.flatMap(literalsIn));
@@ -166,7 +162,6 @@ const closureOf = Effect.fn(function* closureOf(start: readonly string[]) {
   return Arr.fromIterable(seen.values());
 });
 
-/** @hime5 plugin-checks.mod-vendor-vendor-types.by-start */
 const BY_START = Order.mapInput(Order.Number, ({ start }: Edit) => start);
 
 const specifierEdit = (from: string, { literal, target }: Reference): Edit => ({
@@ -303,7 +298,7 @@ export const declarationFiles = Effect.fn(function* declarationFiles(
     return [];
   }
   const declaration = yield* readDeclaration(found.value);
-  const entry: Entry = { declaration, name: `${vendorPathOf(name)}${DECLARATION}` };
+  const entry: Entry = { declaration, name: `${vendorPathOf(name)}${DECLARATION_EXTENSION.ts}` };
   const narrowed = narrowedEntry(entry, names);
   const starts = Option.match(narrowed, {
     onNone: () => [declaration.file],

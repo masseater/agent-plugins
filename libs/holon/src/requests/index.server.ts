@@ -2,10 +2,10 @@ export { addToRequest, cancelRequest, handOverRequest } from "./direct.server.ts
 export { hasUnread } from "./has-unread.server.ts";
 export { listRoles } from "./list-roles.server.ts";
 export { readReplies } from "./read-replies.server.ts";
+export { readRequests } from "./read-requests.server.ts";
 export { refused } from "./refused.ts";
 export type { Refused } from "./refused.ts";
 export { saveMember, saveRole } from "./register.server.ts";
 export { sendRequest } from "./send-request.server.ts";
 export type { Source } from "./send-request.server.ts";
-export { readRequests } from "./read-requests.server.ts";
 export { reportRequest, takeRequest } from "./work.server.ts";

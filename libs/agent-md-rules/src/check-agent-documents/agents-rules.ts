@@ -16,10 +16,13 @@ import {
 import { bannedHeading, titleRule } from "@r_masseater/y8-rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-import type { MarkdownNode, Rule, RuleContext, Section } from "#/check-agent-documents/y8-types.ts";
+import type { MarkdownNode, Rule, RuleContext, Section } from "./y8-types.ts";
 
-/** @hime5 agent-md-rules.agents-rules.one */
-const ONE = 1;
+/** @hime5 agent-md-rules.agents-rules.top-line */
+const TOP_LINE = 1;
+
+/** @hime5 agent-md-rules.agents-rules.sole-count */
+const SOLE_COUNT = 1;
 
 /** @hime5 agent-md-rules.agents-rules.directory-tree */
 const TREE = /[├└]──/u;
@@ -59,7 +62,7 @@ export const agentsOpening: Rule = defineRule({
       );
       if (Option.isSome(titleOf(context)) && !opens) {
         context.report({
-          line: ONE,
+          line: TOP_LINE,
           message: "Write a paragraph after the title that says what this is",
         });
       }
@@ -91,7 +94,7 @@ export const agentsSections: Rule = defineRule({
         );
       if (!same) {
         context.report({
-          line: ONE,
+          line: TOP_LINE,
           message: `Use exactly these level 2 sections in order: ${Arr.join(SECTIONS, ", ")}`,
         });
       }
@@ -174,11 +177,12 @@ export const agentsStackSentence: Rule = defineRule({
         sectionNamed([STACK])(context),
         Option.filter(
           ({ blocks }) =>
-            blocks.length !== ONE ||
+            blocks.length !== SOLE_COUNT ||
             pipe(
               Arr.head(blocks),
               Option.exists(
-                (block) => block.type !== tag().paragraph || sentenceCount(plainText(block)) > ONE,
+                (block) =>
+                  block.type !== tag().paragraph || sentenceCount(plainText(block)) > SOLE_COUNT,
               ),
             ),
         ),

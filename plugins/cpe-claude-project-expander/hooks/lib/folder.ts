@@ -9,17 +9,22 @@ import {
   pipe,
 } from "effect";
 
-import { fetchBlobs, localFiles, shasUnder, writeBlobs } from "./blobs.ts";
-import type { Local } from "./blobs.ts";
-import type { Draft } from "./draft.ts";
-import { UNSENT, readManifest, writeManifest } from "./manifest.ts";
-import type { Entry, Manifest } from "./manifest.ts";
-import { wholeFiles } from "./parts.ts";
 import { FILES, INCOMING_FOLDER, REPLACED_FOLDER, inHome, projectFiles } from "./place.ts";
 import type { Home } from "./place.ts";
-import { isIgnored } from "./skipped.ts";
-import { readState, isShared } from "./state.ts";
-import type { Tree } from "./store.ts";
+import {
+  UNSENT,
+  fetchBlobs,
+  isIgnored,
+  isShared,
+  localFiles,
+  readManifest,
+  readState,
+  shasUnder,
+  wholeFiles,
+  writeBlobs,
+  writeManifest,
+} from "./storage/index.ts";
+import type { Draft, Entry, Local, Manifest, Tree } from "./storage/index.ts";
 import { isAnswered, readTold } from "./told.ts";
 import type { News, Told } from "./told.ts";
 

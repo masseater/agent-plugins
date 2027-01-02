@@ -20,10 +20,10 @@ const SMALL_BUDGET = 150;
 const LARGE_BUDGET = 1000;
 /** @hime5 cogload.skill-reach.reach.test.long */
 const LONG = 100;
-/** @hime5 cogload.skill-reach.reach.test.second */
-const SECOND = 2;
-/** @hime5 cogload.skill-reach.reach.test.first */
-const FIRST = 1;
+/** @hime5 cogload.skill-reach.reach.test.repeated-reach */
+const REPEATED_REACH = 2;
+/** @hime5 cogload.skill-reach.reach.test.single-reach */
+const SINGLE_REACH = 1;
 /** @hime5 cogload.skill-reach.reach.test.no-score */
 const NO_SCORE = 0;
 
@@ -62,7 +62,7 @@ describe("rankOf", () => {
   it("puts the closest document first", () => {
     expect(
       rankOf("ドメインでまとめる", ["音楽の制作", "ワークスペースはドメインで分ける"]),
-    ).toStrictEqual([SECOND, FIRST]);
+    ).toStrictEqual([REPEATED_REACH, SINGLE_REACH]);
   });
 });
 

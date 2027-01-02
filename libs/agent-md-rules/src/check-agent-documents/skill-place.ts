@@ -2,7 +2,13 @@ import { SKILL_FILE } from "@r_masseater/glossary";
 import { join, joinAll, segments } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, pipe } from "effect";
 
-import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
+import type { RuleContext } from "./y8-types.ts";
+
+/** @hime5 agent-md-rules.skill-place.usecases-directory */
+export const USECASES_DIRECTORY = "usecases";
+
+/** @hime5 agent-md-rules.skill-place.references-directory */
+export const REFERENCES_DIRECTORY = "references";
 
 /** @hime5 agent-md-rules.skill-place.skills-directory */
 const SKILLS_DIRECTORY = "skills";

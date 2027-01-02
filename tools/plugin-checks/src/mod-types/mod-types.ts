@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -14,8 +15,8 @@ import { modsIn } from "#/mods.ts";
 
 import { embeddedTypes } from "./embedded-types.ts";
 
-/** @hime5 plugin-checks.mod-types-mod-types.binary */
-const BINARY = "bin/claude.exe";
+/** @hime5 plugin-checks.mod-types-mod-types.executable */
+const EXECUTABLE = "bin/claude.exe";
 /** @hime5 plugin-checks.mod-types-mod-types.types-file */
 const TYPES_FILE = ".claude-plugin/types/claude-code/index.d.ts";
 /** @hime5 plugin-checks.mod-types-mod-types.concurrency */
@@ -30,9 +31,10 @@ const decodeManifest = Schema.decodeUnknownOption(Manifest);
 const installedVersion = Effect.fn(function* installedVersion(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const manifest = yield* fs
-    .readFileString(path.join(directory, "package.json"))
-    .pipe(Effect.option);
+  const manifest = yield* fs.readFileString(path.join(directory, PACKAGE_JSON_FILE)).pipe(
+    Effect.asSome,
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(Option.none<string>())),
+  );
   return pipe(
     manifest,
     Option.flatMap(decodeManifest),
@@ -43,7 +45,12 @@ const installedVersion = Effect.fn(function* installedVersion(directory: string)
 const typesOf = Effect.fn(function* typesOf(directory: string, version: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const binary = yield* fs.readFile(path.join(directory, BINARY)).pipe(Effect.option);
+  const binary = yield* fs.readFile(path.join(directory, EXECUTABLE)).pipe(
+    Effect.asSome,
+    Effect.catchReason("PlatformError", "NotFound", () =>
+      Effect.succeed(Option.none<Uint8Array>()),
+    ),
+  );
   const types = yield* Option.match(binary, {
     onNone: () => Effect.succeed(Option.none<string>()),
     onSome: embeddedTypes,
@@ -72,7 +79,13 @@ const writeAll = Effect.fn(function* writeAll(
   );
   const written = yield* Effect.forEach(
     targets,
-    (target) => fs.readFileString(target).pipe(Effect.option),
+    (target) =>
+      fs.readFileString(target).pipe(
+        Effect.asSome,
+        Effect.catchReason("PlatformError", "NotFound", () =>
+          Effect.succeed(Option.none<string>()),
+        ),
+      ),
     { concurrency: CONCURRENCY },
   );
   const stamped = isStamped(stampOf(version));

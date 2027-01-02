@@ -3,14 +3,14 @@ import type { List, RootContent } from "mdast";
 
 import type { Block } from "./lines.ts";
 
-/** @hime5 agent-visualize.markdown.list.first */
-const FIRST = 1;
+/** @hime5 agent-visualize.markdown.list.default-start */
+const DEFAULT_START = 1;
 
 const startOf = (node: List): number => {
   if (node.ordered === true) {
-    return node.start ?? FIRST;
+    return node.start ?? DEFAULT_START;
   }
-  return FIRST;
+  return DEFAULT_START;
 };
 
 export const listBlockOf = (

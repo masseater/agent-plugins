@@ -12,14 +12,19 @@ export const pluginsWith = Effect.fn(function* pluginsWith(root: string, file: s
   const plugins = path.join(root, PLUGINS);
   const names = yield* fs
     .readDirectory(plugins)
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+    .pipe(
+      Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed<readonly string[]>([])),
+    );
   const directories = pipe(
     Arr.sort(names, Order.String),
     Arr.map((name) => path.join(plugins, name)),
   );
   return yield* Effect.filter(
     directories,
-    (plugin) => fs.exists(path.join(plugin, file)).pipe(Effect.orElseSucceed(() => false)),
+    (plugin) =>
+      fs
+        .exists(path.join(plugin, file))
+        .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(false))),
     { concurrency: CONCURRENCY },
   );
 });

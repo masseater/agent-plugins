@@ -18,7 +18,6 @@ const OBSERVABILITY = {
 };
 
 /**
- * @hime5 artifact-host.deploy.artifact-host.artifact-host
  * @stability experimental
  */
 export const artifactHost = Effect.fn(function* artifactHost(props: ArtifactHostProps) {

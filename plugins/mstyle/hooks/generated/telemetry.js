@@ -1,12 +1,12 @@
 import { promisify } from "node:util";
 import { zstdCompress } from "node:zlib";
-import { B as defineHook, C as nowIso, F as completeLines, G as get, H as installedPlugins, I as destination, K as make, M as eventBatches, N as targetIn, P as batchUrl, U as runHook, d as readCursor, f as readSpool, p as writeCursor, s as readFrom, u as dropSent, w as quietly } from "./lib.js";
-import { Co as liftPredicate, Eo as match, Fi as seconds, Ji as filter, Kt as tryPromise, L as fn, Ut as timeout, _a as map, ac as pipe, fa as isReadonlyArrayNonEmpty, u as as, xo as isNone, yo as getOrElse, z as forEach } from "./PlatformError.js";
+import { A as quietly, B as defineHook, C as writeCursor, D as destination, E as completeLines, G as get, H as installedPlugins, K as make, S as readSpool, T as batchUrl, U as runHook, b as dropSent, k as nowIso, l as readFrom, v as eventBatches, w as targetIn, x as readCursor } from "./lib.js";
+import { B as forEach, Co as isNone, Gt as timeout, Jt as tryPromise, Li as seconds, Oo as match, R as fn, To as liftPredicate, Xi as filter, ma as isReadonlyArrayNonEmpty, sc as pipe, u as as, xo as getOrElse, ya as map } from "./PlatformError.js";
 import { $ as encodeEffect, D as withDefault, G as TaggedError, H as String$1, Y as Unknown, b as String$2, et as fromJsonString, gt as isNonEmpty, ht as isEmpty } from "./KeyValueStore.js";
 import { X as values } from "./ChildProcess.js";
 import { _ as setHeaders, f as bodyUint8Array, h as put, r as filterStatusOk, t as HttpClient } from "./HttpClient.js";
 const TIMEOUT_SECONDS = 8;
-const NEXT = 1;
+const NUMBER_BASE = 1;
 const BATCH_VERSION = 2;
 const taggedError = TaggedError;
 var ZstdFailed = class extends taggedError()("ZstdFailed", { reason: String$1 }) {};
@@ -79,7 +79,7 @@ const flushed = fn(function* flushed(to, input) {
 		yield* dropSent(session, reached.spooled);
 		yield* writeCursor(session, {
 			offset: reached.offset,
-			sequence: sequence + index + NEXT
+			sequence: sequence + index + NUMBER_BASE
 		});
 	}), {
 		concurrency: 1,

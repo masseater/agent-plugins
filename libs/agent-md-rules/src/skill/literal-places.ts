@@ -10,8 +10,17 @@ const LINE_BREAK = /\r?\n/u;
 /** @hime5 agent-md-rules.literal-places.start */
 const START = 0;
 
-/** @hime5 agent-md-rules.literal-places.one */
-const ONE = 1;
+/** @hime5 agent-md-rules.literal-places.smallest-count */
+const SMALLEST_COUNT = 1;
+
+/** @hime5 agent-md-rules.literal-places.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 agent-md-rules.literal-places.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 agent-md-rules.literal-places.final-offset */
+const FINAL_OFFSET = 1;
 
 /**
  * @hime5 agent-md-rules.literal-places.literal
@@ -68,18 +77,21 @@ export const placedSourcesOf = (text: string): ((node: Literal) => PlacedSource)
     const { start, end } = spanOf(node);
     const lines = linesOf(node.value);
     const source = Arr.join(lines, "\n");
-    const openingFence = Math.min(ONE, end.line - start.line + ONE - lines.length);
+    const openingFence = Math.min(
+      SMALLEST_COUNT,
+      end.line - start.line + NUMBER_BASE - lines.length,
+    );
     const endOf = (line: number): number => {
       if (node.type === "inlineCode" && line === end.line) {
         const written = Str.slice(start.offset, end.offset)(text);
         return end.column - lengthAfter(Arr.lastNonEmpty(lines), written);
       }
-      return (textLines[line - ONE] ?? "").length + ONE;
+      return (textLines[line - ADJACENT_OFFSET] ?? "").length + ADJACENT_OFFSET;
     };
     return {
       source,
       placeOf: (index): Place => {
-        const above = linesOf(Str.slice(START, index)(source)).length - ONE;
+        const above = linesOf(Str.slice(START, index)(source)).length - FINAL_OFFSET;
         const rest = Arr.headNonEmpty(linesOf(Str.slice(index)(source)));
         const line = start.line + openingFence + above;
         return { line, column: endOf(line) - rest.length };

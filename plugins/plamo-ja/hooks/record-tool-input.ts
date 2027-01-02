@@ -38,25 +38,24 @@ export const recordToolInput = defineHook({
       ],
     },
   },
-  run: (hookInput) =>
-    Effect.gen(function* recording() {
-      const call = toolCall(hookInput);
-      if (Option.isNone(call)) {
-        return {};
-      }
-      const { input, paths } = call.value;
-      const sessionId = input.session_id;
-      const unknown = yield* modeUnknown(sessionId);
-      const issued = yield* Effect.when(
-        wasIssued(sessionId, fieldTexts(input.tool_input, paths)),
-        Effect.succeed(unknown),
-      );
-      yield* Effect.when(
-        setRewriteMode(sessionId, Rewrite.enums.ok),
-        issued.pipe(Option.contains(true), Effect.succeed),
-      );
+  run: Effect.fn(function* run(hookInput) {
+    const call = toolCall(hookInput);
+    if (Option.isNone(call)) {
       return {};
-    }),
+    }
+    const { input, paths } = call.value;
+    const sessionId = input.session_id;
+    const unknown = yield* modeUnknown(sessionId);
+    const issued = yield* Effect.when(
+      wasIssued(sessionId, fieldTexts(input.tool_input, paths)),
+      Effect.succeed(unknown),
+    );
+    yield* Effect.when(
+      setRewriteMode(sessionId, Rewrite.enums.ok),
+      issued.pipe(Option.contains(true), Effect.succeed),
+    );
+    return {};
+  }),
 });
 
 if (import.meta.main) {

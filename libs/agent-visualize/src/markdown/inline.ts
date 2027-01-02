@@ -18,10 +18,10 @@ export type Inline =
 /** @hime5 agent-visualize.markdown.inline.convert */
 type Convert = (nodes: readonly PhrasingContent[]) => readonly Inline[];
 
-/** @hime5 agent-visualize.markdown.inline.first */
-const FIRST = 0;
-/** @hime5 agent-visualize.markdown.inline.next */
-const NEXT = 1;
+/** @hime5 agent-visualize.markdown.inline.start-offset */
+const START_OFFSET = 0;
+/** @hime5 agent-visualize.markdown.inline.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 /** @hime5 agent-visualize.markdown.inline.wide */
 const WIDE = /[^\p{ASCII}]/u;
 /** @hime5 agent-visualize.markdown.inline.line-break */
@@ -138,13 +138,13 @@ const convertedWith = (marks: Marks): Convert => {
 const wideAt = (whole: string, at: number): string =>
   pipe(
     Str.at(at)(whole),
-    Option.filter(() => at >= FIRST),
+    Option.filter(() => at >= START_OFFSET),
     Option.filter((char) => WIDE.test(char)),
     Option.getOrElse(() => ""),
   );
 
 const joinedLines = (whole: string, from: number, text: string): string => {
-  const before = wideAt(whole, from - NEXT);
+  const before = wideAt(whole, from - ADJACENT_OFFSET);
   const after = wideAt(whole, from + text.length);
   const joined = pipe(
     `${before}${text}${after}`,
@@ -168,7 +168,7 @@ const joinSoftLines = (nodes: readonly Inline[]): readonly Inline[] => {
       }
       return [next, node];
     });
-  const [, joined] = joinFrom(FIRST, nodes);
+  const [, joined] = joinFrom(START_OFFSET, nodes);
   return joined;
 };
 

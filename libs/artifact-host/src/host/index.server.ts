@@ -1,3 +1,4 @@
+export { HostError, missing, refused, rejected } from "./host-error.ts";
 export { Host, settings } from "./host.server.ts";
 export type {
   AccessGate,
@@ -6,7 +7,6 @@ export type {
   HostShape,
   WebhookTarget,
 } from "./host.server.ts";
-export { HostError, missing, refused, rejected } from "./host-error.ts";
 export { hostLayer } from "./live-host.server.ts";
 export { Screener, screenerLayer } from "./screen.server.ts";
 export { expired, sealing } from "./sealed.server.ts";

@@ -17,7 +17,7 @@ import { ArrowLeft } from "lucide";
 import { messages } from "#/messages.ts";
 import { ViewArtifact } from "#/view/index.ts";
 
-import { CompareMessage, CompareModel, Pane, Sides } from "./compare-panes.ts";
+import { CompareMessage, CompareModel, Pane, SIDE, Sides } from "./compare-panes.ts";
 import type {
   CompareDrawn,
   CompareSent,
@@ -99,8 +99,8 @@ export const ComparePage = Html.component({
       return Compared(
         html,
         [
-          ["older", found.before],
-          ["newer", found.after],
+          [SIDE.older, found.before],
+          [SIDE.newer, found.after],
         ],
         state,
       );

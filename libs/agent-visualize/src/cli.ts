@@ -3,15 +3,15 @@ import { guideOf } from "@r_masseater/schema-dsl";
 import { Array as Arr, Console, Effect, Path, Schema, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { cards, cardsLanguage } from "#/cards/index.ts";
-import { figure, figureLanguage } from "#/figure/index.ts";
-import { outlineLanguage } from "#/outline/index.ts";
-import { writeSite } from "#/site/index.ts";
-import { writeSkillSite } from "#/skill-site/index.ts";
-import { writePreview, writeSlides } from "#/slides/index.ts";
+import { cards, cardsLanguage } from "./cards/index.ts";
+import { figure, figureLanguage } from "./figure/index.ts";
+import { outlineLanguage } from "./outline/index.ts";
+import { writeSite } from "./site/index.ts";
+import { writeSkillSite } from "./skill-site/index.ts";
+import { writePreview, writeSlides } from "./slides/index.ts";
 
-/** @hime5 agent-visualize.cli.one */
-const ONE = 1;
+/** @hime5 agent-visualize.cli.smallest-count */
+const SMALLEST_COUNT = 1;
 /** @hime5 agent-visualize.cli.indent */
 const INDENT = 2;
 
@@ -47,7 +47,7 @@ const skills = Command.make(
       Argument.withDescription(
         "Directory of an npm package that ships skills/, or a glob pattern for several",
       ),
-      Argument.atLeast(ONE),
+      Argument.atLeast(SMALLEST_COUNT),
     ),
     out: Flag.String("out").pipe(Flag.withDescription("Directory to write the site to")),
     noLanding: Flag.Boolean("no-landing").pipe(

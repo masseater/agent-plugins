@@ -8,14 +8,38 @@ import { TranslateDirectionSchema } from "./schema.ts";
 import type { TranslateDirection } from "./schema.ts";
 import { codePointsOf } from "./text-units.ts";
 
-/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.three */
-const THREE = 3;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.empty-size */
+const EMPTY_SIZE = 0;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.smallest-count */
+const SMALLEST_COUNT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.step */
+const STEP = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.sole-count */
+const SOLE_COUNT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.escaped-size */
+const ESCAPED_SIZE = 2;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.indent-limit */
+const INDENT_LIMIT = 3;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.shortest-fence */
+const SHORTEST_FENCE = 3;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.rule-mark-size */
+const RULE_MARK_SIZE = 3;
 /** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.max-heading */
 const MAX_HEADING = 6;
 /** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.japanese-script */
@@ -33,7 +57,7 @@ const BULLET_CHARS: ReadonlySet<string> = new Set(["-", "*", "+"]);
 /** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.status-chars */
 const STATUS_CHARS: ReadonlySet<string> = new Set(["✓", "✱", "○"]);
 
-const inHeadingRange = Num.between({ minimum: ONE, maximum: MAX_HEADING });
+const inHeadingRange = Num.between({ minimum: SMALLEST_COUNT, maximum: MAX_HEADING });
 
 /** @hime5 sarashina-equipment.hooks.lib.markdown-syntax.placeholder-entry */
 export interface PlaceholderEntry {
@@ -122,15 +146,15 @@ const collectProtectedSpans = (node: Node): readonly Span[] => {
   return [];
 };
 
-const chooseSentinelPrefix = (text: string, attempt: number = ZERO): string => {
+const chooseSentinelPrefix = (text: string, attempt: number = ABSENT_AMOUNT): string => {
   let candidate = "[[SC";
-  if (attempt > ZERO) {
+  if (attempt > START_OFFSET) {
     candidate = `[[SC_${attempt}_`;
   }
   if (!Str.includes(candidate)(text)) {
     return candidate;
   }
-  return chooseSentinelPrefix(text, attempt + ONE);
+  return chooseSentinelPrefix(text, attempt + STEP);
 };
 
 const mergeSpans = (spans: readonly Span[]): readonly Span[] => {
@@ -150,7 +174,7 @@ const mergeSpans = (spans: readonly Span[]): readonly Span[] => {
 
 const applySpanMasks = (text: string, spans: readonly Span[], prefix: string): ProtectedText => {
   const entries: PlaceholderEntry[] = [];
-  let cursor = ZERO;
+  let cursor = START_OFFSET;
   let result = "";
   for (const span of spans) {
     const token = `${prefix}${entries.length}]]`;
@@ -172,9 +196,9 @@ export const protectInlineTokens = (text: string): ProtectedText => {
 
 const countOccurrences = (haystack: string, needle: string): number => {
   if (Str.isEmpty(needle)) {
-    return ZERO;
+    return ABSENT_AMOUNT;
   }
-  return Str.split(haystack, needle).length - ONE;
+  return Str.split(haystack, needle).length - FINAL_OFFSET;
 };
 
 /** @internal */
@@ -184,7 +208,7 @@ export const restoreInlineTokens = (
 ): Option.Option<string> => {
   let restored = translated;
   for (const entry of entries) {
-    if (countOccurrences(restored, entry.token) !== ONE) {
+    if (countOccurrences(restored, entry.token) !== SOLE_COUNT) {
       return Option.none();
     }
     restored = pipe(restored, Str.split(entry.token), Arr.join(entry.raw));
@@ -199,7 +223,7 @@ const isDigit = (ch: string): boolean => ch >= "0" && ch <= "9";
 const countJapaneseChars = (text: string): number =>
   pipe(
     Str.match(JAPANESE_SCRIPT)(text),
-    Option.match({ onNone: () => ZERO, onSome: (matches) => matches.length }),
+    Option.match({ onNone: () => ABSENT_AMOUNT, onSome: (matches) => matches.length }),
   );
 
 const countAsciiLetters = (text: string): number =>
@@ -222,10 +246,10 @@ export const shouldTranslateLine = (text: string, direction: TranslateDirection)
   }
   const jpCount = countJapaneseChars(prose);
   if (direction === TranslateDirectionSchema.enums.jaToEn) {
-    return jpCount > ZERO;
+    return jpCount > EMPTY_SIZE;
   }
   const latinCount = countAsciiLetters(prose);
-  return latinCount > ZERO && jpCount * JAPANESE_RATIO_WEIGHT <= latinCount;
+  return latinCount > EMPTY_SIZE && jpCount * JAPANESE_RATIO_WEIGHT <= latinCount;
 };
 
 const charAt = (line: string, idx: number): string =>
@@ -234,14 +258,14 @@ const charAt = (line: string, idx: number): string =>
 const countLeadingChar = (line: string, start: number, target: string): number => {
   let pos = start;
   while (pos < line.length && charAt(line, pos) === target) {
-    pos += ONE;
+    pos += STEP;
   }
   return pos;
 };
 
 const fenceMarkerOf = (line: string): Option.Option<string> => {
-  const indent = countLeadingChar(line, ZERO, " ");
-  if (indent > THREE) {
+  const indent = countLeadingChar(line, START_OFFSET, " ");
+  if (indent > INDENT_LIMIT) {
     return Option.none();
   }
   const marker = charAt(line, indent);
@@ -249,7 +273,7 @@ const fenceMarkerOf = (line: string): Option.Option<string> => {
     return Option.none();
   }
   const end = countLeadingChar(line, indent, marker);
-  if (end - indent >= THREE) {
+  if (end - indent >= SHORTEST_FENCE) {
     return Option.some(pipe(line, Str.slice(indent, end)));
   }
   return Option.none();
@@ -274,7 +298,7 @@ const isTableOrEmpty = (line: string): boolean => {
   }
   const tree = parseMd(line);
   return (
-    tree.children.length === ONE &&
+    tree.children.length === SOLE_COUNT &&
     Option.exists(Arr.head(tree.children), (node) => node.type === "thematicBreak")
   );
 };
@@ -282,7 +306,7 @@ const isTableOrEmpty = (line: string): boolean => {
 const skipSpaces = (line: string, start: number): number => {
   let pos = start;
   while (pos < line.length && isSpaceChar(charAt(line, pos))) {
-    pos += ONE;
+    pos += STEP;
   }
   return pos;
 };
@@ -290,8 +314,8 @@ const skipSpaces = (line: string, start: number): number => {
 const skipCheckbox = (line: string, pos: number): number => {
   const rest = pipe(line, Str.slice(pos));
   if (Str.startsWith("[ ]")(rest) || Str.startsWith("[x]")(rest) || Str.startsWith("[X]")(rest)) {
-    const after = skipSpaces(line, pos + THREE);
-    if (after > pos + THREE) {
+    const after = skipSpaces(line, pos + RULE_MARK_SIZE);
+    if (after > pos + RULE_MARK_SIZE) {
       return after;
     }
   }
@@ -304,28 +328,28 @@ const headingPrefixLength = (line: string, start: number): number => {
   if (inHeadingRange(hashes - start) && after > hashes) {
     return after;
   }
-  return ZERO;
+  return ABSENT_AMOUNT;
 };
 
 const orderedListPrefixLength = (line: string, start: number): number => {
   let digits = start;
   while (digits < line.length && isDigit(charAt(line, digits))) {
-    digits += ONE;
+    digits += STEP;
   }
   const punct = charAt(line, digits);
   if (digits > start && (punct === "." || punct === ")")) {
-    const after = skipSpaces(line, digits + ONE);
-    if (after > digits + ONE) {
+    const after = skipSpaces(line, digits + ADJACENT_OFFSET);
+    if (after > digits + ADJACENT_OFFSET) {
       return skipCheckbox(line, after);
     }
   }
-  return ZERO;
+  return ABSENT_AMOUNT;
 };
 
 const bulletOrStatusLength = (line: string, start: number, isBullet: boolean): number => {
-  const after = skipSpaces(line, start + ONE);
-  if (after <= start + ONE) {
-    return ZERO;
+  const after = skipSpaces(line, start + ADJACENT_OFFSET);
+  if (after <= start + ADJACENT_OFFSET) {
+    return ABSENT_AMOUNT;
   }
   if (isBullet) {
     return skipCheckbox(line, after);
@@ -334,10 +358,10 @@ const bulletOrStatusLength = (line: string, start: number, isBullet: boolean): n
 };
 
 const blockquotePrefixLength = (line: string, start: number): number => {
-  if (isSpaceChar(charAt(line, start + ONE))) {
-    return start + TWO;
+  if (isSpaceChar(charAt(line, start + ADJACENT_OFFSET))) {
+    return start + ESCAPED_SIZE;
   }
-  return start + ONE;
+  return start + ADJACENT_OFFSET;
 };
 
 const markerPrefixLength = (line: string, start: number, first: string): number => {
@@ -348,12 +372,12 @@ const markerPrefixLength = (line: string, start: number, first: string): number 
 };
 
 const linePrefixLength = (line: string): number => {
-  const start = skipSpaces(line, ZERO);
+  const start = skipSpaces(line, START_OFFSET);
   const first = charAt(line, start);
   if (STATUS_CHARS.has(first) || first === ">" || BULLET_CHARS.has(first)) {
     return markerPrefixLength(line, start, first);
   }
-  if (start <= THREE && first === "#") {
+  if (start <= INDENT_LIMIT && first === "#") {
     return headingPrefixLength(line, start);
   }
   return orderedListPrefixLength(line, start);
@@ -385,7 +409,7 @@ const classifyOpenLine = (ctx: LineContext): LineStepResult => {
   if (!shouldTranslateLine(body, ctx.direction)) {
     return rawStep(ctx, ctx.fence);
   }
-  const prefix = pipe(ctx.content, Str.slice(ZERO, prefixLen));
+  const prefix = pipe(ctx.content, Str.slice(START_OFFSET, prefixLen));
   return {
     segment: { kind: "prose", prefix, body, hasNewline: ctx.hasNewline },
     nextFence: ctx.fence,
@@ -432,7 +456,7 @@ const parseRawLine = (
   const endsWithCr = Str.endsWith(CR)(rawPart);
   let content = rawPart;
   if (endsWithCr) {
-    content = pipe(rawPart, Str.slice(ZERO, -ONE));
+    content = pipe(rawPart, Str.slice(START_OFFSET, -FINAL_OFFSET));
   }
   return { content, ending: lineEndingOf(endsWithCr, hasNewline) };
 };
@@ -446,7 +470,7 @@ const processLineAt = (
   }>,
 ): Option.Option<LineStepResult> => {
   const rawPart = Option.getOrElse(Arr.get(parts, idx), () => "");
-  const isLast = idx === parts.length - ONE;
+  const isLast = idx === parts.length - FINAL_OFFSET;
   if (isLast && Str.isEmpty(rawPart)) {
     return Option.none();
   }
@@ -470,7 +494,7 @@ export const segmentMarkdown = (
   const parts = Str.split(input, NEWLINE);
   const segments: ChunkSegment[] = [];
   let fence = initialFence;
-  for (let idx = ZERO; idx < parts.length; idx += ONE) {
+  for (let idx = START_OFFSET; idx < parts.length; idx += STEP) {
     const stepOpt = processLineAt(parts, idx, { fence, direction });
     if (Option.isSome(stepOpt)) {
       segments.push(stepOpt.value.segment);

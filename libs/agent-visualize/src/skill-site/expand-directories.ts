@@ -12,13 +12,18 @@ const matchingDirectories = Effect.fn(function* matchingDirectories(pattern: str
     (candidate) =>
       fileSystem.stat(candidate).pipe(
         Effect.map((info) => info.type === "Directory"),
+        Effect.tapError(Effect.logDebug),
         Effect.orElseSucceed(() => false),
       ),
     { concurrency: CHECK_CONCURRENCY },
   );
   const real = yield* Effect.forEach(
     kept,
-    (directory) => fileSystem.realPath(directory).pipe(Effect.orElseSucceed(() => directory)),
+    (directory) =>
+      fileSystem.realPath(directory).pipe(
+        Effect.tapError(Effect.logDebug),
+        Effect.orElseSucceed(() => directory),
+      ),
     { concurrency: CHECK_CONCURRENCY },
   );
   return Bool.match(Arr.isArrayNonEmpty(real), {
@@ -33,7 +38,11 @@ export const expandDirectories = Effect.fn(function* expandDirectories(
 ) {
   const expanded = yield* Effect.forEach(
     patterns,
-    (pattern) => matchingDirectories(pattern).pipe(Effect.orElseSucceed(() => [pattern])),
+    (pattern) =>
+      matchingDirectories(pattern).pipe(
+        Effect.tapError(Effect.logDebug),
+        Effect.orElseSucceed(() => [pattern]),
+      ),
     { concurrency: 1 },
   );
   return pipe(expanded, Arr.flatten, Arr.dedupe);

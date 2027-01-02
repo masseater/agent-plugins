@@ -1,9 +1,6 @@
+import { AGENTS_FILE, CLAUDE_FILE } from "@r_masseater/glossary";
 import { definePlugin } from "@r_masseater/y8";
 import { maxLines, noShouting, noTimeSensitive, turned } from "@r_masseater/y8-rules";
-
-import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
-import type { IndexSkill } from "#/check-agent-documents/skill-names.ts";
-import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import {
   agentsCommands,
@@ -18,6 +15,9 @@ import {
   agentsWorkspaceShape,
 } from "./agents-rules.ts";
 import { agentsCodePathExists } from "./code-path-rules.ts";
+import type { RuleSet, Y8Settings } from "./rule-set.ts";
+import { noSkillNames } from "./skill-names.ts";
+import type { IndexSkill } from "./skill-names.ts";
 
 /** @hime5 agent-md-rules.agents-md-preset.plugin */
 const PLUGIN = "agents-md";
@@ -81,7 +81,7 @@ export const agentsMd = (indexSkill: IndexSkill): Y8Settings => ({
       },
     },
     {
-      files: ["AGENTS.md", "CLAUDE.md"],
+      files: [AGENTS_FILE, CLAUDE_FILE],
       rules: { ...turned("off")(WORKSPACE), ...turned("error")(ROOT) },
     },
   ],

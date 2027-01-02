@@ -18,13 +18,13 @@ import type { SearchCandidate } from "./lib/index.ts";
 
 /** @hime5 sarashina-equipment.hooks.rerank-search.timeout-seconds */
 const TIMEOUT_SECONDS = 4;
-/** @hime5 sarashina-equipment.hooks.rerank-search.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.hooks.rerank-search.number-base */
+const NUMBER_BASE = 1;
 
 const formatRanking = (toolName: string, picked: readonly SearchCandidate[]): string => {
   const lines = pipe(
     picked,
-    Arr.map((item, idx) => `${idx + ONE}. ${item.title}`),
+    Arr.map((item, idx) => `${idx + NUMBER_BASE}. ${item.title}`),
   );
   return Arr.join(
     [`sarashina-equipment (${toolName} 候補の関連度順・上位 ${picked.length} 件):`, ...lines],

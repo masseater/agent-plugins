@@ -28,16 +28,30 @@ export const ArtifactSlug = Schema.NonEmptyString.check(
 export const ShortName = Schema.NonEmptyString.check(Schema.isMaxLength(NAME_LIMIT));
 
 /**
- * @hime5 artifact-host.contract.artifact.visibility
+ * @hime5 artifact-host.contract.artifact.visibility-by-name
  * @stability experimental
  */
-export const Visibility = Schema.Literals(["private", "allowlist", "unlisted"]);
+export const VISIBILITY = {
+  private: "private",
+  allowlist: "allowlist",
+  unlisted: "unlisted",
+} as const;
+
+/** @stability experimental */
+export const Visibility = Schema.Literals([
+  VISIBILITY.private,
+  VISIBILITY.allowlist,
+  VISIBILITY.unlisted,
+]);
 
 /**
- * @hime5 artifact-host.contract.artifact.csp-mode
+ * @hime5 artifact-host.contract.artifact.csp-mode-by-name
  * @stability experimental
  */
-export const CspMode = Schema.Literals(["strict", "landing", "custom"]);
+export const CSP_MODE = { strict: "strict", landing: "landing", custom: "custom" } as const;
+
+/** @stability experimental */
+export const CspMode = Schema.Literals([CSP_MODE.strict, CSP_MODE.landing, CSP_MODE.custom]);
 
 /**
  * @hime5 artifact-host.contract.artifact.https-origin
@@ -48,19 +62,47 @@ export const HttpsOrigin = Schema.NonEmptyString.check(
 );
 
 /**
- * @hime5 artifact-host.contract.artifact.state-write-policy
+ * @hime5 artifact-host.contract.artifact.state-write-policy-by-name
  * @stability experimental
  */
-export const StateWritePolicy = Schema.Literals(["viewers", "owner"]);
+export const STATE_WRITE_POLICY = { viewers: "viewers", owner: "owner" } as const;
+
+/** @stability experimental */
+export const StateWritePolicy = Schema.Literals([
+  STATE_WRITE_POLICY.viewers,
+  STATE_WRITE_POLICY.owner,
+]);
 
 /**
- * @hime5 artifact-host.contract.artifact.token-scope
+ * @hime5 artifact-host.contract.artifact.token-scope-by-name
  * @stability experimental
  */
-export const TokenScope = Schema.Literals(["owner", "agent", "readonly"]);
+export const TOKEN_SCOPE = { owner: "owner", agent: "agent", readonly: "readonly" } as const;
+
+/** @stability experimental */
+export const TokenScope = Schema.Literals([
+  TOKEN_SCOPE.owner,
+  TOKEN_SCOPE.agent,
+  TOKEN_SCOPE.readonly,
+]);
 
 /**
  * @hime5 artifact-host.contract.artifact.new-token-input
  * @stability experimental
  */
 export const NewTokenInput = Schema.Struct({ name: ShortName, scope: TokenScope });
+
+/**
+ * @hime5 artifact-host.contract.artifact.git-access-by-name
+ * @stability experimental
+ */
+export const GIT_ACCESS = { read: "read", write: "write" } as const;
+
+/** @stability experimental */
+export const GitAccess = Schema.Literals([GIT_ACCESS.read, GIT_ACCESS.write]);
+
+/**
+ * @hime5 artifact-host.contract.artifact.role-by-name
+ * @stability experimental
+ */
+export const ROLE = { owner: "owner", member: "member", viewer: "viewer" } as const;

@@ -8,7 +8,7 @@ import { AnswerAsk, SetPageState, ViewArtifact } from "#/view/index.ts";
 
 import { ArtifactScreen, FrameOf } from "./artifact-screen.ts";
 import { Missing } from "./controls/index.ts";
-import { PageMessage, PageModel } from "./page-message.ts";
+import { PageMessage, PageModel, Panel } from "./page-message.ts";
 import type { PageSent, PageShown, PageState } from "./page-message.ts";
 import { artifactPath } from "./routes.ts";
 
@@ -68,7 +68,7 @@ export const ArtifactPage = Html.component({
       step.evolve({ annotating: (annotating) => !annotating, placed: NOWHERE }),
     Resized: (step, { viewport }) => step.evolve({ viewport }),
     ChoseThread: (step, { threadId }) =>
-      step.evolve({ shown: threadId, annotating: true, panel: "none" }),
+      step.evolve({ shown: threadId, annotating: true, panel: Panel.enums.none }),
     Kept: (step, { values }) =>
       step.run(SetPageState.make({ slug: step.props.slug, values }).pipe(Command.asNoop)),
     Heard: (step, { news }) => {

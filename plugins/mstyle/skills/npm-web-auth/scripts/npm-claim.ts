@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import type { Option } from "effect";
 import { Effect, FileSystem, Path, Schema } from "effect";
 
@@ -73,7 +74,7 @@ const placeholderOf = Effect.fn(function* placeholderOf(
   const placeholder = path.join(session.dir, "placeholders", escaped(manifest.name));
   yield* fs.makeDirectory(placeholder, { recursive: true });
   const text = yield* encodePretty(manifest);
-  yield* fs.writeFileString(path.join(placeholder, "package.json"), text);
+  yield* fs.writeFileString(path.join(placeholder, PACKAGE_JSON_FILE), text);
   yield* fs.writeFileString(
     path.join(placeholder, "README.md"),
     `# ${manifest.name}\n\nThis version only reserves the name. Releases come from CI.\n`,
@@ -84,7 +85,7 @@ const placeholderOf = Effect.fn(function* placeholderOf(
 const claimJob = Effect.fn(function* claimJob(session: Session, packageDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const text = yield* fs.readFileString(path.join(packageDir, "package.json"));
+  const text = yield* fs.readFileString(path.join(packageDir, PACKAGE_JSON_FILE));
   const { name, ...links } = yield* Schema.decodeEffect(PackageShape)(text);
   const manifest = {
     name,

@@ -2,11 +2,11 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { FinishedCall, Message } from "./message.ts";
 
-/** @hime5 agent-effect-plugins-kit.history-calls.first */
-const FIRST = 0;
+/** @hime5 agent-effect-plugins-kit.history-calls.oldest-index */
+const OLDEST_INDEX = 0;
 
-/** @hime5 agent-effect-plugins-kit.history-calls.one */
-const ONE = 1;
+/** @hime5 agent-effect-plugins-kit.history-calls.turn-number-base */
+const TURN_NUMBER_BASE = 1;
 
 /** @hime5 agent-effect-plugins-kit.history-calls.finish */
 interface Finish {
@@ -21,7 +21,7 @@ interface Finish {
 export const isPinned =
   (messages: readonly Message[], recent: number) =>
   (index: number): boolean =>
-    index === FIRST || index >= messages.length - recent;
+    index === OLDEST_INDEX || index >= messages.length - recent;
 
 const finishesIn = (messages: readonly Message[]): ReadonlyMap<string, Finish> =>
   new Map(
@@ -60,7 +60,7 @@ export const finishedCalls = (
       ),
     ),
     Arr.map(({ use, callIndex, finish }, index) => ({
-      id: `t${String(index + ONE)}`,
+      id: `t${String(index + TURN_NUMBER_BASE)}`,
       tool_use_id: use.tool_use_id,
       tool: use.tool,
       input: use.input,

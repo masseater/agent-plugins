@@ -4,19 +4,25 @@ import type { Repository } from "./repository.ts";
 
 /** @hime5 cc-jev-teacher.hooks-lib-files.sequential */
 const sequential = { concurrency: 1 } as const;
-/** @hime5 cc-jev-teacher.hooks-lib-files.first */
-const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-files.start-offset */
+const START_OFFSET = 0;
 
 /** @internal */
 export const existing = Effect.fn(function* existing(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  return yield* fs.exists(file).pipe(Effect.orElseSucceed(() => false));
+  return yield* fs.exists(file).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => false),
+  );
 });
 
 /** @internal */
 export const readText = Effect.fn(function* readText(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  return yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
+  return yield* fs.readFileString(file).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => ""),
+  );
 });
 
 const sectionOf = Effect.fn(function* sectionOf(root: string, file: string) {
@@ -41,7 +47,7 @@ export const sectionsOf = Effect.fn(function* sectionsOf(
     (file) => sectionOf(repository.root, file),
     sequential,
   );
-  return pipe(Arr.flatten(sections), Arr.join("\n\n"), Str.slice(FIRST, limit));
+  return pipe(Arr.flatten(sections), Arr.join("\n\n"), Str.slice(START_OFFSET, limit));
 });
 
 /** @internal */

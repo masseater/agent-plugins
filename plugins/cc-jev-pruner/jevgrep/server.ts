@@ -4,10 +4,10 @@ import { McpProtocol, McpServer } from "effect/ai";
 import { Command } from "effect/cli";
 import { Digest } from "effect/crypto";
 
-import { Handlers } from "#jevgrep/handlers.ts";
-import { ParsingLive } from "#jevgrep/parsing.ts";
-import { HOOK } from "#jevgrep/search-env.ts";
-import { JevgrepTools } from "#jevgrep/tools.ts";
+import { Handlers } from "./handlers.ts";
+import { HOOK } from "./search-env.ts";
+import { ParsingLive } from "./source/index.ts";
+import { JevgrepTools } from "./tools.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-server.version */
 const VERSION = "1.0.0";

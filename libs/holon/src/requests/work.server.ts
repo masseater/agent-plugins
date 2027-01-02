@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Predicate, pipe } from "effect";
 
-import { EntryKind } from "#/contract/index.ts";
+import { EntryKind, ROLE_KIND, State } from "#/contract/index.ts";
 import type {
   Moved,
   ReportRequestInput,
@@ -52,7 +52,7 @@ const requireTakeable = Effect.fn(function* requireTakeable(
   caller: Caller,
   project: string | undefined,
 ) {
-  if (current.request.state !== "queued") {
+  if (current.request.state !== State.enums.queued) {
     return yield* refused(`${situation(current)} Choose another one from read_requests.`);
   }
   yield* requireAddressed(current, caller);
@@ -73,14 +73,14 @@ export const takeRequest = Effect.fn(function* takeRequest({
   project,
   url,
 }: typeof TakeRequestInput.Type) {
-  const caller = yield* callerOf(as, "worker");
+  const caller = yield* callerOf(as, ROLE_KIND.worker);
   const current = yield* currentOf(id);
   if (!isTakenBy(current, as, url)) {
     yield* changeRequest(id, (seen) =>
       Effect.succeed({
         change: {
-          state: "working",
-          entry: { kind: "take", author: as, text: "" },
+          state: State.enums.working,
+          entry: { kind: EntryKind.enums.take, author: as, text: "" },
           attempt: { member: as, url },
           set: { project: Option.getOrNull(Option.fromNullishOr(seen.request.project ?? project)) },
         },
@@ -128,7 +128,7 @@ export const reportRequest = Effect.fn(function* reportRequest(
   input: typeof ReportRequestInput.Type,
 ) {
   const { as, id, state, text, outputs } = input;
-  yield* callerOf(as, "worker");
+  yield* callerOf(as, ROLE_KIND.worker);
   const { kind, attempt } = REPORTS[state];
   const changed = yield* changeRequest(id, (current) =>
     Effect.succeed({
@@ -137,7 +137,7 @@ export const reportRequest = Effect.fn(function* reportRequest(
     }),
   );
   const { director, role } = changed.before.request;
-  if (state !== "working") {
+  if (state !== State.enums.working) {
     yield* wakeAbout(changed, [director]);
   }
   return { id, role, state } satisfies typeof Moved.Type;

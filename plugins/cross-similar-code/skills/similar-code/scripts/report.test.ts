@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Option, Schema } from "effect";
 
 import { readCompletion, uniquePairs } from "./report.ts";
-import type { Pair } from "./report.ts";
+import type { SimilarPair } from "./report.ts";
 
 /** @hime5 cross-similar-code.similar-code-report-test.limit */
 const LIMIT = 10_000;
@@ -19,14 +19,14 @@ const SIMILARITY = 0.9;
 /** @hime5 cross-similar-code.similar-code-report-test.distinct */
 const DISTINCT = 2;
 
-const side = (path: string): Pair["left"] => ({
+const side = (path: string): SimilarPair["left"] => ({
   path,
   name: "f",
   startLine: LINE,
   endLine: LINE + SIDE_LINES,
 });
 
-const pair = (left: string, right: string): Pair => ({
+const pair = (left: string, right: string): SimilarPair => ({
   similarity: SIMILARITY,
   left: side(left),
   right: side(right),

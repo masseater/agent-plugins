@@ -6,6 +6,5 @@ dist/
 .vitest
 /target/
 /.pnpm/
-/.cargo/config.toml
 release-assets/
 release-reports/

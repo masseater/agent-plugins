@@ -62,6 +62,18 @@ import {
   PermissionUpdate,
 } from "./shared.ts";
 
+/** @hime5 agent-effect-plugins.events.model-switch-source */
+const MODEL_SWITCH_SOURCE = {
+  command: "command",
+  picker: "picker",
+  sdk: "sdk",
+  auto: "auto",
+  resume: "resume",
+} as const;
+
+/** @hime5 agent-effect-plugins.events.skill-invoker */
+const SKILL_INVOKER = { user: "user", claude: "claude", other: "other" } as const;
+
 /** @hime5 agent-effect-plugins.events.hook-inputs */
 export const HookInputs = {
   PreToolUse: event("PreToolUse", toolCall) satisfies Decodes<PreToolUseHookInput>,
@@ -149,11 +161,21 @@ export const HookInputs = {
   }) satisfies Decodes<PostCompactHookInput>,
   PreModelSwitch: event("PreModelSwitch", {
     ...modelSwitch,
-    source: Schema.Literals(["command", "picker", "sdk"]),
+    source: Schema.Literals([
+      MODEL_SWITCH_SOURCE.command,
+      MODEL_SWITCH_SOURCE.picker,
+      MODEL_SWITCH_SOURCE.sdk,
+    ]),
   }) satisfies Decodes<PreModelSwitchHookInput>,
   PostModelSwitch: event("PostModelSwitch", {
     ...modelSwitch,
-    source: Schema.Literals(["command", "picker", "sdk", "auto", "resume"]),
+    source: Schema.Literals([
+      MODEL_SWITCH_SOURCE.command,
+      MODEL_SWITCH_SOURCE.picker,
+      MODEL_SWITCH_SOURCE.sdk,
+      MODEL_SWITCH_SOURCE.auto,
+      MODEL_SWITCH_SOURCE.resume,
+    ]),
   }) satisfies Decodes<PostModelSwitchHookInput>,
   PermissionRequest: event("PermissionRequest", {
     tool_name: Schema.String,
@@ -244,7 +266,7 @@ export const HookInputs = {
     tool_use_id: Schema.String,
     command_name: Schema.String,
     command_source: OptionalString,
-    invoked_by: Schema.Literals(["user", "claude", "other"]),
+    invoked_by: Schema.Literals([SKILL_INVOKER.user, SKILL_INVOKER.claude, SKILL_INVOKER.other]),
   }) satisfies Decodes<PreSkillShellCommandHookInput>,
 };
 

@@ -4,10 +4,10 @@ import { env, waitUntil } from "cloudflare:workers";
 import { Array as Arr, Effect, Layer, Option, Predicate, String as Str, pipe } from "effect";
 import { createRemoteJWKSet } from "jose";
 
-import { hostLayer, screenerLayer } from "#/host/index.server.ts";
-import type { Host, HostSettings, HostShape } from "#/host/index.server.ts";
-import { databaseOf } from "#/store/index.server.ts";
-import type { Database } from "#/store/index.server.ts";
+import { hostLayer, screenerLayer } from "./host/index.server.ts";
+import type { Host, HostSettings, HostShape } from "./host/index.server.ts";
+import { databaseOf } from "./store/index.server.ts";
+import type { Database } from "./store/index.server.ts";
 
 /**
  * @hime5 artifact-host.live.worker-bindings

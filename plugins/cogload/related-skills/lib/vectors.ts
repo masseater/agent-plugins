@@ -14,7 +14,7 @@ import { KeyValueStore } from "effect/persistence";
 
 import { byScore } from "./bm25.ts";
 import type { Hit } from "./bm25.ts";
-import type { Skill } from "./catalog.ts";
+import type { Skill } from "./docs.ts";
 import { firstOfEachName } from "./suggest.ts";
 
 /** @hime5 cogload.related-skills.lib.vectors.body-chars */
@@ -25,10 +25,13 @@ const KEYWORDS_AT = 1;
 const DIGITS = 5;
 /** @hime5 cogload.related-skills.lib.vectors.key-length */
 const KEY_LENGTH = 32;
-/** @hime5 cogload.related-skills.lib.vectors.none */
-const NONE = 0;
-/** @hime5 cogload.related-skills.lib.vectors.third */
-const THIRD = 2;
+/** @hime5 cogload.related-skills.lib.vectors.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cogload.related-skills.lib.vectors.head-index */
+const HEAD_INDEX = 0;
+/** @hime5 cogload.related-skills.lib.vectors.contrast-rank */
+const CONTRAST_RANK = 2;
 
 /** @hime5 cogload.related-skills.lib.vectors.semantic */
 export const SEMANTIC = {
@@ -100,6 +103,7 @@ export const readVectors = Effect.fn(function* readVectors() {
         onSome: (stored): Vectors => new Map(Rec.toEntries(stored)),
       }),
     ),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed((): Vectors => new Map()),
   );
 });
@@ -131,7 +135,7 @@ const scoreAt = (hits: readonly Hit<unknown>[], index: number): number =>
   pipe(
     Arr.get(hits, index),
     Option.map((hit) => hit.score),
-    Option.getOrElse(() => NONE),
+    Option.getOrElse(() => ABSENT_AMOUNT),
   );
 
 const isConfident = (top: number, third: number): boolean =>
@@ -164,8 +168,8 @@ export const pickSemantic = <Item extends Skill>(
     Arr.sortBy(byScore),
     firstOfEachName,
   );
-  const top = scoreAt(ranked, NONE);
-  if (!isConfident(top, scoreAt(ranked, THIRD))) {
+  const top = scoreAt(ranked, HEAD_INDEX);
+  if (!isConfident(top, scoreAt(ranked, CONTRAST_RANK))) {
     return [];
   }
   return pipe(

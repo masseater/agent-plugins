@@ -13,7 +13,7 @@ export const plugin = definePlugin({
   hooks: [relatedSkillsHook],
   modules: ["./register.tsx"],
   manifest: {
-    types: "./types/index.d.ts",
+    types: "./hooks/plugin-state.d.ts",
     author: {
       name: "masseater",
       url: "https://github.com/masseater",

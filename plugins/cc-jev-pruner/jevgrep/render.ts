@@ -1,8 +1,9 @@
 import { Array as Arr, Number as Num, Option, Order, String as Str, pipe } from "effect";
 
 import { choose, foldLeft, jsonText, onlyIf } from "#hooks/index.ts";
-import { byteLength, linesOf } from "#jevgrep/text.ts";
-import type { Excerpt, FileEvidence, RetrievalResult, Tally } from "#jevgrep/types.ts";
+
+import { byteLength, linesOf } from "./text.ts";
+import type { Excerpt, FileEvidence, RetrievalResult, Tally } from "./types.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-render.navigation-byte-budget */
 export const NAVIGATION_BYTE_BUDGET = 8_000_000;
@@ -10,12 +11,24 @@ export const NAVIGATION_BYTE_BUDGET = 8_000_000;
 const MAX_OUTPUT_BYTES = 256_000;
 /** @hime5 cc-jev-pruner.jevgrep-render.fence */
 const FENCE = 3;
-/** @hime5 cc-jev-pruner.jevgrep-render.one */
-const ONE = 1;
-/** @hime5 cc-jev-pruner.jevgrep-render.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.jevgrep-render.hex */
-const HEX = 16;
+/** @hime5 cc-jev-pruner.jevgrep-render.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 cc-jev-pruner.jevgrep-render.passed-count */
+const PASSED_COUNT = 1;
+/** @hime5 cc-jev-pruner.jevgrep-render.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.jevgrep-render.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-pruner.jevgrep-render.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.jevgrep-render.initial-count */
+const INITIAL_COUNT = 0;
+/** @hime5 cc-jev-pruner.jevgrep-render.hex-radix */
+const HEX_RADIX = 16;
 /** @hime5 cc-jev-pruner.jevgrep-render.hex-width */
 const HEX_WIDTH = 4;
 /** @hime5 cc-jev-pruner.jevgrep-render.delete */
@@ -44,11 +57,11 @@ const isUnsafe = (code: number): boolean =>
   );
 
 const escaped = (character: string): string => {
-  const code = Option.getOrElse(Str.codePointAt(NONE)(character), () => NONE);
+  const code = Option.getOrElse(Str.codePointAt(START_OFFSET)(character), () => ABSENT_AMOUNT);
   if (!isUnsafe(code)) {
     return character;
   }
-  return `\\u${Str.padStart(HEX_WIDTH, "0")(code.toString(HEX))}`;
+  return `\\u${Str.padStart(HEX_WIDTH, "0")(code.toString(HEX_RADIX))}`;
 };
 
 export const quote = (value: string): string =>
@@ -120,7 +133,7 @@ const headerLines = (
     "Symbols use name@start-end. Roles are estimates; locations-only files remain reading leads.",
     `AGENTS.md lookup (root and returned-file ancestors): ${agents}${lookup}.`,
     ...onlyIf(result.status === "interrupted", "Interrupted."),
-    ...onlyIf(omitted > NONE, `Source omitted: ${String(omitted)} file(s).`),
+    ...onlyIf(omitted > EMPTY_SIZE, `Source omitted: ${String(omitted)} file(s).`),
     ...tallyLines("Warning", result.warnings),
     ...tallyLines("Issue", result.issues),
     ...Option.match(result.providerFailure, {
@@ -136,7 +149,7 @@ const fenceOf = (source: string): string => {
     Option.map((runs) =>
       pipe(
         runs,
-        Arr.map((run) => run.length + ONE),
+        Arr.map((run) => run.length + ADJACENT_OFFSET),
         Arr.append(FENCE),
         Arr.max(Order.Number),
       ),
@@ -158,9 +171,9 @@ const bodyLines = (excerpt: Excerpt): readonly string[] => {
   const { range } = excerpt;
   const extra =
     isPartial(excerpt) &&
-    lines.length > range.endLine - range.startLine + ONE &&
+    lines.length > range.endLine - range.startLine + ADJACENT_OFFSET &&
     Arr.last(lines).pipe(Option.contains(""));
-  return choose(extra, Arr.dropRight(lines, ONE), lines);
+  return choose(extra, Arr.dropRight(lines, PASSED_COUNT), lines);
 };
 
 const blockLines = (file: FileEvidence, excerpt: Excerpt): readonly string[] => {
@@ -225,8 +238,12 @@ const clipStep =
       return state;
     }
     const fence = nextFence(state.fence, line);
-    const lineBytes = byteLength(line) + ONE;
-    const closing = choose(Str.isNonEmpty(fence), byteLength(fence) + ONE, NONE);
+    const lineBytes = byteLength(line) + ADJACENT_OFFSET;
+    const closing = choose(
+      Str.isNonEmpty(fence),
+      byteLength(fence) + ADJACENT_OFFSET,
+      ABSENT_AMOUNT,
+    );
     if (state.bytes + lineBytes + closing > room) {
       return { ...state, done: true };
     }
@@ -242,7 +259,7 @@ const truncated = (lines: readonly string[], outputBytes: number): string => {
   const room = MAX_OUTPUT_BYTES - byteLength(suffixOf(outputBytes));
   const clipped = foldLeft(
     lines,
-    { prefix: "", bytes: NONE, fence: "", done: false },
+    { prefix: "", bytes: INITIAL_COUNT, fence: "", done: false },
     clipStep(room),
   );
   const closing = choose(Str.isNonEmpty(clipped.fence), `${clipped.fence}\n`, "");

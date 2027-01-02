@@ -1,10 +1,9 @@
 import { defineHook, runHookWithServices } from "@r_masseater/agent-effect-plugins";
-import { Array as Arr, Effect, Layer, Option, pipe } from "effect";
+import { Array as Arr, Console, Effect, Layer, Option, pipe } from "effect";
 import { Digest } from "effect/crypto";
-import type { HttpClient } from "effect/http";
-import type { SqlClient } from "effect/sql";
 
 import {
+  EmbeddingTaskTypeSchema,
   embedText,
   loadConfig,
   pruneRemovedVectors,
@@ -18,13 +17,14 @@ import type { ScannedEntry } from "./lib/index.ts";
 /** @hime5 sarashina-equipment.hooks.index-warmup.embed-concurrency */
 const EMBED_CONCURRENCY = 2;
 
-const indexOneEntry = (
-  apiKey: Option.Option<string>,
-  entry: ScannedEntry,
-): Effect.Effect<void, never, HttpClient.HttpClient | SqlClient.SqlClient> =>
-  Effect.gen(function* embedOne() {
+const indexOneEntry = Effect.fn(
+  function* indexOneEntry(apiKey: Option.Option<string>, entry: ScannedEntry) {
     const doc = `${entry.name} (${entry.kind}, ${entry.directory})\n${entry.description}`;
-    const vector = yield* embedText({ apiKey }, doc, "RETRIEVAL_DOCUMENT");
+    const vector = yield* embedText(
+      { apiKey },
+      doc,
+      EmbeddingTaskTypeSchema.enums.retrievalDocument,
+    );
     yield* upsertVector({
       id: entry.id,
       root: entry.root,
@@ -35,7 +35,9 @@ const indexOneEntry = (
       hash: entry.hash,
       vector,
     });
-  }).pipe(Effect.ignore);
+  },
+  Effect.ignore({ log: "Debug" }),
+);
 
 const syncVectors = Effect.fn(function* syncVectors(cwd: string, apiKey: Option.Option<string>) {
   const scanned = yield* scanWorkspacesAndDeps(cwd);
@@ -73,14 +75,17 @@ export const indexWarmup = defineHook({
   entry: import.meta.url,
   async: true,
   on: { SessionStart: {} },
-  run: (input) =>
-    Effect.gen(function* warmingUp() {
+  run: Effect.fn(
+    function* run(input) {
       const config = yield* loadConfig();
       if (config.enableContextInject && Option.isSome(config.apiKey)) {
         yield* syncVectors(input.cwd, config.apiKey);
       }
       return {};
-    }).pipe(Effect.orElseSucceed(() => ({}))),
+    },
+    Effect.tapError(({ message }) => Console.error(`sarashina index: ${message}`)),
+    Effect.orElseSucceed(() => ({})),
+  ),
 });
 
 if (import.meta.main) {

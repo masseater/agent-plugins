@@ -2,15 +2,15 @@ import { MARKDOWN_EXTENSION, SKILL_FILE } from "@r_masseater/glossary";
 import { isInside, join } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { linkedFile, linksOf, readMarkdown } from "#/skill/index.ts";
 
 import { FIRST_LINE } from "./finding.ts";
 import type { Finding } from "./finding.ts";
-import { skillPlaceOf } from "./skill-place.ts";
+import { REFERENCES_DIRECTORY, USECASES_DIRECTORY, skillPlaceOf } from "./skill-place.ts";
+import type { RuleContext } from "./y8-types.ts";
 
 /** @hime5 agent-md-rules.check-reachability.lower-directories */
-const LOWER_DIRECTORIES: ReadonlySet<string> = new Set(["usecases", "references"]);
+const LOWER_DIRECTORIES: ReadonlySet<string> = new Set([USECASES_DIRECTORY, REFERENCES_DIRECTORY]);
 
 /** @hime5 agent-md-rules.check-reachability.unreachable */
 const UNREACHABLE =

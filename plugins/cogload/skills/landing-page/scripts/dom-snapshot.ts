@@ -1,6 +1,6 @@
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
-import type { EvalRect } from "#/browser/index.ts";
+import type { EvalRect } from "#/skills/browser/index.ts";
 
 import type {
   ColoredNode,
@@ -53,16 +53,31 @@ export interface RawPageDom {
   readonly nodes: readonly RawDomNode[];
 }
 
-/** @hime5 cogload.landing-page.dom-snapshot.zero */
-const ZERO = 0;
-/** @hime5 cogload.landing-page.dom-snapshot.one */
-const ONE = 1;
-/** @hime5 cogload.landing-page.dom-snapshot.two */
-const TWO = 2;
-/** @hime5 cogload.landing-page.dom-snapshot.three */
-const THREE = 3;
-/** @hime5 cogload.landing-page.dom-snapshot.four */
-const FOUR = 4;
+/** @hime5 cogload.landing-page.dom-snapshot.transparent */
+const TRANSPARENT = 0;
+
+/** @hime5 cogload.landing-page.dom-snapshot.no-size */
+const NO_SIZE = 0;
+
+/** @hime5 cogload.landing-page.dom-snapshot.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cogload.landing-page.dom-snapshot.empty-size */
+const EMPTY_SIZE = 0;
+/** @hime5 cogload.landing-page.dom-snapshot.smallest-count */
+const SMALLEST_COUNT = 1;
+
+/** @hime5 cogload.landing-page.dom-snapshot.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+/** @hime5 cogload.landing-page.dom-snapshot.shown-classes */
+const SHOWN_CLASSES = 2;
+
+/** @hime5 cogload.landing-page.dom-snapshot.fewest-stats */
+const FEWEST_STATS = 2;
+/** @hime5 cogload.landing-page.dom-snapshot.fewest-cards */
+const FEWEST_CARDS = 3;
+/** @hime5 cogload.landing-page.dom-snapshot.most-stats */
+const MOST_STATS = 4;
 /** @hime5 cogload.landing-page.dom-snapshot.default-font-px */
 const DEFAULT_FONT_PX = 16;
 /** @hime5 cogload.landing-page.dom-snapshot.default-weight */
@@ -182,7 +197,7 @@ const selectorOf = (node: RawDomNode): string => {
   const classes = pipe(
     Str.split(" ")(clean(node.classAttr)),
     Arr.filter(Str.isNonEmpty),
-    Arr.take(TWO),
+    Arr.take(SHOWN_CLASSES),
   );
   let base = node.tag;
   if (Str.isNonEmpty(node.id)) {
@@ -197,14 +212,14 @@ const selectorOf = (node: RawDomNode): string => {
 const isVisible = (node: RawDomNode): boolean =>
   node.vis.display !== "none" &&
   node.vis.visibility !== "hidden" &&
-  Number(node.vis.opacity) !== ZERO &&
-  node.box.width > ZERO &&
-  node.box.height > ZERO;
+  Number(node.vis.opacity) !== TRANSPARENT &&
+  node.box.width > NO_SIZE &&
+  node.box.height > NO_SIZE;
 
 const ancestorChain = (nodes: readonly RawDomNode[], startIndex: number): readonly RawDomNode[] => {
   const chain: RawDomNode[] = [];
   let cursor = startIndex;
-  while (cursor >= ZERO) {
+  while (cursor >= START_OFFSET) {
     const current = Arr.get(nodes, cursor);
     if (Option.isNone(current)) {
       break;
@@ -219,7 +234,7 @@ const effectiveBackground = (nodes: readonly RawDomNode[], node: RawDomNode): Rg
   const layers = pipe(
     ancestorChain(nodes, node.index),
     Arr.flatMap((item) => Option.toArray(parseRgba(item.paint.bg))),
-    Arr.filter((rgba) => rgba.alpha > ZERO),
+    Arr.filter((rgba) => rgba.alpha > EMPTY_SIZE),
   );
   return compositeLayers(layers);
 };
@@ -264,7 +279,7 @@ const isEmojiCode = (code: number): boolean =>
 
 const hasEmoji = (text: string): boolean => {
   for (const ch of text) {
-    if (Option.exists(Str.codePointAt(ZERO)(ch), isEmojiCode)) {
+    if (Option.exists(Str.codePointAt(START_OFFSET)(ch), isEmojiCode)) {
       return true;
     }
   }
@@ -324,7 +339,7 @@ const isIconHeadingParaCard = (
   card: RawDomNode,
 ): boolean => {
   const direct = byParent.get(card.index) ?? [];
-  if (!Num.between(direct.length, { minimum: TWO, maximum: FOUR })) {
+  if (!Num.between(direct.length, { minimum: FEWEST_STATS, maximum: MOST_STATS })) {
     return false;
   }
   const sub = subtreeOf(byParent, card);
@@ -366,7 +381,7 @@ const cardRunsOf = (
       return Option.toArray(
         Option.liftPredicate(
           { selector: selectorOf(container), count: matching.length },
-          () => kids.length >= THREE && matching.length === kids.length,
+          () => kids.length >= FEWEST_CARDS && matching.length === kids.length,
         ),
       );
     }),
@@ -377,7 +392,7 @@ const isBadgeBeforeH1 = (h1: RawDomNode, prev: RawDomNode): boolean => {
   const gap = h1.box.top - prev.box.bottom;
   return (
     !NON_BADGE_TAGS.has(prev.tag) &&
-    Num.between(len, { minimum: ONE, maximum: MAX_BADGE_CHARS }) &&
+    Num.between(len, { minimum: SMALLEST_COUNT, maximum: MAX_BADGE_CHARS }) &&
     prev.box.height <= MAX_BADGE_HEIGHT_PX &&
     Num.between(gap, { minimum: MIN_BADGE_GAP_PX, maximum: MAX_BADGE_GAP_PX })
   );
@@ -392,10 +407,12 @@ const hasHeroBadge = (
     Option.exists((h1) => {
       const siblings = byParent.get(h1.parentIndex) ?? [];
       const pos = Arr.findFirstIndex(siblings, (sib) => sib.index === h1.index);
-      if (Option.isNone(pos) || pos.value <= ZERO) {
+      if (Option.isNone(pos) || pos.value <= START_OFFSET) {
         return false;
       }
-      return Option.exists(Arr.get(siblings, pos.value - ONE), (prev) => isBadgeBeforeH1(h1, prev));
+      return Option.exists(Arr.get(siblings, pos.value - ADJACENT_OFFSET), (prev) =>
+        isBadgeBeforeH1(h1, prev),
+      );
     }),
   );
 

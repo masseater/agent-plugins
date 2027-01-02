@@ -9,10 +9,9 @@ import {
 } from "@r_masseater/y8";
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
-import type { MarkdownNode, Report, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
-
 import { fieldOf } from "./skill-fields.ts";
 import { skillPlaceOf } from "./skill-place.ts";
+import type { MarkdownNode, Report, Rule, RuleContext } from "./y8-types.ts";
 
 /** @hime5 agent-md-rules.skill-names.index-skill */
 const INDEX_SKILL = Schema.Struct({ index: Schema.optionalKey(Schema.String) });
@@ -29,10 +28,7 @@ const BACKTICKS = "`";
 /** @hime5 agent-md-rules.skill-names.skill-link */
 const SKILL_LINK = "skill:";
 
-/** @hime5 agent-md-rules.skill-names.pattern-cache */
-const patterns = new Map<string, RegExp>();
-
-const compile = (name: string): RegExp => {
+const patternOf = (name: string): RegExp => {
   const escaped = RegExp.escape(name);
   return pipe(
     Option.liftPredicate(name, Str.includes(HYPHEN)),
@@ -42,8 +38,6 @@ const compile = (name: string): RegExp => {
     }),
   );
 };
-
-const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, () => compile(name));
 
 const declaredName = (context: RuleContext): Option.Option<string> => fieldOf(context, "name");
 

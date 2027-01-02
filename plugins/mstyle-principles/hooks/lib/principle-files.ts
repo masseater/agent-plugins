@@ -8,8 +8,10 @@ const ROOT_MARKER = ".git";
 const SEPARATOR = "/";
 /** @hime5 mstyle-principles.hooks.lib.principle-files.list-separator */
 const LIST_SEPARATOR = "、";
-/** @hime5 mstyle-principles.hooks.lib.principle-files.last */
-const LAST = 1;
+/** @hime5 mstyle-principles.hooks.lib.principle-files.file-name-segments */
+const FILE_NAME_SEGMENTS = 1;
+/** @hime5 mstyle-principles.hooks.lib.principle-files.root-itself */
+const ROOT_ITSELF = 1;
 
 /** @hime5 mstyle-principles.hooks.lib.principle-files.directory */
 export interface Directory {
@@ -23,7 +25,7 @@ const segmentsOf = (filePath: string): readonly string[] => Str.split(filePath, 
 const parentOf = (filePath: string): string =>
   pipe(
     segmentsOf(filePath),
-    Arr.dropRight(LAST),
+    Arr.dropRight(FILE_NAME_SEGMENTS),
     Arr.join(SEPARATOR),
     Option.liftPredicate(Str.isNonEmpty),
     Option.getOrElse(() => SEPARATOR),
@@ -65,7 +67,7 @@ export const rootMarkerIn = (directory: string): string => joined(directory, ROO
 const upToRoot = (directories: readonly Directory[]): readonly Directory[] =>
   pipe(
     Arr.findFirstIndex(directories, (directory) => directory.root),
-    Option.map((index) => Arr.take(directories, index + LAST)),
+    Option.map((index) => Arr.take(directories, index + ROOT_ITSELF)),
     Option.getOrElse(() => directories),
   );
 

@@ -79,18 +79,17 @@ export const watch = (
 ): Effect.Effect<void, never, Database> =>
   Option.match(Option.fromNullishOr(consumerId), {
     onNone: () => Effect.void,
-    onSome: (consumer) =>
-      Effect.gen(function* startWatching() {
-        const ackedSeq = yield* lastSeq;
-        const createdAt = yield* nowIso;
-        yield* saveWatcher({
-          consumerId: consumer,
-          artifactId,
-          notify: Option.getOrNull(Option.fromNullishOr(notify)),
-          ackedSeq,
-          createdAt,
-        });
-      }),
+    onSome: Effect.fn(function* onSome(consumer) {
+      const ackedSeq = yield* lastSeq;
+      const createdAt = yield* nowIso;
+      yield* saveWatcher({
+        consumerId: consumer,
+        artifactId,
+        notify: Option.getOrNull(Option.fromNullishOr(notify)),
+        ackedSeq,
+        createdAt,
+      });
+    }),
   });
 
 export const unwatch = (

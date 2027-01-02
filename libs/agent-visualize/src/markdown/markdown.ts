@@ -1,5 +1,13 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
-import type { Blockquote, Paragraph, PhrasingContent, Root, RootContent, Table } from "mdast";
+import type {
+  AlignType,
+  Blockquote,
+  Paragraph,
+  PhrasingContent,
+  Root,
+  RootContent,
+  Table,
+} from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
@@ -13,8 +21,11 @@ import { listBlockOf } from "./list.ts";
 import { marksOf } from "./marks.ts";
 import type { Marks } from "./marks.ts";
 
-/** @hime5 agent-visualize.markdown.parse.next */
-const NEXT = 1;
+/** @hime5 agent-visualize.markdown.parse.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 agent-visualize.markdown.parse.sole-count */
+const SOLE_COUNT = 1;
 /** @hime5 agent-visualize.markdown.parse.alert-kinds */
 const ALERT_KINDS: ReadonlyMap<string, CalloutKind> = new Map([
   ["[!NOTE]", "note"],
@@ -27,7 +38,7 @@ const ALERT_KINDS: ReadonlyMap<string, CalloutKind> = new Map([
 /** @hime5 agent-visualize.markdown.parse.convert */
 type Convert = (children: readonly RootContent[]) => readonly Block[];
 
-const alignOf = (value: "left" | "right" | "center" | null | undefined): Align => value ?? "none";
+const alignOf = (value: AlignType | undefined): Align => value ?? "none";
 
 const tableBlockOf = (node: Table, marks: Marks): Block => {
   const cells = pipe(
@@ -46,7 +57,7 @@ const tableBlockOf = (node: Table, marks: Marks): Block => {
       Arr.head(cells),
       Option.getOrElse((): readonly (readonly Inline[])[] => []),
     ),
-    rows: Arr.drop(cells, NEXT),
+    rows: Arr.drop(cells, PASSED_COUNT),
   };
 };
 
@@ -182,9 +193,9 @@ export interface Titled {
 export const splitTitle = (blocks: readonly Block[]): Titled =>
   pipe(
     Arr.head(blocks),
-    Option.filter((block) => block.type === "heading" && block.level === NEXT),
+    Option.filter((block) => block.type === "heading" && block.level === SOLE_COUNT),
     Option.match({
       onNone: () => ({ title: Option.none(), body: blocks }),
-      onSome: (title) => ({ title: Option.some(title), body: Arr.drop(blocks, NEXT) }),
+      onSome: (title) => ({ title: Option.some(title), body: Arr.drop(blocks, PASSED_COUNT) }),
     }),
   );

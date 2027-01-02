@@ -1,10 +1,10 @@
-import { B as defineHook, C as nowIso, I as destination, L as toolEvent, U as runHook, _ as fieldsOf, l as append, w as quietly } from "./lib.js";
-import { $t as void_, Eo as match, G as gen, u as as, xo as isNone } from "./PlatformError.js";
+import { A as quietly, B as defineHook, D as destination, O as toolEvent, U as runHook, i as fieldsOf, k as nowIso, y as append } from "./lib.js";
+import { Co as isNone, Oo as match, R as fn, tn as void_, u as as } from "./PlatformError.js";
 const telemetryTool = defineHook({
 	entry: import.meta.url,
 	command: ["hooks/generated/telemetry-tool.js"],
 	on: { PostToolUse: { matcher: "^(Read|Write|Edit|MultiEdit|NotebookEdit|Bash|Glob|Grep|Skill)$" } },
-	run: (input) => gen(function* recording() {
+	run: fn(function* run(input) {
 		const to = yield* destination();
 		if (isNone(to)) return;
 		const at = yield* nowIso;
@@ -17,7 +17,7 @@ const telemetryTool = defineHook({
 			onNone: () => void_,
 			onSome: (found) => append(input.session_id, found)
 		});
-	}).pipe(quietly, as({}))
+	}, (effect) => quietly(effect), as({}))
 });
 if (import.meta.main) runHook(telemetryTool, "mstyle");
 export { telemetryTool };

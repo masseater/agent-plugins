@@ -23,9 +23,9 @@ use rmcp::{ErrorData, RoleServer, ServerHandler};
 use serde_json::json;
 
 use crate::auth::Auth;
-use crate::embed::Config;
-use crate::http::Http;
+use crate::executable::Config;
 use crate::io::Io;
+use crate::transport::Http;
 
 const KEY: &str = "k 1/2+%";
 const BEARER: &str = "b.c=";
@@ -444,9 +444,13 @@ fn falls_back_to_initialize_on_a_2025_11_25_server() {
         tamper: false,
         offer: Offer::Demo,
     });
-    let seen = seen.lock().unwrap();
-    assert!(seen.versions.iter().any(|version| version == "2025-11-25"));
-    assert!(seen.sessions > 0);
+    let (falls_back, sessions) = {
+        let seen = seen.lock().unwrap();
+        let falls_back = seen.versions.iter().any(|version| version == "2025-11-25");
+        (falls_back, seen.sessions)
+    };
+    assert!(falls_back);
+    assert!(sessions > 0);
 }
 
 #[test]
@@ -612,23 +616,18 @@ fn syncs_one_directory_from_several_runs_at_once() {
     let dir = tempfile::tempdir().unwrap();
     let port = server.port;
     let target = dir.path().join("skills");
-    #[expect(
-        clippy::needless_collect,
-        reason = "collecting starts every thread before the first join"
-    )]
-    let runs: Vec<_> = (0..8)
-        .map(|_| {
-            let target = target.clone();
-            std::thread::spawn(move || {
-                let cli = config(port, "/mcp");
-                (0..5)
-                    .map(|_| run(&cli, &["skills", "--sync", target.to_str().unwrap()], None))
-                    .filter(|synced| synced.code != 0)
-                    .map(|synced| synced.stderr)
-                    .collect::<Vec<_>>()
-            })
-        })
-        .collect();
+    let mut runs = Vec::new();
+    for _ in 0..8 {
+        let target = target.clone();
+        runs.push(std::thread::spawn(move || {
+            let cli = config(port, "/mcp");
+            (0..5)
+                .map(|_| run(&cli, &["skills", "--sync", target.to_str().unwrap()], None))
+                .filter(|synced| synced.code != 0)
+                .map(|synced| synced.stderr)
+                .collect::<Vec<_>>()
+        }));
+    }
     let failures: Vec<String> = runs
         .into_iter()
         .flat_map(|handle| handle.join().unwrap())

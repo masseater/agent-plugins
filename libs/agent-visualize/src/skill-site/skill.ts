@@ -32,23 +32,44 @@ export class SkillFormatError extends taggedError<
 /** @hime5 agent-visualize.skill-site.skill.whitespace */
 const WHITESPACE = /\s+/gu;
 
-const decodeText = Schema.decodeUnknownOption(Schema.String);
+const decodeText = Schema.decodeUnknownEffect(Schema.String);
 
-const decodeList = Schema.decodeUnknownOption(Schema.Array(Schema.String));
+const decodeList = Schema.decodeUnknownEffect(Schema.Array(Schema.String));
 
-const textField = (frontmatter: Frontmatter, key: string): Option.Option<string> =>
-  pipe(
-    Option.fromUndefinedOr(frontmatter.metadata),
-    Option.flatMap(Rec.get(key)),
-    Option.orElse(() => pipe(Rec.get(frontmatter, key), Option.flatMap(decodeText))),
+const unreadable =
+  (skill: string, key: string) =>
+  ({ message }: Schema.SchemaError): SkillFormatError =>
+    SkillFormatError.make({ skill, reason: `${key}: ${message}` });
+
+const writtenField = (frontmatter: Frontmatter, key: string): Option.Option<unknown> =>
+  pipe(Rec.get(frontmatter, key), Option.flatMap(Option.fromNullishOr));
+
+const textField = Effect.fn(function* textField(
+  skill: string,
+  frontmatter: Frontmatter,
+  key: string,
+) {
+  const nested = pipe(Option.fromUndefinedOr(frontmatter.metadata), Option.flatMap(Rec.get(key)));
+  return yield* nested.pipe(
+    Option.orElse(() => writtenField(frontmatter, key)),
+    Option.match({
+      onNone: () => Effect.succeedNone,
+      onSome: (value) =>
+        decodeText(value).pipe(Effect.asSome, Effect.mapError(unreadable(skill, key))),
+    }),
   );
+});
 
-const listField = (frontmatter: Frontmatter, key: string): readonly string[] =>
-  pipe(
-    Rec.get(frontmatter, key),
-    Option.flatMap(decodeList),
-    Option.getOrElse(() => []),
-  );
+const listField = Effect.fn(function* listField(
+  skill: string,
+  frontmatter: Frontmatter,
+  key: string,
+) {
+  return yield* Option.match(writtenField(frontmatter, key), {
+    onNone: () => Effect.succeed<readonly string[]>([]),
+    onSome: (value) => decodeList(value).pipe(Effect.mapError(unreadable(skill, key))),
+  });
+});
 
 export const readSkill = Effect.fn(function* readSkill(
   input: Readonly<{ name: string; text: string; references: readonly Reference[] }>,
@@ -59,10 +80,10 @@ export const readSkill = Effect.fn(function* readSkill(
   return {
     name: input.name,
     description: pipe(frontmatter.description, Str.replaceAll(WHITESPACE, " "), Str.trim),
-    type: textField(frontmatter, "type"),
-    libraryVersion: textField(frontmatter, "library_version"),
-    requires: listField(frontmatter, "requires"),
-    sources: listField(frontmatter, "sources"),
+    type: yield* textField(input.name, frontmatter, "type"),
+    libraryVersion: yield* textField(input.name, frontmatter, "library_version"),
+    requires: yield* listField(input.name, frontmatter, "requires"),
+    sources: yield* listField(input.name, frontmatter, "sources"),
     text: input.text,
     body: instructions,
     references: input.references,

@@ -2,6 +2,11 @@ import { findWorkspaceProjectsNoCheck } from "@pnpm/workspace.projects-reader";
 import type { Project } from "@pnpm/workspace.projects-reader";
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
 import {
+  NODE_MODULES_DIRECTORY,
+  PACKAGE_JSON_FILE,
+  PNPM_WORKSPACE_FILE,
+} from "@r_masseater/glossary";
+import {
   Array as Arr,
   Effect,
   FileSystem,
@@ -16,14 +21,15 @@ import type { PlatformError } from "effect";
 import { Digest } from "effect/crypto";
 
 import { inputError } from "./schema.ts";
+import type { SarashinaError } from "./schema.ts";
 import { codePointsOf } from "./text-units.ts";
 
 /** @hime5 sarashina-equipment.hooks.lib.workspace-scan.readme-cap */
 const README_CAP = 600;
 /** @hime5 sarashina-equipment.hooks.lib.workspace-scan.read-concurrency */
 const READ_CONCURRENCY = 8;
-/** @hime5 sarashina-equipment.hooks.lib.workspace-scan.zero */
-const ZERO = 0;
+/** @hime5 sarashina-equipment.hooks.lib.workspace-scan.start-offset */
+const START_OFFSET = 0;
 /** @hime5 sarashina-equipment.hooks.lib.workspace-scan.workspace-protocol */
 const WORKSPACE_PROTOCOL = "workspace:";
 
@@ -43,7 +49,6 @@ const decodePackageDeps = Schema.decodeUnknownOption(Schema.fromJsonString(Packa
 
 /**
  * @hime5 sarashina-equipment.hooks.lib.workspace-scan.entry-kind-schema
- * @hime5-distinct Standalone sarashina-equipment index entry kind independent of kogane
  */
 const EntryKindSchema = Schema.Enum({
   workspace: "workspace",
@@ -91,7 +96,9 @@ const clipText = (text: string): string => {
 const readReadmeExcerpt = Effect.fn(function* readReadmeExcerpt(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const content = yield* Effect.option(fs.readFileString(path.join(directory, "README.md")));
+  const content = yield* fs
+    .readFileString(path.join(directory, "README.md"))
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   if (Option.isNone(content)) {
     return "";
   }
@@ -118,7 +125,7 @@ const detectPackageRoot = Effect.fn(function* detectPackageRoot(
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  if (Option.isNone(packageRoot) && (yield* fs.exists(path.join(current, "package.json")))) {
+  if (Option.isNone(packageRoot) && (yield* fs.exists(path.join(current, PACKAGE_JSON_FILE)))) {
     return Option.some(current);
   }
   return packageRoot;
@@ -131,7 +138,7 @@ const findRootStep = Effect.fn(function* findRootStep(
 ): Effect.fn.Return<string, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  if (yield* fs.exists(path.join(current, "pnpm-workspace.yaml"))) {
+  if (yield* fs.exists(path.join(current, PNPM_WORKSPACE_FILE))) {
     return current;
   }
   const nextPkg = yield* detectPackageRoot(current, packageRoot);
@@ -187,7 +194,9 @@ const depPairsFrom = (
   );
 };
 
-const readWorkspacePatterns = (root: string): Effect.Effect<Option.Option<readonly string[]>> =>
+const readWorkspacePatterns = (
+  root: string,
+): Effect.Effect<Option.Option<readonly string[]>, SarashinaError> =>
   Effect.tryPromise({
     try: () => readWorkspaceManifest(root),
     catch: (cause) => inputError(`Failed to read workspace manifest: ${String(cause)}`),
@@ -197,7 +206,6 @@ const readWorkspacePatterns = (root: string): Effect.Effect<Option.Option<readon
         Option.fromUndefinedOr(found.packages),
       ),
     ),
-    Effect.orElseSucceed(() => Option.none<readonly string[]>()),
   );
 
 const joinDescription = (pkgDesc: string | undefined, readme: string): string => {
@@ -238,7 +246,9 @@ const rootBatchFromManifest = Effect.fn(function* rootBatchFromManifest(
 const scanRootPackage = Effect.fn(function* scanRootPackage(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const raw = yield* Effect.option(fs.readFileString(path.join(root, "package.json")));
+  const raw = yield* fs
+    .readFileString(path.join(root, PACKAGE_JSON_FILE))
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   const meta = pipe(raw, Option.flatMap(decodePackageMeta));
   const deps = pipe(raw, Option.flatMap(decodePackageDeps));
   if (Option.isNone(meta) || Option.isNone(deps)) {
@@ -250,7 +260,9 @@ const scanRootPackage = Effect.fn(function* scanRootPackage(root: string) {
 const readDepDescription = Effect.fn(function* readDepDescription(depDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const raw = yield* Effect.option(fs.readFileString(path.join(depDir, "package.json")));
+  const raw = yield* fs
+    .readFileString(path.join(depDir, PACKAGE_JSON_FILE))
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   return pipe(
     raw,
     Option.flatMap(decodePackageMeta),
@@ -264,7 +276,7 @@ const scanDependencyEntry = Effect.fn(function* scanDependencyEntry(
   fromDir: string,
 ) {
   const path = yield* Path.Path;
-  const depDir = path.join(fromDir, "node_modules", name);
+  const depDir = path.join(fromDir, NODE_MODULES_DIRECTORY, name);
   const descOpt = yield* readDepDescription(depDir);
   if (Option.isNone(descOpt) || Str.isEmpty(Str.trim(descOpt.value))) {
     return Option.none<ScannedEntry>();
@@ -327,7 +339,7 @@ const scanProjectList = Effect.fn(function* scanProjectList(
   const projects = yield* Effect.tryPromise({
     try: () => findWorkspaceProjectsNoCheck(root, { patterns: [...patterns] }),
     catch: (cause) => inputError(`Failed to find workspace projects: ${String(cause)}`),
-  }).pipe(Effect.orElseSucceed(() => []));
+  });
   if (Arr.isReadonlyArrayEmpty(projects)) {
     return yield* scanRootPackage(root);
   }
@@ -355,7 +367,7 @@ const collectRootBatch = (
   patternsOpt: Option.Option<readonly string[]>,
 ): Effect.Effect<
   ScanBatch,
-  PlatformError.PlatformError,
+  PlatformError.PlatformError | SarashinaError,
   FileSystem.FileSystem | Path.Path | Digest.Digest
 > => {
   if (Option.isSome(patternsOpt) && Arr.isReadonlyArrayNonEmpty(patternsOpt.value)) {
@@ -372,7 +384,7 @@ export const scanWorkspacesAndDeps = Effect.fn(function* scanWorkspacesAndDeps(s
   const ownSet = new Set(batch.ownNames);
   const depItems = pipe(
     batch.wantedDeps,
-    Arr.dedupeWith((left, right) => left[ZERO] === right[ZERO]),
+    Arr.dedupeWith((left, right) => left[START_OFFSET] === right[START_OFFSET]),
     Arr.filter(([name]) => !ownSet.has(name)),
   );
   const depResults = yield* Effect.forEach(

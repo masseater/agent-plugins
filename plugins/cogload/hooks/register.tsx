@@ -1,13 +1,13 @@
 import { atom, read, update } from "claude-code";
 import type { EngineInterface, MatchedHook, Register } from "claude-code";
 
-import { Engine } from "./engine.js";
-import type { EngineShape, EnvValues, States } from "./engine.js";
-import { withBodyRequest } from "./issue-reply.js";
-import { promptNotices, recordSkill, toolDenial } from "./skill-first.js";
-import { stopBlock } from "./stop.js";
-import type { StopEvent } from "./stop.js";
-import { afterToolCall } from "./tool-calls.js";
+import { Engine } from "./engine.ts";
+import type { EngineShape, EnvValues, States } from "./engine.ts";
+import { withBodyRequest } from "./issue-reply.ts";
+import { promptNotices, recordSkill, toolDenial } from "./skill-first.ts";
+import { stopBlock } from "./stop.ts";
+import type { StopEvent } from "./stop.ts";
+import { afterToolCall } from "./tool-calls.ts";
 import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.register.skills */
@@ -35,25 +35,23 @@ const statesOf = (host: EngineInterface): States => ({
   },
 });
 
-const envOf = (host: EngineInterface): Promise<EnvValues> =>
-  Effect.runPromise(
-    Effect.all(
-      {
-        CLOUDFLARE_ACCOUNT_ID: Effect.promise(() => host.env.get("CLOUDFLARE_ACCOUNT_ID")),
-        CF_PERSONAL_ACCOUNT_ID: Effect.promise(() => host.env.get("CF_PERSONAL_ACCOUNT_ID")),
-        CLOUDFLARE_API_TOKEN: Effect.promise(() => host.env.get("CLOUDFLARE_API_TOKEN")),
-        CF_PERSONAL_API_TOKEN: Effect.promise(() => host.env.get("CF_PERSONAL_API_TOKEN")),
-        CLOUDFLARE_AI_GATEWAY: Effect.promise(() => host.env.get("CLOUDFLARE_AI_GATEWAY")),
-      },
-      { concurrency: "unbounded" },
-    ),
+const envOf = (host: EngineInterface): Effect.Effect<EnvValues> =>
+  Effect.all(
+    {
+      CLOUDFLARE_ACCOUNT_ID: Effect.promise(() => host.env.get("CLOUDFLARE_ACCOUNT_ID")),
+      CF_PERSONAL_ACCOUNT_ID: Effect.promise(() => host.env.get("CF_PERSONAL_ACCOUNT_ID")),
+      CLOUDFLARE_API_TOKEN: Effect.promise(() => host.env.get("CLOUDFLARE_API_TOKEN")),
+      CF_PERSONAL_API_TOKEN: Effect.promise(() => host.env.get("CF_PERSONAL_API_TOKEN")),
+      CLOUDFLARE_AI_GATEWAY: Effect.promise(() => host.env.get("CLOUDFLARE_AI_GATEWAY")),
+    },
+    { concurrency: "unbounded" },
   );
 
 const engineOf = (host: EngineInterface): EngineShape => ({
   pluginName: host.plugin.name,
   now: () => host.clock.now(),
   fetch: (url, init) => host.http.fetch(url, init),
-  env: () => envOf(host),
+  env: envOf(host),
   commands: () => host.command.list(),
   messages: () => host.session.messages(),
   storeGet: (key) => host.store.get(key),
@@ -61,17 +59,16 @@ const engineOf = (host: EngineInterface): EngineShape => ({
   state: statesOf(host),
 });
 
-const run = <Value,>(
+const hosted = <Value,>(
   host: EngineInterface,
   effect: Effect.Effect<Value, never, Engine>,
-): Promise<Value> => effect.pipe(Effect.provideService(Engine, engineOf(host)), Effect.runPromise);
+): Effect.Effect<Value> => Effect.provideService(effect, Engine, engineOf(host));
 
 /** @hime5 cogload.hooks.register.options */
 type Options = Readonly<Record<string, unknown>>;
 
-/** @hime5 cogload.hooks.register.on-tool-call */
 const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
-  run(
+  hosted(
     host,
     Effect.gen(function* toolCall() {
       const deny = yield* toolDenial(event.tool, event);
@@ -82,62 +79,60 @@ const onToolCall: MatchedHook<"tool.call", object> = (host, event, next) =>
       yield* afterToolCall(event, result);
       return yield* withBodyRequest(event, result);
     }),
-  );
+  ).pipe(Effect.runPromise);
 
-/** @hime5 cogload.hooks.register.on-skill-prompt */
 const onSkillPrompt: MatchedHook<"skill.prompt", object> = (host, event, next) =>
-  run(
+  hosted(
     host,
     Effect.andThen(
       recordSkill(event.skill),
       Effect.promise(() => next(event)),
     ),
-  );
+  ).pipe(Effect.runPromise);
 
 const mergedContext = (
-  existing: readonly string[] | undefined,
+  existing: Option.Option<readonly string[]>,
   added: readonly string[],
-): readonly string[] | undefined => {
+): Option.Option<readonly string[]> => {
   if (Arr.isReadonlyArrayEmpty(added)) {
     return existing;
   }
-  return [...(existing ?? []), ...added];
+  return Option.some([...Option.getOrElse(existing, () => []), ...added]);
 };
 
-/** @hime5 cogload.hooks.register.on-prompt-submit */
 const onPromptSubmit: MatchedHook<"prompt.submit", object> = (host, event, next) =>
-  run(
+  hosted(
     host,
     Effect.gen(function* promptSubmit() {
       const added = yield* promptNotices(event.text);
-      const context = mergedContext(event.context, added);
+      const context = Option.getOrUndefined(
+        mergedContext(Option.fromUndefinedOr(event.context), added),
+      );
       return yield* Effect.promise(() => next({ ...event, context }));
     }),
-  );
+  ).pipe(Effect.runPromise);
 
-const stopped = <Result extends object>(
+const stopped = Effect.fn(function* stopped<Result extends object>(
   options: Options,
   event: StopEvent,
   proceed: () => Promise<Result>,
-): Effect.Effect<Result | (Result & { readonly block: string }), never, Engine> =>
-  Effect.gen(function* stop() {
-    const block = yield* stopBlock(options, event);
-    const result = yield* Effect.promise(proceed);
-    return Option.match(block, {
-      onNone: () => result,
-      onSome: (text) => ({ ...result, block: text }),
-    });
+): Effect.fn.Return<Result | (Result & { readonly block: string }), never, Engine> {
+  const block = yield* stopBlock(options, event);
+  const result = yield* Effect.promise(proceed);
+  return Option.match(block, {
+    onNone: () => result,
+    onSome: (text) => ({ ...result, block: text }),
   });
+});
 
-/** @hime5 cogload.hooks.register.register */
 export const register: Register = (on, options) => {
   on("tool.call", onToolCall);
   on("skill.prompt", onSkillPrompt);
   on("prompt.submit", onPromptSubmit);
   on("classic.Stop", (host, event, next) =>
-    run(
+    hosted(
       host,
       stopped(options, event, () => next(event)),
-    ),
+    ).pipe(Effect.runPromise),
   );
 };

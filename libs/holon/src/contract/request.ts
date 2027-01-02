@@ -39,9 +39,6 @@ export const EntryKind = Schema.Enum({
   cancel: "cancel",
 });
 
-/** @hime5 holon.contract.request.role-kind */
-export const RoleKind = Schema.Literals(["director", "worker"]);
-
 /** @hime5 holon.contract.request.entry */
 export const Entry = Schema.Struct({
   seq: Schema.Int,

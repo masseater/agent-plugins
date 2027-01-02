@@ -3,11 +3,11 @@ use std::io::Write;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 
-use crate::content::Role;
 use crate::fail::Fail;
 use crate::io::{say, written};
-use crate::json::Text;
-use crate::model::{Expanded, Page, Prompt, Read, Resource};
+use crate::protocol::Role;
+use crate::protocol::Text;
+use crate::protocol::{Expanded, Page, Prompt, Read, Resource};
 use crate::refusal::{Fields, Refusal};
 use crate::session::Session;
 use crate::tools::{first_line, json_object};
@@ -23,7 +23,7 @@ pub fn read_bytes(session: &mut Session<'_>, uri: &str, next: &str) -> Result<Ve
     let fields = Fields::from_iter([("uri".to_owned(), uri.into())]);
     session.asked("resources/read", fields, next, |answer| {
         let read: Read<'_> = answer.read()?;
-        let sound = |contents: &crate::model::Contents<'_>| {
+        let sound = |contents: &crate::protocol::Contents<'_>| {
             contents.text.is_some() || contents.blob.is_some()
         };
         if !read.contents.iter().all(sound) {

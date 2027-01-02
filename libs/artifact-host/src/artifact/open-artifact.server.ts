@@ -59,45 +59,43 @@ const prepareRepository = (
       findArtifact(slug).pipe(Effect.flatMap((source) => forkRepository(source.id, id))),
   });
 
-const createArtifact = (
+const createArtifact = Effect.fn(function* createArtifact(
   labels: Labels,
   { actorId, forkFrom }: Creation,
-): Effect.Effect<Artifact, HostError, Database | Host> =>
-  Effect.gen(function* create() {
-    const id = yield* newId;
-    const { slug = yield* slugFrom(labels.title ?? "") } = labels;
-    const now = yield* nowIso;
-    yield* prepareRepository(id, forkFrom);
-    yield* query((db) =>
-      db.insert(artifacts).values({
-        id,
-        title: slug,
-        searchKey: slug,
-        ...labels,
-        slug,
-        headRevision: NO_REVISION,
-        createdBy: actorId,
-        createdAt: now,
-        updatedAt: now,
-      }),
-    );
-    return yield* findArtifact(slug);
-  });
+): Effect.fn.Return<Artifact, HostError, Database | Host> {
+  const id = yield* newId;
+  const { slug = yield* slugFrom(labels.title ?? "") } = labels;
+  const now = yield* nowIso;
+  yield* prepareRepository(id, forkFrom);
+  yield* query((db) =>
+    db.insert(artifacts).values({
+      id,
+      title: slug,
+      searchKey: slug,
+      ...labels,
+      slug,
+      headRevision: NO_REVISION,
+      createdBy: actorId,
+      createdAt: now,
+      updatedAt: now,
+    }),
+  );
+  return yield* findArtifact(slug);
+});
 
-const relabeled = (
+const relabeled = Effect.fn(function* relabeled(
   { id, slug }: Artifact,
   labels: Labels,
-): Effect.Effect<Artifact, HostError, Database> =>
-  Effect.gen(function* relabel() {
-    const updatedAt = yield* nowIso;
-    yield* query((db) =>
-      db
-        .update(artifacts)
-        .set({ ...labels, slug, updatedAt })
-        .where(eq(artifacts.id, id)),
-    );
-    return yield* findArtifact(slug);
-  });
+): Effect.fn.Return<Artifact, HostError, Database> {
+  const updatedAt = yield* nowIso;
+  yield* query((db) =>
+    db
+      .update(artifacts)
+      .set({ ...labels, slug, updatedAt })
+      .where(eq(artifacts.id, id)),
+  );
+  return yield* findArtifact(slug);
+});
 
 const reserved = (slug: string): HostError =>
   rejected(`"${slug}" belongs to a deleted artifact. Choose another slug.`);

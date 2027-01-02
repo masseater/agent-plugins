@@ -12,14 +12,29 @@ import { rerankSearch } from "./rerank-search.ts";
 const STATUS_OK = 200;
 /** @hime5 sarashina-equipment.hooks.guard-hooks.test.status-forbidden */
 const STATUS_FORBIDDEN = 403;
-/** @hime5 sarashina-equipment.hooks.guard-hooks.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.guard-hooks.test.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.guard-hooks.test.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.guard-hooks.test.three */
-const THREE = 3;
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.head-index */
+const HEAD_INDEX = 0;
+
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.no-time */
+const NO_TIME = 0;
+
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.middle-document */
+const MIDDLE_DOCUMENT = 1;
+
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.step */
+const STEP = 1;
+
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.sole-count */
+const SOLE_COUNT = 1;
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.worst-document */
+const WORST_DOCUMENT = 2;
+/** @hime5 sarashina-equipment.hooks.guard-hooks.test.best-document */
+const BEST_DOCUMENT = 3;
 /** @hime5 sarashina-equipment.hooks.guard-hooks.test.score-a */
 const SCORE_A = 0.99;
 /** @hime5 sarashina-equipment.hooks.guard-hooks.test.score-b */
@@ -50,10 +65,10 @@ const rerankPayload = {
   data: [
     {
       result: [
-        { document_id: THREE, score: SCORE_A },
-        { document_id: ONE, score: SCORE_B },
-        { document_id: ZERO, score: SCORE_C },
-        { document_id: TWO, score: SCORE_D },
+        { document_id: BEST_DOCUMENT, score: SCORE_A },
+        { document_id: MIDDLE_DOCUMENT, score: SCORE_B },
+        { document_id: HEAD_INDEX, score: SCORE_C },
+        { document_id: WORST_DOCUMENT, score: SCORE_D },
       ],
     },
   ],
@@ -64,7 +79,7 @@ const makeRerankHttp = (calls: Ref.Ref<number>): Layer.Layer<HttpClient.HttpClie
     HttpClient.HttpClient,
     HttpClient.make((request) => {
       const encode = Effect.orDie(encodeJson(rerankPayload));
-      return Ref.update(calls, (prev) => prev + ONE).pipe(
+      return Ref.update(calls, (prev) => prev + STEP).pipe(
         Effect.andThen(encode),
         Effect.map((json) =>
           HttpClientResponse.fromWeb(request, new Response(json, { status: STATUS_OK })),
@@ -83,7 +98,7 @@ const globInput = (filenames: readonly string[]): Parameters<typeof rerankSearch
   tool_input: { pattern: "*.ts" },
   tool_response: {
     filenames: [...filenames],
-    durationMs: ZERO,
+    durationMs: NO_TIME,
     numFiles: filenames.length,
     truncated: false,
   },
@@ -109,7 +124,7 @@ const makeGuardHttp = (
     HttpClient.HttpClient,
     HttpClient.make((request) => {
       const encode = Effect.orDie(encodeJson(payload));
-      return Ref.update(calls, (prev) => prev + ONE).pipe(
+      return Ref.update(calls, (prev) => prev + STEP).pipe(
         Effect.andThen(encode),
         Effect.map((json) => HttpClientResponse.fromWeb(request, new Response(json, { status }))),
       );
@@ -119,36 +134,36 @@ const makeGuardHttp = (
 
 layer(TEST_SERVICES)("rerankSearch hook", (it) => {
   it.effect("skips fewer than 4 candidates", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* fewCase() {
       const few = yield* rerankSearch.run(globInput(["a.ts", "b.ts", "c.ts"]));
       const count = yield* Ref.get(calls);
 
       expect(few).toStrictEqual({});
-      expect(count).toBe(ZERO);
+      expect(count).toBe(ABSENT_AMOUNT);
     }).pipe(Effect.provide([makeRerankHttp(calls), withEnv({ SARASHINA_API_KEY: "k" })]));
   });
 
   it.effect("injects ranked list for 4 or more candidates", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* manyCase() {
       const many = yield* rerankSearch.run(globInput(["a.ts", "b.ts", "c.ts", "d.ts"]));
       const manyJson = yield* Effect.orDie(encodeJson(many));
       const count = yield* Ref.get(calls);
 
-      expect(count).toBe(ONE);
+      expect(count).toBe(SOLE_COUNT);
       expect(manyJson).toContain("1. d.ts");
     }).pipe(Effect.provide([makeRerankHttp(calls), withEnv({ SARASHINA_API_KEY: "k" })]));
   });
 
   it.effect("skips when search rerank option is disabled", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* offCase() {
       const disabled = yield* rerankSearch.run(globInput(["a.ts", "b.ts", "c.ts", "d.ts"]));
       const count = yield* Ref.get(calls);
 
       expect(disabled).toStrictEqual({});
-      expect(count).toBe(ZERO);
+      expect(count).toBe(ABSENT_AMOUNT);
     }).pipe(
       Effect.provide([
         makeRerankHttp(calls),
@@ -160,7 +175,7 @@ layer(TEST_SERVICES)("rerankSearch hook", (it) => {
 
 layer(TEST_SERVICES)("guardPublish verdicts", (it) => {
   it.effect("denies unsafe content and caches verdict by SHA-256", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     const input = bashPrInput("bad", "danger");
     return Effect.gen(function* denyCase() {
       const denied1 = yield* guardPublish.run(input);
@@ -172,7 +187,7 @@ layer(TEST_SERVICES)("guardPublish verdicts", (it) => {
       expect(d1Json).toContain("deny");
       expect(d1Json).toContain("T8");
       expect(d2Json).toContain("deny");
-      expect(count).toBe(ONE);
+      expect(count).toBe(SOLE_COUNT);
     }).pipe(
       Effect.provide([
         freshStore("guard-deny"),
@@ -183,7 +198,7 @@ layer(TEST_SERVICES)("guardPublish verdicts", (it) => {
   });
 
   it.effect("allows safe content", () => {
-    const safeCalls = Ref.makeUnsafe(ZERO);
+    const safeCalls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* safeCase() {
       const allowed = yield* guardPublish.run(bashPrInput("good", "clean"));
 
@@ -200,7 +215,7 @@ layer(TEST_SERVICES)("guardPublish verdicts", (it) => {
 
 layer(TEST_SERVICES)("guardPublish fallbacks", (it) => {
   it.effect("skips with context on 403", () => {
-    const errCalls = Ref.makeUnsafe(ZERO);
+    const errCalls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* errCase() {
       const skipped = yield* guardPublish.run(bashPrInput("geo", "blocked"));
       const skippedJson = yield* Effect.orDie(encodeJson(skipped));
@@ -216,13 +231,13 @@ layer(TEST_SERVICES)("guardPublish fallbacks", (it) => {
   });
 
   it.effect("skips when publish guard option is disabled", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     return Effect.gen(function* disabledCase() {
       const skipped = yield* guardPublish.run(bashPrInput("off", "body"));
       const count = yield* Ref.get(calls);
 
       expect(skipped).toStrictEqual({});
-      expect(count).toBe(ZERO);
+      expect(count).toBe(ABSENT_AMOUNT);
     }).pipe(
       Effect.provide([
         freshStore("guard-off"),

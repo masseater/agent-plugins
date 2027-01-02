@@ -1,5 +1,5 @@
 import { localStore } from "@r_masseater/node-repo/local-state";
-import { Array as Arr, Effect, Option, Schema, String as Str } from "effect";
+import { Array as Arr, Console, Effect, Option, Schema, String as Str } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import { SqlClient } from "effect/sql";
 
@@ -19,6 +19,9 @@ const ofReaders = KeyValueStore.KeyValueStore.pipe(
 
 const nothingRead = (): readonly string[] => [];
 
+const reportFailure = ({ message }: Readonly<{ message: string }>): Effect.Effect<void> =>
+  Console.error(`mstyle-principles: ${message}`);
+
 const keyOf = ({ session_id, agent_id = "" }: Reader): string => `${session_id}\u0000${agent_id}`;
 
 /** @internal */
@@ -27,6 +30,7 @@ export const readPrinciples = (reader: Reader): Effect.Effect<readonly string[]>
     Effect.flatMap((readers) => readers.get(keyOf(reader))),
     Effect.provide([stored]),
     Effect.map(Option.getOrElse(nothingRead)),
+    Effect.tapError(reportFailure),
     Effect.orElseSucceed(nothingRead),
   );
 
@@ -45,5 +49,6 @@ export const recordPrinciple = Effect.fn(
     });
     yield* sql.withTransaction(adding);
   },
-  (recording) => recording.pipe(Effect.provide([stored]), Effect.ignore),
+  (recording) =>
+    recording.pipe(Effect.provide([stored]), Effect.tapError(reportFailure), Effect.ignore),
 );

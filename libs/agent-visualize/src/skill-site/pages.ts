@@ -1,3 +1,4 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Function as Fn, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { el } from "#/document/index.ts";
@@ -89,7 +90,7 @@ export const skillIntro = (book: Book, skill: Skill): readonly Html[] => [
       Option.map((version) => textChip(`v${version}`)),
       Option.toArray,
     ),
-    link(hrefOf(book, { kind: "source", name: skill.name }), "SKILL.md"),
+    link(hrefOf(book, { kind: "source", name: skill.name }), SKILL_FILE),
   ]),
   ...readFirst(book, skill),
 ];

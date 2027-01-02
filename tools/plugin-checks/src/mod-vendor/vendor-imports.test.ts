@@ -1,7 +1,8 @@
 import { Array as Arr } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { entrySource, importedNames, vendorPackageOf } from "./vendor-imports.ts";
+import { entrySource } from "./entry-source.ts";
+import { importedNames, vendorPackageOf } from "./vendor-imports.ts";
 
 describe("importedNames", () => {
   it("lists the value and type names of each import declaration and re-export", () => {

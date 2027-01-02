@@ -12,13 +12,13 @@ import {
 import { bannedHeading } from "@r_masseater/y8-rules";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
-
 import { fieldOf } from "./skill-fields.ts";
+import { USECASES_DIRECTORY } from "./skill-place.ts";
 import { isUsecasesHeading, usecasesHeading } from "./skill-sections.ts";
+import type { Rule, RuleContext } from "./y8-types.ts";
 
 /** @hime5 agent-md-rules.skill-rules.first-line */
-const ONE = 1;
+const TOP_LINE = 1;
 
 /** @hime5 agent-md-rules.skill-rules.ordered-max */
 const ORDERED_MAX = 5;
@@ -41,7 +41,7 @@ export const skillTitle: Rule = defineRule({
         Option.exists(({ title: heading, name: value }) => heading.text === value),
       );
       if (Option.isSome(name) && !matches) {
-        context.report({ line: ONE, message: `Start with the title ${name.value}` });
+        context.report({ line: TOP_LINE, message: `Start with the title ${name.value}` });
       }
     },
   }),
@@ -61,21 +61,24 @@ export const skillUsecases: Rule = defineRule({
   },
   create: (context) => ({
     document: (): void => {
-      const directory = join(skillDirectory(context))("usecases");
+      const directory = join(skillDirectory(context))(USECASES_DIRECTORY);
       const usecases = pipe(
         context.filesUnder(directory),
         Arr.filter(Str.endsWith(MARKDOWN_EXTENSION)),
       );
       const hasSection = pipe(subHeadingsOf(context), Arr.some(isUsecasesHeading));
       if (Arr.isReadonlyArrayNonEmpty(usecases) && !hasSection) {
-        context.report({ line: ONE, message: `Add the section "${usecasesHeading(context)}"` });
+        context.report({
+          line: TOP_LINE,
+          message: `Add the section "${usecasesHeading(context)}"`,
+        });
       }
       const linked = linkedTargets(context);
       for (const path of pipe(
         usecases,
         Arr.filter((usecase) => !Arr.contains(linked, usecase)),
       )) {
-        context.report({ line: ONE, message: `Link the use case ${path}` });
+        context.report({ line: TOP_LINE, message: `Link the use case ${path}` });
       }
     },
   }),
@@ -93,7 +96,7 @@ export const skillDescriptionPerson: Rule = defineRule({
       );
       if (Option.isSome(personal)) {
         context.report({
-          line: ONE,
+          line: TOP_LINE,
           message: `Write the description in the third person, without "${personal.value}"`,
         });
       }

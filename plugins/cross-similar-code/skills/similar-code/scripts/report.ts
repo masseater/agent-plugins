@@ -6,8 +6,14 @@ const TRUNCATION = "token-truncation";
 const MISSING = "missing";
 /** @hime5 cross-similar-code.similar-code-report.complete */
 const COMPLETE = "complete";
-/** @hime5 cross-similar-code.similar-code-report.none */
-const NONE = 0;
+/** @hime5 cross-similar-code.similar-code-report.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cross-similar-code.similar-code-report.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cross-similar-code.similar-code-report.empty-size */
+const EMPTY_SIZE = 0;
 
 /** @hime5 cross-similar-code.similar-code-report.side */
 export interface Side {
@@ -17,8 +23,8 @@ export interface Side {
   readonly endLine: number;
 }
 
-/** @hime5 cross-similar-code.similar-code-report.pair */
-export interface Pair {
+/** @hime5 cross-similar-code.similar-code-report.similar-pair */
+export interface SimilarPair {
   readonly similarity: number;
   readonly left: Side;
   readonly right: Side;
@@ -99,7 +105,7 @@ interface Read {
 
 const readOf = (report: unknown): Read =>
   Option.match(decodeCompletion(report), {
-    onNone: (): Read => ({ phases: [], skips: [], limit: NONE }),
+    onNone: (): Read => ({ phases: [], skips: [], limit: INITIAL_COUNT }),
     onSome: ({ completion }): Read => ({
       phases: pipe(
         completion.phases ?? [],
@@ -113,7 +119,7 @@ const readOf = (report: unknown): Read =>
       ),
       limit: pipe(
         decodeLimits(completion.limits),
-        Option.match({ onNone: () => NONE, onSome: (limits) => limits.max_functions }),
+        Option.match({ onNone: () => ABSENT_AMOUNT, onSome: (limits) => limits.max_functions }),
       ),
     }),
   });
@@ -148,7 +154,7 @@ const extractedOf = (read: Read): number =>
   pipe(
     phaseOf(read, "extraction"),
     Option.flatMap(({ processed }) => Option.fromUndefinedOr(processed)),
-    Option.getOrElse(() => NONE),
+    Option.getOrElse(() => ABSENT_AMOUNT),
   );
 
 export const readCompletion = (report: unknown): Completion => {
@@ -167,7 +173,7 @@ export const readCompletion = (report: unknown): Completion => {
     ),
   ];
   return {
-    capped: read.limit > NONE && extracted >= read.limit,
+    capped: read.limit > EMPTY_SIZE && extracted >= read.limit,
     embedded,
     compared,
     reasons: pipe(
@@ -182,25 +188,25 @@ export const readCompletion = (report: unknown): Completion => {
 const sideOf = (side: typeof SideSchema.Type): Side => ({
   path: side.path,
   name: side.name,
-  startLine: side.start_line ?? NONE,
-  endLine: side.end_line ?? NONE,
+  startLine: side.start_line ?? ABSENT_AMOUNT,
+  endLine: side.end_line ?? ABSENT_AMOUNT,
 });
 
-export const readPairs = (report: unknown): readonly Pair[] =>
+export const readPairs = (report: unknown): readonly SimilarPair[] =>
   pipe(
     decodeCandidates(report),
     Option.map(({ candidates }) => candidates),
     Option.getOrElse((): readonly unknown[] => []),
     Arr.map((candidate) => decodeCandidate(candidate)),
     Arr.getSomes,
-    Arr.map((candidate): Pair => ({
-      similarity: candidate.similarity ?? NONE,
+    Arr.map((candidate): SimilarPair => ({
+      similarity: candidate.similarity ?? ABSENT_AMOUNT,
       left: sideOf(candidate.left),
       right: sideOf(candidate.right),
     })),
   );
 
-const keyOf = (pair: Pair): string =>
+const keyOf = (pair: SimilarPair): string =>
   pipe(
     [pair.left, pair.right],
     Arr.map((side) => `${side.path}:${side.startLine}`),
@@ -208,14 +214,17 @@ const keyOf = (pair: Pair): string =>
     Arr.join("|"),
   );
 
-export const uniquePairs = (pairs: readonly Pair[]): readonly Pair[] =>
+export const uniquePairs = (pairs: readonly SimilarPair[]): readonly SimilarPair[] =>
   pipe(
     Arr.groupBy(pairs, (pair) => keyOf(pair)),
     Rec.values,
     Arr.map((group) => Arr.headNonEmpty(group)),
   );
 
-const bySimilarity = Order.mapInput(Order.flip(Order.Number), (pair: Pair) => pair.similarity);
+const bySimilarity = Order.mapInput(
+  Order.flip(Order.Number),
+  (pair: SimilarPair) => pair.similarity,
+);
 
-export const strongestFirst = (pairs: readonly Pair[]): readonly Pair[] =>
+export const strongestFirst = (pairs: readonly SimilarPair[]): readonly SimilarPair[] =>
   pipe(uniquePairs(pairs), Arr.sortBy(bySimilarity));

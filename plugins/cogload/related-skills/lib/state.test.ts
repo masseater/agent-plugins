@@ -3,7 +3,7 @@ import { expect, layer } from "@effect/vitest";
 import { Effect } from "effect";
 
 import { readShown, recordShown } from "./state.ts";
-import { temporaryStore } from "./store.test-helper.ts";
+import { temporaryStore } from "./test/index.ts";
 
 layer(nodeServices)("state", (test) => {
   test.effect("remembers shown skills per session", () =>

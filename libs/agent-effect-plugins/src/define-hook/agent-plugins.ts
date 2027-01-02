@@ -2,6 +2,7 @@ import { Array as Arr, Option, Predicate, pipe } from "effect";
 
 import { claudeCallsOf, profileOf } from "#/agent-plugins/index.ts";
 import type { PortableEvent, PortableInput, PortableOutput } from "#/agent-plugins/index.ts";
+import { PERMISSION_DECISION } from "#/claude/index.ts";
 import type { HookEvent, HookOutput } from "#/claude/index.ts";
 
 import { contextOf, isBlocking, nonEmpty, reasonOf, specificField } from "./answer-fields.ts";
@@ -119,7 +120,7 @@ const stopAnswer: Answer = (output, input) =>
   pipe(
     blockReasonOf(output),
     Option.filter(() => input.continuation_active !== true),
-    Option.map((reason): PortableOutput => ({ decision: "continue", reason })),
+    Option.map((reason): PortableOutput => ({ decision: PERMISSION_DECISION.continue, reason })),
   );
 
 /** @hime5 agent-effect-plugins.agent-plugins.answers */

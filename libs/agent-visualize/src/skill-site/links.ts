@@ -3,7 +3,7 @@ import { Array as Arr, Function as Fn, Option, pipe, Record as Rec, String as St
 
 import { isSafeLink } from "#/document/index.ts";
 
-import { routeOf } from "./book.ts";
+import { DATA_FIRST_ARITY, routeOf } from "./book.ts";
 import type { Book, Page } from "./book.ts";
 import type { Skill } from "./skill.ts";
 
@@ -15,9 +15,6 @@ type Target = readonly [string, string];
 
 /** @hime5 agent-visualize.skill-site.links.placeholder-origin */
 const ORIGIN = "https://agent-visualize.invalid/";
-
-/** @hime5 agent-visualize.skill-site.links.data-first-arity */
-const DATA_FIRST_ARITY = 2;
 
 /** @hime5 agent-visualize.skill-site.links.github-prefix */
 const GITHUB = "https://github.com/";

@@ -1,9 +1,8 @@
 import { Array as Arr, MutableRef, Number as Num, Option, pipe } from "effect";
 
 import { placeOf, rectOf } from "./anchor.ts";
-import { make, shade } from "./shade.ts";
-import { tell } from "./wire.ts";
-import type { Orders } from "./wire.ts";
+import { drawnAt, makingIn, shade } from "./shade.ts";
+import type { News, Orders, Surface } from "./wire.ts";
 
 /** @hime5 artifact-host.bridge.marks.css */
 const CSS_TEXT = `
@@ -14,8 +13,8 @@ button[data-resolved="true"] { background: GrayText; }
 button:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
 `;
 
-/** @hime5 artifact-host.bridge.marks.first */
-const FIRST = 1;
+/** @hime5 artifact-host.bridge.marks.mark-number-base */
+const MARK_NUMBER_BASE = 1;
 
 /** @hime5 artifact-host.bridge.marks.edge */
 const EDGE = 20;
@@ -41,82 +40,84 @@ const freeOf = (taken: readonly Point[], point: Point): Point =>
     }),
   );
 
-const at = (node: HTMLElement, { x, y }: Point): void => {
-  node.style.left = `${x + scrollX}px`;
-  node.style.top = `${y + scrollY}px`;
-};
-
-const open = (threadId: string, place: Element): void => {
-  const rect = rectOf(place.getBoundingClientRect());
-  tell({ _tag: "Opened", threadId, rect });
-};
+const openedAt = (threadId: string, place: Element): News => ({
+  _tag: "Opened",
+  threadId,
+  rect: rectOf(place.getBoundingClientRect()),
+});
 
 type Mark = Orders["marks"][number];
 
 /** @hime5 artifact-host.bridge.marks.drawn */
-type Drawn = Readonly<{ button: HTMLElement; point: Point }>;
+type Drawn = Readonly<{ button: HTMLElement; point: Point; spot: Point }>;
 
 const markButton = (
+  { page, tell }: Surface,
+  { threadId, anchor, label, resolved, number }: Mark & Readonly<{ number: string }>,
   taken: readonly Point[],
-  { threadId, anchor, label, resolved }: Mark,
-  number: number,
 ): Option.Option<Drawn> =>
   pipe(
-    placeOf(anchor),
+    placeOf(page, anchor),
     Option.map((place) => {
       const attributes = { type: "button", "aria-label": label, "data-resolved": String(resolved) };
-      const button = make("button", attributes, String(number + FIRST));
+      const button = makingIn(page)("button", attributes, number);
       const { right, top } = place.getBoundingClientRect();
       const x = pipe(right, Num.clamp({ minimum: EDGE, maximum: innerWidth - EDGE }));
       const point = freeOf(taken, { x, y: Math.max(top, EDGE - scrollY) });
-      at(button, point);
       button.addEventListener("click", () => {
-        open(threadId, place);
+        tell(openedAt(threadId, place));
       });
-      return { button, point };
+      return { button, point, spot: { x: point.x + scrollX, y: point.y + scrollY } };
     }),
   );
 
-const markButtons = (marks: Orders["marks"]): readonly HTMLElement[] => {
+const markButtons = (surface: Surface, marks: Orders["marks"]): readonly HTMLElement[] => {
   const points: Point[] = [];
-  const buttons: HTMLElement[] = [];
-  for (const [number, mark] of marks.entries()) {
-    const drawn = markButton(points, mark, number);
+  const buttons: Drawn[] = [];
+  for (const [index, mark] of marks.entries()) {
+    const drawn = markButton(
+      surface,
+      { ...mark, number: String(index + MARK_NUMBER_BASE) },
+      points,
+    );
     if (Option.isSome(drawn)) {
       points.push(drawn.value.point);
-      buttons.push(drawn.value.button);
+      buttons.push(drawn.value);
     }
   }
-  return buttons;
+  return drawnAt(surface.page, buttons);
 };
 
 /** @hime5 artifact-host.bridge.marks.middle */
 const MIDDLE = 2;
 
-export const openFromList = ({ marks, shown }: Orders): void => {
-  const place = pipe(
-    marks,
-    Arr.findFirst(({ threadId }) => threadId === shown),
-    Option.flatMap(({ anchor }) => placeOf(anchor)),
-  );
-  if (Option.isSome(place)) {
-    place.value.scrollIntoView({ block: "center", behavior: "instant" });
-    open(shown, place.value);
-    return;
-  }
-  const rect = { x: innerWidth / MIDDLE, y: 0, width: 0, height: 0 };
-  tell({ _tag: "Opened", threadId: shown, rect });
-};
+export const openingFromList =
+  ({ page, tell }: Surface) =>
+  ({ marks, shown }: Orders): void => {
+    const place = pipe(
+      marks,
+      Arr.findFirst(({ threadId }) => threadId === shown),
+      Option.flatMap(({ anchor }) => placeOf(page, anchor)),
+    );
+    if (Option.isSome(place)) {
+      place.value.scrollIntoView({ block: "center", behavior: "instant" });
+      tell(openedAt(shown, place.value));
+      return;
+    }
+    const rect = { x: innerWidth / MIDDLE, y: 0, width: 0, height: 0 };
+    tell({ _tag: "Opened", threadId: shown, rect });
+  };
 
 /** @hime5 artifact-host.bridge.marks.redraws */
 const REDRAWS = ["scroll", "resize", "load"] as const;
 
-export const drawingMarks = (): ((orders: Orders) => void) => {
-  const host = make("div", { "data-artifact-own": "" });
+export const drawingMarks = (surface: Surface): ((orders: Orders) => void) => {
+  const { page } = surface;
+  const host = makingIn(page)("div", { "data-artifact-own": "" });
   const root = shade(host, CSS_TEXT);
   const shown = MutableRef.make<Orders["marks"]>([]);
   const draw = (): void => {
-    root.replaceChildren(...markButtons(shown.current));
+    root.replaceChildren(...markButtons(surface, shown.current));
   };
   for (const change of REDRAWS) {
     addEventListener(change, draw, { capture: true, passive: true });
@@ -129,7 +130,7 @@ export const drawingMarks = (): ((orders: Orders) => void) => {
         Arr.filter(() => annotating),
       ),
     );
-    document.documentElement.append(host);
+    page.documentElement.append(host);
     draw();
   };
 };

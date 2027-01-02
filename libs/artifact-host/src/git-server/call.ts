@@ -1,10 +1,9 @@
 import { Schema } from "effect";
 
-/** @hime5 artifact-host.git-server.call.scope */
-const Scope = Schema.Literals(["read", "write"]);
+import { GitAccess } from "#/contract/index.ts";
 
 /** @hime5 artifact-host.git-server.call.grant */
-export type Grant = Readonly<{ name: string; scope: typeof Scope.Type }>;
+export type Grant = Readonly<{ name: string; scope: typeof GitAccess.Type }>;
 
 const callOf = <Method extends string, const Args extends Schema.Tuple.Elements>(
   method: Method,
@@ -28,7 +27,7 @@ export const Call = Schema.Union([
   callOf("create", [Schema.Struct({ setDefaultBranch: Schema.String })]),
   callOf("exists", []),
   callOf("info", []),
-  callOf("createToken", [Scope, Schema.Finite]),
+  callOf("createToken", [GitAccess, Schema.Finite]),
   callOf("listRefs", [Schema.Struct({ prefix: Schema.String })]),
   callOf("readTree", [Schema.Union([Schema.String, TreeLookup])]),
   callOf("readCommit", [Schema.String]),

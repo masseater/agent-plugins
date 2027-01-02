@@ -31,14 +31,35 @@ const STATUS_OK = 200;
 const STATUS_FORBIDDEN = 403;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.test.status-rate-limited */
 const STATUS_RATE_LIMITED = 429;
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.three */
-const THREE = 3;
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.head-index */
+const HEAD_INDEX = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.initial-count */
+const INITIAL_COUNT = 0;
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.sample-x */
+const SAMPLE_X = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.runner-up-index */
+const RUNNER_UP_INDEX = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.step */
+const STEP = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.sole-count */
+const SOLE_COUNT = 1;
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.sample-y */
+const SAMPLE_Y = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.retry-seconds */
+const RETRY_SECONDS = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.form-request */
+const FORM_REQUEST = 2;
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.sample-z */
+const SAMPLE_Z = 3;
+
+/** @hime5 sarashina-equipment.hooks.lib.sarashina.test.succeeding-call */
+const SUCCEEDING_CALL = 3;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.test.score-high */
 const SCORE_HIGH = 0.99;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.test.score-low */
@@ -48,9 +69,9 @@ const DURATION_VAL = 2.5;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.test.bias-threshold */
 const BIAS_THRESHOLD = 0.3;
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.test.sample-vec */
-const SAMPLE_VEC: readonly number[] = [ONE, TWO, THREE];
+const SAMPLE_VEC: readonly number[] = [SAMPLE_X, SAMPLE_Y, SAMPLE_Z];
 /** @hime5 sarashina-equipment.hooks.lib.sarashina.test.retry-wait */
-const RETRY_WAIT = Duration.seconds(TWO);
+const RETRY_WAIT = Duration.seconds(RETRY_SECONDS);
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
@@ -122,7 +143,7 @@ const routeRequest = (
     return jsonResponse({
       request,
       status: STATUS_OK,
-      payload: { data: [{ index: ZERO, embedding: SAMPLE_VEC }] },
+      payload: { data: [{ index: HEAD_INDEX, embedding: SAMPLE_VEC }] },
     });
   }
   if (Str.endsWith("/v1/rerank")(request.url)) {
@@ -133,8 +154,8 @@ const routeRequest = (
         data: [
           {
             result: [
-              { document_id: ONE, score: SCORE_HIGH },
-              { document_id: ZERO, score: SCORE_LOW },
+              { document_id: RUNNER_UP_INDEX, score: SCORE_HIGH },
+              { document_id: HEAD_INDEX, score: SCORE_LOW },
             ],
           },
         ],
@@ -240,12 +261,14 @@ describe("sarashina text endpoints", () => {
       expect(res.en).toBe("結果");
       expect(res.vec).toStrictEqual(SAMPLE_VEC);
       expect(res.ranked).toStrictEqual([
-        { documentId: ONE, score: SCORE_HIGH },
-        { documentId: ZERO, score: SCORE_LOW },
+        { documentId: RUNNER_UP_INDEX, score: SCORE_HIGH },
+        { documentId: HEAD_INDEX, score: SCORE_LOW },
       ]);
       expect(allAuthed).toBe(true);
-      expect(Option.exists(Arr.get(bodies, ZERO), Str.includes('"style":"plain"'))).toBe(true);
-      expect(Option.exists(Arr.get(bodies, ONE), Str.includes("style"))).toBe(false);
+      expect(Option.exists(Arr.get(bodies, HEAD_INDEX), Str.includes('"style":"plain"'))).toBe(
+        true,
+      );
+      expect(Option.exists(Arr.get(bodies, RUNNER_UP_INDEX), Str.includes("style"))).toBe(false);
     }).pipe(Effect.provide([httpLayer]));
   });
 });
@@ -270,7 +293,7 @@ describe("sarashina media endpoints", () => {
         keywordReadings: ["サラシナ"],
         biasingThreshold: BIAS_THRESHOLD,
       });
-      const formEntry = Option.getOrElse(Arr.get(seen, TWO), () => ({ isForm: false }));
+      const formEntry = Option.getOrElse(Arr.get(seen, FORM_REQUEST), () => ({ isForm: false }));
 
       expect(vis).toBe("図表の読解結果");
       expect(verdict).toStrictEqual({ status: "safe" });
@@ -282,15 +305,15 @@ describe("sarashina media endpoints", () => {
 
 describe("sarashina retry on 429", () => {
   it.effect("retries 429 using Retry-After via TestClock and succeeds", () => {
-    let calls = ZERO;
+    let calls = INITIAL_COUNT;
     const http = HttpClient.make((request) => {
-      calls += ONE;
-      if (calls < THREE) {
+      calls += STEP;
+      if (calls < SUCCEEDING_CALL) {
         return jsonResponse({
           request,
           status: STATUS_RATE_LIMITED,
           payload: { message: "rate limited" },
-          headers: { "retry-after": String(TWO) },
+          headers: { "retry-after": String(RETRY_SECONDS) },
         });
       }
       return jsonResponse({ request, status: STATUS_OK, payload: { translated_text: "成功" } });
@@ -309,16 +332,16 @@ describe("sarashina retry on 429", () => {
       const result = yield* Fiber.join(fiber);
 
       expect(result).toBe("成功");
-      expect(calls).toBe(THREE);
+      expect(calls).toBe(SUCCEEDING_CALL);
     }).pipe(Effect.provide([Layer.succeed(HttpClient.HttpClient, http)]));
   });
 });
 
 describe("sarashina non-retryable errors", () => {
   it.effect("does not retry 403 Forbidden and fails without apiKey", () => {
-    const calls = Ref.makeUnsafe(ZERO);
+    const calls = Ref.makeUnsafe(INITIAL_COUNT);
     const http = HttpClient.make((request) =>
-      Ref.update(calls, (prev) => prev + ONE).pipe(
+      Ref.update(calls, (prev) => prev + STEP).pipe(
         Effect.andThen(
           jsonResponse({ request, status: STATUS_FORBIDDEN, payload: { message: "Japan only" } }),
         ),
@@ -341,7 +364,7 @@ describe("sarashina non-retryable errors", () => {
 
       expect(forbidden.kind).toBe("api");
       expect(forbidden.status).toStrictEqual(Option.some(STATUS_FORBIDDEN));
-      expect(count).toBe(ONE);
+      expect(count).toBe(SOLE_COUNT);
       expect(missing.kind).toBe("config");
     }).pipe(Effect.provide([Layer.succeed(HttpClient.HttpClient, http)]));
   });

@@ -1,6 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { EMPTY, el, optional, raw, renderChild } from "#/document/index.ts";
+import { NO_MARKUP, el, optional, raw, renderChild } from "#/document/index.ts";
 import type { Child, Html, Labels } from "#/document/index.ts";
 import type { TocEntry } from "#/markdown/index.ts";
 
@@ -62,10 +62,10 @@ const ICON_PATHS = {
 } as const;
 /** @hime5 agent-visualize.page.layout.icon-size */
 const ICON_SIZE = 18;
-/** @hime5 agent-visualize.page.layout.first */
-const FIRST = 0;
-/** @hime5 agent-visualize.page.layout.one */
-const ONE = 1;
+/** @hime5 agent-visualize.page.layout.start-offset */
+const START_OFFSET = 0;
+/** @hime5 agent-visualize.page.layout.sole-switch */
+const SOLE_SWITCH = 1;
 
 const Icon = (name: keyof typeof ICON_PATHS): Html =>
   el(
@@ -95,8 +95,8 @@ const NavList = (items: readonly NavItem[], current: string): Html => {
 };
 
 const Switches = ({ title, switches }: Site): Html => {
-  if (switches.length <= ONE) {
-    return EMPTY;
+  if (switches.length <= SOLE_SWITCH) {
+    return NO_MARKUP;
   }
   const items = pipe(
     switches,
@@ -108,7 +108,7 @@ const Switches = ({ title, switches }: Site): Html => {
 const Sidebar = (site: Site, current: string): Html => {
   const section = (group: NavGroup): Html => {
     const heading = Option.match(group.title, {
-      onNone: () => EMPTY,
+      onNone: () => NO_MARKUP,
       onSome: (title) => el("h2", {}, title),
     });
     return el("section", { class: "nav-group" }, heading, NavList(group.items, current));
@@ -122,7 +122,7 @@ const Sidebar = (site: Site, current: string): Html => {
 };
 
 const crumb = (text: string, index: number): Html => {
-  if (index === FIRST) {
+  if (index === START_OFFSET) {
     return el("li", {}, text);
   }
   return el("li", {}, Icon("chevron"), text);
@@ -130,7 +130,7 @@ const crumb = (text: string, index: number): Html => {
 
 const Breadcrumb = (trail: readonly string[], label: string): Html => {
   if (Arr.isReadonlyArrayEmpty(trail)) {
-    return EMPTY;
+    return NO_MARKUP;
   }
   return el("ol", { class: "breadcrumb", "aria-label": label }, pipe(trail, Arr.map(crumb)));
 };
@@ -140,7 +140,7 @@ const tocItem = (entry: TocEntry): Html =>
 
 const Toc = (entries: readonly TocEntry[], label: string, compact: boolean): Html => {
   if (Arr.isReadonlyArrayEmpty(entries)) {
-    return EMPTY;
+    return NO_MARKUP;
   }
   const list = el("ul", {}, pipe(entries, Arr.map(tocItem)));
   if (compact) {
@@ -194,7 +194,7 @@ const headOf = ({ site, title, description, current }: PageProps): readonly Html
 
 const themeToggle = ({ themeToggle: wanted, labels }: Site): Html => {
   if (!wanted) {
-    return EMPTY;
+    return NO_MARKUP;
   }
   return el(
     "button",

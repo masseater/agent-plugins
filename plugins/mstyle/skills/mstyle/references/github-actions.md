@@ -20,7 +20,7 @@ Cloudflare と Claude のトークンは GitHub Secrets に置かず、`credenti
 
 ## 自前マージキューの仕組み
 
-GitHub 公式のマージキューは Organization 所有リポジトリでしか使えないため、`masseater.dev` の credentials Worker（`infra/repositories`）が自前のマージキューを動かす。キューを動かすのは Worker の 2 分ごとの cron だけで、GitHub 側から起こさない。公開リポジトリは `pr-title.yml` があればキューに載る（`update-branches.yml` だけを持つリポジトリも載る）。
+GitHub 公式のマージキューは Organization 所有リポジトリでしか使えないため、`masseater.dev` の credentials Worker（`infra/repositories`）が自前のマージキューを動かす。キューを動かすのは Worker の 2 分ごとの cron だけで、GitHub 側から起こさない。公開リポジトリは `pr-title.yml` があればキューに載るので、`update-branches.yml` は置かない。
 
 ### Renovate PR の verify
 

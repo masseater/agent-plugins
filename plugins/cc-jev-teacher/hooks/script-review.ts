@@ -1,4 +1,5 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
+import { PACKAGE_JSON_FILE, VITE_CONFIG_FILE } from "@r_masseater/glossary";
 import { baseName, hasExtension, toPosix } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
@@ -17,9 +18,9 @@ import {
 
 /** @hime5 cc-jev-teacher.hooks-script-review.script-names */
 const SCRIPT_NAMES: ReadonlySet<string> = new Set([
-  "package.json",
+  PACKAGE_JSON_FILE,
   "vite.config.js",
-  "vite.config.ts",
+  VITE_CONFIG_FILE,
   "vite.config.mjs",
   "vite.config.mts",
   "vite.config.cjs",

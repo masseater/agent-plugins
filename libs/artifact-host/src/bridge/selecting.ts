@@ -1,9 +1,8 @@
 import { Boolean as Bool, MutableRef, Number as Num, Option, Record, pipe } from "effect";
 
 import { rectOf, selectedAnchor } from "./anchor.ts";
-import { make, shade } from "./shade.ts";
-import { tell } from "./wire.ts";
-import type { Orders } from "./wire.ts";
+import { drawnAt, makingIn, shade } from "./shade.ts";
+import type { Orders, Surface } from "./wire.ts";
 
 /** @hime5 artifact-host.bridge.selecting.css */
 const CSS_TEXT = `
@@ -27,10 +26,12 @@ const SIDE = 64;
 /** @hime5 artifact-host.bridge.selecting.middle */
 const MIDDLE = 2;
 
-const placed = (
-  button: HTMLElement,
-  { x, width, top, bottom }: Pick<DOMRect, "bottom" | "top" | "width" | "x">,
-): void => {
+const spotBy = ({
+  x,
+  width,
+  top,
+  bottom,
+}: Pick<DOMRect, "bottom" | "top" | "width" | "x">): Pick<DOMRect, "x" | "y"> => {
   const center = pipe(
     x + width / MIDDLE,
     Num.clamp({ minimum: SIDE, maximum: Math.max(innerWidth - SIDE, SIDE) }),
@@ -40,16 +41,15 @@ const placed = (
     onTrue: () => bottom + GAP,
     onFalse: () => Math.max(top - ROOM, GAP),
   });
-  button.style.left = `${center + scrollX}px`;
-  button.style.top = `${y + scrollY}px`;
+  return { x: center + scrollX, y: y + scrollY };
 };
 
-const keepSelection = (event: Event): void => {
+const keepSelection: EventListener = (event) => {
   event.preventDefault();
 };
 
-const commentButton = (name: string, picked: () => void): HTMLElement => {
-  const button = make("button", { type: "button" }, name);
+const commentButton = (page: Document, name: string, picked: () => void): HTMLElement => {
+  const button = makingIn(page)("button", { type: "button" }, name);
   button.addEventListener("pointerdown", keepSelection);
   button.addEventListener("mousedown", keepSelection);
   button.addEventListener("click", picked);
@@ -59,7 +59,10 @@ const commentButton = (name: string, picked: () => void): HTMLElement => {
 const isOwn = ({ target }: Event): boolean =>
   target instanceof Element && target.closest(`[${OWN}]`) !== null;
 
-const watch = (isPressed: MutableRef.MutableRef<boolean>, draw: () => void): void => {
+const handlersFor = (
+  isPressed: MutableRef.MutableRef<boolean>,
+  draw: () => void,
+): Readonly<Record<string, (event: Event) => void>> => {
   const press =
     (pressed: boolean) =>
     (event: Event): void => {
@@ -68,7 +71,7 @@ const watch = (isPressed: MutableRef.MutableRef<boolean>, draw: () => void): voi
         draw();
       }
     };
-  const handlers = {
+  return {
     pointerdown: press(true),
     pointerup: press(false),
     pointercancel: press(false),
@@ -76,36 +79,34 @@ const watch = (isPressed: MutableRef.MutableRef<boolean>, draw: () => void): voi
     scroll: draw,
     resize: draw,
   };
-  for (const [name, handle] of Record.toEntries(handlers)) {
-    addEventListener(name, handle, { capture: true, passive: true });
-  }
 };
 
-export const selecting = (): ((orders: Orders) => void) => {
-  const host = make("div", { [OWN]: "" });
+export const selecting = ({ page, tell }: Surface): ((orders: Orders) => void) => {
+  const host = makingIn(page)("div", { [OWN]: "" });
   const root = shade(host, CSS_TEXT);
   const label = MutableRef.make(Option.none<string>());
   const isPressed = MutableRef.make(false);
   const draw = (): void => {
-    const offered = Option.all([label.current, selectedAnchor()]).pipe(
+    const offered = Option.all([label.current, selectedAnchor(page)]).pipe(
       Option.filter(() => !isPressed.current),
       Option.map(([name, [anchor, line]]) => {
-        const button = commentButton(name, () => {
+        const button = commentButton(page, name, () => {
           root.replaceChildren();
           tell({ _tag: "Picked", anchor, rect: rectOf(line) });
         });
-        placed(button, line);
-        return button;
+        return { button, spot: spotBy(line) };
       }),
     );
-    root.replaceChildren(...Option.toArray(offered));
+    root.replaceChildren(...drawnAt(page, Option.toArray(offered)));
   };
-  watch(isPressed, draw);
+  for (const [name, handle] of Record.toEntries(handlersFor(isPressed, draw))) {
+    addEventListener(name, handle, { capture: true, passive: true });
+  }
   return ({ words, canAnswer, annotating }) => {
     const before = label.current;
     const offers = Option.liftPredicate(words.comment, () => canAnswer && !annotating);
     MutableRef.set(label, offers);
-    document.documentElement.append(host);
+    page.documentElement.append(host);
     if (Option.isSome(before) !== Option.isSome(offers)) {
       draw();
     }

@@ -9,7 +9,7 @@ use ureq::http::{HeaderMap, HeaderName, HeaderValue};
 use url::Position;
 
 use crate::auth::Auth;
-use crate::embed::Config;
+use crate::executable::Config;
 use crate::io::Io;
 use crate::wire::{Body, Broken, Reply, Request, Wire};
 

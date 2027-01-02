@@ -17,8 +17,8 @@ const OPEN = "(";
 /** @hime5 agent-md-rules.allowed-tools.close */
 const CLOSE = ")";
 
-/** @hime5 agent-md-rules.allowed-tools.one */
-const ONE = 1;
+/** @hime5 agent-md-rules.allowed-tools.parenthesis-depth */
+const PARENTHESIS_DEPTH = 1;
 
 /** @hime5 agent-md-rules.allowed-tools.start */
 const START = 0;
@@ -42,13 +42,13 @@ const toolsIn = (yaml: string): readonly Scalar<string>[] => {
 };
 
 const closingIn = (rest: string): Option.Option<number> => {
-  let depth = ONE;
+  let depth = PARENTHESIS_DEPTH;
   for (const [index, mark] of Str.split(rest, "").entries()) {
     if (mark === OPEN) {
-      depth += ONE;
+      depth += PARENTHESIS_DEPTH;
     }
     if (mark === CLOSE) {
-      depth -= ONE;
+      depth -= PARENTHESIS_DEPTH;
     }
     if (depth === START) {
       return Option.some(index);
@@ -64,7 +64,7 @@ const bashWordsIn = (tools: string): readonly ShellWord[] => {
   ]);
   return pipe(
     pieces,
-    Arr.drop(ONE),
+    Arr.drop(PARENTHESIS_DEPTH),
     Arr.flatMap(({ from, piece }) =>
       pipe(
         closingIn(piece),

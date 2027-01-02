@@ -13,7 +13,7 @@ import {
   readFile,
   readHome,
   registerProject,
-} from "#hooks";
+} from "#hooks/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.skills.join-project.project */
 const project = Flag.String("project");
@@ -30,11 +30,11 @@ const register = Command.make(
   }),
 );
 
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.skills.join-project.list */
-const list = Command.make(
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.skills.join-project.list-projects */
+const listProjects = Command.make(
   "list",
   {},
-  Effect.fn(function* list() {
+  Effect.fn(function* listProjects() {
     const repository = yield* privateStorage();
     const directory = yield* openRepository(repository);
     const tree = yield* fetchTree(directory, "main");
@@ -80,7 +80,7 @@ const archived = Command.make(
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.skills.join-project.command */
 const command = Command.make("projects").pipe(
-  Command.withSubcommands([register, list, join, take, archived]),
+  Command.withSubcommands([register, listProjects, join, take, archived]),
 );
 
 start({ version: "0.0.0" }, { command });

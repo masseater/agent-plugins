@@ -1,19 +1,19 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { Prompt } from "#/lib/index.ts";
+import type { Prompt } from "#/skills/prompt-catalog/index.ts";
 
 /** @hime5 oneshot-prompts.search.search-lines.preview-length */
 const PREVIEW_LENGTH = 60;
 /** @hime5 oneshot-prompts.search.search-lines.ellipsis */
 const ELLIPSIS = "…";
-/** @hime5 oneshot-prompts.search.search-lines.empty */
-const EMPTY = "";
+/** @hime5 oneshot-prompts.search.search-lines.no-text */
+const NO_TEXT = "";
 
 export const previewOf = (text: string): string => {
   const first = pipe(
     Str.split(text, "\n"),
     Arr.head,
-    Option.getOrElse(() => EMPTY),
+    Option.getOrElse(() => NO_TEXT),
   );
   return pipe(
     first,

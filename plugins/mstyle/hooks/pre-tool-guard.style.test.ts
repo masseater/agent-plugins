@@ -16,9 +16,12 @@ import {
 } from "effect";
 import { Digest } from "effect/crypto";
 
-import { STYLE_REASON } from "./lib/index.ts";
+import { STYLE_SKILL } from "./lib/index.ts";
 import { preToolGuard } from "./pre-tool-guard.ts";
 import { preToolStyle } from "./pre-tool-style.ts";
+
+/** @hime5 mstyle.hooks.pre-tool-guard-style-test.unread-style-reason */
+const UNREAD_STYLE_REASON = `${STYLE_SKILL} スキルを読むこと。`;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
@@ -99,9 +102,9 @@ const unlocksAfterLookupSkills = Effect.fn(function* unlocksAfterLookupSkills() 
   );
 
   expect(answers).toStrictEqual([
-    { decision: "deny", reason: STYLE_REASON },
+    { decision: "deny", reason: UNREAD_STYLE_REASON },
     expect.not.objectContaining({ decision: "deny" }),
-    { decision: "deny", reason: STYLE_REASON },
+    { decision: "deny", reason: UNREAD_STYLE_REASON },
     expect.not.objectContaining({ decision: "deny" }),
     expect.not.objectContaining({ decision: "deny" }),
   ]);

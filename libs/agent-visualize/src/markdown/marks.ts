@@ -9,8 +9,8 @@ export interface Marks {
   readonly footnotes: readonly FootnoteDefinition[];
 }
 
-/** @hime5 agent-visualize.markdown.marks.first-number */
-const FIRST_NUMBER = 1;
+/** @hime5 agent-visualize.markdown.marks.mark-number-base */
+const MARK_NUMBER_BASE = 1;
 
 const childrenOf = (node: Nodes): readonly Nodes[] => {
   if ("children" in node) {
@@ -57,7 +57,7 @@ export const marksOf = (tree: Root): Marks => {
     numberOf: ({ identifier }) =>
       pipe(
         Arr.findFirstIndex(order, (name) => name === identifier),
-        Option.map((index) => index + FIRST_NUMBER),
+        Option.map((index) => index + MARK_NUMBER_BASE),
       ),
     isFirst: (reference) => firsts.get(reference.identifier) === reference,
     footnotes: pipe(

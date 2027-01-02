@@ -29,8 +29,8 @@ const TOO_MANY = 429;
 export const RETRIES = 2;
 /** @hime5 mstyle.mstyle.approval.no-retry */
 export const NO_RETRY = 0;
-/** @hime5 mstyle.mstyle.approval.one */
-const ONE = 1;
+/** @hime5 mstyle.mstyle.approval.step */
+const STEP = 1;
 /** @hime5 mstyle.mstyle.approval.approval-seconds */
 export const APPROVAL_SECONDS = 300;
 /** @hime5 mstyle.mstyle.approval.pace-duration */
@@ -54,7 +54,7 @@ export const attempt = (
       () =>
         Effect.andThen(
           pace,
-          Effect.suspend(() => attempt(job, Option.none(), retries - ONE)),
+          Effect.suspend(() => attempt(job, Option.none(), retries - STEP)),
         ),
     ),
   );
@@ -102,7 +102,7 @@ const tokenWithin = (polling: Polling, seconds: number): Effect.Effect<string, N
           }
           return Effect.andThen(
             Effect.sleep(TICK),
-            Effect.suspend(() => tokenWithin(polling, seconds - ONE)),
+            Effect.suspend(() => tokenWithin(polling, seconds - STEP)),
           );
         },
       }),

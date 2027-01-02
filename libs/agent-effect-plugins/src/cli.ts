@@ -3,8 +3,8 @@ import { reportFindings } from "@r_masseater/node-repo/findings";
 import { Array as Arr, Console, Effect, Option, Path, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
-import { findPlugins, planPlugin, writePlugin } from "#/sync-plugin/index.ts";
-import type { PluginSync } from "#/sync-plugin/index.ts";
+import { findPlugins, planPlugin, writePlugin } from "./sync-plugin/index.ts";
+import type { PluginSync } from "./sync-plugin/index.ts";
 
 /** @hime5 agent-effect-plugins.cli.current-directory */
 const CURRENT_DIRECTORY = ".";

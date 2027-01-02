@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { RoleKind } from "./request.ts";
+import { RoleKind } from "./role-kind.ts";
 import { MemberName, RoleName } from "./values.ts";
 
 /** @hime5 holon.contract.registry.save-role-input */

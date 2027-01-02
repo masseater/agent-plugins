@@ -1,4 +1,9 @@
 import {
+  DECLARATION_EXTENSION,
+  NODE_MODULES_DIRECTORY,
+  SCRIPT_EXTENSION,
+} from "@r_masseater/glossary";
+import {
   Array as Arr,
   Effect,
   FileSystem,
@@ -20,18 +25,15 @@ import { importedNames, vendorPackageOf } from "./vendor-imports.ts";
 
 /** @hime5 plugin-checks.mod-vendor-mod-vendor.vendor */
 const VENDOR = "vendor";
-/** @hime5 plugin-checks.mod-vendor-mod-vendor.node-modules */
-const NODE_MODULES = "node_modules";
-/** @hime5 plugin-checks.mod-vendor-mod-vendor.source-extensions */
 const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
-  ".js",
-  ".jsx",
-  ".ts",
-  ".tsx",
-  ".mjs",
-  ".mts",
-  ".cjs",
-  ".cts",
+  SCRIPT_EXTENSION.js,
+  SCRIPT_EXTENSION.jsx,
+  SCRIPT_EXTENSION.ts,
+  SCRIPT_EXTENSION.tsx,
+  SCRIPT_EXTENSION.mjs,
+  SCRIPT_EXTENSION.mts,
+  SCRIPT_EXTENSION.cjs,
+  SCRIPT_EXTENSION.cts,
 ]);
 /** @hime5 plugin-checks.mod-vendor-mod-vendor.current-dir */
 const CURRENT_DIR = "./";
@@ -41,12 +43,10 @@ const PARENT_DIR = "../";
 const FILE_LIMIT = 1_048_576;
 /** @hime5 plugin-checks.mod-vendor-mod-vendor.total-limit */
 const TOTAL_LIMIT = 8_388_608;
-/** @hime5 plugin-checks.mod-vendor-mod-vendor.declaration */
-const DECLARATION = ".d.ts";
 /** @hime5 plugin-checks.mod-vendor-mod-vendor.concurrency */
 const CONCURRENCY = 4;
-/** @hime5 plugin-checks.mod-vendor-mod-vendor.empty */
-const EMPTY = "";
+/** @hime5 plugin-checks.mod-vendor-mod-vendor.no-text */
+const NO_TEXT = "";
 /** @hime5 plugin-checks.mod-vendor-mod-vendor.separator */
 const SEPARATOR = "/";
 
@@ -78,7 +78,7 @@ const isModSource = (path: Path.Path, file: string): boolean => {
   const parts = Str.split(file, SEPARATOR);
   return (
     Arr.head(parts).pipe(Option.exists((first) => first !== VENDOR)) &&
-    !Arr.contains(parts, NODE_MODULES) &&
+    !Arr.contains(parts, NODE_MODULES_DIRECTORY) &&
     SOURCE_EXTENSIONS.has(path.extname(file))
   );
 };
@@ -91,7 +91,9 @@ const vendoredOf = Effect.fn(function* vendoredOf(mod: Mod) {
   const path = yield* Path.Path;
   const listed = yield* fs
     .readDirectory(mod.directory, { recursive: true })
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+    .pipe(
+      Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed<readonly string[]>([])),
+    );
   const sources = pipe(
     listed,
     Arr.map((file) => Str.replaceAll(path.sep, SEPARATOR)(file)),
@@ -108,7 +110,9 @@ const vendoredOf = Effect.fn(function* vendoredOf(mod: Mod) {
 const wantedIn = Effect.fn(function* wantedIn(mod: VendoredMod, file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const source = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => EMPTY));
+  const source = yield* fs
+    .readFileString(file)
+    .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(NO_TEXT)));
   const directory = path.dirname(file);
   const packagesOf = (specifier: string): readonly string[] =>
     vendorPackageOf(mod.vendor, path.join(directory, specifier));
@@ -174,7 +178,7 @@ const totalProblems = (
 ): readonly VendorProblem[] =>
   pipe(
     sizes,
-    Rec.filter((_size, name) => !Str.endsWith(DECLARATION)(name)),
+    Rec.filter((_size, name) => !Str.endsWith(DECLARATION_EXTENSION.ts)(name)),
     Rec.values,
     Num.sumAll,
     Option.liftPredicate((total) => total > TOTAL_LIMIT),
@@ -213,7 +217,7 @@ const failedBundle =
 
 const checkMod = Effect.fn(function* checkMod(mod: VendoredMod) {
   return yield* syncMod(mod).pipe(
-    Effect.catch((error) => Effect.succeed(failedBundle(mod)(error))),
+    Effect.catch((error) => Effect.succeed(failedBundle(mod)(String(error)))),
   );
 });
 

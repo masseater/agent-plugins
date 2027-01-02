@@ -13,10 +13,28 @@ import { codePointsOf } from "./text-units.ts";
 
 /** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.max-translate-chars */
 export const MAX_TRANSLATE_CHARS = 5000;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.initial-count */
+const INITIAL_COUNT = 0;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.step */
+const STEP = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.sequential */
+const SEQUENTIAL = 1;
 /** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.sentence-enders */
 const SENTENCE_ENDERS: ReadonlySet<string> = new Set([".", "!", "?", "。", "！", "？"]);
 
@@ -58,10 +76,10 @@ const retreatOutsideToken = (
   tokens: readonly PlaceholderEntry[],
 ): number => {
   let fallback = startCut;
-  while (fallback > ZERO && isInsideTokenRange(remaining, fallback, tokens)) {
-    fallback -= ONE;
+  while (fallback > START_OFFSET && isInsideTokenRange(remaining, fallback, tokens)) {
+    fallback -= STEP;
   }
-  if (fallback === ZERO) {
+  if (fallback === START_OFFSET) {
     return startCut;
   }
   return fallback;
@@ -99,10 +117,10 @@ const scanBreakCandidates = (
   windowStr: string,
   tokens: readonly PlaceholderEntry[],
 ): BreakScan => {
-  let acc: BreakScan = { sentence: -ONE, space: -ONE };
-  for (let idx = ZERO; idx < windowStr.length; idx += ONE) {
+  let acc: BreakScan = { sentence: -FINAL_OFFSET, space: -FINAL_OFFSET };
+  for (let idx = START_OFFSET; idx < windowStr.length; idx += STEP) {
     const ch = Option.getOrElse(Option.fromUndefinedOr(windowStr[idx]), () => "");
-    const cut = idx + ONE;
+    const cut = idx + NUMBER_BASE;
     acc = updateBreakScan(acc, { ch, cut, safe: !isInsideTokenRange(remaining, cut, tokens) });
   }
   return acc;
@@ -114,10 +132,10 @@ const findBestCut = (
   tokens: readonly PlaceholderEntry[],
 ): number => {
   const best = scanBreakCandidates(remaining, windowStr, tokens);
-  if (best.sentence > ZERO) {
+  if (best.sentence > EMPTY_SIZE) {
     return best.sentence;
   }
-  if (best.space > ZERO) {
+  if (best.space > EMPTY_SIZE) {
     return best.space;
   }
   return retreatOutsideToken(remaining, windowStr.length, tokens);
@@ -130,7 +148,10 @@ const sliceNextChunk = (
 ): { readonly chunk: string; readonly rest: string } => {
   const windowStr = Arr.join(Arr.take(codePointsOf(remaining), maxCodePoints), "");
   const cut = findBestCut(remaining, windowStr, tokens);
-  return { chunk: pipe(remaining, Str.slice(ZERO, cut)), rest: pipe(remaining, Str.slice(cut)) };
+  return {
+    chunk: pipe(remaining, Str.slice(START_OFFSET, cut)),
+    rest: pipe(remaining, Str.slice(cut)),
+  };
 };
 
 const collectSplitChunks = (
@@ -177,10 +198,10 @@ const pushBatchItem = (
 ): BatchAccumulator => {
   const itemLen = codePointLength(item);
   let added = itemLen;
-  if (acc.current.length > ZERO) {
-    added = itemLen + ONE;
+  if (acc.current.length > EMPTY_SIZE) {
+    added = itemLen + ADJACENT_OFFSET;
   }
-  if (acc.current.length > ZERO && acc.currentLen + added > maxCodePoints) {
+  if (acc.current.length > EMPTY_SIZE && acc.currentLen + added > maxCodePoints) {
     return { batches: [...acc.batches, acc.current], current: [item], currentLen: itemLen };
   }
   return {
@@ -195,11 +216,11 @@ export const packTranslationBatches = (
   items: readonly string[],
   maxCodePoints: number = MAX_TRANSLATE_CHARS,
 ): readonly (readonly string[])[] => {
-  let acc: BatchAccumulator = { batches: [], current: [], currentLen: ZERO };
+  let acc: BatchAccumulator = { batches: [], current: [], currentLen: INITIAL_COUNT };
   for (const item of items) {
     acc = pushBatchItem(acc, item, maxCodePoints);
   }
-  if (acc.current.length > ZERO) {
+  if (acc.current.length > EMPTY_SIZE) {
     return [...acc.batches, acc.current];
   }
   return acc.batches;
@@ -229,24 +250,23 @@ const mergeOutcomes = (outcomes: readonly TranslateOutcome[]): TranslateOutcome 
   ),
 });
 
-const translateSingleUnit = <Failure, Needs>(
+const translateSingleUnit = Effect.fn(function* translateSingleUnit<Failure, Needs>(
   body: string,
   translateFn: (text: string) => Effect.Effect<string, Failure, Needs>,
   maxCodePoints: number,
-): Effect.Effect<Option.Option<string>, never, Needs> =>
-  Effect.gen(function* translateUnit() {
-    const protectedText = protectInlineTokens(body);
-    const parts = splitOversizedText(protectedText.text, maxCodePoints, protectedText.entries);
-    const translatedParts: string[] = [];
-    for (const part of parts) {
-      const result = yield* Effect.result(translateFn(part));
-      if (Result.isFailure(result)) {
-        return Option.none<string>();
-      }
-      translatedParts.push(result.success);
+): Effect.fn.Return<Option.Option<string>, never, Needs> {
+  const protectedText = protectInlineTokens(body);
+  const parts = splitOversizedText(protectedText.text, maxCodePoints, protectedText.entries);
+  const translatedParts: string[] = [];
+  for (const part of parts) {
+    const result = yield* Effect.result(translateFn(part));
+    if (Result.isFailure(result)) {
+      return Option.none<string>();
     }
-    return restoreInlineTokens(Arr.join(translatedParts, ""), protectedText.entries);
-  });
+    translatedParts.push(result.success);
+  }
+  return restoreInlineTokens(Arr.join(translatedParts, ""), protectedText.entries);
+});
 
 const translateItemFallback = <Failure, Needs>(
   item: ProtectedProseItem,
@@ -269,34 +289,33 @@ interface BatchJob<Failure, Needs> {
   readonly maxCodePoints: number;
 }
 
-const processBatch = <Failure, Needs>(
+const processBatch = Effect.fn(function* processBatch<Failure, Needs>(
   job: BatchJob<Failure, Needs>,
-): Effect.Effect<TranslateOutcome, never, Needs> =>
-  Effect.gen(function* runBatch() {
-    const batchResult = yield* Effect.result(job.translateFn(Arr.join(job.batch, NEWLINE)));
-    if (Result.isSuccess(batchResult)) {
-      const lines = Str.split(batchResult.success, NEWLINE);
-      if (lines.length === job.slice.length) {
-        const outcomes = yield* Effect.forEach(
-          Arr.zip(job.slice, lines),
-          ([item, line]) =>
-            Option.match(restoreInlineTokens(line, item.protected.entries), {
-              onNone: () => translateItemFallback(item, job.translateFn, job.maxCodePoints),
-              onSome: (text) =>
-                Effect.succeed<TranslateOutcome>({ entries: [[item.idx, text]], failed: [] }),
-            }),
-          { concurrency: ONE },
-        );
-        return mergeOutcomes(outcomes);
-      }
+): Effect.fn.Return<TranslateOutcome, never, Needs> {
+  const batchResult = yield* Effect.result(job.translateFn(Arr.join(job.batch, NEWLINE)));
+  if (Result.isSuccess(batchResult)) {
+    const lines = Str.split(batchResult.success, NEWLINE);
+    if (lines.length === job.slice.length) {
+      const outcomes = yield* Effect.forEach(
+        Arr.zip(job.slice, lines),
+        ([item, line]) =>
+          Option.match(restoreInlineTokens(line, item.protected.entries), {
+            onNone: () => translateItemFallback(item, job.translateFn, job.maxCodePoints),
+            onSome: (text) =>
+              Effect.succeed<TranslateOutcome>({ entries: [[item.idx, text]], failed: [] }),
+          }),
+        { concurrency: SEQUENTIAL },
+      );
+      return mergeOutcomes(outcomes);
     }
-    const fallbacks = yield* Effect.forEach(
-      job.slice,
-      (item) => translateItemFallback(item, job.translateFn, job.maxCodePoints),
-      { concurrency: ONE },
-    );
-    return mergeOutcomes(fallbacks);
-  });
+  }
+  const fallbacks = yield* Effect.forEach(
+    job.slice,
+    (item) => translateItemFallback(item, job.translateFn, job.maxCodePoints),
+    { concurrency: SEQUENTIAL },
+  );
+  return mergeOutcomes(fallbacks);
+});
 
 const formatSegment = (
   seg: ChunkSegment,
@@ -313,52 +332,50 @@ const formatSegment = (
   return `${seg.prefix}${body}`;
 };
 
-const runBatches = <Failure, Needs>(
+const runBatches = Effect.fn(function* runBatches<Failure, Needs>(
   batchable: readonly ProtectedProseItem[],
   translateFn: (text: string) => Effect.Effect<string, Failure, Needs>,
   maxCodePoints: number,
-): Effect.Effect<TranslateOutcome, never, Needs> =>
-  Effect.gen(function* executeBatches() {
-    const packed = packTranslationBatches(
-      pipe(
-        batchable,
-        Arr.map((item) => item.protected.text),
-      ),
-      maxCodePoints,
-    );
-    const outcomes: TranslateOutcome[] = [];
-    let cursor = ZERO;
-    for (const batch of packed) {
-      const slice = batchable.slice(cursor, cursor + batch.length);
-      cursor += batch.length;
-      const outcome = yield* processBatch({ slice, batch, translateFn, maxCodePoints });
-      outcomes.push(outcome);
-    }
-    return mergeOutcomes(outcomes);
-  });
+): Effect.fn.Return<TranslateOutcome, never, Needs> {
+  const packed = packTranslationBatches(
+    pipe(
+      batchable,
+      Arr.map((item) => item.protected.text),
+    ),
+    maxCodePoints,
+  );
+  const outcomes: TranslateOutcome[] = [];
+  let cursor = START_OFFSET;
+  for (const batch of packed) {
+    const slice = batchable.slice(cursor, cursor + batch.length);
+    cursor += batch.length;
+    const outcome = yield* processBatch({ slice, batch, translateFn, maxCodePoints });
+    outcomes.push(outcome);
+  }
+  return mergeOutcomes(outcomes);
+});
 
-const runAllProse = <Failure, Needs>(
+const runAllProse = Effect.fn(function* runAllProse<Failure, Needs>(
   items: readonly ProtectedProseItem[],
   translateFn: (text: string) => Effect.Effect<string, Failure, Needs>,
   maxCodePoints: number,
-): Effect.Effect<TranslateOutcome, never, Needs> =>
-  Effect.gen(function* executeProse() {
-    const batchable = pipe(
-      items,
-      Arr.filter((item) => codePointLength(item.protected.text) <= maxCodePoints),
-    );
-    const oversized = pipe(
-      items,
-      Arr.filter((item) => codePointLength(item.protected.text) > maxCodePoints),
-    );
-    const batchOut = yield* runBatches(batchable, translateFn, maxCodePoints);
-    const oversizedOut = yield* Effect.forEach(
-      oversized,
-      (item) => translateItemFallback(item, translateFn, maxCodePoints),
-      { concurrency: ONE },
-    );
-    return mergeOutcomes([batchOut, ...oversizedOut]);
-  });
+): Effect.fn.Return<TranslateOutcome, never, Needs> {
+  const batchable = pipe(
+    items,
+    Arr.filter((item) => codePointLength(item.protected.text) <= maxCodePoints),
+  );
+  const oversized = pipe(
+    items,
+    Arr.filter((item) => codePointLength(item.protected.text) > maxCodePoints),
+  );
+  const batchOut = yield* runBatches(batchable, translateFn, maxCodePoints);
+  const oversizedOut = yield* Effect.forEach(
+    oversized,
+    (item) => translateItemFallback(item, translateFn, maxCodePoints),
+    { concurrency: SEQUENTIAL },
+  );
+  return mergeOutcomes([batchOut, ...oversizedOut]);
+});
 
 /** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.markdown-chunks.translate-markdown-options */
 interface TranslateMarkdownOptions {
@@ -367,28 +384,27 @@ interface TranslateMarkdownOptions {
 }
 
 /** @internal */
-export const translateMarkdown = <Failure, Needs>(
+export const translateMarkdown = Effect.fn(function* translateMarkdown<Failure, Needs>(
   input: string,
   options: TranslateMarkdownOptions,
   translateFn: (text: string) => Effect.Effect<string, Failure, Needs>,
-): Effect.Effect<RenderedMarkdown, never, Needs> =>
-  Effect.gen(function* renderMarkdown() {
-    const { segments, fence } = segmentMarkdown(input, options.initialFence, options.direction);
-    const protectedItems: readonly ProtectedProseItem[] = pipe(
-      segments,
-      Arr.flatMap((seg, idx) => {
-        if (seg.kind === "prose") {
-          return [{ idx, body: seg.body, protected: protectInlineTokens(seg.body) }];
-        }
-        return [];
-      }),
-    );
-    const outcome = yield* runAllProse(protectedItems, translateFn, MAX_TRANSLATE_CHARS);
-    const results = new Map<number, string>(outcome.entries);
-    const text = pipe(
-      segments,
-      Arr.map((seg, idx) => formatSegment(seg, results, idx)),
-      Arr.join(""),
-    );
-    return { text, fence, failed: outcome.failed };
-  });
+): Effect.fn.Return<RenderedMarkdown, never, Needs> {
+  const { segments, fence } = segmentMarkdown(input, options.initialFence, options.direction);
+  const protectedItems: readonly ProtectedProseItem[] = pipe(
+    segments,
+    Arr.flatMap((seg, idx) => {
+      if (seg.kind === "prose") {
+        return [{ idx, body: seg.body, protected: protectInlineTokens(seg.body) }];
+      }
+      return [];
+    }),
+  );
+  const outcome = yield* runAllProse(protectedItems, translateFn, MAX_TRANSLATE_CHARS);
+  const results = new Map<number, string>(outcome.entries);
+  const text = pipe(
+    segments,
+    Arr.map((seg, idx) => formatSegment(seg, results, idx)),
+    Arr.join(""),
+  );
+  return { text, fence, failed: outcome.failed };
+});

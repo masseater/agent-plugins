@@ -25,7 +25,7 @@ import type { LocalizedText } from "#/messages.ts";
 import { IssueKey, ListKeys, RevokeKey } from "#/view/index.ts";
 import type { ListedKey } from "#/view/index.ts";
 
-import { CopyButton, Missing } from "./controls/index.ts";
+import { COPIED_KIND, CopyButton, Missing } from "./controls/index.ts";
 
 const { text } = messages;
 
@@ -60,7 +60,7 @@ const IssuedKey = (html: Html.H<Sent>, { issued }: State): readonly View.Content
   if (issued === "") {
     return [];
   }
-  const copy = CopyButton(html, { key: issued, props: { text: issued, kind: "key" } });
+  const copy = CopyButton(html, { key: issued, props: { text: issued, kind: COPIED_KIND.key } });
   return [
     Surface(html.section, { padding: "md", gap: "sm" })
       .attr("aria-live", "polite")

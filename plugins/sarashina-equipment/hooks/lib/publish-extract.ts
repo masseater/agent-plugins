@@ -31,23 +31,38 @@ const GITHUB_CREATE_SUFFIXES: readonly string[] = [
   "__create_issue",
   "__create_release",
 ];
-/** @hime5 sarashina-equipment.hooks.lib.publish-extract.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.publish-extract.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.publish-extract.two */
-const TWO = 2;
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.head-index */
+const HEAD_INDEX = 0;
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.unit-amount */
+const UNIT_AMOUNT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.successor-index */
+const SUCCESSOR_INDEX = 1;
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.flag-and-value */
+const FLAG_AND_VALUE = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.publish-extract.subcommand-size */
+const SUBCOMMAND_SIZE = 2;
 
 const splitJoinedFlag = (arg: string): Option.Option<string> => {
   const eqOpt = Str.indexOf("=")(arg);
-  if (Option.isNone(eqOpt) || eqOpt.value <= ZERO) {
+  if (Option.isNone(eqOpt) || eqOpt.value <= START_OFFSET) {
     return Option.none();
   }
-  const flag = pipe(arg, Str.slice(ZERO, eqOpt.value));
+  const flag = pipe(arg, Str.slice(START_OFFSET, eqOpt.value));
   if (!GH_TEXT_FLAGS.has(flag)) {
     return Option.none();
   }
-  const value = Str.trim(pipe(arg, Str.slice(eqOpt.value + ONE)));
+  const value = Str.trim(pipe(arg, Str.slice(eqOpt.value + ADJACENT_OFFSET)));
   if (Str.isNonEmpty(value)) {
     return Option.some(value);
   }
@@ -60,21 +75,21 @@ const readFlagStep = (
 ): { readonly value: Option.Option<string>; readonly step: number } => {
   const arg = Option.getOrElse(Arr.get(rest, index), () => "");
   if (GH_TEXT_FLAGS.has(arg)) {
-    const value = Option.flatMap(Arr.get(rest, index + ONE), (raw) => {
+    const value = Option.flatMap(Arr.get(rest, index + NUMBER_BASE), (raw) => {
       const trimmed = Str.trim(raw);
       if (Str.isNonEmpty(trimmed)) {
         return Option.some(trimmed);
       }
       return Option.none();
     });
-    return { value, step: TWO };
+    return { value, step: FLAG_AND_VALUE };
   }
-  return { value: splitJoinedFlag(arg), step: ONE };
+  return { value: splitJoinedFlag(arg), step: UNIT_AMOUNT };
 };
 
 const collectFlagValues = (rest: readonly string[]): readonly string[] => {
   const parts: string[] = [];
-  let index = ZERO;
+  let index = START_OFFSET;
   while (index < rest.length) {
     const current = readFlagStep(rest, index);
     if (Option.isSome(current.value)) {
@@ -86,8 +101,8 @@ const collectFlagValues = (rest: readonly string[]): readonly string[] => {
 };
 
 const extractGhLaunchText = (args: readonly string[]): Option.Option<ExtractedPublish> => {
-  const subOpt = Arr.get(args, ZERO);
-  const actionOpt = Arr.get(args, ONE);
+  const subOpt = Arr.get(args, HEAD_INDEX);
+  const actionOpt = Arr.get(args, SUCCESSOR_INDEX);
   if (
     Option.isNone(subOpt) ||
     !GH_PUBLISH_SUBCOMMANDS.has(subOpt.value) ||
@@ -95,7 +110,7 @@ const extractGhLaunchText = (args: readonly string[]): Option.Option<ExtractedPu
   ) {
     return Option.none();
   }
-  const parts = collectFlagValues(Arr.drop(args, TWO));
+  const parts = collectFlagValues(Arr.drop(args, SUBCOMMAND_SIZE));
   if (Arr.isReadonlyArrayEmpty(parts)) {
     return Option.none();
   }

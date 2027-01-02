@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -36,18 +37,57 @@ const CHUNK_DURATION_SECONDS = 58;
 export const MAX_WAV_BYTES = 2_097_152;
 /** @hime5 sarashina-equipment.hooks.lib.audio-prep.pcm-format */
 const PCM_FORMAT = 1;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.three */
-const THREE = 3;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.four */
-const FOUR = 4;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.eight */
-const EIGHT = 8;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.lower-bound */
+const LOWER_BOUND = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.riff-mark-at */
+const RIFF_MARK_AT = 0;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.shortest-keyword */
+const SHORTEST_KEYWORD = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.code-b */
+const CODE_B = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.highest-threshold */
+const HIGHEST_THRESHOLD = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.sequential */
+const SEQUENTIAL = 1;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.code-c */
+const CODE_C = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.channels-at */
+const CHANNELS_AT = 2;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.chunk-alignment */
+const CHUNK_ALIGNMENT = 2;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.code-d */
+const CODE_D = 3;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.sample-rate-at */
+const SAMPLE_RATE_AT = 4;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.chunk-size-at */
+const CHUNK_SIZE_AT = 4;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.chunk-header-size */
+const CHUNK_HEADER_SIZE = 8;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.bits-per-byte */
+const BITS_PER_BYTE = 8;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.wave-mark-at */
+const WAVE_MARK_AT = 8;
 /** @hime5 sarashina-equipment.hooks.lib.audio-prep.twelve */
 const TWELVE = 12;
 /** @hime5 sarashina-equipment.hooks.lib.audio-prep.fourteen */
@@ -81,7 +121,10 @@ const inDurationRange = Num.between({
   minimum: MIN_DURATION_SECONDS,
   maximum: MAX_DURATION_SECONDS,
 });
-const inKeywordLenRange = Num.between({ minimum: ONE, maximum: MAX_KEYWORD_CODEPOINTS });
+const inKeywordLenRange = Num.between({
+  minimum: SHORTEST_KEYWORD,
+  maximum: MAX_KEYWORD_CODEPOINTS,
+});
 
 /** @hime5 sarashina-equipment.hooks.lib.audio-prep.wav-info */
 export interface WavInfo {
@@ -108,26 +151,26 @@ interface WavParseState {
 }
 
 const emptyWavInfo = (totalBytes: number, reason: string): WavInfo => ({
-  audioFormat: ZERO,
-  channels: ZERO,
-  sampleRate: ZERO,
-  bitsPerSample: ZERO,
-  dataBytes: ZERO,
-  durationSeconds: ZERO,
+  audioFormat: START_OFFSET,
+  channels: INITIAL_COUNT,
+  sampleRate: START_OFFSET,
+  bitsPerSample: INITIAL_COUNT,
+  dataBytes: START_OFFSET,
+  durationSeconds: START_OFFSET,
   totalBytes,
   valid: false,
   reason,
 });
 
 const byteAt = (bytes: Uint8Array, offset: number): number =>
-  Option.getOrElse(Option.fromUndefinedOr(bytes[offset]), () => ZERO);
+  Option.getOrElse(Option.fromUndefinedOr(bytes[offset]), () => ABSENT_AMOUNT);
 
 const asciiFour = (bytes: Uint8Array, offset: number): string =>
   String.fromCodePoint(
     byteAt(bytes, offset),
-    byteAt(bytes, offset + ONE),
-    byteAt(bytes, offset + TWO),
-    byteAt(bytes, offset + THREE),
+    byteAt(bytes, offset + CODE_B),
+    byteAt(bytes, offset + CODE_C),
+    byteAt(bytes, offset + CODE_D),
   );
 
 /** @hime5 agent-plugins.plugins.sarashina-equipment.hooks.lib.audio-prep.chunk-step-context */
@@ -140,8 +183,8 @@ interface ChunkStepContext {
 const readFmtChunk = (state: WavParseState, view: DataView, payload: number): WavParseState => ({
   ...state,
   audioFormat: view.getUint16(payload, true),
-  channels: view.getUint16(payload + TWO, true),
-  sampleRate: view.getUint32(payload + FOUR, true),
+  channels: view.getUint16(payload + CHANNELS_AT, true),
+  sampleRate: view.getUint32(payload + SAMPLE_RATE_AT, true),
   bitsPerSample: view.getUint16(payload + FOURTEEN, true),
   sawFmt: true,
 });
@@ -151,33 +194,33 @@ const applyWavChunk = (
   ctx: ChunkStepContext,
 ): { readonly state: WavParseState; readonly nextOffset: number } => {
   const id = asciiFour(ctx.bytes, ctx.offset);
-  const size = ctx.view.getUint32(ctx.offset + FOUR, true);
-  const payload = ctx.offset + EIGHT;
+  const size = ctx.view.getUint32(ctx.offset + CHUNK_SIZE_AT, true);
+  const payload = ctx.offset + CHUNK_HEADER_SIZE;
   let nextState = state;
   if (id === "fmt " && size >= SIXTEEN && payload + SIXTEEN <= ctx.bytes.byteLength) {
     nextState = readFmtChunk(state, ctx.view, payload);
   } else if (id === "data") {
     const dataBytes = Num.clamp(size, {
-      minimum: ZERO,
-      maximum: Num.max(ZERO, ctx.bytes.byteLength - payload),
+      minimum: LOWER_BOUND,
+      maximum: Num.max(LOWER_BOUND, ctx.bytes.byteLength - payload),
     });
     nextState = { ...state, dataBytes, sawData: true };
   }
-  return { state: nextState, nextOffset: payload + size + (size % TWO) };
+  return { state: nextState, nextOffset: payload + size + (size % CHUNK_ALIGNMENT) };
 };
 
 const parseWavChunks = (bytes: Uint8Array, view: DataView): WavParseState => {
   let state: WavParseState = {
-    audioFormat: ZERO,
-    channels: ZERO,
-    sampleRate: ZERO,
-    bitsPerSample: ZERO,
-    dataBytes: ZERO,
+    audioFormat: START_OFFSET,
+    channels: INITIAL_COUNT,
+    sampleRate: START_OFFSET,
+    bitsPerSample: INITIAL_COUNT,
+    dataBytes: START_OFFSET,
     sawFmt: false,
     sawData: false,
   };
   let offset = TWELVE;
-  while (offset + EIGHT <= bytes.byteLength) {
+  while (offset + CHUNK_HEADER_SIZE <= bytes.byteLength) {
     const step = applyWavChunk(state, { bytes, view, offset });
     ({ state } = step);
     offset = step.nextOffset;
@@ -220,11 +263,12 @@ const wavConstraintReason = (
 };
 
 const computeDuration = (parsed: WavParseState): number => {
-  const bytesPerSecond = parsed.sampleRate * parsed.channels * (parsed.bitsPerSample / EIGHT);
-  if (bytesPerSecond > ZERO) {
+  const bytesPerSecond =
+    parsed.sampleRate * parsed.channels * (parsed.bitsPerSample / BITS_PER_BYTE);
+  if (bytesPerSecond > EMPTY_SIZE) {
     return parsed.dataBytes / bytesPerSecond;
   }
-  return ZERO;
+  return ABSENT_AMOUNT;
 };
 
 const buildWavInfo = (parsed: WavParseState, totalBytes: number): WavInfo => {
@@ -248,7 +292,7 @@ export const inspectWavHeader = (bytes: Uint8Array): WavInfo => {
   if (bytes.byteLength < WAV_HEADER_BYTES) {
     return emptyWavInfo(bytes.byteLength, `WAV file is shorter than ${WAV_HEADER_BYTES} bytes`);
   }
-  if (asciiFour(bytes, ZERO) !== "RIFF" || asciiFour(bytes, EIGHT) !== "WAVE") {
+  if (asciiFour(bytes, RIFF_MARK_AT) !== "RIFF" || asciiFour(bytes, WAVE_MARK_AT) !== "WAVE") {
     return emptyWavInfo(bytes.byteLength, "File does not have RIFF/WAVE header");
   }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -260,7 +304,7 @@ export const inspectWavHeader = (bytes: Uint8Array): WavInfo => {
 };
 
 const isAllowedReadingChar = (ch: string): boolean => {
-  const codeOpt = Str.codePointAt(ZERO)(ch);
+  const codeOpt = Str.codePointAt(START_OFFSET)(ch);
   if (Option.isNone(codeOpt)) {
     return false;
   }
@@ -305,7 +349,7 @@ const validateKeywords = (keywords: readonly string[]): Option.Option<string> =>
     const len = codePointsOf(keyword).length;
     if (!inKeywordLenRange(len)) {
       return Option.some(
-        `Keyword "${keyword}" must be ${ONE}..${MAX_KEYWORD_CODEPOINTS} code points (got ${len})`,
+        `Keyword "${keyword}" must be ${SHORTEST_KEYWORD}..${MAX_KEYWORD_CODEPOINTS} code points (got ${len})`,
       );
     }
   }
@@ -316,7 +360,7 @@ const validateReadings = (
   readings: readonly string[],
   expectedCount: number,
 ): Option.Option<string> => {
-  if (readings.length === ZERO) {
+  if (readings.length === EMPTY_SIZE) {
     return Option.none();
   }
   if (readings.length !== expectedCount) {
@@ -327,7 +371,7 @@ const validateReadings = (
   for (const reading of readings) {
     if (!isValidReading(normalizeReading(reading))) {
       return Option.some(
-        `Invalid keyword reading "${reading}": only fullwidth katakana, ー, ・, and spaces are allowed (${ONE}..${MAX_KEYWORD_CODEPOINTS} chars)`,
+        `Invalid keyword reading "${reading}": only fullwidth katakana, ー, ・, and spaces are allowed (${SHORTEST_KEYWORD}..${MAX_KEYWORD_CODEPOINTS} chars)`,
       );
     }
   }
@@ -340,7 +384,7 @@ export const validateKeywordsAndReadings = (
   readings: readonly string[],
   threshold: number = DEFAULT_BIASING_THRESHOLD,
 ): Effect.Effect<ValidatedBias, SarashinaError> => {
-  if (!Number.isFinite(threshold) || threshold <= ZERO || threshold > ONE) {
+  if (!Number.isFinite(threshold) || threshold <= EMPTY_SIZE || threshold > HIGHEST_THRESHOLD) {
     return Effect.fail(inputError(`biasing_threshold must be in (0, 1], got ${threshold}`));
   }
   const keywordIssue = validateKeywords(keywords);
@@ -380,12 +424,16 @@ const readKeywordFile = (
 const readRepoCandidates = Effect.fn(function* readRepoCandidates(cwd: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const rootPkg = yield* Effect.option(fs.readFileString(path.join(cwd, "package.json")));
+  const rootPkg = yield* fs
+    .readFileString(path.join(cwd, PACKAGE_JSON_FILE))
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   const pkgName = rootPkg.pipe(
     Option.flatMap(decodePackageName),
     Option.flatMap((pkg) => Option.fromUndefinedOr(pkg.name)),
   );
-  const pluginEntries = yield* Effect.option(fs.readDirectory(path.join(cwd, "plugins")));
+  const pluginEntries = yield* fs
+    .readDirectory(path.join(cwd, "plugins"))
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   return [...Option.toArray(pkgName), ...Option.getOrElse(pluginEntries, () => [])];
 });
 
@@ -477,12 +525,12 @@ const convertToChunks = Effect.fn(function* convertToChunks(filePath: string, re
         inputError(`ffmpeg is required to convert audio (${reason}): ${String(cause)}`),
       ),
     );
-  if (exit !== ZERO) {
+  if (exit !== EMPTY_SIZE) {
     return yield* inputError(`ffmpeg failed with exit code ${exit}`);
   }
   const wavFiles = yield* listWavChunks(tempDir);
   return yield* Effect.forEach(wavFiles, (name) => readAndVerifyChunk(tempDir, name), {
-    concurrency: ONE,
+    concurrency: SEQUENTIAL,
   });
 });
 

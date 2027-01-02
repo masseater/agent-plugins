@@ -22,15 +22,21 @@ export const TRANSLATED_FIELDS: Readonly<Record<string, readonly string[]>> = {
 
 /** @hime5 sarashina-equipment.hooks.lib.tool-input.array-suffix */
 const ARRAY_SUFFIX = "[]";
-/** @hime5 sarashina-equipment.hooks.lib.tool-input.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.tool-input.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.hooks.lib.tool-input.start-offset */
+const START_OFFSET = 0;
+/** @hime5 sarashina-equipment.hooks.lib.tool-input.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.tool-input.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.tool-input.sequential */
+const SEQUENTIAL = 1;
 
 const parsePath = (path: string): readonly string[] => Str.split(path, ".");
 
 const stripArraySuffix = (segment: string): string =>
-  pipe(segment, Str.slice(ZERO, segment.length - ARRAY_SUFFIX.length));
+  pipe(segment, Str.slice(START_OFFSET, segment.length - ARRAY_SUFFIX.length));
 
 const objectEntries = (target: unknown): Option.Option<Readonly<Record<string, unknown>>> => {
   if (Predicate.isReadonlyObject(target) && !Arr.isArray(target)) {
@@ -74,7 +80,7 @@ const collectAt = (target: unknown, segments: readonly string[]): readonly strin
     return [];
   }
   const head = headOpt.value;
-  const tail = Arr.drop(segments, ONE);
+  const tail = Arr.drop(segments, PASSED_COUNT);
   if (Str.endsWith(ARRAY_SUFFIX)(head)) {
     return collectArrayField({ record: recordOpt.value, head, tail }, collectAt);
   }
@@ -130,7 +136,10 @@ const applyLeafValue = (ctx: ApplyContext): ReplacementState => {
   ) {
     return { value: ctx.record, cursor: ctx.cursor };
   }
-  return { value: Rec.set(ctx.record, ctx.key, replacementOpt.value), cursor: ctx.cursor + ONE };
+  return {
+    value: Rec.set(ctx.record, ctx.key, replacementOpt.value),
+    cursor: ctx.cursor + ADJACENT_OFFSET,
+  };
 };
 
 const applyArrayItems = (
@@ -194,7 +203,7 @@ const applyAt = (
     {
       record: recordOpt.value,
       key: headOpt.value,
-      tail: Arr.drop(segments, ONE),
+      tail: Arr.drop(segments, PASSED_COUNT),
       nextTexts: step.nextTexts,
       cursor: step.cursor,
     },
@@ -208,7 +217,7 @@ export const replaceFieldTexts = (
   paths: readonly string[],
   nextTexts: readonly string[],
 ): unknown => {
-  let state: ReplacementState = { value: input, cursor: ZERO };
+  let state: ReplacementState = { value: input, cursor: START_OFFSET };
   for (const path of paths) {
     state = applyAt(state.value, parsePath(path), { nextTexts, cursor: state.cursor });
   }
@@ -228,7 +237,7 @@ export const translateToolFields = <Failure, Needs>(
   translate: (text: string) => Effect.Effect<string, Failure, Needs>,
 ): Effect.Effect<TranslatedToolFields, Failure, Needs> => {
   const originals = extractFieldTexts(input, paths);
-  return Effect.forEach(originals, translate, { concurrency: ONE }).pipe(
+  return Effect.forEach(originals, translate, { concurrency: SEQUENTIAL }).pipe(
     Effect.map((translated) => ({
       value: replaceFieldTexts(input, paths, translated),
       changed: pipe(

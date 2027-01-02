@@ -67,7 +67,10 @@ const sourceOf = (input: Input, coordinator: boolean): string =>
 
 const plannedLines = Effect.fn(function* plannedLines(input: Input, file: string, entry: string) {
   const coordinator = yield* isCoordinator().pipe(Effect.orElseSucceed(() => false));
-  const called = yield* calledBefore(input, file).pipe(Effect.orElseSucceed(() => NONE_CALLED));
+  const called = yield* calledBefore(input, file).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => NONE_CALLED),
+  );
   return { coordinator, lines: instructions(entry, coordinator, called) };
 });
 
@@ -79,27 +82,26 @@ export const sessionStartStyle = defineHook({
   entry: import.meta.url,
   command: ["hooks/generated/session-start-style.js"],
   on: { SessionStart: {} },
-  run: (input) =>
-    Effect.gen(function* starting() {
-      const principles = yield* principlesPresent(input.cwd);
-      const file = yield* entrySkillFile();
-      const entry = yield* readEntry(file);
-      if (!principles) {
-        return startOutput(principles, entry);
-      }
-      const { coordinator, lines } = yield* plannedLines(input, file, entry.context);
-      if (Arr.isReadonlyArrayEmpty(lines)) {
-        return {};
-      }
-      yield* quietly(
-        recordInjected(input.session_id, {
-          name: STYLE_SKILL,
-          sha: entry.sha,
-          source: sourceOf(input, coordinator),
-        }),
-      );
-      return startOutput(principles, { ...entry, context: Arr.join(lines, "\n") });
-    }),
+  run: Effect.fn(function* run(input) {
+    const principles = yield* principlesPresent(input.cwd);
+    const file = yield* entrySkillFile();
+    const entry = yield* readEntry(file);
+    if (!principles) {
+      return startOutput(principles, entry);
+    }
+    const { coordinator, lines } = yield* plannedLines(input, file, entry.context);
+    if (Arr.isReadonlyArrayEmpty(lines)) {
+      return {};
+    }
+    yield* quietly(
+      recordInjected(input.session_id, {
+        name: STYLE_SKILL,
+        sha: entry.sha,
+        source: sourceOf(input, coordinator),
+      }),
+    );
+    return startOutput(principles, { ...entry, context: Arr.join(lines, "\n") });
+  }),
 });
 
 if (import.meta.main) {

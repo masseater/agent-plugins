@@ -53,12 +53,12 @@ const encodeReply = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const LONG_EN = "This sentence is long enough to need a Japanese translation here.";
 /** @hime5 plamo-ja.hooks.lib.translator.test.many */
 const MANY = 10;
-/** @hime5 plamo-ja.hooks.lib.translator.test.second */
-const SECOND = 1;
+/** @hime5 plamo-ja.hooks.lib.translator.test.follow-up-call */
+const FOLLOW_UP_CALL = 1;
 /** @hime5 plamo-ja.hooks.lib.translator.test.only */
 const ONLY = 1;
-/** @hime5 plamo-ja.hooks.lib.translator.test.zero */
-const ZERO = 0;
+/** @hime5 plamo-ja.hooks.lib.translator.test.initial-count */
+const INITIAL_COUNT = 0;
 
 /** @hime5 plamo-ja.hooks.lib.translator.test.answer */
 type Answer = Option.Option<string>;
@@ -112,8 +112,8 @@ const serving = Effect.fn(function* serving(answers: readonly Answer[], fallback
   const queue = yield* Ref.make(answers);
   const server: Server = {
     sent: yield* Ref.make<readonly Sent[]>([]),
-    active: yield* Ref.make(ZERO),
-    peak: yield* Ref.make(ZERO),
+    active: yield* Ref.make(INITIAL_COUNT),
+    peak: yield* Ref.make(INITIAL_COUNT),
   };
   const client = HttpClient.make((request) =>
     Effect.gen(function* handle() {
@@ -174,7 +174,7 @@ const rolesAt = (sent: readonly Sent[], index: number): readonly string[] =>
 
 const secondRoles = Effect.fn(function* secondRoles(server: Server) {
   const sent = yield* Ref.get(server.sent);
-  return rolesAt(sent, SECOND);
+  return rolesAt(sent, FOLLOW_UP_CALL);
 });
 
 /** @hime5 plamo-ja.hooks.lib.translator.test.test-services */
@@ -189,13 +189,13 @@ layer(TestServices)("batchTranslator の履歴", (it) => {
       yield* translate(["Next."]);
       const sent = yield* Ref.get(server.sent);
       const kwargs = pipe(
-        Arr.get(sent, SECOND),
+        Arr.get(sent, FOLLOW_UP_CALL),
         Option.map((one) => one.chat_template_kwargs),
       );
 
       expect(first).toStrictEqual(["テストは通った。"]);
       expect(kept).toStrictEqual([{ en: "The test passed.", ja: "テストは通った。" }]);
-      expect(rolesAt(sent, SECOND)).toStrictEqual(["user", "assistant", "user"]);
+      expect(rolesAt(sent, FOLLOW_UP_CALL)).toStrictEqual(["user", "assistant", "user"]);
       expect(kwargs).toMatchObject(Option.some({ source_lang: "en", target_lang: "ja" }));
     }).pipe(Effect.provide([freshStore()])),
   );
