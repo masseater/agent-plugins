@@ -1,8 +1,8 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, Path, Record as Rec, pipe } from "effect";
 
 import {
-  SKILL,
   checksFor,
   reviewOf,
   isProseFile,
@@ -59,7 +59,7 @@ export const documentReview = postToolTeacher(
         return Option.none<string>();
       }
       const name = path.basename(file);
-      const state = yield* documentStateOf(file, name === SKILL);
+      const state = yield* documentStateOf(file, name === SKILL_FILE);
       const { checks, failed, lines } = yield* reviewOf(jev, state, checksFor(name));
       return reportOf(
         pipe(

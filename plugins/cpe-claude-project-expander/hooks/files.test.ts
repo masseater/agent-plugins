@@ -3,9 +3,9 @@ import { expect, layer, vi } from "@effect/vitest";
 import { Effect, Option, String as Str } from "effect";
 
 import { joinProject } from "./lib/index.ts";
-import { called, heard } from "./test-lines.ts";
-import type { Place } from "./test-world.ts";
 import {
+  called,
+  heard,
   homeOf,
   inside,
   makeWorld,
@@ -15,7 +15,8 @@ import {
   stop,
   storeAt,
   write,
-} from "./test-world.ts";
+} from "./test/index.ts";
+import type { Place } from "./test/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.files-test.project */
 const PROJECT = "chan_first";
@@ -41,7 +42,6 @@ vi.stubEnv("GIT_ALLOW_PROTOCOL", "file");
 const turn = (place: Place, at: string): readonly unknown[] =>
   heard(place, { at, thread: "cmsg_a", text: "続けて" });
 
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.files-test.logged-project */
 const loggedProject = Effect.fn(function* loggedProject(text: string) {
   const { placeOf, stored } = yield* makeWorld();
   const place = placeOf(PROJECT);

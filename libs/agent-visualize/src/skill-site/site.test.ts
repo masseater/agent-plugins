@@ -97,16 +97,15 @@ const book = Effect.gen(function* makeBook() {
 /** @hime5 agent-visualize.skill-site.site.test.auth-page */
 const AUTH_PAGE = "@trpc/server/auth/index.html";
 
-const build = (
+const build = Effect.fn(function* build(
   options: { readonly landing?: boolean } = {},
-): Effect.Effect<readonly SiteFile[], Schema.SchemaError | Error> =>
-  Effect.gen(function* built() {
-    const value = yield* book;
-    return yield* skillSite({
-      books: [value],
-      landing: options.landing ?? true,
-    });
+): Effect.fn.Return<readonly SiteFile[], Schema.SchemaError | Error> {
+  const value = yield* book;
+  return yield* skillSite({
+    books: [value],
+    landing: options.landing ?? true,
   });
+});
 
 const contentAt =
   (files: readonly SiteFile[]) =>

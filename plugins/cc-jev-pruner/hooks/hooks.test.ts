@@ -1,8 +1,8 @@
 import { expect, test } from "claude-code/testing";
 
-import { backendFrom, envFrom, questionParts, systemOneRequest } from "./index.js";
-import type { BackendEnv } from "./index.js";
-import { withEngine } from "./output.test.kit.js";
+import { withEngine } from "./jev.test.kit.js";
+import { backendFrom, envFrom, questionParts, systemOneRequest } from "./request.js";
+import type { BackendEnv } from "./request.js";
 import { backendOf } from "./session-backend.js";
 import {
   Array as Arr,
@@ -13,8 +13,14 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-backend-test.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-backend-test.unreadable-turn */
+const UNREADABLE_TURN = 1;
+
+/** @hime5 cc-jev-pruner.hooks-backend-test.question-number-base */
+const QUESTION_NUMBER_BASE = 1;
+
+/** @hime5 cc-jev-pruner.hooks-backend-test.remaining-questions */
+const REMAINING_QUESTIONS = 1;
 /** @hime5 cc-jev-pruner.hooks-backend-test.question-count */
 const QUESTION_COUNT = 65;
 /** @hime5 cc-jev-pruner.hooks-backend-test.most-questions */
@@ -29,7 +35,9 @@ const URL =
   "https://api.cloudflare.com/client/v4/accounts/account/ai/run/@cf/cloudflare/clef-flash";
 
 test("the backend asks Clef Flash through the default gateway", () => {
-  expect(backendFrom(CREDENTIALS, EMPTY, ORIGIN)).toEqual({
+  const backend = backendFrom(CREDENTIALS, EMPTY, ORIGIN);
+
+  backend.pipe(Option.getOrNull, expect).toEqual({
     url: URL,
     token: "token",
     model: "clef-flash",
@@ -50,7 +58,7 @@ test("there is no backend until both the account and the token are set", () => {
   expect(
     pipe(
       backends,
-      Arr.every((backend) => Option.isNone(Option.fromUndefinedOr(backend))),
+      Arr.every((backend) => Option.isNone(backend)),
     ),
   ).toBe(true);
 });
@@ -58,7 +66,6 @@ test("there is no backend until both the account and the token are set", () => {
 const metadataFrom = (env: Partial<BackendEnv>): string | null =>
   pipe(
     backendFrom(CREDENTIALS, { ...EMPTY, ...env }, { ...ORIGIN, sessionId: "" }),
-    Option.fromUndefinedOr,
     Option.flatMap((backend) => Rec.get(backend.headers, "cf-aig-metadata")),
     Option.getOrNull,
   );
@@ -78,9 +85,8 @@ test("the metadata names GitHub Actions, the cloud or a local machine", () => {
 test("a request carries the token, the gateway and the structured state", () => {
   const request = pipe(
     backendFrom(CREDENTIALS, EMPTY, ORIGIN),
-    Option.fromUndefinedOr,
     Option.map((backend) =>
-      systemOneRequest(backend, { goal: "ship", history: [ONE] }, { question: {} }),
+      systemOneRequest(backend, { goal: "ship", history: [UNREADABLE_TURN] }, { question: {} }),
     ),
     Option.getOrThrow,
   );
@@ -100,7 +106,7 @@ test("a request carries the token, the gateway and the structured state", () => 
 
 test("questions are split into the 64 a request may carry", () => {
   const questions = pipe(
-    Arr.range(ONE, QUESTION_COUNT),
+    Arr.range(QUESTION_NUMBER_BASE, QUESTION_COUNT),
     Arr.map((index) => [`q${String(index)}`, index] as const),
     Rec.fromEntries,
   );
@@ -110,7 +116,7 @@ test("questions are split into the 64 a request may carry", () => {
       questionParts(questions),
       Arr.map((part) => Rec.size(part)),
     ),
-  ).toEqual([MOST_QUESTIONS, ONE]);
+  ).toEqual([MOST_QUESTIONS, REMAINING_QUESTIONS]);
 });
 
 /** @hime5 cc-jev-pruner.hooks-backend-test.env */

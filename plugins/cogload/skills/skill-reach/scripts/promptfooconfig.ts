@@ -54,14 +54,11 @@ interface Test {
   readonly assert: readonly Assertion[];
 }
 
-const canUseTool = (
-  tool: string,
-  input: Readonly<Record<string, unknown>>,
-): Promise<ToolDecision> => {
+const decisionOn = (tool: string, input: Readonly<Record<string, unknown>>): ToolDecision => {
   if (mutates(tool, input)) {
-    return Promise.resolve({ behavior: "deny", message: DENIED });
+    return { behavior: "deny", message: DENIED };
   }
-  return Promise.resolve({ behavior: "allow", updatedInput: input });
+  return { behavior: "allow", updatedInput: input };
 };
 
 const providerOf = (cwd: string, label: string, joined: string): Provider => ({
@@ -73,7 +70,8 @@ const providerOf = (cwd: string, label: string, joined: string): Provider => ({
     max_turns: MAX_TURNS,
     max_budget_usd: MAX_BUDGET_USD,
     tools: { type: "preset", preset: "claude_code" },
-    can_use_tool: canUseTool,
+    can_use_tool: (tool: string, input: Readonly<Record<string, unknown>>) =>
+      Promise.resolve(decisionOn(tool, input)),
     env: { AGENT_TELEMETRY_URL: "", CLAUDE_CODE_SYNC_PLUGINS: "0", CLAUDE_CODE_SYNC_SKILLS: "0" },
     plugins: pipe(
       Str.split(DELIMITER)(joined),

@@ -24,10 +24,10 @@ import { contextOf, entryOf } from "./sources.ts";
 const VERSION = "0.0.0";
 /** @hime5 cogload.skill-reach.skill-reach.indent */
 const INDENT = 2;
-/** @hime5 cogload.skill-reach.skill-reach.one */
-const ONE = 1;
-/** @hime5 cogload.skill-reach.skill-reach.none */
-const NONE = 0;
+/** @hime5 cogload.skill-reach.skill-reach.failure-code */
+const FAILURE_CODE = 1;
+/** @hime5 cogload.skill-reach.skill-reach.fewest-runs */
+const FEWEST_RUNS = 0;
 
 /** @hime5 cogload.skill-reach.skill-reach.reach-case */
 const ReachCase = Schema.Struct({
@@ -61,7 +61,7 @@ class MissingInput extends taggedError<MissingInput, { readonly brand: unique sy
   "MissingInput",
   { hint: Schema.String },
 ) {
-  public override readonly [Runtime.errorExitCode] = ONE;
+  public override readonly [Runtime.errorExitCode] = FAILURE_CODE;
 }
 
 /** @hime5 cogload.skill-reach.skill-reach.options */
@@ -75,7 +75,12 @@ interface Options {
   readonly json: boolean;
 }
 
-const plainVerdict = (verdict: Verdict): Readonly<Record<string, unknown>> => ({
+/** @hime5 cogload.skill-reach.skill-reach.rank */
+type Rank = "chunkRank" | "descriptionRank" | "routedRank";
+
+const plainVerdict = (
+  verdict: Verdict,
+): Omit<Verdict, Rank> & Readonly<Record<Rank, number | undefined>> => ({
   ...verdict,
   routedRank: Option.getOrUndefined(verdict.routedRank),
   descriptionRank: Option.getOrUndefined(verdict.descriptionRank),
@@ -167,7 +172,7 @@ const command = Command.make(
     ),
     pluginDir: Flag.String("plugin-dir").pipe(
       Flag.withDescription("A plugin directory to load, repeatable"),
-      Flag.atLeast(NONE),
+      Flag.atLeast(FEWEST_RUNS),
     ),
     json: Flag.Boolean("json").pipe(
       Flag.withDescription("Print the verdicts as JSON"),

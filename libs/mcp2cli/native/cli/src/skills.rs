@@ -7,9 +7,9 @@ use percent_encoding::percent_decode_str;
 
 use crate::fail::Fail;
 use crate::io::{say, written};
-use crate::json::Text;
 use crate::listings::{not_offered, read_bytes};
-use crate::model::{GotSkill, Page, Skill, SkillFile};
+use crate::protocol::Text;
+use crate::protocol::{GotSkill, Page, Skill, SkillFile};
 use crate::refusal::Fields;
 use crate::session::Session;
 use crate::synced::Synced;

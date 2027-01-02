@@ -14,13 +14,12 @@ export const preToolStyle = defineHook({
   entry: import.meta.url,
   command: ["hooks/generated/pre-tool-style.js"],
   on: { PreToolUse: { matcher: OTHER_TOOLS } },
-  run: (input) =>
-    Effect.gen(function* entering() {
-      if (!isOther(input.tool_name)) {
-        return {};
-      }
-      return yield* enteredTool(input);
-    }),
+  run: Effect.fn(function* run(input) {
+    if (!isOther(input.tool_name)) {
+      return {};
+    }
+    return yield* enteredTool(input);
+  }),
 });
 
 if (import.meta.main) {

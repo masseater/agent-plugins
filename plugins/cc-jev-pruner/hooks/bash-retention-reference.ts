@@ -8,12 +8,27 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.zero */
-const ZERO = 0;
-/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.one */
-const ONE = 1;
-/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.two */
-const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.step */
+const STEP = 1;
+
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.smallest-count */
+const SMALLEST_COUNT = 1;
+
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-retention-reference.brackets-size */
+const BRACKETS_SIZE = 2;
 /** @hime5 cc-jev-pruner.hooks-bash-retention-reference.head-chars */
 const HEAD_CHARS = 512;
 /** @hime5 cc-jev-pruner.hooks-bash-retention-reference.max-heading-level */
@@ -63,14 +78,14 @@ const charAt = (text: string, at: number): string => text[at] ?? "";
 const runEnd = (text: string, from: number, keep: (ch: string) => boolean): number => {
   let at = from;
   while (at < text.length && keep(charAt(text, at))) {
-    at += ONE;
+    at += STEP;
   }
   return at;
 };
 
 const wordsOf = (text: string): readonly string[] =>
   pipe(
-    Str.replaceAll("\t", " ")(Str.slice(ZERO, HEAD_CHARS)(text)),
+    Str.replaceAll("\t", " ")(Str.slice(START_OFFSET, HEAD_CHARS)(text)),
     Str.split(" "),
     Arr.filter((word) => Str.isNonEmpty(word)),
   );
@@ -87,7 +102,7 @@ const isModuleChar = (ch: string): boolean => isIdentChar(ch) || ch === ".";
 const isKeyChar = (ch: string): boolean => isIdentChar(ch) || ch === "-";
 
 const isAll = (text: string, test: (ch: string) => boolean): boolean =>
-  runEnd(text, ZERO, test) === text.length;
+  runEnd(text, START_OFFSET, test) === text.length;
 
 const startsWithAny = (text: string, heads: readonly string[]): boolean =>
   pipe(
@@ -95,7 +110,7 @@ const startsWithAny = (text: string, heads: readonly string[]): boolean =>
     Arr.some((head) => Str.startsWith(head)(text)),
   );
 
-const startsIdent = (text: string): boolean => isIdentChar(charAt(text, ZERO));
+const startsIdent = (text: string): boolean => isIdentChar(charAt(text, START_OFFSET));
 
 const dropPrefix = (text: string, prefix: string): string => {
   if (Str.startsWith(prefix)(text)) {
@@ -132,10 +147,10 @@ const dropAny =
     );
 
 const isMarkdownHeading = (line: string): boolean => {
-  const hashes = runEnd(line, ZERO, (ch) => ch === "#");
+  const hashes = runEnd(line, START_OFFSET, (ch) => ch === "#");
   const rest = Str.slice(hashes)(line);
   return (
-    Num.between({ minimum: ONE, maximum: MAX_HEADING_LEVEL })(hashes) &&
+    Num.between({ minimum: SMALLEST_COUNT, maximum: MAX_HEADING_LEVEL })(hashes) &&
     Str.startsWith(" ")(rest) &&
     Str.isNonEmpty(Str.trim(rest))
   );
@@ -147,7 +162,7 @@ const isHelpHeading = (line: string): boolean => startsWithAny(line, HELP_HEADS)
 
 const isDocHeading = (line: string): boolean => {
   if (Str.startsWith("|")(line)) {
-    return DOC_HEADINGS.has(Str.trim(Str.slice(ONE)(line)));
+    return DOC_HEADINGS.has(Str.trim(Str.slice(PASSED_COUNT)(line)));
   }
   return DOC_HEADINGS.has(Str.trimEnd(line));
 };
@@ -161,9 +176,9 @@ const isDeclaration = (line: string): boolean =>
   );
 
 const isBound = (rest: string): boolean => {
-  const nameEnd = runEnd(rest, ZERO, isIdentChar);
+  const nameEnd = runEnd(rest, START_OFFSET, isIdentChar);
   const after = Str.trimStart(Str.slice(nameEnd)(rest));
-  return nameEnd > ZERO && (Str.startsWith("=")(after) || Str.startsWith(":")(after));
+  return nameEnd > EMPTY_SIZE && (Str.startsWith("=")(after) || Str.startsWith(":")(after));
 };
 
 const isBinding = (line: string): boolean =>
@@ -198,8 +213,8 @@ const isInclude = (line: string): boolean => {
 };
 
 const opensCall = (text: string): boolean => {
-  const nameEnd = runEnd(text, ZERO, isIdentChar);
-  return nameEnd > ZERO && Str.startsWith("(")(Str.trimStart(Str.slice(nameEnd)(text)));
+  const nameEnd = runEnd(text, START_OFFSET, isIdentChar);
+  return nameEnd > EMPTY_SIZE && Str.startsWith("(")(Str.trimStart(Str.slice(nameEnd)(text)));
 };
 
 const isCDeclaration = (line: string): boolean => {
@@ -214,12 +229,12 @@ const isCDeclaration = (line: string): boolean => {
     pipe(
       Arr.head(rest),
       Option.exists((word) => C_TYPES.has(word)),
-    ) && opensCall(pipe(Arr.drop(rest, ONE), Arr.join(" ")))
+    ) && opensCall(pipe(Arr.drop(rest, PASSED_COUNT), Arr.join(" ")))
   );
 };
 
 const isMnemonic = (word: string): boolean =>
-  isLetter(charAt(word, ZERO)) && isAll(Str.slice(ONE)(word), isModuleChar);
+  isLetter(charAt(word, START_OFFSET)) && isAll(Str.slice(PASSED_COUNT)(word), isModuleChar);
 
 const isByte = (word: string): boolean => word.length === BYTE_DIGITS && isAll(word, isHexDigit);
 
@@ -229,10 +244,10 @@ const hasMnemonic = (words: readonly string[]): boolean => {
     Arr.takeWhile((word) => isByte(word)),
   ).length;
   return pipe(
-    Arr.range(ZERO, bytes),
+    Arr.range(START_OFFSET, bytes),
     Arr.some(
       (skipped) =>
-        skipped + ONE < words.length &&
+        skipped + ADJACENT_OFFSET < words.length &&
         pipe(
           Arr.get(words, skipped),
           Option.exists((word) => isMnemonic(word)),
@@ -243,12 +258,12 @@ const hasMnemonic = (words: readonly string[]): boolean => {
 
 const isDisassembly = (line: string): boolean => {
   const address = dropPrefix(line, "0x");
-  const digitsEnd = runEnd(address, ZERO, isHexDigit);
+  const digitsEnd = runEnd(address, START_OFFSET, isHexDigit);
   const rest = Str.slice(digitsEnd)(address);
   if (digitsEnd < MIN_ADDRESS_DIGITS || !Str.startsWith(":")(rest)) {
     return false;
   }
-  const operands = Str.slice(ONE)(rest);
+  const operands = Str.slice(PASSED_COUNT)(rest);
   return Str.trimStart(operands).length < operands.length && hasMnemonic(wordsOf(operands));
 };
 
@@ -259,16 +274,16 @@ const isSymbolHeader = (line: string, digitsEnd: number): boolean => {
     return false;
   }
   const closed = Str.trimEnd(label);
-  const name = Str.slice(ONE, closed.length - TWO)(closed);
+  const name = Str.slice(PASSED_COUNT, closed.length - BRACKETS_SIZE)(closed);
   return Str.endsWith(">:")(closed) && Str.isNonEmpty(name) && !Str.includes(">")(name);
 };
 
 const isAddressLine = (line: string): boolean => {
   const address = dropPrefix(line, "0x");
-  if (!isHexDigit(charAt(address, MIN_ADDRESS_DIGITS - ONE))) {
+  if (!isHexDigit(charAt(address, MIN_ADDRESS_DIGITS - ADJACENT_OFFSET))) {
     return false;
   }
-  const digitsEnd = runEnd(address, ZERO, isHexDigit);
+  const digitsEnd = runEnd(address, START_OFFSET, isHexDigit);
   const after = charAt(address, digitsEnd);
   if (after === ":") {
     return isDisassembly(line);
@@ -280,27 +295,27 @@ const isFrontMatter = (line: string, next: string): boolean => {
   if (line !== "---" && line !== "---\r") {
     return false;
   }
-  const keyEnd = runEnd(next, ZERO, isKeyChar);
-  return keyEnd > ZERO && Str.startsWith(":")(Str.slice(keyEnd)(next));
+  const keyEnd = runEnd(next, START_OFFSET, isKeyChar);
+  return keyEnd > EMPTY_SIZE && Str.startsWith(":")(Str.slice(keyEnd)(next));
 };
 
 const isRuleLine = (text: string): boolean => {
-  const mark = charAt(text, ZERO);
+  const mark = charAt(text, START_OFFSET);
   if (mark !== "=" && mark !== "-") {
     return false;
   }
-  const ruleEnd = runEnd(text, ZERO, (ch) => ch === mark);
+  const ruleEnd = runEnd(text, START_OFFSET, (ch) => ch === mark);
   return ruleEnd >= MIN_RULE_LENGTH && Str.isEmpty(Str.trim(Str.slice(ruleEnd)(text)));
 };
 
 const isSetext = (line: string, next: string): boolean =>
-  isRuleLine(next) && Str.isNonEmpty(Str.trim(charAt(line, ZERO)));
+  isRuleLine(next) && Str.isNonEmpty(Str.trim(charAt(line, START_OFFSET)));
 
 /** @hime5 cc-jev-pruner.hooks-bash-retention-reference.keyword-heads */
 const KEYWORD_HEADS: ReadonlyMap<string, readonly string[]> = new Map(
   pipe(
     [EXPORT, ASYNC, ...DECLARATION_KEYWORDS, ...BINDING_KEYWORDS, ...IMPORT_HEADS, ...C_HEADS],
-    Arr.groupBy((keyword) => charAt(keyword, ZERO)),
+    Arr.groupBy((keyword) => charAt(keyword, START_OFFSET)),
     Rec.toEntries,
   ),
 );
@@ -311,9 +326,9 @@ const startsWithWord = (text: string, word: string): boolean =>
   Str.startsWith(word)(text) && !isIdentChar(charAt(text, word.length));
 
 const startsKeyword = (bare: string): boolean => {
-  const heads = KEYWORD_HEADS.get(charAt(bare, ZERO)) ?? NO_HEADS;
+  const heads = KEYWORD_HEADS.get(charAt(bare, START_OFFSET)) ?? NO_HEADS;
   return (
-    heads.length > ZERO &&
+    heads.length > EMPTY_SIZE &&
     pipe(
       heads,
       Arr.some((head) => startsWithWord(bare, head)),
@@ -322,7 +337,7 @@ const startsKeyword = (bare: string): boolean => {
 };
 
 const isFlushReference = (head: string): boolean => {
-  const initial = charAt(head, ZERO);
+  const initial = charAt(head, START_OFFSET);
   if (initial === "#") {
     return isMarkdownHeading(head);
   }
@@ -340,7 +355,7 @@ const isDocInitial = (initial: string): boolean =>
   initial === "|" || initial === "P" || initial === "R" || initial === "E";
 
 const isIndentedReference = (bare: string): boolean => {
-  const initial = charAt(bare, ZERO);
+  const initial = charAt(bare, START_OFFSET);
   return (
     isKeywordReference(bare) ||
     (isDocInitial(initial) && isDocHeading(bare)) ||
@@ -353,7 +368,7 @@ const headOf = (line: string): string => {
   if (line.length <= HEAD_CHARS) {
     return line;
   }
-  return Str.slice(ZERO, HEAD_CHARS)(line);
+  return Str.slice(START_OFFSET, HEAD_CHARS)(line);
 };
 
 const isReferenceLine = (line: string, next: string): boolean => {
@@ -369,8 +384,8 @@ const isReferenceLine = (line: string, next: string): boolean => {
 const isNotColon = (ch: string): boolean => ch !== ":";
 
 const closingColon = (line: string, colon: number): number => {
-  const digitsEnd = runEnd(line, colon + ONE, isDigit);
-  if (digitsEnd > colon + ONE && charAt(line, digitsEnd) === ":") {
+  const digitsEnd = runEnd(line, colon + ADJACENT_OFFSET, isDigit);
+  if (digitsEnd > colon + ADJACENT_OFFSET && charAt(line, digitsEnd) === ":") {
     return digitsEnd;
   }
   return colon;
@@ -378,35 +393,35 @@ const closingColon = (line: string, colon: number): number => {
 
 const locationEnd = (line: string): number => {
   if (!Str.includes(":")(line)) {
-    return ZERO;
+    return ABSENT_AMOUNT;
   }
-  let colon = runEnd(line, ZERO, isNotColon);
+  let colon = runEnd(line, START_OFFSET, isNotColon);
   while (colon < line.length) {
     const first = closingColon(line, colon);
     if (first > colon) {
-      return closingColon(line, first) + ONE;
+      return closingColon(line, first) + ADJACENT_OFFSET;
     }
-    colon = runEnd(line, colon + ONE, isNotColon);
+    colon = runEnd(line, colon + ADJACENT_OFFSET, isNotColon);
   }
-  return ZERO;
+  return ABSENT_AMOUNT;
 };
 
 const numberingEnd = (line: string): number => {
   if (!Str.includes("\t")(line)) {
-    return ZERO;
+    return ABSENT_AMOUNT;
   }
   const bare = Str.trimStart(line);
-  const digitsEnd = runEnd(bare, ZERO, isDigit);
+  const digitsEnd = runEnd(bare, START_OFFSET, isDigit);
   const tabAt = line.length - bare.length + digitsEnd;
-  if (digitsEnd > ZERO && charAt(line, tabAt) === "\t") {
-    return tabAt + ONE;
+  if (digitsEnd > EMPTY_SIZE && charAt(line, tabAt) === "\t") {
+    return tabAt + ADJACENT_OFFSET;
   }
-  return ZERO;
+  return ABSENT_AMOUNT;
 };
 
 const prefixEnd = (line: string): number => {
   const located = locationEnd(line);
-  if (located > ZERO) {
+  if (located > EMPTY_SIZE) {
     return located;
   }
   return numberingEnd(line);
@@ -414,7 +429,7 @@ const prefixEnd = (line: string): number => {
 
 const stripLinePrefix = (line: string): string => {
   const end = prefixEnd(line);
-  if (end === ZERO) {
+  if (end === EMPTY_SIZE) {
     return line;
   }
   return Str.trimStart(Str.slice(end)(line));
@@ -422,9 +437,9 @@ const stripLinePrefix = (line: string): string => {
 
 export const looksReference = (text: string): boolean => {
   const lines = Str.split("\n")(text);
-  let line = stripLinePrefix(lines[ZERO]);
-  for (let at = ZERO; at < lines.length; at += ONE) {
-    const next = stripLinePrefix(lines[at + ONE] ?? "");
+  let line = stripLinePrefix(lines[START_OFFSET]);
+  for (let at = START_OFFSET; at < lines.length; at += STEP) {
+    const next = stripLinePrefix(lines[at + ADJACENT_OFFSET] ?? "");
     if (isReferenceLine(line, next)) {
       return true;
     }

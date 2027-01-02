@@ -1,23 +1,20 @@
 import { findPackageJSON } from "node:module";
 
+import { PACKAGE_JSON_FILE, SCRIPT_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Effect, FileSystem, Option, Path, Record as Rec, pipe } from "effect";
 import { rolldown } from "rolldown";
 import type { OutputAsset, OutputChunk, PreRenderedChunk } from "rolldown";
 
 import { bundleErrorDetail } from "#/bundle-error.ts";
 
-import { entrySource } from "./vendor-imports.ts";
+import { entrySource } from "./entry-source.ts";
 import { vendoredName } from "./vendor-paths.ts";
 import { declarationFiles } from "./vendor-types.ts";
 
 /** @hime5 plugin-checks.mod-vendor-vendor-build.entry-prefix */
 const ENTRY_PREFIX = "\0mod-vendor:";
-/** @hime5 plugin-checks.mod-vendor-vendor-build.extension */
-const EXTENSION = ".js";
 /** @hime5 plugin-checks.mod-vendor-vendor-build.virtual-directory */
 const VIRTUAL_DIRECTORY = "_virtual";
-/** @hime5 plugin-checks.mod-vendor-vendor-build.package-file */
-const PACKAGE_FILE = "package.json";
 
 /**
  * @hime5 plugin-checks.mod-vendor-vendor-build.vendor-request
@@ -33,7 +30,7 @@ export interface VendorRequest {
 const packageDirectory = Effect.fn(function* packageDirectory(request: VendorRequest) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const base = path.join(request.from, PACKAGE_FILE);
+  const base = path.join(request.from, PACKAGE_JSON_FILE);
   const manifest = yield* Effect.try({
     try: () => Option.fromUndefinedOr(findPackageJSON(request.name, base)),
     catch: () => `${request.name} is not installed, so it cannot be bundled.`,
@@ -45,7 +42,8 @@ const packageDirectory = Effect.fn(function* packageDirectory(request: VendorReq
   return yield* fs.realPath(path.dirname(manifest)).pipe(Effect.mapError(({ message }) => message));
 });
 
-const fileNameOf = ({ name }: PreRenderedChunk): string => `${vendoredName(name)}${EXTENSION}`;
+const fileNameOf = ({ name }: PreRenderedChunk): string =>
+  `${vendoredName(name)}${SCRIPT_EXTENSION.js}`;
 
 const isChunk = (output: OutputAsset | OutputChunk): output is OutputChunk =>
   output.type === "chunk";

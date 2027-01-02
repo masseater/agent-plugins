@@ -1,15 +1,28 @@
 import { Array as Arr, Number as Num, Option, Order, Record as Rec, pipe } from "effect";
 
 import { choose, onlyIf } from "#hooks/index.ts";
-import type { Inventory } from "#jevgrep/inventory.ts";
-import { quote } from "#jevgrep/render.ts";
+
+import type { Inventory } from "./files/index.ts";
+import { quote } from "./render.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-render-inventory.kib */
 const KIB = 1024;
-/** @hime5 cc-jev-pruner.jevgrep-render-inventory.one */
-const ONE = 1;
-/** @hime5 cc-jev-pruner.jevgrep-render-inventory.none */
-const NONE = 0;
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.unit-amount */
+const UNIT_AMOUNT = 1;
+
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.step */
+const STEP = 1;
+
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.sole-count */
+const SOLE_COUNT = 1;
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.jevgrep-render-inventory.empty-size */
+const EMPTY_SIZE = 0;
 /** @hime5 cc-jev-pruner.jevgrep-render-inventory.max-directories */
 const MAX_DIRECTORIES = 20;
 /** @hime5 cc-jev-pruner.jevgrep-render-inventory.units */
@@ -20,19 +33,19 @@ const size = (bytes: number): string => {
     return `${String(bytes)} B`;
   }
   let value = bytes / KIB;
-  let unit = NONE;
-  while (unit < UNITS.length - ONE && Num.round(value, ONE) >= KIB) {
+  let unit = START_OFFSET;
+  while (unit < UNITS.length - FINAL_OFFSET && Num.round(value, UNIT_AMOUNT) >= KIB) {
     value /= KIB;
-    unit += ONE;
+    unit += STEP;
   }
   const name = Option.getOrElse(Arr.get(UNITS, unit), () => "GiB");
-  return `${value.toFixed(ONE)} ${name}`;
+  return `${value.toFixed(UNIT_AMOUNT)} ${name}`;
 };
 
 const count = (value: number): string => value.toLocaleString("en-US");
 
 const files = (value: number): string =>
-  `${count(value)} ${choose(value === ONE, "file", "files")}`;
+  `${count(value)} ${choose(value === SOLE_COUNT, "file", "files")}`;
 
 const byCount: Order.Order<readonly [string, number]> = Order.combineAll([
   Order.mapInput(Order.flip(Order.Number), ([, value]: readonly [string, number]) => value),
@@ -67,8 +80,8 @@ const directoryLines = (inventory: Inventory): readonly string[] => {
       ),
     ),
     ...onlyIf(
-      rest > NONE,
-      `- ${count(rest)} more ${choose(rest === ONE, "directory", "directories")}`,
+      rest > EMPTY_SIZE,
+      `- ${count(rest)} more ${choose(rest === SOLE_COUNT, "directory", "directories")}`,
     ),
   ];
 };

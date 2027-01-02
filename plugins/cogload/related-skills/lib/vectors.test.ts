@@ -3,8 +3,8 @@ import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, Layer, Option, pipe } from "effect";
 import { Digest } from "effect/crypto";
 
-import type { Skill } from "./catalog.ts";
-import { temporaryStore } from "./store.test-helper.ts";
+import type { Skill } from "./docs.ts";
+import { temporaryStore } from "./test/index.ts";
 import { keyed, missing, pickSemantic, readVectors, writeVectors } from "./vectors.ts";
 import type { Keyed, Vectors } from "./vectors.ts";
 
@@ -18,15 +18,15 @@ const skillNamed = (name: string, description: string = name): Skill => ({
   owner: Option.none(),
 });
 
-/** @hime5 cogload.related-skills.lib.vectors.test.one */
-const ONE = 1;
-/** @hime5 cogload.related-skills.lib.vectors.test.zero */
-const ZERO = 0;
+/** @hime5 cogload.related-skills.lib.vectors.test.on-axis */
+const ON_AXIS = 1;
+/** @hime5 cogload.related-skills.lib.vectors.test.off-axis */
+const OFF_AXIS = 0;
 /** @hime5 cogload.related-skills.lib.vectors.test.units */
 const UNITS: readonly (readonly number[])[] = [
-  [ONE, ZERO, ZERO],
-  [ZERO, ONE, ZERO],
-  [ZERO, ZERO, ONE],
+  [ON_AXIS, OFF_AXIS, OFF_AXIS],
+  [OFF_AXIS, ON_AXIS, OFF_AXIS],
+  [OFF_AXIS, OFF_AXIS, ON_AXIS],
 ];
 
 const unit = (index: number): readonly number[] =>
@@ -51,12 +51,12 @@ const keyOf = (one: Skill): Effect.Effect<Keyed<Skill>, never, Digest.Digest> =>
     Effect.map((all) => Option.getOrElse(Arr.head(all), () => ({ item: one, key: "" }))),
   );
 
-/** @hime5 cogload.related-skills.lib.vectors.test.first */
-const FIRST = 0;
-/** @hime5 cogload.related-skills.lib.vectors.test.second */
-const SECOND = 1;
-/** @hime5 cogload.related-skills.lib.vectors.test.third */
-const THIRD = 2;
+/** @hime5 cogload.related-skills.lib.vectors.test.x-axis */
+const X_AXIS = 0;
+/** @hime5 cogload.related-skills.lib.vectors.test.y-axis */
+const Y_AXIS = 1;
+/** @hime5 cogload.related-skills.lib.vectors.test.z-axis */
+const Z_AXIS = 2;
 /** @hime5 cogload.related-skills.lib.vectors.test.strong */
 const STRONG = 0.8;
 /** @hime5 cogload.related-skills.lib.vectors.test.faint */
@@ -93,7 +93,7 @@ layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("vectors", (test) => 
       const before = yield* readVectors();
       const db = yield* keyOf(skillNamed("db"));
       const github = yield* keyOf(skillNamed("github"));
-      yield* writeVectors(vectorsOf([[db, [PRECISE, ONE]]]));
+      yield* writeVectors(vectorsOf([[db, [PRECISE, ON_AXIS]]]));
       const read = yield* readVectors();
       const left = pipe(
         missing([db, github], read),
@@ -101,8 +101,8 @@ layer(Layer.mergeAll(nodeServices, Digest.layerWebCrypto))("vectors", (test) => 
       );
 
       expect([before.size, read.get(db.key), left]).toStrictEqual([
-        ZERO,
-        [ROUNDED, ONE],
+        OFF_AXIS,
+        [ROUNDED, ON_AXIS],
         ["github"],
       ]);
     }).pipe(Effect.provide([temporaryStore])),
@@ -117,9 +117,9 @@ layer(Digest.layerWebCrypto)("pickSemantic", (test) => {
       const music = yield* keyOf(skillNamed("music"));
       const skills = [db, github, music];
       const vectors = vectorsOf([
-        [db, unit(FIRST)],
-        [github, unit(SECOND)],
-        [music, unit(THIRD)],
+        [db, unit(X_AXIS)],
+        [github, unit(Y_AXIS)],
+        [music, unit(Z_AXIS)],
       ]);
       const close = pickSemantic(skills, vectors, { vector: CLOSE, skip: never });
       const blurred = pickSemantic(skills, vectors, { vector: BLURRED, skip: never });

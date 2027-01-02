@@ -1,20 +1,20 @@
-import { choose } from "./index.js";
 import type { Ask } from "./jev.js";
 import {
+  ONE_STEP,
   answersFor,
   chunkTextsOf,
   contains,
   lineAt,
   linesOf,
-  ONE,
   repeated,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import { choose } from "./request.js";
 import { Array as Arr, Effect, Record as Rec, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-progress-test-kit.lines */
 export const LINES = 1800;
-/** @hime5 cc-jev-pruner.hooks-progress-test-kit.last */
-export const LAST = 1799;
+/** @hime5 cc-jev-pruner.hooks-progress-test-kit.closing-line */
+export const CLOSING_LINE = 1799;
 /** @hime5 cc-jev-pruner.hooks-progress-test-kit.words */
 const WORDS = 5;
 /** @hime5 cc-jev-pruner.hooks-progress-test-kit.sure-keep */
@@ -34,7 +34,11 @@ export const progressWith = (replacements: ReadonlyMap<number, string>): readonl
       `progress: cache entry ${String(index)} already current; ${repeated("unchanged ", WORDS)}`,
   );
 
-export const around = (index: number): readonly number[] => [index - ONE, index, index + ONE];
+export const around = (index: number): readonly number[] => [
+  index - ONE_STEP,
+  index,
+  index + ONE_STEP,
+];
 
 export const allKept = (
   output: string,

@@ -7,7 +7,7 @@ import { expect, test } from "vite-plus/test";
 
 import { readNotice } from "#/notice/index.ts";
 
-import { SIGN_IN, WAKE, keys, plan } from "./fixture/index.ts";
+import { SIGN_IN, WAKE, keys, plan } from "./test/index.ts";
 
 /** @hime5 holon.deploy.served-test.forbidden */
 const FORBIDDEN = 403;
@@ -46,15 +46,14 @@ const deployed = Effect.gen(function* deploy() {
   return { url: new URL("/mcp", url), token, woken };
 });
 
-const agentOf = (url: URL, token: string): Effect.Effect<Client> =>
-  Effect.gen(function* connect() {
-    const client = new Client({ name: "test", version: "1.0.0" });
-    const transport = new StreamableHTTPClientTransport(url, {
-      requestInit: { headers: { "cf-access-jwt-assertion": token } },
-    });
-    yield* Effect.promise(() => client.connect(transport));
-    return client;
+const agentOf = Effect.fn(function* agentOf(url: URL, token: string): Effect.fn.Return<Client> {
+  const client = new Client({ name: "test", version: "1.0.0" });
+  const transport = new StreamableHTTPClientTransport(url, {
+    requestInit: { headers: { "cf-access-jwt-assertion": token } },
   });
+  yield* Effect.promise(() => client.connect(transport));
+  return client;
+});
 
 /** @hime5 holon.deploy.served-test.call */
 type Call = (

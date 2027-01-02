@@ -11,7 +11,7 @@ import {
   pipe,
 } from "effect";
 
-import { writeSite } from "./index.ts";
+import { writeSite } from "./write.ts";
 
 /** @hime5 agent-visualize.site.test.skill-tasks.services */
 const services = Layer.mergeAll(nodeFileSystem, nodePath);

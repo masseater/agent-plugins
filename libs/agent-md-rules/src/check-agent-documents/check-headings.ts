@@ -8,13 +8,13 @@ import {
 } from "@r_masseater/y8";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { Heading, RuleContext, Section } from "#/check-agent-documents/y8-types.ts";
 import { PREREQUISITES, isSkillUrl } from "#/skill/index.ts";
 
 import type { Finding } from "./finding.ts";
+import type { Heading, RuleContext, Section } from "./y8-types.ts";
 
-/** @hime5 agent-md-rules.check-headings.none */
-const NONE: readonly Finding[] = [];
+/** @hime5 agent-md-rules.check-headings.no-findings */
+const NO_FINDINGS: readonly Finding[] = [];
 
 /** @hime5 agent-md-rules.check-headings.title-level */
 const TITLE_LEVEL = 1;
@@ -52,7 +52,7 @@ const checkHeading = (heading: Heading): readonly Finding[] =>
         !isTitled(heading, section.title),
     ),
     Option.match({
-      onNone: () => NONE,
+      onNone: () => NO_FINDINGS,
       onSome: (section) => [
         {
           rule: "heading-form",
@@ -77,7 +77,7 @@ const checkPrerequisites = (context: RuleContext): readonly Finding[] =>
     Arr.findFirst((section) => isTitled(section.heading, PREREQUISITES)),
     Option.filter((section) => !listsSkill(section)),
     Option.match({
-      onNone: () => NONE,
+      onNone: () => NO_FINDINGS,
       onSome: ({ heading }) => [
         {
           rule: "empty-prerequisites",

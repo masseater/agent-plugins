@@ -23,34 +23,32 @@ type Commit = (note: CommitNote) => Effect.Effect<string, HostError, Host>;
 /** @hime5 artifact-host.artifact.commit-artifact.conflict-retries */
 const CONFLICT_RETRIES = 1;
 
-const savedCommit = (
+const savedCommit = Effect.fn(function* savedCommit(
   artifact: Artifact,
   { actorId, summary, hash }: Pick<ArtifactRevision, "actorId" | "hash" | "summary">,
-): Effect.Effect<Saved, never, Database | Host> =>
-  Effect.gen(function* saveCommit() {
-    const files = yield* filesAt({ artifactId: artifact.id, hash });
-    const paths = pipe(files, Arr.map(Struct.get("path")));
-    const entryPath = entryPathOf(paths);
-    const contentType = contentTypeOf(entryPath);
-    const revision = { kind: "git", hash, entryPath, contentType, summary, actorId } as const;
-    return yield* saveRevision(artifact, revision);
-  });
+): Effect.fn.Return<Saved, never, Database | Host> {
+  const files = yield* filesAt({ artifactId: artifact.id, hash });
+  const paths = pipe(files, Arr.map(Struct.get("path")));
+  const entryPath = entryPathOf(paths);
+  const contentType = contentTypeOf(entryPath);
+  const revision = { kind: "git", hash, entryPath, contentType, summary, actorId } as const;
+  return yield* saveRevision(artifact, revision);
+});
 
-export const publish = (
+export const publish = Effect.fn(function* publish(
   artifact: Artifact,
   { actorId, summary, ...subscription }: Author,
   commit: Commit,
-): Publishing<Saved> =>
-  Effect.gen(function* commitAndSave() {
-    const message = pipe(
-      Option.liftPredicate(summary, (text) => text !== ""),
-      Option.getOrElse(() => "Update"),
-    );
-    const note = { repository: artifact.id, author: actorId, message };
-    const hash = yield* commit(note).pipe(Effect.retry({ times: CONFLICT_RETRIES }));
-    yield* watch(artifact.id, subscription);
-    return yield* savedCommit(artifact, { actorId, summary, hash });
-  });
+) {
+  const message = pipe(
+    Option.liftPredicate(summary, (text) => text !== ""),
+    Option.getOrElse(() => "Update"),
+  );
+  const note = { repository: artifact.id, author: actorId, message };
+  const hash = yield* commit(note).pipe(Effect.retry({ times: CONFLICT_RETRIES }));
+  yield* watch(artifact.id, subscription);
+  return yield* savedCommit(artifact, { actorId, summary, hash });
+});
 
 export const authorOf = (
   { summary = "", ...input }: Subscription & Readonly<{ summary?: string }>,
@@ -68,19 +66,18 @@ const messageOf = (repository: string, hash: string): Effect.Effect<string, neve
     ),
   );
 
-export const recordPush = (
+export const recordPush = Effect.fn(function* recordPush(
   artifact: Artifact,
   actorId: string,
-): Effect.Effect<Option.Option<Saved>, never, Database | Host> =>
-  Effect.gen(function* record() {
-    const latest = yield* latestRevision(artifact);
-    const known = latest.pipe(Option.map(Struct.get("hash")));
-    const head = yield* mainHash(artifact.id);
-    const fresh = head.pipe(Option.filter((hash) => !Option.contains(known, hash)));
-    if (Option.isNone(fresh)) {
-      return Option.none();
-    }
-    const hash = fresh.value;
-    const summary = yield* messageOf(artifact.id, hash);
-    return yield* savedCommit(artifact, { actorId, summary, hash }).pipe(Effect.asSome);
-  });
+): Effect.fn.Return<Option.Option<Saved>, never, Database | Host> {
+  const latest = yield* latestRevision(artifact);
+  const known = latest.pipe(Option.map(Struct.get("hash")));
+  const head = yield* mainHash(artifact.id);
+  const fresh = head.pipe(Option.filter((hash) => !Option.contains(known, hash)));
+  if (Option.isNone(fresh)) {
+    return Option.none();
+  }
+  const hash = fresh.value;
+  const summary = yield* messageOf(artifact.id, hash);
+  return yield* savedCommit(artifact, { actorId, summary, hash }).pipe(Effect.asSome);
+});

@@ -38,7 +38,7 @@ export const recordOf = (result: unknown): Option.Option<BashRecord> =>
 export const publishedRecord = (
   record: BashRecord,
   stdout: string,
-): Readonly<Record<string, unknown>> => {
+): Pick<BashRecord, "stdout"> & Partial<Pick<BashRecord, "stderr">> => {
   const kept = pipe(
     record.raw,
     Rec.filter((_value, key) => !PERSISTED_KEYS.has(key)),

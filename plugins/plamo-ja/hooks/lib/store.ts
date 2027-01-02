@@ -8,10 +8,10 @@ import type { SqlError } from "effect/sql";
 import { TranslationPairSchema } from "./schema.ts";
 import type { TranslationPair } from "./schema.ts";
 
-/** @hime5 plamo-ja.hooks.lib.store.half */
-const HALF = 2;
-/** @hime5 plamo-ja.hooks.lib.store.none */
-const NONE = 0;
+/** @hime5 plamo-ja.hooks.lib.store.halving */
+const HALVING = 2;
+/** @hime5 plamo-ja.hooks.lib.store.absent-amount */
+const ABSENT_AMOUNT = 0;
 
 /** @hime5 plamo-ja.hooks.lib.store.rewrite */
 export const Rewrite = Schema.Enum({ unknown: "unknown", ok: "ok", refused: "refused" } as const);
@@ -46,8 +46,8 @@ const keptFrom = (pairs: readonly TranslationPair[], budget: number): number => 
     left,
   ]);
   return pipe(
-    Arr.append(remaining, NONE),
-    Arr.findFirstIndex((left) => left <= budget / HALF),
+    Arr.append(remaining, ABSENT_AMOUNT),
+    Arr.findFirstIndex((left) => left <= budget / HALVING),
     Option.getOrElse(() => pairs.length),
   );
 };
@@ -70,13 +70,12 @@ const digestOf = Effect.fn(function* digestOf(texts: readonly string[]) {
 
 const keyOf = (kind: string, sessionId: string): string => `${kind}\u0000${sessionId}`;
 
-const storeOf = <Codec extends Schema.Constraint>(
+const storeOf = Effect.fn(function* storeOf<Codec extends Schema.Constraint>(
   schema: Codec,
-): Effect.Effect<KeyValueStore.SchemaStore<Codec>, never, KeyValueStore.KeyValueStore> =>
-  Effect.gen(function* schemaStore() {
-    const kvs = yield* KeyValueStore.KeyValueStore;
-    return KeyValueStore.toSchemaStore(kvs, schema);
-  });
+): Effect.fn.Return<KeyValueStore.SchemaStore<Codec>, never, KeyValueStore.KeyValueStore> {
+  const kvs = yield* KeyValueStore.KeyValueStore;
+  return KeyValueStore.toSchemaStore(kvs, schema);
+});
 
 /** @internal */
 export const isOn = Effect.fn(function* isOn(sessionId: string, defaultOn: boolean) {

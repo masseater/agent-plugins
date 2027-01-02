@@ -1,24 +1,24 @@
 import { expect, test } from "claude-code/testing";
 
 import type { Engine } from "./engine.js";
-import { choose } from "./index.js";
 import type { Ask } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
   BARELY,
+  KEEP,
+  NOTHING,
+  ONE_STEP,
   contains,
   counted,
   failingWith,
   joined,
-  KEEP,
   linesOf,
-  NONE,
-  ONE,
   runTest,
   scoring,
   scoringAll,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import { trim } from "./output.test.kit.js";
+import { choose } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "./vendor/effect.js";
 
@@ -113,7 +113,7 @@ test("an oversized chunk shrinks instead of being dropped and says how many line
         contains(result.output, "ORD-77341"),
         /trimmed \d+ more lines from this section/u.test(result.output),
         result.charsAfter <= LARGE_BUDGET,
-        calls > ONE,
+        calls > ONE_STEP,
       ]).toEqual([true, true, true, true]);
     }),
   ));
@@ -130,7 +130,9 @@ test("output is left alone when no budget is set", () =>
 test("an error line stays even when Jev drops its group", () =>
   runTest(
     Effect.gen(function* groupDropped() {
-      const result = yield* trim({ ...TAIL, output: LONG }, scoringAll(NONE), { maxChars: BUDGET });
+      const result = yield* trim({ ...TAIL, output: LONG }, scoringAll(NOTHING), {
+        maxChars: BUDGET,
+      });
 
       expect(contains(result.output, "ORD-77341")).toBe(true);
     }),
@@ -153,7 +155,7 @@ test("output stays whole when failed refinement prevents a safe fit", () =>
       const result = yield* trim({ ...TAIL, output: LONG }, ask, { maxChars: LARGE_BUDGET });
       const calls = yield* refinements.calls;
 
-      expect([calls > NONE, result.output === LONG, result.trimmed, result.decision]).toEqual([
+      expect([calls > NOTHING, result.output === LONG, result.trimmed, result.decision]).toEqual([
         true,
         true,
         false,

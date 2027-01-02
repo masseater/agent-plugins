@@ -33,13 +33,16 @@ const inspectOrFetch = Effect.fn(function* inspectOrFetch(
   apiKey: Option.Option<string>,
   text: string,
 ) {
-  yield* pruneGuardCache().pipe(Effect.ignore);
-  const cached = yield* readGuardCache(text).pipe(Effect.orElseSucceed(() => Option.none()));
+  yield* pruneGuardCache().pipe(Effect.ignore({ log: "Debug" }));
+  const cached = yield* readGuardCache(text).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => Option.none()),
+  );
   if (Option.isSome(cached)) {
     return cached.value;
   }
   const result = yield* guardText({ apiKey, timeout: Duration.seconds(TIMEOUT_SECONDS) }, text);
-  yield* writeGuardCache(text, result).pipe(Effect.ignore);
+  yield* writeGuardCache(text, result).pipe(Effect.ignore({ log: "Debug" }));
   return result;
 });
 

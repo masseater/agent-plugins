@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
 
-import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
+import { NODE_MODULES_DIRECTORY, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Effect, FileSystem, Option, Path, Schema, pipe } from "effect";
 
 import { moduleFiles, orphanedFiles, pluginNameOf, staleFiles } from "#/define-plugin/index.ts";
@@ -10,7 +10,7 @@ import type { PluginFile } from "#/define-plugin/index.ts";
 const DEFINITION = "plugin.ts";
 
 /** @hime5 agent-effect-plugins.sync.skipped-directories */
-const SKIPPED = new Set(["node_modules", ".git"]);
+const SKIPPED = new Set([NODE_MODULES_DIRECTORY, ".git"]);
 
 /** @hime5 agent-effect-plugins.sync.package-fields-schema */
 const PackageFieldsSchema = Schema.Struct({
@@ -57,6 +57,7 @@ const childDirectories = Effect.fn(function* childDirectories(directory: string)
       const child = path.join(directory, name);
       return fs.stat(child).pipe(
         Effect.map((info) => Option.liftPredicate(child, () => info.type === "Directory")),
+        Effect.tapError(Effect.logDebug),
         Effect.orElseSucceed(() => Option.none<string>()),
       );
     },
@@ -66,17 +67,20 @@ const childDirectories = Effect.fn(function* childDirectories(directory: string)
 });
 
 /** @internal */
-export const findPlugins = (
+export const findPlugins = Effect.fn(function* findIn(
   directory: string,
-): Effect.Effect<readonly string[], never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* findIn() {
-    const here = yield* isDefinitionDirectory(directory).pipe(Effect.orElseSucceed(() => false));
-    const children = yield* childDirectories(directory).pipe(
-      Effect.orElseSucceed((): readonly string[] => []),
-    );
-    const below = yield* Effect.forEach(children, findPlugins, { concurrency: 4 });
-    return [...Option.toArray(Option.liftPredicate(directory, () => here)), ...Arr.flatten(below)];
-  });
+): Effect.fn.Return<readonly string[], never, FileSystem.FileSystem | Path.Path> {
+  const here = yield* isDefinitionDirectory(directory).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => false),
+  );
+  const children = yield* childDirectories(directory).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
+  const below = yield* Effect.forEach(children, findPlugins, { concurrency: 4 });
+  return [...Option.toArray(Option.liftPredicate(directory, () => here)), ...Arr.flatten(below)];
+});
 
 const unloadable =
   (directory: string) =>
@@ -106,7 +110,9 @@ export const planPlugin = Effect.fn(function* planPlugin(directory: string) {
   const path = yield* Path.Path;
   const files = yield* generated(directory).pipe(Effect.mapError(unloadable(directory)));
   const read = (file: string): Effect.Effect<Option.Option<string>> =>
-    fs.readFileString(path.join(directory, file)).pipe(Effect.option);
+    fs
+      .readFileString(path.join(directory, file))
+      .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   const current = yield* Effect.forEach(
     files,
     ({ path: file }) => read(file).pipe(Effect.map((text) => [file, text] as const)),

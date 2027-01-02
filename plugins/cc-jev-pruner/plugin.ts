@@ -1,6 +1,8 @@
 import { definePlugin } from "@r_masseater/agent-effect-plugins";
 import { dependencyInstall } from "@r_masseater/agent-effect-plugins-kit/dependency-install";
 
+import { DEFAULT_GATEWAY } from "./hooks/index.ts";
+
 /** @hime5 cc-jev-pruner.plugin.install */
 const install = await dependencyInstall(import.meta.url);
 
@@ -36,7 +38,7 @@ export const plugin = definePlugin({
         type: "string",
         title: "AI Gateway ID",
         description: "使う AI Gateway の名前",
-        default: "default",
+        default: DEFAULT_GATEWAY,
         required: false,
       },
     },

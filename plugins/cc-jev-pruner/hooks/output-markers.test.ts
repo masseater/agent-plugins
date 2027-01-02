@@ -1,21 +1,21 @@
 import { expect, test } from "claude-code/testing";
 
 import { classifyInformation, isProtectedLine } from "./bash-retention.js";
-import { choose } from "./index.js";
 import type { Ask } from "./jev.js";
 import {
+  KEEP,
+  NOTHING,
+  ONE_STEP,
   answersFor,
   contains,
-  KEEP,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import { trim } from "./output.test.kit.js";
+import { choose } from "./request.js";
 import {
   Array as Arr,
   Effect,
@@ -28,8 +28,8 @@ import {
 
 /** @hime5 cc-jev-pruner.hooks-output-markers-test.lines */
 const LINES = 1800;
-/** @hime5 cc-jev-pruner.hooks-output-markers-test.last */
-const LAST = 1799;
+/** @hime5 cc-jev-pruner.hooks-output-markers-test.closing-line */
+const CLOSING_LINE = 1799;
 /** @hime5 cc-jev-pruner.hooks-output-markers-test.uncertain-at */
 const UNCERTAIN_AT = 400;
 /** @hime5 cc-jev-pruner.hooks-output-markers-test.first-failure */
@@ -62,7 +62,7 @@ const runnerLine = (index: number): string => {
   if (index === UNCERTAIN_AT) {
     return "item 400: uncertain detail that must remain available";
   }
-  if (index === LAST) {
+  if (index === CLOSING_LINE) {
     return "Tests: 1795 passed, 5 failed";
   }
   return `progress: item ${String(index)} completed; ${repeated("cached ", CACHED_WORDS)}`;
@@ -132,12 +132,12 @@ test("real runner output is classified", () => {
 
 /** @hime5 cc-jev-pruner.hooks-output-markers-test.kept-indexes */
 const keptIndexes = [
-  NONE,
+  NOTHING,
   UNCERTAIN_AT,
-  LAST,
+  CLOSING_LINE,
   ...pipe(
     FAILURE_LINES,
-    Arr.flatMap((at) => [at - ONE, at, at + ONE]),
+    Arr.flatMap((at) => [at - ONE_STEP, at, at + ONE_STEP]),
   ),
 ];
 

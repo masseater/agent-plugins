@@ -2,8 +2,8 @@ import type { On } from "claude-code";
 import { expect, test } from "claude-code/testing";
 import type { Engine as TestEngine } from "claude-code/testing";
 
-import { REVIEW_SKILL } from "./artifact-review.js";
-import { awaited, commandOf, runTest } from "./hooks.test.kit.js";
+import { REVIEW_SKILL } from "./artifact-review.ts";
+import { awaited, commandOf, runTest } from "./hooks.test.kit.ts";
 import { Array as Arr, Effect, pipe } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.artifact-review.test.stop */

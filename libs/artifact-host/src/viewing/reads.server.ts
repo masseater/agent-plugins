@@ -37,13 +37,14 @@ const shelfItemOf =
     ),
   });
 
-const shelf = (text: string): Effect.Effect<readonly (typeof ShelfItem.Type)[], never, Database> =>
-  Effect.gen(function* readShelf() {
-    const found = yield* searchArtifacts({ text });
-    const ids = pipe(found, Arr.map(Struct.get("id")));
-    const standing = yield* readShelfStanding(ids);
-    return pipe(found, Arr.map(shelfItemOf(standing)));
-  });
+const shelf = Effect.fn(function* shelf(
+  text: string,
+): Effect.fn.Return<readonly (typeof ShelfItem.Type)[], never, Database> {
+  const found = yield* searchArtifacts({ text });
+  const ids = pipe(found, Arr.map(Struct.get("id")));
+  const standing = yield* readShelfStanding(ids);
+  return pipe(found, Arr.map(shelfItemOf(standing)));
+});
 
 /**
  * @hime5 artifact-host.viewing.reads.view-artifact-live

@@ -12,8 +12,8 @@ import { writtenBy } from "./written.ts";
 const MAX_NESTING = 4;
 /** @hime5 agent-effect-plugins-kit.shell.most-repeats */
 const MOST_REPEATS = 256;
-/** @hime5 agent-effect-plugins-kit.shell.next */
-const NEXT = 1;
+/** @hime5 agent-effect-plugins-kit.shell.step */
+const STEP = 1;
 /** @hime5 agent-effect-plugins-kit.shell.top-level */
 const TOP_LEVEL = 0;
 
@@ -36,7 +36,7 @@ const commandsAt = (command: string, depth: number, context: Context): readonly 
       pipe(
         nestedScripts(simple),
         Arr.flatMap(({ text, variables }) =>
-          commandsAt(text, depth + NEXT, {
+          commandsAt(text, depth + STEP, {
             variables,
             repeats: simple.repeats,
             stdin: Option.none(),

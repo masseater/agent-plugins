@@ -1,23 +1,22 @@
 import { expect, test } from "claude-code/testing";
 
-import type { ConversationMessage } from "./bash-history.js";
 import type { Engine } from "./engine.js";
-import { choose, jsonText } from "./index.js";
+import type { ConversationMessage } from "./history.js";
 import type { Ask } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
+  NOTHING,
+  ONE_STEP,
   answersFor,
   contains,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
-  stateTokensOf,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import { stateTokensOf, trim } from "./output.test.kit.js";
+import { choose, jsonText } from "./request.js";
 import { Array as Arr, Effect, Option, Record as Rec, Ref, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-ordering-test.lines */
@@ -41,7 +40,7 @@ const CHUNKS = 30;
 /** @hime5 cc-jev-pruner.hooks-output-ordering-test.padding */
 const PADDING = 200;
 /** @hime5 cc-jev-pruner.hooks-output-ordering-test.paddings */
-const PADDINGS = [NONE, PADDING] as const;
+const PADDINGS = [NOTHING, PADDING] as const;
 /** @hime5 cc-jev-pruner.hooks-output-ordering-test.keep */
 const KEEP = 1;
 
@@ -87,10 +86,10 @@ const watching =
   (state, questions) => {
     const history = historyOf(state);
     const score = (id: string): number =>
-      choose(id === "c3" && contains(history, "KEEP_COBALT"), KEEP, NONE);
+      choose(id === "c3" && contains(history, "KEEP_COBALT"), KEEP, NOTHING);
     return seen.pipe(
       Ref.update((before) => ({
-        calls: before.calls + ONE,
+        calls: before.calls + ONE_STEP,
         histories: new Set([...before.histories, history]),
         scored: new Set([...before.scored, ...Rec.keys(questions)]),
         largest: Math.max(before.largest, stateTokensOf(state)),
@@ -99,34 +98,35 @@ const watching =
     );
   };
 
-const ordered = (padding: number): Effect.Effect<readonly unknown[], TrimFailure, Engine> =>
-  Effect.gen(function* allowance() {
-    const seen = yield* Ref.make<Seen>({
-      calls: NONE,
-      histories: new Set(),
-      scored: new Set(),
-      largest: NONE,
-    });
-    const result = yield* trim(
-      { command: "build", goal: "", output: joined(LOG), messages: messagesWith(padding) },
-      watching(seen),
-      { maxStateTokens: STATE_TOKENS, maxScoringRequests: REQUESTS },
-    );
-    const found = yield* Ref.get(seen);
-    const histories = Arr.fromIterable(found.histories);
-    return [
-      found.calls < MOST_CALLS,
-      found.largest <= STATE_TOKENS,
-      histories.length,
-      contains(
-        Option.getOrElse(Arr.head(histories), () => ""),
-        "KEEP_COBALT",
-      ),
-      found.scored.size,
-      result.trimmed,
-      contains(result.output, lineAt(LOG, RELEASE_AT)),
-    ];
+const ordered = Effect.fn(function* ordered(
+  padding: number,
+): Effect.fn.Return<readonly unknown[], TrimFailure, Engine> {
+  const seen = yield* Ref.make<Seen>({
+    calls: NOTHING,
+    histories: new Set(),
+    scored: new Set(),
+    largest: NOTHING,
   });
+  const result = yield* trim(
+    { command: "build", goal: "", output: joined(LOG), messages: messagesWith(padding) },
+    watching(seen),
+    { maxStateTokens: STATE_TOKENS, maxScoringRequests: REQUESTS },
+  );
+  const found = yield* Ref.get(seen);
+  const histories = Arr.fromIterable(found.histories);
+  return [
+    found.calls < MOST_CALLS,
+    found.largest <= STATE_TOKENS,
+    histories.length,
+    contains(
+      Option.getOrElse(Arr.head(histories), () => ""),
+      "KEEP_COBALT",
+    ),
+    found.scored.size,
+    result.trimmed,
+    contains(result.output, lineAt(LOG, RELEASE_AT)),
+  ];
+});
 
 test("the request allowance is spent on output whatever the final message length", () =>
   runTest(
@@ -138,7 +138,7 @@ test("the request allowance is spent on output whatever the final message length
         ),
         { concurrency: 1 },
       );
-      const expected = [true, true, ONE, true, CHUNKS, true, true];
+      const expected = [true, true, ONE_STEP, true, CHUNKS, true, true];
 
       expect(results).toEqual([expected, expected]);
     }),

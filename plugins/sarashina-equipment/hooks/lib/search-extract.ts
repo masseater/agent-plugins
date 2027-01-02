@@ -23,10 +23,10 @@ export const MAX_RERANK_CANDIDATES = 20;
 const MAX_SNIPPET_CHARS = 400;
 /** @hime5 sarashina-equipment.hooks.lib.search-extract.top-results */
 export const TOP_RERANK_RESULTS = 8;
-/** @hime5 sarashina-equipment.hooks.lib.search-extract.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.search-extract.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.hooks.lib.search-extract.start-offset */
+const START_OFFSET = 0;
+/** @hime5 sarashina-equipment.hooks.lib.search-extract.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 
 /** @hime5 sarashina-equipment.hooks.lib.search-extract.code-instruction */
 export const CODE_RERANK_INSTRUCTION =
@@ -68,14 +68,14 @@ const parseNonEmptyGrepLine = (
   trimmed: string,
 ): Option.Option<{ readonly file: string; readonly rest: string }> => {
   const colonOpt = Str.indexOf(":")(trimmed);
-  if (Option.isNone(colonOpt) || colonOpt.value <= ZERO) {
+  if (Option.isNone(colonOpt) || colonOpt.value <= START_OFFSET) {
     return Option.some({ file: trimmed, rest: "" });
   }
-  const prefix = pipe(trimmed, Str.slice(ZERO, colonOpt.value));
+  const prefix = pipe(trimmed, Str.slice(START_OFFSET, colonOpt.value));
   if (prefix === "http" || prefix === "https") {
     return Option.none();
   }
-  const rest = pipe(trimmed, Str.slice(colonOpt.value + ONE));
+  const rest = pipe(trimmed, Str.slice(colonOpt.value + ADJACENT_OFFSET));
   return Option.some({
     file: prefix,
     rest: Str.trim(rest),
@@ -391,7 +391,9 @@ export const readLatestUserPrompt = Effect.fn(function* readLatestUserPrompt(
   transcriptPath: string,
 ) {
   const fs = yield* FileSystem.FileSystem;
-  const content = yield* Effect.option(fs.readFileString(transcriptPath));
+  const content = yield* fs
+    .readFileString(transcriptPath)
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   if (Option.isNone(content)) {
     return "";
   }

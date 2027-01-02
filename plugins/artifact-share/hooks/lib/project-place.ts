@@ -2,22 +2,24 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 import { parseFragment } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
-/** @hime5 agent-plugins.plugins.artifact-share.hooks.lib.project-place.element */
-type Element = DefaultTreeAdapterTypes.Element;
-
-const isElement = (node: DefaultTreeAdapterTypes.ChildNode): node is Element => "attrs" in node;
+const isElement = (
+  node: DefaultTreeAdapterTypes.ChildNode,
+): node is DefaultTreeAdapterTypes.Element => "attrs" in node;
 
 const childNamed = (
   parent: DefaultTreeAdapterTypes.ParentNode,
   name: string,
-): Option.Option<Element> =>
+): Option.Option<DefaultTreeAdapterTypes.Element> =>
   pipe(
     parent.childNodes,
     Arr.filter(isElement),
     Arr.findFirst(({ tagName }) => tagName === name),
   );
 
-const attributeOf = (element: Option.Option<Element>, name: string): Option.Option<string> =>
+const attributeOf = (
+  element: Option.Option<DefaultTreeAdapterTypes.Element>,
+  name: string,
+): Option.Option<string> =>
   element.pipe(
     Option.flatMap(({ attrs }) =>
       pipe(
@@ -32,7 +34,7 @@ const attributeOf = (element: Option.Option<Element>, name: string): Option.Opti
 /** @hime5 artifact-share.hooks.lib.project-place.wake */
 const WAKE = "<wake ";
 
-const wakeIn = (prompt: string): Option.Option<Element> =>
+const wakeIn = (prompt: string): Option.Option<DefaultTreeAdapterTypes.Element> =>
   pipe(
     prompt,
     Str.lastIndexOf(WAKE),

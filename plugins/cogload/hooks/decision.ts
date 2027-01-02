@@ -1,7 +1,7 @@
 import type { HttpInit } from "claude-code";
 
-import { Engine, now } from "./engine.js";
-import type { EnvName } from "./engine.js";
+import { Engine, now } from "./engine.ts";
+import type { EnvName } from "./engine.ts";
 import {
   Array as Arr,
   Effect,
@@ -195,7 +195,7 @@ export type Options = Readonly<Record<string, unknown>>;
 
 const fromEnv = Effect.fn(function* fromEnv(names: readonly EnvName[]) {
   const engine = yield* Engine;
-  const values = yield* Effect.promise(() => engine.env());
+  const values = yield* engine.env;
   return Option.firstSomeOf(
     pipe(
       names,

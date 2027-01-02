@@ -68,18 +68,17 @@ export const toolFields = (input: ToolUse): Fields =>
 
 export const toolField = (input: ToolUse, key: string): string => stringOf(toolFields(input), key);
 
-const taught = <Input extends Readonly<{ session_id: string }>, Failure>(
+const taught = Effect.fn(function* taught<Input extends Readonly<{ session_id: string }>, Failure>(
   hook: string,
   input: Input,
   run: Teach<Input, Failure>,
-): Effect.Effect<Option.Option<string>, Failure | Config.ConfigError, Services> =>
-  Effect.gen(function* teacher() {
-    const jev = yield* jevOf(hook, input.session_id);
-    if (Option.isNone(jev)) {
-      return Option.none();
-    }
-    return yield* run({ input, jev: jev.value });
-  });
+): Effect.fn.Return<Option.Option<string>, Failure | Config.ConfigError, Services> {
+  const jev = yield* jevOf(hook, input.session_id);
+  if (Option.isNone(jev)) {
+    return Option.none();
+  }
+  return yield* run({ input, jev: jev.value });
+});
 
 /** @hime5 cc-jev-teacher.hooks-lib-hook.answer */
 type Answer = Effect.Success<

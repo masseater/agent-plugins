@@ -6,12 +6,6 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 import { scriptRequests } from "./script-requests.ts";
 import type { ScriptGoal } from "./script-requests.ts";
 
-/** @hime5 artifact-host.lint.self-contained.element */
-type Element = DefaultTreeAdapterTypes.Element;
-
-/** @hime5 artifact-host.lint.self-contained.child-node */
-type ChildNode = DefaultTreeAdapterTypes.ChildNode;
-
 /** @hime5 artifact-host.lint.self-contained.violation */
 export type Violation = Readonly<{ line: number; found: string }>;
 
@@ -60,13 +54,13 @@ const candidatesOf = (attribute: string, value: string): readonly string[] => {
   return pipe(value, Str.split(","), Arr.map(Str.trim));
 };
 
-const lineOf = (element: Element): number =>
+const lineOf = (element: DefaultTreeAdapterTypes.Element): number =>
   pipe(
     Option.fromNullishOr(element.sourceCodeLocation),
     Option.match({ onNone: () => UNKNOWN_LINE, onSome: ({ startLine }) => startLine }),
   );
 
-const remoteAttributes = (element: Element): readonly Violation[] =>
+const remoteAttributes = (element: DefaultTreeAdapterTypes.Element): readonly Violation[] =>
   pipe(
     LOADING_ATTRIBUTES.get(element.tagName) ?? [],
     Arr.flatMap((attribute) =>
@@ -90,7 +84,7 @@ const goalOf = (type: string): ScriptGoal => {
   return "script";
 };
 
-const requestsOf = (element: Element): readonly Violation[] => {
+const requestsOf = (element: DefaultTreeAdapterTypes.Element): readonly Violation[] => {
   const type = pipe(
     element,
     attributeOf("type"),
@@ -108,19 +102,24 @@ const requestsOf = (element: Element): readonly Violation[] => {
   );
 };
 
-const isTemplate = (element: Element): element is DefaultTreeAdapterTypes.Template =>
-  element.tagName === "template";
+const isTemplate = (
+  element: DefaultTreeAdapterTypes.Element,
+): element is DefaultTreeAdapterTypes.Template => element.tagName === "template";
 
-const childrenOf = (element: Element): readonly ChildNode[] => {
+const childrenOf = (
+  element: DefaultTreeAdapterTypes.Element,
+): readonly DefaultTreeAdapterTypes.ChildNode[] => {
   if (isTemplate(element)) {
     return defaultTreeAdapter.getTemplateContent(element).childNodes;
   }
   return element.childNodes;
 };
 
-const isElementNode = (node: ChildNode): node is Element => defaultTreeAdapter.isElementNode(node);
+const isElementNode = (
+  node: DefaultTreeAdapterTypes.ChildNode,
+): node is DefaultTreeAdapterTypes.Element => defaultTreeAdapter.isElementNode(node);
 
-const violationsIn = (nodes: readonly ChildNode[]): readonly Violation[] =>
+const violationsIn = (nodes: readonly DefaultTreeAdapterTypes.ChildNode[]): readonly Violation[] =>
   pipe(
     nodes,
     Arr.filter(isElementNode),

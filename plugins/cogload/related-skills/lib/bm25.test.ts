@@ -3,8 +3,8 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { rank } from "./bm25.ts";
 
-/** @hime5 cogload.related-skills.lib.bm25.test.items */
-const items = [
+/** @hime5 cogload.related-skills.lib.bm25.test.skills */
+const skills = [
   {
     name: "db",
     description: "データベースのマイグレーション",
@@ -23,7 +23,7 @@ const items = [
 describe("rank", () => {
   it("ranks a description match above a body-only match", () => {
     const names = pipe(
-      rank(items, "マイグレーションを書いて"),
+      rank(skills, "マイグレーションを書いて"),
       Arr.map((hit) => hit.item.name),
     );
 
@@ -32,7 +32,7 @@ describe("rank", () => {
 
   it("matches the trigger keywords as strongly as the description", () => {
     const names = pipe(
-      rank(items, "squash"),
+      rank(skills, "squash"),
       Arr.map((hit) => hit.item.name),
     );
 
@@ -40,6 +40,6 @@ describe("rank", () => {
   });
 
   it("returns nothing for a query without tokens", () => {
-    expect(rank(items, "を に")).toStrictEqual([]);
+    expect(rank(skills, "を に")).toStrictEqual([]);
   });
 });

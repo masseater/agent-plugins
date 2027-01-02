@@ -11,6 +11,7 @@ export const activeDisplayConfig = Effect.fn(function* activeDisplayConfig(sessi
     return Option.none<EquipmentConfig>();
   }
   const active = yield* isDisplayOn(sessionId, config.enableDisplayTranslate).pipe(
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed(() => false),
   );
   if (!active) {

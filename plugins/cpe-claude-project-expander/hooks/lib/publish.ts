@@ -1,15 +1,14 @@
 import { Array as Arr, Effect, pipe } from "effect";
 
-import { openBranch, saveBranch } from "./branch.ts";
-import type { BranchChange } from "./branch.ts";
 import { leftOut, updateCatalog } from "./catalog.ts";
 import { fill } from "./fill.ts";
 import { pullFiles, settleFiles } from "./folder.ts";
-import { openRepository, retryRejected } from "./git.ts";
 import { layOut } from "./incoming.ts";
-import type { Job } from "./job.ts";
-import { discard } from "./outbox.ts";
 import { WAITING_FILE, inHome, nowIso, pretty, writeText } from "./place.ts";
+import { discard } from "./recording/index.ts";
+import type { Job } from "./recording/index.ts";
+import { openBranch, openRepository, retryRejected, saveBranch } from "./storage/index.ts";
+import type { BranchChange } from "./storage/index.ts";
 
 type Redacted = BranchChange["files"];
 

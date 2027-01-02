@@ -101,22 +101,21 @@ const settle = (
   return Effect.fail(rejected(`The webhook answered ${status}.`));
 };
 
-const attempt = (
+const attempt = Effect.fn(function* attempt(
   target: WebhookTarget,
   id: string,
   body: string,
-): Effect.Effect<void, HostError, Host | Database> =>
-  Effect.gen(function* deliverOnce() {
-    const { send } = yield* Host;
-    const request = yield* signedRequest(target, id, body);
-    const response = yield* send(request).pipe(
-      Effect.timeoutOrElse({
-        duration: ATTEMPT_LIMIT,
-        orElse: () => Effect.fail(rejected("The webhook did not answer in time.")),
-      }),
-    );
-    yield* settle(target.url, response);
-  });
+): Effect.fn.Return<void, HostError, Host | Database> {
+  const { send } = yield* Host;
+  const request = yield* signedRequest(target, id, body);
+  const response = yield* send(request).pipe(
+    Effect.timeoutOrElse({
+      duration: ATTEMPT_LIMIT,
+      orElse: () => Effect.fail(rejected("The webhook did not answer in time.")),
+    }),
+  );
+  yield* settle(target.url, response);
+});
 
 const watchingNotifies = (
   artifactId: string,
@@ -136,38 +135,36 @@ const watchingNotifies = (
       .orderBy(inboxWatchers.notify),
   ).pipe(Effect.map(Arr.flatMap(({ notify }) => Option.toArray(Option.fromNullishOr(notify)))));
 
-const deliver = (
+const deliver = Effect.fn(function* deliver(
   target: WebhookTarget,
   artifactId: string,
   event: Event,
-): Effect.Effect<void, never, Host | Database> =>
-  Effect.gen(function* deliverEvent() {
-    const notify = yield* watchingNotifies(artifactId, event.actorId);
-    const stopped = yield* isStopped(target.url);
-    if (stopped || !Arr.isReadonlyArrayNonEmpty(notify)) {
-      return;
-    }
-    const id = `evt_${event.seq}`;
-    const body = yield* Schema.encodeEffect(NoticeJson)({ id, notify, event }).pipe(Effect.orDie);
-    yield* attempt(target, id, body).pipe(
-      Effect.retry(RETRIES),
-      Effect.catch((error) =>
-        Effect.logWarning("artifact-host.webhook-failed", { id, reason: error.message }),
-      ),
-    );
-  });
+): Effect.fn.Return<void, never, Host | Database> {
+  const notify = yield* watchingNotifies(artifactId, event.actorId);
+  const stopped = yield* isStopped(target.url);
+  if (stopped || !Arr.isReadonlyArrayNonEmpty(notify)) {
+    return;
+  }
+  const id = `evt_${event.seq}`;
+  const body = yield* Schema.encodeEffect(NoticeJson)({ id, notify, event }).pipe(Effect.orDie);
+  yield* attempt(target, id, body).pipe(
+    Effect.retry(RETRIES),
+    Effect.catch((error) =>
+      Effect.logWarning("artifact-host.webhook-failed", { id, reason: error.message }),
+    ),
+  );
+});
 
-export const announce = (
+export const announce = Effect.fn(function* announce(
   artifactId: string,
   event: Event,
-): Effect.Effect<void, never, Host | Database> =>
-  Effect.gen(function* announceEvent() {
-    const { background, settings } = yield* Host;
-    const services = yield* Effect.context<Host | Database>();
-    const target = settings.webhook.pipe(Option.filter(() => wakes(event)));
-    yield* Option.match(target, {
-      onNone: () => Effect.void,
-      onSome: (webhook) =>
-        background(deliver(webhook, artifactId, event).pipe(Effect.provide(services))),
-    });
+): Effect.fn.Return<void, never, Host | Database> {
+  const { background, settings } = yield* Host;
+  const services = yield* Effect.context<Host | Database>();
+  const target = settings.webhook.pipe(Option.filter(() => wakes(event)));
+  yield* Option.match(target, {
+    onNone: () => Effect.void,
+    onSome: (webhook) =>
+      background(deliver(webhook, artifactId, event).pipe(Effect.provide(services))),
   });
+});

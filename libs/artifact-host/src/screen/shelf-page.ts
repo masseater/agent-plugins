@@ -37,7 +37,6 @@ const NONE_OPEN = 0;
 const isDone = ({ review, openThreads }: Item): boolean =>
   review !== null && openThreads === NONE_OPEN;
 
-/** @hime5 artifact-host.screen.shelf-page.waiting-first */
 const WAITING_FIRST = Order.mapInput(Order.Boolean, isDone);
 
 const factsOf = ({ review, revision, openThreads, project }: Item): readonly string[] => [

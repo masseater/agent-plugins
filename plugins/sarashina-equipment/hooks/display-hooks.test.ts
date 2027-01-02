@@ -10,8 +10,8 @@ import { translateDisplay } from "./translate-display.ts";
 
 /** @hime5 sarashina-equipment.hooks.display-hooks.test.status-ok */
 const STATUS_OK = 200;
-/** @hime5 sarashina-equipment.hooks.display-hooks.test.zero */
-const ZERO = 0;
+/** @hime5 sarashina-equipment.hooks.display-hooks.test.head-index */
+const HEAD_INDEX = 0;
 /** @hime5 sarashina-equipment.hooks.display-hooks.test.services */
 const TEST_SERVICES = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 
@@ -71,7 +71,7 @@ const displayInput = (messageId: string): DisplayEvent => ({
   hook_event_name: "MessageDisplay",
   message_id: messageId,
   turn_id: "turn-1",
-  index: ZERO,
+  index: HEAD_INDEX,
   delta: "Test passed.\n",
   final: true,
 });

@@ -1,8 +1,8 @@
 import { Duration, Effect, Option, Schedule } from "effect";
 import { ChildProcess } from "effect/process";
 
-import { isServerUp } from "./plamo.ts";
 import { installRuntime, isLocalUrl, startRuntime } from "./runtime.ts";
+import { isServerUp } from "./server-up.ts";
 
 /** @hime5 plamo-ja.hooks.lib.server.poll-seconds */
 const POLL_SECONDS = 1;

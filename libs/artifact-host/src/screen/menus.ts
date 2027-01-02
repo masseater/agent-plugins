@@ -27,7 +27,7 @@ const panelFor = (
   name: panel,
   viewport,
   onOpen: PageMessage.Opened({ panel }),
-  onClose: PageMessage.Opened({ panel: "none" }),
+  onClose: PageMessage.Opened({ panel: Panel.enums.none }),
 });
 
 /** @stability experimental */
@@ -79,7 +79,7 @@ export const ReviewMenu: PageDraw = (html, view, state) =>
     children: [
       ReviewForm(html, {
         props: view,
-        onEmit: { Done: () => PageMessage.Opened({ panel: "none" }) },
+        onEmit: { Done: () => PageMessage.Opened({ panel: Panel.enums.none }) },
       }),
     ],
   });

@@ -1,7 +1,6 @@
-import type { OutputHistoryEntry } from "./bash-history.js";
 import { keepScore } from "./bash-retention.js";
 import type { Engine } from "./engine.js";
-import { choose, onlyIf } from "./index.js";
+import type { OutputHistoryEntry } from "./history.js";
 import { noulOf } from "./jev.js";
 import type { Ask } from "./jev.js";
 import { chunkOf, joinPieces, linesOf, piecesIn, protectedLines } from "./output-chunks.js";
@@ -9,6 +8,7 @@ import type { Boundary, OutputChunk, Piece } from "./output-chunks.js";
 import type { RefinedChunk } from "./output-render.js";
 import { questionsOf, scoringRequests } from "./output-requests.js";
 import type { Scoring, ScoringRequest } from "./output-requests.js";
+import { choose, onlyIf } from "./request.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-shrink.refine-group-lines */
@@ -17,10 +17,25 @@ const REFINE_GROUP_LINES = 5;
 const SINGLE_LINE = 1;
 /** @hime5 cc-jev-pruner.hooks-output-shrink.min-groups */
 const MIN_GROUPS = 2;
-/** @hime5 cc-jev-pruner.hooks-output-shrink.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-output-shrink.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-shrink.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-shrink.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-shrink.initial-count */
+const INITIAL_COUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-output-shrink.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-shrink.step */
+const STEP = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-shrink.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-shrink.final-offset */
+const FINAL_OFFSET = 1;
 
 /** @hime5 cc-jev-pruner.hooks-output-shrink.shrinking */
 export interface Shrinking {
@@ -70,7 +85,7 @@ const scoresOf = Effect.fn(function* scoresOf(
     const answers = yield* shrinking.ask(request.state, questionsOf(request.batch));
     for (const group of request.batch) {
       const score = yield* noulOf(answers, group.id);
-      scores.set(group.id, Math.max(scores.get(group.id) ?? NONE, score));
+      scores.set(group.id, Math.max(scores.get(group.id) ?? ABSENT_AMOUNT, score));
     }
   }
   return scores;
@@ -84,20 +99,20 @@ const marker = (compact: boolean, count: number): string =>
   );
 
 const markerPiece = (compact: boolean, removed: number): readonly Piece[] =>
-  onlyIf(removed > NONE, { line: marker(compact, removed), continues: false });
+  onlyIf(removed > EMPTY_SIZE, { line: marker(compact, removed), continues: false });
 
 const refinedText = (chunk: OutputChunk, keep: ReadonlySet<number>, compact: boolean): string => {
   const parts: Piece[] = [];
-  let removed = NONE;
+  let removed = INITIAL_COUNT;
   for (const [index, { line, continues }] of piecesIn(chunk).entries()) {
     if (keep.has(index)) {
       parts.push(...markerPiece(compact, removed), {
         line,
-        continues: continues && removed === NONE && keep.has(index - ONE),
+        continues: continues && removed === EMPTY_SIZE && keep.has(index - ADJACENT_OFFSET),
       });
-      removed = NONE;
+      removed = ABSENT_AMOUNT;
     } else {
-      removed += ONE;
+      removed += STEP;
     }
   }
   parts.push(...markerPiece(compact, removed));
@@ -116,10 +131,11 @@ const keptLines = (shrinking: Shrinking, target: ShrinkTarget, kept: Kept): Read
   const scored = pipe(
     kept.groups,
     Arr.flatMap((group, index) => {
-      if (!keepScore(kept.scores.get(group.id) ?? NONE, shrinking.keepThreshold)) {
+      if (!keepScore(kept.scores.get(group.id) ?? ABSENT_AMOUNT, shrinking.keepThreshold)) {
         return [];
       }
-      const last = Math.min((index + ONE) * kept.groupLines, kept.lines.length) - ONE;
+      const last =
+        Math.min((index + NUMBER_BASE) * kept.groupLines, kept.lines.length) - FINAL_OFFSET;
       return Arr.range(index * kept.groupLines, last);
     }),
   );
@@ -135,7 +151,7 @@ const refinedOf = (
   if (keep.size === kept.lines.length) {
     return Option.none();
   }
-  if (keep.size === NONE) {
+  if (keep.size === EMPTY_SIZE) {
     return Option.some({ text: "", keptLines: keep });
   }
   return Option.some({ text: refinedText(target.chunk, keep, shrinking.compact), keptLines: keep });
@@ -178,5 +194,6 @@ export const shrinkChunk = (
   target: ShrinkTarget,
 ): Effect.Effect<Option.Option<RefinedChunk>, never, Engine> =>
   shrinkScored(shrinking, target).pipe(
+    Effect.tapCause(Effect.logDebug),
     Effect.catchCause(() => Effect.succeed(Option.none<RefinedChunk>())),
   );

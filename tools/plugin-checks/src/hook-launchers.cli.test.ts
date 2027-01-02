@@ -11,6 +11,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import type { PlatformError } from "effect";
 import { parse } from "rolldown/utils";
 
 import { pluginsWith } from "./plugin-directories.ts";
@@ -94,7 +95,7 @@ const declaredHooks = Effect.fn(function* declaredHooks(plugin: string) {
 
 const serversOf = Effect.fn(function* serversOf(plugin: string) {
   const path = yield* Path.Path;
-  const manifest = yield* manifestOf(plugin).pipe(Effect.option);
+  const manifest = yield* manifestOf(plugin).pipe(Effect.tapError(Effect.logDebug), Effect.option);
   const file = path.join(PLUGINS, plugin, MANIFEST);
   return pipe(
     manifest,
@@ -107,13 +108,17 @@ const serversOf = Effect.fn(function* serversOf(plugin: string) {
 
 const existing = Effect.fn(function* existing(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  const present = yield* fs.exists(file).pipe(Effect.orElseSucceed(() => false));
+  const present = yield* fs.exists(file).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => false),
+  );
   return Option.liftPredicate(file, () => present);
 });
 
 const hooksFilesOf = Effect.fn(function* hooksFilesOf(plugin: string) {
   const path = yield* Path.Path;
   const declared = yield* declaredHooks(plugin).pipe(
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed((): readonly string[] => []),
   );
   const candidates = Arr.dedupe(
@@ -204,31 +209,32 @@ interface Walked {
 
 const START: Walked = { seen: new Set<string>(), found: [] };
 
-const visit = (
+const visit = Effect.fn(function* visitFile(
   walked: Walked,
   file: string,
-): Effect.Effect<Walked, never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* visitFile() {
-    if (walked.seen.has(file)) {
-      return walked;
-    }
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const text = yield* fs.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
-    const specifiers = yield* specifiersOf(text);
-    const found = pipe(
-      specifiers,
-      Arr.filter((specifier) => Str.startsWith(SLASH_SUBPATH)(specifier)),
-      Arr.map((specifier) => `${file}: ${specifier}`),
-    );
-    const imported = pipe(
-      specifiers,
-      Arr.filter((specifier) => Str.startsWith(RELATIVE)(specifier)),
-      Arr.map((specifier) => path.resolve(path.dirname(file), specifier)),
-    );
-    const next = { seen: new Set([...walked.seen, file]), found: [...walked.found, ...found] };
-    return yield* Effect.reduce(imported, () => next, visit);
-  });
+): Effect.fn.Return<Walked, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> {
+  if (walked.seen.has(file)) {
+    return walked;
+  }
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const text = yield* fs
+    .readFileString(file)
+    .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed("")));
+  const specifiers = yield* specifiersOf(text);
+  const found = pipe(
+    specifiers,
+    Arr.filter((specifier) => Str.startsWith(SLASH_SUBPATH)(specifier)),
+    Arr.map((specifier) => `${file}: ${specifier}`),
+  );
+  const imported = pipe(
+    specifiers,
+    Arr.filter((specifier) => Str.startsWith(RELATIVE)(specifier)),
+    Arr.map((specifier) => path.resolve(path.dirname(file), specifier)),
+  );
+  const next = { seen: new Set([...walked.seen, file]), found: [...walked.found, ...found] };
+  return yield* Effect.reduce(imported, () => next, visit);
+});
 
 const entriesOf = Effect.fn(function* entriesOf(hooks: readonly Hook[]) {
   const path = yield* Path.Path;
@@ -247,7 +253,7 @@ const differsFromShared = Effect.fn(function* differsFromShared(shared: string, 
   const path = yield* Path.Path;
   const text = yield* fs
     .readFileString(path.join(PLUGINS, plugin, LAUNCHER_FILE))
-    .pipe(Effect.orElseSucceed(() => ""));
+    .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed("")));
   return Option.liftPredicate(plugin, () => text !== shared);
 });
 
@@ -298,8 +304,8 @@ const findings = Effect.gen(function* findingsOf() {
   } satisfies Findings;
 });
 
-/** @hime5 plugin-checks.hook-launchers.none */
-const NONE = 0;
+/** @hime5 plugin-checks.hook-launchers.absent-amount */
+const ABSENT_AMOUNT = 0;
 
 layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {
   describe("in a session where the plugin has no node_modules and Node.js is 22", () => {
@@ -307,7 +313,7 @@ layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {
       Effect.gen(function* launched() {
         const found = yield* findings;
 
-        expect(found.hooks).toBeGreaterThan(NONE);
+        expect(found.hooks).toBeGreaterThan(ABSENT_AMOUNT);
         expect(found.direct).toStrictEqual([]);
       }),
     );
@@ -324,7 +330,7 @@ layer(nodeServices)("command hooks and MCP servers of the plugins", (it) => {
       Effect.gen(function* noSlashSubpath() {
         const found = yield* findings;
 
-        expect(found.entries).toBeGreaterThan(NONE);
+        expect(found.entries).toBeGreaterThan(ABSENT_AMOUNT);
         expect(found.subpaths).toStrictEqual([]);
       }),
     );

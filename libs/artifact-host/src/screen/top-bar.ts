@@ -3,6 +3,7 @@ import { Button, ButtonLink, Cluster, Icon, Surface, Text, Visible } from "@r_ma
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { House, MessageSquare } from "lucide";
 
+import { ROLE } from "#/contract/index.ts";
 import { messages } from "#/messages.ts";
 import type { LocalizedText } from "#/messages.ts";
 
@@ -50,7 +51,7 @@ const Viewer = (html: PageHtml, { viewer, slug }: PageShown): PageDrawn =>
   );
 
 const actionsOf = (html: PageHtml, view: PageShown, state: PageState): readonly PageDrawn[] => {
-  if (view.role === "viewer") {
+  if (view.role === ROLE.viewer) {
     return [Viewer(html, view)];
   }
   return [
@@ -60,7 +61,7 @@ const actionsOf = (html: PageHtml, view: PageShown, state: PageState): readonly 
     ReviewMenu(html, view, state),
     ...pipe(
       [ShareMenu(html, view, state)],
-      Arr.filter(() => view.role === "owner"),
+      Arr.filter(() => view.role === ROLE.owner),
     ),
   ];
 };
@@ -69,7 +70,7 @@ const actionsOf = (html: PageHtml, view: PageShown, state: PageState): readonly 
 export const TopBar: PageDraw = (html, view, state) => {
   const home = pipe(
     [ButtonLink(html, { href: "/", variant: "ghost", size: "icon" })],
-    Arr.filter(() => view.role === "owner"),
+    Arr.filter(() => view.role === ROLE.owner),
     Arr.map((link) =>
       link
         .attr("aria-label", text("allArtifacts"))

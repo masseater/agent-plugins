@@ -1,8 +1,9 @@
 import { expect, describe, it } from "@effect/vitest";
 import { Effect, Exit, Schema } from "effect";
 
+import { isAntigravityInput } from "./antigravity-input-guard.ts";
 import { AntigravityHooksFileSchema } from "./hooks-file.ts";
-import { AntigravityInputSchema, isAntigravityInput } from "./inputs.ts";
+import { AntigravityInputSchema } from "./inputs.ts";
 import { AntigravityManifestSchema, MANIFEST_SCHEMA_URL } from "./manifest.ts";
 import { AntigravityOutputSchema } from "./outputs.ts";
 

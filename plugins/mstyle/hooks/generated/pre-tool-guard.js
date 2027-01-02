@@ -1,5 +1,5 @@
-import { B as defineHook, D as editedFile, E as commandOf$1, O as pathSegments, R as launchesIn, S as principlesPresent, T as hookBypassGuard, V as deny, W as runHookWithServices, b as MISSING, q as layerWebCrypto, r as enteredTool, t as GUARDED_TOOLS, v as toolCallOf, x as blocksWithoutPrinciples } from "./lib.js";
-import { $i as flatMap, Bi as contains, Co as liftPredicate, Da as some, Do as none, G as gen, Ji as filter$1, L as fn, So as isSome, To as map, Xi as findFirst, aa as head, ac as pipe, fo as exists, ks as isString, po as filter, sa as init, xo as isNone, yo as getOrElse } from "./PlatformError.js";
+import { B as defineHook, F as launchesIn, M as commandOf$1, N as editedFile, P as pathSegments, V as deny, W as runHookWithServices, a as toolCallOf, g as principlesPresent, h as blocksWithoutPrinciples, j as hookBypassGuard, m as MISSING, q as layerWebCrypto, r as enteredTool, t as GUARDED_TOOLS } from "./lib.js";
+import { As as isString, Co as isSome, Eo as map, L as fn, Oa as some, Oo as none, So as isNone, Vi as contains, Yi as filter$1, Zi as findFirst, bo as getOrElse, ca as init, ea as flatMap, mo as filter, oa as head, oc as pipe, po as exists, wo as liftPredicate } from "./PlatformError.js";
 import { St as split, gt as isNonEmpty, mt as indexOf, pt as includes, xt as slice } from "./KeyValueStore.js";
 const AI_RUN = "/ai/run";
 const GATEWAY_HEADER = "cf-aig-gateway-id";
@@ -90,7 +90,7 @@ const preToolGuard = defineHook({
 	command: ["hooks/generated/pre-tool-guard.js"],
 	onFailure: "block",
 	on: { PreToolUse: { matcher: GUARDED_TOOLS } },
-	run: (input) => gen(function* guarding() {
+	run: fn(function* run(input) {
 		const guarded = yield* decided(toolCallOf(input), input.cwd);
 		if (isSome(guarded)) return guarded.value;
 		return yield* enteredTool(input);

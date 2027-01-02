@@ -31,10 +31,10 @@ const STATUS_OK = 200;
 const STATUS_UNAUTHORIZED = 401;
 /** @hime5 sarashina-equipment.mcp-server-test.status-forbidden */
 const STATUS_FORBIDDEN = 403;
-/** @hime5 sarashina-equipment.mcp-server-test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.mcp-server-test.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.mcp-server-test.initial-count */
+const INITIAL_COUNT = 0;
+/** @hime5 sarashina-equipment.mcp-server-test.unit-amount */
+const UNIT_AMOUNT = 1;
 /** @hime5 sarashina-equipment.mcp-server-test.score-high */
 const SCORE_HIGH = 0.99;
 /** @hime5 sarashina-equipment.mcp-server-test.score-low */
@@ -45,7 +45,7 @@ const TEST_SERVICES = Layer.mergeAll(nodeServices, Digest.layerWebCrypto);
 /** @hime5 sarashina-equipment.mcp-server-test.initialize */
 const INITIALIZE = {
   jsonrpc: "2.0",
-  id: ONE,
+  id: UNIT_AMOUNT,
   method: "initialize",
   params: {
     protocolVersion: "2025-06-18",
@@ -110,8 +110,8 @@ const routeOpsRequest = (
       data: [
         {
           result: [
-            { document_id: ONE, score: SCORE_HIGH },
-            { document_id: ZERO, score: SCORE_LOW },
+            { document_id: UNIT_AMOUNT, score: SCORE_HIGH },
+            { document_id: INITIAL_COUNT, score: SCORE_LOW },
           ],
         },
       ],

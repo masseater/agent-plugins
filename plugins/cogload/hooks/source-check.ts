@@ -1,9 +1,9 @@
 import type { SessionMessage } from "claude-code";
 
-import { choiceOf, decide, gatewayFrom } from "./decision.js";
-import type { Answers, ChoiceQuestion, Decided, Options } from "./decision.js";
-import { Engine, now, pluginName } from "./engine.js";
-import { record } from "./measure.js";
+import { choiceOf, decide, gatewayFrom } from "./decision.ts";
+import type { Answers, ChoiceQuestion, Decided, Options } from "./decision.ts";
+import { Engine, now, pluginName } from "./engine.ts";
+import { record } from "./measure.ts";
 import {
   Array as Arr,
   Effect,

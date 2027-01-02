@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Predicate, pipe } from "effect";
 
-import { EntryKind } from "#/contract/index.ts";
+import { EntryKind, State } from "#/contract/index.ts";
 import type {
   Moved,
   ReportRequestInput,
@@ -137,7 +137,7 @@ export const reportRequest = Effect.fn(function* reportRequest(
     }),
   );
   const { director, role } = changed.before.request;
-  if (state !== "working") {
+  if (state !== State.enums.working) {
     yield* wakeAbout(changed, [director]);
   }
   return { id, role, state } satisfies typeof Moved.Type;

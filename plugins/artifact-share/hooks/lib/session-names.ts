@@ -76,7 +76,7 @@ const homeProject = Effect.fn(function* homeProject() {
 
 const projectOf = Effect.fn(function* projectOf({ project }: typeof Remembered.Type) {
   const chosen = yield* filled("ARTIFACT_SHARE_PROJECT");
-  const first = yield* homeProject().pipe(Effect.option);
+  const first = yield* homeProject().pipe(Effect.tapError(Effect.logDebug), Effect.option);
   return Option.firstSomeOf([chosen, first, Option.fromUndefinedOr(project)]);
 });
 

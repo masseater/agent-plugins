@@ -1,6 +1,6 @@
-import type { ToolCall } from "./compaction-types.js";
-import { foldLeft, jsonText } from "./index.js";
 import type { Questions } from "./jev.js";
+import type { ToolCall } from "./message.js";
+import { foldLeft, jsonText } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Option, Schema, pipe } from "./vendor/effect.js";
 
@@ -61,10 +61,16 @@ export const DEFAULT_OPTIONS: ResolvedCompactOptions = {
 
 /** @hime5 cc-jev-pruner.hooks-compaction-options.request-overhead-tokens */
 const REQUEST_OVERHEAD_TOKENS = 20;
-/** @hime5 cc-jev-pruner.hooks-compaction-options.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-compaction-options.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-options.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-options.initial-count */
+const INITIAL_COUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-options.smallest-count */
+const SMALLEST_COUNT = 1;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-options.unit-amount */
+const UNIT_AMOUNT = 1;
 
 const finite = (value: number | undefined, fallback: number): number =>
   pipe(
@@ -79,16 +85,19 @@ export const resolveOptions = (options: CompactOptions): ResolvedCompactOptions 
   goal: Option.getOrElse(Option.fromUndefinedOr(options.goal), () => DEFAULT_OPTIONS.goal),
   keepThreshold: finite(options.keepThreshold, DEFAULT_OPTIONS.keepThreshold),
   preserveRecentMessages: atLeast(
-    NONE,
+    ABSENT_AMOUNT,
     Math.floor(finite(options.preserveRecentMessages, DEFAULT_OPTIONS.preserveRecentMessages)),
   ),
-  maxStateTokens: atLeast(ONE, finite(options.maxStateTokens, DEFAULT_OPTIONS.maxStateTokens)),
+  maxStateTokens: atLeast(
+    SMALLEST_COUNT,
+    finite(options.maxStateTokens, DEFAULT_OPTIONS.maxStateTokens),
+  ),
   maxRequestTokens: atLeast(
-    ONE,
+    UNIT_AMOUNT,
     finite(options.maxRequestTokens, DEFAULT_OPTIONS.maxRequestTokens),
   ),
   truncateHeadChars: atLeast(
-    NONE,
+    ABSENT_AMOUNT,
     Math.floor(finite(options.truncateHeadChars, DEFAULT_OPTIONS.truncateHeadChars)),
   ),
 });
@@ -141,7 +150,7 @@ export const batchCalls = (
     );
   }
   const add = addCall(budget);
-  const empty: Batching = { done: [], current: [], tokens: NONE };
+  const empty: Batching = { done: [], current: [], tokens: INITIAL_COUNT };
   const batching = foldLeft(calls, empty, add);
   const last = pipe(
     Option.liftPredicate(batching.current, Arr.isReadonlyArrayNonEmpty),

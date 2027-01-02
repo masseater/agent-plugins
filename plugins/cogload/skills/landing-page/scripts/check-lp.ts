@@ -13,8 +13,8 @@ import {
 } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import type { BrowserPage, Viewport } from "#/browser/index.ts";
-import { browserCall, pageScoped } from "#/browser/index.ts";
+import { browserCall, pageScoped } from "#/skills/browser/index.ts";
+import type { BrowserPage, Viewport } from "#/skills/browser/index.ts";
 
 import { auditSnapshots } from "./audit.ts";
 import type { Finding, ViewportKind } from "./audit.ts";

@@ -1,5 +1,6 @@
 import type { HookEvent } from "./events.ts";
 import type { HookOutput } from "./outputs.ts";
+import { PERMISSION_DECISION } from "./shared.ts";
 
 export type ContextEvent = Extract<
   HookEvent,
@@ -25,7 +26,7 @@ export type ContextAnswer<Event extends ContextEvent> = Readonly<{
 export const allow = (reason: string): HookOutput<"PreToolUse"> => ({
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
-    permissionDecision: "allow",
+    permissionDecision: PERMISSION_DECISION.allow,
     permissionDecisionReason: reason,
   },
 });
@@ -33,7 +34,7 @@ export const allow = (reason: string): HookOutput<"PreToolUse"> => ({
 export const deny = (reason: string): HookOutput<"PreToolUse"> => ({
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
-    permissionDecision: "deny",
+    permissionDecision: PERMISSION_DECISION.deny,
     permissionDecisionReason: reason,
   },
 });

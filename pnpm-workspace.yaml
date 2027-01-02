@@ -8,7 +8,7 @@ catalog:
   "@anthropic-ai/claude-code": 2.1.358
   "@commitlint/config-conventional": 21.3.0
   "@r_masseater/agent-effect-plugins": 0.28.0
-  "@r_masseater/msch": 0.221.0
+  "@r_masseater/msch": 0.226.2
   "@r_masseater/node-repo": 0.21.4
   fallow: 4.2.0
   rolldown: 1.6.0
@@ -30,8 +30,8 @@ catalog:
   "@r_masseater/quinvaro": 0.5.6
   "@r_masseater/vpa": 0.11.3
   "@r_masseater/vpa-lintframe": 0.17.1
-  "@r_masseater/y8": 0.41.0
-  "@r_masseater/y8-rules": 0.11.0
+  "@r_masseater/y8": 0.41.3
+  "@r_masseater/y8-rules": 0.11.2
   "@tanstack/oracles": 0.0.11
   "@types/mdast": 4.0.4
   "@types/validate-npm-package-name": 4.0.2
@@ -118,6 +118,10 @@ permissions:
     skills: true
   "@r_masseater/glossary":
     skills: false
+  "@r_masseater/h56m":
+    skills: false
+  "@r_masseater/h56m-rules":
+    skills: false
   "@r_masseater/pnpm-files":
     skills: false
   "@r_masseater/schema-dsl":
@@ -182,8 +186,8 @@ minimumReleaseAgeExclude:
   - "@tsrs/*"
   - "@vitest/*"
 patchedDependencies:
-  "alchemy@2.0.0-beta.88": patches/alchemy@2.0.0-beta.88.patch # exit: npm:alchemy@>2.0.0-beta.88
-  "@alchemy.run/cloudflare@2.0.0-beta.88": patches/@alchemy.run__cloudflare@2.0.0-beta.88.patch # exit: npm:@alchemy.run/cloudflare@>2.0.0-beta.88
+  "alchemy@>=2.0.0-beta.88 <3": patches/alchemy@2.0.0-beta.88.patch # exit: npm:alchemy@>2.0.0-beta.88
+  "@alchemy.run/cloudflare@>=2.0.0-beta.88 <3": patches/@alchemy.run__cloudflare@2.0.0-beta.88.patch # exit: npm:@alchemy.run/cloudflare@>2.0.0-beta.88
   "effect@^4.2.2": patches/effect.patch # exit: npm:effect@>=4.3.0
   "@effect/tsgo@>=0.81.1 <1": patches/effect-tsgo.patch # exit: npm:@effect/tsgo@>0.81.1
 cargo:

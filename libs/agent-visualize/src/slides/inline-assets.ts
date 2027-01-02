@@ -38,26 +38,22 @@ export interface Asset {
   readonly source: string;
 }
 
-/** @hime5 agent-visualize.inline-assets.child-node */
-type ChildNode = DefaultTreeAdapterTypes.ChildNode;
-
-/** @hime5 agent-visualize.inline-assets.element */
-type Element = DefaultTreeAdapterTypes.Element;
-type Attribute = Element["attrs"][number];
-type Inlined<Value> = Effect.Effect<
-  Value,
+type Attribute = DefaultTreeAdapterTypes.Element["attrs"][number];
+/** @hime5 agent-visualize.slides.inline-assets.inlined */
+type Inlined = Effect.fn.Return<
+  DefaultTreeAdapterTypes.ChildNode,
   DocumentError | PlatformError.PlatformError,
   FileSystem.FileSystem | Path.Path
 >;
 
-/** @hime5 agent-visualize.slides.inline-assets.first */
-const FIRST = 0;
+/** @hime5 agent-visualize.slides.inline-assets.start-offset */
+const START_OFFSET = 0;
 /** @hime5 agent-visualize.slides.inline-assets.text */
 const TEXT = 1;
-/** @hime5 agent-visualize.slides.inline-assets.value */
-const VALUE = 4;
-/** @hime5 agent-visualize.slides.inline-assets.last */
-const LAST = 1;
+/** @hime5 agent-visualize.slides.inline-assets.attribute-value */
+const ATTRIBUTE_VALUE = 4;
+/** @hime5 agent-visualize.slides.inline-assets.passed-count */
+const PASSED_COUNT = 1;
 /** @hime5 agent-visualize.slides.inline-assets.file-functions */
 const FILE_FUNCTIONS: ReadonlySet<string> = new Set([
   "url",
@@ -119,32 +115,32 @@ const inlinedUrl = Effect.fn(function* inlinedUrl(asset: Asset, ref: string) {
     return ref;
   }
   const at = Option.getOrElse(Str.indexOf("#")(ref), () => ref.length);
-  const data = yield* dataOf(asset, ref, Str.slice(FIRST, at)(ref));
+  const data = yield* dataOf(asset, ref, Str.slice(START_OFFSET, at)(ref));
   return `${data}${Str.slice(at)(ref)}`;
 });
 
 const openedBy = (open: readonly string[], token: CSSToken): readonly string[] => {
   if (isTokenFunction(token)) {
-    return [...open, Str.toLowerCase(token[VALUE].value)];
+    return [...open, Str.toLowerCase(token[ATTRIBUTE_VALUE].value)];
   }
   if (isTokenOpenParen(token)) {
     return [...open, ""];
   }
   if (isTokenCloseParen(token)) {
-    return Arr.dropRight(open, LAST);
+    return Arr.dropRight(open, PASSED_COUNT);
   }
   return open;
 };
 
 const fileIn = (open: readonly string[], token: CSSToken): Option.Option<string> => {
   if (isTokenURL(token)) {
-    return Option.some(token[VALUE].value);
+    return Option.some(token[ATTRIBUTE_VALUE].value);
   }
   if (isTokenString(token)) {
     return pipe(
       Arr.last(open),
       Option.filter((name) => FILE_FUNCTIONS.has(name)),
-      Option.as(token[VALUE].value),
+      Option.as(token[ATTRIBUTE_VALUE].value),
     );
   }
   return Option.none();
@@ -158,7 +154,7 @@ const writtenAs = (token: CSSToken, url: string): string => {
 };
 
 const isImport = (token: CSSToken): boolean =>
-  isTokenAtKeyword(token) && Str.toLowerCase(token[VALUE].value) === "import";
+  isTokenAtKeyword(token) && Str.toLowerCase(token[ATTRIBUTE_VALUE].value) === "import";
 
 const inlinedToken = Effect.fn(function* inlinedToken(
   asset: Asset,
@@ -222,24 +218,25 @@ const inlinedAttribute = Effect.fn(function* inlinedAttribute(asset: Asset, attr
 });
 
 /** @internal */
-export const inlinedNode = (asset: Asset, node: ChildNode): Inlined<ChildNode> => {
+export const inlinedNode = Effect.fn(function* inlineNode(
+  asset: Asset,
+  node: DefaultTreeAdapterTypes.ChildNode,
+): Inlined {
   if ("value" in node) {
-    return inlinedText(asset, node);
+    return yield* inlinedText(asset, node);
   }
   if (!("tagName" in node)) {
-    return Effect.succeed(node);
+    return node;
   }
-  return Effect.gen(function* inlined() {
-    const attrs = yield* Effect.forEach(
-      node.attrs,
-      (attribute) => inlinedAttribute(asset, attribute),
-      sequential,
-    );
-    const childNodes = yield* Effect.forEach(
-      node.childNodes,
-      (child) => inlinedNode(asset, child),
-      sequential,
-    );
-    return { ...node, attrs, childNodes };
-  });
-};
+  const attrs = yield* Effect.forEach(
+    node.attrs,
+    (attribute) => inlinedAttribute(asset, attribute),
+    sequential,
+  );
+  const childNodes = yield* Effect.forEach(
+    node.childNodes,
+    (child) => inlinedNode(asset, child),
+    sequential,
+  );
+  return { ...node, attrs, childNodes };
+});

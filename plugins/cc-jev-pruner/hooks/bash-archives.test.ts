@@ -1,13 +1,13 @@
 import { expect, test } from "claude-code/testing";
 
 import {
+  STDOUT,
   archiveWrites,
   hooked,
   lastDecision,
   persisted,
   resultOf,
   runPlain,
-  STDOUT,
   stdoutOf,
 } from "./bash.test.kit.js";
 import type { Run, Setup } from "./bash.test.kit.js";
@@ -21,10 +21,22 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-archives-test.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-bash-archives-test.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.initial-count */
+const INITIAL_COUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.unit-amount */
+const UNIT_AMOUNT = 1;
+
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 cc-jev-pruner.hooks-bash-archives-test.sole-count */
+const SOLE_COUNT = 1;
 /** @hime5 cc-jev-pruner.hooks-bash-archives-test.budget */
 const BUDGET = 8000;
 /** @hime5 cc-jev-pruner.hooks-bash-archives-test.nesting */
@@ -59,8 +71,8 @@ test("a large recovery read of an archive is not trimmed again", () =>
         again.trimmed.answer === again.original,
         again.bodies.length,
         lastDecision(again).decision,
-        later.bodies.length > NONE,
-      ]).toEqual([true, true, NONE, "archive_recovery", true]);
+        later.bodies.length > EMPTY_SIZE,
+      ]).toEqual([true, true, ABSENT_AMOUNT, "archive_recovery", true]);
     }),
   ));
 
@@ -93,8 +105,8 @@ test("saved output is left alone when persisted-output pruning is off", () =>
 
       expect([run.trimmed.answer === run.original, run.reads.length, run.bodies.length]).toEqual([
         true,
-        NONE,
-        NONE,
+        ABSENT_AMOUNT,
+        ABSENT_AMOUNT,
       ]);
     }),
   ));
@@ -116,14 +128,14 @@ test("complete host-saved output is scored and its archive reused", () =>
       expect([
         run.reads,
         archiveWrites(run).length,
-        run.bodies.length > NONE,
+        run.bodies.length > EMPTY_SIZE,
         Str.includes(STDERR)(stdoutOf(run)),
         Str.includes(`[fast-jev-output full output: ${HOST_PATH} (Read or grep it if needed)]`)(
           stdoutOf(run),
         ),
         Rec.has(resultOf(run), "persistedOutputPath"),
         Rec.has(resultOf(run), "persistedOutputSize"),
-      ]).toEqual([[HOST_PATH], NONE, true, true, true, false, false]);
+      ]).toEqual([[HOST_PATH], ABSENT_AMOUNT, true, true, true, false, false]);
     }),
   ));
 
@@ -133,7 +145,7 @@ const hostKept = (setup: Setup, scored: boolean): Effect.Effect<readonly unknown
     (run: Run) => [
       run.trimmed.answer === run.original,
       archiveWrites(run).length,
-      scored || (run.messageReads === NONE && run.bodies.length === NONE),
+      scored || (run.messageReads === EMPTY_SIZE && run.bodies.length === EMPTY_SIZE),
     ],
   );
 
@@ -154,7 +166,7 @@ test("the host archive stays when the output is small, unreadable or scoring fai
         ],
         { concurrency: 1 },
       );
-      const expected = [true, NONE, true];
+      const expected = [true, ABSENT_AMOUNT, true];
 
       expect(results).toEqual([expected, expected, expected]);
     }),
@@ -163,7 +175,7 @@ test("the host archive stays when the output is small, unreadable or scoring fai
 test("complete output is saved before scoring and its reference follows the last kept line", () =>
   runPlain(
     Effect.gen(function* saved() {
-      const run = yield* hooked({ options: { chunkLines: ONE } });
+      const run = yield* hooked({ options: { chunkLines: UNIT_AMOUNT } });
       const archiveAt = Arr.findFirstIndex(run.events, (event) => event === `write ${ARCHIVE}`);
       const fetchAt = Arr.findFirstIndex(run.events, (event) => event === "fetch");
 
@@ -172,8 +184,9 @@ test("complete output is saved before scoring and its reference follows the last
           run.writes,
           Arr.filter(([path]) => path === ARCHIVE),
         ),
-        Option.getOrElse(archiveAt, () => -ONE) < Option.getOrElse(fetchAt, () => NONE),
-        run.bodies.length > ONE,
+        Option.getOrElse(archiveAt, () => -FINAL_OFFSET) <
+          Option.getOrElse(fetchAt, () => ABSENT_AMOUNT),
+        run.bodies.length > SOLE_COUNT,
         Str.endsWith(ENDING)(stdoutOf(run)),
         resultOf(run).stderr,
       ]).toEqual([[[ARCHIVE, `${STDOUT}\n${STDERR}`]], true, true, true, STDERR]);
@@ -183,18 +196,21 @@ test("complete output is saved before scoring and its reference follows the last
 test("output stays whole without scoring when the archive cannot be written", () =>
   runPlain(
     Effect.gen(function* diskFull() {
-      const writes = MutableRef.make(NONE);
+      const writes = MutableRef.make(INITIAL_COUNT);
       const run = yield* hooked({
         write: () => {
           const count = MutableRef.incrementAndGet(writes);
-          if (count === ONE) {
+          if (count === SOLE_COUNT) {
             return Promise.resolve();
           }
           return Promise.reject(new Error("disk full"));
         },
       });
 
-      expect([run.trimmed.answer === run.original, run.bodies.length]).toEqual([true, NONE]);
+      expect([run.trimmed.answer === run.original, run.bodies.length]).toEqual([
+        true,
+        ABSENT_AMOUNT,
+      ]);
     }),
   ));
 
@@ -207,6 +223,6 @@ test("credential-like output passes through without being sent or saved", () =>
         archiveWrites(run).length,
         run.bodies.length,
         run.trimmed.answer === run.original,
-      ]).toEqual([NONE, NONE, true]);
+      ]).toEqual([ABSENT_AMOUNT, ABSENT_AMOUNT, true]);
     }),
   ));

@@ -3,6 +3,7 @@ import type { Predicate } from "effect";
 
 import { FLAT_EVENT, TOOL_EVENT, claudeToolInputOf, claudeToolOf } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
+import { PERMISSION_DECISION } from "#/claude/index.ts";
 import type { HookEvent, HookOutput } from "#/claude/index.ts";
 
 import { contextOf, isBlocking, nonEmpty, reasonOf, specificField } from "./answer-fields.ts";
@@ -31,14 +32,14 @@ const EVENTS: Readonly<Record<string, HookEvent>> = {
 const SILENT: AntigravityOutput = {};
 
 /** @hime5 agent-effect-plugins.antigravity.allow */
-const ALLOW: AntigravityOutput = { decision: "allow" };
+const ALLOW: AntigravityOutput = { decision: PERMISSION_DECISION.allow };
 
 /** @hime5 agent-effect-plugins.antigravity.decisions */
 const DECISIONS: Readonly<Record<string, NonNullable<AntigravityOutput["decision"]>>> = {
-  allow: "allow",
-  deny: "deny",
-  ask: "ask",
-  defer: "allow",
+  allow: PERMISSION_DECISION.allow,
+  deny: PERMISSION_DECISION.deny,
+  ask: PERMISSION_DECISION.ask,
+  defer: PERMISSION_DECISION.allow,
 };
 
 export const claudeEventOf = (event: string): Option.Option<HookEvent> => Record.get(EVENTS, event);
@@ -83,11 +84,19 @@ const FIELDS: Readonly<Partial<Record<HookEvent, FieldsOf>>> = {
   PostToolUse: responseOf,
 };
 
+/** @hime5 agent-effect-plugins.antigravity.claude-input */
+type ClaudeInput = Readonly<{
+  session_id: string;
+  transcript_path: string;
+  cwd: string;
+  hook_event_name: HookEvent;
+}>;
+
 export const claudeInputOf = (
   input: AntigravityInput,
   event: HookEvent,
   accepts: Predicate.Predicate<string>,
-): Readonly<Record<string, unknown>> => ({
+): ClaudeInput => ({
   session_id: input.conversationId ?? "",
   transcript_path: input.transcriptPath ?? "",
   cwd: cwdOf(input),
@@ -132,7 +141,10 @@ const permissionOf = (output: AnyOutput): Option.Option<AntigravityOutput> =>
 const legacyDecisionOf = (output: AnyOutput): AntigravityOutput =>
   Option.match(
     Option.liftPredicate(output, ({ decision }) => decision === "block"),
-    { onNone: () => ALLOW, onSome: (found) => ({ decision: "deny", reason: reasonOf(found) }) },
+    {
+      onNone: () => ALLOW,
+      onSome: (found) => ({ decision: PERMISSION_DECISION.deny, reason: reasonOf(found) }),
+    },
   );
 
 const stopAnswer = (input: AntigravityInput, reason: string): AntigravityOutput =>

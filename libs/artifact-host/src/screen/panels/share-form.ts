@@ -4,9 +4,9 @@ import { Command, UiSchema } from "effect/ui";
 import type { View } from "effect/ui";
 import { Html } from "effect/ui/html";
 
-import { Visibility } from "#/contract/index.ts";
+import { VISIBILITY, Visibility } from "#/contract/index.ts";
 import { messages } from "#/messages.ts";
-import { CheckLine, CopyButton, SelectField } from "#/screen/controls/index.ts";
+import { COPIED_KIND, CheckLine, CopyButton, SelectField } from "#/screen/controls/index.ts";
 import { visibilityText } from "#/screen/words/index.ts";
 import { ArtifactView, ShareArtifact } from "#/view/index.ts";
 
@@ -38,11 +38,10 @@ const isVisibility = Schema.is(Visibility);
 const emailsIn = (written: string): readonly string[] =>
   pipe(written, Str.split("\n"), Arr.map(Str.trim), Arr.filter(Str.isNonEmpty));
 
-const pinnedIn = ({ latest, pinned }: Shown): number | null =>
+const pinnedIn = ({ latest, pinned }: Shown): Option.Option<number> =>
   pipe(
     Option.some(pinned),
     Option.filter(() => !latest),
-    Option.getOrNull,
   );
 
 const VisibilityField = (html: Html.H<Sent>, { visibility }: Shown): View.Content<Sent> =>
@@ -61,7 +60,7 @@ const EmailsField = (
   html: Html.H<Sent>,
   { visibility, emails }: Shown,
 ): readonly View.Content<Sent>[] => {
-  if (visibility !== "allowlist") {
+  if (visibility !== VISIBILITY.allowlist) {
     return [];
   }
   return [
@@ -135,7 +134,7 @@ export const ShareForm = Html.component({
           slug: step.props.slug,
           visibility: step.model.visibility,
           allowedEmails: emailsIn(step.model.emails),
-          pinnedRevision: pinnedIn(step.model),
+          pinnedRevision: pipe(step.model, pinnedIn, Option.getOrNull),
         }).pipe(Command.asNoop),
       ),
   },
@@ -150,7 +149,7 @@ export const ShareForm = Html.component({
       props: { disabled: html.isRunning(ShareArtifact) },
       onPress: Message.ClickedSave(),
     }).children(text("save"));
-    const copy = CopyButton(html, { props: { text: url, kind: "link" } });
+    const copy = CopyButton(html, { props: { text: url, kind: COPIED_KIND.link } });
     return Stack(html.div, { gap: "md" }).children(
       VisibilityField(html, model),
       EmailsField(html, model),

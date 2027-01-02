@@ -1,1 +1,1 @@
-export { outline } from "#/outline-vocabulary/index.ts";
+export { outline } from "./outline-vocabulary/index.ts";

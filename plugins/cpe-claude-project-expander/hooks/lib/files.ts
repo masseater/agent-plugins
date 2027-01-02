@@ -1,3 +1,4 @@
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import {
   Array as Arr,
   DateTime,
@@ -9,23 +10,26 @@ import {
   pipe,
 } from "effect";
 
-import { localFiles } from "./blobs.ts";
-import type { Draft } from "./draft.ts";
-import type { Event } from "./event.ts";
-import { UNSENT, localOf } from "./manifest.ts";
-import type { Manifest } from "./manifest.ts";
 import { mentionedFiles } from "./mentions.ts";
-import { wholeName } from "./parts.ts";
 import { FILES, OWN_FOLDER, namesIn, projectFiles } from "./place.ts";
-import { addSkipped, isIgnored } from "./skipped.ts";
-import { namesUnder } from "./store.ts";
+import type { Event } from "./recording/index.ts";
+import {
+  UNSENT,
+  addSkipped,
+  isIgnored,
+  localFiles,
+  localOf,
+  namesUnder,
+  wholeName,
+} from "./storage/index.ts";
+import type { Draft, Manifest } from "./storage/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.largest */
 const LARGEST = 104_857_600;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.clock-difference */
 const CLOCK_DIFFERENCE = { minutes: 1 };
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.not-copied */
-const NOT_COPIED = [OWN_FOLDER, ".git", "node_modules"];
+const NOT_COPIED = [OWN_FOLDER, ".git", NODE_MODULES_DIRECTORY];
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.found */
 interface Found {
@@ -52,12 +56,14 @@ const modifiedAt = ({ mtime }: FileSystem.File.Info): string =>
   );
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.files.walk */
-type Walk = Effect.Effect<readonly Found[], never, FileSystem.FileSystem | Path.Path>;
+type Walk = Effect.fn.Return<readonly Found[], never, FileSystem.FileSystem | Path.Path>;
 
 const statOf = Effect.fn(function* statOf(root: string, name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  return yield* Effect.option(fs.stat(path.join(root, name)));
+  return yield* fs
+    .stat(path.join(root, name))
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
 });
 
 const innerNames = Effect.fn(function* innerNames(root: string, name: string) {
@@ -70,29 +76,34 @@ const innerNames = Effect.fn(function* innerNames(root: string, name: string) {
   );
 });
 
-const filesUnder = (root: string, name: string, ignored: readonly string[]): Walk =>
-  Effect.gen(function* walk() {
-    if (isIgnored(ignored)(name)) {
-      return nothing;
-    }
-    const info = yield* statOf(root, name);
-    if (Option.isSome(info) && info.value.type === "File") {
-      return [{ name, size: Number(info.value.size), modified: modifiedAt(info.value) }];
-    }
-    if (Option.isNone(info) || info.value.type !== "Directory") {
-      return nothing;
-    }
-    const names = yield* innerNames(root, name);
-    const found = yield* Effect.forEach(names, (inner) => filesUnder(root, inner, ignored), {
-      concurrency: 8,
-    });
-    return Arr.flatten(found);
+const filesUnder = Effect.fn(function* walkFiles(
+  root: string,
+  name: string,
+  ignored: readonly string[],
+): Walk {
+  if (isIgnored(ignored)(name)) {
+    return nothing;
+  }
+  const info = yield* statOf(root, name);
+  if (Option.isSome(info) && info.value.type === "File") {
+    return [{ name, size: Number(info.value.size), modified: modifiedAt(info.value) }];
+  }
+  if (Option.isNone(info) || info.value.type !== "Directory") {
+    return nothing;
+  }
+  const names = yield* innerNames(root, name);
+  const found = yield* Effect.forEach(names, (inner) => filesUnder(root, inner, ignored), {
+    concurrency: 8,
   });
+  return Arr.flatten(found);
+});
 
 const copyFile = Effect.fn(function* copyFile(draft: Draft, root: string, name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const bytes = yield* Effect.option(fs.readFile(path.join(root, name)));
+  const bytes = yield* fs
+    .readFile(path.join(root, name))
+    .pipe(Effect.tapError(Effect.logDebug), Effect.option);
   if (Option.isSome(bytes)) {
     yield* draft.set(`${FILES}/${name}`, bytes.value);
   }

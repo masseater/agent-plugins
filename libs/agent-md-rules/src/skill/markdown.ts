@@ -16,8 +16,8 @@ declare module "mdast" {
   }
 }
 
-/** @hime5 agent-md-rules.markdown.last */
-const LAST = -1;
+/** @hime5 agent-md-rules.markdown.innermost */
+const INNERMOST = -1;
 
 /** @hime5 agent-md-rules.markdown.nothing */
 const NOTHING = 0;
@@ -27,7 +27,7 @@ const ANGLE_BRACKET = 1;
 
 const destinationAfter = (skipped: number): Handle =>
   function record(token) {
-    const node = this.stack.at(LAST);
+    const node = this.stack.at(INNERMOST);
     if (Predicate.isNotUndefined(node) && (node.type === "link" || node.type === "definition")) {
       node.data = { ...node.data, destination: token.start.offset + skipped };
     }

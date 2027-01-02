@@ -1,19 +1,18 @@
 import { Array as Arr, Effect, Option, Struct, pipe } from "effect";
 
-import { ROLE, enter, revisionFor, revisionsFor } from "#/access/index.server.ts";
+import { canSetState, enter, isViewer, revisionFor, revisionsFor } from "#/access/index.server.ts";
 import type { Actor, Entrance } from "#/access/index.server.ts";
-import type { Publishing } from "#/artifact/index.server.ts";
 import { publishedAt } from "#/artifact/index.server.ts";
 import { frameUrl } from "#/delivery/index.server.ts";
 import { listThreads, readState } from "#/review/index.server.ts";
+import { REVISION_KIND } from "#/store/index.server.ts";
 import type { ArtifactRevision, Database, Decision } from "#/store/index.server.ts";
 import type { ArtifactShown } from "#/view/index.ts";
 
 import { currentZone } from "./current-actor.server.ts";
 import { namingNow } from "./display-name.server.ts";
 import type { Naming } from "./display-name.server.ts";
-import { decisionNameOf, readStanding } from "./read-review.server.ts";
-import type { Standing } from "./read-review.server.ts";
+import { decisionNameOf, readStanding, seenReview } from "./read-review.server.ts";
 
 const viewerOf = (actor: Actor): Option.Option<string> => {
   if (actor.kind === "person") {
@@ -35,7 +34,7 @@ const versionOf =
     author: naming(actorId),
     summary,
     createdAt,
-    restorable: kind === "git",
+    restorable: kind === REVISION_KIND.git,
   });
 
 const decidedOf = (
@@ -46,7 +45,10 @@ const decidedOf = (
   decidedAt,
 });
 
-const reviewOf = (naming: Naming, found: Option.Option<Decision>): ArtifactShown["review"] =>
+const reviewOf = (
+  naming: Naming,
+  found: Option.Option<Decision>,
+): Option.Option<NonNullable<ArtifactShown["review"]>> =>
   pipe(
     found,
     Option.flatMap((row) =>
@@ -54,17 +56,16 @@ const reviewOf = (naming: Naming, found: Option.Option<Decision>): ArtifactShown
         Option.map((decision) => ({ decision, note: row.rationale, ...decidedOf(naming, row) })),
       ),
     ),
-    Option.getOrNull,
   );
 
 const threadsFor = (
-  { artifact, role }: Entrance,
+  entrance: Entrance,
   naming: Naming,
 ): Effect.Effect<ArtifactShown["threads"], never, Database> => {
-  if (role === ROLE.viewer) {
+  if (isViewer(entrance)) {
     return Effect.succeed([]);
   }
-  return listThreads(artifact).pipe(
+  return listThreads(entrance.artifact).pipe(
     Effect.map(
       Arr.map((thread) =>
         Struct.evolve(thread, {
@@ -75,58 +76,48 @@ const threadsFor = (
   );
 };
 
-const namingFor = ({ role }: Entrance): Effect.Effect<Naming, never, Database> => {
-  if (role === ROLE.viewer) {
+const namingFor = (entrance: Entrance): Effect.Effect<Naming, never, Database> => {
+  if (isViewer(entrance)) {
     return Effect.succeed(() => "");
   }
   return namingNow;
 };
-
-const seenReview = ({ role }: Entrance, { review }: Standing): Option.Option<Decision> =>
-  pipe(
-    review,
-    Option.filter(() => role !== ROLE.viewer),
-  );
-
-const canSetState = ({ artifact, role }: Entrance): boolean =>
-  role === ROLE.owner || (role === ROLE.member && artifact.stateWritePolicy === "viewers");
 
 type Conversation = Pick<
   ArtifactShown,
   "answers" | "createdBy" | "review" | "state" | "threads" | "versions"
 >;
 
-const conversationOf = (
+const conversationOf = Effect.fn(function* conversationOf(
   entrance: Entrance,
   revision: number,
-): Effect.Effect<Conversation, never, Database> =>
-  Effect.gen(function* readConversation() {
-    const { artifact } = entrance;
-    const { naming, standing, state, versions } = yield* Effect.all(
-      {
-        naming: namingFor(entrance),
-        standing: readStanding(artifact, revision),
-        state: readState(artifact),
-        versions: revisionsFor(entrance),
-      },
-      { concurrency: "unbounded" },
-    );
-    const threads = yield* threadsFor(entrance, naming);
-    return {
-      threads,
-      state,
-      createdBy: naming(artifact.createdBy),
-      versions: pipe(versions, Arr.map(versionOf(naming))),
-      review: reviewOf(naming, seenReview(entrance, standing)),
-      answers: pipe(
-        standing.answers,
-        Arr.map((row) => ({
-          ...pipe(row, Struct.pick(["chosenValue", "questionKey"])),
-          ...decidedOf(naming, row),
-        })),
-      ),
-    };
-  });
+): Effect.fn.Return<Conversation, never, Database> {
+  const { artifact } = entrance;
+  const { naming, standing, state, versions } = yield* Effect.all(
+    {
+      naming: namingFor(entrance),
+      standing: readStanding(artifact, revision),
+      state: readState(artifact),
+      versions: revisionsFor(entrance),
+    },
+    { concurrency: "unbounded" },
+  );
+  const threads = yield* threadsFor(entrance, naming);
+  return {
+    threads,
+    state,
+    createdBy: naming(artifact.createdBy),
+    versions: pipe(versions, Arr.map(versionOf(naming))),
+    review: Option.getOrNull(reviewOf(naming, seenReview(entrance, standing))),
+    answers: pipe(
+      standing.answers,
+      Arr.map((row) => ({
+        ...pipe(row, Struct.pick(["chosenValue", "questionKey"])),
+        ...decidedOf(naming, row),
+      })),
+    ),
+  };
+});
 
 const latestFor = (
   { artifact: { headRevision, pinnedRevision } }: Entrance,
@@ -138,31 +129,30 @@ const latestFor = (
   return headRevision;
 };
 
-export const artifactView = (
+export const artifactView = Effect.fn(function* artifactView(
   slug: string,
   version: number | null,
   actor: Actor,
-): Publishing<ArtifactShown> =>
-  Effect.gen(function* viewIt() {
-    const entrance = yield* enter(slug, actor);
-    const { artifact, role } = entrance;
-    const revision = yield* revisionFor(entrance, Option.fromNullOr(version));
-    const conversation = yield* conversationOf(entrance, revision.number);
-    const address = yield* frameUrl(artifact, revision);
-    const { url } = yield* publishedAt(artifact, revision);
-    const timeZone = yield* currentZone;
-    return {
-      ...conversation,
-      slug,
-      timeZone,
-      url,
-      role,
-      title: artifact.title,
-      viewer: Option.getOrNull(viewerOf(actor)),
-      revision: revision.number,
-      latestRevision: latestFor(entrance, conversation.versions),
-      frameUrl: address,
-      canSetState: canSetState(entrance),
-      sharing: pipe(artifact, Struct.pick(["visibility", "allowedEmails", "pinnedRevision"])),
-    };
-  });
+) {
+  const entrance = yield* enter(slug, actor);
+  const { artifact, role } = entrance;
+  const revision = yield* revisionFor(entrance, Option.fromNullOr(version));
+  const conversation = yield* conversationOf(entrance, revision.number);
+  const address = yield* frameUrl(artifact, revision);
+  const { url } = yield* publishedAt(artifact, revision);
+  const timeZone = yield* currentZone;
+  return {
+    ...conversation,
+    slug,
+    timeZone,
+    url,
+    role,
+    title: artifact.title,
+    viewer: Option.getOrNull(viewerOf(actor)),
+    revision: revision.number,
+    latestRevision: latestFor(entrance, conversation.versions),
+    frameUrl: address,
+    canSetState: canSetState(entrance),
+    sharing: pipe(artifact, Struct.pick(["visibility", "allowedEmails", "pinnedRevision"])),
+  };
+});

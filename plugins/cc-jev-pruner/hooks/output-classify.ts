@@ -23,10 +23,13 @@ const CARRIAGE_RETURN = 13;
 const SPACE = 32;
 /** @hime5 cc-jev-pruner.hooks-output-classify.delete */
 const DELETE = 127;
-/** @hime5 cc-jev-pruner.hooks-output-classify.first */
-const FIRST = 0;
-/** @hime5 cc-jev-pruner.hooks-output-classify.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-classify.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-classify.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-output-classify.sole-count */
+const SOLE_COUNT = 1;
 
 /** @hime5 cc-jev-pruner.hooks-output-classify.output-category */
 export type OutputCategory = "build" | "search" | "document" | "unknown";
@@ -41,12 +44,12 @@ export const looksBinary = (output: string): boolean => {
   if (Str.includes("\u0000")(output)) {
     return true;
   }
-  const sample = Str.slice(FIRST, BINARY_SAMPLE_CHARS)(output);
+  const sample = Str.slice(START_OFFSET, BINARY_SAMPLE_CHARS)(output);
   const control = pipe(
     Arr.fromIterable(sample),
     Arr.filter((char) =>
-      Str.codePointAt(FIRST)(char).pipe(
-        Option.getOrElse(() => FIRST),
+      Str.codePointAt(START_OFFSET)(char).pipe(
+        Option.getOrElse(() => ABSENT_AMOUNT),
         isControl,
       ),
     ),
@@ -72,8 +75,8 @@ export const classifyOutput = (command: string, output: string): OutputCategory 
     return "unknown";
   }
   const segments = commandSegments(command);
-  if (segments.length !== ONE) {
+  if (segments.length !== SOLE_COUNT) {
     return "unknown";
   }
-  return classifySimpleSegment(segments[FIRST] ?? []);
+  return classifySimpleSegment(segments[START_OFFSET] ?? []);
 };

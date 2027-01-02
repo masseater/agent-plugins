@@ -25,6 +25,7 @@ export {
 } from "./sarashina.ts";
 export {
   LangSchema,
+  RERANK_TASK_TYPE,
   ReasoningEffortSchema,
   RewriteSchema,
   TranslateDirectionSchema,

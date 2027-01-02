@@ -20,8 +20,17 @@ const CONTEXT = 512;
 const MOST_FOLLOWERS = 5;
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.views.start */
 const START = 0;
-/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.views.next */
-const NEXT = 1;
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.views.step */
+const STEP = 1;
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.views.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.views.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.views.final-offset */
+const FINAL_OFFSET = 1;
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.views.line-and-break */
 const LINE_AND_BREAK = 2;
@@ -85,7 +94,7 @@ const followersOf = (lines: readonly Line[]): readonly Line[] => {
   );
   return pipe(
     words,
-    Arr.take(last + NEXT),
+    Arr.take(last + STEP),
     Arr.takeWhile(({ text }) => Str.isNonEmpty(text)),
   );
 };
@@ -104,9 +113,9 @@ const joinedFrom = (lines: readonly Line[], line: Line, index: number): readonly
   if (!LAST_LETTER.test(line.text)) {
     return [];
   }
-  const after = index + NEXT;
+  const after = index + NUMBER_BASE;
   const followers = followersOf(lines.slice(after, after + MOST_FOLLOWERS));
-  return pipe(Arr.scan(followers, headOf(line), follow), Arr.drop(NEXT));
+  return pipe(Arr.scan(followers, headOf(line), follow), Arr.drop(PASSED_COUNT));
 };
 
 export const joinedLines = (text: string): readonly Joined[] => {
@@ -134,7 +143,7 @@ export const spanOf = (
     Option.flatMap((index) =>
       Option.all([
         placeOf(joined, index),
-        pipe(placeOf(joined, index + secret.length - NEXT), Option.map(Num.increment)),
+        pipe(placeOf(joined, index + secret.length - FINAL_OFFSET), Option.map(Num.increment)),
       ]),
     ),
   );

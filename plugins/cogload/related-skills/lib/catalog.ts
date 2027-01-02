@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 
 import { installedPlugins } from "@r_masseater/agent-effect-plugins";
+import { SKILL_FILE } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -18,14 +19,12 @@ import { frontmatterOf } from "#/frontmatter/index.ts";
 import { SKIP, docsOf, keywordsOf, ownerDirectory } from "./docs.ts";
 import type { Skill } from "./docs.ts";
 
-export type { Skill } from "./docs.ts";
-
 /** @hime5 cogload.related-skills.lib.catalog.max-depth */
 const MAX_DEPTH = 5;
 /** @hime5 cogload.related-skills.lib.catalog.start-depth */
 const START_DEPTH = 0;
-/** @hime5 cogload.related-skills.lib.catalog.next */
-const NEXT = 1;
+/** @hime5 cogload.related-skills.lib.catalog.step */
+const STEP = 1;
 const skillIn = (file: string, fallbackName: string, content: string): Skill => {
   const { fields, body } = frontmatterOf(content);
   const field = (key: string): Option.Option<string> =>
@@ -45,7 +44,7 @@ const skillIn = (file: string, fallbackName: string, content: string): Skill => 
 export const skillOf = Effect.fn(function* skillOf(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const text = yield* fs.readFileString(file).pipe(Effect.option);
+  const text = yield* fs.readFileString(file).pipe(Effect.tapError(Effect.logDebug), Effect.option);
   const fallbackName = path.basename(path.dirname(file));
   return pipe(
     text,
@@ -66,13 +65,14 @@ const isDirectory = Effect.fn(function* isDirectory(dir: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.stat(dir).pipe(
     Effect.map((info) => info.type === "Directory"),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed(() => false),
   );
 });
 
 const firstVisit = Effect.fn(function* firstVisit(seen: Seen, dir: string) {
   const fs = yield* FileSystem.FileSystem;
-  const real = yield* fs.realPath(dir).pipe(Effect.option);
+  const real = yield* fs.realPath(dir).pipe(Effect.tapError(Effect.logDebug), Effect.option);
   if (Option.isNone(real)) {
     return false;
   }
@@ -87,7 +87,10 @@ const firstVisit = Effect.fn(function* firstVisit(seen: Seen, dir: string) {
 const childrenOf = Effect.fn(function* childrenOf(dir: string, keep: (entry: string) => boolean) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const entries = yield* fs.readDirectory(dir).pipe(Effect.orElseSucceed((): string[] => []));
+  const entries = yield* fs.readDirectory(dir).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): string[] => []),
+  );
   return pipe(
     entries,
     Arr.filter(keep),
@@ -103,8 +106,11 @@ const childDirectories = Effect.fn(function* childDirectories(dir: string) {
 const skillFileIn = Effect.fn(function* skillFileIn(dir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const skillFile = path.join(dir, "SKILL.md");
-  const isSkill = yield* fs.exists(skillFile).pipe(Effect.orElseSucceed(() => false));
+  const skillFile = path.join(dir, SKILL_FILE);
+  const isSkill = yield* fs.exists(skillFile).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed(() => false),
+  );
   return Option.liftPredicate(skillFile, () => isSkill);
 });
 
@@ -123,20 +129,19 @@ const stopAt = Effect.fn(function* stopAt(dir: string, state: Walk) {
   return Option.none<readonly string[]>();
 });
 
-const walk = (
+const walk = Effect.fn(function* walkDir(
   dir: string,
   state: Walk,
-): Effect.Effect<readonly string[], never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* walkDir() {
-    const stopped = yield* stopAt(dir, state);
-    if (Option.isSome(stopped)) {
-      return stopped.value;
-    }
-    const dirs = yield* childDirectories(dir);
-    const next = { ...state, depth: state.depth + NEXT };
-    const found = yield* Effect.forEach(dirs, (child) => walk(child, next), { concurrency: 1 });
-    return Arr.flatten(found);
-  });
+): Effect.fn.Return<readonly string[], never, FileSystem.FileSystem | Path.Path> {
+  const stopped = yield* stopAt(dir, state);
+  if (Option.isSome(stopped)) {
+    return stopped.value;
+  }
+  const dirs = yield* childDirectories(dir);
+  const next = { ...state, depth: state.depth + STEP };
+  const found = yield* Effect.forEach(dirs, (child) => walk(child, next), { concurrency: 1 });
+  return Arr.flatten(found);
+});
 
 const projectRoots = Effect.fn(function* projectRoots(dir: string) {
   const path = yield* Path.Path;

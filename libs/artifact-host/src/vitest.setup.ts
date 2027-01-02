@@ -2,11 +2,11 @@ import { makeD1, makeR2 } from "@r_masseater/kelvorin";
 import { Array as Arr, Effect, Exit, Layer, Option, Scope, String as Str, pipe } from "effect";
 import { afterAll, beforeAll } from "vite-plus/test";
 
-import { gitServer } from "#/git-server/index.ts";
-import { Host, Screener, hostLayer } from "#/host/index.server.ts";
-import type { HostSettings, HostShape } from "#/host/index.server.ts";
-import { databaseOf } from "#/store/index.server.ts";
-import type { Database } from "#/store/index.server.ts";
+import { gitServer } from "./git-server/index.ts";
+import { Host, Screener, hostLayer } from "./host/index.server.ts";
+import type { HostSettings, HostShape } from "./host/index.server.ts";
+import { databaseOf } from "./store/index.server.ts";
+import type { Database } from "./store/index.server.ts";
 
 /** @hime5 artifact-host.vitest-setup.test-d1 */
 const testD1 = makeD1({

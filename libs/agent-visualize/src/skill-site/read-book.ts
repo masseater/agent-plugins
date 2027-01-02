@@ -131,9 +131,10 @@ const readManifest = (directory: string): Effect.Effect<VersionedPackageJson, Bo
 const skillNames = Effect.fn(function* skillNames(skillsDirectory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const entries = yield* fileSystem
-    .readDirectory(skillsDirectory, { recursive: true })
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+  const entries = yield* fileSystem.readDirectory(skillsDirectory, { recursive: true }).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
   return pipe(
     entries,
     Arr.filter((entry) => path.basename(entry) === SKILL_FILE),

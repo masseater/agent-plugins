@@ -1,13 +1,13 @@
 import type { SessionMessage } from "claude-code";
 
 import { compact } from "./compaction.js";
-import { scoring } from "./output.test.kit.js";
+import { scoring } from "./jev.test.kit.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-session-test-kit.file-lines */
 const FILE_LINES = 50;
-/** @hime5 cc-jev-pruner.hooks-compaction-session-test-kit.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-session-test-kit.preserved-messages */
+const PRESERVED_MESSAGES = 1;
 /** @hime5 cc-jev-pruner.hooks-compaction-session-test-kit.high */
 export const HIGH = 0.9;
 /** @hime5 cc-jev-pruner.hooks-compaction-session-test-kit.low */
@@ -69,4 +69,4 @@ export const DECIDED =
   "decisions: t1:Read:drop_call/call=0.10/result=0.10 t2:Bash:keep/call=0.90/result=0.90";
 
 export const scoredBy = (score: (name: string) => number): ReturnType<typeof compact> =>
-  compact(TRANSCRIPT, scoring(score), { preserveRecentMessages: ONE });
+  compact(TRANSCRIPT, scoring(score), { preserveRecentMessages: PRESERVED_MESSAGES });

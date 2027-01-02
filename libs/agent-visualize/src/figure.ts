@@ -14,4 +14,4 @@ export {
   timeline,
   tree,
   trend,
-} from "#/figure-vocabulary/index.ts";
+} from "./figure-vocabulary/index.ts";

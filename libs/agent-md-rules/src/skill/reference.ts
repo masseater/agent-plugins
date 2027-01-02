@@ -1,4 +1,4 @@
-import { SKILL_FILE } from "@r_masseater/glossary";
+import { NODE_MODULES_DIRECTORY, SKILL_FILE } from "@r_masseater/glossary";
 import { joinAll } from "@r_masseater/quinvaro";
 import { Option, Schema, String as Str, pipe } from "effect";
 import validate from "validate-npm-package-name";
@@ -10,9 +10,6 @@ const SCHEME = "skill:";
 
 /** @hime5 agent-md-rules.reference.fragment-mark */
 const FRAGMENT_MARK = "#";
-
-/** @hime5 agent-md-rules.reference.node-modules */
-const NODE_MODULES = "node_modules";
 
 /** @hime5 agent-md-rules.reference.skills */
 const SKILLS = "skills";
@@ -59,4 +56,4 @@ export const keyOf = (reference: SkillReference): string =>
 
 /** @internal */
 export const installedSkillFile = (reference: SkillReference): string =>
-  joinAll([NODE_MODULES, reference.package, SKILLS, reference.skill, SKILL_FILE]);
+  joinAll([NODE_MODULES_DIRECTORY, reference.package, SKILLS, reference.skill, SKILL_FILE]);

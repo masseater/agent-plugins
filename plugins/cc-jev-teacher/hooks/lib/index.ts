@@ -1,4 +1,4 @@
-export { SKILL, checksFor } from "./document-checks.ts";
+export { checksFor } from "./document-checks.ts";
 export { reviewOf } from "./document-lines.ts";
 export { isProseFile, documentStateOf } from "./document-state.ts";
 export { existing, matchingSections, readText, sectionsOf } from "./files.ts";

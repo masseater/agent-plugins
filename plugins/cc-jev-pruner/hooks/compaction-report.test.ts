@@ -16,20 +16,29 @@ import {
   scoredBy,
   secondKept,
 } from "./compaction-session.test.kit.js";
-import { runTest } from "./output.test.kit.js";
+import { runTest } from "./jev.test.kit.js";
 import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-compaction-report-test.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-compaction-report-test.one */
-const ONE = 1;
-/** @hime5 cc-jev-pruner.hooks-compaction-report-test.two */
-const TWO = 2;
-/** @hime5 cc-jev-pruner.hooks-compaction-report-test.three */
-const THREE = 3;
-/** @hime5 cc-jev-pruner.hooks-compaction-report-test.four */
-const FOUR = 4;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.no-preserved */
+const NO_PRESERVED = 0;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.oldest-call */
+const OLDEST_CALL = 0;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.opening-message */
+const OPENING_MESSAGE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.short-message */
+const SHORT_MESSAGE = 1;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.newer-call */
+const NEWER_CALL = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.result-message */
+const RESULT_MESSAGE = 2;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.follow-up-message */
+const FOLLOW_UP_MESSAGE = 3;
+/** @hime5 cc-jev-pruner.hooks-compaction-report-test.closing-message */
+const CLOSING_MESSAGE = 4;
 /** @hime5 cc-jev-pruner.hooks-compaction-report-test.threshold */
 const THRESHOLD = 0.5;
 /** @hime5 cc-jev-pruner.hooks-compaction-report-test.head */
@@ -79,10 +88,10 @@ test("the report summarizes the reduction and splits the decision log", () =>
 const replaced =
   (text: string) =>
   (found: SessionMessage, index: number): SessionMessage => {
-    if (index === ONE) {
+    if (index === SHORT_MESSAGE) {
       return call("tool-1", { tool: "Read", input: { file_path: "src/a.ts" }, text });
     }
-    if (index === TWO) {
+    if (index === RESULT_MESSAGE) {
       return result("tool-1", text);
     }
     return found;
@@ -102,8 +111,11 @@ const decidedAt = (
   );
 
 const mapped = (messages: readonly SessionMessage[]): readonly SessionMessage[] => {
-  const calls = finishedCalls(messages, NONE);
-  const decisions = Arr.getSomes([decidedAt(calls, NONE, LOW), decidedAt(calls, ONE, HIGH)]);
+  const calls = finishedCalls(messages, NO_PRESERVED);
+  const decisions = Arr.getSomes([
+    decidedAt(calls, OLDEST_CALL, LOW),
+    decidedAt(calls, NEWER_CALL, HIGH),
+  ]);
   const applied = applyDecisions(messages, { decisions, calls, headChars: HEAD });
   return toSessionMessages(messages, applied);
 };
@@ -116,14 +128,14 @@ const sameAt = (
 
 const firstResult = (messages: readonly SessionMessage[]): unknown =>
   pipe(
-    Arr.get(messages, TWO),
+    Arr.get(messages, RESULT_MESSAGE),
     Option.flatMap((found) => Arr.head(found.toolResults ?? [])),
     Option.getOrNull,
   );
 
 const resultText = (messages: readonly SessionMessage[]): string =>
   pipe(
-    Arr.get(messages, TWO),
+    Arr.get(messages, RESULT_MESSAGE),
     Option.flatMap((found) => Arr.head(found.toolResults ?? [])),
     Option.map((found) => found.text),
     Option.getOrElse(() => ""),
@@ -135,10 +147,10 @@ test("untouched messages stay the engine objects and rebuilt ones lose their han
 
   expect([
     out.length,
-    sameAt(out, long, NONE),
+    sameAt(out, long, OPENING_MESSAGE),
     handles(out),
-    sameAt(out, long, THREE),
-    sameAt(out, long, FOUR),
+    sameAt(out, long, FOLLOW_UP_MESSAGE),
+    sameAt(out, long, CLOSING_MESSAGE),
     TRUNCATED.test(resultText(out)),
   ]).toEqual([
     long.length,
@@ -155,5 +167,8 @@ test("short dropped results keep the engine objects and their handles", () => {
   const short = withTexts(Str.repeat(SHORT)("y"));
   const kept = mapped(short);
 
-  expect([sameAt(kept, short, ONE), sameAt(kept, short, TWO)]).toEqual([true, true]);
+  expect([sameAt(kept, short, SHORT_MESSAGE), sameAt(kept, short, RESULT_MESSAGE)]).toEqual([
+    true,
+    true,
+  ]);
 });

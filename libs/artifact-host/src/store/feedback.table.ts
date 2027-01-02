@@ -1,14 +1,11 @@
 import { searchKeyColumns } from "@r_masseater/tarnivel/column";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { AuthorKind } from "#/contract/index.ts";
+import { AuthorKind, DECISION_KIND } from "#/contract/index.ts";
 import type { FeedbackAnchor } from "#/contract/index.ts";
 
-/** @hime5 artifact-host.store.feedback.feedback-statuses */
-const FEEDBACK_STATUSES = ["open", "resolved"] as const;
-
-/** @hime5 artifact-host.store.feedback.decision-kinds */
-const DECISION_KINDS = ["ask", "review"] as const;
+/** @hime5 artifact-host.store.feedback.feedback-status */
+export const FEEDBACK_STATUS = { open: "open", resolved: "resolved" } as const;
 
 /** @hime5 artifact-host.store.feedback.feedback-items */
 export const feedbackItems = sqliteTable(
@@ -27,7 +24,9 @@ export const feedbackItems = sqliteTable(
     anchor: text("anchor", { mode: "json" }).$type<typeof FeedbackAnchor.Type>(),
     sentToAi: integer("sent_to_ai", { mode: "boolean" }).notNull(),
     injectionFlagged: integer("injection_flagged", { mode: "boolean" }).notNull(),
-    status: text("status", { enum: FEEDBACK_STATUSES }).notNull().default("open"),
+    status: text("status", { enum: [FEEDBACK_STATUS.open, FEEDBACK_STATUS.resolved] })
+      .notNull()
+      .default("open"),
     createdAt: text("created_at").notNull(),
   },
   (table) => [
@@ -44,7 +43,7 @@ export const decisions = sqliteTable(
     artifactId: text("artifact_id").notNull(),
     revision: integer("revision").notNull(),
     revisionHash: text("revision_hash").notNull(),
-    kind: text("kind", { enum: DECISION_KINDS }).notNull(),
+    kind: text("kind", { enum: [DECISION_KIND.ask, DECISION_KIND.review] }).notNull(),
     questionKey: text("question_key").notNull(),
     prompt: text("prompt").notNull(),
     chosenValue: text("chosen_value").notNull(),

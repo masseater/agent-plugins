@@ -1,10 +1,9 @@
 import { numberOption } from "./options.js";
-import type { Options } from "./options.js";
 import { MIN_OUTPUT_TOKENS } from "./output-classify.js";
-import { Option, Predicate, Record as Rec, pipe } from "./vendor/effect.js";
+import { Option, Predicate, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-config.none */
-const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-config.lower-bound */
+const LOWER_BOUND = 0;
 
 /** @hime5 cc-jev-pruner.hooks-bash-config.bash-config */
 export interface BashConfig {
@@ -31,23 +30,26 @@ const DEFAULTS: BashConfig = {
   persistedMaxChars: 8000,
 };
 
-const numberOf = (options: Options, key: keyof BashConfig): number =>
+/** @hime5 cc-jev-pruner.hooks-bash-config.bash-options */
+type BashOptions = Readonly<Partial<Record<keyof BashConfig, unknown>>>;
+
+const numberOf = (options: BashOptions, key: keyof BashConfig): number =>
   Option.getOrElse(numberOption(options, key), () => Number(DEFAULTS[key]));
 
-const booleanOf = (options: Options, key: "diagnostics" | "persistedOutputs"): boolean =>
+const booleanOf = (options: BashOptions, key: "diagnostics" | "persistedOutputs"): boolean =>
   pipe(
-    Rec.get(options, key),
+    Option.fromNullishOr(options[key]),
     Option.filter((value) => Predicate.isBoolean(value)),
     Option.getOrElse(() => DEFAULTS[key]),
   );
 
-export const resolveBashConfig = (options: Options): BashConfig => ({
-  chunkChars: Math.max(NONE, numberOf(options, "chunkChars")),
+export const resolveBashConfig = (options: BashOptions): BashConfig => ({
+  chunkChars: Math.max(LOWER_BOUND, numberOf(options, "chunkChars")),
   diagnostics: booleanOf(options, "diagnostics"),
   chunkLines: numberOf(options, "chunkLines"),
   keepThreshold: numberOf(options, "keepThreshold"),
   maxStateTokens: numberOf(options, "maxStateTokens"),
-  maxScoringRequests: Math.max(NONE, Math.floor(numberOf(options, "maxScoringRequests"))),
+  maxScoringRequests: Math.max(LOWER_BOUND, Math.floor(numberOf(options, "maxScoringRequests"))),
   minTokens: Math.max(MIN_OUTPUT_TOKENS, numberOf(options, "minTokens")),
   persistedOutputs: booleanOf(options, "persistedOutputs"),
   persistedMaxChars: numberOf(options, "persistedMaxChars"),

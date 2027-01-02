@@ -25,13 +25,16 @@ const currentIn = Effect.fn(function* currentIn(directory: string) {
   const path = yield* Path.Path;
   const entries = yield* fs
     .readDirectory(directory, { recursive: true })
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+    .pipe(
+      Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed<readonly string[]>([])),
+    );
   const read = yield* Effect.forEach(
     entries,
     (name) =>
       fs
         .readFileString(path.join(directory, name))
         .pipe(
+          Effect.tapError(Effect.logDebug),
           Effect.option,
           Effect.map(
             Option.map((text) => [Str.replaceAll(path.sep, SEPARATOR)(name), text] as const),

@@ -2,10 +2,10 @@ import { page, pages, verbatim } from "@r_masseater/plover";
 import { Heading, Main, Text } from "@r_masseater/plover/ui";
 import { Option } from "effect";
 
-import { messages } from "#/messages.ts";
-import type { LocalizedText } from "#/messages.ts";
-import { ArtifactPage, ArtifactRoute, ComparePage, KeysPage, ShelfPage } from "#/screen/index.ts";
-import { SITE_NAME } from "#/site-name.ts";
+import { messages } from "./messages.ts";
+import type { LocalizedText } from "./messages.ts";
+import { ArtifactPage, ArtifactRoute, ComparePage, KeysPage, ShelfPage } from "./screen/index.ts";
+import { SITE_NAME } from "./site/index.ts";
 
 const { text } = messages;
 

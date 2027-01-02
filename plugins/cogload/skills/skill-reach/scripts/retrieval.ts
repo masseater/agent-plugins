@@ -12,12 +12,21 @@ import { countsOf } from "#/counts/index.ts";
 
 /** @hime5 cogload.skill-reach.retrieval.shortest-word */
 const SHORTEST_WORD = 2;
-/** @hime5 cogload.skill-reach.retrieval.pair */
-const PAIR = 2;
-/** @hime5 cogload.skill-reach.retrieval.one */
-const ONE = 1;
-/** @hime5 cogload.skill-reach.retrieval.none */
-const NONE = 0;
+/** @hime5 cogload.skill-reach.retrieval.bigram-size */
+const BIGRAM_SIZE = 2;
+/** @hime5 cogload.skill-reach.retrieval.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 cogload.skill-reach.retrieval.nonzero-default */
+const NONZERO_DEFAULT = 1;
+
+/** @hime5 cogload.skill-reach.retrieval.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 cogload.skill-reach.retrieval.unit-amount */
+const UNIT_AMOUNT = 1;
+/** @hime5 cogload.skill-reach.retrieval.absent-amount */
+const ABSENT_AMOUNT = 0;
 /** @hime5 cogload.skill-reach.retrieval.cjk */
 const CJK = /[぀-ヿ㐀-鿿]+/gu;
 /** @hime5 cogload.skill-reach.retrieval.latin */
@@ -41,11 +50,11 @@ const matches = (pattern: RegExp, text: string): readonly string[] =>
 
 const bigrams = (run: string): readonly string[] => {
   const chars = Arr.fromIterable(run);
-  if (chars.length < PAIR) {
+  if (chars.length < BIGRAM_SIZE) {
     return [run];
   }
   return pipe(
-    Arr.zip(chars, Arr.drop(chars, ONE)),
+    Arr.zip(chars, Arr.drop(chars, PASSED_COUNT)),
     Arr.map(([left, right]) => `${left}${right}`),
   );
 };
@@ -61,14 +70,14 @@ export const tokensOf = (text: string): readonly string[] => {
 };
 
 const valueIn = (record: Weights, key: string): number =>
-  Option.getOrElse(Rec.get(record, key), () => NONE);
+  Option.getOrElse(Rec.get(record, key), () => ABSENT_AMOUNT);
 
 const normalized = (weighted: Weights): Weights => {
   const squares = pipe(
     Rec.values(weighted),
     Arr.map((weight) => weight * weight),
   );
-  const length = Math.sqrt(Num.sumAll(squares)) || ONE;
+  const length = Math.sqrt(Num.sumAll(squares)) || NONZERO_DEFAULT;
   return pipe(
     weighted,
     Rec.map((weight) => weight / length),
@@ -79,7 +88,7 @@ const weightOf = (counts: Weights, idf: Weights): Weights =>
   normalized(
     pipe(
       counts,
-      Rec.map((count, token) => (ONE + Math.log(count)) * valueIn(idf, token)),
+      Rec.map((count, token) => (ADJACENT_OFFSET + Math.log(count)) * valueIn(idf, token)),
     ),
   );
 
@@ -91,7 +100,7 @@ export const indexOf = (documents: readonly string[]): Index => {
   const frequency = countsOf(pipe(counted, Arr.flatMap(Rec.keys)));
   const idf = pipe(
     frequency,
-    Rec.map((count) => Math.log(ONE + documents.length / count)),
+    Rec.map((count) => Math.log(ADJACENT_OFFSET + documents.length / count)),
   );
   const vectors = pipe(
     counted,
@@ -117,7 +126,7 @@ export const scoresOf = (index: Index, query: string): readonly number[] => {
 };
 
 const byScoreDescending = Order.flip(
-  Order.mapInput(Order.Number, (scored: readonly [number, number]) => scored[ONE]),
+  Order.mapInput(Order.Number, (scored: readonly [number, number]) => scored[UNIT_AMOUNT]),
 );
 
 const placesOf = (scores: readonly number[]): readonly number[] => {
@@ -132,7 +141,7 @@ const placesOf = (scores: readonly number[]): readonly number[] => {
     Arr.map((_score, position) =>
       pipe(
         Arr.findFirstIndex(order, (placed) => placed === position),
-        Option.getOrElse(() => NONE),
+        Option.getOrElse(() => ABSENT_AMOUNT),
         Num.increment,
       ),
     ),
@@ -144,7 +153,7 @@ export const rankOf = (query: string, documents: readonly string[]): readonly nu
   const queryVector = Option.getOrElse(Arr.head(built.vectors), (): Weights => ({}));
   return placesOf(
     pipe(
-      Arr.drop(built.vectors, ONE),
+      Arr.drop(built.vectors, PASSED_COUNT),
       Arr.map((vector) => cosine(queryVector, vector)),
     ),
   );

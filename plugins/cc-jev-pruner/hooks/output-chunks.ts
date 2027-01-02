@@ -1,15 +1,36 @@
 import { isProtectedLine } from "./bash-retention.js";
-import { choose, onlyIf } from "./index.js";
+import { choose, onlyIf } from "./request.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-chunks.max-chunks */
 export const MAX_CHUNKS = 200;
 /** @hime5 cc-jev-pruner.hooks-output-chunks.max-line-chars */
 const MAX_LINE_CHARS = 2000;
-/** @hime5 cc-jev-pruner.hooks-output-chunks.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-output-chunks.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-chunks.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.lower-bound */
+const LOWER_BOUND = 0;
+/** @hime5 cc-jev-pruner.hooks-output-chunks.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.smallest-count */
+const SMALLEST_COUNT = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-chunks.step */
+const STEP = 1;
 
 /** @hime5 cc-jev-pruner.hooks-output-chunks.output-chunk */
 export interface OutputChunk {
@@ -40,10 +61,10 @@ const piecesOf = (line: string): readonly Piece[] => {
   }
   const pieces = Math.ceil(Str.length(line) / MAX_LINE_CHARS);
   return pipe(
-    Arr.range(NONE, pieces - ONE),
+    Arr.range(START_OFFSET, pieces - ADJACENT_OFFSET),
     Arr.map((piece) => ({
-      line: Str.slice(piece * MAX_LINE_CHARS, (piece + ONE) * MAX_LINE_CHARS)(line),
-      continues: piece > NONE,
+      line: Str.slice(piece * MAX_LINE_CHARS, (piece + ADJACENT_OFFSET) * MAX_LINE_CHARS)(line),
+      continues: piece > START_OFFSET,
     })),
   );
 };
@@ -58,7 +79,8 @@ export const joinPieces = (pieces: readonly Piece[]): string =>
   pipe(
     pieces,
     Arr.map(
-      ({ line, continues }, index) => `${choose(index > NONE && !continues, "\n", "")}${line}`,
+      ({ line, continues }, index) =>
+        `${choose(index > START_OFFSET && !continues, "\n", "")}${line}`,
     ),
     Arr.join(""),
   );
@@ -71,14 +93,14 @@ interface Grouping {
 
 class Group {
   public readonly pieces: Piece[] = [];
-  #chars = NONE;
+  #chars = ABSENT_AMOUNT;
 
   public admits(grouping: Grouping, piece: Piece): boolean {
     if (Arr.isReadonlyArrayEmpty(this.pieces)) {
       return true;
     }
-    if (grouping.charLimit > NONE) {
-      return this.#chars + ONE + Str.length(piece.line) <= grouping.charLimit;
+    if (grouping.charLimit > EMPTY_SIZE) {
+      return this.#chars + ADJACENT_OFFSET + Str.length(piece.line) <= grouping.charLimit;
     }
     return this.pieces.length < grouping.lineLimit;
   }
@@ -116,7 +138,7 @@ const continuesOf = (pieces: readonly Piece[]): ReadonlySet<number> =>
 export const chunkOf = (prefix: string, index: number, lines: readonly string[]): OutputChunk => {
   const text = Arr.join(lines, "\n");
   return {
-    id: `${prefix}${String(index + ONE)}`,
+    id: `${prefix}${String(index + NUMBER_BASE)}`,
     text,
     lines: lines.length,
     chars: Str.length(text),
@@ -148,9 +170,9 @@ export const chunkOutput = (
   chunkChars: number,
 ): readonly OutputChunk[] => {
   const scaled = Math.max(chunkChars, Math.ceil(Str.length(output) / MAX_CHUNKS));
-  const charLimit = choose(chunkChars > NONE, scaled, NONE);
+  const charLimit = choose(chunkChars > EMPTY_SIZE, scaled, ABSENT_AMOUNT);
   const groups = groupLines(splitLongLines(output), { lineLimit: chunkLines, charLimit });
-  const merge = Math.max(ONE, Math.ceil(groups.length / MAX_CHUNKS));
+  const merge = Math.max(SMALLEST_COUNT, Math.ceil(groups.length / MAX_CHUNKS));
   return pipe(
     groups,
     Arr.chunksOf(merge),
@@ -172,20 +194,28 @@ const edgeLine = (chunk: Option.Option<OutputChunk>, pick: "first" | "last"): st
   );
 
 export const chunkBoundary = (chunks: readonly OutputChunk[], index: number): Boundary => ({
-  first: index === NONE || isProtectedLine(edgeLine(Arr.get(chunks, index - ONE), "last")),
+  first:
+    index === START_OFFSET ||
+    isProtectedLine(edgeLine(Arr.get(chunks, index - ADJACENT_OFFSET), "last")),
   last:
-    index === chunks.length - ONE ||
-    isProtectedLine(edgeLine(Arr.get(chunks, index + ONE), "first")),
+    index === chunks.length - FINAL_OFFSET ||
+    isProtectedLine(edgeLine(Arr.get(chunks, index + NUMBER_BASE), "first")),
 });
 
 const neighbours = (index: number, count: number): readonly number[] =>
-  Arr.range(Math.max(NONE, index - ONE), Math.min(count - ONE, index + ONE));
+  Arr.range(
+    Math.max(LOWER_BOUND, index - ADJACENT_OFFSET),
+    Math.min(count - STEP, index + NUMBER_BASE),
+  );
 
 export const protectedLines = (
   lines: readonly string[],
   boundary: Boundary,
 ): ReadonlySet<number> => {
-  const edges = [...onlyIf(boundary.first, NONE), ...onlyIf(boundary.last, lines.length - ONE)];
+  const edges = [
+    ...onlyIf(boundary.first, ABSENT_AMOUNT),
+    ...onlyIf(boundary.last, lines.length - FINAL_OFFSET),
+  ];
   const around = pipe(
     lines,
     Arr.flatMap((line, index) => {

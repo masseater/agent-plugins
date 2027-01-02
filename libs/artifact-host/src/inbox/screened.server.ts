@@ -13,20 +13,19 @@ export type ScreenedText = Readonly<{
   screened: boolean;
 }>;
 
-export const screened = (
+export const screened = Effect.fn(function* screened(
   text: string,
   { trusted }: Readonly<{ trusted: boolean }>,
-): Effect.Effect<ScreenedText, never, Host> =>
-  Effect.gen(function* screenText() {
-    const { screen } = yield* Host;
-    const preview = excerpt({ max: PREVIEW_LENGTH })(text);
-    if (trusted || text === "") {
-      return { preview, injectionFlagged: false, screened: true };
-    }
-    const verdict = yield* screen(text);
-    if (verdict === "clean") {
-      return { preview, injectionFlagged: false, screened: true };
-    }
-    const injectionFlagged = verdict === "injected";
-    return { preview: "", injectionFlagged, screened: injectionFlagged };
-  });
+): Effect.fn.Return<ScreenedText, never, Host> {
+  const { screen } = yield* Host;
+  const preview = excerpt({ max: PREVIEW_LENGTH })(text);
+  if (trusted || text === "") {
+    return { preview, injectionFlagged: false, screened: true };
+  }
+  const verdict = yield* screen(text);
+  if (verdict === "clean") {
+    return { preview, injectionFlagged: false, screened: true };
+  }
+  const injectionFlagged = verdict === "injected";
+  return { preview: "", injectionFlagged, screened: injectionFlagged };
+});

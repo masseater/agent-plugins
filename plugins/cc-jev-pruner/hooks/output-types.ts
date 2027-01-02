@@ -1,4 +1,4 @@
-import type { ConversationMessage } from "./bash-history.js";
+import type { ConversationMessage } from "./history.js";
 import { String as Str } from "./vendor/effect.js";
 import type { Option } from "./vendor/effect.js";
 
@@ -25,17 +25,6 @@ export interface TrimOptions {
   readonly maxScoringRequests: number;
   readonly compactMarkers: boolean;
 }
-
-export const DEFAULT_TRIM_OPTIONS: TrimOptions = {
-  minTokens: 10_000,
-  chunkLines: 20,
-  chunkChars: 0,
-  keepThreshold: 0.5,
-  maxStateTokens: 20_000,
-  maxChars: 0,
-  maxScoringRequests: 40,
-  compactMarkers: false,
-};
 
 /** @hime5 cc-jev-pruner.hooks-output-types.trim-input */
 export interface TrimInput {

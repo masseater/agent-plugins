@@ -11,10 +11,10 @@ import { trimOutput } from "./output-trim.js";
 import type { RequestCount } from "./request-count.js";
 import { Effect, Option, String as Str } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-output.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-bash-output.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-output.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-output.step */
+const STEP = 1;
 
 const trimmedBy = Effect.fn(function* trimmedBy(
   scoring: Scoring,
@@ -34,9 +34,9 @@ const trimmedBy = Effect.fn(function* trimmedBy(
   };
   const result = yield* trimOutput(input, ask, {
     ...step.context.config,
-    maxChars: Option.getOrElse(plan.maxChars, () => NONE),
+    maxChars: Option.getOrElse(plan.maxChars, () => ABSENT_AMOUNT),
     compactMarkers: true,
-    maxScoringRequests: plan.requestLimit - ONE,
+    maxScoringRequests: plan.requestLimit - STEP,
   });
   yield* traced(step.trace, { pruning: pruningOf(result) });
   yield* skipWhen(step.trace, result.decision, !result.trimmed);

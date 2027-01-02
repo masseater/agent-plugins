@@ -3,7 +3,7 @@ import { Effect, Schema } from "effect";
 
 import { putArtifact, setPolicy } from "#/artifact/index.server.ts";
 
-import { OWNER, PAGE, called, connected, fetched, textOf } from "./fixture/index.ts";
+import { OWNER, PAGE, called, connected, fetched, textOf } from "./test/index.ts";
 
 /** @hime5 artifact-host.http.serve-test.not-found */
 const NOT_FOUND = 404;

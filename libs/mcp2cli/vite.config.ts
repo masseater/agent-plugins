@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
@@ -9,18 +10,17 @@ const inputs = await cargoInputs({ directory: import.meta.dirname });
 export default defineConfig({
   run: {
     tasks: {
-      verify: { command: [], dependsOn: ["build"] },
       "cargo-test": {
         command: "cargo nextest run -p mcp2cli --locked --no-tests=pass",
         cache: { input: [...inputs], output: [] },
       },
       native: {
         command: "node bin/build-native.ts --mode dev",
-        cache: { input: [...inputs, "package.json"], output: ["native/mcp2cli.*"] },
+        cache: { input: [...inputs, PACKAGE_JSON_FILE], output: ["native/mcp2cli.*"] },
       },
       "native:release": {
         command: "node bin/build-native.ts --mode release",
-        cache: { input: [...inputs, "package.json"], output: ["native/release/*"] },
+        cache: { input: [...inputs, PACKAGE_JSON_FILE], output: ["native/release/*"] },
       },
       build: { command: "vp pack", dependsOn: ["native"], cache: lockedCache() },
       test: { command: "vp test run", dependsOn: ["cargo-test", "native"], cache: lockedCache() },

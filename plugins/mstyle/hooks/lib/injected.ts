@@ -1,8 +1,7 @@
 import { Effect, Option, String as Str } from "effect";
 
 import { nowIso } from "./hook-input.ts";
-import { append } from "./spool.ts";
-import { destination } from "./telemetry.ts";
+import { append, destination } from "./telemetry/index.ts";
 
 /** @hime5 mstyle.hooks.lib.injected.injection */
 export interface Injection {

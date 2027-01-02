@@ -1,6 +1,6 @@
-import { artifactBlock } from "./artifact-review.js";
-import type { Options } from "./decision.js";
-import { sourceBlock } from "./source-check.js";
+import { artifactBlock } from "./artifact-review.ts";
+import type { Options } from "./decision.ts";
+import { sourceBlock } from "./source-check.ts";
 import { Array as Arr, Effect, Option } from "./vendor/effect.js";
 
 /** @hime5 cogload.hooks.stop.stop-event */

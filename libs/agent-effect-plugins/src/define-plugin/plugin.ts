@@ -5,7 +5,7 @@ import type { AnyHook } from "#/claude/index.ts";
 import { agentPluginsFiles, agentPluginsManifestFile } from "./agent-plugins-files.ts";
 import { antigravityFiles } from "./antigravity-files.ts";
 import { claudeFiles } from "./claude-files.ts";
-import { PluginModuleSchema } from "./definition.ts";
+import { PluginModuleSchema, ROOT_HOOKS } from "./definition.ts";
 import type { PluginData, RootHooks } from "./definition.ts";
 import type { Launcher } from "./launcher.ts";
 import type { ManifestFields } from "./manifest.ts";
@@ -26,7 +26,7 @@ export type PluginDefinition = Readonly<{
 export const definePlugin = (plugin: PluginDefinition): PluginDefinition => plugin;
 
 const rootFiles = Effect.fn(function* rootFiles(plugin: PluginData, fields: PackageFields) {
-  if (plugin.rootHooks !== "antigravity") {
+  if (plugin.rootHooks !== ROOT_HOOKS.antigravity) {
     return yield* agentPluginsFiles(plugin, fields);
   }
   const antigravity = yield* antigravityFiles(plugin, fields);

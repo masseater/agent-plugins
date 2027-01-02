@@ -64,16 +64,20 @@ export const pretty = (value: unknown): string =>
   `${Formatter.formatJson(value, { space: INDENT })}\n`;
 
 /** @internal */
-export const readText = Effect.fn(function* readText(file: string) {
-  const fs = yield* FileSystem.FileSystem;
-  return yield* fs.readFileString(file).pipe(Effect.option);
-});
+export const readText = (
+  file: string,
+): Effect.Effect<Option.Option<string>, never, FileSystem.FileSystem> =>
+  FileSystem.FileSystem.use((fs) => fs.readFileString(file)).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.option,
+  );
 
 /** @internal */
 export const namesIn = Effect.fn(function* namesIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readDirectory(directory).pipe(
     Effect.map(Arr.sortBy(Order.String)),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed((): readonly string[] => []),
   );
 });

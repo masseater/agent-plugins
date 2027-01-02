@@ -147,9 +147,10 @@ const syncedManifests = Effect.fn(function* syncedManifests(configDir: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = path.join(configDir, PLUGINS_DIR, "synced");
-  const accounts = yield* fs
-    .readDirectory(root)
-    .pipe(Effect.orElseSucceed((): readonly string[] => []));
+  const accounts = yield* fs.readDirectory(root).pipe(
+    Effect.tapError(Effect.logDebug),
+    Effect.orElseSucceed((): readonly string[] => []),
+  );
   const manifests = pipe(
     accounts,
     Arr.map((account) => path.join(root, account, "manifest.json")),

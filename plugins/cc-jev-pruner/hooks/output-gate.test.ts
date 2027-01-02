@@ -1,23 +1,22 @@
 import { expect, test } from "claude-code/testing";
 
-import { archiveWrites, hooked, runPlain } from "./bash.test.kit.js";
 import type { Engine } from "./engine.js";
-import { jsonText } from "./index.js";
 import type { Ask } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
-import type { TrimOptions, TrimResult } from "./output-types.js";
 import {
+  NOTHING,
+  ONE_STEP,
   answersFor,
   contains,
   counted,
   joined,
   lineAt,
-  NONE,
-  ONE,
   runTest,
   scoringAll,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import type { TrimOptions, TrimResult } from "./output-types.js";
+import { trim } from "./output.test.kit.js";
+import { jsonText } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import {
   Array as Arr,
@@ -35,8 +34,6 @@ const FLOOR = 10_000;
 const BELOW_FLOOR = 9999;
 /** @hime5 cc-jev-pruner.hooks-output-gate-test.raised-floor */
 const RAISED_FLOOR = 20_000;
-/** @hime5 cc-jev-pruner.hooks-output-gate-test.stderr-tokens */
-const STDERR_TOKENS = 20_000;
 /** @hime5 cc-jev-pruner.hooks-output-gate-test.log-lines */
 const LOG_LINES = 30;
 /** @hime5 cc-jev-pruner.hooks-output-gate-test.log-words */
@@ -59,8 +56,8 @@ const PROGRESS_WORDS = 4;
 const SMALL_STATE = 1000;
 /** @hime5 cc-jev-pruner.hooks-output-gate-test.medium-state */
 const MEDIUM_STATE = 3000;
-/** @hime5 cc-jev-pruner.hooks-output-gate-test.fourth */
-const FOURTH = 3;
+/** @hime5 cc-jev-pruner.hooks-output-gate-test.late-chunk */
+const LATE_CHUNK = 3;
 
 const withTokens = (tokens: number): string =>
   Arr.join(
@@ -75,17 +72,16 @@ interface Asked {
   readonly output: string;
 }
 
-const asksFor = (
+const asksFor = Effect.fn(function* asksFor(
   tokens: number,
   options: Partial<TrimOptions> = {},
-): Effect.Effect<Asked, TrimFailure, Engine> =>
-  Effect.gen(function* asked() {
-    const jev = yield* counted(scoringAll(NONE));
-    const output = withTokens(tokens);
-    const result = yield* trim({ command: "build", goal: "", output }, jev.ask, options);
-    const calls = yield* jev.calls;
-    return { calls, result, output };
-  });
+): Effect.fn.Return<Asked, TrimFailure, Engine> {
+  const jev = yield* counted(scoringAll(NOTHING));
+  const output = withTokens(tokens);
+  const result = yield* trim({ command: "build", goal: "", output }, jev.ask, options);
+  const calls = yield* jev.calls;
+  return { calls, result, output };
+});
 
 test("output at or below 10,000 tokens is left alone without scoring", () =>
   runTest(
@@ -99,42 +95,26 @@ test("output at or below 10,000 tokens is left alone without scoring", () =>
         at.calls,
         at.result.output === at.output,
         at.result.trimmed,
-      ]).toEqual([FLOOR, NONE, NONE, true, false]);
+      ]).toEqual([FLOOR, NOTHING, NOTHING, true, false]);
     }),
   ));
 
 test("output above 10,000 tokens is scored", () =>
   runTest(
     Effect.gen(function* aboveFloor() {
-      const above = yield* asksFor(FLOOR + ONE);
+      const above = yield* asksFor(FLOOR + ONE_STEP);
 
-      expect([above.calls > NONE, above.result.trimmed]).toEqual([true, true]);
+      expect([above.calls > NOTHING, above.result.trimmed]).toEqual([true, true]);
     }),
   ));
 
 test("the token floor can be raised but not lowered", () =>
   runTest(
     Effect.gen(function* raised() {
-      const lowered = yield* asksFor(FLOOR, { minTokens: NONE });
-      const higher = yield* asksFor(FLOOR + ONE, { minTokens: RAISED_FLOOR });
+      const lowered = yield* asksFor(FLOOR, { minTokens: NOTHING });
+      const higher = yield* asksFor(FLOOR + ONE_STEP, { minTokens: RAISED_FLOOR });
 
-      expect([lowered.calls, higher.calls]).toEqual([NONE, NONE]);
-    }),
-  ));
-
-test("small stdout skips history, archives and requests even with large stderr", () =>
-  runPlain(
-    Effect.gen(function* smallStdout() {
-      const run = yield* hooked({
-        result: { stdout: withTokens(FLOOR), stderr: withTokens(STDERR_TOKENS) },
-      });
-
-      expect([
-        run.trimmed.answer === run.original,
-        run.messageReads,
-        run.bodies.length,
-        archiveWrites(run).length,
-      ]).toEqual([true, NONE, NONE, NONE]);
+      expect([lowered.calls, higher.calls]).toEqual([NOTHING, NOTHING]);
     }),
   ));
 
@@ -150,7 +130,7 @@ const decisionOf = (
   options: Partial<TrimOptions>,
 ): Effect.Effect<string, TrimFailure, Engine> =>
   Effect.map(
-    trim({ command, goal: "check", output }, scoringAll(ONE), options),
+    trim({ command, goal: "check", output }, scoringAll(ONE_STEP), options),
     (result) => result.decision,
   );
 
@@ -164,7 +144,7 @@ test("each skipped or kept trim reports its decision", () =>
           decisionOf(LOG, "cat source.txt", {}),
           decisionOf(LOG, "make", {}),
           decisionOf(LOG, "make", { chunkChars: CHUNK_CHARS }),
-          decisionOf(LOG, "make", { chunkChars: CHUNK_CHARS, maxChars: ONE }),
+          decisionOf(LOG, "make", { chunkChars: CHUNK_CHARS, maxChars: ONE_STEP }),
         ],
         { concurrency: 1 },
       );
@@ -201,42 +181,41 @@ const recording =
   (state, questions) =>
     states.pipe(
       Ref.update((seen) => [...seen, jsonText(state)]),
-      Effect.as(answersFor(questions, () => NONE)),
+      Effect.as(answersFor(questions, () => NOTHING)),
     );
 
-const unseenKept = (
+const unseenKept = Effect.fn(function* unseenKept(
   maxStateTokens: number,
-): Effect.Effect<readonly unknown[], TrimFailure, Engine> =>
-  Effect.gen(function* unseen() {
-    const states = yield* Ref.make<readonly string[]>([]);
-    const result = yield* trim(
-      { command: "build", goal: "Keep the release identifier.", output: joined(RELEASE) },
-      recording(states),
-      { maxStateTokens },
-    );
-    const sent = yield* Ref.get(states);
-    return [
-      sent.length > NONE,
-      pipe(
-        sent,
-        Arr.every((state) => !contains(state, REQUIRED)),
-      ),
-      pipe(
-        sent,
-        Arr.some((state) => contains(state, '"id":"c4"')),
-      ),
-      contains(result.output, lineAt(RELEASE, RELEASE_AT)),
-      Option.getOrElse(Arr.get(result.scores, FOURTH), () => ONE),
-      result.trimmed,
-    ];
-  });
+): Effect.fn.Return<readonly unknown[], TrimFailure, Engine> {
+  const states = yield* Ref.make<readonly string[]>([]);
+  const result = yield* trim(
+    { command: "build", goal: "Keep the release identifier.", output: joined(RELEASE) },
+    recording(states),
+    { maxStateTokens },
+  );
+  const sent = yield* Ref.get(states);
+  return [
+    sent.length > NOTHING,
+    pipe(
+      sent,
+      Arr.every((state) => !contains(state, REQUIRED)),
+    ),
+    pipe(
+      sent,
+      Arr.some((state) => contains(state, '"id":"c4"')),
+    ),
+    contains(result.output, lineAt(RELEASE, RELEASE_AT)),
+    Option.getOrElse(Arr.get(result.scores, LATE_CHUNK), () => ONE_STEP),
+    result.trimmed,
+  ];
+});
 
 test("values a state budget cannot show are kept", () =>
   runTest(
     Effect.gen(function* partial() {
       const medium = yield* unseenKept(MEDIUM_STATE);
       const small = yield* unseenKept(SMALL_STATE);
-      const expected = [true, true, false, true, NONE, true];
+      const expected = [true, true, false, true, NOTHING, true];
 
       expect([medium, small]).toEqual([expected, expected]);
     }),

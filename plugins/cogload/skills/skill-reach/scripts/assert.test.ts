@@ -4,10 +4,10 @@ import { grades, scoreFrom, traceFrom } from "./assert.ts";
 import type { AssertionContext } from "./assert.ts";
 import type { Score } from "./live-score.ts";
 
-/** @hime5 cogload.skill-reach.assert.test.half */
-const HALF = 0.5;
-/** @hime5 cogload.skill-reach.assert.test.one */
-const ONE = 1;
+/** @hime5 cogload.skill-reach.assert.test.partial-score */
+const PARTIAL_SCORE = 0.5;
+/** @hime5 cogload.skill-reach.assert.test.denied-calls */
+const DENIED_CALLS = 1;
 /** @hime5 cogload.skill-reach.assert.test.no-titles */
 const NO_TITLES = new Map<string, string>();
 /** @hime5 cogload.skill-reach.assert.test.fix-bug */
@@ -65,13 +65,13 @@ describe("expectation grades", () => {
     expect(grades.read(found)).toMatchObject({ pass: true });
     expect(grades.beforeAction(found)).toMatchObject({ pass: true });
     expect(grades.named(found)).toMatchObject({ pass: true });
-    expect(found.denied).toBe(ONE);
+    expect(found.denied).toBe(DENIED_CALLS);
   });
 
   it("gives the share of the expected use cases that were read", () => {
     const found = scoreOf([FIX_BUG, MEASURE], TRANSCRIPT);
 
-    expect(grades.read(found)).toMatchObject({ pass: false, score: HALF });
+    expect(grades.read(found)).toMatchObject({ pass: false, score: PARTIAL_SCORE });
   });
 });
 

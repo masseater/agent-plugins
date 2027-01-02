@@ -4,6 +4,7 @@ import type { HttpClient } from "effect/http";
 
 import { rerankDocuments } from "./sarashina.ts";
 import type { SarashinaCallOptions } from "./sarashina.ts";
+import { RERANK_TASK_TYPE } from "./schema.ts";
 import type { SarashinaError } from "./schema.ts";
 
 type RerankHookEvent = Extract<
@@ -23,9 +24,12 @@ interface RerankContextOptions<Item, EventName extends RerankHookEvent> {
 }
 
 /** @internal */
-export const rerankToContext = <Item, EventName extends RerankHookEvent>(
+export const rerankToContext = Effect.fn(function* rerankToContext<
+  Item,
+  EventName extends RerankHookEvent,
+>(
   options: RerankContextOptions<Item, EventName>,
-): Effect.Effect<
+): Effect.fn.Return<
   | { readonly hookSpecificOutput?: never }
   | {
       readonly hookSpecificOutput: {
@@ -35,24 +39,23 @@ export const rerankToContext = <Item, EventName extends RerankHookEvent>(
     },
   SarashinaError,
   HttpClient.HttpClient
-> =>
-  Effect.gen(function* runRerankContext() {
-    const ranked = yield* rerankDocuments(options.call, {
-      query: options.query,
-      documents: options.documents,
-      task_type: "CUSTOMIZE",
-      query_instruction: options.instruction,
-    });
-    const picked = pipe(
-      ranked,
-      Arr.take(options.limit),
-      Arr.flatMap((entry) => Option.toArray(Arr.get(options.items, entry.documentId))),
-    );
-    if (Arr.isReadonlyArrayEmpty(picked)) {
-      return {};
-    }
-    return addContext(options.eventName, options.format(picked));
+> {
+  const ranked = yield* rerankDocuments(options.call, {
+    query: options.query,
+    documents: options.documents,
+    task_type: RERANK_TASK_TYPE.customize,
+    query_instruction: options.instruction,
   });
+  const picked = pipe(
+    ranked,
+    Arr.take(options.limit),
+    Arr.flatMap((entry) => Option.toArray(Arr.get(options.items, entry.documentId))),
+  );
+  if (Arr.isReadonlyArrayEmpty(picked)) {
+    return {};
+  }
+  return addContext(options.eventName, options.format(picked));
+});
 
 /** @internal */
 export const failOpenWithTimeout = <Value, Failure, Requirements>(

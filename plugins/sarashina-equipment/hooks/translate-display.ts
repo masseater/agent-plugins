@@ -17,8 +17,8 @@ import type { DisplayState, TranslateStyle } from "./lib/index.ts";
 
 /** @hime5 sarashina-equipment.hooks.translate-display.timeout-seconds */
 const TIMEOUT_SECONDS = 30;
-/** @hime5 sarashina-equipment.hooks.translate-display.zero */
-const ZERO = 0;
+/** @hime5 sarashina-equipment.hooks.translate-display.empty-size */
+const EMPTY_SIZE = 0;
 
 type DisplayInput = Parameters<
   ReturnType<typeof defineHook<{ MessageDisplay: Readonly<{ matcher?: string }> }>>["run"]
@@ -45,7 +45,7 @@ const translateDelta = Effect.fn(function* translateDelta(req: DeltaTranslateReq
         style: req.style,
       }),
   );
-  if (rendered.failed.length > ZERO) {
+  if (rendered.failed.length > EMPTY_SIZE) {
     yield* Console.error(
       `sarashina-equipment: ${rendered.failed.length} line(s) failed to translate; showing original text.`,
     );
@@ -54,7 +54,7 @@ const translateDelta = Effect.fn(function* translateDelta(req: DeltaTranslateReq
   yield* writeMessage(req.input.message_id, {
     openFence: rendered.fence,
     translatedChunks: nextChunks,
-  }).pipe(Effect.ignore);
+  }).pipe(Effect.ignore({ log: "Debug" }));
   return rendered.text;
 });
 
@@ -65,13 +65,14 @@ const translateDelta = Effect.fn(function* translateDelta(req: DeltaTranslateReq
 export const translateDisplay = defineHook({
   entry: import.meta.url,
   on: { MessageDisplay: {} },
-  run: (input) =>
-    Effect.gen(function* displaying() {
+  run: Effect.fn(
+    function* run(input) {
       const configOpt = yield* activeDisplayConfig(input.session_id);
       if (Option.isNone(configOpt)) {
         return {};
       }
       const state = yield* readMessage(input.message_id).pipe(
+        Effect.tapError(Effect.logDebug),
         Effect.orElseSucceed(() => emptyDisplayState),
       );
       const cached = Rec.get(state.translatedChunks, String(input.index));
@@ -91,7 +92,9 @@ export const translateDisplay = defineHook({
           displayContent: shown,
         },
       };
-    }).pipe(Effect.orElseSucceed(() => ({}))),
+    },
+    Effect.orElseSucceed(() => ({})),
+  ),
 });
 
 if (import.meta.main) {

@@ -1,13 +1,12 @@
 import type { HttpResponse } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
-import { answering, bodyOf } from "./bash.test.kit.js";
 import { resolveHookConfig } from "./compaction-config.js";
 import { compactSession } from "./compaction-hook.js";
 import type { CompactOutcome } from "./compaction-session.js";
 import { DECIDED, TRANSCRIPT, handles, secondKept } from "./compaction-session.test.kit.js";
-import { jsonParsed } from "./index.js";
-import { withEngine } from "./output.test.kit.js";
+import { answering, bodyOf, withEngine } from "./jev.test.kit.js";
+import { jsonParsed } from "./request.js";
 import {
   Array as Arr,
   Effect,
@@ -18,8 +17,8 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-hook-test.preserved-messages */
+const PRESERVED_MESSAGES = 1;
 /** @hime5 cc-jev-pruner.hooks-compaction-hook-test.at-percent */
 const AT_PERCENT = 60;
 /** @hime5 cc-jev-pruner.hooks-compaction-hook-test.min-reduction */
@@ -78,7 +77,7 @@ const engineFor = (
   });
 
 /** @hime5 cc-jev-pruner.hooks-compaction-hook-test.config */
-const config = resolveHookConfig({ preserveRecentMessages: ONE });
+const config = resolveHookConfig({ preserveRecentMessages: PRESERVED_MESSAGES });
 
 /** @hime5 cc-jev-pruner.hooks-compaction-hook-test.credentials */
 const CREDENTIALS = { cloudflare_account_id: "account", cloudflare_api_token: "token" };
@@ -117,7 +116,7 @@ test("a session compacts over the engine fetch and keeps the untouched handles",
         keptHandles(outcome),
         session.logs.pipe(MutableRef.get, Arr.contains(DECIDED)),
       ]).toEqual([
-        ONE,
+        PRESERVED_MESSAGES,
         "clef-flash",
         "compacted",
         ["h-0", "h-tool-2", "r-tool-2", "h-5", "h-6"],

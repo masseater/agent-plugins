@@ -16,8 +16,8 @@ const REFUSED = 503;
 /** @hime5 mstyle.hooks.telemetry.test.accepted */
 const ACCEPTED = 201;
 
-/** @hime5 mstyle.hooks.telemetry.test.one */
-const ONE = 1;
+/** @hime5 mstyle.hooks.telemetry.test.sole-count */
+const SOLE_COUNT = 1;
 
 /** @hime5 mstyle.hooks.telemetry.test.body */
 const Body = Schema.Struct({
@@ -88,7 +88,7 @@ layer(nodeServices)("telemetry.ts", (test) => {
       const left = yield* readSpool(session);
 
       expect(cursor).toStrictEqual({ offset: 0, sequence: 0 });
-      expect(left).toHaveLength(ONE);
+      expect(left).toHaveLength(SOLE_COUNT);
     }),
   );
 

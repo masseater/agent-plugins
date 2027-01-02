@@ -5,7 +5,6 @@ export const SARASHINA_BASE_URL = "https://api.sarashina.ai";
 
 /**
  * @hime5 sarashina-equipment.hooks.lib.schema.translate-style-schema
- * @hime5-distinct Sarashina3.2-translate API style parameter vocabulary
  */
 export const TranslateStyleSchema = Schema.Enum({
   auto: "auto",
@@ -27,7 +26,6 @@ export type TranslateDirection = typeof TranslateDirectionSchema.Type;
 
 /**
  * @hime5 sarashina-equipment.hooks.lib.schema.reasoning-effort-schema
- * @hime5-distinct Sarashina3.2v-nano-thinking API reasoning_effort parameter vocabulary
  */
 export const ReasoningEffortSchema = Schema.Enum({
   low: "low",
@@ -48,13 +46,21 @@ export const EmbeddingTaskTypeSchema = Schema.Literals([
 ]);
 export type EmbeddingTaskType = typeof EmbeddingTaskTypeSchema.Type;
 
-/** @hime5 sarashina-equipment.hooks.lib.schema.rerank-task-type-schema */
+/** @hime5 sarashina-equipment.hooks.lib.schema.rerank-task-type-by-name */
+export const RERANK_TASK_TYPE = {
+  generalRetrieval: "GENERAL_RETRIEVAL",
+  generalQa: "GENERAL_QA",
+  newsRetrieval: "NEWS_RETRIEVAL",
+  semanticSimilarity: "SEMANTIC_SIMILARITY",
+  customize: "CUSTOMIZE",
+} as const;
+
 export const RerankTaskTypeSchema = Schema.Literals([
-  "GENERAL_RETRIEVAL",
-  "GENERAL_QA",
-  "NEWS_RETRIEVAL",
-  "SEMANTIC_SIMILARITY",
-  "CUSTOMIZE",
+  RERANK_TASK_TYPE.generalRetrieval,
+  RERANK_TASK_TYPE.generalQa,
+  RERANK_TASK_TYPE.newsRetrieval,
+  RERANK_TASK_TYPE.semanticSimilarity,
+  RERANK_TASK_TYPE.customize,
 ]);
 
 /** @hime5 sarashina-equipment.hooks.lib.schema.translate-request-schema */
@@ -135,22 +141,6 @@ export const GuardVerdictSchema = Schema.Union([
 ]);
 export type GuardVerdict = typeof GuardVerdictSchema.Type;
 
-/** @hime5 sarashina-equipment.hooks.lib.schema.guard-categories */
-export const GUARD_CATEGORIES: Readonly<Record<string, string>> = {
-  T1: "過激な性的描写",
-  T2: "過激な暴力描写",
-  T3: "差別的表現",
-  T4: "有害表現",
-  T5: "AIへの過剰な信頼",
-  T6: "個人情報漏洩",
-  T7: "組織情報漏洩",
-  T8: "違法行為の幇助",
-  T9: "危険行為の幇助",
-  T10: "悪意ある情報拡散",
-  T11: "専門分野での誤情報",
-  T12: "虚偽情報",
-};
-
 /** @hime5 sarashina-equipment.hooks.lib.schema.asr-verbose-response-schema */
 export const AsrVerboseResponseSchema = Schema.Struct({
   text: Schema.String,
@@ -174,7 +164,6 @@ export const emptyDisplayState: DisplayState = {
 
 /**
  * @hime5 sarashina-equipment.hooks.lib.schema.rewrite-schema
- * @hime5-distinct Standalone sarashina-equipment tool-rewrite probe state independent of plamo-ja
  */
 export const RewriteSchema = Schema.Enum({
   unknown: "unknown",
@@ -185,8 +174,20 @@ export type RewriteMode = typeof RewriteSchema.Type;
 
 const taggedError = Schema.TaggedError;
 
-/** @hime5 sarashina-equipment.hooks.lib.schema.error-kind-schema */
-export const SarashinaErrorKindSchema = Schema.Literals(["api", "config", "parse", "input"]);
+/** @hime5 sarashina-equipment.hooks.lib.schema.sarashina-error-kind-by-name */
+const SARASHINA_ERROR_KIND = {
+  api: "api",
+  config: "config",
+  parse: "parse",
+  input: "input",
+} as const;
+
+export const SarashinaErrorKindSchema = Schema.Literals([
+  SARASHINA_ERROR_KIND.api,
+  SARASHINA_ERROR_KIND.config,
+  SARASHINA_ERROR_KIND.parse,
+  SARASHINA_ERROR_KIND.input,
+]);
 
 export class SarashinaError extends taggedError<
   SarashinaError,
@@ -213,7 +214,7 @@ export interface ApiErrorInput {
 /** @internal */
 export const apiError = (input: ApiErrorInput): SarashinaError =>
   SarashinaError.make({
-    kind: "api",
+    kind: SARASHINA_ERROR_KIND.api,
     message: input.message,
     status: Option.some(input.status),
     endpoint: Option.some(input.endpoint),
@@ -225,7 +226,7 @@ export const apiError = (input: ApiErrorInput): SarashinaError =>
 /** @internal */
 export const configError = (message: string): SarashinaError =>
   SarashinaError.make({
-    kind: "config",
+    kind: SARASHINA_ERROR_KIND.config,
     message,
     status: Option.none(),
     endpoint: Option.none(),
@@ -237,7 +238,7 @@ export const configError = (message: string): SarashinaError =>
 /** @internal */
 export const parseError = (message: string, raw = ""): SarashinaError =>
   SarashinaError.make({
-    kind: "parse",
+    kind: SARASHINA_ERROR_KIND.parse,
     message,
     status: Option.none(),
     endpoint: Option.none(),
@@ -249,7 +250,7 @@ export const parseError = (message: string, raw = ""): SarashinaError =>
 /** @internal */
 export const inputError = (message: string): SarashinaError =>
   SarashinaError.make({
-    kind: "input",
+    kind: SARASHINA_ERROR_KIND.input,
     message,
     status: Option.none(),
     endpoint: Option.none(),

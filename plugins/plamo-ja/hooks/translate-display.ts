@@ -40,18 +40,17 @@ const translated = Effect.fn(function* translated(input: Input, state: MessageSt
 export const translateDisplay = defineHook({
   entry: import.meta.url,
   on: { MessageDisplay: {} },
-  run: (input) =>
-    Effect.gen(function* displaying() {
-      if (!(yield* isActive(input.session_id))) {
-        return {};
-      }
-      const state = yield* readMessage(input.message_id);
-      const shown = yield* Option.match(Rec.get(state.done, String(input.index)), {
-        onNone: () => translated(input, state),
-        onSome: Effect.succeed,
-      });
-      return { hookSpecificOutput: { hookEventName: "MessageDisplay", displayContent: shown } };
-    }),
+  run: Effect.fn(function* run(input) {
+    if (!(yield* isActive(input.session_id))) {
+      return {};
+    }
+    const state = yield* readMessage(input.message_id);
+    const shown = yield* Option.match(Rec.get(state.done, String(input.index)), {
+      onNone: () => translated(input, state),
+      onSome: Effect.succeed,
+    });
+    return { hookSpecificOutput: { hookEventName: "MessageDisplay", displayContent: shown } };
+  }),
 });
 
 if (import.meta.main) {

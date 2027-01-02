@@ -43,14 +43,13 @@ export const preToolGuard = defineHook({
   command: ["hooks/generated/pre-tool-guard.js"],
   onFailure: "block",
   on: { PreToolUse: { matcher: GUARDED_TOOLS } },
-  run: (input) =>
-    Effect.gen(function* guarding() {
-      const guarded = yield* decided(toolCallOf(input), input.cwd);
-      if (Option.isSome(guarded)) {
-        return guarded.value;
-      }
-      return yield* enteredTool(input);
-    }),
+  run: Effect.fn(function* run(input) {
+    const guarded = yield* decided(toolCallOf(input), input.cwd);
+    if (Option.isSome(guarded)) {
+      return guarded.value;
+    }
+    return yield* enteredTool(input);
+  }),
 });
 
 if (import.meta.main) {

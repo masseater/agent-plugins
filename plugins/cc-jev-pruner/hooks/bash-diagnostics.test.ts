@@ -1,6 +1,7 @@
 import { expect, test } from "claude-code/testing";
 
 import {
+  STDOUT,
   archiveWrites,
   decisionsOf,
   hooked,
@@ -8,16 +9,24 @@ import {
   persisted,
   resultOf,
   runPlain,
-  STDOUT,
   stdoutOf,
 } from "./bash.test.kit.js";
 import type { Run, Setup } from "./bash.test.kit.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.start-offset */
+const START_OFFSET = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.sole-count */
+const SOLE_COUNT = 1;
 /** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.bad-request */
 const BAD_REQUEST = 400;
 /** @hime5 cc-jev-pruner.hooks-bash-diagnostics-test.small-preview */
@@ -84,7 +93,7 @@ test("scoring is bounded by the visible preview, not the archive size", () =>
         pipe(
           results,
           Arr.map(([requests, limit]) => [
-            Number(requests) > NONE && Number(requests) <= Number(limit),
+            Number(requests) > EMPTY_SIZE && Number(requests) <= Number(limit),
             limit,
           ]),
         ),
@@ -107,14 +116,14 @@ test("a one-call allowance is shared with token-limit retries", () =>
   runPlain(
     Effect.gen(function* shared() {
       const run = yield* hooked(
-        withOptions({ maxScoringRequests: NONE }, { respond: overflowing }),
+        withOptions({ maxScoringRequests: INITIAL_COUNT }, { respond: overflowing }),
       );
 
       expect([
         run.trimmed.answer === run.original,
         run.bodies.length,
         lastDecision(run).requestLimit,
-      ]).toEqual([true, ONE, ONE]);
+      ]).toEqual([true, SOLE_COUNT, SOLE_COUNT]);
     }),
   ));
 
@@ -136,7 +145,7 @@ test("scoring is skipped when one request cannot cover enough output to fit the 
         run.trimmed.answer === run.original,
         run.bodies.length,
         lastDecision(run).requestLimit,
-      ]).toEqual([true, NONE, ONE]);
+      ]).toEqual([true, ABSENT_AMOUNT, SOLE_COUNT]);
     }),
   ));
 
@@ -161,10 +170,10 @@ const cappedAt = (persistedMaxChars: number): Effect.Effect<readonly unknown[]> 
 test("saved output is capped at the native visible size", () =>
   runPlain(
     Effect.gen(function* capped() {
-      const results = yield* Effect.all([cappedAt(NONE), cappedAt(LARGE_PREVIEW)], {
+      const results = yield* Effect.all([cappedAt(START_OFFSET), cappedAt(LARGE_PREVIEW)], {
         concurrency: 1,
       });
-      const expected = [false, true, true, true, "", NONE, NATIVE_BUDGET];
+      const expected = [false, true, true, true, "", ABSENT_AMOUNT, NATIVE_BUDGET];
 
       expect(results).toEqual([expected, expected]);
     }),
@@ -184,7 +193,7 @@ test("native output stays unscored when its visible budget cannot fit a footer",
   runPlain(
     Effect.gen(function* footer() {
       const results = yield* Effect.all([footerUnfit(""), footerUnfit("tiny")], { concurrency: 1 });
-      const expected = [true, NONE, "footer_exceeds_budget"];
+      const expected = [true, ABSENT_AMOUNT, "footer_exceeds_budget"];
 
       expect(results).toEqual([expected, expected]);
     }),
@@ -200,7 +209,7 @@ test("small output is recorded without history, requests or output text", () =>
 
       expect(decision).toMatchObject({
         decision: "below_threshold",
-        requests: NONE,
+        requests: INITIAL_COUNT,
         sourceChars: Str.length(PRIVATE),
         modelVisibleCharsBefore: Str.length(NATIVE_TEXT),
         hookStdoutCharsBefore: Str.length(PRIVATE),
@@ -214,7 +223,7 @@ test("small output is recorded without history, requests or output text", () =>
         ),
         run.messageReads,
         run.bodies.length,
-      ]).toEqual([true, false, NONE, NONE]);
+      ]).toEqual([true, false, ABSENT_AMOUNT, ABSENT_AMOUNT]);
     }),
   ));
 
@@ -229,7 +238,7 @@ test("protected documents are skipped before history is read", () =>
         lastDecision(run).decision,
         run.messageReads,
         run.bodies.length,
-      ]).toEqual([true, "document", NONE, NONE]);
+      ]).toEqual([true, "document", ABSENT_AMOUNT, ABSENT_AMOUNT]);
     }),
   ));
 

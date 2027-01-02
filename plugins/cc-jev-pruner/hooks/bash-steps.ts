@@ -33,17 +33,18 @@ export interface Step {
   readonly trace: TraceRef;
 }
 
-export const answeredRecord = (step: Step): Effect.Effect<BashRecord, Skipped> => {
+export const answeredRecord = Effect.fn(function* answeredRecord(
+  step: Step,
+): Effect.fn.Return<BashRecord, Skipped> {
   const { answer } = step.call;
   const denied = Predicate.isNotUndefined(answer.deny);
-  return Effect.gen(function* answeredRecordOf() {
-    yield* skipWhen(step.trace, "denied", denied);
-    yield* skipWhen(step.trace, "tool_error", answer.isError === true);
-    const record = recordOf(answer.result);
-    yield* skipWhen(step.trace, "missing_result", Option.isNone(record));
-    return Option.getOrThrow(record);
-  });
-};
+
+  yield* skipWhen(step.trace, "denied", denied);
+  yield* skipWhen(step.trace, "tool_error", answer.isError === true);
+  const record = recordOf(answer.result);
+  yield* skipWhen(step.trace, "missing_result", Option.isNone(record));
+  return Option.getOrThrow(record);
+});
 
 const readOutput = Effect.fn(function* readOutput(record: BashRecord) {
   const engine = yield* Engine;

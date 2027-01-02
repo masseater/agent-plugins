@@ -1,5 +1,5 @@
 import { start } from "@r_masseater/node-repo/command";
-import { Console, Effect, FileSystem, Option, Record as Rec, pipe } from "effect";
+import { Console, Effect, FileSystem, Option, Record as Rec, flow, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
 import { readDraft } from "#/draft/index.ts";
@@ -12,30 +12,37 @@ const loadDraft = Effect.fn(function* loadDraft<Root>(language: Language<Root>, 
   return yield* readDraft(language, source, file);
 });
 
-export const runLanguageCli = <Root>(language: Language<Root>, version: string): void => {
-  const file = Argument.String("file").pipe(Argument.withDescription("The draft to read"));
-  const check = Command.make("check", { file }, (input) =>
-    loadDraft(language, input.file).pipe(Effect.andThen(Console.log("no problems"))),
-  ).pipe(Command.withDescription("Reports every problem of a draft with its line and column"));
-  const render = Command.make(
-    "render",
-    { output: Argument.Literals("output", Rec.keys(language.outputs)), file },
-    Effect.fn(function* writeOutput(input) {
-      const root = yield* loadDraft(language, input.file);
-      const fileSystem = yield* FileSystem.FileSystem;
-      const target = `${input.file}.${input.output}`;
-      const text = pipe(
-        Rec.get(language.outputs, input.output),
-        Option.map((output) => output(root)),
-        Option.getOrElse(() => ""),
-      );
-      yield* fileSystem.writeFileString(target, text);
-      yield* Console.log(target);
-    }),
-  ).pipe(Command.withDescription("Checks a draft and writes one of its outputs next to it"));
-  const guide = Command.make("guide", {}, () =>
-    guideOf(language).pipe(Effect.flatMap(Console.log)),
-  ).pipe(Command.withDescription("Prints how to write a draft"));
-  const command = Command.make(language.name).pipe(Command.withSubcommands([check, render, guide]));
-  start({ version }, { command });
-};
+export const runLanguageCli = flow(
+  <Root>(language: Language<Root>, version: string) => {
+    const file = Argument.String("file").pipe(Argument.withDescription("The draft to read"));
+    const check = Command.make("check", { file }, (input) =>
+      loadDraft(language, input.file).pipe(Effect.andThen(Console.log("no problems"))),
+    ).pipe(Command.withDescription("Reports every problem of a draft with its line and column"));
+    const render = Command.make(
+      "render",
+      { output: Argument.Literals("output", Rec.keys(language.outputs)), file },
+      Effect.fn(function* writeOutput(input) {
+        const root = yield* loadDraft(language, input.file);
+        const fileSystem = yield* FileSystem.FileSystem;
+        const target = `${input.file}.${input.output}`;
+        const text = pipe(
+          Rec.get(language.outputs, input.output),
+          Option.map((output) => output(root)),
+          Option.getOrElse(() => ""),
+        );
+        yield* fileSystem.writeFileString(target, text);
+        yield* Console.log(target);
+      }),
+    ).pipe(Command.withDescription("Checks a draft and writes one of its outputs next to it"));
+    const guide = Command.make("guide", {}, () =>
+      guideOf(language).pipe(Effect.flatMap(Console.log)),
+    ).pipe(Command.withDescription("Prints how to write a draft"));
+    const command = Command.make(language.name).pipe(
+      Command.withSubcommands([check, render, guide]),
+    );
+    return { command, version };
+  },
+  ({ command, version }) => {
+    start({ version }, { command });
+  },
+);

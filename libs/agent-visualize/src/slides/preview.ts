@@ -18,8 +18,8 @@ const TILE = 480;
 const GAP = 24;
 /** @hime5 agent-visualize.slides.preview.sheet-height */
 const SHEET_HEIGHT = 400;
-/** @hime5 agent-visualize.slides.preview.next */
-const NEXT = 1;
+/** @hime5 agent-visualize.slides.preview.number-base */
+const NUMBER_BASE = 1;
 /** @hime5 agent-visualize.slides.preview.sequential */
 const sequential = { concurrency: 1 } as const;
 
@@ -37,7 +37,7 @@ const sheetOf = (deck: Deck, shots: readonly string[]): string => {
     deck.slides,
     Arr.map((slide, index) => {
       const shot = Option.getOrElse(Arr.get(shots, index), () => "");
-      return `<figure><img src="data:image/png;base64,${shot}"><figcaption>${index + NEXT}. ${escape(slide.title)}</figcaption></figure>`;
+      return `<figure><img src="data:image/png;base64,${shot}"><figcaption>${index + NUMBER_BASE}. ${escape(slide.title)}</figcaption></figure>`;
     }),
     Arr.join(""),
   );

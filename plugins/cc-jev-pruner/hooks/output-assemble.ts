@@ -1,6 +1,5 @@
 import { isProtectedLine, keepScore } from "./bash-retention.js";
 import type { Engine } from "./engine.js";
-import { choose, onlyIf } from "./index.js";
 import { chunkBoundary, linesOf } from "./output-chunks.js";
 import type { OutputChunk } from "./output-chunks.js";
 import { minimumRetainedChars, renderOutput } from "./output-render.js";
@@ -9,6 +8,7 @@ import { shrinkChunk } from "./output-shrink.js";
 import type { Shrinking } from "./output-shrink.js";
 import { untrimmed } from "./output-types.js";
 import type { TrimDecision, TrimInput, TrimResult } from "./output-types.js";
+import { choose, onlyIf } from "./request.js";
 import {
   Array as Arr,
   Effect,
@@ -20,10 +20,16 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-output-assemble.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-output-assemble.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-assemble.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-assemble.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-assemble.empty-size */
+const EMPTY_SIZE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-assemble.final-offset */
+const FINAL_OFFSET = 1;
 
 /** @hime5 cc-jev-pruner.hooks-output-assemble.assembling */
 export interface Assembling {
@@ -58,7 +64,7 @@ const keptAtStart = (assembling: Assembling): ReadonlySet<number> => {
         isProtectedLine(chunk.text) ||
         edgeProtected(chunks, index) ||
         keepScore(
-          Option.getOrElse(Arr.get(scores, index), () => NONE),
+          Option.getOrElse(Arr.get(scores, index), () => ABSENT_AMOUNT),
           shrinking.keepThreshold,
         );
       return onlyIf(keep, index);
@@ -88,7 +94,10 @@ const unfit = (assembling: Assembling, decision: TrimDecision): TrimResult =>
   });
 
 const charsOf = (chunks: readonly OutputChunk[], index: number): number =>
-  Option.match(Arr.get(chunks, index), { onNone: () => NONE, onSome: (chunk) => chunk.chars });
+  Option.match(Arr.get(chunks, index), {
+    onNone: () => ABSENT_AMOUNT,
+    onSome: (chunk) => chunk.chars,
+  });
 
 const candidatesOf = (assembling: Assembling, kept: ReadonlySet<number>): readonly number[] =>
   pipe(
@@ -98,7 +107,7 @@ const candidatesOf = (assembling: Assembling, kept: ReadonlySet<number>): readon
   );
 
 const allLines = (chunk: OutputChunk): ReadonlySet<number> =>
-  new Set(Arr.range(NONE, linesOf(chunk.text).length - ONE));
+  new Set(Arr.range(START_OFFSET, linesOf(chunk.text).length - FINAL_OFFSET));
 
 /** @hime5 cc-jev-pruner.hooks-output-assemble.refining */
 interface Refining {
@@ -109,7 +118,7 @@ interface Refining {
 
 const withRefined = (work: Work, refining: Refining, found: RefinedChunk): Work => {
   const { chunk, index, compact } = refining;
-  if (found.keptLines.size === NONE) {
+  if (found.keptLines.size === EMPTY_SIZE) {
     return {
       ...work,
       kept: new Set(Arr.filter(Arr.fromIterable(work.kept), (kept) => kept !== index)),
@@ -171,7 +180,7 @@ const shrinkToBudget = Effect.fn(function* shrinkToBudget(assembling: Assembling
   for (const index of candidatesOf(assembling, start.kept)) {
     const remaining = yield* Ref.get(assembling.budget);
     const text = rendered(assembling, work.kept, work.shrunk);
-    if (Str.length(text) <= assembling.maxChars || remaining === NONE) {
+    if (Str.length(text) <= assembling.maxChars || remaining === EMPTY_SIZE) {
       break;
     }
     work = yield* shrinkOne(assembling, work, index);
@@ -184,10 +193,10 @@ const shrinkToBudget = Effect.fn(function* shrinkToBudget(assembling: Assembling
 
 const finished = (assembling: Assembling, work: Work): TrimResult => {
   const dropped = assembling.chunks.length - work.kept.size;
-  if (dropped === NONE && work.shrunk.size === NONE) {
+  if (dropped === EMPTY_SIZE && work.shrunk.size === EMPTY_SIZE) {
     return unfit(
       assembling,
-      choose(assembling.omitted.size > NONE, "incomplete_coverage", "kept_all"),
+      choose(assembling.omitted.size > EMPTY_SIZE, "incomplete_coverage", "kept_all"),
     );
   }
   const output = rendered(assembling, work.kept, work.shrunk);
@@ -208,14 +217,14 @@ const shrunkWithin = (
   assembling: Assembling,
   start: Work,
 ): Effect.Effect<Shrunk, never, Engine> => {
-  if (assembling.maxChars > NONE) {
+  if (assembling.maxChars > EMPTY_SIZE) {
     return shrinkToBudget(assembling, start);
   }
   return Effect.succeed({ fits: true, work: start });
 };
 
 const overBudget = (assembling: Assembling, text: string): boolean =>
-  assembling.maxChars > NONE && Str.length(text) > assembling.maxChars;
+  assembling.maxChars > EMPTY_SIZE && Str.length(text) > assembling.maxChars;
 
 export const assemble = Effect.fn(function* assemble(assembling: Assembling) {
   const start: Work = { kept: keptAtStart(assembling), shrunk: new Map(), fixed: new Map() };

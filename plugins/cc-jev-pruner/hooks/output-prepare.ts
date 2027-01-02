@@ -1,5 +1,4 @@
-import { jsonText } from "./index.js";
-import { chunkOutput, diagnosticsOf, MAX_CHUNKS, splitLongLines } from "./output-chunks.js";
+import { MAX_CHUNKS, chunkOutput, diagnosticsOf, splitLongLines } from "./output-chunks.js";
 import type { OutputChunk } from "./output-chunks.js";
 import { classifyOutput, exceedsOutputThreshold, looksBinary } from "./output-classify.js";
 import { minimumRetainedChars } from "./output-render.js";
@@ -7,6 +6,7 @@ import { outputStateOf } from "./output-requests.js";
 import type { Scoring } from "./output-requests.js";
 import { untrimmed } from "./output-types.js";
 import type { TrimInput, TrimOptions, TrimResult } from "./output-types.js";
+import { jsonText } from "./request.js";
 import { estimateStateTokens } from "./tokens.js";
 import { Result } from "./vendor/effect.js";
 
@@ -14,10 +14,16 @@ import { Result } from "./vendor/effect.js";
 const MAX_HISTORY_TOKENS = 4000;
 /** @hime5 cc-jev-pruner.hooks-output-prepare.few-chunks */
 const FEW_CHUNKS = 2;
-/** @hime5 cc-jev-pruner.hooks-output-prepare.half */
-const HALF = 2;
-/** @hime5 cc-jev-pruner.hooks-output-prepare.none */
-const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-prepare.halving */
+const HALVING = 2;
+/** @hime5 cc-jev-pruner.hooks-output-prepare.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-prepare.lower-bound */
+const LOWER_BOUND = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-prepare.empty-size */
+const EMPTY_SIZE = 0;
 
 /** @hime5 cc-jev-pruner.hooks-output-prepare.prepared */
 export interface Prepared {
@@ -26,7 +32,7 @@ export interface Prepared {
 }
 
 const skipped = (input: TrimInput, options: TrimOptions): Result.Result<string, TrimResult> => {
-  const keep = { output: input.output, chunks: NONE, scores: [] };
+  const keep = { output: input.output, chunks: INITIAL_COUNT, scores: [] };
   if (!exceedsOutputThreshold(input.output, options.minTokens)) {
     return Result.fail(untrimmed("below_threshold", keep));
   }
@@ -42,7 +48,7 @@ const skipped = (input: TrimInput, options: TrimOptions): Result.Result<string, 
 const chunksOf = (input: TrimInput, options: TrimOptions): readonly OutputChunk[] => {
   const lineCount = splitLongLines(input.output).length;
   const perChunk = Math.max(options.chunkLines, Math.ceil(lineCount / MAX_CHUNKS));
-  return chunkOutput(input.output, perChunk, Math.max(NONE, options.chunkChars));
+  return chunkOutput(input.output, perChunk, Math.max(LOWER_BOUND, options.chunkChars));
 };
 
 const fitsBudget = (
@@ -50,7 +56,7 @@ const fitsBudget = (
   options: TrimOptions,
   chunks: readonly OutputChunk[],
 ): boolean => {
-  if (options.maxChars <= NONE) {
+  if (options.maxChars <= EMPTY_SIZE) {
     return true;
   }
   const minimum = minimumRetainedChars({
@@ -88,6 +94,6 @@ export const prepare = (
 export const historyTokens = (prepared: Prepared, maxStateTokens: number): number => {
   const state = outputStateOf(prepared.scoring, prepared.chunks, []);
   const outputTokens = estimateStateTokens(jsonText(state));
-  const reserved = Math.min(outputTokens, Math.ceil(maxStateTokens / HALF));
+  const reserved = Math.min(outputTokens, Math.ceil(maxStateTokens / HALVING));
   return Math.min(MAX_HISTORY_TOKENS, maxStateTokens - reserved);
 };

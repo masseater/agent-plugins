@@ -28,7 +28,7 @@ export interface EngineShape {
   readonly pluginName: string;
   readonly now: () => Promise<number>;
   readonly fetch: (url: string, init: HttpInit) => Promise<HttpResponse>;
-  readonly env: () => Promise<EnvValues>;
+  readonly env: Effect.Effect<EnvValues>;
   readonly commands: () => Promise<readonly CommandInfo[]>;
   readonly messages: () => Promise<readonly SessionMessage[]>;
   readonly storeGet: (key: string) => Promise<unknown>;
@@ -48,24 +48,22 @@ export const pluginName = Effect.fn(function* pluginName() {
   return engine.pluginName;
 });
 
-export const readAtom = <Key extends keyof CogloadState>(
+export const readAtom = Effect.fn(function* readAtom<Key extends keyof CogloadState>(
   key: Key,
-): Effect.Effect<CogloadState[Key], never, Engine> =>
-  Effect.gen(function* readCell() {
-    const engine = yield* Engine;
-    const cell: Cell<CogloadState[Key]> = engine.state[key];
-    return yield* Effect.promise(() => cell.read());
-  });
+): Effect.fn.Return<CogloadState[Key], never, Engine> {
+  const engine = yield* Engine;
+  const cell: Cell<CogloadState[Key]> = engine.state[key];
+  return yield* Effect.promise(() => cell.read());
+});
 
-export const updateAtom = <Key extends keyof CogloadState>(
+export const updateAtom = Effect.fn(function* updateAtom<Key extends keyof CogloadState>(
   key: Key,
   change: (value: CogloadState[Key]) => CogloadState[Key],
-): Effect.Effect<CogloadState[Key], never, Engine> =>
-  Effect.gen(function* updateCell() {
-    const engine = yield* Engine;
-    const cell: Cell<CogloadState[Key]> = engine.state[key];
-    return yield* Effect.promise(() => cell.update(change));
-  });
+): Effect.fn.Return<CogloadState[Key], never, Engine> {
+  const engine = yield* Engine;
+  const cell: Cell<CogloadState[Key]> = engine.state[key];
+  return yield* Effect.promise(() => cell.update(change));
+});
 
 export const commandNames = Effect.fn(function* commandNames() {
   const engine = yield* Engine;

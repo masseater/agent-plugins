@@ -20,15 +20,17 @@ const saveOutput = Effect.fn(function* saveOutput(path: string, text: string) {
   yield* Effect.promise(() => engine.write(path, text));
 });
 
-export const archivingAsk =
-  (ask: Ask, archive: Effect.Effect<void, never, Engine>, trace: TraceRef): Ask =>
-  (state, questions) =>
-    Effect.gen(function* archived() {
-      yield* traced(trace, { stage: "archive" });
-      yield* archive;
-      yield* traced(trace, { stage: "scoring" });
-      return yield* ask(state, questions);
-    });
+export const archivingAsk = (
+  ask: Ask,
+  archive: Effect.Effect<void, never, Engine>,
+  trace: TraceRef,
+): Ask =>
+  Effect.fn(function* archived(state, questions) {
+    yield* traced(trace, { stage: "archive" });
+    yield* archive;
+    yield* traced(trace, { stage: "scoring" });
+    return yield* ask(state, questions);
+  });
 
 export const archiveFor = (
   record: BashRecord,

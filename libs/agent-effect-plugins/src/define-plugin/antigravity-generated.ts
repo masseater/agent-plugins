@@ -59,6 +59,16 @@ export const isGeneratedAntigravityHooks = (text: string): boolean =>
     Option.exists(Arr.every(isGeneratedGroup)),
   );
 
+/** @hime5 agent-effect-plugins.antigravity-generated.manifest */
+type Manifest = AntigravityManifest | AgentPluginsManifest;
+
+/** @hime5 agent-effect-plugins.antigravity-generated.lasting-fields */
+type LastingFields = {
+  readonly [
+    Field in "name" | "author" | "homepage" | "repository" | "license" | "keywords"
+  ]: Manifest[Field];
+};
+
 const lastingFields = ({
   name,
   author,
@@ -66,7 +76,7 @@ const lastingFields = ({
   repository,
   license,
   keywords,
-}: AntigravityManifest | AgentPluginsManifest): object => ({
+}: Manifest): LastingFields => ({
   name,
   author,
   homepage,

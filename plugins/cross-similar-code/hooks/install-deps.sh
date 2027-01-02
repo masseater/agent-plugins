@@ -42,9 +42,9 @@ allowBuilds:
   workerd: true
 allowUnusedPatches: true
 patchedDependencies:
-  '@alchemy.run/cloudflare@2.0.0-beta.88': patches/-alchemy.run__cloudflare-2.0.0-beta.88.patch
+  '@alchemy.run/cloudflare@>=2.0.0-beta.88 <3': patches/-alchemy.run__cloudflare-2.0.0-beta.88.patch
   '@effect/tsgo@>=0.81.1 <1': patches/effect-tsgo.patch
-  alchemy@2.0.0-beta.88: patches/alchemy-2.0.0-beta.88.patch
+  alchemy@>=2.0.0-beta.88 <3: patches/alchemy-2.0.0-beta.88.patch
   effect@^4.2.2: patches/effect.patch
 registry: https://npm.flatt.tech/
 PNPM_WORKSPACE

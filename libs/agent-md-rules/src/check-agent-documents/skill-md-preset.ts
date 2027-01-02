@@ -1,11 +1,10 @@
 import { definePlugin } from "@r_masseater/y8";
 import { noShouting, noTimeSensitive, turned } from "@r_masseater/y8-rules";
 
-import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
-import type { IndexSkill } from "#/check-agent-documents/skill-names.ts";
-import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
-
 import { scriptCommandsOutsideSkillMd, skillCodePathExists } from "./code-path-rules.ts";
+import type { RuleSet, Y8Settings } from "./rule-set.ts";
+import { noSkillNames } from "./skill-names.ts";
+import type { IndexSkill } from "./skill-names.ts";
 import {
   skillDescriptionPerson,
   skillNoSteps,

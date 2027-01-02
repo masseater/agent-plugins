@@ -1,6 +1,6 @@
 import { Option, Predicate, pipe } from "effect";
 
-import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
+import type { RuleContext } from "./y8-types.ts";
 
 /** @internal */
 export const fieldOf = (context: RuleContext, key: string): Option.Option<string> =>

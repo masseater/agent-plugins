@@ -1,12 +1,19 @@
-import { jsonParsed } from "./index.js";
 import { hasDocumentCommand, isIdentChar, isIdentStart } from "./output-classify-command.js";
-import { DIFF_HEADS, MARKUP_HEADS } from "./output-classify-tables.js";
+import { jsonParsed } from "./request.js";
 import { Array as Arr, Option, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-output-classify-markup.one */
-const ONE = 1;
-/** @hime5 cc-jev-pruner.hooks-output-classify-markup.two */
-const TWO = 2;
+/** @hime5 cc-jev-pruner.hooks-output-classify.markup-heads */
+export const MARKUP_HEADS = ["<?xml", "<!DOCTYPE", "---\n"] as const;
+/** @hime5 cc-jev-pruner.hooks-output-classify.diff-heads */
+export const DIFF_HEADS = ["diff --git ", "--- ", "@@ "] as const;
+
+/** @hime5 cc-jev-pruner.hooks-output-classify-markup.successor-index */
+const SUCCESSOR_INDEX = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-classify-markup.step */
+const STEP = 1;
+/** @hime5 cc-jev-pruner.hooks-output-classify-markup.tag-name-start */
+const TAG_NAME_START = 2;
 /** @hime5 cc-jev-pruner.hooks-output-classify-markup.min-tag-length */
 const MIN_TAG_LENGTH = 3;
 
@@ -29,12 +36,12 @@ const looksMarkupTag = (head: string): boolean => {
   if (!Str.startsWith("<")(head) || head.length < MIN_TAG_LENGTH) {
     return false;
   }
-  if (!isIdentStart(charAt(head, ONE))) {
+  if (!isIdentStart(charAt(head, SUCCESSOR_INDEX))) {
     return false;
   }
-  let pos = TWO;
+  let pos = TAG_NAME_START;
   while (pos < head.length && isTagNameChar(charAt(head, pos))) {
-    pos += ONE;
+    pos += STEP;
   }
   return pos < head.length && isTagEnd(head, pos, charAt(head, pos));
 };

@@ -1,4 +1,4 @@
-import { SKILL_FILE } from "@r_masseater/glossary";
+import { PACKAGE_JSON_FILE, SKILL_FILE } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -28,7 +28,7 @@ export const generateIntent = Effect.fn(function* generateIntent(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const manifest = yield* fs
-    .readFileString(path.join(root, "package.json"))
+    .readFileString(path.join(root, PACKAGE_JSON_FILE))
     .pipe(Effect.flatMap(Schema.decodeEffect(Manifest)));
   const skills = path.join(root, SKILLS);
   const listed = yield* fs.readDirectory(skills, { recursive: true });

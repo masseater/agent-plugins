@@ -1,32 +1,30 @@
 import { expect, test } from "claude-code/testing";
 
 import type { Engine } from "./engine.js";
-import { choose } from "./index.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
+  NOTHING,
+  ONE_STEP,
+  OVERFLOW,
   answersFor,
   chunkHas,
   contains,
   counted,
-  failureOf,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
-  OVERFLOW,
   repeated,
   runTest,
   scoringAll,
-  stateTokensOf,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import { failureOf, stateTokensOf, trim } from "./output.test.kit.js";
+import { choose } from "./request.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-output-limits-test.items */
-const ITEMS = 4000;
+/** @hime5 cc-jev-pruner.hooks-output-limits-test.line-count */
+const LINE_COUNT = 4000;
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.item-chars */
 const ITEM_CHARS = 80;
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.needle-at */
@@ -63,10 +61,10 @@ const NEEDLE = "serial=SN-88431-XQ";
 const itemLine = (index: number): string => `item ${String(index)} ${repeated("z", ITEM_CHARS)}`;
 
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.item-lines */
-const ITEM_LINES = linesOf(ITEMS, (index) => itemLine(index));
+const ITEM_LINES = linesOf(LINE_COUNT, (index) => itemLine(index));
 
 const withLine = (at: number, line: string): string =>
-  joined(linesOf(ITEMS, (index) => choose(index === at, line, itemLine(index))));
+  joined(linesOf(LINE_COUNT, (index) => choose(index === at, line, itemLine(index))));
 
 /** @hime5 cc-jev-pruner.hooks-output-limits-test.needled */
 interface Needled {
@@ -74,25 +72,23 @@ interface Needled {
   readonly largest: Ref.Ref<number>;
 }
 
-const needleAsk =
-  (needled: Needled): Ask =>
-  (state, questions) => {
+const needleAsk = (needled: Needled): Ask =>
+  Effect.fn(function* needle(state, questions) {
     const relevant = (id: string): boolean => chunkHas(state, id, NEEDLE);
-    return Effect.gen(function* needle() {
-      const any = pipe(
-        Rec.keys(questions),
-        Arr.some((id) => relevant(id)),
-      );
-      yield* Ref.update(needled.seen, (before) => before || any);
-      yield* Ref.update(needled.largest, (before) => Math.max(before, stateTokensOf(state)));
-      return answersFor(questions, (id) => choose(relevant(id), KEEP, DROP));
-    });
-  };
+
+    const any = pipe(
+      Rec.keys(questions),
+      Arr.some((id) => relevant(id)),
+    );
+    yield* Ref.update(needled.seen, (before) => before || any);
+    yield* Ref.update(needled.largest, (before) => Math.max(before, stateTokensOf(state)));
+    return answersFor(questions, (id) => choose(relevant(id), KEEP, DROP));
+  });
 
 test("a quiet needle beyond the start of a middle chunk is scored", () =>
   runTest(
     Effect.gen(function* quietNeedle() {
-      const needled = { seen: yield* Ref.make(false), largest: yield* Ref.make(NONE) };
+      const needled = { seen: yield* Ref.make(false), largest: yield* Ref.make(NOTHING) };
       const result = yield* trim(
         {
           command: "inventory",
@@ -113,26 +109,27 @@ test("a quiet needle beyond the start of a middle chunk is scored", () =>
     }),
   ));
 
-const unfitCalls = (extra: number): Effect.Effect<number, TrimFailure, Engine> =>
-  Effect.gen(function* unfit() {
-    const jev = yield* counted(scoringAll(KEEP));
-    const output = joined(
-      linesOf(ITEMS, (index) => `INFO item ${String(index)} ${repeated("x", SHORT_CHARS)}`),
-    );
-    yield* trim({ command: "build", goal: "g", output }, jev.ask, {
-      maxChars: BUDGET,
-      maxScoringRequests: extra,
-    });
-    return yield* jev.calls;
+const unfitCalls = Effect.fn(function* unfitCalls(
+  extra: number,
+): Effect.fn.Return<number, TrimFailure, Engine> {
+  const jev = yield* counted(scoringAll(KEEP));
+  const output = joined(
+    linesOf(LINE_COUNT, (index) => `INFO item ${String(index)} ${repeated("x", SHORT_CHARS)}`),
+  );
+  yield* trim({ command: "build", goal: "g", output }, jev.ask, {
+    maxChars: BUDGET,
+    maxScoringRequests: extra,
   });
+  return yield* jev.calls;
+});
 
 test("no request goes out when the allowed requests cannot cover the output", () =>
   runTest(
     Effect.gen(function* noRequest() {
-      const none = yield* unfitCalls(NONE);
-      const one = yield* unfitCalls(ONE);
+      const none = yield* unfitCalls(NOTHING);
+      const one = yield* unfitCalls(ONE_STEP);
 
-      expect([none, one]).toEqual([NONE, NONE]);
+      expect([none, one]).toEqual([NOTHING, NOTHING]);
     }),
   ));
 
@@ -140,9 +137,9 @@ test("token-limit retries share the request limit", () =>
   runTest(
     Effect.gen(function* shared() {
       const jev = yield* counted(() => Effect.fail(JevFailed.make({ reason: OVERFLOW })));
-      const output = Str.repeat(ITEMS)("progress log\n");
+      const output = Str.repeat(LINE_COUNT)("progress log\n");
       const reason = yield* failureOf({ command: "build", goal: "g", output }, jev.ask, {
-        maxScoringRequests: ONE,
+        maxScoringRequests: ONE_STEP,
       });
       const calls = yield* jev.calls;
 
@@ -159,8 +156,8 @@ test("unscored tails stay when the request allowance runs out", () =>
           goal: "Find the release serial",
           output: withLine(TAIL_AT, "serial=unseen-release"),
         },
-        scoringAll(NONE),
-        { maxScoringRequests: NONE },
+        scoringAll(NOTHING),
+        { maxScoringRequests: NOTHING },
       );
 
       expect(contains(result.output, "serial=unseen-release")).toBe(true);
@@ -182,11 +179,11 @@ const DETAILS = Arr.makeBy(MESSAGES, () => ({
 test("only the chunks its one allowed request scored are trimmed", () =>
   runTest(
     Effect.gen(function* single() {
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const result = yield* trim(
         { command: "build", goal: "", output: joined(MODULE_LINES), messages: DETAILS },
         jev.ask,
-        { maxStateTokens: SMALL_STATE, maxScoringRequests: NONE },
+        { maxStateTokens: SMALL_STATE, maxScoringRequests: NOTHING },
       );
       const calls = yield* jev.calls;
 
@@ -194,7 +191,7 @@ test("only the chunks its one allowed request scored are trimmed", () =>
         calls,
         result.trimmed,
         contains(result.output, lineAt(MODULE_LINES, MODULES - NEXT_TO_LAST)),
-      ]).toEqual([ONE, true, true]);
+      ]).toEqual([ONE_STEP, true, true]);
     }),
   ));
 
@@ -203,7 +200,7 @@ test("unscored content is not dropped to meet the output budget", () =>
     Effect.gen(function* unscored() {
       const output = joined(ITEM_LINES);
       const result = yield* trim({ command: "inventory", goal: "g", output }, scoringAll(KEEP), {
-        maxScoringRequests: NONE,
+        maxScoringRequests: NOTHING,
         maxChars: BUDGET,
       });
 

@@ -7,10 +7,16 @@ import type { Valued } from "./options.ts";
 import type { Simple } from "./simple.ts";
 import { fromDirectory } from "./variables.ts";
 
-/** @hime5 agent-effect-plugins-kit.shell.written.first */
-const FIRST = 0;
-/** @hime5 agent-effect-plugins-kit.shell.written.next */
-const NEXT = 1;
+/** @hime5 agent-effect-plugins-kit.shell.written.start-offset */
+const START_OFFSET = 0;
+/** @hime5 agent-effect-plugins-kit.shell.written.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 agent-effect-plugins-kit.shell.written.sole-count */
+const SOLE_COUNT = 1;
+
+/** @hime5 agent-effect-plugins-kit.shell.written.passed-count */
+const PASSED_COUNT = 1;
 /** @hime5 agent-effect-plugins-kit.shell.written.dash */
 const DASH = "-";
 /** @hime5 agent-effect-plugins-kit.shell.written.end-of-options */
@@ -31,9 +37,9 @@ type Wanted = Parameters<typeof optionValue>[2];
 const TARGET_DIRECTORY: Wanted = { letter: "t", name: "target-directory" };
 
 const operandsAmong = (args: readonly string[], taking: Valued): readonly string[] => {
-  const start = afterOptions(args, FIRST, taking);
+  const start = afterOptions(args, START_OFFSET, taking);
   const rest = Arr.drop(args, start);
-  if (args.at(start - NEXT) === END_OF_OPTIONS) {
+  if (args.at(start - ADJACENT_OFFSET) === END_OF_OPTIONS) {
     return rest;
   }
   return Arr.matchLeft(rest, {
@@ -44,7 +50,7 @@ const operandsAmong = (args: readonly string[], taking: Valued): readonly string
 
 const valueGiven = (args: readonly string[], wanted: Wanted): Option.Option<string> =>
   pipe(
-    optionValue(args, { from: FIRST, until: args.length }, wanted),
+    optionValue(args, { from: START_OFFSET, until: args.length }, wanted),
     Option.map(({ value }) => value),
   );
 
@@ -85,7 +91,7 @@ const linked =
   (taking: Valued): Writer =>
   (args, isFed) => {
     const operands = operandsAmong(args, taking);
-    if (operands.length === NEXT) {
+    if (operands.length === SOLE_COUNT) {
       return pipe(operands, Arr.map(baseName));
     }
     return placed(taking)(args, isFed);
@@ -132,7 +138,7 @@ const edited =
     ) {
       return operands;
     }
-    return Arr.drop(operands, NEXT);
+    return Arr.drop(operands, PASSED_COUNT);
   };
 
 const copiedBlocks: Writer = (args) =>

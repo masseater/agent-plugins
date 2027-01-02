@@ -1,4 +1,4 @@
-export { pipe } from "./effect/dist/Function.js";
+export { flow, pipe } from "./effect/dist/Function.js";
 export * as Array from "./effect/dist/Array.js";
 export * as Cause from "./effect/dist/Cause.js";
 export * as Context from "./effect/dist/Context.js";

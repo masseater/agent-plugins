@@ -1,7 +1,5 @@
-import { splitHistory } from "./bash-history-split.js";
-import type { FragmentTooLarge } from "./bash-history-split.js";
-import type { OutputHistoryEntry } from "./bash-history.js";
 import type { Engine } from "./engine.js";
+import type { OutputHistoryEntry } from "./history.js";
 import type { Answers, Ask, JevFailed } from "./jev.js";
 import { historyTokens } from "./output-prepare.js";
 import type { Prepared } from "./output-prepare.js";
@@ -10,12 +8,14 @@ import { questionsOf, scoringRequests } from "./output-requests.js";
 import type { OutputQuestionsUnfit, ScoringRequest } from "./output-requests.js";
 import type { Shrinking } from "./output-shrink.js";
 import type { TrimInput, TrimOptions } from "./output-types.js";
+import { splitHistory } from "./split.js";
+import type { FragmentTooLarge } from "./split.js";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-output-plan.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-output-plan.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-plan.empty-size */
+const EMPTY_SIZE = 0;
+/** @hime5 cc-jev-pruner.hooks-output-plan.passed-count */
+const PASSED_COUNT = 1;
 
 /** @hime5 cc-jev-pruner.hooks-output-plan.trim-failure */
 export type TrimFailure = JevFailed | OutputQuestionsUnfit | FragmentTooLarge;
@@ -33,7 +33,7 @@ export const unscoredFits = (
   prepared: Prepared,
   requests: readonly ScoringRequest[],
 ): boolean => {
-  if (attempt.options.maxChars <= NONE) {
+  if (attempt.options.maxChars <= EMPTY_SIZE) {
     return true;
   }
   const covered = new Set(
@@ -68,7 +68,7 @@ export const planned = Effect.fn(function* planned(attempt: Attempt, prepared: P
     input.messages,
     historyTokens(prepared, options.maxStateTokens),
   );
-  const histories = Arr.takeRight(split, ONE);
+  const histories = Arr.takeRight(split, PASSED_COUNT);
   const remaining = yield* Ref.get(budget);
   const all = yield* scoringRequests(
     { scoring: prepared.scoring, chunks: prepared.chunks, maxStateTokens: options.maxStateTokens },

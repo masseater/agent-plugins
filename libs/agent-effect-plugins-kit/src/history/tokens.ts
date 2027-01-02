@@ -1,7 +1,7 @@
 import { Option, String as Str } from "effect";
 
-/** @hime5 agent-effect-plugins-kit.history-tokens.none */
-const NONE = 0;
+/** @hime5 agent-effect-plugins-kit.history-tokens.no-tokens */
+const NO_TOKENS = 0;
 
 /** @hime5 agent-effect-plugins-kit.history-tokens.tenths */
 const TENTHS = 10;
@@ -25,7 +25,10 @@ const DIGIT = /[0-9]/gu;
 const SYMBOL = /[^A-Za-z0-9\s]/gu;
 
 const countOf = (pattern: RegExp, text: string): number =>
-  Option.match(Str.match(pattern)(text), { onNone: () => NONE, onSome: (found) => found.length });
+  Option.match(Str.match(pattern)(text), {
+    onNone: () => NO_TOKENS,
+    onSome: (found) => found.length,
+  });
 
 export const estimateTokens = (text: string): number => {
   const words = countOf(WORD, text) + countOf(WORD_OVERFLOW, text);

@@ -3,11 +3,11 @@ import type { SessionMessage, ToolResultSummary, ToolUseSummary } from "claude-c
 import { reductionRatio } from "./compaction-apply.js";
 import type { HookConfig } from "./compaction-config.js";
 import { decisionLogLines, percent, summarize } from "./compaction-report.js";
-import { resultsOf } from "./compaction-types.js";
-import type { Message, ToolResult, ToolUse } from "./compaction-types.js";
 import type { CompactResult } from "./compaction.js";
 import { log, notify } from "./engine.js";
 import type { Engine } from "./engine.js";
+import { resultsOf } from "./message.js";
+import type { Message, ToolResult, ToolUse } from "./message.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-session.toast-ms */

@@ -1,22 +1,22 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./index.js";
 import type { Ask } from "./jev.js";
 import {
+  NOTHING,
+  ONE_STEP,
   contains,
   counted,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
   scoring,
   scoringAll,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import { trim } from "./output.test.kit.js";
 import type { Trimming } from "./output.test.kit.js";
+import { choose } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "./vendor/effect.js";
 
@@ -90,10 +90,10 @@ test("scoring is skipped when required diagnostics alone exceed the preview", ()
     Effect.gen(function* diagnostics() {
       const lines = pipe(
         progress,
-        Arr.map((line, index) => choose(index % EVERY === NONE, `ERROR: ${line}`, line)),
+        Arr.map((line, index) => choose(index % EVERY === NOTHING, `ERROR: ${line}`, line)),
       );
       const input = inputOf(lines);
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const result = yield* trim(input, jev.ask, { maxChars: PREVIEW, ...COMPACT });
       const calls = yield* jev.calls;
 
@@ -102,7 +102,7 @@ test("scoring is skipped when required diagnostics alone exceed the preview", ()
         result.output === input.output,
         calls,
         result.decision,
-      ]).toEqual([true, true, NONE, "budget_unfit"]);
+      ]).toEqual([true, true, NOTHING, "budget_unfit"]);
     }),
   ));
 
@@ -116,11 +116,11 @@ test("context across chunk edges counts toward the required floor", () =>
           [RIGHT_AT, repeated("right context ", CONTEXT_WORDS)],
         ]),
       );
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const result = yield* trim(input, jev.ask, { maxChars: PREVIEW, ...COMPACT });
       const calls = yield* jev.calls;
 
-      expect([result.output === input.output, calls]).toEqual([true, NONE]);
+      expect([result.output === input.output, calls]).toEqual([true, NOTHING]);
     }),
   ));
 
@@ -131,11 +131,11 @@ test("fixed compact metadata counts toward the floor before scoring", () =>
         ...inputOf(progress),
         fullOutputPath: `/logs/${repeated("nested/", NESTING)}full.txt`,
       };
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const result = yield* trim(input, jev.ask, { maxChars: NARROW_PREVIEW, ...COMPACT });
       const calls = yield* jev.calls;
 
-      expect([result.output === input.output, calls]).toEqual([true, NONE]);
+      expect([result.output === input.output, calls]).toEqual([true, NOTHING]);
     }),
   ));
 
@@ -155,7 +155,7 @@ test("refining stops once a chunk must keep more than fits", () =>
       const result = yield* trim(input, ask, { maxChars: TINY_PREVIEW, ...COMPACT });
       const calls = yield* refinements.calls;
 
-      expect([result.output === input.output, calls]).toEqual([true, ONE]);
+      expect([result.output === input.output, calls]).toEqual([true, ONE_STEP]);
     }),
   ));
 
@@ -173,7 +173,14 @@ test("a small request allowance still prunes and keeps facts and context", () =>
         ...COMPACT,
       });
       const calls = yield* jev.calls;
-      const kept = [NONE, FAILURE_AT - ONE, FAILURE_AT, FAILURE_AT + ONE, EXIT_AT - ONE, EXIT_AT];
+      const kept = [
+        NOTHING,
+        FAILURE_AT - ONE_STEP,
+        FAILURE_AT,
+        FAILURE_AT + ONE_STEP,
+        EXIT_AT - ONE_STEP,
+        EXIT_AT,
+      ];
 
       expect([
         result.trimmed,

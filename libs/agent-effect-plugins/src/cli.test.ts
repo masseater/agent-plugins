@@ -3,10 +3,9 @@ import { expect, layer } from "@effect/vitest";
 import { Array as Arr, Effect, Exit, FileSystem, Path, String as Str, pipe } from "effect";
 import { Command } from "effect/cli";
 
-import { defineHook } from "#/claude/index.ts";
-import { pluginFiles } from "#/define-plugin/index.ts";
-
+import { defineHook } from "./claude/index.ts";
 import { command } from "./cli.ts";
+import { pluginFiles } from "./define-plugin/index.ts";
 
 /** @hime5 agent-effect-plugins.test.cli.package-json */
 const PACKAGE_JSON = `{ "name": "guard", "private": true }`;

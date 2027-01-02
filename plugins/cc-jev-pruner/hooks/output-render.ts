@@ -1,15 +1,33 @@
-import { choose, onlyIf } from "./index.js";
 import { chunkBoundary, joinPieces, linesOf, piecesIn, protectedLines } from "./output-chunks.js";
 import type { OutputChunk, Piece } from "./output-chunks.js";
+import { choose, onlyIf } from "./request.js";
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-render.compact-header */
 export const COMPACT_HEADER =
   "[fast-jev-output trimmed; retained lines verbatim; omissions marked]\n";
-/** @hime5 cc-jev-pruner.hooks-output-render.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-output-render.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-render.lower-bound */
+const LOWER_BOUND = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-render.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-render.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-render.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.hooks-output-render.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-output-render.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-render.step */
+const STEP = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-render.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 
 /** @hime5 cc-jev-pruner.hooks-output-render.refined-chunk */
 export interface RefinedChunk {
@@ -46,7 +64,7 @@ const outputMarker = (run: readonly OutputChunk[], path: Option.Option<string>):
         run,
         Arr.map((chunk) => chunk.chars),
       ),
-    ) + Math.max(NONE, run.length - ONE);
+    ) + Math.max(LOWER_BOUND, run.length - FINAL_OFFSET);
   const where = Option.match(path, {
     onNone: () => "; not saved to disk, re-run the command if you need these lines",
     onSome: (found) => `; full output: ${found} (Read or grep it if needed)`,
@@ -55,7 +73,7 @@ const outputMarker = (run: readonly OutputChunk[], path: Option.Option<string>):
 };
 
 const omittedMarker = (count: number): readonly string[] =>
-  onlyIf(count > NONE, `[${String(count)} lines omitted]`);
+  onlyIf(count > EMPTY_SIZE, `[${String(count)} lines omitted]`);
 
 const keepsLine = (rendering: Rendering, index: number, at: number): boolean =>
   rendering.kept.has(index) &&
@@ -100,12 +118,12 @@ const compactStep =
   (rendering: Rendering) =>
   (state: Compacting, placed: PlacedLine): Compacting => {
     if (!keepsLine(rendering, placed.index, placed.at)) {
-      return { ...state, omitted: state.omitted + ONE, previousKept: false };
+      return { ...state, omitted: state.omitted + STEP, previousKept: false };
     }
     const kept = { line: placed.line, continues: state.previousKept && placed.continues };
     return {
       parts: [...state.parts, ...markerPieces(omittedMarker(state.omitted)), kept],
-      omitted: NONE,
+      omitted: INITIAL_COUNT,
       previousKept: true,
     };
   };
@@ -113,7 +131,7 @@ const compactStep =
 const compactBody = (rendering: Rendering): string => {
   const done = Arr.reduce(
     placedLines(rendering),
-    { parts: [], omitted: NONE, previousKept: false } satisfies Compacting,
+    { parts: [], omitted: INITIAL_COUNT, previousKept: false } satisfies Compacting,
     compactStep(rendering),
   );
   return joinPieces([...done.parts, ...markerPieces(omittedMarker(done.omitted))]);
@@ -126,11 +144,11 @@ const shownText = (rendering: Rendering, index: number, chunk: OutputChunk): str
   });
 
 const continuesKept = (rendering: Rendering, index: number, chunk: OutputChunk): boolean =>
-  chunk.continues.has(NONE) &&
-  rendering.kept.has(index - ONE) &&
-  keepsLine(rendering, index, NONE) &&
-  Option.exists(Arr.get(rendering.chunks, index - ONE), (previous) =>
-    keepsLine(rendering, index - ONE, previous.lines - ONE),
+  chunk.continues.has(START_OFFSET) &&
+  rendering.kept.has(index - ADJACENT_OFFSET) &&
+  keepsLine(rendering, index, START_OFFSET) &&
+  Option.exists(Arr.get(rendering.chunks, index - ADJACENT_OFFSET), (previous) =>
+    keepsLine(rendering, index - ADJACENT_OFFSET, previous.lines - ADJACENT_OFFSET),
   );
 
 const runMarker = (rendering: Rendering, run: readonly OutputChunk[]): readonly string[] =>
@@ -194,6 +212,6 @@ export const minimumRetainedChars = (retaining: Retaining): number => {
     Arr.flatMap((chunk, index) => retainedLines(retaining, index, chunk)),
   );
   const footer = pipe(retaining.fullOutputPath, recoveryFooter, Str.length);
-  const framing = choose(retaining.compact, Str.length(COMPACT_HEADER) + footer, NONE);
-  return Num.sumAll(lengths) + Math.max(NONE, lengths.length - ONE) + framing;
+  const framing = choose(retaining.compact, Str.length(COMPACT_HEADER) + footer, ABSENT_AMOUNT);
+  return Num.sumAll(lengths) + Math.max(LOWER_BOUND, lengths.length - FINAL_OFFSET) + framing;
 };

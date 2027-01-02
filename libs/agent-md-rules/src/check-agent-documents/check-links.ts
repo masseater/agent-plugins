@@ -9,7 +9,6 @@ import {
   pipe,
 } from "effect";
 
-import type { MarkdownNode, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import {
   SNAPSHOT_LIST,
   archivedLinkOf,
@@ -24,6 +23,7 @@ import {
 import type { SkillIndex } from "#/skill/index.ts";
 
 import type { Finding, RuleId } from "./finding.ts";
+import type { MarkdownNode, RuleContext } from "./y8-types.ts";
 
 /** @hime5 agent-md-rules.check-links.github-file */
 const GITHUB_FILE_HOST = "github.com";
@@ -49,8 +49,8 @@ const COMMIT = /^[0-9a-f]{40}$/u;
 /** @hime5 agent-md-rules.check-links.separator */
 const SEPARATOR = "/";
 
-/** @hime5 agent-md-rules.check-links.none */
-const NONE: readonly Finding[] = [];
+/** @hime5 agent-md-rules.check-links.no-findings */
+const NO_FINDINGS: readonly Finding[] = [];
 
 /** @hime5 agent-md-rules.check-links.report */
 type Report = (rule: RuleId, message: string) => Finding;
@@ -70,7 +70,7 @@ const checkSkillUrl = ({ index, report }: Place, url: string): readonly Finding[
     onNone: () => [report("reference-form", `"${url}" must be written as <skill:package#skill>.`)],
     onSome: (reference) =>
       Bool.match(index.hasSkill(reference), {
-        onTrue: () => NONE,
+        onTrue: () => NO_FINDINGS,
         onFalse: () => [
           report(
             "reference-target",
@@ -84,7 +84,7 @@ const checkRelative = ({ report }: Place, url: string): readonly Finding[] => {
   if (Str.startsWith(SEPARATOR)(url)) {
     return [report("absolute-path", `"${url}" must be a path relative to this file.`)];
   }
-  return NONE;
+  return NO_FINDINGS;
 };
 
 const isNonEmptySegment = (part: string | undefined): part is string =>
@@ -147,7 +147,7 @@ const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
     refOf(url),
     Option.filter((ref) => !COMMIT.test(ref)),
     Option.match({
-      onNone: () => NONE,
+      onNone: () => NO_FINDINGS,
       onSome: (ref) => [
         report("unpinned-url", `"${url}" points to "${ref}"; pin it to a full commit SHA.`),
       ],
@@ -156,7 +156,7 @@ const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
 
 const checkListed = ({ index, report }: Place, url: string): readonly Finding[] =>
   Bool.match(index.hasSnapshot(pageOf(url)), {
-    onTrue: () => NONE,
+    onTrue: () => NO_FINDINGS,
     onFalse: () => [
       report(
         "unarchived-url",
@@ -167,7 +167,7 @@ const checkListed = ({ index, report }: Place, url: string): readonly Finding[] 
 
 const checkCopy = (place: Place, url: string): readonly Finding[] =>
   Option.match(archivedLinkOf(url), {
-    onNone: () => NONE,
+    onNone: () => NO_FINDINGS,
     onSome: ({ original }) => [
       place.report(
         "archived-url",
@@ -181,7 +181,7 @@ const checkLink =
   (node: MarkdownNode): readonly Finding[] => {
     const place: Place = { index, report: reporterOf(node) };
     return Option.match(destinationOf(node), {
-      onNone: () => NONE,
+      onNone: () => NO_FINDINGS,
       onSome: (destination) =>
         Match.value(destination).pipe(
           Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
@@ -190,7 +190,7 @@ const checkLink =
           Match.when(isWebUrl, (url) => checkCopy(place, url)),
           Match.when(
             (url) => URL.canParse(url),
-            () => NONE,
+            () => NO_FINDINGS,
           ),
           Match.orElse((url) => checkRelative(place, url)),
         ),

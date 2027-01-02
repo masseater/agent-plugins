@@ -11,8 +11,14 @@ import type { Context, PipedSimple } from "./simple.ts";
 import { assigned, entered, forgotten, withoutParameters } from "./variables.ts";
 import { wordFields, wordText } from "./words.ts";
 
-/** @hime5 agent-effect-plugins-kit.shell.walk.next */
-const NEXT = 1;
+/** @hime5 agent-effect-plugins-kit.shell.walk.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 agent-effect-plugins-kit.shell.walk.sole-count */
+const SOLE_COUNT = 1;
+
+/** @hime5 agent-effect-plugins-kit.shell.walk.unit-amount */
+const UNIT_AMOUNT = 1;
 
 /** @hime5 agent-effect-plugins-kit.shell.walk.isolated-nodes */
 const ISOLATED_NODES: ReadonlySet<string> = new Set([
@@ -49,8 +55,8 @@ const FORGETTERS: ReadonlySet<string> = new Set(["read", "unset"]);
 /** @hime5 agent-effect-plugins-kit.shell.walk.enterers */
 const ENTERERS: ReadonlySet<string> = new Set(["cd", "pushd"]);
 
-/** @hime5 agent-effect-plugins-kit.shell.walk.first */
-const FIRST = 0;
+/** @hime5 agent-effect-plugins-kit.shell.walk.start-offset */
+const START_OFFSET = 0;
 
 /** @hime5 agent-effect-plugins-kit.shell.walk.no-values */
 const NO_VALUES = valued();
@@ -175,7 +181,7 @@ const keptAfter = (variables: Variables, words: readonly string[], command: Comm
         return Option.some(forgotten(variables, args));
       }
       if (ENTERERS.has(name)) {
-        const at = afterOptions(args, FIRST, NO_VALUES);
+        const at = afterOptions(args, START_OFFSET, NO_VALUES);
         return Option.some(entered(variables, Arr.get(args, at)));
       }
       return Option.none();
@@ -236,7 +242,7 @@ type Arriving = Pick<Context, "input" | "stdin">;
 
 const passedBy = (stage: SyntaxNode, simples: readonly PipedSimple[]): readonly string[] => {
   if (stage.type === "Command") {
-    return pipe(simples, Arr.take(NEXT), Arr.flatMap(passedOn));
+    return pipe(simples, Arr.take(PASSED_COUNT), Arr.flatMap(passedOn));
   }
   return pipe(simples, Arr.flatMap(passedOn));
 };
@@ -250,7 +256,7 @@ const stagedIn =
   };
 
 const walkedPipeline = (walk: Walk, context: Context, { commands }: Pipeline): Walked => {
-  if (commands.length === NEXT) {
+  if (commands.length === SOLE_COUNT) {
     return walkedInTurn(context, commands, walk);
   }
   const { input, stdin } = context;
@@ -270,8 +276,8 @@ const walkedFor = (walk: Walk, context: Context, { name, wordlist, body }: For):
   const listed = walkedInTurn(context, wordlist ?? [], walk);
   const variables = withOutputs(context.variables, listed.outputs);
   const values = pipe(wordlist ?? [], Arr.flatMap(wordFields(variables)));
-  const repeats = Math.floor(context.repeats / Math.max(values.length, NEXT));
-  if (repeats < NEXT || Arr.isReadonlyArrayEmpty(values)) {
+  const repeats = Math.floor(context.repeats / Math.max(values.length, UNIT_AMOUNT));
+  if (repeats < SOLE_COUNT || Arr.isReadonlyArrayEmpty(values)) {
     const unnamed = { ...context, variables: forgotten(context.variables, [name.value]) };
     const once = walk(unnamed, body);
     return { ...once, simples: [...listed.simples, ...once.simples], printed: Option.none() };

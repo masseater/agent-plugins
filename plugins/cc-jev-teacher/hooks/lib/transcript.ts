@@ -22,8 +22,8 @@ type ToolResult = NonNullable<Message["toolResults"]>[number];
 const CALL_INPUT_CHARS = 300;
 /** @hime5 cc-jev-teacher.hooks-lib-transcript.calls-chars */
 const CALLS_CHARS = 12_000;
-/** @hime5 cc-jev-teacher.hooks-lib-transcript.first */
-const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-transcript.absent-amount */
+const ABSENT_AMOUNT = 0;
 /** @hime5 cc-jev-teacher.hooks-lib-transcript.queued-prompt */
 const QueuedPrompt = Schema.Struct({
   type: Schema.Literal("queued_command"),
@@ -50,7 +50,7 @@ export const entriesOf = Effect.fn(function* entriesOf(transcriptPath: string) {
   );
   return Arr.drop(
     entries,
-    Option.getOrElse(start, () => FIRST),
+    Option.getOrElse(start, () => ABSENT_AMOUNT),
   );
 });
 
@@ -77,7 +77,7 @@ export const instructionOf = (entries: readonly Fields[]): string => {
   const queued = pipe(
     Arr.drop(
       entries,
-      Option.getOrElse(start, () => FIRST),
+      Option.getOrElse(start, () => ABSENT_AMOUNT),
     ),
     Arr.flatMap((entry) => Option.toArray(queuedOf(entry))),
   );
@@ -172,7 +172,7 @@ export const messagesOf = Effect.fn(function* messagesOf(transcriptPath: string)
   return pipe(
     Arr.drop(
       entries,
-      Option.getOrElse(start, () => FIRST),
+      Option.getOrElse(start, () => ABSENT_AMOUNT),
     ),
     Arr.filter(isConversation),
     Arr.map(messageOf),

@@ -63,23 +63,31 @@ const pathIn = (columns: readonly string[]): Entry & Readonly<{ path: string }> 
   return { ...entry, path: entry.name, name: baseName(entry.name) };
 };
 
-const nullable = <Value>(found: Option.Option<Value>): Value | null => Option.getOrNull(found);
-
 type Lookup = Extract<typeof Call.Type, Readonly<{ method: "readTree" }>>["args"][number];
 
 /** @hime5 artifact-host.git-server.repository.read */
 type Read = (...args: readonly string[]) => ReturnType<typeof gitOutput>;
 
-const treeFrom = (read: Read, lookup: Lookup): Answer => {
+/** @hime5 artifact-host.git-server.repository.tree */
+type Tree = readonly Entry[] | Readonly<{ entries: readonly ReturnType<typeof pathIn>[] }>;
+
+const treeFrom = (
+  read: Read,
+  lookup: Lookup,
+): Effect.Effect<
+  Tree | null,
+  PlatformError.PlatformError,
+  ChildProcessSpawner.ChildProcessSpawner
+> => {
   const list = ["-c", "core.quotePath=false", "ls-tree"];
   if (Predicate.isString(lookup)) {
     const entriesIn = Option.map((bytes: Uint8Array) => pipe(linesIn(bytes), Arr.map(entryIn)));
-    return read(...list, lookup).pipe(Effect.map(entriesIn), Effect.map(nullable));
+    return read(...list, lookup).pipe(Effect.map(entriesIn), Effect.map(Option.getOrNull));
   }
   return read(...list, "-r", "-t", lookup.ref).pipe(
     Effect.map(Option.map(linesIn)),
     Effect.map(Option.map((lines) => ({ entries: pipe(lines, Arr.map(pathIn)) }))),
-    Effect.map(nullable),
+    Effect.map(Option.getOrNull),
   );
 };
 
@@ -113,12 +121,12 @@ export const answerTo = (hosted: Hosted, call: typeof Call.Type): Answer => {
       readCommit: ({ args: [hash] }): Answer =>
         read("rev-parse", "--verify", "--quiet", `${hash}^{tree}`).pipe(
           Effect.map(Option.map((found) => ({ hash, treeHash: textOf(found) }))),
-          Effect.map(nullable),
+          Effect.map(Option.getOrNull),
         ),
       readFile: ({ args: [{ ref, path }] }): Answer =>
         read("cat-file", "blob", `${ref}:${path}`).pipe(
           Effect.map(Option.map((found) => new Blob([found]))),
-          Effect.map(nullable),
+          Effect.map(Option.getOrNull),
         ),
       fork: ({ args: [target] }): Answer =>
         gitOutput({ args: ["clone", "--bare", "--quiet", pathOf(name), pathOf(target)] }).pipe(

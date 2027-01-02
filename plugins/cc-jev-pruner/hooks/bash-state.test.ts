@@ -1,13 +1,20 @@
 import { expect, test } from "claude-code/testing";
 
-import { answering, archiveWrites, hooked, MESSAGES, resultOf, runPlain } from "./bash.test.kit.js";
-import { jsonParsed } from "./index.js";
+import { MESSAGES, archiveWrites, hooked, resultOf, runPlain } from "./bash.test.kit.js";
+import { answering } from "./jev.test.kit.js";
+import { jsonParsed } from "./request.js";
 import { Array as Arr, Effect, MutableRef, Option, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-state-test.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-bash-state-test.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.unit-amount */
+const UNIT_AMOUNT = 1;
+
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.sole-count */
+const SOLE_COUNT = 1;
 /** @hime5 cc-jev-pruner.hooks-bash-state-test.no-room */
 const NO_ROOM = 10;
 /** @hime5 cc-jev-pruner.hooks-bash-state-test.small-state */
@@ -36,8 +43,8 @@ test("each command reads fresh history and sends it in the request", () =>
         state: {
           task: "Continue.\nRun checks.\nBuild now.",
           history: expect.arrayContaining([
-            { index: NONE, role: "user", text: "Keep artifact alpha." },
-            { index: ONE, role: "assistant", text: "Alpha is needed for deployment." },
+            { index: START_OFFSET, role: "user", text: "Keep artifact alpha." },
+            { index: UNIT_AMOUNT, role: "assistant", text: "Alpha is needed for deployment." },
           ]),
         },
       });
@@ -50,7 +57,7 @@ test("each command reads fresh history and sends it in the request", () =>
         ),
         second.messageReads,
         Str.includes("Also keep beta.")(secondBody),
-      ]).toEqual([ONE, "stderr stays intact", true, ONE, true]);
+      ]).toEqual([SOLE_COUNT, "stderr stays intact", true, SOLE_COUNT, true]);
     }),
   ));
 
@@ -63,7 +70,7 @@ test("the original stays when the history cannot fit", () =>
         run.trimmed.answer === run.original,
         run.bodies.length,
         archiveWrites(run).length,
-      ]).toEqual([true, NONE, NONE]);
+      ]).toEqual([true, ABSENT_AMOUNT, ABSENT_AMOUNT]);
     }),
   ));
 
@@ -78,7 +85,7 @@ test("the original stays when reading history fails", () =>
         run.trimmed.answer === run.original,
         run.bodies.length,
         archiveWrites(run).length,
-      ]).toEqual([true, NONE, NONE]);
+      ]).toEqual([true, ABSENT_AMOUNT, ABSENT_AMOUNT]);
     }),
   ));
 
@@ -98,7 +105,7 @@ test("the original stays when one parallel history request fails", () =>
         ],
       };
       const first = MutableRef.make(true);
-      const answer = answering(() => NONE);
+      const answer = answering(() => ABSENT_AMOUNT);
       const run = yield* hooked({
         options: { maxStateTokens: SMALL_STATE },
         messages: () => Promise.resolve([...MESSAGES, prior]),
@@ -112,11 +119,38 @@ test("the original stays when one parallel history request fails", () =>
 
       expect([
         run.trimmed.answer === run.original,
-        run.bodies.length > ONE,
+        run.bodies.length > SOLE_COUNT,
         pipe(
           run.writes,
           Arr.filter(([path]) => path === ARCHIVE),
         ).length,
-      ]).toEqual([true, true, ONE]);
+      ]).toEqual([true, true, SOLE_COUNT]);
+    }),
+  ));
+
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.floor */
+const FLOOR = 10_000;
+/** @hime5 cc-jev-pruner.hooks-bash-state-test.stderr-tokens */
+const STDERR_TOKENS = 20_000;
+
+const cacheLines = (count: number): string =>
+  Arr.join(
+    Arr.makeBy(count, () => "cache"),
+    "\n",
+  );
+
+test("small stdout skips history, archives and requests even with large stderr", () =>
+  runPlain(
+    Effect.gen(function* smallStdout() {
+      const run = yield* hooked({
+        result: { stdout: cacheLines(FLOOR), stderr: cacheLines(STDERR_TOKENS) },
+      });
+
+      expect([
+        run.trimmed.answer === run.original,
+        run.messageReads,
+        run.bodies.length,
+        archiveWrites(run).length,
+      ]).toEqual([true, ABSENT_AMOUNT, ABSENT_AMOUNT, ABSENT_AMOUNT]);
     }),
   ));

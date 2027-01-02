@@ -1,13 +1,14 @@
+import {
+  DECLARATION_EXTENSION,
+  NODE_MODULES_DIRECTORY,
+  SCRIPT_EXTENSION,
+} from "@r_masseater/glossary";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { ResolverFactory } from "oxc-resolver";
 import { basename, dirname, relative } from "pathe";
 
-/** @hime5 plugin-checks.mod-vendor-vendor-paths.node-modules */
-const NODE_MODULES = "node_modules";
 /** @hime5 plugin-checks.mod-vendor-vendor-paths.separator */
 const SEPARATOR = "/";
-/** @hime5 plugin-checks.mod-vendor-vendor-paths.declaration */
-const DECLARATION = ".d.ts";
 /** @hime5 plugin-checks.mod-vendor-vendor-paths.current-dir */
 const CURRENT_DIR = "./";
 /** @hime5 plugin-checks.mod-vendor-vendor-paths.parent-dir */
@@ -27,20 +28,25 @@ interface DeclarationPair {
 
 /** @hime5 plugin-checks.mod-vendor-vendor-paths.declaration-pairs */
 const DECLARATION_PAIRS: readonly DeclarationPair[] = [
-  { declaration: DECLARATION, runtime: ".js" },
-  { declaration: ".d.mts", runtime: ".mjs" },
-  { declaration: ".d.cts", runtime: ".cjs" },
+  { declaration: DECLARATION_EXTENSION.ts, runtime: SCRIPT_EXTENSION.js },
+  { declaration: DECLARATION_EXTENSION.mts, runtime: SCRIPT_EXTENSION.mjs },
+  { declaration: DECLARATION_EXTENSION.cts, runtime: SCRIPT_EXTENSION.cjs },
 ];
 
 /** @hime5 plugin-checks.mod-vendor-vendor-paths.resolver */
 const resolver = new ResolverFactory({
   conditionNames: ["types", "import", "default"],
-  extensions: [DECLARATION, ".d.mts", ".d.cts", ".ts"],
+  extensions: [
+    DECLARATION_EXTENSION.ts,
+    DECLARATION_EXTENSION.mts,
+    DECLARATION_EXTENSION.cts,
+    SCRIPT_EXTENSION.ts,
+  ],
   extensionAlias: {
-    ".js": [DECLARATION, ".js"],
-    ".mjs": [".d.mts", ".mjs"],
-    ".cjs": [".d.cts", ".cjs"],
-    ".ts": [DECLARATION, ".ts"],
+    ".js": [DECLARATION_EXTENSION.ts, SCRIPT_EXTENSION.js],
+    ".mjs": [DECLARATION_EXTENSION.mts, SCRIPT_EXTENSION.mjs],
+    ".cjs": [DECLARATION_EXTENSION.cts, SCRIPT_EXTENSION.cjs],
+    ".ts": [DECLARATION_EXTENSION.ts, SCRIPT_EXTENSION.ts],
   },
   mainFields: ["types", "typings", "module", "main"],
 });
@@ -86,7 +92,7 @@ export const vendoredName = (file: string): string =>
   pipe(
     Str.split(file, SEPARATOR),
     Arr.reverse,
-    Arr.takeWhile((part) => part !== NODE_MODULES),
+    Arr.takeWhile((part) => part !== NODE_MODULES_DIRECTORY),
     Arr.reverse,
     Arr.join(SEPARATOR),
     vendorPathOf,

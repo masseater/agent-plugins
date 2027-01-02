@@ -2,7 +2,7 @@ import { layer as fileSystem } from "@effect/platform-node/NodeFileSystem";
 import { Effect, FileSystem, Redacted } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 
-import { ORIGIN, SIGN_IN_SOLUTIONS, coveredPages, plan } from "./fixture/index.ts";
+import { ORIGIN, SIGN_IN_SOLUTIONS, coveredPages, plan } from "./test/index.ts";
 
 test("puts the sign-in for people in front of the login page and serves versions on their own hosts", () =>
   Effect.gen(function* declared() {

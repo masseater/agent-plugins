@@ -2,8 +2,8 @@ import { expect, test } from "claude-code/testing";
 
 import { fitState } from "./compaction-state.js";
 import { FIT, message, transcript } from "./compaction.test.kit.js";
-import { jsonText } from "./index.js";
-import { runTest } from "./output.test.kit.js";
+import { runTest } from "./jev.test.kit.js";
+import { jsonText } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Effect, String as Str } from "./vendor/effect.js";
 

@@ -24,17 +24,20 @@ const MARGIN = 0.1;
 const MAX_LINES = 5;
 /** @hime5 cc-jev-teacher.hooks-lib-document-lines.preview */
 const PREVIEW = 80;
-/** @hime5 cc-jev-teacher.hooks-lib-document-lines.first */
-const FIRST = 0;
-/** @hime5 cc-jev-teacher.hooks-lib-document-lines.next */
-const NEXT = 1;
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.absent-amount */
+const ABSENT_AMOUNT = 0;
+
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.start-offset */
+const START_OFFSET = 0;
+/** @hime5 cc-jev-teacher.hooks-lib-document-lines.number-base */
+const NUMBER_BASE = 1;
 /** @hime5 cc-jev-teacher.hooks-lib-document-lines.ask */
 const ASK = "Is this line of `document` one of the lines that make the answer to `question` yes?";
 
 const linesIn = (document: string): readonly Line[] =>
   pipe(
     Str.split("\n")(document),
-    Arr.map((text, index): Line => ({ number: index + NEXT, text })),
+    Arr.map((text, index): Line => ({ number: index + NUMBER_BASE, text })),
     Arr.filter((line) => Str.isNonEmpty(Str.trim(line.text))),
   );
 
@@ -75,13 +78,13 @@ const numberOf = (answer: Noul): number =>
     Str.split(":")(answer.key),
     Arr.last,
     Option.map(Number),
-    Option.getOrElse(() => FIRST),
+    Option.getOrElse(() => ABSENT_AMOUNT),
   );
 
 const previewOf = (lines: readonly Line[], number: number): string =>
   pipe(
     Arr.findFirst(lines, (line) => line.number === number),
-    Option.map((line) => Str.slice(FIRST, PREVIEW)(Str.trim(line.text))),
+    Option.map((line) => Str.slice(START_OFFSET, PREVIEW)(Str.trim(line.text))),
     Option.map((text) => `L${number}: ${text}`),
     Option.getOrElse(() => `L${number}: `),
   );
@@ -98,7 +101,7 @@ const topLines = (
   const top = pipe(
     ofKey,
     Arr.map((answer) => answer.noul),
-    Arr.match({ onEmpty: () => FIRST, onNonEmpty: Arr.max(Order.Number) }),
+    Arr.match({ onEmpty: () => ABSENT_AMOUNT, onNonEmpty: Arr.max(Order.Number) }),
   );
   return pipe(
     ofKey,

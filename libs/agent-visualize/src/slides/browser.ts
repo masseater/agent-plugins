@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 
-import { Effect, Path, Predicate } from "effect";
+import { Effect, Path, Predicate, Schema } from "effect";
 import type { BrowserType } from "playwright";
 
 import { attempt, failWith } from "#/render-error/index.ts";
@@ -10,8 +10,12 @@ interface Playwright {
   readonly chromium: BrowserType;
 }
 
-const isPlaywright = (value: unknown): value is Playwright =>
-  Predicate.hasProperty(value, "chromium") && Predicate.hasProperty(value.chromium, "launch");
+const isPlaywright = Schema.is(
+  Schema.declare(
+    (value): value is Playwright =>
+      Predicate.hasProperty(value, "chromium") && Predicate.hasProperty(value.chromium, "launch"),
+  ),
+);
 
 /** @hime5 agent-visualize.slides.browser.chromium */
 const chromium = Effect.try({

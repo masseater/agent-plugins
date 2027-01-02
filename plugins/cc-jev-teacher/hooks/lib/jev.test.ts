@@ -11,10 +11,10 @@ import { noul } from "./questions.ts";
 const QUESTION_COUNT = 65;
 /** @hime5 cc-jev-teacher.test.jev.most-questions */
 const MOST_QUESTIONS = 64;
-/** @hime5 cc-jev-teacher.test.jev.first */
-const FIRST = 1;
-/** @hime5 cc-jev-teacher.test.jev.none */
-const NONE = 0;
+/** @hime5 cc-jev-teacher.test.jev.question-number-base */
+const QUESTION_NUMBER_BASE = 1;
+/** @hime5 cc-jev-teacher.test.jev.initial-count */
+const INITIAL_COUNT = 0;
 /** @hime5 cc-jev-teacher.test.jev.noul */
 const NOUL = 0.9;
 /** @hime5 cc-jev-teacher.test.jev.refused */
@@ -33,7 +33,7 @@ const JUDGE: Jev = {
 
 /** @hime5 cc-jev-teacher.test.jev.questions */
 const QUESTIONS = pipe(
-  Arr.range(FIRST, QUESTION_COUNT),
+  Arr.range(QUESTION_NUMBER_BASE, QUESTION_COUNT),
   Arr.map((index) => [`q${String(index)}`, noul("Is it done?")] as const),
   Rec.fromEntries,
 );
@@ -59,7 +59,7 @@ const bodyOf = ({ body }: HttpClientRequest.HttpClientRequest): string => {
 describe("systemOne", () => {
   it.effect("asks at most 64 questions a request and joins the answers", () =>
     Effect.gen(function* splits() {
-      const most = yield* Ref.make(NONE);
+      const most = yield* Ref.make(INITIAL_COUNT);
       const client = HttpClient.make((request) =>
         Effect.gen(function* answered() {
           const { questions } = yield* request.pipe(bodyOf, decodeAsked, Effect.orDie);

@@ -150,7 +150,15 @@ const openPage = Effect.acquireRelease(
   (browser) => Effect.promise(() => browser.close()),
 ).pipe(Effect.flatMap((browser) => inBrowser(() => browser.newPage())));
 
-const summaryOf = (sampled: Sampled, wobbles: readonly Wobble[]): unknown => {
+/** @hime5 art-workflow.sheet-lint-wobble.summary */
+interface Summary extends Pick<Sampled, "ignored"> {
+  readonly checked: number;
+  readonly wobblyElements: number;
+  readonly wobblyWindows: number;
+  readonly wobblyPercentOfLength: number;
+}
+
+const summaryOf = (sampled: Sampled, wobbles: readonly Wobble[]): Summary => {
   const total = Num.sumAll(
     pipe(
       sampled.shapes,

@@ -6,8 +6,8 @@ import { skipWhen, traced } from "./bash-trace.js";
 import type { Skipped } from "./bash-trace.js";
 import { sessionMessages } from "./engine.js";
 import { goalFromMessages } from "./goal.js";
-import type { JevBackend } from "./index.js";
 import { recoveryFooter } from "./output-render.js";
+import type { JevBackend } from "./request.js";
 import { backendOf } from "./session-backend.js";
 import {
   Array as Arr,
@@ -24,10 +24,10 @@ export const HOOK = "bash-output";
 export const ARCHIVE_DIR = ".claude/fast-jev-output";
 /** @hime5 cc-jev-pruner.hooks-bash-plan.visible-chars-per-request */
 const VISIBLE_CHARS_PER_REQUEST = 192;
-/** @hime5 cc-jev-pruner.hooks-bash-plan.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-bash-plan.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-bash-plan.empty-size */
+const EMPTY_SIZE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-plan.smallest-count */
+const SMALLEST_COUNT = 1;
 
 /** @hime5 cc-jev-pruner.hooks-bash-plan.bash-plan */
 export interface BashPlan {
@@ -48,7 +48,7 @@ const budgetOf = (step: Step, record: BashRecord): Option.Option<number> => {
   }
   const configured = Option.liftPredicate(
     step.context.config.persistedMaxChars,
-    (chars) => chars > NONE,
+    (chars) => chars > EMPTY_SIZE,
   );
   return Arr.match(Arr.getSomes([configured, visibleChars(step)]), {
     onEmpty: () => Option.none(),
@@ -62,8 +62,8 @@ const requestLimitOf = (step: Step, budget: Option.Option<number>, combined: str
     onNone: () => shown,
     onSome: (limit) => Math.min(limit, shown),
   });
-  const wanted = Math.max(ONE, Math.ceil(visible / VISIBLE_CHARS_PER_REQUEST));
-  return Math.min(ONE + step.context.config.maxScoringRequests, wanted);
+  const wanted = Math.max(SMALLEST_COUNT, Math.ceil(visible / VISIBLE_CHARS_PER_REQUEST));
+  return Math.min(SMALLEST_COUNT + step.context.config.maxScoringRequests, wanted);
 };
 
 const pathOf = (step: Step, record: BashRecord): Option.Option<string> =>

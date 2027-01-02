@@ -8,10 +8,10 @@ import { renderDeck } from "./render.ts";
 
 /** @hime5 agent-visualize.slides.deck.test.sequential */
 const sequential = { concurrency: 1 } as const;
-/** @hime5 agent-visualize.slides.deck.test.first */
-const FIRST = 0;
-/** @hime5 agent-visualize.slides.deck.test.second */
-const SECOND = 1;
+/** @hime5 agent-visualize.slides.deck.test.opening-slide */
+const OPENING_SLIDE = 0;
+/** @hime5 agent-visualize.slides.deck.test.following-slide */
+const FOLLOWING_SLIDE = 1;
 
 /** @hime5 agent-visualize.slides.deck.test.services */
 const services = Layer.mergeAll(nodeFileSystem, nodePath);
@@ -86,7 +86,7 @@ layer(services)("readDeck", (test) => {
           notes: "<p>say B</p>\n<p>and C</p>",
         },
       ]);
-      expect(bodyAt(deck.slides, SECOND)).toBe("<p>B</p>");
+      expect(bodyAt(deck.slides, FOLLOWING_SLIDE)).toBe("<p>B</p>");
     }),
   );
 });
@@ -100,7 +100,7 @@ layer(services)("readDeck assets", (test) => {
           '<section><img src="img/dot.svg" alt=""><a href="https://example.com/">x</a></section>',
         "img/dot.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
       });
-      const body = bodyAt(deck.slides, FIRST);
+      const body = bodyAt(deck.slides, OPENING_SLIDE);
 
       expect(body).toContain('src="data:image/svg+xml;base64,');
       expect(body).toContain('href="https://example.com/"');
@@ -119,7 +119,7 @@ layer(services)("readDeck styles", (test) => {
         "face.woff2": "font",
         "deck.css": `/* url(none.png) */ @font-face { src: URL( 'face.woff2' ) format("woff2") } .a { clip-path: url(#c); content: "url(none.png)"; background: url(https://example.com/a.png) }`,
       });
-      const body = bodyAt(deck.slides, FIRST);
+      const body = bodyAt(deck.slides, OPENING_SLIDE);
 
       expect(body).toMatch(
         /style="background: url\(&quot;data:image\/svg\+xml;base64,[^&]+#x&quot;\)"/u,

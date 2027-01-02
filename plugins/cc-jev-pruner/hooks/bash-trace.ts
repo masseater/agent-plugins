@@ -1,12 +1,18 @@
 import type { InformationCategory } from "./bash-retention.js";
 import { log, toast } from "./engine.js";
 import type { Engine } from "./engine.js";
-import { jsonText } from "./index.js";
 import type { TrimResult } from "./output-types.js";
+import { jsonText } from "./request.js";
 import { Array as Arr, Effect, Option, Ref, Schema, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-trace.none */
-const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-trace.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-trace.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-trace.absent-amount */
+const ABSENT_AMOUNT = 0;
 /** @hime5 cc-jev-pruner.hooks-bash-trace.toast-ms */
 const TOAST_MS = 8000;
 /** @hime5 cc-jev-pruner.hooks-bash-trace.decimals */
@@ -28,13 +34,18 @@ export interface Pruning {
   readonly withinChunkOnly: boolean;
 }
 
-const NOT_PRUNED: Pruning = { chunks: NONE, kept: NONE, dropped: NONE, withinChunkOnly: false };
+const NOT_PRUNED: Pruning = {
+  chunks: INITIAL_COUNT,
+  kept: INITIAL_COUNT,
+  dropped: INITIAL_COUNT,
+  withinChunkOnly: false,
+};
 
 export const pruningOf = (result: TrimResult): Pruning => ({
   chunks: result.chunks,
   kept: result.kept,
   dropped: result.dropped,
-  withinChunkOnly: result.trimmed && result.dropped === NONE,
+  withinChunkOnly: result.trimmed && result.dropped === EMPTY_SIZE,
 });
 
 /** @hime5 cc-jev-pruner.hooks-bash-trace.trace */
@@ -99,7 +110,7 @@ const stderrAfter = (before: Before, trace: Trace): Option.Option<number> => {
   if (trace.decision === "pruned" && before.persisted) {
     return pipe(
       before.hookStderrCharsBefore,
-      Option.map(() => NONE),
+      Option.map(() => ABSENT_AMOUNT),
     );
   }
   return before.hookStderrCharsBefore;
@@ -140,16 +151,17 @@ export const diagnosticLine = (ending: Ending): string => {
 export const logDiagnostics = (ending: Ending): Effect.Effect<void, never, Engine> =>
   log(diagnosticLine(ending));
 
-export const report = (result: TrimResult): Effect.Effect<void, never, Engine> =>
-  Effect.gen(function* reported() {
-    const after = String(Str.length(result.output));
-    const scores = pipe(
-      result.scores,
-      Arr.map((score) => score.toFixed(DECIMALS)),
-      Arr.join(","),
-    );
-    yield* log(
-      `bash output: kept ${String(result.kept)}/${String(result.chunks)} chunks (${String(result.charsBefore)}→${after} chars) scores=${scores}`,
-    );
-    yield* toast(`trimmed Bash output ${String(result.charsBefore)}→${after} chars`, TOAST_MS);
-  });
+export const report = Effect.fn(function* report(
+  result: TrimResult,
+): Effect.fn.Return<void, never, Engine> {
+  const after = String(Str.length(result.output));
+  const scores = pipe(
+    result.scores,
+    Arr.map((score) => score.toFixed(DECIMALS)),
+    Arr.join(","),
+  );
+  yield* log(
+    `bash output: kept ${String(result.kept)}/${String(result.chunks)} chunks (${String(result.charsBefore)}→${after} chars) scores=${scores}`,
+  );
+  yield* toast(`trimmed Bash output ${String(result.charsBefore)}→${after} chars`, TOAST_MS);
+});

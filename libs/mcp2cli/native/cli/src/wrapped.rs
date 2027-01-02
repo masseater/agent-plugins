@@ -1,7 +1,7 @@
 use std::io::{Read, Write};
 
 use crate::auth;
-use crate::embed::Config;
+use crate::executable::Config;
 use crate::fail::Fail;
 use crate::io::{Io, Lookup, say, written};
 use crate::listings;

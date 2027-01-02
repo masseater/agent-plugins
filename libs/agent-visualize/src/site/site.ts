@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe, Function as Fn } from "effect";
 
 import { FONTS, JAPANESE, el, raw } from "#/document/index.ts";
@@ -22,10 +23,16 @@ export interface Built {
 
 /** @hime5 agent-visualize.site.site.index */
 const INDEX = "index.html";
-/** @hime5 agent-visualize.site.site.next */
-const NEXT = 1;
-/** @hime5 agent-visualize.site.site.first */
-const FIRST = 0;
+/** @hime5 agent-visualize.site.site.passed-count */
+const PASSED_COUNT = 1;
+
+/** @hime5 agent-visualize.site.site.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 agent-visualize.site.site.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+/** @hime5 agent-visualize.site.site.start-offset */
+const START_OFFSET = 0;
 /** @hime5 agent-visualize.site.site.last-offset */
 const LAST_OFFSET = -1;
 /** @hime5 agent-visualize.site.site.unsafe */
@@ -33,8 +40,12 @@ const UNSAFE = /[^A-Za-z0-9_-]/gu;
 
 const stripMarkdownExtension = (source: string): string => {
   const lower = Str.toLowerCase(source);
-  if (Str.endsWith(".md")(lower) && lower !== ".md" && !Str.endsWith("/.md")(lower)) {
-    return Str.slice(FIRST, -".md".length)(source);
+  if (
+    Str.endsWith(MARKDOWN_EXTENSION)(lower) &&
+    lower !== MARKDOWN_EXTENSION &&
+    !Str.endsWith("/.md")(lower)
+  ) {
+    return Str.slice(START_OFFSET, -MARKDOWN_EXTENSION.length)(source);
   }
   return source;
 };
@@ -42,23 +53,23 @@ const stripMarkdownExtension = (source: string): string => {
 const trimEdgeDashes = (value: string): string => {
   let current = value;
   while (Str.startsWith("-")(current)) {
-    current = Str.slice(NEXT)(current);
+    current = Str.slice(PASSED_COUNT)(current);
   }
   while (Str.endsWith("-")(current)) {
-    current = Str.slice(FIRST, LAST_OFFSET)(current);
+    current = Str.slice(START_OFFSET, LAST_OFFSET)(current);
   }
   return current;
 };
 
 const uniqueName = (name: string, index: number, used: ReadonlySet<string>): string => {
   if (used.has(Str.toLowerCase(`${name}.html`))) {
-    return uniqueName(`${name}-${index + NEXT}`, index, used);
+    return uniqueName(`${name}-${index + NUMBER_BASE}`, index, used);
   }
   return `${name}.html`;
 };
 
 const fileNameOf = (source: string, index: number, used: ReadonlySet<string>): string => {
-  if (index === FIRST) {
+  if (index === START_OFFSET) {
     return INDEX;
   }
   const base = pipe(
@@ -73,7 +84,7 @@ const fileNameOf = (source: string, index: number, used: ReadonlySet<string>): s
   );
   const name = pipe(
     Option.liftPredicate(base, (value) => value !== "" && value !== "index"),
-    Option.getOrElse(() => `page-${index + NEXT}`),
+    Option.getOrElse(() => `page-${index + NUMBER_BASE}`),
   );
   return uniqueName(name, index, used);
 };
@@ -131,15 +142,15 @@ const pageOf = (site: Site, page: Linked, index: number): string => {
     title: page.title,
     titleId: page.titleId,
     description: "",
-    standalone: index !== FIRST,
+    standalone: index !== START_OFFSET,
     current: page.file,
     trail: page.trail,
     toc: page.headings.toc,
     intro: [],
     body: Blocks(page.body, ctx),
     outro: [],
-    prev: neighbour(site.pages, index - NEXT),
-    next: neighbour(site.pages, index + NEXT),
+    prev: neighbour(site.pages, index - ADJACENT_OFFSET),
+    next: neighbour(site.pages, index + NUMBER_BASE),
   }).html;
 };
 

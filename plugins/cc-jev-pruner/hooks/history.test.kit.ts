@@ -1,11 +1,11 @@
-import type { ConversationMessage, OutputHistoryCall, OutputHistoryEntry } from "./bash-history.js";
-import { jsonText } from "./index.js";
+import type { ConversationMessage, OutputHistoryCall, OutputHistoryEntry } from "./history.js";
+import { jsonText } from "./request.js";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-history-test-kit.two */
-export const TWO = 2;
-/** @hime5 cc-jev-pruner.hooks-history-test-kit.three */
-export const THREE = 3;
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.result-position */
+export const RESULT_POSITION = 2;
+/** @hime5 cc-jev-pruner.hooks-history-test-kit.follow-up-position */
+export const FOLLOW_UP_POSITION = 3;
 
 export const message = (
   role: ConversationMessage["role"],
@@ -13,8 +13,7 @@ export const message = (
   extra: Partial<ConversationMessage> = {},
 ): ConversationMessage => ({ role, text, toolUses: [], ...extra });
 
-export const run = <Value, Failure>(effect: Effect.Effect<Value, Failure>): Promise<Value> =>
-  Effect.runPromise(effect);
+export const run = Effect.runPromise;
 
 export const entryAt = (
   entries: readonly OutputHistoryEntry[],
@@ -70,5 +69,5 @@ export const historyTextOf = (state: object): string =>
   pipe(
     decodeHistory(state),
     Option.map((found) => jsonText(found.history)),
-    Option.getOrElse(() => ""),
+    Option.getOrThrow,
   );

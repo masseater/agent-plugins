@@ -6,8 +6,11 @@ const END_OF_OPTIONS = "--";
 /** @hime5 agent-effect-plugins-kit.shell.options.dash */
 const DASH = "-";
 
-/** @hime5 agent-effect-plugins-kit.shell.options.next */
-const NEXT = 1;
+/** @hime5 agent-effect-plugins-kit.shell.options.final-offset */
+const FINAL_OFFSET = 1;
+
+/** @hime5 agent-effect-plugins-kit.shell.options.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 
 /** @hime5 agent-effect-plugins-kit.shell.options.after-value */
 const AFTER_VALUE = 2;
@@ -38,7 +41,7 @@ const takesNextWord = (word: string, { letters, names }: Valued): boolean => {
   return pipe(
     Arr.fromIterable(cluster),
     Arr.findFirstIndex((letter) => letters.has(letter)),
-    Option.exists((at) => at === cluster.length - NEXT),
+    Option.exists((at) => at === cluster.length - FINAL_OFFSET),
   );
 };
 
@@ -49,7 +52,7 @@ export const afterOptions = (words: readonly string[], at: number, taking: Value
       onNone: () => at,
       onSome: (word) =>
         Match.value(word).pipe(
-          Match.when(END_OF_OPTIONS, () => at + NEXT),
+          Match.when(END_OF_OPTIONS, () => at + ADJACENT_OFFSET),
           Match.when(Str.isEmpty, () => at),
           Match.when(
             (given) => !isOption(given),
@@ -59,7 +62,7 @@ export const afterOptions = (words: readonly string[], at: number, taking: Value
             (given) => takesNextWord(given, taking),
             () => afterOptions(words, at + AFTER_VALUE, taking),
           ),
-          Match.orElse(() => afterOptions(words, at + NEXT, taking)),
+          Match.orElse(() => afterOptions(words, at + ADJACENT_OFFSET, taking)),
         ),
     }),
   );
@@ -77,7 +80,7 @@ type Wanted = Readonly<{ letter: string; name: string }>;
 
 const nextWord = (words: readonly string[], at: number): Option.Option<GivenValue> =>
   pipe(
-    Arr.get(words, at + NEXT),
+    Arr.get(words, at + ADJACENT_OFFSET),
     Option.map((value) => ({ value, after: at + AFTER_VALUE })),
   );
 
@@ -93,7 +96,10 @@ const longValue = (
   const inline = `${END_OF_OPTIONS}${name}=`;
   return pipe(
     Option.liftPredicate(word, Str.startsWith(inline)),
-    Option.map((given) => ({ value: Str.slice(inline.length)(given), after: at + NEXT })),
+    Option.map((given) => ({
+      value: Str.slice(inline.length)(given),
+      after: at + ADJACENT_OFFSET,
+    })),
   );
 };
 
@@ -111,7 +117,7 @@ const clusterValue = (
       if (Str.isEmpty(inline)) {
         return nextWord(words, at);
       }
-      return Option.some({ value: inline, after: at + NEXT });
+      return Option.some({ value: inline, after: at + ADJACENT_OFFSET });
     }),
   );
 };

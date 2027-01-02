@@ -47,17 +47,16 @@ const contextOf = (up: boolean): string => {
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },
-  run: (input) =>
-    Effect.gen(function* starting() {
-      yield* pruneMessages();
-      if (!(yield* isActive(input.session_id))) {
-        return {};
-      }
-      const settings = yield* settingsIn(Option.none());
-      const command = yield* serverCommand;
-      const up = yield* ensureServer(settings.url, command, SERVER_WAIT);
-      return addContext("SessionStart", contextOf(up));
-    }),
+  run: Effect.fn(function* run(input) {
+    yield* pruneMessages();
+    if (!(yield* isActive(input.session_id))) {
+      return {};
+    }
+    const settings = yield* settingsIn(Option.none());
+    const command = yield* serverCommand;
+    const up = yield* ensureServer(settings.url, command, SERVER_WAIT);
+    return addContext("SessionStart", contextOf(up));
+  }),
 });
 
 if (import.meta.main) {

@@ -1,6 +1,6 @@
 import { Array as Arr, pipe } from "effect";
 
-import type { Suggestion } from "#hooks/api/index.ts";
+import type { Suggestion } from "./api/index.ts";
 
 /** @hime5 kogane.hooks-ask-suggestions-suggestions-text.heading */
 const HEADING =

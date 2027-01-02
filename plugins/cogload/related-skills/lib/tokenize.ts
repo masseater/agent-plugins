@@ -61,10 +61,10 @@ const CAMEL = /(?<lower>[a-z0-9])(?<upper>[A-Z])/gu;
 const NOT_WORD = /[^a-z0-9]+/u;
 /** @hime5 cogload.related-skills.lib.tokenize.shortest-word */
 const SHORTEST_WORD = 2;
-/** @hime5 cogload.related-skills.lib.tokenize.pair */
-const PAIR = 2;
-/** @hime5 cogload.related-skills.lib.tokenize.single */
-const SINGLE = 1;
+/** @hime5 cogload.related-skills.lib.tokenize.bigram-size */
+const BIGRAM_SIZE = 2;
+/** @hime5 cogload.related-skills.lib.tokenize.bigram-offset */
+const BIGRAM_OFFSET = 1;
 
 const latinTokens = (text: string): readonly string[] =>
   pipe(
@@ -77,14 +77,14 @@ const latinTokens = (text: string): readonly string[] =>
 
 const bigramsOf = (chars: readonly string[]): readonly string[] =>
   pipe(
-    Arr.zip(chars, Arr.drop(chars, SINGLE)),
+    Arr.zip(chars, Arr.drop(chars, BIGRAM_OFFSET)),
     Arr.map(([left, right]) => `${left}${right}`),
     Arr.filter((bigram) => !HIRAGANA_ONLY.test(bigram) && !JAPANESE_STOPWORDS.has(bigram)),
   );
 
 const runTokens = (run: string): readonly string[] => {
   const chars = Arr.fromIterable(run);
-  if (chars.length < PAIR) {
+  if (chars.length < BIGRAM_SIZE) {
     return pipe(
       Option.liftPredicate(run, (single) => !HIRAGANA_ONLY.test(single)),
       Option.toArray,

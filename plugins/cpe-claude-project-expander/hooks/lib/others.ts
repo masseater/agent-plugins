@@ -11,15 +11,13 @@ import {
   pipe,
 } from "effect";
 
-import { fetchBlobs, shasUnder, writeBlobs } from "./blobs.ts";
-import { conditionOf } from "./front-page.ts";
-import { minute } from "./log.ts";
-import { readManifest, writeManifest } from "./manifest.ts";
-import { OTHERS_FOLDER, inHome, readText, writeText, pretty } from "./place.ts";
+import { OTHERS_FOLDER, inHome, pretty, readText, writeText } from "./place.ts";
 import type { Home } from "./place.ts";
-import type { Tree } from "./store.ts";
-import type { Thread, Threads } from "./threads.ts";
-import { CHAT } from "./wake.ts";
+import { conditionOf, minute } from "./project-pages/index.ts";
+import type { Thread, Threads } from "./project-pages/index.ts";
+import { CHAT } from "./recording/index.ts";
+import { fetchBlobs, readManifest, shasUnder, writeBlobs, writeManifest } from "./storage/index.ts";
+import type { Tree } from "./storage/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.others.threads */
 const THREADS = "threads";

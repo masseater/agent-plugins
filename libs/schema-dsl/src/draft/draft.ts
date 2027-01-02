@@ -23,8 +23,11 @@ import { nearest } from "./nearest.ts";
 import { keyOf, readProgram } from "./read.ts";
 import type { Finding, Read, ValuePath } from "./read.ts";
 
-/** @hime5 schema-dsl.draft.first */
-const FIRST = 1;
+/** @hime5 schema-dsl.draft.column-base */
+const COLUMN_BASE = 1;
+
+/** @hime5 schema-dsl.draft.skipped-count */
+const SKIPPED_COUNT = 1;
 
 /** @hime5 schema-dsl.draft.position */
 interface Position {
@@ -54,7 +57,7 @@ export const formatDiagnostic = (file: string, found: Diagnostic): string =>
 
 const positionAt = (source: string, offset: number): Position => {
   const before = pipe(source, Str.slice(Str.length(""), offset), Str.split("\n"));
-  return { line: before.length, column: Str.length(Arr.lastNonEmpty(before)) + FIRST };
+  return { line: before.length, column: Str.length(Arr.lastNonEmpty(before)) + COLUMN_BASE };
 };
 
 const diagnosticOf = (source: string, { offset, code, message }: Finding): Diagnostic => ({
@@ -77,7 +80,7 @@ const offsetOf = (offsets: HashMap.HashMap<string, number>, path: ValuePath): nu
       if (Arr.isReadonlyArrayEmpty(path)) {
         return Str.length("");
       }
-      return offsetOf(offsets, pipe(path, Arr.dropRight(FIRST)));
+      return offsetOf(offsets, pipe(path, Arr.dropRight(SKIPPED_COUNT)));
     }),
   );
 

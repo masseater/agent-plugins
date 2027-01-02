@@ -107,13 +107,14 @@ const shownOf = (
   );
 
 /** @internal */
-export const batchTranslator =
-  (batch: Batch, onFailure: OnFailure): TranslateBatch<BatchFailure, BatchNeeds> =>
-  (sources) =>
-    Effect.gen(function* translateBatch() {
-      const previous = yield* history(batch.sessionId, batch.settings.historyBudget);
-      const translation = { settings: batch.settings, onFailure };
-      const results = yield* translateSources(sources, previous, translation);
-      yield* appendHistory(batch.sessionId, pairsOf(sources, results));
-      return shownOf(sources, results);
-    });
+export const batchTranslator = (
+  batch: Batch,
+  onFailure: OnFailure,
+): TranslateBatch<BatchFailure, BatchNeeds> =>
+  Effect.fn(function* translateBatch(sources) {
+    const previous = yield* history(batch.sessionId, batch.settings.historyBudget);
+    const translation = { settings: batch.settings, onFailure };
+    const results = yield* translateSources(sources, previous, translation);
+    yield* appendHistory(batch.sessionId, pairsOf(sources, results));
+    return shownOf(sources, results);
+  });

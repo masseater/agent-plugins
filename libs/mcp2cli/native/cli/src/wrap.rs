@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use url::Url;
 
 use crate::auth::{self, Auth};
-use crate::embed::{self, Config};
+use crate::executable::{self, Config};
 use crate::fail::Fail;
 use crate::io::say;
 
@@ -37,10 +37,7 @@ fn parse(args: &[String]) -> Result<Request, Fail> {
             }
             _ => (arg.as_str(), None),
         };
-        let mut take = |flag: &str| match &inline {
-            Some(inline) => Ok(inline.clone()),
-            None => value(&mut rest, flag),
-        };
+        let mut take = |flag: &str| inline.clone().map_or_else(|| value(&mut rest, flag), Ok);
         match flag {
             "--name" => name = Some(take(flag)?),
             "--url" => url = Some(take(flag)?),
@@ -122,10 +119,10 @@ fn write_executable(path: &Path, config: &Config) -> Result<(), Fail> {
     {
         fs::create_dir_all(parent).map_err(failed)?;
     }
-    let mut base = embed::own_file()?;
+    let mut base = executable::own_file()?;
     let partial = path.with_extension("mcp2cli-partial");
     let mut out = File::create(&partial).map_err(failed)?;
-    embed::seal(&mut base, config, &mut out)?;
+    executable::seal(&mut base, config, &mut out)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;
@@ -154,12 +151,6 @@ fn sign(path: &Path) -> Result<(), Fail> {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
-#[expect(clippy::unnecessary_wraps, reason = "signing is needed on macOS only")]
-const fn sign(_path: &Path) -> Result<(), Fail> {
-    Ok(())
-}
-
 pub fn run(args: &[String], out: &mut dyn Write) -> Result<(), Fail> {
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {
         say!(out, "{}", crate::USAGE);
@@ -172,6 +163,7 @@ pub fn run(args: &[String], out: &mut dyn Write) -> Result<(), Fail> {
         out: path,
     } = parse(args)?;
     write_executable(&path, &Config { name, url, auth })?;
+    #[cfg(target_os = "macos")]
     sign(&path)?;
     let path = path.display();
     say!(out, "Wrote {path}.\nNext: {path} --help");

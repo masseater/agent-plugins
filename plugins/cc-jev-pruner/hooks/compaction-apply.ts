@@ -1,7 +1,7 @@
 import type { CallAction, CallDecision } from "./compaction-options.js";
-import { resultsOf } from "./compaction-types.js";
-import type { Message, ToolCall, ToolResult, ToolUse } from "./compaction-types.js";
-import { jsonText } from "./index.js";
+import { resultsOf } from "./message.js";
+import type { Message, ToolCall, ToolResult, ToolUse } from "./message.js";
+import { jsonText } from "./request.js";
 import {
   Array as Arr,
   Number as Num,
@@ -13,15 +13,18 @@ import {
 
 /** @hime5 cc-jev-pruner.hooks-compaction-apply.truncate-margin */
 const TRUNCATE_MARGIN = 120;
-/** @hime5 cc-jev-pruner.hooks-compaction-apply.none */
-const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-apply.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-apply.absent-amount */
+const ABSENT_AMOUNT = 0;
 
 const truncatedResultText = (text: string, isError: boolean, headChars: number): string => {
   if (Str.length(text) <= headChars + TRUNCATE_MARGIN) {
     return text;
   }
   const head = pipe(
-    Option.liftPredicate(headChars, (chars) => chars > NONE),
+    Option.liftPredicate(headChars, (chars) => chars > EMPTY_SIZE),
     Option.match({ onNone: () => "", onSome: (chars) => `${Str.takeLeft(chars)(text)}\n` }),
   );
   const error = pipe(
@@ -188,8 +191,8 @@ export const reductionRatio = (stats: {
   readonly charsBefore: number;
   readonly charsAfter: number;
 }): number => {
-  if (stats.charsBefore === NONE) {
-    return NONE;
+  if (stats.charsBefore === EMPTY_SIZE) {
+    return ABSENT_AMOUNT;
   }
   return (stats.charsBefore - stats.charsAfter) / stats.charsBefore;
 };

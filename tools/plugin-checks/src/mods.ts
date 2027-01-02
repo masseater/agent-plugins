@@ -22,7 +22,10 @@ export interface Mod {
 const modsOfPlugin = Effect.fn(function* modsOfPlugin(plugin: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const hooks = yield* fs.readFileString(path.join(plugin, HOOKS_FILE)).pipe(Effect.option);
+  const hooks = yield* fs.readFileString(path.join(plugin, HOOKS_FILE)).pipe(
+    Effect.asSome,
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(Option.none<string>())),
+  );
   return pipe(
     hooks,
     Option.match({ onNone: (): readonly string[] => [], onSome: modDirectoriesOf }),

@@ -11,13 +11,13 @@ import {
 } from "effect";
 import { Argument, Command } from "effect/cli";
 
-import type { BrowserPage } from "#/browser/index.ts";
-import { browserCall, pageScoped } from "#/browser/index.ts";
+import { browserCall, pageScoped } from "#/skills/browser/index.ts";
+import type { BrowserPage } from "#/skills/browser/index.ts";
 
 import { buildPage } from "./build.ts";
 import { filesIn, removeByExtension } from "./files.ts";
-import type { PageAbout } from "./look.ts";
 import { DESKTOP, askAbout, askCheck, takePictures } from "./look.ts";
+import type { PageAbout } from "./look.ts";
 
 /** @hime5 cogload.tuning-page.build-tuning-page.version */
 const VERSION = "0.0.0";

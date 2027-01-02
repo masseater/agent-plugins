@@ -1,6 +1,6 @@
-import type { FittedHistory, Message } from "./compaction-types.js";
 import { goalFromMessages } from "./goal.js";
-import { jsonText } from "./index.js";
+import type { FittedHistory, Message } from "./message.js";
+import { jsonText } from "./request.js";
 import {
   estimateTokens,
   fitHistory,

@@ -3,25 +3,23 @@ import { expect, test } from "claude-code/testing";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
 import {
+  DROP,
+  KEEP,
+  NOTHING,
+  ONE_STEP,
+  OVERFLOW,
   answersFor,
   contains,
   counted,
-  DROP,
   failingWith,
-  failureOf,
   joined,
-  KEEP,
   linesOf,
-  NONE,
-  ONE,
-  OVERFLOW,
   repeated,
   runTest,
   scoring,
   scoringAll,
-  stateTokensOf,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import { failureOf, stateTokensOf, trim } from "./output.test.kit.js";
 import {
   Array as Arr,
   Effect,
@@ -49,8 +47,8 @@ const CHUNKS = 10;
 const KEPT = 3;
 /** @hime5 cc-jev-pruner.hooks-output-trim-test.dropped */
 const DROPPED = 7;
-/** @hime5 cc-jev-pruner.hooks-output-trim-test.second */
-const SECOND = 2;
+/** @hime5 cc-jev-pruner.hooks-output-trim-test.third-chunk-index */
+const THIRD_CHUNK_INDEX = 2;
 /** @hime5 cc-jev-pruner.hooks-output-trim-test.last-chunk */
 const LAST_CHUNK = 10;
 /** @hime5 cc-jev-pruner.hooks-output-trim-test.first-dropped-run */
@@ -75,10 +73,10 @@ const FULL_OUTPUT = ".claude/full.txt";
 const RUN = { command: "run command", goal: "test" };
 
 const cacheLines = (): readonly string[] =>
-  linesOf(LINES, (index) => `line-${String(index + ONE)} ${repeated("cache ", WORDS)}`);
+  linesOf(LINES, (index) => `line-${String(index + ONE_STEP)} ${repeated("cache ", WORDS)}`);
 
 const chunkText = (lines: readonly string[], number: number): string =>
-  joined(pipe(lines, Arr.drop((number - ONE) * CHUNK_LINES), Arr.take(CHUNK_LINES)));
+  joined(pipe(lines, Arr.drop((number - ONE_STEP) * CHUNK_LINES), Arr.take(CHUNK_LINES)));
 
 const keptIn =
   (ids: readonly string[]) =>
@@ -92,19 +90,19 @@ const keptIn =
 test("short output passes through without asking Jev", () =>
   runTest(
     Effect.gen(function* shortOutput() {
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const output = "short output";
       const result = yield* trim({ command: "printf short", goal: "test", output }, jev.ask);
       const calls = yield* jev.calls;
 
-      expect(calls).toBe(NONE);
+      expect(calls).toBe(NOTHING);
       expect(result).toEqual({
         output,
         trimmed: false,
         decision: "below_threshold",
-        chunks: NONE,
-        kept: NONE,
-        dropped: NONE,
+        chunks: NOTHING,
+        kept: NOTHING,
+        dropped: NOTHING,
         charsBefore: output.length,
         charsAfter: output.length,
         scores: [],
@@ -125,17 +123,17 @@ const middleChars = (lines: readonly string[]): number =>
 const positionsOf =
   (output: string, lines: readonly string[]) =>
   (number: number): number =>
-    Option.getOrElse(Str.indexOf(chunkText(lines, number))(output), () => NONE);
+    Option.getOrElse(Str.indexOf(chunkText(lines, number))(output), () => NOTHING);
 
 const expectMarkersAndOrder = (output: string, lines: readonly string[]): void => {
   const run = markerFor(CHUNK_LINES * DROPPED_RUN_CHUNKS, middleChars(lines) + DROPPED_RUN_JOINS);
   const at = positionsOf(output, lines);
-  const second = markerFor(CHUNK_LINES, chunkText(lines, SECOND).length);
+  const second = markerFor(CHUNK_LINES, chunkText(lines, THIRD_CHUNK_INDEX).length);
 
   expect([
     contains(output, second),
     contains(output, run),
-    at(ONE) < at(KEPT) && at(KEPT) < at(LAST_CHUNK),
+    at(ONE_STEP) < at(KEPT) && at(KEPT) < at(LAST_CHUNK),
   ]).toEqual([true, true, true]);
 };
 
@@ -156,12 +154,12 @@ test("selected chunks stay and dropped runs collapse into markers", () =>
         CHUNKS,
         KEPT,
         DROPPED,
-        ONE,
+        ONE_STEP,
       ]);
 
       Arr.last(result.scores)
         .pipe(
-          Option.getOrElse(() => NONE),
+          Option.getOrElse(() => NOTHING),
           expect,
         )
         .toBe(DROP);
@@ -201,9 +199,9 @@ const overflowOnce =
   (calls: Ref.Ref<number>): Ask =>
   (_state, questions) =>
     calls.pipe(
-      Ref.updateAndGet((count) => count + ONE),
+      Ref.updateAndGet((count) => count + ONE_STEP),
       Effect.flatMap((count) => {
-        if (count === ONE) {
+        if (count === ONE_STEP) {
           return Effect.fail(OVERFLOWED);
         }
         return Effect.succeed(answersFor(questions, keptIn(["c1", "c10"])));
@@ -213,13 +211,13 @@ const overflowOnce =
 test("a context overflow is retried with a smaller state", () =>
   runTest(
     Effect.gen(function* retried() {
-      const calls = yield* Ref.make(NONE);
+      const calls = yield* Ref.make(NOTHING);
       const result = yield* trim({ ...RUN, output: joined(cacheLines()) }, overflowOnce(calls), {
         chunkLines: CHUNK_LINES,
       });
       const made = yield* Ref.get(calls);
 
-      expect([result.trimmed, made > ONE]).toEqual([true, true]);
+      expect([result.trimmed, made > ONE_STEP]).toEqual([true, true]);
     }),
   ));
 
@@ -231,7 +229,7 @@ const counts = (
     ...seen,
     ...pipe(
       ids,
-      Arr.map((id) => [id, (seen.get(id) ?? NONE) + ONE] as const),
+      Arr.map((id) => [id, (seen.get(id) ?? NOTHING) + ONE_STEP] as const),
     ),
   ]);
 
@@ -271,7 +269,7 @@ const recordingStates =
 const SEQUENCE_RUN = {
   command: "seq 1 20000",
   goal: "",
-  output: joined(linesOf(SEQUENCE, (index) => String(index + ONE))),
+  output: joined(linesOf(SEQUENCE, (index) => String(index + ONE_STEP))),
 };
 
 test("digit-heavy output fits the state budget", () =>

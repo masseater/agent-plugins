@@ -5,7 +5,8 @@ import { bashOutput } from "./bash-hook.js";
 import type { Trimmed } from "./bash-hook.js";
 import { Engine } from "./engine.js";
 import type { EngineShape } from "./engine.js";
-import { jsonParsed, jsonText } from "./index.js";
+import { answering, bodyOf } from "./jev.test.kit.js";
+import { jsonParsed } from "./request.js";
 import {
   Array as Arr,
   Effect,
@@ -13,17 +14,21 @@ import {
   Option,
   Predicate,
   Record as Rec,
-  Schema,
   String as Str,
+  flow,
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-bash-test-kit.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-bash-test-kit.one */
-const ONE = 1;
-/** @hime5 cc-jev-pruner.hooks-bash-test-kit.ok */
-const OK = 200;
+/** @hime5 cc-jev-pruner.hooks-bash-test-kit.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-bash-test-kit.start-offset */
+const START_OFFSET = 0;
+/** @hime5 cc-jev-pruner.hooks-bash-test-kit.step */
+const STEP = 1;
+
+/** @hime5 cc-jev-pruner.hooks-bash-test-kit.unit-amount */
+const UNIT_AMOUNT = 1;
 /** @hime5 cc-jev-pruner.hooks-bash-test-kit.default-score */
 const DEFAULT_SCORE = 0.1;
 /** @hime5 cc-jev-pruner.hooks-bash-test-kit.stdout-lines */
@@ -77,38 +82,6 @@ export interface Run {
   readonly events: readonly string[];
 }
 
-/** @hime5 cc-jev-pruner.hooks-bash-test-kit.questions */
-const Questions = Schema.Struct({ questions: Schema.Record(Schema.String, Schema.Unknown) });
-const decodeQuestions = Schema.decodeUnknownOption(Questions);
-
-export const questionIds = (body: string): readonly string[] =>
-  pipe(
-    jsonParsed(body),
-    Option.flatMap((value) => decodeQuestions(value)),
-    Option.map((found) => Rec.keys(found.questions)),
-    Option.getOrElse((): readonly string[] => []),
-  );
-
-const answerText = (score: (id: string) => number, body: string): string => {
-  const entries = pipe(
-    questionIds(body),
-    Arr.map((id) => [id, { type: "noul", noul: score(id) }] as const),
-  );
-  return jsonText({ result: { answers: Rec.fromEntries(entries) } });
-};
-
-export const answering =
-  (score: (id: string) => number) =>
-  (body: string): Promise<HttpResponse> =>
-    Promise.resolve({ status: OK, ok: true, headers: {}, text: answerText(score, body) });
-
-export const bodyOf = (init: { readonly body?: unknown }): string =>
-  pipe(
-    Option.fromUndefinedOr(init.body),
-    Option.filter((body) => Predicate.isString(body)),
-    Option.getOrElse(() => ""),
-  );
-
 /** @hime5 cc-jev-pruner.hooks-bash-test-kit.recorded */
 interface Recorded {
   readonly bodies: MutableRef.MutableRef<readonly string[]>;
@@ -119,23 +92,25 @@ interface Recorded {
   readonly events: MutableRef.MutableRef<readonly string[]>;
 }
 
-const appended = <Value>(ref: MutableRef.MutableRef<readonly Value[]>, value: Value): void => {
+const appended = <Value>(
+  ref: MutableRef.MutableRef<readonly Value[]>,
+  value: Value,
+): MutableRef.MutableRef<readonly Value[]> =>
   MutableRef.update(ref, (values) => [...values, value]);
-};
 
 const recorded = (): Recorded => ({
   bodies: MutableRef.make<readonly string[]>([]),
   writes: MutableRef.make<readonly (readonly [string, string])[]>([]),
   reads: MutableRef.make<readonly string[]>([]),
   logs: MutableRef.make<readonly string[]>([]),
-  messageReads: MutableRef.make(NONE),
+  messageReads: MutableRef.make(INITIAL_COUNT),
   events: MutableRef.make<readonly string[]>([]),
 });
 
-const missing = (): Promise<never> => Promise.reject(new Error("not available in tests"));
+const missing = flow(() => Effect.die(new Error("not available in tests")), Effect.runPromise);
 
 const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
-  now: (): ReturnType<EngineShape["now"]> => Promise.resolve(NONE),
+  now: (): ReturnType<EngineShape["now"]> => Promise.resolve(START_OFFSET),
   env: (): ReturnType<EngineShape["env"]> =>
     Promise.resolve(Option.getOrUndefined(Option.none<string>())),
   fetch: (_url, init): ReturnType<EngineShape["fetch"]> => {
@@ -147,7 +122,7 @@ const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
   sessionId: (): ReturnType<EngineShape["sessionId"]> => Promise.resolve("s"),
   sessionRoot: (): ReturnType<EngineShape["sessionRoot"]> => Promise.resolve("/p"),
   messages: (): ReturnType<EngineShape["messages"]> => {
-    MutableRef.update(record.messageReads, (count) => count + ONE);
+    MutableRef.update(record.messageReads, (count) => count + STEP);
     return (
       setup.messages ?? ((): Promise<readonly SessionMessage[]> => Promise.resolve(MESSAGES))
     )();
@@ -168,7 +143,7 @@ const engineFor = (setup: Setup, record: Recorded): EngineShape => ({
   writeIf: (path, text): ReturnType<EngineShape["writeIf"]> => {
     appended(record.writes, [path, text] as const);
     appended(record.events, `write ${path}`);
-    return Promise.resolve({ isSet: true, version: ONE });
+    return Promise.resolve({ isSet: true, version: UNIT_AMOUNT });
   },
   log: (text): ReturnType<EngineShape["log"]> => {
     appended(record.logs, text);
@@ -197,7 +172,7 @@ export const hooked = (setup: Setup = {}): Effect.Effect<Run> => {
   };
   const original = originalOf(setup);
   const context = {
-    config: resolveBashConfig(options),
+    config: resolveBashConfig(setup.options ?? {}),
     options,
     archives: (): ReadonlySet<string> => setup.archives ?? new Set(),
   };
@@ -229,8 +204,7 @@ export const stdoutOf = (run: Run): string =>
     Option.getOrElse(() => ""),
   );
 
-export const runPlain = <Value>(effect: Effect.Effect<Value>): Promise<Value> =>
-  Effect.runPromise(effect);
+export const runPlain = Effect.runPromise;
 
 /** @hime5 cc-jev-pruner.hooks-bash-test-kit.decision-prefix */
 const DECISION_PREFIX = "fast-jev-output decision ";
@@ -248,7 +222,10 @@ export const decisionsOf = (run: Run): readonly Readonly<Record<string, unknown>
 export const lastDecision = (run: Run): Readonly<Record<string, unknown>> =>
   Option.getOrElse(Arr.last(decisionsOf(run)), () => ({}));
 
-export const persisted = (path: string, stdout: string): Readonly<Record<string, unknown>> => ({
+export const persisted = (
+  path: string,
+  stdout: string,
+): Readonly<{ persistedOutputPath: string; stdout: string }> => ({
   persistedOutputPath: path,
   stdout,
 });

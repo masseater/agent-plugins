@@ -16,10 +16,13 @@ import type { Index } from "./retrieval.ts";
 const ENTRY_OVERHEAD = 4;
 /** @hime5 cogload.skill-reach.reach.unknown-description-chars */
 const UNKNOWN_DESCRIPTION_CHARS = 550;
-/** @hime5 cogload.skill-reach.reach.one */
-const ONE = 1;
-/** @hime5 cogload.skill-reach.reach.none */
-const NONE = 0;
+/** @hime5 cogload.skill-reach.reach.sole-count */
+const SOLE_COUNT = 1;
+/** @hime5 cogload.skill-reach.reach.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cogload.skill-reach.reach.initial-count */
+const INITIAL_COUNT = 0;
 /** @hime5 cogload.skill-reach.reach.min-chunk */
 const MIN_CHUNK = 12;
 /** @hime5 cogload.skill-reach.reach.default-budget */
@@ -163,7 +166,7 @@ const distinctTexts = (group: readonly SkillText[]): number =>
 export const divergedNames = (texts: readonly SkillText[]): readonly string[] =>
   pipe(
     Arr.groupBy(texts, (text) => text.base),
-    Rec.filter((group) => distinctTexts(group) > ONE),
+    Rec.filter((group) => distinctTexts(group) > SOLE_COUNT),
     Rec.keys,
     Arr.sortBy(Order.String),
   );
@@ -217,7 +220,8 @@ export const splitAt = (text: string, marker: string): Option.Option<readonly [s
   pipe(
     Str.indexOf(marker)(text),
     Option.map(
-      (index) => [Str.slice(NONE, index)(text), Str.slice(index + marker.length)(text)] as const,
+      (index) =>
+        [Str.slice(START_OFFSET, index)(text), Str.slice(index + marker.length)(text)] as const,
     ),
   );
 
@@ -237,7 +241,7 @@ const parseBudget = (
 
 export const budgetOf = (log: string): Pick<Probe, "listingCount" | "listingChars" | "budget"> =>
   Option.getOrElse(parseBudget(log), () => ({
-    listingCount: NONE,
-    listingChars: NONE,
+    listingCount: INITIAL_COUNT,
+    listingChars: INITIAL_COUNT,
     budget: DEFAULT_BUDGET,
   }));

@@ -53,7 +53,6 @@ export const sheetIn = (viewport: Seen): Partial<Sheet> => {
 };
 
 /**
- * @hime5 artifact-host.screen.panel-size.fit-panel
  * @stability experimental
  */
 export const FitPanel = Mount.makeStream(
@@ -81,7 +80,6 @@ const seenNow = (): Seen => {
 };
 
 /**
- * @hime5 artifact-host.screen.panel-size.watch-viewport
  * @stability experimental
  */
 export const WatchViewport = Mount.makeStream("WatchViewport", {}, (_node: HTMLElement) =>

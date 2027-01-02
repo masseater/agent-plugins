@@ -1,4 +1,4 @@
-import type { Report } from "#/check-agent-documents/y8-types.ts";
+import type { Report } from "./y8-types.ts";
 
 /**
  * @hime5 agent-md-rules.finding.first-line

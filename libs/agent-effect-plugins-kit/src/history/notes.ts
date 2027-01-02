@@ -3,8 +3,8 @@ import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } f
 
 import type { FinishedCall, NotedCall } from "./message.ts";
 
-/** @hime5 agent-effect-plugins-kit.history-notes.first */
-const FIRST = 0;
+/** @hime5 agent-effect-plugins-kit.history-notes.start-offset */
+const START_OFFSET = 0;
 
 /** @hime5 agent-effect-plugins-kit.history-notes.ellipsis */
 const ELLIPSIS = "…";
@@ -22,7 +22,7 @@ const truncated = (text: string, limit: number): string => {
   if (Str.length(text) <= limit) {
     return text;
   }
-  return `${Str.slice(FIRST, limit - ELLIPSIS.length)(text)}${ELLIPSIS}`;
+  return `${Str.slice(START_OFFSET, limit - ELLIPSIS.length)(text)}${ELLIPSIS}`;
 };
 
 const outcomeOf = ({ isError }: FinishedCall): string => {

@@ -2,7 +2,7 @@ import { MARKDOWN_EXTENSION, SKILL_FILE } from "@r_masseater/glossary";
 import { withoutPrefix, withoutSuffix } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import { EMPTY, ENGLISH, el, raw } from "#/document/index.ts";
+import { NO_MARKUP, ENGLISH, el, raw } from "#/document/index.ts";
 import type { Html } from "#/document/index.ts";
 import {
   Blocks,
@@ -46,8 +46,11 @@ const INDEX = "index.html";
 /** @hime5 agent-visualize.skill-site.site.root */
 const ROOT = "/";
 
-/** @hime5 agent-visualize.skill-site.site.one-step */
-const ONE = 1;
+/** @hime5 agent-visualize.skill-site.site.neighbour-step */
+const NEIGHBOUR_STEP = 1;
+
+/** @hime5 agent-visualize.skill-site.site.sole-count */
+const SOLE_COUNT = 1;
 
 /** @hime5 agent-visualize.skill-site.site.references-directory */
 const REFERENCES = "references/";
@@ -178,8 +181,8 @@ const skillDocument = (context: Context, skill: Skill): Document => ({
   trail: [context.book.name, ...Option.toArray(skill.type)],
   intro: skillIntro(context.book, skill),
   outro: skillOutro(skill),
-  prev: neighbour(context, skill, -ONE),
-  next: neighbour(context, skill, ONE),
+  prev: neighbour(context, skill, -NEIGHBOUR_STEP),
+  next: neighbour(context, skill, NEIGHBOUR_STEP),
 });
 
 const referenceDocument =
@@ -276,7 +279,7 @@ const overview = ({ book, site }: Context): SiteFile => ({
     trail: [],
     toc: [],
     intro: bookIntro(book),
-    body: EMPTY,
+    body: NO_MARKUP,
     outro: skillList(book),
     prev: Option.none(),
     next: Option.none(),
@@ -318,7 +321,7 @@ const builtBook =
 const redirectOf = (books: readonly Book[]): Option.Option<string> =>
   pipe(
     Arr.head(books),
-    Option.filter(() => books.length === ONE),
+    Option.filter(() => books.length === SOLE_COUNT),
     Option.map(({ name }) => `0;url=${routeOf(name, { kind: "overview" })}`),
   );
 
@@ -350,7 +353,7 @@ const requireOwnPaths = Effect.fn(function* requireOwnPaths(files: readonly Site
   );
   const again = pipe(
     Arr.groupBy(paths, (path) => path),
-    (groups) => Arr.findFirst(paths, (path) => (groups[path] ?? []).length > ONE),
+    (groups) => Arr.findFirst(paths, (path) => (groups[path] ?? []).length > SOLE_COUNT),
   );
   if (Option.isSome(again)) {
     return yield* SamePathError.make({

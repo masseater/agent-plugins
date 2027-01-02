@@ -8,17 +8,17 @@ import { withOriginals } from "./rewrite.ts";
 /** @hime5 agent-md-rules.test.rewrite.runs */
 const RUNS = 100;
 
-/** @hime5 agent-md-rules.test.rewrite.one */
-const ONE = 1;
+/** @hime5 agent-md-rules.test.rewrite.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 agent-md-rules.test.rewrite.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 agent-md-rules.test.rewrite.authority */
 const AUTHORITY = "libs/agent-md-rules/README.md, the command that archives links";
 
-/** @hime5 agent-md-rules.test.rewrite.result */
-const RESULT = "result";
+/** @hime5 agent-md-rules.test.rewrite.returned */
+const RETURNED = "result";
 
 /** @hime5 agent-md-rules.test.rewrite.page */
 interface Page {
@@ -76,11 +76,11 @@ interface Target {
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RETURNED) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RETURNED };
 };
 
 const isArchived = (plan: Plan, page: Page): boolean =>
@@ -171,9 +171,9 @@ oracleProperty({
   model: (plan: Plan) => documentOf(plan, () => ""),
   driver: (plan: Plan, observe) => {
     const document = documentOf(plan, archiveBefore(plan));
-    observe(RESULT, withOriginals(document));
+    observe(RETURNED, withOriginals(document));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "links to copies are rewritten", observedResult(observations), expected) ??
+    differs(RETURNED, "links to copies are rewritten", observedResult(observations), expected) ??
     pass,
 });

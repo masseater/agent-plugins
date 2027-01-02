@@ -1,3 +1,4 @@
+import { Array as Arr, pipe } from "effect";
 import type { Comment, Program } from "oxc-parser";
 
 import { checkProgram } from "#/draft/index.ts";
@@ -6,6 +7,12 @@ import type { Language } from "#/language/index.ts";
 /** @hime5 schema-dsl.lint-plugin.first-column */
 const FIRST_COLUMN = 1;
 
+/** @hime5 schema-dsl.lint-plugin.problem */
+interface Problem {
+  readonly message: string;
+  readonly loc: { readonly line: number; readonly column: number };
+}
+
 /** @hime5 schema-dsl.lint-plugin.context */
 export interface Context {
   readonly sourceCode: {
@@ -13,10 +20,7 @@ export interface Context {
     readonly ast: Program;
     readonly getAllComments: () => readonly Comment[];
   };
-  readonly report: (problem: {
-    readonly message: string;
-    readonly loc: { readonly line: number; readonly column: number };
-  }) => void;
+  readonly report: (problem: Problem) => void;
 }
 
 /** @hime5 schema-dsl.lint-plugin.plugin */
@@ -27,18 +31,21 @@ export interface LintPlugin {
   };
 }
 
-const reportDraft = <Root>(language: Language<Root>, context: Context): void => {
-  const { text, ast, getAllComments } = context.sourceCode;
+const problemsOf = <Root>(
+  language: Language<Root>,
+  { text, ast, getAllComments }: Context["sourceCode"],
+): readonly Problem[] => {
   const { diagnostics } = checkProgram(language, text, {
     program: ast,
     comments: getAllComments(),
   });
-  for (const found of diagnostics) {
-    context.report({
+  return pipe(
+    diagnostics,
+    Arr.map((found) => ({
       message: `${found.code} ${found.message}`,
       loc: { line: found.line, column: found.column - FIRST_COLUMN },
-    });
-  }
+    })),
+  );
 };
 
 export const lintPluginOf = <Root>(language: Language<Root>): LintPlugin => ({
@@ -47,7 +54,9 @@ export const lintPluginOf = <Root>(language: Language<Root>): LintPlugin => ({
     draft: {
       create: (context: Context): { readonly Program: () => void } => ({
         Program: (): void => {
-          reportDraft(language, context);
+          for (const problem of problemsOf(language, context.sourceCode)) {
+            context.report(problem);
+          }
         },
       }),
     },

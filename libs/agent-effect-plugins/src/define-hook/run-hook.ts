@@ -1,5 +1,5 @@
 import { start } from "@r_masseater/node-repo/command";
-import { Effect, Option, Schema, pipe } from "effect";
+import { Effect, Option, Schema, flow, pipe } from "effect";
 import type { Layer, Stdio } from "effect";
 import { Argument, Command } from "effect/cli";
 
@@ -42,35 +42,45 @@ const notListed = (input: HookInput<HookEvent>): ToolNotListed =>
     ),
   });
 
-const handleClaude = <On extends Triggers, Failure, Requirements>(
+const handleClaude = Effect.fn(function* handleClaude<On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
   raw: unknown,
-): Effect.Effect<void, Failure | Schema.SchemaError | ToolNotListed, Requirements | Stdio.Stdio> =>
-  Effect.gen(function* handleEvent() {
-    const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(raw);
-    const input = yield* Effect.filterOrFail(Effect.succeed(decoded), isFor(hook.on), notListed);
-    const output = yield* hook.run(input);
-    const text = yield* encodeAnswer(answerOf(output)).pipe(Effect.orDie);
-    if (text === SILENT) {
-      return;
-    }
-    yield* writeAnswer(text);
-  });
+): Effect.fn.Return<
+  void,
+  Failure | Schema.SchemaError | ToolNotListed,
+  Requirements | Stdio.Stdio
+> {
+  const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(raw);
+  const input = yield* Effect.filterOrFail(Effect.succeed(decoded), isFor(hook.on), notListed);
+  const output = yield* hook.run(input);
+  const text = yield* encodeAnswer(answerOf(output)).pipe(Effect.orDie);
+  if (text === SILENT) {
+    return;
+  }
+  yield* writeAnswer(text);
+});
 
 /** @internal */
-export const handleHook = <On extends Triggers, Failure, Requirements>(
+export const handleHook = Effect.fn(function* handleHook<
+  On extends Triggers,
+  Failure,
+  Requirements,
+>(
   hook: Hook<On, Failure, Requirements>,
-): Effect.Effect<void, Failure | Schema.SchemaError | ToolNotListed, Requirements | Stdio.Stdio> =>
-  Effect.gen(function* handleInput() {
-    const raw = yield* readInput;
-    if (isAntigravityInput(raw) && !isClaudeInput(raw)) {
-      return yield* handleAntigravity(hook, raw);
-    }
-    if (isPortableInput(raw)) {
-      return yield* handlePortable(hook, raw);
-    }
-    return yield* handleClaude(hook, raw);
-  });
+): Effect.fn.Return<
+  void,
+  Failure | Schema.SchemaError | ToolNotListed,
+  Requirements | Stdio.Stdio
+> {
+  const raw = yield* readInput;
+  if (isAntigravityInput(raw) && !isClaudeInput(raw)) {
+    return yield* handleAntigravity(hook, raw);
+  }
+  if (isPortableInput(raw)) {
+    return yield* handlePortable(hook, raw);
+  }
+  return yield* handleClaude(hook, raw);
+});
 
 /** @hime5 agent-effect-plugins.run-hook.unversioned */
 const UNVERSIONED = { version: "0.0.0" };
@@ -79,29 +89,28 @@ const UNVERSIONED = { version: "0.0.0" };
 const launchWords = { words: Argument.String("word").pipe(Argument.variadic()) };
 
 /** @stability unstable */
-export const runHook = <On extends Triggers, Failure>(
-  hook: Hook<On, Failure, Platform>,
-  serviceName: string,
-): void => {
-  start(UNVERSIONED, {
-    command: Command.make(serviceName, launchWords, () => handleHook(hook)),
-  });
-};
+export const runHook = flow(
+  <On extends Triggers, Failure>(hook: Hook<On, Failure, Platform>, serviceName: string) =>
+    Command.make(serviceName, launchWords, () => handleHook(hook)),
+  (command) => {
+    start(UNVERSIONED, { command });
+  },
+);
 
 /** @stability unstable */
-export const runHookWithServices = <On extends Triggers, Failure, Provided, LayerFailure>(
-  hook: Hook<On, Failure, Platform | Provided>,
-  {
-    serviceName,
-    services,
-  }: Readonly<{
-    serviceName: string;
-    services: Layer.Layer<Provided, LayerFailure, Platform>;
-  }>,
-): void => {
-  start(UNVERSIONED, {
-    command: Command.make(serviceName, launchWords, () => handleHook(hook)).pipe(
-      Command.provide(services),
-    ),
-  });
-};
+export const runHookWithServices = flow(
+  <On extends Triggers, Failure, Provided, LayerFailure>(
+    hook: Hook<On, Failure, Platform | Provided>,
+    {
+      serviceName,
+      services,
+    }: Readonly<{
+      serviceName: string;
+      services: Layer.Layer<Provided, LayerFailure, Platform>;
+    }>,
+  ) =>
+    Command.make(serviceName, launchWords, () => handleHook(hook)).pipe(Command.provide(services)),
+  (command) => {
+    start(UNVERSIONED, { command });
+  },
+);

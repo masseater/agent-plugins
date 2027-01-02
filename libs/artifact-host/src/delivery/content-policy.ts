@@ -1,5 +1,6 @@
 import { Array as Arr, pipe } from "effect";
 
+import { CSP_MODE } from "#/contract/index.ts";
 import type { Artifact } from "#/store/index.server.ts";
 
 /** @hime5 artifact-host.delivery.content-policy.sandbox */
@@ -16,10 +17,10 @@ const sourcesFor = ({
   sources: string;
   connect: string;
 }> => {
-  if (cspMode === "strict") {
+  if (cspMode === CSP_MODE.strict) {
     return { sources: "", connect: "'none'" };
   }
-  if (cspMode === "landing") {
+  if (cspMode === CSP_MODE.landing) {
     return { sources: " https:", connect: "https:" };
   }
   const listed = pipe(allowedOrigins, Arr.join(" "));

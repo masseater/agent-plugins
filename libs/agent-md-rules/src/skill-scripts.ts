@@ -1,1 +1,1 @@
-export { scriptMentions } from "#/skill/index.ts";
+export { scriptMentions } from "./skill/index.ts";

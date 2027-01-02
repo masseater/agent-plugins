@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { CommentThread, ReviewDecision, TokenScope, Visibility } from "#/contract/index.ts";
+import { CommentThread, ROLE, ReviewDecision, TokenScope, Visibility } from "#/contract/index.ts";
 
 /** @hime5 artifact-host.view.artifact-view.answer */
 const Answer = Schema.Struct({
@@ -40,7 +40,7 @@ export const ArtifactView = Schema.Struct({
   title: Schema.String,
   url: Schema.String,
   createdBy: Schema.String,
-  role: Schema.Literals(["owner", "member", "viewer"]),
+  role: Schema.Literals([ROLE.owner, ROLE.member, ROLE.viewer]),
   viewer: Schema.NullOr(Schema.String),
   revision: Schema.Finite,
   latestRevision: Schema.Finite,

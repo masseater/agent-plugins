@@ -31,10 +31,10 @@ const STDIN_FILES: ReadonlySet<string> = new Set(["/dev/stdin", "/dev/fd/0", "/p
 const GIVEN_COMMAND = { letter: SCRIPT_LETTER, name: "command" };
 /** @hime5 agent-effect-plugins-kit.shell.scripts.given-user */
 const GIVEN_USER = { letter: "u", name: "user" };
-/** @hime5 agent-effect-plugins-kit.shell.scripts.first */
-const FIRST = 0;
-/** @hime5 agent-effect-plugins-kit.shell.scripts.next */
-const NEXT = 1;
+/** @hime5 agent-effect-plugins-kit.shell.scripts.start-offset */
+const START_OFFSET = 0;
+/** @hime5 agent-effect-plugins-kit.shell.scripts.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 /** @hime5 agent-effect-plugins-kit.shell.scripts.trap-words */
 const TRAP_WORDS = 2;
 /** @hime5 agent-effect-plugins-kit.shell.scripts.shell-options */
@@ -45,7 +45,7 @@ const USER_SWITCHER_OPTIONS = valued("Ggu", ["group", "supp-group", "user"]);
 const NO_VALUES = valued();
 
 const operandsOf = (args: readonly string[]): readonly string[] =>
-  Arr.drop(args, afterOptions(args, FIRST, NO_VALUES));
+  Arr.drop(args, afterOptions(args, START_OFFSET, NO_VALUES));
 
 /** @hime5 agent-effect-plugins-kit.shell.scripts.script */
 type Script = Readonly<{ text: string; parameters: Option.Option<readonly string[]> }>;
@@ -55,7 +55,7 @@ const inPlace = (text: string): Script => ({ text, parameters: Option.none() });
 const givenScript = (args: readonly string[]): Option.Option<Script> =>
   pipe(
     Arr.findFirstIndex(args, hasLetter(SCRIPT_LETTER)),
-    Option.map((at) => Arr.drop(args, afterOptions(args, at + NEXT, SHELL_OPTIONS))),
+    Option.map((at) => Arr.drop(args, afterOptions(args, at + ADJACENT_OFFSET, SHELL_OPTIONS))),
     Option.flatMap(
       Arr.matchLeft({
         onEmpty: () => Option.none(),
@@ -66,7 +66,7 @@ const givenScript = (args: readonly string[]): Option.Option<Script> =>
   );
 
 const shellOperands = (args: readonly string[]): readonly string[] =>
-  Arr.drop(args, afterOptions(args, FIRST, SHELL_OPTIONS));
+  Arr.drop(args, afterOptions(args, START_OFFSET, SHELL_OPTIONS));
 
 const namesStdin = (operands: readonly string[]): boolean =>
   pipe(
@@ -151,7 +151,7 @@ const taken: Reader = ({ args }) =>
     givenScript(args),
     Option.orElse(() =>
       pipe(
-        optionValue(args, { from: FIRST, until: args.length }, GIVEN_COMMAND),
+        optionValue(args, { from: START_OFFSET, until: args.length }, GIVEN_COMMAND),
         Option.map(({ value }) => inPlace(value)),
       ),
     ),
@@ -159,9 +159,9 @@ const taken: Reader = ({ args }) =>
 
 const runAsUser: Reader = (program, simple) => {
   const { args } = program;
-  const after = afterOptions(args, FIRST, USER_SWITCHER_OPTIONS);
+  const after = afterOptions(args, START_OFFSET, USER_SWITCHER_OPTIONS);
   return pipe(
-    optionValue(args, { from: FIRST, until: after }, GIVEN_USER),
+    optionValue(args, { from: START_OFFSET, until: after }, GIVEN_USER),
     Option.map(() => pipe(Arr.drop(args, after), Arr.map(quoted), Arr.join(" "), inPlace)),
     Option.orElse(() => taken(program, simple)),
   );

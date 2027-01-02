@@ -16,7 +16,7 @@ const CLI_MINUTES = 10;
 /** @hime5 plugin-checks.distributed-mods-test.cli-timeout */
 const CLI_TIMEOUT = Duration.toMillis(Duration.minutes(CLI_MINUTES));
 /** @hime5 plugin-checks.distributed-mods-test.mod-parts */
-const MOD_PARTS = [".claude-plugin", "hooks", "types", "tsconfig.json", "package.json"];
+const MOD_PARTS = [".claude-plugin", "hooks", "tsconfig.json", "package.json"];
 
 /** @hime5 plugin-checks.distributed-mods-test.failed */
 interface Failed {
@@ -68,31 +68,30 @@ const validatedMod = Effect.fn(function* validatedMod(plugin: string) {
   return yield* claude(["plugin", "validate", plugin], { cwd: path.dirname(plugin) });
 });
 
-const failuresOf = <Failure, Needs>(
+const failuresOf = Effect.fn(function* failuresOf<Failure, Needs>(
   run: (plugin: string) => Effect.Effect<Ran, Failure, Needs>,
-): Effect.Effect<
+): Effect.fn.Return<
   readonly Failed[],
   Failure | PlatformError.PlatformError,
   Needs | FileSystem.FileSystem | Path.Path
-> =>
-  Effect.gen(function* runEach() {
-    const path = yield* Path.Path;
-    const mods = yield* modsIn(path.resolve(import.meta.dirname, "../../.."));
-    const plugins = pipe(
-      mods,
-      Arr.map(({ plugin }) => plugin),
-      Arr.dedupe,
-    );
+> {
+  const path = yield* Path.Path;
+  const mods = yield* modsIn(path.resolve(import.meta.dirname, "../../.."));
+  const plugins = pipe(
+    mods,
+    Arr.map(({ plugin }) => plugin),
+    Arr.dedupe,
+  );
 
-    expect(plugins).not.toStrictEqual([]);
+  expect(plugins).not.toStrictEqual([]);
 
-    const failed = yield* Effect.forEach(
-      plugins,
-      (plugin) => Effect.map(run(plugin), (ran) => failedOf(path.basename(plugin), ran)),
-      { concurrency: 1 },
-    );
-    return Arr.getSomes(failed);
-  });
+  const failed = yield* Effect.forEach(
+    plugins,
+    (plugin) => Effect.map(run(plugin), (ran) => failedOf(path.basename(plugin), ran)),
+    { concurrency: 1 },
+  );
+  return Arr.getSomes(failed);
+});
 
 layer(nodeServices)("mods", (it) => {
   describe("each mod", () => {

@@ -212,6 +212,7 @@ export const readSessionFile = Effect.fn(function* readSessionFile(file: string)
   const fs = yield* FileSystem.FileSystem;
   return yield* fs.readFileString(file).pipe(
     Effect.map(readSession),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed((): SessionView => ({
       listed: EMPTY.listed,
       used: new Set(),

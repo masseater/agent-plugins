@@ -65,7 +65,9 @@ const project = Effect.fn(function* project(root: string, solution: Solution) {
 
 const readOr = Effect.fn(function* readOr(file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
-  return yield* fileSystem.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
+  return yield* fileSystem
+    .readFileString(file)
+    .pipe(Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed("")));
 });
 
 const runScript = Effect.fn(function* runScript(input: {

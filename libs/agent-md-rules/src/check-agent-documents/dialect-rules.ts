@@ -1,7 +1,6 @@
 import { defineRule, skillNameFromPath } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, Record as Rec, Struct, pipe } from "effect";
 
-import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { SNAPSHOT_LIST, installedSkillFile, keyOf, snapshotsIn } from "#/skill/index.ts";
 import type { SkillIndex, SkillReference, Snapshots } from "#/skill/index.ts";
 
@@ -10,6 +9,7 @@ import { checkHeadings } from "./check-headings.ts";
 import { checkLinks } from "./check-links.ts";
 import { checkReachability } from "./check-reachability.ts";
 import type { Finding, RuleId } from "./finding.ts";
+import type { Rule, RuleContext } from "./y8-types.ts";
 
 /** @hime5 agent-md-rules.dialect-rules.root */
 const ROOT = "";

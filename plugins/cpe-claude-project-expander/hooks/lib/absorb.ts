@@ -1,12 +1,16 @@
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { fetchBlobs, shasUnder } from "./blobs.ts";
-import { openBranch } from "./branch.ts";
-import type { Draft } from "./draft.ts";
-import { adopt } from "./members.ts";
-import { mirrorFile, mirrorFolder, withoutAgreement } from "./mirrors.ts";
-import { readThreads, writeThreads } from "./threads.ts";
-import { CHAT } from "./wake.ts";
+import {
+  adopt,
+  mirrorFile,
+  mirrorFolder,
+  readThreads,
+  withoutAgreement,
+  writeThreads,
+} from "./project-pages/index.ts";
+import { CHAT } from "./recording/index.ts";
+import { fetchBlobs, openBranch, shasUnder } from "./storage/index.ts";
+import type { Draft } from "./storage/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.lib.absorb.threads */
 const THREADS = "threads";

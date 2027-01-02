@@ -2,18 +2,18 @@ import { join, parent, segments } from "@r_masseater/quinvaro";
 import { tag, defineRule, descendants, normalized } from "@r_masseater/y8";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { scriptMentions } from "#/skill/index.ts";
 
 import { skillPlaceOf } from "./skill-place.ts";
+import type { Rule, RuleContext } from "./y8-types.ts";
 
 /** @hime5 agent-md-rules.code-path-rules.nested-segments */
-const TWO = 2;
+const NESTED_DEPTH = 2;
 
 /** @hime5 agent-md-rules.code-path-rules.not-a-path */
 const NOT_A_PATH = /[\s<>*{}$~:@#?=,;'"|\\]/u;
 
-const isNestedPath = (text: string): boolean => segments(text).length >= TWO;
+const isNestedPath = (text: string): boolean => segments(text).length >= NESTED_DEPTH;
 
 /** @hime5 agent-md-rules.code-path-rules.separator */
 const SEPARATOR = "/";

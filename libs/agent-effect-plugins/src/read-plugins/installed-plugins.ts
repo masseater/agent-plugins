@@ -48,6 +48,7 @@ export const installedPluginsIn = Effect.fn(function* installedPluginsIn(home: s
   return yield* fs.readFileString(file).pipe(
     Effect.flatMap(decodeInstalled),
     Effect.map(flattened),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed((): readonly InstalledPlugin[] => []),
   );
 });

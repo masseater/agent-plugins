@@ -3,7 +3,7 @@ import { expect, test } from "claude-code/testing";
 import { resolveBashConfig } from "./bash-config.js";
 import { looksSecret } from "./bash-secrets.js";
 import { hooked, runPlain } from "./bash.test.kit.js";
-import { jsonParsed } from "./index.js";
+import { jsonParsed } from "./request.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-bash-config-test.min-tokens */
@@ -59,7 +59,9 @@ test("options override the defaults", () => {
 });
 
 test("the token floor cannot be lowered by current or legacy options", () => {
-  expect(resolveBashConfig({ minTokens: 1, minChars: 0 }).minTokens).toBe(MIN_TOKENS);
+  const options = { minTokens: 1, minChars: 0 };
+
+  expect(resolveBashConfig(options).minTokens).toBe(MIN_TOKENS);
 });
 
 test("credential-like commands and output are detected", () => {

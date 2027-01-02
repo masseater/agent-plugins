@@ -11,11 +11,11 @@ import type { EntryView } from "./view.server.ts";
 /** @hime5 holon.requests.unread.page */
 const PAGE = { entries: 200, requests: 50, characters: 60_000 } as const;
 
-/** @hime5 holon.requests.unread.one */
-const ONE = 1;
+/** @hime5 holon.requests.unread.adjacent-offset */
+const ADJACENT_OFFSET = 1;
 
-/** @hime5 holon.requests.unread.first */
-const FIRST = 0;
+/** @hime5 holon.requests.unread.start-offset */
+const START_OFFSET = 0;
 
 /** @hime5 holon.requests.unread.nothing-read */
 const NOTHING_READ = 0;
@@ -84,7 +84,7 @@ const fitting = (rows: readonly EntryView[]): readonly EntryView[] => {
       const characters = before + entry.text.length;
       seen.add(entry.requestId);
       const fits = characters <= PAGE.characters && seen.size <= PAGE.requests;
-      return [characters, { entry, fits: index === FIRST || fits }] as const;
+      return [characters, { entry, fits: index === START_OFFSET || fits }] as const;
     }),
     ([, marked]) => marked,
     Arr.takeWhile(({ fits }) => fits),
@@ -112,7 +112,7 @@ export const unreadIn = Effect.fn(function* unreadIn(mailbox: Mailbox, after: nu
         ),
       )
       .orderBy(asc(entries.seq))
-      .limit(PAGE.entries + ONE),
+      .limit(PAGE.entries + ADJACENT_OFFSET),
   );
   const taken = fitting(rows);
   return {

@@ -1,11 +1,11 @@
-import { Array as Arr, Config, Effect, Option, Path, String as Str, pipe } from "effect";
+import { Array as Arr, Config, Effect, Option, Path, Predicate, String as Str, pipe } from "effect";
 
 import { ENV_NAMES, MISSING_CREDENTIALS, backendFrom, envFrom } from "#hooks/index.ts";
-import { makeReader } from "#jevgrep/filesystem.ts";
-import { inventory } from "#jevgrep/inventory.ts";
-import { renderInventory } from "#jevgrep/render-inventory.ts";
-import type { PolicyArgs } from "#jevgrep/tools.ts";
-import type { FilesystemPolicy } from "#jevgrep/types.ts";
+
+import { inventory, makeReader } from "./files/index.ts";
+import { renderInventory } from "./render-inventory.ts";
+import type { PolicyArgs } from "./tools.ts";
+import type { FilesystemPolicy } from "./types.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-search-env.hook */
 export const HOOK = "jevgrep";
@@ -66,10 +66,11 @@ export const backendFor = Effect.fn(function* backendFor(project: string) {
   const env = envFrom((name) =>
     Option.getOrElse(Option.fromUndefinedOr(values.get(name)), () => ""),
   );
-  const backend = Option.fromUndefinedOr(
-    backendFrom(options, env, { project, hook: HOOK, sessionId: "" }),
-  );
-  return yield* Effect.fromOption(backend).pipe(Effect.mapError(() => MISSING_CREDENTIALS));
+  const backend = backendFrom(options, env, { project, hook: HOOK, sessionId: "" });
+  if (!Predicate.isTagged(backend, "Some")) {
+    return yield* Effect.fail(MISSING_CREDENTIALS);
+  }
+  return backend.value;
 });
 
 /** @hime5 cc-jev-pruner.jevgrep-search-env.files-args */

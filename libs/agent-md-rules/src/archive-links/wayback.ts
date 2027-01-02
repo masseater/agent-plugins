@@ -23,7 +23,7 @@ const TIMESTAMP_PATTERN = /^\d{14}$/u;
 const WEB_SEGMENT = "web";
 
 /** @hime5 agent-md-rules.wayback.timestamp-offset */
-const ONE = 1;
+const SUCCESSOR_OFFSET = 1;
 
 /** @hime5 agent-md-rules.wayback.closest-schema */
 const Closest = Schema.Struct({ available: Schema.Boolean, timestamp: Schema.String });
@@ -51,7 +51,7 @@ const timestampAt = (place: string): Option.Option<string> => {
   const parts = Str.split(pathname, "/");
   return pipe(
     Arr.findFirstIndex(parts, (part) => part === WEB_SEGMENT),
-    Option.flatMap((index) => Arr.get(parts, index + ONE)),
+    Option.flatMap((index) => Arr.get(parts, index + SUCCESSOR_OFFSET)),
     Option.filter((segment) => TIMESTAMP_PATTERN.test(segment)),
   );
 };
@@ -88,6 +88,7 @@ const lookup = (url: string): Effect.Effect<Option.Option<string>, never, HttpCl
     Effect.flatMap(HttpClientResponse.filterStatusOk),
     Effect.flatMap((response) => response.json),
     Effect.map(timestampIn),
+    Effect.tapError(Effect.logDebug),
     Effect.orElseSucceed(() => Option.none<string>()),
   );
 

@@ -1,20 +1,20 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose, jsonParsed } from "./index.js";
 import {
+  NOTHING,
+  ONE_STEP,
   contains,
   counted,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
   scoringAll,
   splitLines,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import { trim } from "./output.test.kit.js";
+import { choose, jsonParsed } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "./vendor/effect.js";
 
@@ -77,7 +77,7 @@ const LOG_LINES_OF = splitLines(LOG);
 test("a large log of two line-based chunks is pruned by character-based chunks", () =>
   runTest(
     Effect.gen(function* byCharacters() {
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const input = { command: "make", goal: "check build status", output: LOG };
       const byLines = yield* trim(input, jev.ask);
       const byChars = yield* trim(input, jev.ask, { chunkChars: CHUNK_CHARS });
@@ -89,8 +89,8 @@ test("a large log of two line-based chunks is pruned by character-based chunks",
       ]);
       expect([
         byChars.chunks,
-        contains(byChars.output, lineAt(LOG_LINES_OF, NONE)),
-        contains(byChars.output, lineAt(LOG_LINES_OF, LOG_LINES - ONE)),
+        contains(byChars.output, lineAt(LOG_LINES_OF, NOTHING)),
+        contains(byChars.output, lineAt(LOG_LINES_OF, LOG_LINES - ONE_STEP)),
         byChars.charsAfter < byChars.charsBefore,
       ]).toEqual([CHAR_CHUNKS, true, true, true]);
     }),
@@ -99,7 +99,7 @@ test("a large log of two line-based chunks is pruned by character-based chunks",
 test("documents and errors survive character-based chunks", () =>
   runTest(
     Effect.gen(function* documentsAndErrors() {
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const document = yield* trim(
         { command: "cat build.log", goal: "read", output: LOG },
         jev.ask,
@@ -121,7 +121,7 @@ test("documents and errors survive character-based chunks", () =>
         },
       );
 
-      expect([document.output === LOG, calls]).toEqual([true, NONE]);
+      expect([document.output === LOG, calls]).toEqual([true, NOTHING]);
       expect([result.trimmed, contains(result.output, "engine.o")]).toEqual([true, true]);
     }),
   ));
@@ -134,7 +134,7 @@ test("decisions are capped and every character stays when all chunks are kept", 
       );
       const result = yield* trim(
         { command: "make", goal: "inspect", output: large },
-        scoringAll(ONE),
+        scoringAll(ONE_STEP),
         {
           chunkChars: TINY_CHUNK_CHARS,
           maxStateTokens: WIDE_STATE_TOKENS,
@@ -148,15 +148,15 @@ test("decisions are capped and every character stays when all chunks are kept", 
 test("the token floor cannot be lowered", () =>
   runTest(
     Effect.gen(function* tokenFloor() {
-      const jev = yield* counted(scoringAll(NONE));
-      const short = Str.slice(NONE, SHORT_CHARS)(LOG);
+      const jev = yield* counted(scoringAll(NOTHING));
+      const short = Str.slice(NOTHING, SHORT_CHARS)(LOG);
       const result = yield* trim({ command: "make", goal: "check", output: short }, jev.ask, {
-        chunkChars: ONE,
-        minTokens: NONE,
+        chunkChars: ONE_STEP,
+        minTokens: NOTHING,
       });
       const calls = yield* jev.calls;
 
-      expect([result.output === short, calls]).toEqual([true, NONE]);
+      expect([result.output === short, calls]).toEqual([true, NOTHING]);
     }),
   ));
 
@@ -167,7 +167,7 @@ test("a JSON document is left alone", () =>
       const json = joined(["[", ...items, '  {"item": "end"}', "]"]);
       const result = yield* trim(
         { command: "cat items.json", goal: "g", output: json },
-        scoringAll(NONE),
+        scoringAll(NOTHING),
       );
 
       expect([result.trimmed, result.output === json, Option.isSome(jsonParsed(json))]).toEqual([
@@ -185,7 +185,10 @@ test("binary output is left alone", () =>
         linesOf(BINARY_CHARS, (index) => String.fromCodePoint(index % BYTE)),
         "",
       );
-      const result = yield* trim({ command: "run", goal: "g", output: binary }, scoringAll(NONE));
+      const result = yield* trim(
+        { command: "run", goal: "g", output: binary },
+        scoringAll(NOTHING),
+      );
 
       expect(result.trimmed).toBe(false);
     }),
@@ -203,7 +206,10 @@ test("a chunk that looks like an error stays even when Jev drops it", () =>
           ),
         ),
       );
-      const result = yield* trim({ command: "npm run build", goal: "g", output }, scoringAll(NONE));
+      const result = yield* trim(
+        { command: "npm run build", goal: "g", output },
+        scoringAll(NOTHING),
+      );
 
       expect([result.trimmed, contains(result.output, "ERROR: boom")]).toEqual([true, true]);
     }),
@@ -217,7 +223,7 @@ test("chunks that were never scored are kept instead of dropped", () =>
       );
       const result = yield* trim(
         { command: "npm run build", goal: "g", output },
-        scoringAll(NONE),
+        scoringAll(NOTHING),
         {
           maxStateTokens: SMALL_STATE_TOKENS,
         },
@@ -232,7 +238,7 @@ test("one enormous line is split so it can still be trimmed", () =>
     Effect.gen(function* hugeLine() {
       const result = yield* trim(
         { command: "run", goal: "g", output: repeated("x", HUGE_LINE) },
-        scoringAll(NONE),
+        scoringAll(NOTHING),
         {
           chunkLines: FEW_LINES,
         },

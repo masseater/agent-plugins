@@ -1,11 +1,11 @@
 import { expect, test } from "claude-code/testing";
 
-import type { ConversationMessage } from "./bash-history.js";
 import type { Engine } from "./engine.js";
-import { choose, jsonText } from "./index.js";
+import type { ConversationMessage } from "./history.js";
 import type { Ask } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
+  NOTHING,
+  ONE_STEP,
   answersFor,
   contains,
   counted,
@@ -13,14 +13,14 @@ import {
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
   scoringAll,
   splitLines,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import { trim } from "./output.test.kit.js";
+import { choose, jsonText } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import {
   Array as Arr,
@@ -84,23 +84,22 @@ const REFERENCES = [
   ["npm run build", "Help on class LinearGaussianBayesianNetwork:"],
 ] as const;
 
-const referenceKept = (
+const referenceKept = Effect.fn(function* referenceKept(
   command: string,
   reference: string,
-): Effect.Effect<readonly unknown[], TrimFailure, Engine> =>
-  Effect.gen(function* kept() {
-    const output = `${NOISE}\n${reference}\n${NOISE}`;
-    const jev = yield* counted(scoringAll(NONE));
-    const result = yield* trim({ command, output, goal: "inspect" }, jev.ask, { maxChars: BUDGET });
-    const calls = yield* jev.calls;
-    return [
-      estimateTokens(output) > MIN_TOKENS,
-      result.output === output,
-      result.trimmed,
-      result.decision,
-      calls,
-    ];
-  });
+): Effect.fn.Return<readonly unknown[], TrimFailure, Engine> {
+  const output = `${NOISE}\n${reference}\n${NOISE}`;
+  const jev = yield* counted(scoringAll(NOTHING));
+  const result = yield* trim({ command, output, goal: "inspect" }, jev.ask, { maxChars: BUDGET });
+  const calls = yield* jev.calls;
+  return [
+    estimateTokens(output) > MIN_TOKENS,
+    result.output === output,
+    result.trimmed,
+    result.decision,
+    calls,
+  ];
+});
 
 test("reference content above the token floor stays whole", () =>
   runTest(
@@ -116,7 +115,7 @@ test("reference content above the token floor stays whole", () =>
       expect(results).toEqual(
         pipe(
           REFERENCES,
-          Arr.map(() => [true, true, false, "document", NONE]),
+          Arr.map(() => [true, true, false, "document", NOTHING]),
         ),
       );
     }),
@@ -135,7 +134,7 @@ const withRetained = (lines: readonly string[]): readonly string[] =>
     Arr.map((line, index) => {
       const offset = index - FIRST_KEPT;
       const slot = Math.floor(offset / KEPT_GAP);
-      const placed = offset >= NONE && offset % KEPT_GAP === NONE;
+      const placed = offset >= NOTHING && offset % KEPT_GAP === NOTHING;
       return Arr.get(RETAINED, slot).pipe(
         Option.filter(() => placed),
         Option.getOrElse(() => line),
@@ -148,7 +147,7 @@ test("confirmed noise goes while diagnostics, results and their context stay", (
     Effect.gen(function* noise() {
       const lines = withRetained(splitLines(NOISE));
       const output = joined(lines);
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const result = yield* trim(
         { command: "npm test", output, goal: "Check test status and artifact." },
         jev.ask,
@@ -158,15 +157,15 @@ test("confirmed noise goes while diagnostics, results and their context stay", (
 
       expect([
         estimateTokens(output) > MIN_TOKENS,
-        calls > NONE,
+        calls > NOTHING,
         result.trimmed,
         Str.length(result.output) <= WIDE_BUDGET,
         pipe(
           RETAINED,
           Arr.every((line) => contains(result.output, line)),
         ),
-        contains(result.output, lineAt(lines, FIRST_KEPT - ONE)),
-        contains(result.output, lineAt(lines, FIRST_KEPT + ONE)),
+        contains(result.output, lineAt(lines, FIRST_KEPT - ONE_STEP)),
+        contains(result.output, lineAt(lines, FIRST_KEPT + ONE_STEP)),
       ]).toEqual([true, true, true, true, true, true, true]);
     }),
   ));
@@ -230,7 +229,7 @@ test("task facts stay when refinement fails", () =>
       );
       const calls = yield* refinements.calls;
 
-      expect([calls > NONE, result.output === output]).toEqual([true, true]);
+      expect([calls > NOTHING, result.output === output]).toEqual([true, true]);
     }),
   ));
 
@@ -256,7 +255,7 @@ const newestAsk: Ask = (state, questions) => {
     ),
   );
   const score = (id: string): number =>
-    choose(required && contains(texts.get(id) ?? "", "release_identifier"), SURE, NONE);
+    choose(required && contains(texts.get(id) ?? "", "release_identifier"), SURE, NOTHING);
   return Effect.succeed(answersFor(questions, score));
 };
 
@@ -282,7 +281,7 @@ test("chunks are scored against the newest instructions in history", () =>
       const calls = yield* jev.calls;
 
       expect([
-        calls > NONE,
+        calls > NOTHING,
         result.trimmed,
         contains(result.output, "release_identifier=stable"),
       ]).toEqual([true, true, true]);

@@ -1,31 +1,31 @@
 import { expect, test } from "claude-code/testing";
 
 import type { Engine } from "./engine.js";
-import { choose } from "./index.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
+  NOTHING,
+  ONE_STEP,
   answersFor,
   chunkTextsOf,
   contains,
   isRefinement,
   joined,
-  NONE,
-  ONE,
   runTest,
   scoringAll,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import { trim } from "./output.test.kit.js";
 import {
-  allKept,
-  around,
   IMPORTANT,
-  LAST,
-  progressWith,
+  CLOSING_LINE,
   SURE_DROP,
   SURE_KEEP,
+  allKept,
+  around,
+  progressWith,
 } from "./progress.test.kit.js";
+import { choose } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
@@ -42,7 +42,7 @@ const UNSURE = 0.11;
 const NATIVE = progressWith(
   new Map([
     [ERROR_AT, "ERROR: deployment blocked because the release directory is not writable."],
-    [LAST, "Build failed. Exit status: 1"],
+    [CLOSING_LINE, "Build failed. Exit status: 1"],
   ]),
 );
 /** @hime5 cc-jev-pruner.hooks-output-native-test.native-input */
@@ -79,14 +79,19 @@ test("required lines are isolated from noise before a tight budget is fit", () =
 
       expect([
         estimateTokens(NATIVE_INPUT.output) > MIN_TOKENS,
-        texts.length > NONE,
+        texts.length > NOTHING,
         pipe(
           texts,
           Arr.every((text) => !contains(text, "\n")),
         ),
         result.trimmed,
         result.charsAfter <= BUDGET,
-        allKept(result.output, NATIVE, [NONE, ...around(ERROR_AT), LAST - ONE, LAST]),
+        allKept(result.output, NATIVE, [
+          NOTHING,
+          ...around(ERROR_AT),
+          CLOSING_LINE - ONE_STEP,
+          CLOSING_LINE,
+        ]),
         contains(result.output, "full output: /logs/full-output.txt"),
       ]).toEqual([true, true, true, true, true, true, true]);
     }),

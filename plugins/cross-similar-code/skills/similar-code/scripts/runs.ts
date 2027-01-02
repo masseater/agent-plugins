@@ -39,10 +39,13 @@ const EMBED_ATTEMPTS = 8;
 const RUN_TIMEOUT_SECONDS = 1000;
 /** @hime5 cross-similar-code.similar-code-runs.run-timeout */
 const RUN_TIMEOUT = Duration.seconds(RUN_TIMEOUT_SECONDS);
-/** @hime5 cross-similar-code.similar-code-runs.one */
-const ONE = 1;
-/** @hime5 cross-similar-code.similar-code-runs.first */
-const FIRST = 0;
+/** @hime5 cross-similar-code.similar-code-runs.step */
+const STEP = 1;
+
+/** @hime5 cross-similar-code.similar-code-runs.unit-amount */
+const UNIT_AMOUNT = 1;
+/** @hime5 cross-similar-code.similar-code-runs.head-index */
+const HEAD_INDEX = 0;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
@@ -71,7 +74,7 @@ export interface Work {
 const materialize = Effect.fn(function* materialize(work: Work, units: readonly Unit[]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  yield* fs.remove(work.dir, { recursive: true }).pipe(Effect.ignore);
+  yield* fs.remove(work.dir, { recursive: true }).pipe(Effect.ignore({ log: "Debug" }));
   yield* fs.makeDirectory(work.dir, { recursive: true });
   const config = yield* Effect.orDie(encodeJson({ similarCode: { ignore: IGNORE } }));
   yield* fs.writeFileString(path.join(work.dir, ".fallowrc.jsonc"), config);
@@ -117,8 +120,11 @@ const runFallow = Effect.fn(function* runFallow(work: Work, files: readonly stri
       Arr.flatMap((file) => ["--file", file]),
     ),
   ];
-  yield* run(work.bin, args, { cwd: work.dir }).pipe(Effect.timeout(RUN_TIMEOUT), Effect.ignore);
-  const text = yield* fs.readFileString(out).pipe(Effect.option);
+  yield* run(work.bin, args, { cwd: work.dir }).pipe(
+    Effect.timeout(RUN_TIMEOUT),
+    Effect.ignore({ log: "Debug" }),
+  );
+  const text = yield* fs.readFileString(out).pipe(Effect.tapError(Effect.logDebug), Effect.option);
   const report = pipe(
     text,
     Option.flatMap((json) => decodeJson(json)),
@@ -135,14 +141,18 @@ const runEmbedded = (
   runFallow(work, files).pipe(
     Effect.filterOrElse(
       (ran) => ran.completion.embedded || attempt >= EMBED_ATTEMPTS,
-      () => runEmbedded(work, files, attempt + ONE),
+      () => runEmbedded(work, files, attempt + STEP),
     ),
   );
 
 /** @internal */
 export const compareGroup = Effect.fn(function* compareGroup(work: Work, units: readonly Unit[]) {
   yield* materialize(work, units);
-  const { completion, report } = yield* runEmbedded(work, targetFiles(work.target, units), ONE);
+  const { completion, report } = yield* runEmbedded(
+    work,
+    targetFiles(work.target, units),
+    UNIT_AMOUNT,
+  );
   const where = pipe(
     units,
     Arr.map((unit) => unitName(unit)),
@@ -162,12 +172,12 @@ export const compareGroup = Effect.fn(function* compareGroup(work: Work, units: 
 
 /** @internal */
 export const warm = Effect.fn(function* warm(work: Work, target: Unit) {
-  const seed = Arr.get(target.files, FIRST);
+  const seed = Arr.get(target.files, HEAD_INDEX);
   if (Option.isNone(seed)) {
     return [];
   }
   yield* materialize(work, [target]);
-  const { completion } = yield* runEmbedded(work, [`${target.repo}/${seed.value}`], ONE);
+  const { completion } = yield* runEmbedded(work, [`${target.repo}/${seed.value}`], UNIT_AMOUNT);
   return pipe(
     completion.reasons,
     Arr.filter(() => !completion.embedded),

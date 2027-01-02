@@ -7,7 +7,7 @@ import {
   mainHash,
   openRepository,
   restoreCommit,
-} from "./index.server.ts";
+} from "./repository.server.ts";
 
 /** @hime5 artifact-host.git.repository.test.note */
 const NOTE = { repository: "versions", author: "session:1 <x>", message: "first" } as const;

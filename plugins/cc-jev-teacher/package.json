@@ -11,6 +11,7 @@
     "@effect/sql-sqlite-node": "4.2.3",
     "@r_masseater/agent-effect-plugins": "0.28.0",
     "@r_masseater/agent-effect-plugins-kit": "0.5.0",
+    "@r_masseater/glossary": "0.3.1",
     "@r_masseater/quinvaro": "0.5.6",
     "effect": "4.2.3"
   }

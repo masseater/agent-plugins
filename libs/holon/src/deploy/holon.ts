@@ -24,7 +24,6 @@ const ownDatabase = Effect.fn(function* ownDatabase({ name, location = "apac" }:
 });
 
 /**
- * @hime5 holon.deploy.holon.holon
  * @stability experimental
  */
 export const holon = Effect.fn(function* holon(props: HolonProps) {

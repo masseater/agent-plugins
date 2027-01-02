@@ -146,15 +146,14 @@ const installServer = Effect.fn(function* installServer(root: string, archive: P
   const directory = yield* localDirectory({
     in: root,
     name: `llama-${LLAMA_TAG}`,
-    fill: (into) =>
-      Effect.gen(function* unpacking() {
-        const fs = yield* FileSystem.FileSystem;
-        const file = path.join(into, archive.name);
-        const url = `${LLAMA_RELEASES}/${archive.name}`;
-        yield* fetchPinned({ url, file, sha256: archive.sha256 });
-        yield* run("tar", ["-xzf", file, "-C", into, "--strip-components", "1"]);
-        yield* fs.remove(file);
-      }),
+    fill: Effect.fn(function* fill(into) {
+      const fs = yield* FileSystem.FileSystem;
+      const file = path.join(into, archive.name);
+      const url = `${LLAMA_RELEASES}/${archive.name}`;
+      yield* fetchPinned({ url, file, sha256: archive.sha256 });
+      yield* run("tar", ["-xzf", file, "-C", into, "--strip-components", "1"]);
+      yield* fs.remove(file);
+    }),
   });
   return path.join(directory, "llama-server");
 });

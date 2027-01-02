@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Effect, Path, Predicate, Schema } from "effect";
 
 /** @hime5 cogload.tuning-page.vite.preview-server */
@@ -21,8 +22,12 @@ export class ViteFailed extends taggedError<ViteFailed, { readonly brand: unique
   { reason: Schema.String },
 ) {}
 
-const isVite = (value: unknown): value is Vite =>
-  Predicate.hasProperty(value, "build") && Predicate.hasProperty(value, "preview");
+const isVite = Schema.is(
+  Schema.declare(
+    (value): value is Vite =>
+      Predicate.hasProperty(value, "build") && Predicate.hasProperty(value, "preview"),
+  ),
+);
 
 export const viteCall = <Value>(run: () => Promise<Value>): Effect.Effect<Value, ViteFailed> =>
   Effect.tryPromise({
@@ -44,7 +49,7 @@ const loadFrom = Effect.fn(function* loadFrom(manifest: string, name: string) {
 /** @internal */
 export const projectVite = Effect.fn(function* projectVite(root: string) {
   const path = yield* Path.Path;
-  const manifest = path.join(root, "package.json");
+  const manifest = path.join(root, PACKAGE_JSON_FILE);
   return yield* loadFrom(manifest, "vite").pipe(
     Effect.catch(() => loadFrom(manifest, "vite-plus")),
   );

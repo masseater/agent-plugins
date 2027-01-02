@@ -1,23 +1,23 @@
 import { expect, test } from "claude-code/testing";
 
-import { choose } from "./index.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
 import {
+  NOTHING,
+  ONE_STEP,
   contains,
   counted,
   isRefinement,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
   scoringAll,
-  trim,
-} from "./output.test.kit.js";
-import { allKept, around, importantAsk, LAST, progressWith } from "./progress.test.kit.js";
+} from "./jev.test.kit.js";
+import { trim } from "./output.test.kit.js";
+import { CLOSING_LINE, allKept, around, importantAsk, progressWith } from "./progress.test.kit.js";
+import { choose } from "./request.js";
 import { Array as Arr, Effect, Option, Ref, Schema, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-refining-test.error-at */
@@ -53,7 +53,7 @@ const SMALL_STATE = 1000;
 const BLOCKED = progressWith(
   new Map([
     [ERROR_AT, "ERROR: deployment blocked by a read-only directory."],
-    [LAST, "Build failed. Exit status: 1"],
+    [CLOSING_LINE, "Build failed. Exit status: 1"],
   ]),
 );
 
@@ -75,7 +75,12 @@ test("fully disposable refined chunks join into omitted runs", () =>
         result.trimmed,
         result.kept,
         result.charsAfter <= TIGHT_BUDGET,
-        allKept(result.output, BLOCKED, [NONE, ...around(ERROR_AT), LAST - ONE, LAST]),
+        allKept(result.output, BLOCKED, [
+          NOTHING,
+          ...around(ERROR_AT),
+          CLOSING_LINE - ONE_STEP,
+          CLOSING_LINE,
+        ]),
         pipe(
           DROPPED_ROWS,
           Arr.every((index) => !contains(result.output, lineAt(BLOCKED, index))),
@@ -96,17 +101,17 @@ test("context across chunk edges stays even when Jev drops every line", () =>
       );
       const result = yield* trim(
         { command: "build", goal: "Report failures.", output: joined(lines) },
-        scoringAll(NONE),
+        scoringAll(NOTHING),
         { maxChars: BUDGET },
       );
 
       expect([
         result.trimmed,
         allKept(result.output, lines, [
-          NONE,
+          NOTHING,
           ...around(BOUNDARY_ERROR_AT),
           ...around(SUMMARY_AT),
-          LAST,
+          CLOSING_LINE,
         ]),
       ]).toEqual([true, true]);
     }),
@@ -129,24 +134,22 @@ interface Watched {
   readonly diagnostics: Ref.Ref<boolean>;
 }
 
-const diagnosticAsk =
-  (watched: Watched, expected: readonly string[]): Ask =>
-  (state, questions) =>
-    Effect.gen(function* diagnosed() {
-      const same = Arr.join(diagnosticsOf(state), "\n") === Arr.join(expected, "\n");
-      yield* Ref.update(watched.diagnostics, (before) => before && same);
-      yield* Ref.update(
-        watched.refinements,
-        (count) => count + choose(isRefinement(questions), ONE, NONE),
-      );
-      return yield* importantAsk([])(state, questions);
-    });
+const diagnosticAsk = (watched: Watched, expected: readonly string[]): Ask =>
+  Effect.fn(function* diagnosed(state, questions) {
+    const same = Arr.join(diagnosticsOf(state), "\n") === Arr.join(expected, "\n");
+    yield* Ref.update(watched.diagnostics, (before) => before && same);
+    yield* Ref.update(
+      watched.refinements,
+      (count) => count + choose(isRefinement(questions), ONE_STEP, NOTHING),
+    );
+    return yield* importantAsk([])(state, questions);
+  });
 
 test("the final failure is in every request while early chunks are scored", () =>
   runTest(
     Effect.gen(function* finalFailure() {
-      const watched = { refinements: yield* Ref.make(NONE), diagnostics: yield* Ref.make(true) };
-      const expected = [lineAt(BLOCKED, ERROR_AT), lineAt(BLOCKED, LAST)];
+      const watched = { refinements: yield* Ref.make(NOTHING), diagnostics: yield* Ref.make(true) };
+      const expected = [lineAt(BLOCKED, ERROR_AT), lineAt(BLOCKED, CLOSING_LINE)];
       const result = yield* trim(
         {
           command: "build",
@@ -159,9 +162,9 @@ test("the final failure is in every request while early chunks are scored", () =
 
       expect([
         yield* Ref.get(watched.diagnostics),
-        (yield* Ref.get(watched.refinements)) > NONE,
+        (yield* Ref.get(watched.refinements)) > NOTHING,
         result.trimmed,
-        allKept(result.output, BLOCKED, [ERROR_AT, LAST]),
+        allKept(result.output, BLOCKED, [ERROR_AT, CLOSING_LINE]),
         result.charsAfter <= BUDGET,
       ]).toEqual([true, true, true, true, true]);
     }),
@@ -185,6 +188,6 @@ test("output stays whole when the diagnostics cannot fit the scoring budget", ()
       });
       const calls = yield* jev.calls;
 
-      expect([calls, result.output === output, result.trimmed]).toEqual([NONE, true, false]);
+      expect([calls, result.output === output, result.trimmed]).toEqual([NOTHING, true, false]);
     }),
   ));

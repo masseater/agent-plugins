@@ -1,14 +1,17 @@
 import { Array as Arr, Effect, pipe } from "effect";
 
-import type { Draft } from "./draft.ts";
 import { copyFiles } from "./files.ts";
 import type { Pulled } from "./folder.ts";
-import { writeReadme } from "./front-page.ts";
-import type { Job } from "./job.ts";
-import { enroll } from "./members.ts";
-import { meetPages, waitingPages } from "./mirrors.ts";
-import { putPatches } from "./patches.ts";
-import { applyWaiting } from "./turns.ts";
+import {
+  applyWaiting,
+  enroll,
+  meetPages,
+  waitingPages,
+  writeReadme,
+} from "./project-pages/index.ts";
+import type { Job } from "./recording/index.ts";
+import { putPatches } from "./storage/index.ts";
+import type { Draft } from "./storage/index.ts";
 
 const filesOf = (job: Job, { manifest, conflicts }: Pulled): Parameters<typeof copyFiles>[1] => ({
   ...job,

@@ -39,18 +39,21 @@ const runPortable = <On extends Triggers, Failure, Requirements>(
   ).pipe(Effect.map(combinedAnswer));
 
 /** @internal */
-export const handlePortable = <On extends Triggers, Failure, Requirements>(
+export const handlePortable = Effect.fn(function* handlePortable<
+  On extends Triggers,
+  Failure,
+  Requirements,
+>(
   hook: Hook<On, Failure, Requirements>,
   raw: unknown,
-): Effect.Effect<void, Failure | Schema.SchemaError, Requirements | Stdio.Stdio> =>
-  Effect.gen(function* handleForAgentPlugins() {
-    const input = yield* decodePortable(raw);
-    if (!takes(hook.on, input.hook_event_name)) {
-      return;
-    }
-    const answer = yield* runPortable(hook, input);
-    if (Option.isSome(answer)) {
-      const text = yield* encodePortable(answer.value).pipe(Effect.orDie);
-      yield* writeAnswer(text);
-    }
-  });
+): Effect.fn.Return<void, Failure | Schema.SchemaError, Requirements | Stdio.Stdio> {
+  const input = yield* decodePortable(raw);
+  if (!takes(hook.on, input.hook_event_name)) {
+    return;
+  }
+  const answer = yield* runPortable(hook, input);
+  if (Option.isSome(answer)) {
+    const text = yield* encodePortable(answer.value).pipe(Effect.orDie);
+    yield* writeAnswer(text);
+  }
+});

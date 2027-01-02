@@ -21,10 +21,19 @@ export const VECTOR_DIMS = 256;
 const TTL_DAYS = 1;
 /** @hime5 sarashina-equipment.hooks.lib.store.ttl-duration */
 const TTL_DURATION = Duration.days(TTL_DAYS);
-/** @hime5 sarashina-equipment.hooks.lib.store.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.store.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.hooks.lib.store.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.store.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.store.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 sarashina-equipment.hooks.lib.store.closest-match */
+const CLOSEST_MATCH = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.store.sequential */
+const SEQUENTIAL = 1;
 
 /**
  * @internal
@@ -262,9 +271,9 @@ const accumulateCosine = (
   right: readonly number[],
 ): { readonly dot: number; readonly normLeft: number; readonly normRight: number } => {
   const pairs = Arr.zip(left, right);
-  let dot = ZERO;
-  let normLeft = ZERO;
-  let normRight = ZERO;
+  let dot = INITIAL_COUNT;
+  let normLeft = INITIAL_COUNT;
+  let normRight = INITIAL_COUNT;
   for (const [leftVal, rightVal] of pairs) {
     dot += leftVal * rightVal;
     normLeft += leftVal * leftVal;
@@ -277,10 +286,10 @@ const accumulateCosine = (
 export const cosineSimilarity = (left: readonly number[], right: readonly number[]): number => {
   const { dot, normLeft, normRight } = accumulateCosine(left, right);
   const denom = Math.sqrt(normLeft) * Math.sqrt(normRight);
-  if (denom === ZERO) {
-    return ZERO;
+  if (denom === EMPTY_SIZE) {
+    return ABSENT_AMOUNT;
   }
-  return Num.clamp(dot / denom, { minimum: -ONE, maximum: ONE });
+  return Num.clamp(dot / denom, { minimum: -CLOSEST_MATCH, maximum: CLOSEST_MATCH });
 };
 
 /** @internal */
@@ -340,7 +349,7 @@ export const pruneRemovedVectors = Effect.fn(function* pruneRemovedVectors(
     Arr.filter((row) => !keepIds.has(row.id)),
   );
   yield* Effect.forEach(stale, (row) => sql`DELETE FROM workspace_vectors WHERE id = ${row.id}`, {
-    concurrency: ONE,
+    concurrency: SEQUENTIAL,
   });
 });
 

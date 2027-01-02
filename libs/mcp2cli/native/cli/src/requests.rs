@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::model::Wanted;
+use crate::protocol::Wanted;
 use crate::refusal::{Fields, Refusal};
 
 const METHOD_NOT_FOUND: i32 = -32601;

@@ -1,8 +1,8 @@
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use crate::json::Text;
-use crate::model::{Problem, Supporting};
+use crate::protocol::Text;
+use crate::protocol::{Problem, Supporting};
 use crate::wire::Broken;
 
 pub const MODERN: &str = "2026-07-28";

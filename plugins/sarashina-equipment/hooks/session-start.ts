@@ -27,15 +27,14 @@ const REMINDER =
 export const sessionStart = defineHook({
   entry: import.meta.url,
   on: { SessionStart: {} },
-  run: (input) =>
-    Effect.gen(function* starting() {
-      yield* pruneMessages().pipe(Effect.ignore);
-      const activeConfig = yield* activeDisplayConfig(input.session_id);
-      if (Option.isNone(activeConfig)) {
-        return {};
-      }
-      return addContext("SessionStart", REMINDER);
-    }),
+  run: Effect.fn(function* run(input) {
+    yield* pruneMessages().pipe(Effect.ignore({ log: "Debug" }));
+    const activeConfig = yield* activeDisplayConfig(input.session_id);
+    if (Option.isNone(activeConfig)) {
+      return {};
+    }
+    return addContext("SessionStart", REMINDER);
+  }),
 });
 
 if (import.meta.main) {

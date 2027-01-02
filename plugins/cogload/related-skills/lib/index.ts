@@ -1,6 +1,7 @@
 export type { Hit } from "./bm25.ts";
 export { findSkills, listedName, matchListing, skillRoots } from "./catalog.ts";
-export type { Listed, Skill } from "./catalog.ts";
+export type { Listed } from "./catalog.ts";
+export type { Skill } from "./docs.ts";
 export { readShown, recordShown, relatedStore } from "./state.ts";
 export { RelatedInputSchema, contextOf, pick, queryOf } from "./suggest.ts";
 export type { Query, RelatedInput } from "./suggest.ts";

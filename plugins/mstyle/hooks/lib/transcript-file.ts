@@ -20,5 +20,6 @@ export const readFrom = Effect.fn(
     return Option.getOrElse(bytes, () => new Uint8Array());
   },
   Effect.scoped,
+  Effect.tapError(Effect.logDebug),
   Effect.orElseSucceed(() => new Uint8Array()),
 );

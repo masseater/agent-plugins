@@ -9,20 +9,38 @@ import {
   validateKeywordsAndReadings,
 } from "./audio-prep.ts";
 
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.three */
-const THREE = 3;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.four */
-const FOUR = 4;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.eight */
-const EIGHT = 8;
-/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.ten */
-const TEN = 10;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.riff-mark-at */
+const RIFF_MARK_AT = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.head-index */
+const HEAD_INDEX = 0;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.unusable-threshold */
+const UNUSABLE_THRESHOLD = 0;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.pcm-format */
+const PCM_FORMAT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.mono */
+const MONO = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.unit-amount */
+const UNIT_AMOUNT = 1;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.excess */
+const EXCESS = 1;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.stereo */
+const STEREO = 2;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.float-format */
+const FLOAT_FORMAT = 3;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.riff-size-at */
+const RIFF_SIZE_AT = 4;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.bits-per-byte */
+const BITS_PER_BYTE = 8;
+
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.wave-mark-at */
+const WAVE_MARK_AT = 8;
+/** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.truncated-size */
+const TRUNCATED_SIZE = 10;
 /** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.twelve */
 const TWELVE = 12;
 /** @hime5 sarashina-equipment.hooks.lib.audio-prep.test.sixteen */
@@ -84,15 +102,15 @@ interface ResolvedFmt {
 }
 
 const resolveFmt = (options: WavOptions): ResolvedFmt => ({
-  format: Option.getOrElse(Option.fromUndefinedOr(options.format), () => ONE),
-  channels: Option.getOrElse(Option.fromUndefinedOr(options.channels), () => ONE),
+  format: Option.getOrElse(Option.fromUndefinedOr(options.format), () => PCM_FORMAT),
+  channels: Option.getOrElse(Option.fromUndefinedOr(options.channels), () => MONO),
   sampleRate: Option.getOrElse(Option.fromUndefinedOr(options.sampleRate), () => SAMPLE_RATE_16K),
   bitsPerSample: Option.getOrElse(Option.fromUndefinedOr(options.bitsPerSample), () => SIXTEEN),
 });
 
 const writeFmtFields = (view: DataView, options: WavOptions): void => {
   const fmt = resolveFmt(options);
-  const byteWidth = fmt.bitsPerSample / EIGHT;
+  const byteWidth = fmt.bitsPerSample / BITS_PER_BYTE;
   view.setUint32(SIXTEEN, SIXTEEN, true);
   view.setUint16(TWENTY, fmt.format, true);
   view.setUint16(TWENTY_TWO, fmt.channels, true);
@@ -104,9 +122,9 @@ const writeFmtFields = (view: DataView, options: WavOptions): void => {
 
 const writeRiffChunks = (bytes: Uint8Array, view: DataView, dataBytes: number): void => {
   const encoder = new TextEncoder();
-  bytes.set(encoder.encode("RIFF"), ZERO);
-  view.setUint32(FOUR, THIRTY_SIX + dataBytes, true);
-  bytes.set(encoder.encode("WAVE"), EIGHT);
+  bytes.set(encoder.encode("RIFF"), RIFF_MARK_AT);
+  view.setUint32(RIFF_SIZE_AT, THIRTY_SIX + dataBytes, true);
+  bytes.set(encoder.encode("WAVE"), WAVE_MARK_AT);
   bytes.set(encoder.encode("fmt "), TWELVE);
   bytes.set(encoder.encode("data"), THIRTY_SIX);
   view.setUint32(FORTY, dataBytes, true);
@@ -127,10 +145,10 @@ describe("audio-prep WAV inspection", () => {
     expect(inspectWavHeader(makeWav({ dataBytes: DATA_MIN_BAD })).valid).toBe(false);
     expect(inspectWavHeader(makeWav({ dataBytes: DATA_MAX_OK })).valid).toBe(true);
     expect(inspectWavHeader(makeWav({ dataBytes: DATA_MAX_BAD })).valid).toBe(false);
-    expect(inspectWavHeader(makeWav({ channels: TWO })).valid).toBe(false);
+    expect(inspectWavHeader(makeWav({ channels: STEREO })).valid).toBe(false);
     expect(inspectWavHeader(makeWav({ sampleRate: SAMPLE_RATE_44K })).valid).toBe(false);
-    expect(inspectWavHeader(makeWav({ format: THREE })).valid).toBe(false);
-    expect(inspectWavHeader(new Uint8Array(TEN)).valid).toBe(false);
+    expect(inspectWavHeader(makeWav({ format: FLOAT_FORMAT })).valid).toBe(false);
+    expect(inspectWavHeader(new Uint8Array(TRUNCATED_SIZE)).valid).toBe(false);
   });
 });
 
@@ -145,11 +163,11 @@ describe("audio-prep keyword parsing and count bounds", () => {
       const ok = yield* validateKeywordsAndReadings(
         Arr.makeBy(MAX_KEYWORDS, (idx) => `k${idx}`),
         [],
-        ONE,
+        UNIT_AMOUNT,
       );
       const tooMany = yield* Effect.flip(
         validateKeywordsAndReadings(
-          Arr.makeBy(MAX_KEYWORDS + ONE, (idx) => `k${idx}`),
+          Arr.makeBy(MAX_KEYWORDS + EXCESS, (idx) => `k${idx}`),
           [],
           THRESHOLD_HALF,
         ),
@@ -159,10 +177,10 @@ describe("audio-prep keyword parsing and count bounds", () => {
         [],
         THRESHOLD_HALF,
       );
-      const firstLen = Option.map(Arr.get(okLen.keywords, ZERO), (item) => item.length);
+      const firstLen = Option.map(Arr.get(okLen.keywords, HEAD_INDEX), (item) => item.length);
       const tooLong = yield* Effect.flip(
         validateKeywordsAndReadings(
-          [Str.repeat(MAX_KEYWORD_CODEPOINTS + ONE)("a")],
+          [Str.repeat(MAX_KEYWORD_CODEPOINTS + EXCESS)("a")],
           [],
           THRESHOLD_HALF,
         ),
@@ -190,7 +208,9 @@ describe("audio-prep readings and thresholds", () => {
       const mismatch = yield* Effect.flip(
         validateKeywordsAndReadings(["a", "b"], ["ア"], THRESHOLD_HALF),
       );
-      const zeroThreshold = yield* Effect.flip(validateKeywordsAndReadings(["a"], [], ZERO));
+      const zeroThreshold = yield* Effect.flip(
+        validateKeywordsAndReadings(["a"], [], UNUSABLE_THRESHOLD),
+      );
       const overThreshold = yield* Effect.flip(
         validateKeywordsAndReadings(["a"], [], THRESHOLD_OVER),
       );

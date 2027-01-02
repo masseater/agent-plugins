@@ -21,14 +21,16 @@ const endpoint =
       Effect.flatMap((given) => run(given, actor)),
     );
 
-const issueForOwner = (input: typeof NewTokenInput.Type, actor: Actor): Publishing<unknown> =>
-  Effect.gen(function* issue() {
-    const owns = yield* isOwner(actor);
-    if (!owns) {
-      return yield* refused("Only the owner can issue access tokens.");
-    }
-    return yield* issueToken(input);
-  });
+const issueForOwner = Effect.fn(function* issueForOwner(
+  input: typeof NewTokenInput.Type,
+  actor: Actor,
+) {
+  const owns = yield* isOwner(actor);
+  if (!owns) {
+    return yield* refused("Only the owner can issue access tokens.");
+  }
+  return yield* issueToken(input);
+});
 
 /** @hime5 artifact-host.http.api.endpoints */
 const ENDPOINTS: Readonly<Record<string, Endpoint>> = {
@@ -43,19 +45,18 @@ const jsonBody = (request: Request): Publishing<unknown> =>
     catch: () => rejected("Send a JSON body."),
   });
 
-export const serveApi = (request: Request, actor: Actor): Publishing<Response> =>
-  Effect.gen(function* serve() {
-    if (actor.kind !== "token") {
-      return yield* refused("Send an access token as a Bearer token.");
-    }
-    const { pathname } = new URL(request.url);
-    const run = yield* pipe(
-      ENDPOINTS,
-      Record.get(pathname),
-      Effect.fromOption,
-      Effect.mapError(missing),
-    );
-    const body = yield* jsonBody(request);
-    const answer = yield* run(body, actor);
-    return Response.json(answer, { headers: { "cache-control": "no-store" } });
-  });
+export const serveApi = Effect.fn(function* serveApi(request: Request, actor: Actor) {
+  if (actor.kind !== "token") {
+    return yield* refused("Send an access token as a Bearer token.");
+  }
+  const { pathname } = new URL(request.url);
+  const run = yield* pipe(
+    ENDPOINTS,
+    Record.get(pathname),
+    Effect.fromOption,
+    Effect.mapError(missing),
+  );
+  const body = yield* jsonBody(request);
+  const answer = yield* run(body, actor);
+  return Response.json(answer, { headers: { "cache-control": "no-store" } });
+});

@@ -2,12 +2,11 @@ import { localStore } from "@r_masseater/node-repo/local-state";
 import { Effect, Option, Path } from "effect";
 
 import { jsonText } from "#hooks/index.ts";
-import { makeCache } from "#jevgrep/cache.ts";
-import { makeEvaluator } from "#jevgrep/evaluator.ts";
-import { makeHttpSend } from "#jevgrep/http-send.ts";
-import { retrieve } from "#jevgrep/retrieve.ts";
-import { HOOK, backendFor, policyOf, projectDir, readerFor } from "#jevgrep/search-env.ts";
-import type { PolicyArgs } from "#jevgrep/tools.ts";
+
+import { makeCache, makeEvaluator, makeHttpSend } from "./evaluation/index.ts";
+import { retrieve } from "./retrieval/index.ts";
+import { HOOK, backendFor, policyOf, projectDir, readerFor } from "./search-env.ts";
+import type { PolicyArgs } from "./tools.ts";
 
 /** @hime5 cc-jev-pruner.jevgrep-search.request-limit */
 const REQUEST_LIMIT = 1000;

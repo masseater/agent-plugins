@@ -27,8 +27,11 @@ const FOUND = "{}";
 const REMOVER = "rm";
 /** @hime5 agent-effect-plugins-kit.shell.find.current-directory */
 const CURRENT_DIRECTORY = ".";
-/** @hime5 agent-effect-plugins-kit.shell.find.next */
-const NEXT = 1;
+/** @hime5 agent-effect-plugins-kit.shell.find.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 agent-effect-plugins-kit.shell.find.passed-count */
+const PASSED_COUNT = 1;
 
 const isFindExpression = (arg: string): boolean =>
   Str.startsWith("-")(arg) || arg === "(" || arg === "!";
@@ -38,7 +41,7 @@ const testedPaths = (args: readonly string[]): readonly string[] =>
     args,
     Arr.flatMap((arg, at) => {
       if (FIND_PATH_TESTS.has(arg)) {
-        return Option.toArray(Arr.get(args, at + NEXT));
+        return Option.toArray(Arr.get(args, at + ADJACENT_OFFSET));
       }
       return [];
     }),
@@ -54,7 +57,7 @@ const afterLeadingOptions = (args: readonly string[]): readonly string[] =>
           return afterLeadingOptions(Arr.drop(args, AFTER_VALUE));
         }
         if (FOLLOW_OPTIONS.has(arg) || Str.startsWith(OPTIMISE_OPTION)(arg)) {
-          return afterLeadingOptions(Arr.drop(args, NEXT));
+          return afterLeadingOptions(Arr.drop(args, PASSED_COUNT));
         }
         return args;
       },
@@ -103,10 +106,10 @@ const runnersOf = (
     Option.match({
       onNone: (): readonly (readonly string[])[] => [],
       onSome: (at) => {
-        const rest = Arr.drop(args, at + NEXT);
+        const rest = Arr.drop(args, at + ADJACENT_OFFSET);
         const run = Arr.takeWhile(rest, (arg) => !FIND_ENDS.has(arg));
         const words = pipe(run, Arr.flatMap(replacedFound(starts)));
-        return [words, ...runnersOf(Arr.drop(rest, run.length + NEXT), starts)];
+        return [words, ...runnersOf(Arr.drop(rest, run.length + ADJACENT_OFFSET), starts)];
       },
     }),
   );

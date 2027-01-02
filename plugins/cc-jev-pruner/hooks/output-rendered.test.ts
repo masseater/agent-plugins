@@ -1,10 +1,10 @@
 import { expect, test } from "claude-code/testing";
 
 import type { Engine } from "./engine.js";
-import { choose } from "./index.js";
 import type { Ask, Questions } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
+  NOTHING,
+  ONE_STEP,
   answersFor,
   chunkHas,
   contains,
@@ -12,15 +12,14 @@ import {
   isRefinement,
   joined,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
   scoring,
   scoringAll,
-  stateTokensOf,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import { stateTokensOf, trim } from "./output.test.kit.js";
+import { choose } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Record as Rec, Ref, String as Str, pipe } from "./vendor/effect.js";
 
@@ -40,14 +39,14 @@ const ERROR_ROW = 10;
 const BUDGET = 8000;
 /** @hime5 cc-jev-pruner.hooks-output-rendered-test.wide-budget */
 const WIDE_BUDGET = 40_000;
-/** @hime5 cc-jev-pruner.hooks-output-rendered-test.items */
-const ITEMS = 2000;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.row-count */
+const ROW_COUNT = 2000;
 /** @hime5 cc-jev-pruner.hooks-output-rendered-test.item-chars */
 const ITEM_CHARS = 15;
 /** @hime5 cc-jev-pruner.hooks-output-rendered-test.chunk-lines */
 const CHUNK_LINES = 20;
-/** @hime5 cc-jev-pruner.hooks-output-rendered-test.pair */
-const PAIR = 2;
+/** @hime5 cc-jev-pruner.hooks-output-rendered-test.alternation */
+const ALTERNATION = 2;
 /** @hime5 cc-jev-pruner.hooks-output-rendered-test.shards */
 const SHARDS = 300;
 /** @hime5 cc-jev-pruner.hooks-output-rendered-test.shard-gap */
@@ -114,12 +113,16 @@ test("an oversized chunk that cannot fit leaves the output whole", () =>
 
 /** @hime5 cc-jev-pruner.hooks-output-rendered-test.item-lines */
 const ITEM_LINES = linesOf(
-  ITEMS,
+  ROW_COUNT,
   (index) => `INFO item ${String(index)} ${repeated("x", ITEM_CHARS)}`,
 );
 
 const oddChunks = (id: string): number =>
-  choose(Str.startsWith("g")(id) || Number(Str.slice(ONE)(id)) % PAIR === ONE, KEEP, DROP);
+  choose(
+    Str.startsWith("g")(id) || Number(Str.slice(ONE_STEP)(id)) % ALTERNATION === ONE_STEP,
+    KEEP,
+    DROP,
+  );
 
 const markersAt = (
   maxChars: number,
@@ -139,14 +142,15 @@ const markersAt = (
         ITEM_LINES,
         Arr.every(
           (line, index) =>
-            Math.floor(index / CHUNK_LINES) % PAIR !== NONE || contains(result.output, line),
+            Math.floor(index / CHUNK_LINES) % ALTERNATION !== NOTHING ||
+            contains(result.output, line),
         ),
       ),
       choose(
         trimmed,
         contains(result.output, `full output: ${PATH}`) &&
           Str.length(result.output) <= maxChars &&
-          result.dropped > NONE &&
+          result.dropped > NOTHING &&
           result.decision === "pruned",
         result.output === joined(ITEM_LINES) && result.decision === "budget_unfit",
       ),
@@ -187,16 +191,15 @@ test("shrinking inside chunks is kept even when no whole chunk is dropped", () =
     Effect.gen(function* withinChunks() {
       const output = joined(SHARD_LINES);
       const named = yield* Ref.make(true);
-      const refinements = yield* Ref.make(NONE);
-      const ask: Ask = (_state, questions) =>
-        Effect.gen(function* refined() {
-          yield* Ref.update(named, (before) => before && namesItsChunk(questions));
-          yield* Ref.update(
-            refinements,
-            (count) => count + choose(isRefinement(questions), ONE, NONE),
-          );
-          return answersFor(questions, (id) => choose(Str.startsWith("g")(id), DROP, KEEP));
-        });
+      const refinements = yield* Ref.make(NOTHING);
+      const ask: Ask = Effect.fn(function* ask(_state, questions) {
+        yield* Ref.update(named, (before) => before && namesItsChunk(questions));
+        yield* Ref.update(
+          refinements,
+          (count) => count + choose(isRefinement(questions), ONE_STEP, NOTHING),
+        );
+        return answersFor(questions, (id) => choose(Str.startsWith("g")(id), DROP, KEEP));
+      });
       const result = yield* trim({ command: "build", goal: "g", output }, ask, {
         chunkLines: LARGE_CHUNKS,
         maxChars: SHARD_BUDGET,
@@ -209,7 +212,7 @@ test("shrinking inside chunks is kept even when no whole chunk is dropped", () =
       expect([
         estimateTokens(output) > MIN_TOKENS,
         yield* Ref.get(named),
-        (yield* Ref.get(refinements)) > NONE,
+        (yield* Ref.get(refinements)) > NOTHING,
         result.dropped,
         result.trimmed,
         result.output === output,
@@ -218,7 +221,7 @@ test("shrinking inside chunks is kept even when no whole chunk is dropped", () =
           shards,
           Arr.every((line) => contains(result.output, line)),
         ),
-      ]).toEqual([true, true, true, NONE, true, false, true, true]);
+      ]).toEqual([true, true, true, NOTHING, true, false, true, true]);
     }),
   ));
 
@@ -268,25 +271,26 @@ interface Refining {
   readonly largest: Ref.Ref<number>;
 }
 
-const requirementAsk =
-  (refining: Refining): Ask =>
-  (state, questions) =>
-    Effect.gen(function* requirement() {
-      const required = contains(historyOf(state), "retain serial");
-      yield* Ref.update(
-        refining.withRequirement,
-        (before) => before || (required && isRefinement(questions)),
-      );
-      yield* Ref.update(refining.largest, (before) => Math.max(before, stateTokensOf(state)));
-      return answersFor(questions, (id) =>
-        choose(Str.startsWith("c")(id) || (required && chunkHas(state, id, NEEDLE)), KEEP, DROP),
-      );
-    });
+const requirementAsk = (refining: Refining): Ask =>
+  Effect.fn(function* requirement(state, questions) {
+    const required = contains(historyOf(state), "retain serial");
+    yield* Ref.update(
+      refining.withRequirement,
+      (before) => before || (required && isRefinement(questions)),
+    );
+    yield* Ref.update(refining.largest, (before) => Math.max(before, stateTokensOf(state)));
+    return answersFor(questions, (id) =>
+      choose(Str.startsWith("c")(id) || (required && chunkHas(state, id, NEEDLE)), KEEP, DROP),
+    );
+  });
 
 test("refining a kept chunk uses every history segment", () =>
   runTest(
     Effect.gen(function* everySegment() {
-      const refining = { withRequirement: yield* Ref.make(false), largest: yield* Ref.make(NONE) };
+      const refining = {
+        withRequirement: yield* Ref.make(false),
+        largest: yield* Ref.make(NOTHING),
+      };
       const result = yield* trim(
         { command: "inventory", goal: "", output: joined(SERIAL_LINES), messages: SERIAL_MESSAGES },
         requirementAsk(refining),

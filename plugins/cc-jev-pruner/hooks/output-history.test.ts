@@ -1,14 +1,12 @@
 import { expect, test } from "claude-code/testing";
 
-import { historyEntries } from "./bash-history.js";
-import type { ConversationMessage } from "./bash-history.js";
-import type { Engine } from "./engine.js";
-import { historyTextOf, message, OUTPUT } from "./history.test.kit.js";
-import { choose } from "./index.js";
+import { historyEntries } from "./history.js";
+import type { ConversationMessage } from "./history.js";
+import { OUTPUT, historyTextOf, message } from "./history.test.kit.js";
 import type { Ask } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
-import type { TrimResult } from "./output-types.js";
-import { answersFor, contains, NONE, ONE, repeated, runTest, trim } from "./output.test.kit.js";
+import { NOTHING, ONE_STEP, answersFor, contains, repeated, runTest } from "./jev.test.kit.js";
+import { trim } from "./output.test.kit.js";
+import { choose } from "./request.js";
 import {
   Array as Arr,
   Deferred,
@@ -35,8 +33,8 @@ const CHUNKS = 10;
 const WANTED = 0.9;
 /** @hime5 cc-jev-pruner.hooks-output-history-test.unwanted */
 const UNWANTED = 0.1;
-/** @hime5 cc-jev-pruner.hooks-output-history-test.fourth */
-const FOURTH = 3;
+/** @hime5 cc-jev-pruner.hooks-output-history-test.late-chunk */
+const LATE_CHUNK = 3;
 /** @hime5 cc-jev-pruner.hooks-output-history-test.settle-2 */
 const SETTLE = 200;
 
@@ -50,7 +48,7 @@ const recording =
   (state, questions) =>
     states.pipe(
       Ref.update((seen) => [...seen, state]),
-      Effect.as(answersFor(questions, () => NONE)),
+      Effect.as(answersFor(questions, () => NOTHING)),
     );
 
 test("the state carries the task, command, history and chunks", () =>
@@ -63,7 +61,7 @@ test("the state carries the task, command, history and chunks", () =>
       );
       const sent = yield* Ref.get(states);
 
-      expect(sent.length).toBe(ONE);
+      expect(sent.length).toBe(ONE_STEP);
 
       Arr.head(sent)
         .pipe(
@@ -110,26 +108,24 @@ const seenWith = (
 ): ReadonlyMap<string, ReadonlySet<string>> =>
   new Map([...seen, [history, new Set([...(seen.get(history) ?? []), ...ids])]]);
 
-const waitingAsk =
-  (waiting: Waiting): Ask =>
-  (state, questions) => {
+const waitingAsk = (waiting: Waiting): Ask =>
+  Effect.fn(function* waited(state, questions) {
     const history = historyTextOf(state);
     const ids = Rec.keys(questions);
     const inState = chunkIdsOf(state);
     const score = (id: string): number =>
       choose(id === "c4" && contains(history, "REQUIRED_BY_TOOL_RESULT"), WANTED, UNWANTED);
-    return Effect.gen(function* waited() {
-      yield* Ref.update(waiting.started, (count) => count + ONE);
-      yield* Ref.update(waiting.seen, (seen) => seenWith(seen, history, ids));
-      const missing = pipe(
-        ids,
-        Arr.filter((id) => !inState.has(id)),
-      ).length;
-      yield* Ref.update(waiting.unasked, (count) => count + missing);
-      yield* Deferred.await(waiting.release);
-      return answersFor(questions, score);
-    });
-  };
+
+    yield* Ref.update(waiting.started, (count) => count + ONE_STEP);
+    yield* Ref.update(waiting.seen, (seen) => seenWith(seen, history, ids));
+    const missing = pipe(
+      ids,
+      Arr.filter((id) => !inState.has(id)),
+    ).length;
+    yield* Ref.update(waiting.unasked, (count) => count + missing);
+    yield* Deferred.await(waiting.release);
+    return answersFor(questions, score);
+  });
 
 const SEGMENTED: readonly ConversationMessage[] = [
   message("user", "Keep alpha."),
@@ -144,15 +140,15 @@ const settle = Effect.repeat(Effect.yieldNow, { times: SETTLE });
 
 const makeWaiting: Effect.Effect<Waiting> = Effect.gen(function* made() {
   return {
-    started: yield* Ref.make(NONE),
+    started: yield* Ref.make(NOTHING),
     seen: yield* Ref.make<ReadonlyMap<string, ReadonlySet<string>>>(new Map()),
-    unasked: yield* Ref.make(NONE),
+    unasked: yield* Ref.make(NOTHING),
     release: yield* Deferred.make<boolean>(),
   };
 });
 
 /** @hime5 cc-jev-pruner.hooks-output-history-test.all-chunks */
-const ALL_CHUNKS = Arr.makeBy(CHUNKS, (index) => `c${String(index + ONE)}`);
+const ALL_CHUNKS = Arr.makeBy(CHUNKS, (index) => `c${String(index + ONE_STEP)}`);
 
 const sawEveryChunk = (seen: ReadonlyMap<string, ReadonlySet<string>>): boolean =>
   pipe(
@@ -167,20 +163,17 @@ const sawEveryChunk = (seen: ReadonlyMap<string, ReadonlySet<string>>): boolean 
     ),
   );
 
-const releasedTrim = (
-  waiting: Waiting,
-): Effect.Effect<readonly [number, number, TrimResult], TrimFailure, Engine> =>
-  Effect.gen(function* released() {
-    const input = { command: "build", goal: "Build now.", output: OUTPUT, messages: SEGMENTED };
-    const options = { maxStateTokens: STATE_TOKENS, maxScoringRequests: MANY_REQUESTS };
-    const fiber = yield* Effect.forkChild(trim(input, waitingAsk(waiting), options));
-    yield* settle;
-    const startedBefore = yield* Ref.get(waiting.started);
-    const seenBefore = yield* Ref.get(waiting.seen);
-    yield* Deferred.succeed(waiting.release, true);
-    const result = yield* Fiber.join(fiber);
-    return [startedBefore, seenBefore.size, result] as const;
-  });
+const releasedTrim = Effect.fn(function* releasedTrim(waiting: Waiting) {
+  const input = { command: "build", goal: "Build now.", output: OUTPUT, messages: SEGMENTED };
+  const options = { maxStateTokens: STATE_TOKENS, maxScoringRequests: MANY_REQUESTS };
+  const fiber = yield* Effect.forkChild(trim(input, waitingAsk(waiting), options));
+  yield* settle;
+  const startedBefore = yield* Ref.get(waiting.started);
+  const seenBefore = yield* Ref.get(waiting.seen);
+  yield* Deferred.succeed(waiting.release, true);
+  const result = yield* Fiber.join(fiber);
+  return [startedBefore, seenBefore.size, result] as const;
+});
 
 test("only the newest history segment is sent and chunks are scored in parallel", () =>
   runTest(
@@ -192,16 +185,16 @@ test("only the newest history segment is sent and chunks are scored in parallel"
       const histories = Arr.join(Arr.fromIterable(seen.keys()), "");
 
       expect([
-        startedBefore > ONE,
+        startedBefore > ONE_STEP,
         seenBefore,
         unasked,
         sawEveryChunk(seen),
         contains(histories, "Keep alpha."),
         contains(histories, "REQUIRED_BY_TOOL_RESULT"),
-        Option.getOrElse(Arr.get(result.scores, FOURTH), () => NONE),
+        Option.getOrElse(Arr.get(result.scores, LATE_CHUNK), () => NOTHING),
         contains(result.output, "module 65:"),
         contains(result.output, "module 105:"),
         result.trimmed,
-      ]).toEqual([true, ONE, NONE, true, false, true, WANTED, true, false, true]);
+      ]).toEqual([true, ONE_STEP, NOTHING, true, false, true, WANTED, true, false, true]);
     }),
   ));

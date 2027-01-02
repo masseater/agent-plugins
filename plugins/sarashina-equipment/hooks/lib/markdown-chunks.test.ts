@@ -10,16 +10,16 @@ import {
 } from "./markdown-chunks.ts";
 import { protectInlineTokens, restoreInlineTokens } from "./markdown-syntax.ts";
 
-/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.one */
-const ONE = 1;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.three */
-const THREE = 3;
-/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.ten */
-const TEN = 10;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.head-index */
+const HEAD_INDEX = 0;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.sole-count */
+const SOLE_COUNT = 1;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.chunk-count */
+const CHUNK_COUNT = 2;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.three-code-points */
+const THREE_CODE_POINTS = 3;
+/** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.tail-length */
+const TAIL_LENGTH = 10;
 /** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.part-a-len */
 const PART_A_LEN = 3000;
 /** @hime5 sarashina-equipment.hooks.lib.markdown-chunks.test.part-b-fit */
@@ -50,8 +50,8 @@ const fakeTranslateBlock = (text: string): Effect.Effect<string> =>
 
 describe("markdown-chunks code point boundaries", () => {
   it("counts Unicode code points including emoji", () => {
-    expect(codePointLength("a😀b")).toBe(THREE);
-    expect(codePointLength("日本語")).toBe(THREE);
+    expect(codePointLength("a😀b")).toBe(THREE_CODE_POINTS);
+    expect(codePointLength("日本語")).toBe(THREE_CODE_POINTS);
   });
 
   it("handles 4999 / 5000 / 5001 code point chunk boundaries", () => {
@@ -59,11 +59,11 @@ describe("markdown-chunks code point boundaries", () => {
     const exact5000 = Str.repeat(MAX_TRANSLATE_CHARS)("b");
     const exact5001 = Str.repeat(LEN_5001)("😀");
     const split5001 = splitOversizedText(exact5001, MAX_TRANSLATE_CHARS);
-    const firstChunk = Option.getOrElse(Arr.get(split5001, ZERO), () => "");
+    const firstChunk = Option.getOrElse(Arr.get(split5001, HEAD_INDEX), () => "");
 
     expect(splitOversizedText(exact4999, MAX_TRANSLATE_CHARS)).toStrictEqual([exact4999]);
     expect(splitOversizedText(exact5000, MAX_TRANSLATE_CHARS)).toStrictEqual([exact5000]);
-    expect(split5001).toHaveLength(TWO);
+    expect(split5001).toHaveLength(CHUNK_COUNT);
     expect(codePointLength(firstChunk)).toBeLessThanOrEqual(MAX_TRANSLATE_CHARS);
     expect(split5001.join("")).toBe(exact5001);
   });
@@ -72,7 +72,7 @@ describe("markdown-chunks code point boundaries", () => {
     const first = Str.repeat(PART_A_LEN)("x");
     const secondFit = Str.repeat(PART_B_FIT)("y");
     const secondOver = Str.repeat(PART_B_OVER)("y");
-    const third = Str.repeat(TEN)("z");
+    const third = Str.repeat(TAIL_LENGTH)("z");
 
     expect(packTranslationBatches([first, secondFit, third], MAX_TRANSLATE_CHARS)).toStrictEqual([
       [first, secondFit],
@@ -90,7 +90,7 @@ describe("markdown-chunks token masking", () => {
     const text = "Keep [[SC0]] and run `pnpm test` here.";
     const protectedText = protectInlineTokens(text);
 
-    expect(protectedText.entries).toHaveLength(ONE);
+    expect(protectedText.entries).toHaveLength(SOLE_COUNT);
     expect(protectedText.text).toContain("[[SC0]]");
     expect(protectedText.text).not.toContain("`pnpm test`");
     expect(restoreInlineTokens(protectedText.text, protectedText.entries)).toStrictEqual(
@@ -100,7 +100,7 @@ describe("markdown-chunks token masking", () => {
 
   it("rejects restoration if translator drops or duplicates a placeholder", () => {
     const protectedText = protectInlineTokens("Run `vp check` and `vp test`.");
-    const firstToken = Option.match(Arr.get(protectedText.entries, ZERO), {
+    const firstToken = Option.match(Arr.get(protectedText.entries, HEAD_INDEX), {
       onNone: () => "",
       onSome: (entry) => entry.token,
     });

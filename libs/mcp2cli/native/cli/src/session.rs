@@ -8,18 +8,18 @@ use serde_json::{Value, json};
 use ureq::http::header::{ACCEPT, CONTENT_TYPE};
 use ureq::http::{HeaderMap, HeaderName, HeaderValue, Method};
 
-use crate::embed::Config;
 use crate::events::Events;
+use crate::executable::Config;
 use crate::fail::Fail;
 use crate::io::Lookup;
-use crate::json::Text;
-use crate::model::{
+use crate::params::{self, Param};
+use crate::protocol::Text;
+use crate::protocol::{
     Capabilities, Discovered, Initialized, Message, Refused, Response, Sent, Wanted,
 };
-use crate::net::{Net, read_whole};
-use crate::params::{self, Param};
 use crate::refusal::{Fields, MODERN, Refusal, lists_modern};
 use crate::requests;
+use crate::transport::{Net, read_whole};
 use crate::wire::{Body, Reply, Wire};
 
 const LEGACY: &str = "2025-11-25";

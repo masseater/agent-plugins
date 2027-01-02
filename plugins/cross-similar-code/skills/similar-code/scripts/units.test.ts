@@ -19,8 +19,11 @@ const FEW = 5;
 const MANY = 20;
 /** @hime5 cross-similar-code.similar-code-units-test.flat */
 const FLAT = 40;
-/** @hime5 cross-similar-code.similar-code-units-test.one */
-const ONE = 1;
+/** @hime5 cross-similar-code.similar-code-units-test.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 cross-similar-code.similar-code-units-test.unit-amount */
+const UNIT_AMOUNT = 1;
 
 const filesIn = (count: number, prefix: string): readonly string[] =>
   Arr.makeBy(count, (index) => `${prefix}/f${index}.ts`);
@@ -95,12 +98,12 @@ describe("warmTargets", () => {
   );
 });
 
-/** @hime5 cross-similar-code.similar-code-units-test.first */
-const first = unit("a", ["x/1.ts"]);
-/** @hime5 cross-similar-code.similar-code-units-test.second */
-const second = unit("b", ["q/1.ts"]);
-/** @hime5 cross-similar-code.similar-code-units-test.third */
-const third = unit("c", ["r/1.ts"]);
+/** @hime5 cross-similar-code.similar-code-units-test.largest-unit */
+const largestUnit = unit("a", ["x/1.ts"]);
+/** @hime5 cross-similar-code.similar-code-units-test.middle-unit */
+const middleUnit = unit("b", ["q/1.ts"]);
+/** @hime5 cross-similar-code.similar-code-units-test.smallest-unit */
+const smallestUnit = unit("c", ["r/1.ts"]);
 /** @hime5 cross-similar-code.similar-code-units-test.capacity */
 const CAPACITY = 10;
 
@@ -108,9 +111,9 @@ describe("binsOf", () => {
   it("packs the largest units first into the first bin they fit", () => {
     const bins = binsOf(
       [
-        { unit: first, count: FEW },
-        { unit: second, count: CAPACITY - FEW + ONE },
-        { unit: third, count: FEW - ONE },
+        { unit: largestUnit, count: FEW },
+        { unit: middleUnit, count: CAPACITY - FEW + ADJACENT_OFFSET },
+        { unit: smallestUnit, count: FEW - ADJACENT_OFFSET },
       ],
       CAPACITY,
     );
@@ -121,16 +124,16 @@ describe("binsOf", () => {
         Arr.map((bin) => [bin.count, bin.units]),
       ),
     ).toStrictEqual([
-      [CAPACITY, [second, third]],
-      [FEW, [first]],
+      [CAPACITY, [middleUnit, smallestUnit]],
+      [FEW, [largestUnit]],
     ]);
   });
 
   it("keeps a unit over the capacity alone in its own bin", () => {
     const bins = binsOf(
       [
-        { unit: first, count: MANY },
-        { unit: second, count: ONE },
+        { unit: largestUnit, count: MANY },
+        { unit: middleUnit, count: UNIT_AMOUNT },
       ],
       CAPACITY,
     );
@@ -140,12 +143,12 @@ describe("binsOf", () => {
         bins,
         Arr.map((bin) => bin.units),
       ),
-    ).toStrictEqual([[first], [second]]);
+    ).toStrictEqual([[largestUnit], [middleUnit]]);
   });
 });
 
-/** @hime5 cross-similar-code.similar-code-units-test.fourth */
-const fourth = unit("d", ["s/1.ts"]);
+/** @hime5 cross-similar-code.similar-code-units-test.unrelated-unit */
+const unrelatedUnit = unit("d", ["s/1.ts"]);
 
 const aloneInBins = (units: readonly Unit[]): readonly Bin[] =>
   pipe(
@@ -171,11 +174,13 @@ const reposCompared = (
 
 describe("groupsOf", () => {
   it("compares a single bin with itself", () => {
-    expect(groupsOf([{ units: [first, second], count: FEW }], [])).toStrictEqual([[first, second]]);
+    expect(groupsOf([{ units: [largestUnit, middleUnit], count: FEW }], [])).toStrictEqual([
+      [largestUnit, middleUnit],
+    ]);
   });
 
   it("compares every pair of bins once when there are only targets", () => {
-    expect(reposCompared([first, second, third], [])).toStrictEqual([
+    expect(reposCompared([largestUnit, middleUnit, smallestUnit], [])).toStrictEqual([
       ["a", "b"],
       ["a", "c"],
       ["b", "c"],
@@ -183,7 +188,7 @@ describe("groupsOf", () => {
   });
 
   it("compares the targets with each other and with the others, never the others alone", () => {
-    expect(reposCompared([first, second], [third, fourth])).toStrictEqual([
+    expect(reposCompared([largestUnit, middleUnit], [smallestUnit, unrelatedUnit])).toStrictEqual([
       ["a", "b"],
       ["a", "c"],
       ["a", "d"],

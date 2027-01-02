@@ -1,5 +1,5 @@
 import type { Option } from "effect";
-import { Predicate, Schema } from "effect";
+import { Schema } from "effect";
 
 import { PORTABLE_EVENTS } from "./hooks-file.ts";
 
@@ -63,6 +63,3 @@ const decodeProfile = Schema.decodeUnknownOption(ToolProfileSchema);
 
 export const profileOf = (input: PortableInput): Option.Option<ToolProfile> =>
   decodeProfile(input.tool_profile);
-
-export const isPortableInput = (raw: unknown): boolean =>
-  Predicate.hasProperty(raw, "hook_event_name") && !Predicate.hasProperty(raw, "transcript_path");

@@ -8,14 +8,38 @@ export interface Rgba {
   readonly alpha: number;
 }
 
-/** @hime5 cogload.landing-page.color.zero */
-const ZERO = 0;
-/** @hime5 cogload.landing-page.color.one */
-const ONE = 1;
-/** @hime5 cogload.landing-page.color.two */
-const TWO = 2;
-/** @hime5 cogload.landing-page.color.three */
-const THREE = 3;
+/** @hime5 cogload.landing-page.color.no-length */
+const NO_LENGTH = 0;
+
+/** @hime5 cogload.landing-page.color.start-offset */
+const START_OFFSET = 0;
+
+/** @hime5 cogload.landing-page.color.red-index */
+const RED_INDEX = 0;
+
+/** @hime5 cogload.landing-page.color.darkest */
+const DARKEST = 0;
+
+/** @hime5 cogload.landing-page.color.transparent */
+const TRANSPARENT = 0;
+/** @hime5 cogload.landing-page.color.opaque */
+const OPAQUE = 1;
+
+/** @hime5 cogload.landing-page.color.adjacent-offset */
+const ADJACENT_OFFSET = 1;
+
+/** @hime5 cogload.landing-page.color.green-index */
+const GREEN_INDEX = 1;
+/** @hime5 cogload.landing-page.color.blue-index */
+const BLUE_INDEX = 2;
+
+/** @hime5 cogload.landing-page.color.hex-digits */
+const HEX_DIGITS = 2;
+/** @hime5 cogload.landing-page.color.color-channels */
+const COLOR_CHANNELS = 3;
+
+/** @hime5 cogload.landing-page.color.alpha-index */
+const ALPHA_INDEX = 3;
 /** @hime5 cogload.landing-page.color.hex-radix */
 const HEX_RADIX = 16;
 /** @hime5 cogload.landing-page.color.percent */
@@ -42,9 +66,9 @@ const LUM_B = 0.0722;
 const LUM_OFFSET = 0.05;
 
 /** @hime5 cogload.landing-page.color.white */
-export const WHITE: Rgba = { red: MAX_BYTE, green: MAX_BYTE, blue: MAX_BYTE, alpha: ONE };
+export const WHITE: Rgba = { red: MAX_BYTE, green: MAX_BYTE, blue: MAX_BYTE, alpha: OPAQUE };
 
-export const cssPx = (raw: string, fallback = ZERO): number => {
+export const cssPx = (raw: string, fallback = NO_LENGTH): number => {
   const cleaned = pipe(raw, Str.trim, Str.toLowerCase, Str.replace("px", ""), Str.trim);
   if (Str.isEmpty(cleaned)) {
     return fallback;
@@ -54,7 +78,7 @@ export const cssPx = (raw: string, fallback = ZERO): number => {
 
 const parseAlpha = (raw: Option.Option<string>): Option.Option<number> =>
   Option.match(raw, {
-    onNone: () => Option.some(ONE),
+    onNone: () => Option.some(OPAQUE),
     onSome: (text) => {
       if (Str.endsWith("%")(text)) {
         const body = Str.trim(Str.replace("%", "")(text));
@@ -73,18 +97,18 @@ const rgbPartsOf = (raw: string): Option.Option<readonly string[]> => {
   if (Option.isNone(open) || Option.isNone(close) || close.value <= open.value) {
     return Option.none();
   }
-  const prefix = pipe(Str.slice(ZERO, open.value)(raw), Str.trim, Str.toLowerCase);
+  const prefix = pipe(Str.slice(START_OFFSET, open.value)(raw), Str.trim, Str.toLowerCase);
   if (prefix !== "rgb" && prefix !== "rgba") {
     return Option.none();
   }
   const tokens = pipe(
-    Str.slice(open.value + ONE, close.value)(raw),
+    Str.slice(open.value + ADJACENT_OFFSET, close.value)(raw),
     Str.replaceAll("/", ","),
     Str.split(","),
     Arr.map(Str.trim),
     Arr.filter(Str.isNonEmpty),
   );
-  return Option.liftPredicate(tokens, (list) => list.length >= THREE);
+  return Option.liftPredicate(tokens, (list) => list.length >= COLOR_CHANNELS);
 };
 
 export const parseRgba = (raw: string): Option.Option<Rgba> =>
@@ -92,28 +116,28 @@ export const parseRgba = (raw: string): Option.Option<Rgba> =>
     rgbPartsOf(raw),
     Option.flatMap((parts) =>
       Option.all({
-        red: parseChannel(parts, ZERO),
-        green: parseChannel(parts, ONE),
-        blue: parseChannel(parts, TWO),
-        alpha: parseAlpha(Arr.get(parts, THREE)),
+        red: parseChannel(parts, RED_INDEX),
+        green: parseChannel(parts, GREEN_INDEX),
+        blue: parseChannel(parts, BLUE_INDEX),
+        alpha: parseAlpha(Arr.get(parts, ALPHA_INDEX)),
       }),
     ),
   );
 
 const hexByte = (channel: number): string => {
-  const clamped = Num.clamp(Math.round(channel), { minimum: ZERO, maximum: MAX_BYTE });
-  return Str.padStart(TWO, "0")(clamped.toString(HEX_RADIX));
+  const clamped = Num.clamp(Math.round(channel), { minimum: DARKEST, maximum: MAX_BYTE });
+  return Str.padStart(HEX_DIGITS, "0")(clamped.toString(HEX_RADIX));
 };
 
 export const toHex = (color: Rgba): string =>
   `#${hexByte(color.red)}${hexByte(color.green)}${hexByte(color.blue)}`;
 
 export const blendRgba = (fg: Rgba, bg: Rgba): Rgba => {
-  const alpha = fg.alpha + bg.alpha * (ONE - fg.alpha);
-  if (alpha <= ZERO) {
+  const alpha = fg.alpha + bg.alpha * (OPAQUE - fg.alpha);
+  if (alpha <= TRANSPARENT) {
     return WHITE;
   }
-  const keep = bg.alpha * (ONE - fg.alpha);
+  const keep = bg.alpha * (OPAQUE - fg.alpha);
   return {
     red: (fg.red * fg.alpha + bg.red * keep) / alpha,
     green: (fg.green * fg.alpha + bg.green * keep) / alpha,

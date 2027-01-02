@@ -1,1 +1,1 @@
-export { artifactHost } from "#/deploy/index.ts";
+export { artifactHost } from "./deploy/index.ts";

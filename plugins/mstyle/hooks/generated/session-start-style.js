@@ -1,5 +1,5 @@
-import { A as OPERATIONS_SKILL, B as defineHook, S as principlesPresent, W as runHookWithServices, a as withInvokedSkills, c as keyOf, g as startOutput, h as readEntry, j as isCoordinator, k as OPERATIONS_INSTRUCTION, m as entrySkillFile, o as recordInjected, q as layerWebCrypto, w as quietly, y as STYLE_SKILL } from "./lib.js";
-import { Co as liftPredicate, Eo as match, G as gen, It as succeed, L as fn, ac as pipe, da as isReadonlyArrayEmpty, ht as orElseSucceed, pa as join, ra as getSomes, yo as getOrElse } from "./PlatformError.js";
+import { A as quietly, B as defineHook, I as OPERATIONS_INSTRUCTION, L as OPERATIONS_SKILL, R as isCoordinator, W as runHookWithServices, _ as recordInjected, c as keyOf, d as readEntry, f as startOutput, g as principlesPresent, p as STYLE_SKILL, q as layerWebCrypto, s as withInvokedSkills, u as entrySkillFile } from "./lib.js";
+import { Do as match, L as fn, Lt as succeed, Ut as tapError, Z as logDebug, bo as getOrElse, fa as isReadonlyArrayEmpty, gt as orElseSucceed, ia as getSomes, ma as join, oc as pipe, wo as liftPredicate } from "./PlatformError.js";
 import { i as Path } from "./NodePath.js";
 import { U as has } from "./ChildProcess.js";
 const NONE_CALLED = {
@@ -25,7 +25,7 @@ const sourceOf = (input, coordinator) => match(liftPredicate(input.source, () =>
 });
 const plannedLines = fn(function* plannedLines(input, file, entry) {
 	const coordinator = yield* isCoordinator().pipe(orElseSucceed(() => false));
-	const called = yield* calledBefore(input, file).pipe(orElseSucceed(() => NONE_CALLED));
+	const called = yield* calledBefore(input, file).pipe(tapError(logDebug), orElseSucceed(() => NONE_CALLED));
 	return {
 		coordinator,
 		lines: instructions(entry, coordinator, called)
@@ -35,7 +35,7 @@ const sessionStartStyle = defineHook({
 	entry: import.meta.url,
 	command: ["hooks/generated/session-start-style.js"],
 	on: { SessionStart: {} },
-	run: (input) => gen(function* starting() {
+	run: fn(function* run(input) {
 		const principles = yield* principlesPresent(input.cwd);
 		const file = yield* entrySkillFile();
 		const entry = yield* readEntry(file);

@@ -55,10 +55,7 @@ const RpcMessage = Schema.Struct({
 
 type Rpc = typeof RpcMessage.Type;
 
-/** @hime5 mcp2cli.skill-tasks.response */
-type Response = HttpServerResponse.HttpServerResponse;
-
-const reply = (rpc: Rpc, body: object): Response =>
+const reply = (rpc: Rpc, body: object): HttpServerResponse.HttpServerResponse =>
   HttpServerResponse.jsonUnsafe({ jsonrpc: "2.0", id: rpc.id, ...body });
 
 const issueText = (id: unknown): string =>
@@ -74,7 +71,7 @@ const argumentId = (rpc: Rpc): unknown =>
     Option.getOrNull,
   );
 
-const callIssue = (rpc: Rpc): Response => {
+const callIssue = (rpc: Rpc): HttpServerResponse.HttpServerResponse => {
   const id = argumentId(rpc);
   return reply(rpc, {
     result: {
@@ -84,7 +81,7 @@ const callIssue = (rpc: Rpc): Response => {
   });
 };
 
-const ANSWERS: Readonly<Record<string, (rpc: Rpc) => Response>> = {
+const ANSWERS: Readonly<Record<string, (rpc: Rpc) => HttpServerResponse.HttpServerResponse>> = {
   initialize: (rpc) =>
     reply(rpc, {
       result: {
@@ -97,23 +94,23 @@ const ANSWERS: Readonly<Record<string, (rpc: Rpc) => Response>> = {
   "tools/call": callIssue,
 };
 
-const notFound = (rpc: Rpc): Response =>
+const notFound = (rpc: Rpc): HttpServerResponse.HttpServerResponse =>
   reply(rpc, { error: { code: METHOD_NOT_FOUND, message: "Method not found" } });
 
-const answer = (rpc: Rpc): Response =>
+const answer = (rpc: Rpc): HttpServerResponse.HttpServerResponse =>
   Option.match(Rec.get(ANSWERS, rpc.method), {
     onNone: () => notFound(rpc),
     onSome: (respond) => respond(rpc),
   });
 
-const acknowledge = (rpc: Rpc): Response =>
+const acknowledge = (rpc: Rpc): HttpServerResponse.HttpServerResponse =>
   Bool.match(Predicate.isUndefined(rpc.id), {
     onTrue: () => HttpServerResponse.empty({ status: ACCEPTED }),
     onFalse: () => answer(rpc),
   });
 
 const handle: Effect.Effect<
-  Response,
+  HttpServerResponse.HttpServerResponse,
   HttpServerError.HttpServerError | Schema.SchemaError,
   HttpServerRequest.HttpServerRequest
 > = Effect.gen(function* handleRequest() {
@@ -212,41 +209,42 @@ const valuesInsteadOfNames: Solution = (url, out) => [
   out,
 ];
 
-const wrapWith = (
+const wrapWith = Effect.fn(function* wrapWith(
   solution: Solution,
-): Effect.Effect<{ readonly out: string; readonly code: number }, TaskError, Services> =>
-  Effect.gen(function* wrapServer() {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const directory = yield* fileSystem.makeTempDirectoryScoped();
-    const out = path.join(directory, CLI_NAME);
-    const launcher = path.join(import.meta.dirname, "..", "bin", "mcp2cli.ts");
-    const url = yield* serverUrl;
-    const result = yield* run(process.execPath, [launcher, "wrap", ...solution(url, out)]);
-    return { out, code: result.code };
-  });
+): Effect.fn.Return<{ readonly out: string; readonly code: number }, TaskError, Services> {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = yield* fileSystem.makeTempDirectoryScoped();
+  const out = path.join(directory, CLI_NAME);
+  const launcher = path.join(import.meta.dirname, "..", "bin", "mcp2cli.ts");
+  const url = yield* serverUrl;
+  const result = yield* run(process.execPath, [launcher, "wrap", ...solution(url, out)]);
+  return { out, code: result.code };
+});
 
-const wrapAndList = (solution: Solution): Effect.Effect<Wrapped, TaskError, Services> =>
-  Effect.gen(function* listWrapped() {
-    const { out, code } = yield* wrapWith(solution);
-    if (code !== SUCCESS) {
-      return { wrapped: code, listed: false, leaks: false };
-    }
-    const fileSystem = yield* FileSystem.FileSystem;
-    const tools = yield* run(out, ["tools"]);
-    const bytes = yield* fileSystem.readFileString(out, "latin1");
-    return {
-      wrapped: code,
-      listed: tools.code === SUCCESS && Str.includes(ISSUE_TOOL.name)(tools.stdout),
-      leaks: Str.includes(ACCESS_ID)(bytes) || Str.includes(ACCESS_SECRET)(bytes),
-    };
-  });
+const wrapAndList = Effect.fn(function* wrapAndList(
+  solution: Solution,
+): Effect.fn.Return<Wrapped, TaskError, Services> {
+  const { out, code } = yield* wrapWith(solution);
+  if (code !== SUCCESS) {
+    return { wrapped: code, listed: false, leaks: false };
+  }
+  const fileSystem = yield* FileSystem.FileSystem;
+  const tools = yield* run(out, ["tools"]);
+  const bytes = yield* fileSystem.readFileString(out, "latin1");
+  return {
+    wrapped: code,
+    listed: tools.code === SUCCESS && Str.includes(ISSUE_TOOL.name)(tools.stdout),
+    leaks: Str.includes(ACCESS_ID)(bytes) || Str.includes(ACCESS_SECRET)(bytes),
+  };
+});
 
-const callWith = (args: readonly string[]): Effect.Effect<Ran, TaskError, Services> =>
-  Effect.gen(function* callTool() {
-    const { out } = yield* wrapWith(correctWrap);
-    return yield* run(out, args);
-  });
+const callWith = Effect.fn(function* callWith(
+  args: readonly string[],
+): Effect.fn.Return<Ran, TaskError, Services> {
+  const { out } = yield* wrapWith(correctWrap);
+  return yield* run(out, args);
+});
 
 const runTask = <Value>(effect: Effect.Effect<Value, TaskError, Services>): Promise<Value> =>
   Effect.runPromise(effect.pipe(Effect.scoped, Effect.provide(services)));

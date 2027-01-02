@@ -4,7 +4,8 @@ import type { DefaultTreeAdapterTypes } from "parse5";
 
 import { rank } from "./bm25.ts";
 import type { Hit } from "./bm25.ts";
-import type { Listed, Skill } from "./catalog.ts";
+import type { Listed } from "./catalog.ts";
+import type { Skill } from "./docs.ts";
 
 /** @hime5 cogload.related-skills.lib.suggest.policy */
 const POLICY = { limit: 8, minimum: 12, ratio: 0.3 } as const;
@@ -13,8 +14,8 @@ const POLICY = { limit: 8, minimum: 12, ratio: 0.3 } as const;
 const DESCRIPTION_CHARS = 120;
 /** @hime5 cogload.related-skills.lib.suggest.query-chars */
 const QUERY_CHARS = 4000;
-/** @hime5 cogload.related-skills.lib.suggest.none */
-const NONE = 0;
+/** @hime5 cogload.related-skills.lib.suggest.absent-amount */
+const ABSENT_AMOUNT = 0;
 
 /** @hime5 cogload.related-skills.lib.suggest.harness-tags */
 const HARNESS_TAGS: ReadonlySet<string> = new Set([
@@ -26,16 +27,16 @@ const HARNESS_TAGS: ReadonlySet<string> = new Set([
 /** @hime5 cogload.related-skills.lib.suggest.spaces */
 const SPACES = /\s+/gu;
 
-/** @hime5 cogload.related-skills.lib.suggest.empty-string */
-const emptyString = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
+/** @hime5 cogload.related-skills.lib.suggest.blank-when-absent */
+const blankWhenAbsent = Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("")));
 
 /** @hime5 cogload.related-skills.lib.suggest.related-input-schema */
 export const RelatedInputSchema = Schema.Struct({
-  hook_event_name: emptyString,
-  prompt: emptyString,
-  cwd: emptyString,
-  session_id: emptyString,
-  transcript_path: emptyString,
+  hook_event_name: blankWhenAbsent,
+  prompt: blankWhenAbsent,
+  cwd: blankWhenAbsent,
+  session_id: blankWhenAbsent,
+  transcript_path: blankWhenAbsent,
 });
 
 export type RelatedInput = typeof RelatedInputSchema.Type;
@@ -95,7 +96,7 @@ export const pick = <Item extends Skill>(
   const top = pipe(
     Arr.head(hits),
     Option.map((hit) => hit.score),
-    Option.getOrElse(() => NONE),
+    Option.getOrElse(() => ABSENT_AMOUNT),
   );
   if (top < POLICY.minimum) {
     return [];

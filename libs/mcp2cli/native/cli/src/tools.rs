@@ -4,12 +4,12 @@ use std::io::{Read, Write};
 use serde_json::{Map, Value};
 
 use crate::argument;
-use crate::content::Block;
 use crate::fail::Fail;
 use crate::io::say;
-use crate::json::{Object, Text};
-use crate::model::{Called, Hints, Page, Tool};
 use crate::params;
+use crate::protocol::Block;
+use crate::protocol::{Called, Hints, Page, Tool};
+use crate::protocol::{Object, Text};
 use crate::refusal::{Fields, Refusal};
 use crate::session::{Answer, Session};
 

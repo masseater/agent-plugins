@@ -11,7 +11,8 @@ import {
   String as Str,
 } from "effect";
 
-import { TRANSLATED_FIELDS, fieldTexts, translateToolInput } from "./tool-input.ts";
+import { fieldTexts, translateToolInput } from "./tool-input.ts";
+import { TRANSLATED_FIELDS } from "./translated-fields.ts";
 
 const upper = (text: string): Effect.Effect<string> => Effect.succeed(Str.toUpperCase(text));
 

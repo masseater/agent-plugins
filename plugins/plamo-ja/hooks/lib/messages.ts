@@ -1,8 +1,8 @@
 import { Clock, Duration, Effect, Option, Schema } from "effect";
 import { SqlClient, SqlSchema } from "effect/sql";
 
-import { MessageStateSchema, emptyMessageState } from "./schema.ts";
-import type { MessageState } from "./schema.ts";
+import { MessageStateSchema, emptyMessageState } from "./message-state.ts";
+import type { MessageState } from "./message-state.ts";
 
 /** @hime5 plamo-ja.hooks.lib.messages.message-lifetime-days */
 const MESSAGE_LIFETIME_DAYS = 1;

@@ -1,10 +1,10 @@
 import { addContext, deny } from "@r_masseater/agent-effect-plugins";
 import { Effect, Option } from "effect";
 
-import { refreshedSkills } from "./refreshed-skills.ts";
-import type { RefreshedCall } from "./refreshed-skills.ts";
-import { unreadReason } from "./style-gate.ts";
-import type { GatedCall } from "./style-gate.ts";
+import { refreshedSkills } from "./skill-refresh/index.ts";
+import type { RefreshedCall } from "./skill-refresh/index.ts";
+import { unreadReason } from "./style-gate/index.ts";
+import type { GatedCall } from "./style-gate/index.ts";
 import type { HookOutput } from "./tool-call.ts";
 
 /** @hime5 mstyle.hooks.lib.tool-entry.fail-open-after */

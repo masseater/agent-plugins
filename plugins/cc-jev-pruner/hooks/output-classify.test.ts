@@ -1,20 +1,20 @@
 import { expect, test } from "claude-code/testing";
 
 import type { Engine } from "./engine.js";
-import { jsonText } from "./index.js";
-import { classifyOutput } from "./output-classify.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
+  NOTHING,
   counted,
   joined,
   linesOf,
-  NONE,
   repeated,
   runTest,
   scoringAll,
   splitLines,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import { classifyOutput } from "./output-classify.js";
+import type { TrimFailure } from "./output-plan.js";
+import { trim } from "./output.test.kit.js";
+import { jsonText } from "./request.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, pipe } from "./vendor/effect.js";
 
@@ -130,25 +130,24 @@ test("bracketed log messages are not taken for a JSON document", () => {
   expect(classifyOutput("npm test", `[test] started\n${NOISE}`)).toBe("build");
 });
 
-const untouched = (
+const untouched = Effect.fn(function* untouched(
   command: string,
   output: string,
-): Effect.Effect<readonly unknown[], TrimFailure, Engine> =>
-  Effect.gen(function* kept() {
-    const jev = yield* counted(scoringAll(NONE));
-    const result = yield* trim({ command, goal: "", output }, jev.ask);
-    const calls = yield* jev.calls;
-    return [
-      estimateTokens(output) > MIN_TOKENS,
-      classifyOutput(command, output),
-      result.output === output,
-      result.trimmed,
-      calls,
-    ];
-  });
+): Effect.fn.Return<readonly unknown[], TrimFailure, Engine> {
+  const jev = yield* counted(scoringAll(NOTHING));
+  const result = yield* trim({ command, goal: "", output }, jev.ask);
+  const calls = yield* jev.calls;
+  return [
+    estimateTokens(output) > MIN_TOKENS,
+    classifyOutput(command, output),
+    result.output === output,
+    result.trimmed,
+    calls,
+  ];
+});
 
 /** @hime5 cc-jev-pruner.hooks-output-classify-test.document-state */
-const DOCUMENT_STATE = [true, "document", true, false, NONE];
+const DOCUMENT_STATE = [true, "document", true, false, NOTHING];
 
 test("whole-document commands are left alone", () =>
   runTest(

@@ -20,8 +20,10 @@ const CopyText = Command.make("CopyText", { args: { text: Schema.String } }, ({ 
   }).pipe(Effect.match({ onSuccess: () => Message.Copied(), onFailure: (refused) => refused })),
 );
 
-/** @hime5 artifact-host.screen.copy-button.copied-kind */
-const CopiedKind = Schema.Literals(["link", "key"]);
+/** @hime5 artifact-host.screen.copy-button.copied-kind-by-name */
+export const COPIED_KIND = { link: "link", key: "key" } as const;
+
+const CopiedKind = Schema.Literals([COPIED_KIND.link, COPIED_KIND.key]);
 
 /** @hime5 artifact-host.screen.copy-button.labels */
 const LABELS = { link: "copyLink", key: "copyKey" } as const;

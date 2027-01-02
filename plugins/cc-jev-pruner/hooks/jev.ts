@@ -1,8 +1,8 @@
 import { Engine } from "./engine.js";
-import { questionParts, systemOneRequest } from "./index.js";
-import type { JevBackend } from "./index.js";
 import { counted } from "./request-count.js";
 import type { RequestCount } from "./request-count.js";
+import { questionParts, systemOneRequest } from "./request.js";
+import type { JevBackend } from "./request.js";
 import {
   Array as Arr,
   Effect,
@@ -33,15 +33,15 @@ export class JevFailed extends taggedError<JevFailed, { readonly brand: unique s
 
 /** @hime5 cc-jev-pruner.hooks-jev.error-preview */
 const ERROR_PREVIEW = 200;
-/** @hime5 cc-jev-pruner.hooks-jev.first */
-const FIRST = 0;
+/** @hime5 cc-jev-pruner.hooks-jev.start-offset */
+const START_OFFSET = 0;
 
 /** @hime5 cc-jev-pruner.hooks-jev.answer */
 const Answer = Schema.Struct({ noul: Schema.optional(Schema.Unknown) });
-/** @hime5 cc-jev-pruner.hooks-jev.result */
-const Result = Schema.Struct({ answers: Schema.Record(Schema.String, Answer) });
+/** @hime5 cc-jev-pruner.hooks-jev.answered */
+const Answered = Schema.Struct({ answers: Schema.Record(Schema.String, Answer) });
 /** @hime5 cc-jev-pruner.hooks-jev.response */
-const Response = Schema.fromJsonString(Schema.Struct({ result: Result }));
+const Response = Schema.fromJsonString(Schema.Struct({ result: Answered }));
 const decodeResponse = Schema.decodeUnknownOption(Response);
 
 /** @hime5 cc-jev-pruner.hooks-jev.answers */
@@ -55,7 +55,7 @@ export const answersOf = (
   if (!ok) {
     return Effect.fail(
       JevFailed.make({
-        reason: `Jev request failed (${String(status)}): ${Str.slice(FIRST, ERROR_PREVIEW)(text)}`,
+        reason: `Jev request failed (${String(status)}): ${Str.slice(START_OFFSET, ERROR_PREVIEW)(text)}`,
       }),
     );
   }
@@ -83,24 +83,22 @@ export type Ask = (
   questions: Questions,
 ) => Effect.Effect<Answers, JevFailed, Engine>;
 
-const askedPart =
-  (backend: JevBackend, tally: RequestCount): Ask =>
-  (state, questions) =>
-    Effect.gen(function* askPart() {
-      const engine = yield* Engine;
-      const request = systemOneRequest(backend, state, questions);
-      yield* counted(tally);
-      const response = yield* Effect.tryPromise({
-        try: () =>
-          engine.fetch(request.url, {
-            method: request.method,
-            headers: { ...request.headers },
-            body: request.body,
-          }),
-        catch: (failure) => JevFailed.make({ reason: String(failure) }),
-      });
-      return yield* answersOf(response.status, response.ok, response.text);
+const askedPart = (backend: JevBackend, tally: RequestCount): Ask =>
+  Effect.fn(function* askPart(state, questions) {
+    const engine = yield* Engine;
+    const request = systemOneRequest(backend, state, questions);
+    yield* counted(tally);
+    const response = yield* Effect.tryPromise({
+      try: () =>
+        engine.fetch(request.url, {
+          method: request.method,
+          headers: { ...request.headers },
+          body: request.body,
+        }),
+      catch: (failure) => JevFailed.make({ reason: String(failure) }),
     });
+    return yield* answersOf(response.status, response.ok, response.text);
+  });
 
 export const askerOf = (backend: JevBackend, tally: RequestCount): Ask => {
   const askPart = askedPart(backend, tally);

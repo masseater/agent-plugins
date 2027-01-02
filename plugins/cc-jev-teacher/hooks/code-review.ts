@@ -1,4 +1,5 @@
 import { runHook } from "@r_masseater/agent-effect-plugins";
+import { MARKDOWN_EXTENSION, SCRIPT_EXTENSION } from "@r_masseater/glossary";
 import { baseName, hasExtension, toPosix } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Path, String as Str, pipe } from "effect";
 
@@ -20,14 +21,14 @@ import type { Repository, Fields } from "./lib/index.ts";
 
 /** @hime5 cc-jev-teacher.hooks-code-review.code-extensions */
 const CODE_EXTENSIONS: ReadonlySet<string> = new Set([
-  ".ts",
-  ".tsx",
-  ".mts",
-  ".cts",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".cjs",
+  SCRIPT_EXTENSION.ts,
+  SCRIPT_EXTENSION.tsx,
+  SCRIPT_EXTENSION.mts,
+  SCRIPT_EXTENSION.cts,
+  SCRIPT_EXTENSION.js,
+  SCRIPT_EXTENSION.jsx,
+  SCRIPT_EXTENSION.mjs,
+  SCRIPT_EXTENSION.cjs,
   ".py",
   ".go",
   ".rs",
@@ -52,15 +53,16 @@ const PURPOSE_NAMES: ReadonlySet<string> = new Set(["readme.md", "agents.md", "c
 const LIMIT = 12_000;
 /** @hime5 cc-jev-teacher.hooks-code-review.short-limit */
 const SHORT_LIMIT = 2000;
-/** @hime5 cc-jev-teacher.hooks-code-review.first */
-const FIRST = 0;
+/** @hime5 cc-jev-teacher.hooks-code-review.start-offset */
+const START_OFFSET = 0;
 
 const isCodeFile = (filePath: string): boolean => hasExtension(CODE_EXTENSIONS)(toPosix(filePath));
 
 const isGlossaryFile = (filePath: string): boolean => {
   const lower = Str.toLowerCase(baseName(toPosix(filePath)));
   return (
-    GLOSSARY_NAMES.has(lower) || (Str.startsWith("glossary")(lower) && Str.endsWith(".md")(lower))
+    GLOSSARY_NAMES.has(lower) ||
+    (Str.startsWith("glossary")(lower) && Str.endsWith(MARKDOWN_EXTENSION)(lower))
   );
 };
 
@@ -101,12 +103,12 @@ const stateOf = Effect.fn(function* stateOf(repository: Repository, path: string
     repository.files,
     Arr.filter((other) => paths.dirname(other) === paths.dirname(file)),
     Arr.join("\n"),
-    Str.slice(FIRST, SHORT_LIMIT),
+    Str.slice(START_OFFSET, SHORT_LIMIT),
   );
   return {
     file,
-    code: Str.slice(FIRST, LIMIT)(code),
-    written: Str.slice(FIRST, LIMIT)(written),
+    code: Str.slice(START_OFFSET, LIMIT)(code),
+    written: Str.slice(START_OFFSET, LIMIT)(written),
     glossary,
     purpose,
     neighbors,

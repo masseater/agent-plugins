@@ -7,8 +7,8 @@ import { packOf } from "./pack.server.ts";
 /** @hime5 artifact-host.git.receive-pack.length-digits */
 const LENGTH_DIGITS = 4;
 
-/** @hime5 artifact-host.git.receive-pack.hex */
-const HEX = 16;
+/** @hime5 artifact-host.git.receive-pack.hex-radix */
+const HEX_RADIX = 16;
 
 /** @hime5 artifact-host.git.receive-pack.flush */
 const FLUSH = "0000";
@@ -29,7 +29,7 @@ export type RefUpdate = Readonly<{
 const packetLine = (text: string): Uint8Array => {
   const body = textBytes(text);
   const length = pipe(
-    (body.length + LENGTH_DIGITS).toString(HEX),
+    (body.length + LENGTH_DIGITS).toString(HEX_RADIX),
     Str.padStart(LENGTH_DIGITS, "0"),
   );
   return Bytes.concat([textBytes(length), body]);
@@ -43,7 +43,7 @@ export const receivePackBody = Effect.fn(function* receivePackBody(update: RefUp
 });
 
 const packetLines = (body: string): readonly string[] => {
-  const length = Number.parseInt(pipe(body, Str.takeLeft(LENGTH_DIGITS)), HEX);
+  const length = Number.parseInt(pipe(body, Str.takeLeft(LENGTH_DIGITS)), HEX_RADIX);
   if (Number.isNaN(length)) {
     return [];
   }

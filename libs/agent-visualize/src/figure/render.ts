@@ -9,17 +9,19 @@ import {
   Predicate,
   Record as Rec,
   String as Str,
+  flow,
   pipe,
 } from "effect";
 
 import type { Figure } from "#/figure-vocabulary/index.ts";
-import { readFigure } from "#/figure/language/index.ts";
-import type { Read } from "#/figure/language/index.ts";
-import { compileFigure } from "#/figure/render-figure/index.ts";
-import type { Mounted } from "#/figure/render-figure/index.ts";
-import type { Rendered, RenderRequest } from "#/figure/request/index.ts";
-import type { RenderError } from "#/render-error/index.ts";
 import { failWith } from "#/render-error/index.ts";
+import type { RenderError } from "#/render-error/index.ts";
+
+import { readFigure } from "./language/index.ts";
+import type { Read } from "./language/index.ts";
+import { compileFigure } from "./render-figure/index.ts";
+import type { Mounted } from "./render-figure/index.ts";
+import type { RenderRequest } from "./request/index.ts";
 
 /** @hime5 agent-visualize.figure.render.encoder-main */
 const encoder = new TextEncoder();
@@ -48,12 +50,11 @@ const SEQUENTIAL = { concurrency: 1 } as const;
 /** @hime5 agent-visualize.figure.render.services */
 type Services = FileSystem.FileSystem | Path.Path;
 
-const folderContaining = (resolved: string): Effect.Effect<string, RenderError, Path.Path> =>
-  Effect.gen(function* resolveFolder() {
-    const path = yield* Path.Path;
-    const file = yield* path.fromFileUrl(new URL(resolved));
-    return path.dirname(file);
-  }).pipe(Effect.mapError(failWith));
+const folderContaining = Effect.fn(function* folderContaining(resolved: string) {
+  const path = yield* Path.Path;
+  const file = yield* path.fromFileUrl(new URL(resolved));
+  return path.dirname(file);
+}, Effect.mapError(failWith));
 
 const iconsIn = (value: unknown): readonly string[] => {
   if (Arr.isArray(value)) {
@@ -95,59 +96,61 @@ const readInto = (
     Effect.mapBoth({ onSuccess: (content) => ({ path: to, content }), onFailure: failWith }),
   );
 
-const mountParts = (root: string): Effect.Effect<readonly Mounted[], RenderError, Services> =>
-  Effect.gen(function* mountPartFiles() {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const partsFolder = yield* folderContaining(
-      import.meta.resolve("@r_masseater/agent-visualize/typ/theme.typ"),
-    );
-    const names = yield* fileSystem.readDirectory(partsFolder).pipe(Effect.mapError(failWith));
-    return yield* Effect.forEach(
-      pipe(
-        names,
-        Arr.filter((name): boolean => Str.endsWith(PARTS_EXTENSION)(name)),
-      ),
-      (name) => readInto(path.join(partsFolder, name), path.join(root, PARTS_MOUNT, name)),
-      SEQUENTIAL,
-    );
-  });
+const mountParts = Effect.fn(function* mountParts(
+  root: string,
+): Effect.fn.Return<readonly Mounted[], RenderError, Services> {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const partsFolder = yield* folderContaining(
+    import.meta.resolve("@r_masseater/agent-visualize/typ/theme.typ"),
+  );
+  const names = yield* fileSystem.readDirectory(partsFolder).pipe(Effect.mapError(failWith));
+  return yield* Effect.forEach(
+    pipe(
+      names,
+      Arr.filter((name): boolean => Str.endsWith(PARTS_EXTENSION)(name)),
+    ),
+    (name) => readInto(path.join(partsFolder, name), path.join(root, PARTS_MOUNT, name)),
+    SEQUENTIAL,
+  );
+});
 
-const mountIcons = (
+const mountIcons = Effect.fn(function* mountIcons(
   words: readonly string[],
   root: string,
-): Effect.Effect<readonly Mounted[], RenderError, Services> =>
-  Effect.gen(function* mountIconFiles() {
-    const path = yield* Path.Path;
-    const packageFolder = yield* folderContaining(
-      import.meta.resolve("@material-symbols/svg-400/package.json"),
-    );
-    const found = yield* Effect.forEach(
-      Arr.dedupe(words),
-      (word) =>
-        readInto(
-          path.join(packageFolder, ICON_FOLDER, `${word}.svg`),
-          path.join(root, PARTS_MOUNT, ICONS_MOUNT, `${word}.svg`),
-        ).pipe(Effect.option),
-      SEQUENTIAL,
-    );
-    return Arr.getSomes(found);
-  });
+): Effect.fn.Return<readonly Mounted[], RenderError, Services> {
+  const path = yield* Path.Path;
+  const packageFolder = yield* folderContaining(
+    import.meta.resolve("@material-symbols/svg-400/package.json"),
+  );
+  const found = yield* Effect.forEach(
+    Arr.dedupe(words),
+    (word) =>
+      readInto(
+        path.join(packageFolder, ICON_FOLDER, `${word}.svg`),
+        path.join(root, PARTS_MOUNT, ICONS_MOUNT, `${word}.svg`),
+      ).pipe(Effect.option),
+    SEQUENTIAL,
+  );
+  return Arr.getSomes(found);
+});
 
-const renderWithServices = (
+const renderWithServices = Effect.fn(function* renderWithServices(
   request: RenderRequest,
-): Effect.Effect<Rendered, RenderError, Services> =>
-  Effect.gen(function* renderInApp() {
-    const path = yield* Path.Path;
-    const draft = path.resolve(request.file);
-    const root = path.dirname(draft);
-    const { figure, typst } = yield* figureOf(draft);
-    const main = { path: `${draft}.typ`, content: encoder.encode(typst) };
-    const parts = yield* mountParts(root);
-    const icons = yield* mountIcons(iconsOf(figure), root);
-    const mounted = [...parts, ...icons, main];
-    return yield* compileFigure({ ...request, file: main.path, root, mounted });
-  });
+): Effect.fn.Return<Uint8Array, RenderError, Services> {
+  const path = yield* Path.Path;
+  const draft = path.resolve(request.file);
+  const root = path.dirname(draft);
+  const { figure, typst } = yield* figureOf(draft);
+  const main = { path: `${draft}.typ`, content: encoder.encode(typst) };
+  const parts = yield* mountParts(root);
+  const icons = yield* mountIcons(iconsOf(figure), root);
+  const mounted = [...parts, ...icons, main];
+  return yield* compileFigure({ ...request, file: main.path, root, mounted });
+});
 
-export const renderFigure = (request: RenderRequest): Promise<Rendered> =>
-  Effect.runPromise(renderWithServices(request).pipe(Effect.provide([nodeFileSystem, nodePath])));
+export const renderFigure = flow(
+  renderWithServices,
+  Effect.provide([nodeFileSystem, nodePath]),
+  Effect.runPromise,
+);

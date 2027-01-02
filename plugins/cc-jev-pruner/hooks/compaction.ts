@@ -9,10 +9,10 @@ import type {
 } from "./compaction-options.js";
 import { fitState } from "./compaction-state.js";
 import type { CompactionState } from "./compaction-state.js";
-import type { Message, ToolCall } from "./compaction-types.js";
 import { now } from "./engine.js";
 import { noulOf } from "./jev.js";
 import type { Answers, Ask, JevFailed, Questions } from "./jev.js";
+import type { Message, ToolCall } from "./message.js";
 import { finishedCalls } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import {
   Array as Arr,
@@ -23,11 +23,11 @@ import {
   pipe,
 } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-compaction.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-compaction.one */
-const ONE = 1;
-const KEEP_ALL: CallAnswer = { keepCall: ONE, keepResult: ONE };
+/** @hime5 cc-jev-pruner.hooks-compaction.no-tokens */
+const NO_TOKENS = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction.certain-score */
+const CERTAIN_SCORE = 1;
+const KEEP_ALL: CallAnswer = { keepCall: CERTAIN_SCORE, keepResult: CERTAIN_SCORE };
 
 /** @hime5 cc-jev-pruner.hooks-compaction.compact-stats */
 export interface CompactStats {
@@ -118,7 +118,12 @@ interface Scoring {
   readonly resolved: ResolvedCompactOptions;
 }
 
-const NOT_SCORED: Scored = { answers: new Map(), tokens: NONE, stage: "", requests: NONE };
+const NOT_SCORED: Scored = {
+  answers: new Map(),
+  tokens: NO_TOKENS,
+  stage: "",
+  requests: NO_TOKENS,
+};
 
 const scoreCalls = Effect.fn(function* scoreCalls(ask: Ask, scoring: Scoring) {
   const { messages, calls, resolved } = scoring;

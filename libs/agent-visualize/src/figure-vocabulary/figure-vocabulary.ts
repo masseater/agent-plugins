@@ -13,14 +13,14 @@ const optional = Schema.optionalKey;
 /** @hime5 agent-visualize.figure-vocabulary.fraction */
 const Fraction = Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
 
-/** @hime5 agent-visualize.figure-vocabulary.zero */
-const ZERO = 0;
+/** @hime5 agent-visualize.figure-vocabulary.lower-bound */
+const LOWER_BOUND = 0;
 
 /** @hime5 agent-visualize.figure-vocabulary.count-schema */
-const Count = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(ZERO));
+const Count = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(LOWER_BOUND));
 
 /** @hime5 agent-visualize.figure-vocabulary.positive-schema */
-const Positive = Schema.Finite.check(Schema.isGreaterThan(ZERO));
+const Positive = Schema.Finite.check(Schema.isGreaterThan(LOWER_BOUND));
 
 /** @hime5 agent-visualize.figure-vocabulary.node-fields */
 const nodeFields = {
@@ -70,7 +70,7 @@ const ShapeSchema = Schema.Struct({
 const ImageSchema = Schema.Struct({ image: Text, width: Positive });
 
 /** @hime5 agent-visualize.figure-vocabulary.flag-schema */
-const flag = optional(Schema.Boolean);
+const optionalMark = optional(Schema.Boolean);
 
 /** @hime5 agent-visualize.figure-vocabulary.label-schema */
 const label = optional(Text);
@@ -82,7 +82,7 @@ const amount = optional(Positive);
 const whole = optional(Schema.Int);
 
 /** @hime5 agent-visualize.figure-vocabulary.group-schema */
-const group = optional(Schema.Int.check(Schema.isGreaterThan(ZERO)));
+const group = optional(Schema.Int.check(Schema.isGreaterThan(LOWER_BOUND)));
 
 /** @hime5 agent-visualize.figure-vocabulary.any-text-schema */
 const anyText = optional(Schema.String);
@@ -105,17 +105,20 @@ const event = Schema.Struct({ ...nodeFields, when: Text, note: label });
 const mapNode = Schema.Struct({ ...nodeFields, id: Text });
 
 /** @hime5 agent-visualize.figure-vocabulary.link-schema */
-const link = Schema.Struct({ from: Text, to: Text, label, condition: flag });
+const link = Schema.Struct({ from: Text, to: Text, label, condition: optionalMark });
 
 /** @hime5 agent-visualize.figure-vocabulary.row-schema */
 const row = Schema.Struct({ label: Text, value: Count });
 
 /** @hime5 agent-visualize.figure-vocabulary.point-schema */
-const point = Schema.Struct({ x: Fraction, y: Fraction, label: Text, kind, hero: flag });
+const point = Schema.Struct({ x: Fraction, y: Fraction, label: Text, kind, hero: optionalMark });
+
+/** @hime5 agent-visualize.figure-vocabulary.note-side */
+const NoteSide = Schema.Literals(["left", "right"]);
 
 /** @hime5 agent-visualize.figure-vocabulary.note-schema */
 const note = Schema.Struct({
-  side: Schema.Literals(["left", "right"]),
+  side: NoteSide,
   x: Fraction,
   y: Fraction,
   name: Text,

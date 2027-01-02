@@ -186,7 +186,11 @@ const listed = (details: string, kind: string): readonly string[] =>
 
 const namesIn = Effect.fn(function* namesIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
-  return yield* fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => []));
+  return yield* fs
+    .readDirectory(directory)
+    .pipe(
+      Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed<readonly string[]>([])),
+    );
 });
 
 /** @hime5 plugin-checks.plugin-manifests-test.start */

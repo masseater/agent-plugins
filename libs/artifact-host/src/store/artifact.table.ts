@@ -10,8 +10,8 @@ import {
 
 import { CspMode, StateWritePolicy, Visibility } from "#/contract/index.ts";
 
-/** @hime5 artifact-host.store.artifact.revision-kinds */
-const REVISION_KINDS = ["git", "blob"] as const;
+/** @hime5 artifact-host.store.artifact.revision-kind */
+export const REVISION_KIND = { git: "git", blob: "blob" } as const;
 
 /** @hime5 artifact-host.store.artifact.artifacts */
 export const artifacts = sqliteTable(
@@ -55,7 +55,7 @@ export const artifactRevisions = sqliteTable(
   {
     artifactId: text("artifact_id").notNull(),
     number: integer("number").notNull(),
-    kind: text("kind", { enum: REVISION_KINDS }).notNull(),
+    kind: text("kind", { enum: [REVISION_KIND.git, REVISION_KIND.blob] }).notNull(),
     hash: text("hash").notNull(),
     entryPath: text("entry_path").notNull(),
     contentType: text("content_type").notNull(),

@@ -1,1 +1,1 @@
-export { card, deck } from "#/cards-vocabulary/index.ts";
+export { card, deck } from "./cards-vocabulary/index.ts";

@@ -5,10 +5,10 @@ import { Effect, Option } from "effect";
 
 import { recordHook } from "./record.ts";
 import { sessionHook } from "./session.ts";
-import { chatWakeOf, heard } from "./test-lines.ts";
-import type { Place } from "./test-world.ts";
 import {
   ask,
+  chatWakeOf,
+  heard,
   inside,
   makeWorld,
   register,
@@ -17,7 +17,8 @@ import {
   storeAt,
   withSettings,
   write,
-} from "./test-world.ts";
+} from "./test/index.ts";
+import type { Place } from "./test/index.ts";
 
 /** @hime5 agent-plugins.plugins.cpe-claude-project-expander.hooks.coordinator-test.project */
 const PROJECT = "chan_first";

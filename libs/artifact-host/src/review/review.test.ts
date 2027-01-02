@@ -1,22 +1,16 @@
-import { layer } from "@effect/vitest";
+import { expect, layer } from "@effect/vitest";
 import { Effect, Option, String as Str, pipe } from "effect";
-import { expect } from "vite-plus/test";
 
 import { enter, revisionFor } from "#/access/index.server.ts";
 import type { Actor } from "#/access/index.server.ts";
 import { putArtifact, setPolicy } from "#/artifact/index.server.ts";
 import { pollInbox } from "#/inbox/index.server.ts";
 
-import {
-  addComment,
-  answerAsk,
-  decideReview,
-  listThreads,
-  readState,
-  reply,
-  searchDecisions,
-  writeState,
-} from "./index.server.ts";
+import { addComment, reply } from "./comment.server.ts";
+import { answerAsk, decideReview } from "./decision.server.ts";
+import { listThreads } from "./list-threads.server.ts";
+import { searchDecisions } from "./search-decisions.server.ts";
+import { readState, writeState } from "./state.server.ts";
 
 /** @hime5 artifact-host.review.review-test.agent-id */
 const AGENT_ID = "project:one/thread:a";
@@ -36,11 +30,11 @@ const INVITED: Actor = { kind: "person", email: "invited@example.com" };
 /** @hime5 artifact-host.review.review-test.page */
 const PAGE = { content: "<!doctype html><title>Plan</title><p>Plan</p>", consumerId: AGENT_ID };
 
-/** @hime5 artifact-host.review.review-test.first */
-const FIRST = 1;
+/** @hime5 artifact-host.review.review-test.oldest-revision */
+const OLDEST_REVISION = 1;
 
-/** @hime5 artifact-host.review.review-test.second */
-const SECOND = 2;
+/** @hime5 artifact-host.review.review-test.newer-revision */
+const NEWER_REVISION = 2;
 
 /** @hime5 artifact-host.review.review-test.too-long */
 const TOO_LONG = 70_000;
@@ -69,9 +63,9 @@ layer(artifactHost.layerOf({}))("who can see an artifact", (it) => {
       yield* setPolicy({ slug: "pinned", visibility: "unlisted", pinnedRevision: 1 });
       const entrance = yield* enter("pinned", GUEST_ACTOR);
       const shown = yield* revisionFor(entrance, Option.none());
-      const newer = yield* revisionFor(entrance, Option.some(SECOND)).pipe(Effect.option);
+      const newer = yield* revisionFor(entrance, Option.some(NEWER_REVISION)).pipe(Effect.option);
 
-      expect(shown.number).toBe(FIRST);
+      expect(shown.number).toBe(OLDEST_REVISION);
       expect(newer).toStrictEqual(Option.none());
     }),
   );

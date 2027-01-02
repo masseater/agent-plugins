@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Path, Schema, pipe } from "effect";
 
-import type { BrowserPage, Viewport } from "#/browser/index.ts";
-import { browserCall } from "#/browser/index.ts";
+import { browserCall } from "#/skills/browser/index.ts";
+import type { BrowserPage, Viewport } from "#/skills/browser/index.ts";
 
 /** @hime5 cogload.tuning-page.look.desktop */
 export const DESKTOP: Viewport = { width: 1440, height: 900 };

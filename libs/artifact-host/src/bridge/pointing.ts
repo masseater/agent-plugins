@@ -1,9 +1,8 @@
 import { MutableRef, Option, Record, pipe } from "effect";
 
 import { elementAnchor, rectOf, selectedAnchor } from "./anchor.ts";
-import { make } from "./shade.ts";
-import { tell } from "./wire.ts";
-import type { Orders } from "./wire.ts";
+import { makingIn } from "./shade.ts";
+import type { News, Orders, Surface } from "./wire.ts";
 
 /** @hime5 artifact-host.bridge.pointing.css */
 const CSS_TEXT = `
@@ -22,49 +21,51 @@ const aimedAt = ({ target }: Event): Option.Option<Element> =>
     Option.filter((element) => element.closest(`[${OWN}]`) === null),
   );
 
-const pick = (element: Element): void => {
+const pickedAt = (element: Element): News => {
   const [anchor, rect] = pipe(
-    selectedAnchor(),
+    selectedAnchor(element.ownerDocument),
     Option.getOrElse(() => [elementAnchor(element), element.getBoundingClientRect()] as const),
   );
-  tell({ _tag: "Picked", anchor, rect: rectOf(rect) });
+  return { _tag: "Picked", anchor, rect: rectOf(rect) };
 };
 
-const unaim = (): void => {
-  for (const element of document.querySelectorAll(`[${AIM}]`)) {
-    element.removeAttribute(AIM);
-  }
-};
-
-const pickInstead = (event: Event): void => {
-  const aimed = aimedAt(event);
-  if (Option.isSome(aimed)) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    pick(aimed.value);
-  }
-};
-
-/** @hime5 artifact-host.bridge.pointing.handlers */
-const HANDLERS: Readonly<Record<string, (event: Event) => void>> = {
-  click: pickInstead,
-  pointerover: (event) => {
-    unaim();
-    Option.map(aimedAt(event), (element) => {
-      element.setAttribute(AIM, "");
-    });
-  },
-  keydown: (event) => {
-    if (event instanceof KeyboardEvent && event.key === "Enter") {
-      pickInstead(event);
+const handlersFor = (
+  tell: Surface["tell"],
+  unaim: () => void,
+): Readonly<Record<string, (event: Event) => void>> => {
+  const pickInstead = (event: Event): void => {
+    const aimed = aimedAt(event);
+    if (Option.isSome(aimed)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      tell(pickedAt(aimed.value));
     }
-  },
+  };
+  return {
+    click: pickInstead,
+    pointerover: (event): void => {
+      unaim();
+      Option.map(aimedAt(event), (element) => {
+        element.setAttribute(AIM, "");
+      });
+    },
+    keydown: (event): void => {
+      if (event instanceof KeyboardEvent && event.key === "Enter") {
+        pickInstead(event);
+      }
+    },
+  };
 };
 
-export const pointing = (): ((orders: Orders) => void) => {
+export const pointing = ({ page, tell }: Surface): ((orders: Orders) => void) => {
   const annotates = MutableRef.make(false);
-  const sheet = make("style", {}, CSS_TEXT);
-  for (const [name, handle] of Record.toEntries(HANDLERS)) {
+  const unaim = (): void => {
+    for (const element of page.querySelectorAll(`[${AIM}]`)) {
+      element.removeAttribute(AIM);
+    }
+  };
+  const sheet = makingIn(page)("style", {}, CSS_TEXT);
+  for (const [name, handle] of Record.toEntries(handlersFor(tell, unaim))) {
     addEventListener(
       name,
       (event) => {
@@ -82,7 +83,7 @@ export const pointing = (): ((orders: Orders) => void) => {
   });
   return ({ annotating }) => {
     if (annotating && !annotates.current) {
-      document.head.append(sheet);
+      page.head.append(sheet);
     }
     if (!annotating) {
       unaim();

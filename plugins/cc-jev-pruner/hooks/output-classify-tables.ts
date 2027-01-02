@@ -1,7 +1,3 @@
-/** @hime5 cc-jev-pruner.hooks-output-classify.markup-heads */
-export const MARKUP_HEADS = ["<?xml", "<!DOCTYPE", "---\n"] as const;
-/** @hime5 cc-jev-pruner.hooks-output-classify.diff-heads */
-export const DIFF_HEADS = ["diff --git ", "--- ", "@@ "] as const;
 /** @hime5 cc-jev-pruner.hooks-output-classify.compound-chars */
 export const COMPOUND_CHARS: ReadonlySet<string> = new Set([
   "\r",

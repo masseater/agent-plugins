@@ -3,41 +3,32 @@ import { Array as Arr, Effect, Option, Result, Struct, pipe } from "effect";
 
 import { State } from "#/contract/index.ts";
 import type { EntryKind, ReportedState } from "#/contract/index.ts";
-import type { Database } from "#/store/index.server.ts";
-import type { Waker } from "#/wake/index.server.ts";
 
-import {
-  addToRequest,
-  cancelRequest,
-  handOverRequest,
-  readReplies,
-  reportRequest,
-  saveMember,
-  saveRole,
-  sendRequest,
-  takeRequest,
-} from "./index.server.ts";
-import type { Refused } from "./index.server.ts";
+import { addToRequest, cancelRequest, handOverRequest } from "./direct.server.ts";
+import { readReplies } from "./read-replies.server.ts";
+import type { Refused } from "./refused.ts";
+import { saveMember, saveRole } from "./register.server.ts";
+import { sendRequest } from "./send-request.server.ts";
+import { reportRequest, takeRequest } from "./work.server.ts";
 
 type StateName = typeof State.Type;
 
 /** @hime5 holon.requests.transitions-test.outcome */
 type Outcome = readonly [state: StateName, kind: typeof EntryKind.Type] | "refused";
 
-/** @hime5 holon.requests.transitions-test.operation */
-type Operation = Effect.Effect<void, Refused, Database | Waker>;
+type Operation = Effect.Effect<void, Refused, Effect.Services<ReturnType<typeof reportRequest>>>;
 
 /** @hime5 holon.requests.transitions-test.source */
 const SOURCE = { verifiedSender: "owner@example.com" };
 
-/** @hime5 holon.requests.transitions-test.first */
-const FIRST = 1;
+/** @hime5 holon.requests.transitions-test.initial-attempt */
+const INITIAL_ATTEMPT = 1;
 
 /** @hime5 holon.requests.transitions-test.boss */
 const BOSS = { as: "boss" } as const;
 
 /** @hime5 holon.requests.transitions-test.hand */
-const HAND = { as: "hand", attempt: FIRST } as const;
+const HAND = { as: "hand", attempt: INITIAL_ATTEMPT } as const;
 
 /** @hime5 holon.requests.transitions-test.prepared */
 const prepared = Effect.gen(function* prepare() {

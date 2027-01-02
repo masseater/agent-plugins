@@ -1,11 +1,11 @@
 import { Console, Effect, FileSystem, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { FORMAT, FORMATS, THEMES } from "#/figure/request/index.ts";
-import type { Format } from "#/figure/request/index.ts";
 import { attempt } from "#/render-error/index.ts";
 
 import { renderFigure } from "./render.ts";
+import { FORMAT, FORMATS, THEMES } from "./request/index.ts";
+import type { Format } from "./request/index.ts";
 
 /** @hime5 agent-visualize.figure.cli.default-format */
 const DEFAULT_FORMAT: Format = FORMAT.svg;

@@ -6,14 +6,8 @@ import type { Host } from "#/host/index.server.ts";
 import { artifacts, query } from "#/store/index.server.ts";
 import type { Database } from "#/store/index.server.ts";
 
-import {
-  ackInbox,
-  handOver,
-  pollInbox,
-  recordEvent,
-  unreadConsumers,
-  watch,
-} from "./index.server.ts";
+import { ackInbox, handOver, pollInbox, unreadConsumers, watch } from "./read-inbox.server.ts";
+import { recordEvent } from "./record-event.server.ts";
 
 /** @hime5 artifact-host.inbox.test.consumers */
 const CONSUMERS = ["project:chan_A/thread:cmsg_1", "project:chan_A/thread:cmsg_2"] as const;
@@ -32,9 +26,12 @@ type Target = Parameters<typeof recordEvent>[0]["artifact"];
 /** @hime5 artifact-host.inbox.test.longest-sequence */
 const LONGEST_SEQUENCE = 16;
 
+/** @hime5 artifact-host.inbox.test.step-kind */
+const STEP_KINDS = ["write", "read", "failed read", "raced read"] as const;
+
 /** @hime5 artifact-host.inbox.test.step */
 const Step = Schema.Struct({
-  kind: Schema.Literals(["write", "read", "failed read", "raced read"]),
+  kind: Schema.Literals(STEP_KINDS),
   who: Schema.Literals([...CONSUMERS, PERSON]),
   consumer: Schema.Literals(CONSUMERS),
 });

@@ -38,10 +38,10 @@ const IHDR_OFFSET = 12;
 const WIDTH_OFFSET = 16;
 /** @hime5 sarashina-equipment.hooks.lib.image-prep.test.height-offset */
 const HEIGHT_OFFSET = 20;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.image-prep.test.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.test.start-offset */
+const START_OFFSET = 0;
+/** @hime5 sarashina-equipment.hooks.lib.image-prep.test.thin-height */
+const THIN_HEIGHT = 1;
 /** @hime5 sarashina-equipment.hooks.lib.image-prep.test.jpeg-size */
 const JPEG_SIZE = 17;
 /** @hime5 sarashina-equipment.hooks.lib.image-prep.test.jpeg-height-offset */
@@ -85,7 +85,7 @@ const inPixelBounds = Num.between({ minimum: MIN_IMAGE_PIXELS, maximum: MAX_IMAG
 
 const makePng = (width: number, height: number): Uint8Array => {
   const bytes = new Uint8Array(PNG_HEADER_SIZE);
-  bytes.set(PNG_SIG, ZERO);
+  bytes.set(PNG_SIG, START_OFFSET);
   const view = new DataView(bytes.buffer);
   view.setUint32(IHDR_LEN_OFFSET, IHDR_LEN, false);
   bytes.set(IHDR, IHDR_OFFSET);
@@ -96,7 +96,7 @@ const makePng = (width: number, height: number): Uint8Array => {
 
 const makeJpeg = (width: number, height: number): Uint8Array => {
   const bytes = new Uint8Array(JPEG_SIZE);
-  bytes.set(JPEG_HEADER, ZERO);
+  bytes.set(JPEG_HEADER, START_OFFSET);
   const view = new DataView(bytes.buffer);
   view.setUint16(JPEG_HEIGHT_OFFSET, height, false);
   view.setUint16(JPEG_WIDTH_OFFSET, width, false);
@@ -141,7 +141,7 @@ layer(nodeServices)("image-prep", (it) => {
     expect(evaluateImage(makePng(DIM_223, DIM_225)).kind).toBe("needs_resize");
     expect(evaluateImage(makePng(DIM_224, DIM_224)).kind).toBe("ok");
     expect(evaluateImage(makeJpeg(DIM_1600, DIM_1440)).kind).toBe("ok");
-    expect(evaluateImage(makePng(OVER_MAX_PIXELS, ONE)).kind).toBe("invalid");
+    expect(evaluateImage(makePng(OVER_MAX_PIXELS, THIN_HEIGHT)).kind).toBe("invalid");
     expect(evaluateImage(makePng(DIM_1601, DIM_1440)).kind).toBe("needs_resize");
   });
 

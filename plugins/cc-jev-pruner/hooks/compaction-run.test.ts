@@ -5,15 +5,27 @@ import { fitState } from "./compaction-state.js";
 import { compact } from "./compaction.js";
 import { FIT, fakeJev, message, transcript } from "./compaction.test.kit.js";
 import type { Seen } from "./compaction.test.kit.js";
-import { jsonText } from "./index.js";
 import { answersOf } from "./jev.js";
-import { runTest } from "./output.test.kit.js";
+import { runTest } from "./jev.test.kit.js";
+import { jsonText } from "./request.js";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "./vendor/effect.js";
 
-/** @hime5 cc-jev-pruner.hooks-compaction-run-test.none */
-const NONE = 0;
-/** @hime5 cc-jev-pruner.hooks-compaction-run-test.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.empty-size */
+const EMPTY_SIZE = 0;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.initial-count */
+const INITIAL_COUNT = 0;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.absent-amount */
+const ABSENT_AMOUNT = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.preserved-messages */
+const PRESERVED_MESSAGES = 1;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.sole-count */
+const SOLE_COUNT = 1;
+
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.unit-amount */
+const UNIT_AMOUNT = 1;
 /** @hime5 cc-jev-pruner.hooks-compaction-run-test.ok */
 const OK = 200;
 /** @hime5 cc-jev-pruner.hooks-compaction-run-test.server-error */
@@ -24,8 +36,8 @@ const KEEP = 0.9;
 const DROP = 0.1;
 /** @hime5 cc-jev-pruner.hooks-compaction-run-test.keep-all */
 const KEEP_ALL = 0.95;
-/** @hime5 cc-jev-pruner.hooks-compaction-run-test.half */
-const HALF = 0.5;
+/** @hime5 cc-jev-pruner.hooks-compaction-run-test.unsure-score */
+const UNSURE_SCORE = 0.5;
 /** @hime5 cc-jev-pruner.hooks-compaction-run-test.room */
 const ROOM = 150;
 /** @hime5 cc-jev-pruner.hooks-compaction-run-test.dropped */
@@ -53,10 +65,10 @@ test("every batch carries the full state and the answers merge", () =>
       const fitted = yield* fitState(messages, {
         ...FIT,
         goal: "",
-        preserveRecentMessages: ONE,
+        preserveRecentMessages: PRESERVED_MESSAGES,
       });
       const output = yield* compact(messages, fakeJev(callsKept, seen), {
-        preserveRecentMessages: ONE,
+        preserveRecentMessages: PRESERVED_MESSAGES,
         maxRequestTokens: fitted.tokens + ROOM,
       });
       const requests = yield* Ref.get(seen);
@@ -69,7 +81,7 @@ test("every batch carries the full state and the answers merge", () =>
 
       expect([
         output.stats.requests,
-        requests.length > ONE,
+        requests.length > SOLE_COUNT,
         questionsOf(requests),
         states.size,
         pipe(
@@ -77,21 +89,21 @@ test("every batch carries the full state and the answers merge", () =>
           Arr.map((decision) => decision.action),
         ),
         output.messages.length,
-        reductionRatio(output.stats) > NONE,
+        reductionRatio(output.stats) > EMPTY_SIZE,
       ]).toEqual([
         requests.length,
         true,
         ["call_t1", "call_t2", "call_t3", "result_t1", "result_t2", "result_t3"],
-        ONE,
+        UNIT_AMOUNT,
         ["drop_result", "drop_result", "drop_result"],
         messages.length,
         true,
       ]);
       expect(output.stats).toMatchObject({
         resultsDropped: DROPPED,
-        kept: NONE,
-        callsDropped: NONE,
-        pinned: NONE,
+        kept: INITIAL_COUNT,
+        callsDropped: INITIAL_COUNT,
+        pinned: INITIAL_COUNT,
       });
     }),
   ));
@@ -103,13 +115,17 @@ test("nothing is asked when no tool call is a candidate", () =>
       const messages = [message("user", "hello"), message("assistant", "hi")];
       const output = yield* compact(
         messages,
-        fakeJev(() => NONE, seen),
+        fakeJev(() => ABSENT_AMOUNT, seen),
         {},
       );
       const requests = yield* Ref.get(seen);
 
-      expect([requests.length, output.messages]).toEqual([NONE, messages]);
-      expect(output.stats).toMatchObject({ requests: NONE, stateStage: "", calls: NONE });
+      expect([requests.length, output.messages]).toEqual([ABSENT_AMOUNT, messages]);
+      expect(output.stats).toMatchObject({
+        requests: INITIAL_COUNT,
+        stateStage: "",
+        calls: INITIAL_COUNT,
+      });
     }),
   ));
 
@@ -120,7 +136,7 @@ test("the reduction is zero when Jev keeps everything", () =>
       const output = yield* compact(
         transcript(),
         fakeJev(() => KEEP_ALL, seen),
-        { preserveRecentMessages: ONE },
+        { preserveRecentMessages: PRESERVED_MESSAGES },
       );
 
       expect([
@@ -129,17 +145,18 @@ test("the reduction is zero when Jev keeps everything", () =>
           Arr.every((decision) => decision.action === "keep"),
         ),
         reductionRatio(output.stats),
-      ]).toEqual([true, NONE]);
+      ]).toEqual([true, ABSENT_AMOUNT]);
     }),
   ));
 
-const broken = (): ReturnType<typeof answersOf> => Effect.succeed({ call_t1: { noul: HALF } });
+const broken = (): ReturnType<typeof answersOf> =>
+  Effect.succeed({ call_t1: { noul: UNSURE_SCORE } });
 
 test("incomplete answers fail the compaction", () =>
   runTest(
     Effect.gen(function* incomplete() {
       const failure = yield* Effect.flip(
-        compact(transcript(), broken, { preserveRecentMessages: ONE }),
+        compact(transcript(), broken, { preserveRecentMessages: PRESERVED_MESSAGES }),
       );
 
       expect(Str.includes("Invalid Jev answer")(failure.reason)).toBe(true);

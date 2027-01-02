@@ -14,6 +14,7 @@ import {
 import {
   LangSchema,
   MAX_RERANK_CANDIDATES,
+  RERANK_TASK_TYPE,
   TranslateDirectionSchema,
   formatGuardCategories,
   guardText,
@@ -45,8 +46,14 @@ import type {
   TranslateMarkdownArgs,
 } from "./tools.ts";
 
-/** @hime5 sarashina-equipment.mcp-ops-text.one */
-const ONE = 1;
+/** @hime5 sarashina-equipment.mcp-ops-text.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 sarashina-equipment.mcp-ops-text.sequential */
+const SEQUENTIAL = 1;
+
+/** @hime5 sarashina-equipment.mcp-ops-text.unit-amount */
+const UNIT_AMOUNT = 1;
 /** @hime5 sarashina-equipment.mcp-ops-text.default-top */
 const DEFAULT_TOP = 10;
 /** @hime5 sarashina-equipment.mcp-ops-text.json-space */
@@ -231,12 +238,12 @@ const buildRerankRequest = (
     onNone: (): Omit<RerankRequest, "model"> => ({
       query,
       documents,
-      task_type: "GENERAL_RETRIEVAL",
+      task_type: RERANK_TASK_TYPE.generalRetrieval,
     }),
     onSome: (text): Omit<RerankRequest, "model"> => ({
       query,
       documents,
-      task_type: "CUSTOMIZE",
+      task_type: RERANK_TASK_TYPE.customize,
       query_instruction: text,
     }),
   });
@@ -294,7 +301,8 @@ const formatRerankOutput = Effect.fn(function* formatRerankOutput(
   return pipe(
     top,
     Arr.map(
-      (item, idx) => `${idx + ONE}. (${item.score.toFixed(SCORE_DECIMALS)}) ${item.document}`,
+      (item, idx) =>
+        `${idx + NUMBER_BASE}. (${item.score.toFixed(SCORE_DECIMALS)}) ${item.document}`,
     ),
     Arr.join("\n"),
   );
@@ -320,10 +328,10 @@ export const rerankCandidatesOp = Effect.fn(function* rerankCandidatesOp(
         chunk,
         offset: idx * MAX_RERANK_CANDIDATES,
       }),
-    { concurrency: ONE },
+    { concurrency: SEQUENTIAL },
   );
   const topN = Num.max(
-    ONE,
+    UNIT_AMOUNT,
     Option.getOrElse(Option.fromUndefinedOr(args.top), () => DEFAULT_TOP),
   );
   const format = Option.getOrElse(

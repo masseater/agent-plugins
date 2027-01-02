@@ -55,16 +55,14 @@ const runAgain = (
     Cause.fail(failure),
   ).pipe(Effect.provideService(Logger.LogToStderr, true), Effect.as(true));
 
-const freshPrompt = (
-  entry: string,
-  input: AntigravityInput,
-): Effect.Effect<boolean, Schema.SchemaError> => {
-  const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
-  const now: Seen = {
-    prompt: input.lastUserInput ?? "",
-    invocation: input.invocationNum ?? UNNUMBERED,
-  };
-  return Effect.gen(function* compareAndKeep() {
+const freshPrompt = Effect.fn(
+  function* freshPrompt(entry: string, input: AntigravityInput) {
+    const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
+    const now: Seen = {
+      prompt: input.lastUserInput ?? "",
+      invocation: input.invocationNum ?? UNNUMBERED,
+    };
+
     const sql = yield* SqlClient.SqlClient;
     const store = yield* KeyValueStore.KeyValueStore;
     return yield* sql.withTransaction(
@@ -79,55 +77,66 @@ const freshPrompt = (
         );
       }),
     );
-  }).pipe(Effect.provide([prompts]), Effect.catchTag(["SqlError", "KeyValueStoreError"], runAgain));
-};
+  },
+  Effect.provide([prompts]),
+  Effect.catchTag(["SqlError", "KeyValueStoreError"], runAgain),
+);
 
-const runAntigravity = <On extends Triggers, Failure, Requirements>(
+const runAntigravity = Effect.fn(function* runAntigravity<
+  On extends Triggers,
+  Failure,
+  Requirements,
+>(
   hook: Hook<On, Failure, Requirements>,
   input: AntigravityInput,
   event: HookEvent,
-): Effect.Effect<AntigravityOutput, Failure | Schema.SchemaError, Requirements> =>
-  Effect.gen(function* runForAntigravity() {
-    const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(
-      claudeInputOf(input, event, acceptsTool(hook.on, event)),
-    );
-    if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) {
-      return neutralOutputOf(event);
-    }
-    return yield* hook
-      .run(decoded)
-      .pipe(Effect.map((output) => antigravityOutputOf(event, answerOf(output), input)));
-  });
+): Effect.fn.Return<AntigravityOutput, Failure | Schema.SchemaError, Requirements> {
+  const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(
+    claudeInputOf(input, event, acceptsTool(hook.on, event)),
+  );
+  if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) {
+    return neutralOutputOf(event);
+  }
+  return yield* hook
+    .run(decoded)
+    .pipe(Effect.map((output) => antigravityOutputOf(event, answerOf(output), input)));
+});
 
-const answerAntigravity = <On extends Triggers, Failure, Requirements>(
+const answerAntigravity = Effect.fn(function* answerAntigravity<
+  On extends Triggers,
+  Failure,
+  Requirements,
+>(
   hook: Hook<On, Failure, Requirements>,
   input: AntigravityInput,
   event: HookEvent,
-): Effect.Effect<AntigravityOutput, Failure | Schema.SchemaError, Requirements> =>
-  Effect.gen(function* answerForAntigravity() {
-    if (!takes(hook.on, event)) {
-      return neutralOutputOf(event);
-    }
-    const fresh = yield* Option.match(
-      Option.liftPredicate(event, (name) => name === "UserPromptSubmit"),
-      { onNone: () => Effect.succeed(true), onSome: () => freshPrompt(hook.entry, input) },
-    );
-    if (!fresh) {
-      return neutralOutputOf(event);
-    }
-    return yield* runAntigravity(hook, input, event);
-  });
+): Effect.fn.Return<AntigravityOutput, Failure | Schema.SchemaError, Requirements> {
+  if (!takes(hook.on, event)) {
+    return neutralOutputOf(event);
+  }
+  const fresh = yield* Option.match(
+    Option.liftPredicate(event, (name) => name === "UserPromptSubmit"),
+    { onNone: () => Effect.succeed(true), onSome: () => freshPrompt(hook.entry, input) },
+  );
+  if (!fresh) {
+    return neutralOutputOf(event);
+  }
+  return yield* runAntigravity(hook, input, event);
+});
 
 /** @internal */
-export const handleAntigravity = <On extends Triggers, Failure, Requirements>(
+export const handleAntigravity = Effect.fn(function* handleAntigravity<
+  On extends Triggers,
+  Failure,
+  Requirements,
+>(
   hook: Hook<On, Failure, Requirements>,
   raw: unknown,
-): Effect.Effect<void, Failure | Schema.SchemaError, Requirements | Stdio.Stdio> =>
-  Effect.gen(function* handleForAntigravity() {
-    const input = yield* decodeAntigravity(raw);
-    const answer = yield* Option.match(claudeEventOf(input.hookEventName), {
-      onNone: () => Effect.succeed<AntigravityOutput>({}),
-      onSome: (event) => answerAntigravity(hook, input, event),
-    });
-    yield* encodeAntigravity(answer).pipe(Effect.orDie, Effect.flatMap(writeAnswer));
+): Effect.fn.Return<void, Failure | Schema.SchemaError, Requirements | Stdio.Stdio> {
+  const input = yield* decodeAntigravity(raw);
+  const answer = yield* Option.match(claudeEventOf(input.hookEventName), {
+    onNone: () => Effect.succeed<AntigravityOutput>({}),
+    onSome: (event) => answerAntigravity(hook, input, event),
   });
+  yield* encodeAntigravity(answer).pipe(Effect.orDie, Effect.flatMap(writeAnswer));
+});

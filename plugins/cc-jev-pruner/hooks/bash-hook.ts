@@ -100,6 +100,7 @@ export const bashOutput = Effect.fn(function* bashOutput(call: BashCall, context
   const outcome = yield* trimmedAnswer({ call, context, trace }, tally).pipe(
     Effect.map((found): Trimmed => ({ answer: found.answer, archived: found.path })),
     Effect.catchTag("Skipped", () => Effect.succeed(untouched(call))),
+    Effect.tapCause(Effect.logDebug),
     Effect.catchCause(() =>
       Effect.gen(function* failed() {
         yield* traced(trace, { decision: "hook_error" });

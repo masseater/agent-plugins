@@ -9,14 +9,14 @@ import {
   rerankInstructionFor,
 } from "./search-extract.ts";
 
-/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.zero */
-const ZERO = 0;
-/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.two */
-const TWO = 2;
-/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.three */
-const THREE = 3;
-/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.four */
-const FOUR = 4;
+/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.head-index */
+const HEAD_INDEX = 0;
+/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.candidate-count */
+const CANDIDATE_COUNT = 2;
+/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.fewest-lines */
+const FEWEST_LINES = 3;
+/** @hime5 sarashina-equipment.hooks.lib.search-extract.test.more-lines */
+const MORE_LINES = 4;
 /** @hime5 sarashina-equipment.hooks.lib.search-extract.test.twenty */
 const TWENTY = 20;
 /** @hime5 sarashina-equipment.hooks.lib.search-extract.test.twenty-five */
@@ -33,8 +33,8 @@ describe("search-extract code tools", () => {
     );
 
     expect(extractSearchCandidates("Grep", "")).toStrictEqual([]);
-    expect(extractSearchCandidates("Grep", makeLines(THREE))).toHaveLength(THREE);
-    expect(extractSearchCandidates("Grep", makeLines(FOUR))).toHaveLength(FOUR);
+    expect(extractSearchCandidates("Grep", makeLines(FEWEST_LINES))).toHaveLength(FEWEST_LINES);
+    expect(extractSearchCandidates("Grep", makeLines(MORE_LINES))).toHaveLength(MORE_LINES);
     expect(extractSearchCandidates("Grep", makeLines(TWENTY))).toHaveLength(TWENTY);
     expect(extractSearchCandidates("Grep", makeLines(TWENTY_FIVE))).toHaveLength(TWENTY_FIVE);
     expect(grouped).toStrictEqual([
@@ -45,10 +45,10 @@ describe("search-extract code tools", () => {
 
   it("extracts Glob filenames from object, array, and string forms", () => {
     expect(extractSearchCandidates("Glob", { filenames: ["a.ts", "b.ts", "a.ts"] })).toHaveLength(
-      TWO,
+      CANDIDATE_COUNT,
     );
-    expect(extractSearchCandidates("Glob", ["x.ts", "y.ts"])).toHaveLength(TWO);
-    expect(extractSearchCandidates("Glob", "p.ts\nq.ts\n")).toHaveLength(TWO);
+    expect(extractSearchCandidates("Glob", ["x.ts", "y.ts"])).toHaveLength(CANDIDATE_COUNT);
+    expect(extractSearchCandidates("Glob", "p.ts\nq.ts\n")).toHaveLength(CANDIDATE_COUNT);
     expect(extractSearchCandidates("Glob", { malformed: 123 })).toStrictEqual([]);
   });
 });
@@ -61,16 +61,16 @@ describe("search-extract web and queries", () => {
         { title: "Blog", url: "https://blog.example.com", snippet: "Post" },
       ],
     });
-    const firstStructured = Option.map(Arr.get(structured, ZERO), (item) => item.title);
+    const firstStructured = Option.map(Arr.get(structured, HEAD_INDEX), (item) => item.title);
     const markdown = extractSearchCandidates(
       "WebSearch",
       "See [Sarashina Docs](https://docs.sarashina.ai/) and [Press](https://example.com/press).",
     );
-    const firstMarkdown = Option.map(Arr.get(markdown, ZERO), (item) => item.id);
+    const firstMarkdown = Option.map(Arr.get(markdown, HEAD_INDEX), (item) => item.id);
 
-    expect(structured).toHaveLength(TWO);
+    expect(structured).toHaveLength(CANDIDATE_COUNT);
     expect(firstStructured).toStrictEqual(Option.some("Docs"));
-    expect(markdown).toHaveLength(TWO);
+    expect(markdown).toHaveLength(CANDIDATE_COUNT);
     expect(firstMarkdown).toStrictEqual(Option.some("https://docs.sarashina.ai/"));
   });
 

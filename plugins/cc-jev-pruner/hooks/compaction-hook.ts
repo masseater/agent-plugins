@@ -13,8 +13,8 @@ import { Cause, Effect, Option, Predicate, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-compaction-hook.hook */
 const HOOK = "compaction";
-/** @hime5 cc-jev-pruner.hooks-compaction-hook.none */
-const NONE = 0;
+/** @hime5 cc-jev-pruner.hooks-compaction-hook.absent-amount */
+const ABSENT_AMOUNT = 0;
 
 const reasonOf = (failure: unknown): string =>
   pipe(
@@ -49,6 +49,6 @@ export const compactSession = Effect.fn(function* compactSession(
 export const shouldCompact = Effect.fn(function* shouldCompact(config: HookConfig) {
   const engine = yield* Engine;
   const usage = yield* Effect.promise(() => engine.usage());
-  const used = Option.getOrElse(Option.fromUndefinedOr(usage.context.percent), () => NONE);
+  const used = Option.getOrElse(Option.fromUndefinedOr(usage.context.percent), () => ABSENT_AMOUNT);
   return used >= config.compactAtPercent;
 });

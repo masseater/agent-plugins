@@ -27,8 +27,8 @@ const TAGGED_BODY =
 const LONG_LINE = "長い規則。";
 /** @hime5 mstyle.hooks.skill-refresh.test.long-repeat */
 const LONG_REPEAT = 2000;
-/** @hime5 mstyle.hooks.skill-refresh.test.first */
-const FIRST = 1;
+/** @hime5 mstyle.hooks.skill-refresh.test.installed-generation */
+const INSTALLED_GENERATION = 1;
 /** @hime5 mstyle.hooks.skill-refresh.test.second-generation */
 const SECOND_GENERATION = 2;
 /** @hime5 mstyle.hooks.skill-refresh.test.ask */
@@ -47,7 +47,7 @@ const frontmatter = (body: string): string =>
   `---\nname: rule\ndescription: A rule.\n---\n\n${body}\n`;
 
 const skillDir = (place: Place, generation: number): string => {
-  if (generation === FIRST) {
+  if (generation === INSTALLED_GENERATION) {
     return `${place.account}/demo/skills/rule`;
   }
   return `${place.account}/demo~g${generation}/skills/rule`;
@@ -185,8 +185,8 @@ layer(nodeServices)("skill-refresh.ts: the hook command Claude Code runs", (test
     () =>
       Effect.gen(function* compactedAway() {
         const place = yield* placed();
-        yield* release(place, FIRST, BODY);
-        const dir = skillDir(place, FIRST);
+        yield* release(place, INSTALLED_GENERATION, BODY);
+        const dir = skillDir(place, INSTALLED_GENERATION);
         yield* write(place, [called("a"), loaded("a", dir, BODY), boundary([])]);
 
         const first = yield* refreshed(place, {});
@@ -206,8 +206,8 @@ layer(nodeServices)("skill-refresh.ts: a skill whose text holds tags", (test) =>
     () =>
       Effect.gen(function* taggedText() {
         const place = yield* placed();
-        yield* release(place, FIRST, TAGGED_BODY);
-        const dir = skillDir(place, FIRST);
+        yield* release(place, INSTALLED_GENERATION, TAGGED_BODY);
+        const dir = skillDir(place, INSTALLED_GENERATION);
         yield* write(place, [called("a"), loaded("a", dir, TAGGED_BODY), boundary([])]);
 
         const first = yield* refreshed(place, {});
@@ -225,8 +225,8 @@ layer(nodeServices)("skill-refresh.ts: a skill whose text holds tags", (test) =>
     () =>
       Effect.gen(function* rereadTranscript() {
         const place = yield* placed();
-        yield* release(place, FIRST, TAGGED_BODY);
-        const dir = skillDir(place, FIRST);
+        yield* release(place, INSTALLED_GENERATION, TAGGED_BODY);
+        const dir = skillDir(place, INSTALLED_GENERATION);
         const other = yield* releasedOther(place, TAGGED_BODY);
         yield* write(place, [
           called("a"),
@@ -256,8 +256,8 @@ layer(nodeServices)("skill-refresh.ts: what a compaction kept", (test) => {
     () =>
       Effect.gen(function* reattachedByClaudeCode() {
         const place = yield* placed();
-        yield* release(place, FIRST, BODY);
-        const dir = skillDir(place, FIRST);
+        yield* release(place, INSTALLED_GENERATION, BODY);
+        const dir = skillDir(place, INSTALLED_GENERATION);
         yield* write(place, [
           called("a"),
           loaded("a", dir, BODY),
@@ -277,10 +277,10 @@ layer(nodeServices)("skill-refresh.ts: what a compaction kept", (test) => {
     () =>
       Effect.gen(function* keptByCompaction() {
         const place = yield* placed();
-        yield* release(place, FIRST, BODY);
+        yield* release(place, INSTALLED_GENERATION, BODY);
         yield* write(place, [
           called("a"),
-          loaded("a", skillDir(place, FIRST), BODY),
+          loaded("a", skillDir(place, INSTALLED_GENERATION), BODY),
           boundary(["meta-a"]),
         ]);
 
@@ -298,8 +298,11 @@ layer(nodeServices)("skill-refresh.ts: a new version of a plugin", (test) => {
     () =>
       Effect.gen(function* updated() {
         const place = yield* placed();
-        yield* release(place, FIRST, BODY);
-        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY)]);
+        yield* release(place, INSTALLED_GENERATION, BODY);
+        yield* write(place, [
+          called("a"),
+          loaded("a", skillDir(place, INSTALLED_GENERATION), BODY),
+        ]);
         const before = yield* refreshed(place, {});
         yield* release(place, SECOND_GENERATION, NEW_BODY);
 
@@ -317,8 +320,11 @@ layer(nodeServices)("skill-refresh.ts: a new version of a plugin", (test) => {
     () =>
       Effect.gen(function* moved() {
         const place = yield* placed();
-        yield* release(place, FIRST, BODY);
-        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY)]);
+        yield* release(place, INSTALLED_GENERATION, BODY);
+        yield* write(place, [
+          called("a"),
+          loaded("a", skillDir(place, INSTALLED_GENERATION), BODY),
+        ]);
         yield* release(place, SECOND_GENERATION, BODY);
 
         const output = yield* refreshed(place, {});
@@ -336,8 +342,12 @@ layer(nodeServices)("skill-refresh.ts: what the hook leaves out", (test) => {
       Effect.gen(function* tooLong() {
         const place = yield* placed();
         const long = `# rule\n\n${Str.repeat(LONG_REPEAT)(LONG_LINE)}`;
-        yield* release(place, FIRST, long);
-        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), long), boundary([])]);
+        yield* release(place, INSTALLED_GENERATION, long);
+        yield* write(place, [
+          called("a"),
+          loaded("a", skillDir(place, INSTALLED_GENERATION), long),
+          boundary([]),
+        ]);
 
         const first = yield* refreshed(place, {});
         const second = yield* refreshed(place, {});
@@ -353,8 +363,12 @@ layer(nodeServices)("skill-refresh.ts: what the hook leaves out", (test) => {
     () =>
       Effect.gen(function* subagent() {
         const place = yield* placed();
-        yield* release(place, FIRST, BODY);
-        yield* write(place, [called("a"), loaded("a", skillDir(place, FIRST), BODY), boundary([])]);
+        yield* release(place, INSTALLED_GENERATION, BODY);
+        yield* write(place, [
+          called("a"),
+          loaded("a", skillDir(place, INSTALLED_GENERATION), BODY),
+          boundary([]),
+        ]);
 
         const output = yield* refreshed(place, { agent_id: "agent-1" });
 

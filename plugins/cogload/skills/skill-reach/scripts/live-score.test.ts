@@ -5,16 +5,25 @@ import { score } from "./live-score.ts";
 import type { LiveCase, Step, Trace } from "./live-score.ts";
 import { mutates, readsOf, traceOf } from "./live-trace.ts";
 
-/** @hime5 cogload.skill-reach.live-score.test.second */
-const SECOND = 1;
+/** @hime5 cogload.skill-reach.live-score.test.read-turn */
+const READ_TURN = 1;
 /** @hime5 cogload.skill-reach.live-score.test.cost */
 const COST = 0.25;
-/** @hime5 cogload.skill-reach.live-score.test.none */
-const NONE = 0;
-/** @hime5 cogload.skill-reach.live-score.test.one */
-const ONE = 1;
-/** @hime5 cogload.skill-reach.live-score.test.two */
-const TWO = 2;
+/** @hime5 cogload.skill-reach.live-score.test.unmeasured */
+const UNMEASURED = 0;
+/** @hime5 cogload.skill-reach.live-score.test.denied-calls */
+const DENIED_CALLS = 1;
+
+/** @hime5 cogload.skill-reach.live-score.test.elapsed-millis */
+const ELAPSED_MILLIS = 1;
+
+/** @hime5 cogload.skill-reach.live-score.test.input-tokens */
+const INPUT_TOKENS = 1;
+/** @hime5 cogload.skill-reach.live-score.test.turn-count */
+const TURN_COUNT = 2;
+
+/** @hime5 cogload.skill-reach.live-score.test.output-tokens */
+const OUTPUT_TOKENS = 2;
 
 const step = (tool: string, target: string): Step => ({
   tool,
@@ -42,12 +51,12 @@ const traceWith = (steps: readonly Step[], reply: string, hookText: string): Tra
   ],
   reply,
   usage: {
-    turns: TWO,
+    turns: TURN_COUNT,
     costUsd: COST,
-    durationMs: NONE,
-    inputTokens: NONE,
-    outputTokens: NONE,
-    cacheReadTokens: NONE,
+    durationMs: UNMEASURED,
+    inputTokens: UNMEASURED,
+    outputTokens: UNMEASURED,
+    cacheReadTokens: UNMEASURED,
   },
 });
 
@@ -72,7 +81,7 @@ describe("score", () => {
     expect(expectation).toStrictEqual({
       pattern: String.raw`usecases/fix-bug\.md`,
       suggested: true,
-      readAt: Option.some(SECOND),
+      readAt: Option.some(READ_TURN),
       beforeAction: true,
       named: true,
     });
@@ -83,7 +92,7 @@ describe("score", () => {
     const result = score(bugCase, trace, NO_TITLES);
 
     expect(result.expectations).toMatchObject([{ beforeAction: false, suggested: false }]);
-    expect(result.denied).toBe(ONE);
+    expect(result.denied).toBe(DENIED_CALLS);
   });
 
   it("counts a reply that names the use case by its title", () => {
@@ -160,11 +169,11 @@ const STREAM: readonly unknown[] = [
   {
     type: "result",
     session_id: "s1",
-    num_turns: TWO,
+    num_turns: TURN_COUNT,
     total_cost_usd: COST,
-    duration_ms: ONE,
+    duration_ms: ELAPSED_MILLIS,
     result: "終えた",
-    usage: { input_tokens: ONE, output_tokens: TWO },
+    usage: { input_tokens: INPUT_TOKENS, output_tokens: OUTPUT_TOKENS },
     permission_denials: [{ tool_use_id: "t2" }],
   },
 ];

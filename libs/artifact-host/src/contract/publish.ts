@@ -3,6 +3,7 @@ import { Schema } from "effect";
 import {
   ArtifactSlug,
   CspMode,
+  GitAccess,
   HttpsOrigin,
   ShortName,
   StateWritePolicy,
@@ -81,7 +82,7 @@ export const RollbackInput = Schema.Struct({
 export const MintGitInput = Schema.Struct({
   slug: Schema.optionalKey(ArtifactSlug),
   forkFrom: Schema.optionalKey(ArtifactSlug),
-  access: Schema.optionalKey(Schema.Literals(["read", "write"])),
+  access: Schema.optionalKey(GitAccess),
   ttlSeconds: Schema.optionalKey(Schema.Finite),
   ...labels,
   ...network,
@@ -97,7 +98,7 @@ export const MintBlobInput = Schema.Struct({
   fileName: ShortName,
   contentType: Schema.optionalKey(ShortName),
   summary: Schema.optionalKey(LongText),
-  access: Schema.optionalKey(Schema.Literals(["read", "write"])),
+  access: Schema.optionalKey(GitAccess),
   revision: Schema.optionalKey(Schema.Finite),
   ...labels,
   ...subscriber,
@@ -114,19 +115,6 @@ export const SetPolicyInput = Schema.Struct({
   stateWritePolicy: Schema.optionalKey(StateWritePolicy),
   pinnedRevision: Schema.NullOr(Schema.Finite).pipe(Schema.optionalKey),
   deleted: Schema.optionalKey(Schema.Boolean),
-});
-
-/**
- * @hime5 artifact-host.contract.publish.published
- * @stability experimental
- */
-export const Published = Schema.Struct({
-  slug: ArtifactSlug,
-  title: Schema.String,
-  url: Schema.String,
-  revision: Schema.Finite,
-  revisionHash: Schema.String,
-  revisionUrl: Schema.String,
 });
 
 /** @hime5 artifact-host.contract.publish.place */

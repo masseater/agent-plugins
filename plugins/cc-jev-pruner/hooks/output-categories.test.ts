@@ -1,25 +1,24 @@
 import { expect, test } from "claude-code/testing";
 
-import type { ConversationMessage } from "./bash-history.js";
 import type { Engine } from "./engine.js";
-import { choose, jsonText } from "./index.js";
+import type { ConversationMessage } from "./history.js";
 import type { Ask, Questions } from "./jev.js";
-import type { TrimFailure } from "./output-trim.js";
-import type { TrimOptions, TrimResult } from "./output-types.js";
 import {
+  NOTHING,
+  ONE_STEP,
   answersFor,
   contains,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
   splitLines,
-  stateTokensOf,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import type { TrimOptions, TrimResult } from "./output-types.js";
+import { stateTokensOf, trim } from "./output.test.kit.js";
+import { choose, jsonText } from "./request.js";
 import {
   Array as Arr,
   Effect,
@@ -112,7 +111,7 @@ interface Recorded {
   readonly result: TrimResult;
 }
 
-const recorded = (
+const recorded = Effect.fn(function* recorded(
   input: {
     readonly command: string;
     readonly goal: string;
@@ -121,12 +120,11 @@ const recorded = (
   },
   score: (id: string) => number,
   options: Partial<TrimOptions>,
-): Effect.Effect<Recorded, TrimFailure, Engine> =>
-  Effect.gen(function* record() {
-    const calls = yield* Ref.make<readonly Call[]>([]);
-    const result = yield* trim(input, recording(calls, score), options);
-    return { calls: yield* Ref.get(calls), result };
-  });
+): Effect.fn.Return<Recorded, TrimFailure, Engine> {
+  const calls = yield* Ref.make<readonly Call[]>([]);
+  const result = yield* trim(input, recording(calls, score), options);
+  return { calls: yield* Ref.get(calls), result };
+});
 
 const isGroup = (questions: Questions): boolean =>
   pipe(
@@ -219,11 +217,11 @@ const guided = (
   Effect.map(
     recorded(
       { command, goal: "Investigate the problem.", output: DIAGNOSED, messages: PRIOR },
-      () => NONE,
+      () => NOTHING,
       { maxStateTokens: SMALL_STATE, chunkLines: FEW_LINES, maxScoringRequests: MANY_REQUESTS },
     ),
     ({ calls, result }) => [
-      calls.length > ONE && calls.length <= MANY_REQUESTS + ONE,
+      calls.length > ONE_STEP && calls.length <= MANY_REQUESTS + ONE_STEP,
       pipe(
         calls,
         Arr.every(
@@ -242,8 +240,8 @@ const guided = (
       ).size,
       result.trimmed,
       contains(result.output, "ERROR: required diagnostic"),
-      contains(result.output, lineAt(NOISE_LINES, NONE)),
-      contains(result.output, lineAt(NOISE_LINES, LINES - ONE)),
+      contains(result.output, lineAt(NOISE_LINES, NOTHING)),
+      contains(result.output, lineAt(NOISE_LINES, LINES - ONE_STEP)),
     ],
   );
 
@@ -261,7 +259,7 @@ test("every bounded request carries its category guidance", () =>
       expect(results).toEqual(
         pipe(
           GUIDED,
-          Arr.map(() => [true, true, ONE, true, true, true, true]),
+          Arr.map(() => [true, true, ONE_STEP, true, true, true, true]),
         ),
       );
     }),
@@ -273,7 +271,7 @@ const decodeContext = Schema.decodeUnknownOption(Context);
 
 const firstCall = (command: string): Effect.Effect<Option.Option<Call>, TrimFailure, Engine> =>
   Effect.map(
-    recorded({ command, goal: "g", output: NOISE }, () => NONE, {}),
+    recorded({ command, goal: "g", output: NOISE }, () => NOTHING, {}),
     ({ calls }) => Arr.head(calls),
   );
 

@@ -5,7 +5,7 @@ import type {
 } from "@myriaddreamin/typst-ts-node-compiler";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
-import type { Format, Rendered, Theme } from "#/figure/request/index.ts";
+import type { Format, Theme } from "#/figure/request/index.ts";
 import { RenderError, failWith } from "#/render-error/index.ts";
 
 import { stableSvg } from "./stable-svg.ts";
@@ -36,7 +36,7 @@ const Diagnostics = Schema.Array(Schema.Struct({ path: Schema.String, message: S
 
 /** @hime5 agent-visualize.figure.render.renderers */
 const renderers: Readonly<
-  Record<Format, (compiler: NodeCompiler, document: NodeTypstDocument) => Rendered>
+  Record<Format, (compiler: NodeCompiler, document: NodeTypstDocument) => Uint8Array>
 > = {
   svg: (compiler, document) => encoder.encode(stableSvg(compiler.svg(document))),
   pdf: (compiler, document) => compiler.pdf(document),
@@ -73,22 +73,23 @@ const mapShadows = (
     SEQUENTIAL,
   ).pipe(Effect.asVoid);
 
-export const compileFigure = (request: CompileRequest): Effect.Effect<Rendered, RenderError> =>
-  Effect.gen(function* compileDocument() {
-    const compiler = yield* Effect.try({
-      try: () => NodeCompiler.create({ workspace: request.root, inputs: { theme: request.theme } }),
-      catch: failWith,
-    });
-    yield* mapShadows(compiler, request.mounted);
-    const compiled = yield* Effect.try({
-      try: () => compiler.compile({ mainFilePath: request.file }),
-      catch: failWith,
-    });
-    const document = yield* Effect.fromOption(Option.fromNullishOr(compiled.result)).pipe(
-      Effect.mapError(() => RenderError.make({ message: diagnosticsOf(compiler, compiled) })),
-    );
-    return yield* Effect.try({
-      try: () => renderers[request.format](compiler, document),
-      catch: failWith,
-    });
+export const compileFigure = Effect.fn(function* compileFigure(
+  request: CompileRequest,
+): Effect.fn.Return<Uint8Array, RenderError> {
+  const compiler = yield* Effect.try({
+    try: () => NodeCompiler.create({ workspace: request.root, inputs: { theme: request.theme } }),
+    catch: failWith,
   });
+  yield* mapShadows(compiler, request.mounted);
+  const compiled = yield* Effect.try({
+    try: () => compiler.compile({ mainFilePath: request.file }),
+    catch: failWith,
+  });
+  const document = yield* Effect.fromOption(Option.fromNullishOr(compiled.result)).pipe(
+    Effect.mapError(() => RenderError.make({ message: diagnosticsOf(compiler, compiled) })),
+  );
+  return yield* Effect.try({
+    try: () => renderers[request.format](compiler, document),
+    catch: failWith,
+  });
+});

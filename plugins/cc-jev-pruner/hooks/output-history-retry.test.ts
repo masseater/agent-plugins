@@ -1,24 +1,22 @@
 import { expect, test } from "claude-code/testing";
 
-import type { ConversationMessage } from "./bash-history.js";
-import { historyTextOf, message, OUTPUT } from "./history.test.kit.js";
-import { choose } from "./index.js";
+import type { ConversationMessage } from "./history.js";
+import { OUTPUT, historyTextOf, message } from "./history.test.kit.js";
 import { JevFailed } from "./jev.js";
 import type { Ask } from "./jev.js";
 import {
+  NOTHING,
+  ONE_STEP,
+  OVERFLOW,
   answersFor,
   contains,
   counted,
-  failureOf,
-  NONE,
-  ONE,
-  OVERFLOW,
   repeated,
   runTest,
   scoringAll,
-  stateTokensOf,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import { failureOf, stateTokensOf, trim } from "./output.test.kit.js";
+import { choose } from "./request.js";
 import { Array as Arr, Effect, Ref, pipe } from "./vendor/effect.js";
 
 /** @hime5 cc-jev-pruner.hooks-output-history-retry-test.state-tokens */
@@ -44,12 +42,12 @@ const incompleteOnSecond =
   (calls: Ref.Ref<number>): Ask =>
   (_state, questions) =>
     calls.pipe(
-      Ref.updateAndGet((count) => count + ONE),
+      Ref.updateAndGet((count) => count + ONE_STEP),
       Effect.map((count) =>
         choose(
           count === SECOND_CALL,
           {},
-          answersFor(questions, () => NONE),
+          answersFor(questions, () => NOTHING),
         ),
       ),
     );
@@ -62,7 +60,7 @@ const SESSIONS_OF = Arr.makeBy(SESSIONS, (index) =>
 test("an incomplete answer for one history segment fails the trim", () =>
   runTest(
     Effect.gen(function* incomplete() {
-      const calls = yield* Ref.make(NONE);
+      const calls = yield* Ref.make(NOTHING);
       const reason = yield* failureOf(
         { command: "build", goal: "", output: OUTPUT, messages: SESSIONS_OF },
         incompleteOnSecond(calls),
@@ -78,13 +76,13 @@ const overflowFirst =
   (calls: Ref.Ref<number>, states: Ref.Ref<readonly object[]>): Ask =>
   (state, questions) =>
     calls.pipe(
-      Ref.updateAndGet((count) => count + ONE),
+      Ref.updateAndGet((count) => count + ONE_STEP),
       Effect.flatMap((count) => {
-        if (count === ONE) {
+        if (count === ONE_STEP) {
           return Effect.fail(JevFailed.make({ reason: OVERFLOW }));
         }
         return Ref.update(states, (seen) => [...seen, state]).pipe(
-          Effect.as(answersFor(questions, () => NONE)),
+          Effect.as(answersFor(questions, () => NOTHING)),
         );
       }),
     );
@@ -100,7 +98,7 @@ const RETRYING: readonly ConversationMessage[] = [
 test("a context overflow retries with a smaller state and the newest history", () =>
   runTest(
     Effect.gen(function* retried() {
-      const calls = yield* Ref.make(NONE);
+      const calls = yield* Ref.make(NOTHING);
       const states = yield* Ref.make<readonly object[]>([]);
       const result = yield* trim(
         { command: "build", goal: "", output: OUTPUT, messages: RETRYING },
@@ -119,14 +117,14 @@ test("a context overflow retries with a smaller state and the newest history", (
         histories.length,
         contains(Arr.join(histories, ""), "Last decision."),
         result.trimmed,
-      ]).toEqual([ONE, true, true]);
+      ]).toEqual([ONE_STEP, true, true]);
     }),
   ));
 
 test("output stays whole when the fixed state fields cannot fit", () =>
   runTest(
     Effect.gen(function* noRoom() {
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const result = yield* trim(
         { command: "build", goal: repeated("x", GOAL_CHARS), output: OUTPUT },
         jev.ask,
@@ -136,6 +134,6 @@ test("output stays whole when the fixed state fields cannot fit", () =>
       );
       const calls = yield* jev.calls;
 
-      expect([calls, result.output === OUTPUT, result.trimmed]).toEqual([NONE, true, false]);
+      expect([calls, result.output === OUTPUT, result.trimmed]).toEqual([NOTHING, true, false]);
     }),
   ));

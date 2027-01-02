@@ -27,8 +27,8 @@ import {
 
 /** @hime5 cogload.related-skills.related-skills.answer-limit */
 const ANSWER_LIMIT = "3 seconds";
-/** @hime5 cogload.related-skills.related-skills.none */
-const NONE = 0;
+/** @hime5 cogload.related-skills.related-skills.empty-size */
+const EMPTY_SIZE = 0;
 
 /** @hime5 cogload.related-skills.related-skills.search */
 interface Search {
@@ -41,7 +41,7 @@ interface Search {
 type Vectors = Effect.Success<ReturnType<typeof readVectors>>;
 
 const readyFor = (search: Search, vectors: Vectors): boolean =>
-  vectors.size > NONE && Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
+  vectors.size > EMPTY_SIZE && Arr.isReadonlyArrayEmpty(missing(search.keyed, vectors));
 
 const semantic = Effect.fn(function* semantic(search: Search) {
   const vectors = yield* readVectors();
@@ -176,7 +176,11 @@ export const relatedSkillsHook = defineHook({
   entry: import.meta.url,
   command: ["hooks/generated/related-skills.js"],
   on: ON,
-  run: (input) => answer(input).pipe(Effect.orElseSucceed(() => ({}))),
+  run: (input) =>
+    answer(input).pipe(
+      Effect.tapError(Effect.logDebug),
+      Effect.orElseSucceed(() => ({})),
+    ),
 });
 
 if (import.meta.main) {

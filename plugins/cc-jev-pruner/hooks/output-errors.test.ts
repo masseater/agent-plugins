@@ -1,21 +1,21 @@
 import { expect, test } from "claude-code/testing";
 
 import type { Engine } from "./engine.js";
-import type { TrimFailure } from "./output-trim.js";
 import {
   BARELY,
+  NOTHING,
+  ONE_STEP,
   contains,
   counted,
   joined,
   lineAt,
   linesOf,
-  NONE,
-  ONE,
   repeated,
   runTest,
   scoringAll,
-  trim,
-} from "./output.test.kit.js";
+} from "./jev.test.kit.js";
+import type { TrimFailure } from "./output-plan.js";
+import { trim } from "./output.test.kit.js";
 import { estimateTokens } from "./vendor/_r_masseater/agent-effect-plugins-kit/history.js";
 import { Array as Arr, Effect, Option, pipe } from "./vendor/effect.js";
 
@@ -103,8 +103,8 @@ const failureKept = (
     (result) => [
       estimateTokens(output) > MIN_TOKENS,
       contains(result.output, line),
-      contains(result.output, lineAt(rows, FAILURE_AT - ONE)),
-      contains(result.output, lineAt(rows, FAILURE_AT + ONE)),
+      contains(result.output, lineAt(rows, FAILURE_AT - ONE_STEP)),
+      contains(result.output, lineAt(rows, FAILURE_AT + ONE_STEP)),
       result.trimmed === fits,
       (fits && result.charsAfter <= maxChars) || (!fits && result.output === output),
       fits === (result.decision === "pruned"),
@@ -152,7 +152,7 @@ const sourceLines = linesOf(
 test("source excerpts stay whole without asking Jev", () =>
   runTest(
     Effect.gen(function* sources() {
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const output = joined(sourceLines);
       const result = yield* trim({ ...GREP, output }, jev.ask, { maxChars: SOURCE_BUDGET });
       const calls = yield* jev.calls;
@@ -163,14 +163,14 @@ test("source excerpts stay whole without asking Jev", () =>
         result.trimmed,
         calls,
         result.decision,
-      ]).toEqual([true, true, false, NONE, "document"]);
+      ]).toEqual([true, true, false, NOTHING, "document"]);
     }),
   ));
 
 test("source excerpts and a failure among them stay whole", () =>
   runTest(
     Effect.gen(function* sourceFailure() {
-      const jev = yield* counted(scoringAll(NONE));
+      const jev = yield* counted(scoringAll(NOTHING));
       const output = joined(withFailure(sourceLines, SOURCE_FAILURE_AT, SOURCE_FAILURE));
       const result = yield* trim({ ...GREP, output }, jev.ask, { maxChars: SOURCE_BUDGET });
       const calls = yield* jev.calls;
@@ -178,7 +178,7 @@ test("source excerpts and a failure among them stay whole", () =>
       expect([result.output === output, result.trimmed, calls, result.decision]).toEqual([
         true,
         false,
-        NONE,
+        NOTHING,
         "document",
       ]);
     }),

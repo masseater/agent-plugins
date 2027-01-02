@@ -1,14 +1,12 @@
 import { Effect, Option, Schema } from "effect";
 
 import { absorb } from "./absorb.ts";
-import { openBranch, saveBranch } from "./branch.ts";
 import { joinCatalog, leftOut } from "./catalog.ts";
-import { writeReadme } from "./front-page.ts";
-import { openRepository, retryRejected } from "./git.ts";
-import { enroll } from "./members.ts";
 import { othersIndex } from "./others.ts";
 import { readHome, writeHome } from "./place.ts";
 import type { Home } from "./place.ts";
+import { enroll, writeReadme } from "./project-pages/index.ts";
+import { openBranch, openRepository, retryRejected, saveBranch } from "./storage/index.ts";
 import { arrive } from "./sync.ts";
 
 const taggedError = Schema.TaggedError;

@@ -14,10 +14,16 @@ import { baseName } from "./vendor/_r_masseater/quinvaro.js";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "./vendor/effect.js";
 import { parse } from "./vendor/shell-quote.js";
 
-/** @hime5 cc-jev-pruner.hooks-output-classify-command.first */
-const FIRST = 0;
-/** @hime5 cc-jev-pruner.hooks-output-classify-command.one */
-const ONE = 1;
+/** @hime5 cc-jev-pruner.hooks-output-classify-command.start-offset */
+const START_OFFSET = 0;
+/** @hime5 cc-jev-pruner.hooks-output-classify-command.number-base */
+const NUMBER_BASE = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-classify-command.successor-index */
+const SUCCESSOR_INDEX = 1;
+
+/** @hime5 cc-jev-pruner.hooks-output-classify-command.sole-count */
+const SOLE_COUNT = 1;
 
 /** @hime5 cc-jev-pruner.hooks-output-classify-command.segment-fold */
 interface SegmentFold {
@@ -33,8 +39,8 @@ export const isIdentChar = (ch: string): boolean => isIdentStart(ch) || (ch >= "
 const isAssignmentWord = (word: string): boolean =>
   pipe(
     Str.indexOf("=")(word),
-    Option.filter((eq) => eq > FIRST),
-    Option.map((eq) => Str.slice(FIRST, eq)(word)),
+    Option.filter((eq) => eq > START_OFFSET),
+    Option.map((eq) => Str.slice(START_OFFSET, eq)(word)),
     Option.exists((name) =>
       pipe(
         Arr.fromIterable(name),
@@ -87,7 +93,7 @@ const programAndArgs = (
     Arr.findFirstIndex(words, (word) => !isAssignmentWord(word)),
     Option.map((index) => ({
       program: baseName(words.at(index) ?? ""),
-      args: Arr.drop(words, index + ONE),
+      args: Arr.drop(words, index + NUMBER_BASE),
     })),
   );
 
@@ -127,12 +133,12 @@ const isJsBuildScript = (name: string): boolean => {
 };
 
 const isJsBuildArgs = (args: readonly string[]): boolean => {
-  const first = args[FIRST] ?? "";
+  const first = args[START_OFFSET] ?? "";
   if (JS_DIRECT_SUBCOMMANDS.has(first)) {
     return true;
   }
   if (first === "run") {
-    return isJsBuildScript(args.at(ONE) ?? "");
+    return isJsBuildScript(args.at(SUCCESSOR_INDEX) ?? "");
   }
   return isJsBuildScript(first);
 };
@@ -153,8 +159,8 @@ export const isBuildSegment = (words: readonly string[]): boolean =>
 
 export const hasDocumentCommand = (command: string): boolean => {
   const segments = commandSegments(command);
-  const isSimple = !hasCompoundChar(command) && segments.length === ONE;
-  if (isSimple && isDocumentSegment(segments[FIRST] ?? [], true)) {
+  const isSimple = !hasCompoundChar(command) && segments.length === SOLE_COUNT;
+  if (isSimple && isDocumentSegment(segments[START_OFFSET] ?? [], true)) {
     return true;
   }
   return pipe(

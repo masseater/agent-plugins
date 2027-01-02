@@ -19,8 +19,10 @@ const { text } = messages;
  */
 export type CompareDrawn = View.Content<CompareSent>;
 
-/** @hime5 artifact-host.screen.compare-panes.side-name */
-const SideName = Schema.Literals(["older", "newer"]);
+/** @hime5 artifact-host.screen.compare-panes.side-by-name */
+export const SIDE = { older: "older", newer: "newer" } as const;
+
+const SideName = Schema.Literals([SIDE.older, SIDE.newer]);
 
 /** @stability experimental */
 export type Side = typeof SideName.Type;

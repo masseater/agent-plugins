@@ -7,8 +7,8 @@ import {
   archiveRepository,
   archivedLine,
   snapshotOf,
-} from "#/archive-links/index.ts";
-import { generateIntent } from "#/generate-intent/index.ts";
+} from "./archive-links/index.ts";
+import { generateIntent } from "./generate-intent/index.ts";
 
 const intent = Effect.fn(function* intent(directory: string) {
   const path = yield* Path.Path;

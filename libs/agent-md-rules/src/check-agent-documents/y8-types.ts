@@ -1,8 +1,4 @@
-import type { definePlugin, defineRule, headingsOf, sectionsOf, y8 } from "@r_masseater/y8";
-import type { turned } from "@r_masseater/y8-rules";
-
-/** @internal */
-export type Y8Settings = ReturnType<typeof y8>["settings"]["Type"];
+import type { definePlugin, defineRule, headingsOf, sectionsOf } from "@r_masseater/y8";
 
 /** @internal */
 export type Rule = Parameters<typeof definePlugin>[0]["rules"][string];
@@ -21,6 +17,3 @@ export type Heading = ReturnType<typeof headingsOf>[number];
 
 /** @internal */
 export type Section = ReturnType<typeof sectionsOf>[number];
-
-/** @internal */
-export type RuleSet = Parameters<ReturnType<typeof turned>>[0];

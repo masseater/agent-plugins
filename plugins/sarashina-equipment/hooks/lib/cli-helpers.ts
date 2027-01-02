@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import { GUARD_CATEGORIES } from "./schema.ts";
+import { GUARD_CATEGORIES } from "./guard-categories.ts";
 
 const decodeStringArray = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Array(Schema.String)),

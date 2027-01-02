@@ -1,8 +1,7 @@
-import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
+import { SCRIPT_EXTENSION } from "@r_masseater/glossary";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { parseSync as parseAst } from "rolldown/utils";
 
-/** @hime5 plugin-checks.mod-vendor-vendor-imports.vendor-extension */
-const VENDOR_EXTENSION = ".js";
 /** @hime5 plugin-checks.mod-vendor-vendor-imports.separator */
 const SEPARATOR = "/";
 /** @hime5 plugin-checks.mod-vendor-vendor-imports.scope */
@@ -115,8 +114,10 @@ const packageOf = (path: string): string => {
 const nameIn = (rest: string): Option.Option<string> =>
   pipe(
     rest,
-    Option.liftPredicate((value) => isPackagePath(value) && Str.endsWith(VENDOR_EXTENSION)(value)),
-    Option.map(Str.slice(START, -VENDOR_EXTENSION.length)),
+    Option.liftPredicate(
+      (value) => isPackagePath(value) && Str.endsWith(SCRIPT_EXTENSION.js)(value),
+    ),
+    Option.map(Str.slice(START, -SCRIPT_EXTENSION.js.length)),
     Option.filter(Str.isNonEmpty),
     Option.map(packageOf),
   );
@@ -130,9 +131,3 @@ export const vendorPackageOf = (vendor: string, file: string): readonly string[]
     Option.flatMap(nameIn),
     Option.toArray,
   );
-
-/** @internal */
-export const entrySource = (name: string, names: readonly string[]): string => {
-  const sorted = pipe(Arr.sort(Arr.dedupe(names), Order.String), Arr.join(", "));
-  return `export { ${sorted} } from "${name}";\n`;
-};

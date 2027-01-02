@@ -30,15 +30,14 @@ const serverFor =
     return server;
   };
 
-export const serveMcp = (
+export const serveMcp = Effect.fn(function* serveMcp(
   request: Request,
   source: Source,
-): Effect.Effect<Response, never, Database | Waker> =>
-  Effect.gen(function* serve() {
-    const services = yield* Effect.context<Database | Waker>();
-    const handler = createMcpHandler(serverFor({ source, services }), {
-      maxRequestBodySize: REQUEST_LIMIT,
-      responseMode: "json",
-    });
-    return yield* Effect.promise(() => handler.fetch(request));
+): Effect.fn.Return<Response, never, Database | Waker> {
+  const services = yield* Effect.context<Database | Waker>();
+  const handler = createMcpHandler(serverFor({ source, services }), {
+    maxRequestBodySize: REQUEST_LIMIT,
+    responseMode: "json",
   });
+  return yield* Effect.promise(() => handler.fetch(request));
+});
