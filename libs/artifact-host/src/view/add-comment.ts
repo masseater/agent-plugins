@@ -12,4 +12,6 @@ export class AddComment extends commandService<AddComment>()({
   impact: "reversible",
   args: CommentInput.fields,
   invalidates: () => [ViewArtifact],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

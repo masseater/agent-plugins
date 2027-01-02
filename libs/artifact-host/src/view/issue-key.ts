@@ -14,4 +14,6 @@ export class IssueKey extends commandService<IssueKey>()({
   args: NewTokenInput.fields,
   success: Schema.String,
   invalidates: () => [ListKeys],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

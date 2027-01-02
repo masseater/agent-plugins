@@ -1,9 +1,9 @@
 import { Schema } from "effect";
 
-/** @hime5 worker-runtime.git-server.call.scope */
+/** @hime5 artifact-host.git-server.call.scope */
 const Scope = Schema.Literals(["read", "write"]);
 
-/** @hime5 worker-runtime.git-server.call.grant */
+/** @hime5 artifact-host.git-server.call.grant */
 export type Grant = Readonly<{ name: string; scope: typeof Scope.Type }>;
 
 const callOf = <Method extends string, const Args extends Schema.Tuple.Elements>(
@@ -20,10 +20,10 @@ const callOf = <Method extends string, const Args extends Schema.Tuple.Elements>
     args: Schema.Tuple(args),
   });
 
-/** @hime5 worker-runtime.git-server.call.tree-lookup */
+/** @hime5 artifact-host.git-server.call.tree-lookup */
 const TreeLookup = Schema.Struct({ ref: Schema.String, recursive: Schema.Literal(true) });
 
-/** @hime5 worker-runtime.git-server.call.call */
+/** @hime5 artifact-host.git-server.call.call */
 export const Call = Schema.Union([
   callOf("create", [Schema.Struct({ setDefaultBranch: Schema.String })]),
   callOf("exists", []),
@@ -36,7 +36,7 @@ export const Call = Schema.Union([
   callOf("fork", [Schema.String]),
 ]);
 
-/** @hime5 worker-runtime.git-server.call.methods */
+/** @hime5 artifact-host.git-server.call.methods */
 export const METHODS = [
   "info",
   "createToken",

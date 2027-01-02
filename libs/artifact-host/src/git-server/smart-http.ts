@@ -13,7 +13,7 @@ import type { Grant } from "./call.ts";
 import { gitOutput } from "./git-command.ts";
 import type { Hosted } from "./repository.ts";
 
-/** @hime5 worker-runtime.git-server.smart-http.head-end */
+/** @hime5 artifact-host.git-server.smart-http.head-end */
 const HEAD_END = "\r\n\r\n";
 
 const grantIn = ({ grants }: Hosted, headers: Headers): Option.Option<Grant> =>
@@ -25,13 +25,13 @@ const grantIn = ({ grants }: Hosted, headers: Headers): Option.Option<Grant> =>
     Option.flatMap((token) => MutableHashMap.get(grants, token)),
   );
 
-/** @hime5 worker-runtime.git-server.smart-http.unauthorized */
+/** @hime5 artifact-host.git-server.smart-http.unauthorized */
 const UNAUTHORIZED = 401;
 
-/** @hime5 worker-runtime.git-server.smart-http.broken */
+/** @hime5 artifact-host.git-server.smart-http.broken */
 const BROKEN = 500;
 
-/** @hime5 worker-runtime.git-server.smart-http.receive-pack */
+/** @hime5 artifact-host.git-server.smart-http.receive-pack */
 const RECEIVE_PACK = "git-receive-pack";
 
 const refused = (status: number): Response => new Response("", { status });

@@ -1,5 +1,5 @@
 import { K as take } from "./NodeFileSystem.js";
-import { Bo as withFiber, Bs as identity, C as context, Cs as pipeArguments, Ct as runFork, D as ensuring, Da as fail$1, Eo as Prototype, Es as symbol$1, Ft as suspend, Ga as get$1, Ha as Service, Hi as findFirst, I as fnUntraced, Ia as succeed$2, It as sync$1, J as isEffect, Ja as make$4, K as interrupt, Ka as getOrUndefined, Kn as isSuccess, Ls as constVoid, N as flatMap$1, Ns as symbol, Nt as succeed$1, Pn as MinimumLogLevel, Q as map$2, Qa as exists, Qt as withFiber$1, Ri as empty$1, Rs as dual, Rt as tapCause, Ts as equals, U as gen, Ui as findFirstIndex, Us as pipe, Va as Reference, Wa as empty$2, Wi as findLast, Y as logError, Yt as void_, _ as catchFilter, _o as Number$3, _t as provideService, ao as getOrElse, b as catchTag, bs as ownEnumerableKeys, c as andThen, ca as map$3, co as isSome, ds as isObjectKeyword, es as hasProperty, fo as match$1, ft as orDie, ga as reduce, gt as provideContext, ho as some, ii as sync, io as fromUndefinedOr, k as fail, ko as PipeInspectableProto, ks as hash, kt as scoped, oo as getOrUndefined$1, or as hasInterruptsOnly, os as isNotUndefined, p as cached, po as none, ps as isString, qo as format, ra as isReadonlyArrayNonEmpty, rt as match$2, so as isNone, tt as mapError, ua as match, vr as reasonAnnotations, w as contextWith, x as catchTags, xo as isLessThan$1, xr as ConsoleRef, yi as taggedEnum, yo as isGreaterThan$1, yr as squash, ys as assignProperty, yt as raceFirst } from "./PlatformError.js";
+import { $a as exists, Ao as PipeInspectableProto, As as hash, C as context, Ct as runFork, D as ensuring, Do as Prototype, Ds as symbol$1, Es as equals, Ft as suspend, Ga as empty$2, Gi as findLast, Ha as Reference, Hr as fnUntraced, I as fnUntraced$1, It as sync$1, J as isEffect$1, Jo as format, K as interrupt, Ka as get$1, Kn as isSuccess, Kr as loggerMake, La as succeed$2, N as flatMap$1, Nt as succeed$1, Oa as fail$1, Pn as MinimumLogLevel, Ps as symbol, Q as map$2, Qt as withFiber$1, Ro as isEffect, Rs as constVoid, Rt as tapCause, So as isLessThan$1, Sr as CurrentLoggers$1, U as gen, Ua as Service, Ui as findFirst, Vo as withFiber, Vs as identity, Wi as findFirstIndex, Ws as pipe, Y as logError, Ya as make$5, Yt as void_, _ as catchFilter, _a as reduce, _t as provideService, ai as sync, ao as fromUndefinedOr, b as catchTag, bi as taggedEnum, bo as isGreaterThan$1, bs as assignProperty, c as andThen, co as isNone, da as match, fs as isObjectKeyword, ft as orDie, gn as effect, go as some, gt as provideContext, ia as isReadonlyArrayNonEmpty, k as fail, kt as scoped, la as map$3, lo as isSome, mo as none, ms as isString, oo as getOrElse, or as hasInterruptsOnly, p as cached, po as match$1, qa as getOrUndefined, rt as match$2, so as getOrUndefined$1, ss as isNotUndefined, ts as hasProperty, tt as mapError, vo as Number$3, vr as reasonAnnotations, w as contextWith, wr as LogToStderr$1, ws as pipeArguments, x as catchTags, xr as ConsoleRef, xs as ownEnumerableKeys, yr as squash, yt as raceFirst, zi as empty$1, zs as dual } from "./PlatformError.js";
 import { A as ArraySchema, F as FalseLiterals, G as TaggedError, H as String$4, J as Union, K as TrueLiterals, L as Literal, M as BooleanLiterals, N as Defect, P as Error$1, Z as decodeUnknownEffect, at as tag, it as optionalKey, ot as toCodecStringTree, rt as optional$2, tt as is } from "./KeyValueStore.js";
 const empty = () => ({});
 const collect = dual(2, (self, f) => {
@@ -49,7 +49,7 @@ const value$1 = (self) => {
 };
 const TypeId$6 = "~effect/Redacted";
 const isRedacted = (u) => hasProperty(u, TypeId$6);
-const make$3 = (value, options) => {
+const make$4 = (value, options) => {
 	const self = Object.create(Proto$3);
 	if (options?.label) self.label = options.label;
 	redactedRegistry.set(self, value);
@@ -81,6 +81,14 @@ const error = (...args) => consoleWith((console) => sync(() => {
 const log = (...args) => consoleWith((console) => sync(() => {
 	console.log(...args);
 }));
+const CurrentLoggers = CurrentLoggers$1;
+const LogToStderr = LogToStderr$1;
+const make$3 = loggerMake;
+const layer = (loggers, options) => effect(CurrentLoggers, withFiber(fnUntraced(function* (fiber) {
+	const currentLoggers = new Set(options?.mergeWithExisting === true ? fiber.getRef(CurrentLoggers$1) : []);
+	for (const logger of loggers) currentLoggers.add(isEffect(logger) ? yield* logger : logger);
+	return currentLoggers;
+})));
 var InterruptExitCode = class extends Service()("effect/Runtime/InterruptExitCode") {};
 const defaultTeardown = (exit, onExit) => {
 	if (isSuccess(exit)) return onExit(0);
@@ -95,7 +103,7 @@ const defaultTeardown = (exit, onExit) => {
 	}
 	return onExit(getErrorExitCode(squash(exit.cause)));
 };
-const makeRunMain = (f) => dual((args) => isEffect(args[0]), (effect, options) => {
+const makeRunMain = (f) => dual((args) => isEffect$1(args[0]), (effect, options) => {
 	const main = options?.disableErrorReporting === true ? effect : tapCause(effect, (cause) => {
 		if (hasInterruptsOnly(cause)) return void_;
 		return getErrorReported(squash(cause)) ? logError(cause) : void_;
@@ -525,8 +533,8 @@ const Int = (options) => {
 	});
 };
 const map$1 = dual(2, (self, f) => flatMap(self, (a) => succeed(f(a))));
-const Password = (options) => basePrompt(options, "password").pipe(map$1(make$3));
-const run$2 = fnUntraced(function* (self) {
+const Password = (options) => basePrompt(options, "password").pipe(map$1(make$4));
+const run$2 = fnUntraced$1(function* (self) {
 	const terminal = yield* Terminal;
 	const input = yield* cached(terminal.readInput);
 	return yield* runWithInput(self, terminal, input);
@@ -590,8 +598,8 @@ const runWithInput = (prompt, terminal, input) => suspend(() => {
 		case "Succeed": return succeed$1(op.value);
 	}
 });
-const runLoop = fnUntraced(function* (loop, terminal, input) {
-	let state = isEffect(loop.initialState) ? yield* loop.initialState : loop.initialState;
+const runLoop = fnUntraced$1(function* (loop, terminal, input) {
+	let state = isEffect$1(loop.initialState) ? yield* loop.initialState : loop.initialState;
 	let action = Action$1.NextFrame({ state });
 	let clear = "";
 	while (true) {
@@ -646,7 +654,7 @@ const clearOutputWithError = (outputText, columns, errorText) => {
 const renderBeep = "\x07";
 const NEWLINE_REGEXP = /\r?\n/;
 const handleConfirmClear = (options) => {
-	return fnUntraced(function* (state, _) {
+	return fnUntraced$1(function* (state, _) {
 		const columns = yield* (yield* Terminal).columns;
 		const figures = yield* getTheme(options);
 		const confirmMessage = state.value ? options.placeholder.defaultConfirm : options.placeholder.defaultDeny;
@@ -654,7 +662,7 @@ const handleConfirmClear = (options) => {
 		return eraseText(promptText, columns) + (eraseLine + "\x1B[G");
 	});
 };
-const renderConfirmNextFrame = fnUntraced(function* (state, options) {
+const renderConfirmNextFrame = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.prefix, figures.primaryColor);
 	const trailingSymbol = annotateSymbol(figures, figures.pointerSmall, figures.mutedColor);
@@ -663,7 +671,7 @@ const renderConfirmNextFrame = fnUntraced(function* (state, options) {
 	const promptMsg = renderPrompt(confirm, options.message, leadingSymbol, trailingSymbol, figures);
 	return cursorHide + promptMsg;
 });
-const renderConfirmSubmission = fnUntraced(function* (value, options) {
+const renderConfirmSubmission = fnUntraced$1(function* (value, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.tick, figures.successColor);
 	const trailingSymbol = annotateSymbol(figures, figures.ellipsis, figures.mutedColor);
@@ -689,7 +697,7 @@ const handleConfirmProcess = (input, defaultValue) => {
 	return succeed$1(Action$1.Beep());
 };
 const handleDateClear = (options) => {
-	return fnUntraced(function* (state, _) {
+	return fnUntraced$1(function* (state, _) {
 		const columns = yield* (yield* Terminal).columns;
 		const figures = yield* getTheme(options);
 		const resetCurrentLine = eraseLine + "\x1B[G";
@@ -723,7 +731,7 @@ const renderParts = (state, theme, submitted = false) => {
 		return doc + partDoc;
 	});
 };
-const renderDateNextFrame = fnUntraced(function* (state, options) {
+const renderDateNextFrame = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.prefix, figures.primaryColor);
 	const trailingSymbol = annotateSymbol(figures, figures.pointerSmall, figures.mutedColor);
@@ -732,7 +740,7 @@ const renderDateNextFrame = fnUntraced(function* (state, options) {
 	const errorMsg = renderDateError(state, figures.pointerSmall, figures);
 	return cursorHide + promptMsg + errorMsg;
 });
-const renderDateSubmission = fnUntraced(function* (state, options) {
+const renderDateSubmission = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.tick, figures.successColor);
 	const trailingSymbol = annotateSymbol(figures, figures.ellipsis, figures.mutedColor);
@@ -1123,7 +1131,7 @@ const renderChoiceDescription = (choice, isActive, theme, renderOptions) => {
 	return "";
 };
 const handleNumberClear = (options) => {
-	return fnUntraced(function* (state, _) {
+	return fnUntraced$1(function* (state, _) {
 		const columns = yield* (yield* Terminal).columns;
 		const figures = yield* getTheme(options);
 		const resetCurrentLine = eraseLine + "\x1B[G";
@@ -1154,14 +1162,14 @@ const renderNumberOutput = (state, leadingSymbol, trailingSymbol, options, theme
 	const value = renderNumberInput(state, submitted, theme, renderOptions);
 	return renderPrompt(value, options.message, leadingSymbol, trailingSymbol, theme, renderOptions);
 };
-const renderNumberNextFrame = fnUntraced(function* (state, options) {
+const renderNumberNextFrame = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.prefix, figures.primaryColor);
 	const trailingSymbol = annotateSymbol(figures, figures.pointerSmall, figures.mutedColor);
 	const errorMsg = renderNumberError(state, figures.pointerSmall, figures);
 	return renderNumberOutput(state, leadingSymbol, trailingSymbol, options, figures) + errorMsg;
 });
-const renderNumberSubmission = fnUntraced(function* (nextState, options) {
+const renderNumberSubmission = fnUntraced$1(function* (nextState, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.tick, figures.successColor);
 	const trailingSymbol = annotateSymbol(figures, figures.ellipsis, figures.mutedColor);
@@ -1333,7 +1341,7 @@ const renderSelectChoices = (state, options, figures, renderOptions) => {
 	}
 	return documents.join("\n");
 };
-const renderSelectNextFrame = fnUntraced(function* (state, options) {
+const renderSelectNextFrame = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const choices = renderSelectChoices(state, options, figures);
 	const leadingSymbol = annotateSymbol(figures, figures.prefix, figures.primaryColor);
@@ -1341,7 +1349,7 @@ const renderSelectNextFrame = fnUntraced(function* (state, options) {
 	const promptMsg = renderSelectOutput(leadingSymbol, trailingSymbol, options, figures);
 	return cursorHide + withSelectHeader(promptMsg, choices);
 });
-const renderSelectSubmission = fnUntraced(function* (state, options) {
+const renderSelectSubmission = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const selected = options.choices[state].title;
 	const leadingSymbol = annotateSymbol(figures, figures.tick, figures.successColor);
@@ -1368,7 +1376,7 @@ const handleSelectRender = (options) => {
 		});
 	};
 };
-const handleSelectClear = (options) => fnUntraced(function* (state, _) {
+const handleSelectClear = (options) => fnUntraced$1(function* (state, _) {
 	const columns = yield* (yield* Terminal).columns;
 	const figures = yield* getTheme(options);
 	const clearPrompt = eraseLine + "\x1B[G";
@@ -1394,7 +1402,7 @@ const handleSelectProcess = (options) => {
 		}
 	};
 };
-const renderClearScreen = fnUntraced(function* (state, options) {
+const renderClearScreen = fnUntraced$1(function* (state, options) {
 	const columns = yield* (yield* Terminal).columns;
 	const figures = yield* getTheme(options);
 	const resetCurrentLine = eraseLine + "\x1B[G";
@@ -1432,7 +1440,7 @@ const renderTextOutput = (nextState, leadingSymbol, trailingSymbol, options, the
 	const value = renderTextInput(nextState, options, theme, submitted, renderOptions);
 	return renderPrompt(value, options.message, leadingSymbol, trailingSymbol, theme, renderOptions);
 };
-const renderTextNextFrame = fnUntraced(function* (state, options) {
+const renderTextNextFrame = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.prefix, figures.primaryColor);
 	const trailingSymbol = annotateSymbol(figures, figures.pointerSmall, figures.mutedColor);
@@ -1442,7 +1450,7 @@ const renderTextNextFrame = fnUntraced(function* (state, options) {
 	const offset = (state.cursor - state.value.length) * cursorWidth;
 	return promptMsg + errorMsg + cursorMove(offset);
 });
-const renderTextSubmission = fnUntraced(function* (state, options) {
+const renderTextSubmission = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.tick, figures.successColor);
 	const trailingSymbol = annotateSymbol(figures, figures.ellipsis, figures.mutedColor);
@@ -1578,7 +1586,7 @@ const basePrompt = (options, type) => {
 		clear: handleTextClear(opts)
 	});
 };
-const handleToggleClear = fnUntraced(function* (options) {
+const handleToggleClear = fnUntraced$1(function* (options) {
 	const columns = yield* (yield* Terminal).columns;
 	const figures = yield* getTheme(options);
 	const clearPrompt = eraseLine + "\x1B[G";
@@ -1592,7 +1600,7 @@ const renderToggle = (value, options, theme, submitted = false) => {
 	const inactive = value ? options.inactive : annotate(theme.colors, options.inactive, selectedAnnotation);
 	return (value ? annotate(theme.colors, options.active, selectedAnnotation) : options.active) + " " + separateSymbol(separator, inactive);
 };
-const renderToggleNextFrame = fnUntraced(function* (state, options) {
+const renderToggleNextFrame = fnUntraced$1(function* (state, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.prefix, figures.primaryColor);
 	const trailingSymbol = annotateSymbol(figures, figures.pointerSmall, figures.mutedColor);
@@ -1600,7 +1608,7 @@ const renderToggleNextFrame = fnUntraced(function* (state, options) {
 	const promptMsg = renderPrompt(toggle, options.message, leadingSymbol, trailingSymbol, figures);
 	return cursorHide + promptMsg;
 });
-const renderToggleSubmission = fnUntraced(function* (value, options) {
+const renderToggleSubmission = fnUntraced$1(function* (value, options) {
 	const figures = yield* getTheme(options);
 	const leadingSymbol = annotateSymbol(figures, figures.tick, figures.successColor);
 	const trailingSymbol = annotateSymbol(figures, figures.ellipsis, figures.mutedColor);
@@ -1758,7 +1766,7 @@ const optional$1 = (param) => {
 	});
 };
 const withDefault$1 = dual(2, (self, defaultValue) => {
-	if (!isEffect(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$2(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
+	if (!isEffect$1(defaultValue)) return transform(optional$1(self), (parse) => (args) => map$2(parse(args), ([leftover, value]) => [leftover, getOrElse(value, () => defaultValue)]), [], {
 		_tag: "Default",
 		value: defaultValue
 	});
@@ -1786,7 +1794,7 @@ const withMetavar$1 = dual(2, (self, metavar) => transformSingle(self, (single) 
 	...single,
 	typeName: metavar
 })));
-const parsePositional = fnUntraced(function* (name, primitiveType, args) {
+const parsePositional = fnUntraced$1(function* (name, primitiveType, args) {
 	if (args.arguments.length === 0) return yield* new MissingArgument({ argument: name });
 	const arg = args.arguments[0];
 	const value = yield* mapError(primitiveType.parse(arg), (error) => new InvalidValue({
@@ -1797,7 +1805,7 @@ const parsePositional = fnUntraced(function* (name, primitiveType, args) {
 	}));
 	return [args.arguments.slice(1), value];
 });
-const parseFlag = fnUntraced(function* (name, primitiveType, args) {
+const parseFlag = fnUntraced$1(function* (name, primitiveType, args) {
 	const providedValues = args.flags[name];
 	if (providedValues === void 0 || providedValues.length === 0) return yield* new MissingOption({ option: name });
 	if (providedValues.length > 1) return yield* new InvalidValue({
@@ -1815,7 +1823,7 @@ const parseFlag = fnUntraced(function* (name, primitiveType, args) {
 	}));
 	return [args.arguments, value];
 });
-const parsePositionalVariadic = fnUntraced(function* (self, single, args, options) {
+const parsePositionalVariadic = fnUntraced$1(function* (self, single, args, options) {
 	const results = [];
 	const minValue = options?.min ?? 0;
 	const maxValue = options?.max ?? Number.POSITIVE_INFINITY;
@@ -1838,7 +1846,7 @@ const parsePositionalVariadic = fnUntraced(function* (self, single, args, option
 	});
 	return [currentArgs, results];
 });
-const parseOptionVariadic = fnUntraced(function* (self, single, args, options) {
+const parseOptionVariadic = fnUntraced$1(function* (self, single, args, options) {
 	const results = [];
 	const values = [single.name, ...single.aliases].flatMap((name) => args.flags[name] ?? []);
 	const count = values.length;
@@ -2007,7 +2015,7 @@ const collectParamMetadata = (param) => matchParam(param, {
 	})
 });
 const Formatter = Reference("effect/cli/CliOutput", { defaultValue: () => defaultFormatter() });
-const defaultPresenter = { present: fnUntraced(function* (event) {
+const defaultPresenter = { present: fnUntraced$1(function* (event) {
 	const context$1 = yield* context();
 	const formatter = getOrUndefined(context$1, Formatter) ?? defaultFormatter({ colors: get$1(context$1, TerminalCapabilities).canColor });
 	switch (event._tag) {
@@ -2388,7 +2396,7 @@ const appendChoiceKeys = (description, choiceKeys) => {
 		onSome: (value) => some(`${value} ${choiceSuffix}`)
 	});
 };
-const makeParser = (cfg, options) => fnUntraced(function* (input) {
+const makeParser = (cfg, options) => fnUntraced$1(function* (input) {
 	const parsedArgs = {
 		flags: input.flags,
 		arguments: input.arguments
@@ -2397,7 +2405,7 @@ const makeParser = (cfg, options) => fnUntraced(function* (input) {
 	if (options?.allowLeftovers !== true && remainingArguments.length > 0) return yield* new UnexpectedArgument({ arguments: remainingArguments });
 	return reconstructTree(cfg.tree, values);
 });
-const parseParams = fnUntraced(function* (parsedArgs, params) {
+const parseParams = fnUntraced$1(function* (parsedArgs, params) {
 	const results = [];
 	let currentArguments = parsedArgs.arguments;
 	for (const option of params) {
@@ -4070,7 +4078,7 @@ const Setting = (id) => (options) => {
 let settingIdCounter = 0;
 const Help = Action({
 	flag: Boolean("help").pipe(withAlias("h"), withDescription("Show help information"), withDefault(false)),
-	run: fnUntraced(function* (_, { builtIns, command, commandPath }) {
+	run: fnUntraced$1(function* (_, { builtIns, command, commandPath }) {
 		const presenter = yield* Presenter;
 		const helpDoc = yield* getHelpForCommandPath(command, commandPath, builtIns);
 		yield* presenter.present({
@@ -4083,7 +4091,7 @@ const Help = Action({
 });
 const Version = Action({
 	flag: Boolean("version").pipe(withAlias("v"), withDescription("Show version information"), withDefault(false)),
-	run: fnUntraced(function* (_, { command, version }) {
+	run: fnUntraced$1(function* (_, { command, version }) {
 		yield* (yield* Presenter).present({
 			_tag: "Version",
 			name: command.name,
@@ -4104,7 +4112,7 @@ const Completions = Action({
 		["sh", "bash"],
 		["pwsh", "powershell"]
 	]).pipe(optional, withMetavar("<bash|zsh|fish|powershell|sh|pwsh>"), withDescription("Print shell completion script")),
-	run: fnUntraced(function* (shell, { builtIns, command }) {
+	run: fnUntraced$1(function* (shell, { builtIns, command }) {
 		if (isNone(shell)) return;
 		const descriptor = fromCommand(command, { builtIns });
 		yield* log(generate(command.name, shell.value, descriptor));
@@ -4131,7 +4139,7 @@ const BuiltIns = [
 var CliConfig = class extends Reference("effect/cli/CliConfig", { defaultValue: () => defaults }) {};
 const defaults = { builtIns: BuiltIns };
 const resolveFormatter = contextWith((context) => succeed$1(getOrUndefined(context, Formatter) ?? defaultFormatter({ colors: get$1(context, TerminalCapabilities).canColor })));
-const run$1 = fnUntraced(function* (command, options) {
+const run$1 = fnUntraced$1(function* (command, options) {
 	const commandPath = options?.commandPath ?? [command.name];
 	const selected = getCommandAtPath(command, commandPath);
 	const commandLine = (options?.prefix ?? commandPath).map((value) => commandLineArg(value));
@@ -4152,7 +4160,7 @@ const getCommandAtPath = (command, commandPath) => {
 	}
 	return current;
 };
-const promptCommand = fnUntraced(function* (command, commandLine, sectionName, colors) {
+const promptCommand = fnUntraced$1(function* (command, commandLine, sectionName, colors) {
 	const impl = toImpl(command);
 	const visibleSubcommands = command.subcommands.flatMap((group) => group.commands.filter((child) => !child.unlisted));
 	const config = visibleSubcommands.length === 0 ? impl.config : impl.contextConfig;
@@ -4184,7 +4192,7 @@ const promptCommand = fnUntraced(function* (command, commandLine, sectionName, c
 const hasWizardSteps = (command) => {
 	return command.subcommands.some((group) => group.commands.some((child) => !child.unlisted)) || toImpl(command).config.orderedParams.length > 0;
 };
-const promptParam = fnUntraced(function* (param) {
+const promptParam = fnUntraced$1(function* (param) {
 	const single = getUnderlyingSingleOrThrow(param);
 	const metadata = getParamMetadata(param);
 	if (metadata.isOptional) {
@@ -4360,7 +4368,7 @@ const showUserError = (error$1, userMessage) => gen(function* () {
 const run = dual(2, (command, config) => Stdio.use(({ args }) => flatMap$1(args, (args) => runWith(command, config)(args))));
 const runWith = (command, config) => {
 	const commandImpl = toImpl(command);
-	return fnUntraced(function* (args) {
+	return fnUntraced$1(function* (args) {
 		const { builtIns } = yield* CliConfig;
 		const { tokens: lexedTokens, trailingOperands } = lex(args);
 		const allFlags = getGlobalFlagsForCommandTree(command, builtIns);
@@ -4450,7 +4458,7 @@ const runWith = (command, config) => {
 		}
 		const services = match$1(logLevel, {
 			onNone: () => empty$2(),
-			onSome: (level) => make$4(MinimumLogLevel, level)
+			onSome: (level) => make$5(MinimumLogLevel, level)
 		});
 		yield* provideContext(program, services);
 	}, catchFilter((error) => isCliError(error) && error._tag === "ShowHelp" ? succeed$2(error) : fail$1(error), (error) => andThen(showHelp(command, error, config.renderErrors !== false), fail(error))), catchFilter((error) => {
@@ -4462,4 +4470,4 @@ const runWith = (command, config) => {
 		});
 	}, ({ error, userMessage }) => andThen(showUserError(error, userMessage), fail(error))), catchFilter((e) => isQuitError(e) ? succeed$2(e) : fail$1(e), (_) => interrupt));
 };
-export { keys as C, values as E, get as S, toEntries as T, value as _, isParam as a, sumAll as b, Terminal as c, make$2 as d, getErrorReported as f, make$3 as g, isRedacted as h, argumentKind as i, make$1 as l, error as m, run as n, variadic as o, makeRunMain as p, String$1 as r, QuitError as s, make as t, Stdio as u, isGreaterThan as v, makeEquivalence as w, filter as x, isLessThan as y };
+export { sumAll as C, makeEquivalence as D, keys as E, toEntries as O, isLessThan as S, get as T, error as _, isParam as a, value as b, Terminal as c, make$2 as d, getErrorReported as f, make$3 as g, layer as h, argumentKind as i, values as k, make$1 as l, LogToStderr as m, run as n, variadic as o, makeRunMain as p, String$1 as r, QuitError as s, make as t, Stdio as u, isRedacted as v, filter as w, isGreaterThan as x, make$4 as y };

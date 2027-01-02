@@ -1,6 +1,6 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
-import { $a as exists, $i as isArray, Ai as toMillis, Bi as every$1, Ca as zip, Da as fail, F as fn, Fi as dedupe, Gi as flatMap$1, Hi as findFirst, Ia as succeed, Ii as drop, Ji as get, Ki as flatten, L as forEach, La as try_, Li as dropWhile, M as filterOrFail, Ma as isSuccess, N as flatMap$2, Ni as chunksOf, Nt as succeed$1, Pi as contains, Q as map$2, Qa as contains$1, Sa as takeWhile, U as gen, Ui as findFirstIndex, Vi as filter$1, Vs as identity, Ws as pipe, Y as logError, Yi as getSomes, Za as all, Zi as head, _o as toArray, aa as last, ao as fromUndefinedOr, ca as map$1, da as matchLeft, ds as isObject, eo as filter, fa as matchRight, fo as map, ft as orDie, ga as reduce, go as some, gs as isUndefined, ha as range, ho as orElse$2, ht as provide, ia as join, io as fromNullishOr, ja as isResult, ka as getSuccess, la as mapAccum, lo as isSome, mo as none, ms as isString, na as isReadonlyArrayEmpty, no as flatMap, oa as lastNonEmpty, oo as getOrElse, po as match, pt as orElseSucceed, qi as fromIterable, ra as isReadonlyArrayNonEmpty, ro as flatMapNullishOr, ss as isNotUndefined, to as firstSomeOf, ts as hasProperty, uo as liftPredicate, va as some$1, vs as not, ws as pipeArguments, xa as take, xi as fromInputUnsafe, xs as ownEnumerableKeys, zs as dual, zt as tapError } from "./PlatformError.js";
-import { C as get$1, D as values, S as filter$2, a as argumentKind, b as isLessThan, d as Stdio, i as String$2, n as provide$1, o as isParam, s as variadic$1, t as make, w as keys, y as isGreaterThan } from "./Command.js";
+import { $a as contains$1, Aa as getSuccess, Bs as dual, Ca as takeWhile, F as fn, Fi as contains, Gs as pipe, Hi as filter$1, Hs as identity, Ii as dedupe, Ji as fromIterable, Ki as flatMap, L as forEach, La as succeed, Li as drop, M as filterOrFail, Ma as isResult, N as flatMap$1, Na as isSuccess, Nt as succeed$1, Oa as fail, Pi as chunksOf, Q as map$2, Qa as all, Qi as head, Ra as try_, Ri as dropWhile, Sa as take, Si as fromInputUnsafe, Ss as ownEnumerableKeys, Ts as pipeArguments, U as gen, Ui as findFirst, Vi as every$1, Wi as findFirstIndex, X as logWarning, Xi as getSomes, Y as logError, Yi as get, _a as reduce, _o as some, _s as isUndefined, _t as provideService, aa as join, ao as fromNullishOr, b as catchTag, co as getOrUndefined, cs as isNotUndefined, do as liftPredicate, ds as isNumber, ea as isArray, eo as exists, fa as matchLeft, fs as isObject, ft as orDie, ga as range, go as orElse$2, ho as none, hs as isString, ht as provide, ia as isReadonlyArrayNonEmpty, io as flatMapNullishOr, ji as toMillis, la as map$1, mo as match, no as firstSomeOf, nr as fail$1, ns as hasProperty, oa as last, oo as fromUndefinedOr, pa as matchRight, po as map, pt as orElseSucceed, qi as flatten, ra as isReadonlyArrayEmpty, ro as flatMap$2, sa as lastNonEmpty, so as getOrElse, to as filter, u as as, ua as mapAccum, uo as isSome, vo as toArray, wa as zip, ya as some$1, ys as not, zt as tapError } from "./PlatformError.js";
+import { A as values, C as isLessThan, D as keys, E as get$1, S as isGreaterThan, T as filter$2, a as argumentKind, d as Stdio, h as LogToStderr, i as String$2, n as provide$1, o as isParam, s as variadic$1, t as make } from "./Command.js";
 import { $ as decodeUnknownEffect, A as ArraySchema, B as Literals, Dt as currentTimeMillis, H as NullOr, I as Finite, K as Struct, L as Int, Q as decodeEffect, R as Json, St as startsWith, Tt as trim, U as Record, V as NonEmptyString, W as String$3, X as Union, Z as Unknown, _t as padStart, a as SqlClient, bt as slice, dt as codePointAt, et as decodeUnknownOption, ft as endsWith, gt as isNonEmpty, ht as isEmpty, j as Boolean, mt as indexOf, nt as fromJsonString, ot as optionalKey, pt as includes, q as TaggedError, r as toSchemaStore, rt as is, t as KeyValueStore, tt as encodeEffect, vt as replace, xt as split, yt as replaceAll, z as Literal } from "./KeyValueStore.js";
 import { S as run, h as make$1, i as decodeText, y as mkString } from "./NodeFileSystem.js";
 import { n as localStore } from "./local-state-dda0a95d.js";
@@ -593,31 +593,46 @@ const CLAUDE_NAMES = {
 	lookup_skill: "Skill",
 	lookup_skills: "Skill"
 };
-const START$2 = 0;
+const FIRST_LINE = 1;
+const INCLUSIVE = 1;
 const EAGER_MCP_SEPARATOR = "_";
-const splitPrefixed = (prefix, separator, tool) => {
-	if (!startsWith(prefix)(tool)) return none();
-	const rest = slice(prefix.length)(tool);
-	return pipe(indexOf(separator)(rest), flatMap((at) => {
-		const server = slice(START$2, at)(rest);
-		const name = slice(at + separator.length)(rest);
-		return liftPredicate([server, name], () => isNonEmpty(server) && isNonEmpty(name));
-	}));
-};
 const stringArg = (args, key) => pipe(get$1(args, key), filter((value) => typeof value === "string"), getOrElse(() => ""));
-const eagerMcpName = (tool) => map(splitPrefixed(EAGER_MCP_PREFIX, EAGER_MCP_SEPARATOR, tool), ([server, name]) => `${MCP_PREFIX$1}${server}${MCP_SEPARATOR}${name}`);
-const claudeToolOf = (tool, args) => {
-	if (tool === LAZY_MCP) return `${MCP_PREFIX$1}${stringArg(args, "ServerName")}${MCP_SEPARATOR}${stringArg(args, "ToolName")}`;
-	return pipe(get$1(CLAUDE_NAMES, tool), orElse$2(() => eagerMcpName(tool)), getOrElse(() => tool));
+const numberArg = (args, key) => pipe(get$1(args, key), filter(isNumber));
+const claudeMcpName = (server, name) => `${MCP_PREFIX$1}${server}${MCP_SEPARATOR}${name}`;
+const eagerMcpNames = (tool) => {
+	if (!startsWith(EAGER_MCP_PREFIX)(tool) || startsWith(MCP_PREFIX$1)(tool)) return [];
+	const words = pipe(tool, slice(4), split(EAGER_MCP_SEPARATOR));
+	return pipe(words, map$1((_word, at) => {
+		const server = pipe(words, take(at), join(EAGER_MCP_SEPARATOR));
+		const name = pipe(words, drop(at), join(EAGER_MCP_SEPARATOR));
+		return liftPredicate(claudeMcpName(server, name), () => isNonEmpty(server) && isNonEmpty(name));
+	}), getSomes);
+};
+const eagerMcpName = (tool, accepts) => {
+	const names = eagerMcpNames(tool);
+	return pipe(findFirst(names, accepts), orElse$2(() => head(names)));
+};
+const claudeToolOf = (tool, args, accepts) => {
+	if (tool === LAZY_MCP) return claudeMcpName(stringArg(args, "ServerName"), stringArg(args, "ToolName"));
+	return pipe(get$1(CLAUDE_NAMES, tool), orElse$2(() => eagerMcpName(tool, accepts)), getOrElse(() => tool));
 };
 const defined = (entries) => pipe(entries, filter$2(isNotUndefined));
 const objectArg = (args, key) => pipe(get$1(args, key), filter((value) => typeof value === "object" && value !== null && !isArray(value)), getOrElse(() => ({})));
+const linesOf = (args) => {
+	const start = numberArg(args, "StartLine");
+	const first = getOrElse(start, () => FIRST_LINE);
+	const limit = pipe(numberArg(args, "EndLine"), filter((last) => last >= first), map((last) => last - first + INCLUSIVE));
+	return {
+		offset: getOrUndefined(start),
+		limit: getOrUndefined(limit)
+	};
+};
 const claudeToolInputOf = (tool, args) => {
 	switch (tool) {
 		case "run_command": return { command: stringArg(args, "CommandLine") };
 		case "read_file": return defined({
 			file_path: stringArg(args, "Path"),
-			offset: args["StartLine"]
+			...linesOf(args)
 		});
 		case "write_file": return {
 			file_path: stringArg(args, "Path"),
@@ -855,13 +870,13 @@ const hasAntigravityArguments = (tool, args) => pipe(get$1(ANTIGRAVITY_ARGUMENTS
 	onNone: () => true,
 	onSome: (key) => hasProperty(args, key)
 }));
-const nativeCallOf = ({ tool_name: tool = "", tool_input: given }) => pipe(liftPredicate(given, isFields), filter((args) => hasAntigravityArguments(tool, args)), match({
+const nativeCallOf = ({ tool_name: tool = "", tool_input: given }, accepts) => pipe(liftPredicate(given, isFields), filter((args) => hasAntigravityArguments(tool, args)), match({
 	onNone: () => ({
 		tool_name: tool,
 		tool_input: given
 	}),
 	onSome: (args) => ({
-		tool_name: claudeToolOf(tool, args),
+		tool_name: claudeToolOf(tool, args, accepts),
 		tool_input: claudeToolInputOf(tool, args)
 	})
 }));
@@ -911,7 +926,7 @@ const profiledCallsOf = (native, profile) => {
 				file_path: input.path
 			}
 		}],
-		"file.modify": ({ input }) => pipe(input.operations, flatMap$1(modifiedBy(fields))),
+		"file.modify": ({ input }) => pipe(input.operations, flatMap(modifiedBy(fields))),
 		"web.fetch": ({ input }) => [{
 			tool_name: "WebFetch",
 			tool_input: {
@@ -929,16 +944,16 @@ const profiledCallsOf = (native, profile) => {
 		})))
 	}));
 };
-const claudeCallsOf = (input) => {
-	const native = nativeCallOf(input);
+const claudeCallsOf = (input, accepts) => {
+	const native = nativeCallOf(input, accepts);
 	return match(profileOf(input), {
 		onNone: () => [native],
 		onSome: (profile) => profiledCallsOf(native, profile)
 	});
 };
 const decodeJson = (() => decodeEffect(fromJsonString(Unknown)))();
-const readInput = (() => Stdio.pipe(flatMap$2((stdio) => stdio.stdin.pipe(decodeText, mkString, orDie)), flatMap$2(decodeJson)))();
-const writeAnswer = (text) => Stdio.pipe(flatMap$2((stdio) => make$1(text).pipe(run(stdio.stdout()), orDie)));
+const readInput = (() => Stdio.pipe(flatMap$1((stdio) => stdio.stdin.pipe(decodeText, mkString, orDie)), flatMap$1(decodeJson)))();
+const writeAnswer = (text) => Stdio.pipe(flatMap$1((stdio) => make$1(text).pipe(run(stdio.stdout()), orDie)));
 const schemaOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map(() => HookInputs[event]));
 const EVENTS$1 = (() => keys(HookInputs))();
 const inputSchemaOf = (on) => {
@@ -957,10 +972,14 @@ const isFor = (on) => (input) => pipe(eventCallOf(input), exists(({ hook_event_n
 	onNone: () => true,
 	onSome: (tools) => listed(tools, tool)
 }))));
-const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap(({ hook_event_name: event, tool_name: tool, source }) => all([pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.matcher)), fromUndefinedOr(tool ?? source)])), match({
+const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap$2(({ hook_event_name: event, tool_name: tool, source }) => all([pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.matcher)), fromUndefinedOr(tool ?? source)])), match({
 	onNone: () => true,
 	onSome: ([matcher, value]) => matchesOf(matcher)(value)
 }));
+const acceptsTool = (on, event) => (tool) => {
+	const { tools = [tool], matcher = "" } = on[event] ?? {};
+	return contains(tools, tool) && matchesOf(matcher)(tool);
+};
 const takes = (triggers, event) => isSome(fromUndefinedOr(triggers[event]));
 const nonEmpty = (text) => pipe(text, filter(isNonEmpty));
 const specificField = (output, key) => pipe(fromUndefinedOr(output.hookSpecificOutput), filter(hasProperty(key)), map((specific) => specific[key]), filter(isString));
@@ -970,7 +989,7 @@ const isBlocking = (output) => output.decision === "block" || output.continue ==
 const UNEXPLAINED = "A hook of a plugin stopped this without giving a reason.";
 const CONTEXT_SEPARATOR = "\n\n";
 const responseOf$1 = (input) => pipe(profileOf(input), flatMapNullishOr(({ result }) => result), getOrElse(() => input.tool_result));
-const toolCallsOf = (input) => pipe(claudeCallsOf(input), map$1((call) => ({
+const toolCallsOf = (input, accepts) => pipe(claudeCallsOf(input, accepts), map$1((call) => ({
 	...call,
 	tool_use_id: input.tool_use_id ?? ""
 })));
@@ -979,12 +998,12 @@ const FIELDS$1 = {
 	UserPromptSubmit: (input) => [{ prompt: input.prompt ?? "" }],
 	Stop: (input) => [{ stop_hook_active: input.continuation_active ?? false }],
 	PreToolUse: toolCallsOf,
-	PostToolUse: (input) => pipe(toolCallsOf(input), map$1((call) => ({
+	PostToolUse: (input, accepts) => pipe(toolCallsOf(input, accepts), map$1((call) => ({
 		...call,
 		tool_response: responseOf$1(input)
 	})))
 };
-const claudeInputsOf = (input) => pipe(FIELDS$1[input.hook_event_name](input), map$1((fields) => ({
+const claudeInputsOf = (input, accepts) => pipe(FIELDS$1[input.hook_event_name](input, accepts), map$1((fields) => ({
 	session_id: input.session_id,
 	transcript_path: "",
 	cwd: input.cwd,
@@ -1038,12 +1057,12 @@ const combinedAnswer = (answers) => {
 	return firstSomeOf([
 		findFirst(given, (output) => "reason" in output),
 		joined$1(contexts),
-		pipe(liftPredicate(given, ({ length }) => length === answers.length), flatMap(head))
+		pipe(liftPredicate(given, ({ length }) => length === answers.length), flatMap$2(head))
 	]);
 };
 const decodePortable = (() => decodeUnknownEffect(PortableInputSchema))();
 const encodePortable = (() => encodeEffect(fromJsonString(PortableOutputSchema)))();
-const runPortable = (hook, input) => forEach(claudeInputsOf(input), (fields) => gen(function* runForAgentPlugins() {
+const runPortable = (hook, input) => forEach(claudeInputsOf(input, acceptsTool(hook.on, input.hook_event_name)), (fields) => gen(function* runForAgentPlugins() {
 	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(fields);
 	if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) return none();
 	const output = yield* hook.run(decoded);
@@ -1080,20 +1099,20 @@ const fieldOf = (key, value) => match(value, {
 	onSome: (found) => ({ [key]: found })
 });
 const cwdOf = (input) => pipe(nonEmpty(fromUndefinedOr(input.cwd)), orElse$2(() => head(input.workspacePaths ?? [])), getOrElse(() => ""));
-const toolCallOf = (input) => {
+const toolCallOf = (input, accepts) => {
 	const call = input.toolCall ?? {
 		id: "",
 		name: ""
 	};
 	const args = call.args ?? {};
 	return {
-		tool_name: claudeToolOf(call.name, args),
+		tool_name: claudeToolOf(call.name, args, accepts),
 		tool_input: claudeToolInputOf(call.name, args),
 		tool_use_id: call.id
 	};
 };
-const responseOf = (input) => ({
-	...toolCallOf(input),
+const responseOf = (input, accepts) => ({
+	...toolCallOf(input, accepts),
 	tool_response: fieldOf("error", nonEmpty(fromUndefinedOr(input.error)))
 });
 const FIELDS = {
@@ -1106,12 +1125,12 @@ const FIELDS = {
 	PreToolUse: toolCallOf,
 	PostToolUse: responseOf
 };
-const claudeInputOf = (input, event) => ({
+const claudeInputOf = (input, event, accepts) => ({
 	session_id: input.conversationId ?? "",
 	transcript_path: input.transcriptPath ?? "",
 	cwd: cwdOf(input),
 	hook_event_name: event,
-	...pipe(fromUndefinedOr(FIELDS[event]), map((fields) => fields(input)), getOrElse(() => ({})))
+	...pipe(fromUndefinedOr(FIELDS[event]), map((fields) => fields(input, accepts)), getOrElse(() => ({})))
 });
 const NEUTRAL = { PreToolUse: ALLOW };
 const neutralOutputOf = (event) => NEUTRAL[event] ?? SILENT$1;
@@ -1120,7 +1139,7 @@ const terminated = (reason) => ({
 	injectSteps: [{ errorMessage: { userMessage: reason } }],
 	terminationBehavior: "terminate"
 });
-const permissionOf = (output) => pipe(specificField(output, "permissionDecision"), flatMap((decision) => get$1(DECISIONS, decision)), map((decision) => ({
+const permissionOf = (output) => pipe(specificField(output, "permissionDecision"), flatMap$2((decision) => get$1(DECISIONS, decision)), map((decision) => ({
 	decision,
 	...fieldOf("reason", firstSomeOf([specificField(output, "permissionDecisionReason"), fromUndefinedOr(output.reason)]))
 })));
@@ -1167,6 +1186,7 @@ const PromptSeen = (() => fromJsonString(Struct({
 })))();
 const UNNUMBERED = -1;
 const follows = ({ prompt, invocation }) => (before) => before.prompt === prompt && (invocation === UNNUMBERED || invocation > before.invocation);
+const runAgain = (failure) => logWarning("The last prompt of Antigravity cannot be kept, so this hook runs on every invocation of a turn.", fail$1(failure)).pipe(provideService(LogToStderr, true), as(true));
 const freshPrompt = (entry, input) => {
 	const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
 	const now = {
@@ -1180,12 +1200,12 @@ const freshPrompt = (entry, input) => {
 			const before = yield* store.get(key);
 			const text = yield* encodeEffect(PromptSeen)(now);
 			yield* store.set(key, text);
-			return !pipe(fromUndefinedOr(before), flatMap(decodeUnknownOption(PromptSeen)), exists(follows(now)));
+			return !pipe(fromUndefinedOr(before), flatMap$2(decodeUnknownOption(PromptSeen)), exists(follows(now)));
 		}));
-	}).pipe(provide([prompts]), orElseSucceed(() => true));
+	}).pipe(provide([prompts]), catchTag(["SqlError", "KeyValueStoreError"], runAgain));
 };
 const runAntigravity = (hook, input, event) => gen(function* runForAntigravity() {
-	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(claudeInputOf(input, event));
+	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(claudeInputOf(input, event, acceptsTool(hook.on, event)));
 	if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) return neutralOutputOf(event);
 	return yield* hook.run(decoded).pipe(map$2((output) => antigravityOutputOf(event, answerOf(output), input)));
 });
@@ -1203,7 +1223,7 @@ const handleAntigravity = (hook, raw) => gen(function* handleForAntigravity() {
 		onNone: () => succeed$1({}),
 		onSome: (event) => answerAntigravity(hook, input, event)
 	});
-	yield* encodeAntigravity(answer).pipe(orDie, flatMap$2(writeAnswer));
+	yield* encodeAntigravity(answer).pipe(orDie, flatMap$1(writeAnswer));
 });
 const SILENT = "{}";
 const encodeAnswer = (() => encodeEffect(fromJsonString(HookOutputSchema)))();
@@ -1279,7 +1299,7 @@ const answerIn = (value) => pipe(takenIn(value), map(({ request }) => ({
 })))));
 const answersIn = (value) => match(answerIn(value), {
 	onSome: (answer) => [answer],
-	onNone: () => pipe(partsOf$1(value), flatMap$1(answersIn))
+	onNone: () => pipe(partsOf$1(value), flatMap(answersIn))
 });
 const saysLost = (text) => ({ id, attempt }) => pipe(text, includes(`Request ${id} is `)) && pipe(text, includes(`no longer hold it as attempt ${attempt}.`));
 const reportedIn = ({ input, failed }) => pipe(reportIn(input), map(({ id, attempt, state }) => {
@@ -8042,8 +8062,13 @@ var Parser = class {
 		};
 	}
 };
+const NONE$3 = 0;
 const segments = (path) => split(path, "/");
 const baseName = (path) => pipe(segments(path), filter$1(isNonEmpty), last, getOrElse(() => ""));
+const withoutSuffix = (suffix) => (text) => {
+	if (endsWith(suffix)(text)) return slice(NONE$3, text.length - suffix.length)(text);
+	return text;
+};
 const FIRST_CHARACTER = 0;
 const INDEX_START = "[";
 const APPEND_SIGN = "+";
@@ -8055,10 +8080,6 @@ const isName = (text) => pipe(fromIterable(text), matchLeft({
 	onNonEmpty: (first, rest) => isNameStart(first) && pipe(rest, every$1(isNameCharacter))
 }));
 const beforeEquals = (word) => pipe(indexOf("=")(word), map((equals) => slice(FIRST_CHARACTER, equals)(word)));
-const withoutSuffix = (suffix) => (text) => {
-	if (endsWith(suffix)(text)) return slice(FIRST_CHARACTER, text.length - suffix.length)(text);
-	return text;
-};
 const withoutIndex = (text) => pipe(indexOf(INDEX_START)(text), filter(() => endsWith(INDEX_END)(text)), match({
 	onNone: () => text,
 	onSome: (start) => slice(FIRST_CHARACTER, start)(text)
@@ -8100,7 +8121,7 @@ const longValue = (words, at, { name }) => {
 };
 const clusterValue = (words, at, { letter }) => {
 	const word = words.at(at) ?? "";
-	return pipe(liftPredicate(word, hasLetter(letter)), flatMap(indexOf(letter)), flatMap((found) => {
+	return pipe(liftPredicate(word, hasLetter(letter)), flatMap$2(indexOf(letter)), flatMap$2((found) => {
 		const inline = slice(found + letter.length)(word);
 		if (isEmpty(inline)) return nextWord(words, at);
 		return some({
@@ -8225,7 +8246,7 @@ const SCRIPT_OPTIONS = (() => new Map([["env", {
 	name: "command"
 }]]))();
 const quoted = (word) => `'${replaceAll("'", `'\\''`)(word)}'`;
-const scriptGiven = (words, name, { from, after, operands }) => pipe(fromNullishOr(SCRIPT_OPTIONS.get(name)), flatMap((wanted) => pipe(optionValue(words, {
+const scriptGiven = (words, name, { from, after, operands }) => pipe(fromNullishOr(SCRIPT_OPTIONS.get(name)), flatMap$2((wanted) => pipe(optionValue(words, {
 	from,
 	until: after
 }, wanted), orElse$2(() => {
@@ -8240,7 +8261,7 @@ const afterWrapper = (words, at, { taking, setsVariables }) => {
 	if (setsVariables && words.at(after) === EMPTIES_ENVIRONMENT) return after + NEXT$5;
 	return after;
 };
-const launchAfter = (words, { from, fed, isAssignment }) => pipe(findFirstIndex(drop(words, from), (word) => !isAssignment(word)), map((offset) => from + offset), flatMap((at) => {
+const launchAfter = (words, { from, fed, isAssignment }) => pipe(findFirstIndex(drop(words, from), (word) => !isAssignment(word)), map((offset) => from + offset), flatMap$2((at) => {
 	const name = baseName(words.at(at) ?? "");
 	return match(fromNullishOr(WRAPPERS.get(name)), {
 		onNone: () => some({
@@ -8279,7 +8300,7 @@ const programAt = (words, index) => pipe(get(words, index), map((first) => ({
 	name: baseName(first),
 	args: drop(words, index + NEXT$5)
 })));
-const programOf = (words) => pipe(launchFrom(words), flatMap(({ at }) => programAt(words, at)));
+const programOf = (words) => pipe(launchFrom(words), flatMap$2(({ at }) => programAt(words, at)));
 const FINDER = "find";
 const FIND_DELETE = "-delete";
 const FIND_RUNNERS = (() => new Set([
@@ -8307,7 +8328,7 @@ const REMOVER = "rm";
 const CURRENT_DIRECTORY = ".";
 const NEXT$4 = 1;
 const isFindExpression = (arg) => startsWith("-")(arg) || arg === "(" || arg === "!";
-const testedPaths = (args) => pipe(args, flatMap$1((arg, at) => {
+const testedPaths = (args) => pipe(args, flatMap((arg, at) => {
 	if (FIND_PATH_TESTS.has(arg)) return toArray(get(args, at + NEXT$4));
 	return [];
 }));
@@ -8337,7 +8358,7 @@ const runnersOf = (args, starts) => pipe(findFirstIndex(args, (arg) => FIND_RUNN
 	onSome: (at) => {
 		const rest = drop(args, at + NEXT$4);
 		const run = takeWhile(rest, (arg) => !FIND_ENDS.has(arg));
-		return [pipe(run, flatMap$1(replacedFound(starts))), ...runnersOf(drop(rest, run.length + NEXT$4), starts)];
+		return [pipe(run, flatMap(replacedFound(starts))), ...runnersOf(drop(rest, run.length + NEXT$4), starts)];
 	}
 }));
 const foundCommands = (simple) => pipe(programOf(simple.words), filter((program) => program.name === FINDER), match({
@@ -8360,7 +8381,7 @@ const PROCESS_SUBSTITUTION = "<(";
 const joined = (() => replaceAll("\0", " "))();
 const elementKey = (name, index) => `${name}[${index}]`;
 const held = (variables, key) => fromNullishOr(variables.get(key));
-const outputOfFile = (variables, file) => pipe(liftPredicate(file, startsWith(PROCESS_SUBSTITUTION)), flatMap((text) => held(variables, text)));
+const outputOfFile = (variables, file) => pipe(liftPredicate(file, startsWith(PROCESS_SUBSTITUTION)), flatMap$2((text) => held(variables, text)));
 const valueIn = (variables, { parameter, index }) => {
 	if (isUndefined(index)) return held(variables, parameter);
 	if (index.value === JOINED_ELEMENTS) return pipe(held(variables, elementKey(parameter, ALL_ELEMENTS)), map(joined));
@@ -8370,7 +8391,7 @@ const defaulted = (value, { operator, operand }, textOf) => {
 	const isPresent = (text) => !startsWith(":")(operator) || isNonEmpty(text);
 	const present = pipe(value, filter(isPresent));
 	const other = () => some(textOf(operand));
-	if (endsWith("+")(operator)) return pipe(present, flatMap(other));
+	if (endsWith("+")(operator)) return pipe(present, flatMap$2(other));
 	if (endsWith("?")(operator)) return present;
 	return pipe(present, orElse$2(other));
 };
@@ -8392,7 +8413,7 @@ const LETTERS = /^(?<first>[a-z])\.\.(?<last>[a-z])(?:\.\.(?<step>-?\d+))?$/iu;
 const PADDED = /^-?0\d/u;
 const SMALLEST_STEP = 1;
 const FIRST$3 = 0;
-const endsIn = (pattern) => (text) => pipe(fromNullishOr(pattern.exec(text)), flatMap(({ groups }) => fromNullishOr(groups)), map(({ first = "", last = "", step = "" }) => ({
+const endsIn = (pattern) => (text) => pipe(fromNullishOr(pattern.exec(text)), flatMap$2(({ groups }) => fromNullishOr(groups)), map(({ first = "", last = "", step = "" }) => ({
 	first,
 	last,
 	step: Math.max(Math.abs(Number(step)), SMALLEST_STEP)
@@ -8412,7 +8433,7 @@ const widthOf = ({ first, last }) => {
 	if (PADDED.test(first) || PADDED.test(last)) return Math.max(first.length, last.length);
 	return FIRST$3;
 };
-const numbersOf = (text, most) => pipe(endsIn(NUMBERS)(text), flatMap((ends) => {
+const numbersOf = (text, most) => pipe(endsIn(NUMBERS)(text), flatMap$2((ends) => {
 	const shown = padded(widthOf(ends));
 	return pipe(between({
 		first: Number(ends.first),
@@ -8421,7 +8442,7 @@ const numbersOf = (text, most) => pipe(endsIn(NUMBERS)(text), flatMap((ends) => 
 	}, most), map(map$1(shown)));
 }));
 const codeOf = (letter) => pipe(codePointAt(FIRST$3)(letter), getOrElse(() => FIRST$3));
-const lettersOf = (text, most) => pipe(endsIn(LETTERS)(text), flatMap(({ first, last, step }) => between({
+const lettersOf = (text, most) => pipe(endsIn(LETTERS)(text), flatMap$2(({ first, last, step }) => between({
 	first: codeOf(first),
 	last: codeOf(last),
 	step
@@ -8466,7 +8487,7 @@ const braceTokens = ({ parts, text }) => {
 	if (isUndefined(parts)) return characterTokens(text);
 	return [
 		markToken(OPEN),
-		...pipe(parts, flatMap$1(innerTokens)),
+		...pipe(parts, flatMap(innerTokens)),
 		markToken(CLOSE)
 	];
 };
@@ -8484,7 +8505,7 @@ const depthsAfter = (tokens) => {
 };
 const splitAtCommas = (content) => {
 	const depths = depthsAfter(content);
-	const commas = pipe(content, flatMap$1(({ mark }, at) => {
+	const commas = pipe(content, flatMap(({ mark }, at) => {
 		if (mark === COMMA && depths.at(at) === OUTSIDE) return [at];
 		return [];
 	}));
@@ -8498,23 +8519,23 @@ const itemsIn = (content) => {
 };
 const groupFrom = (tokens) => (open) => {
 	const rest = tokens.slice(open);
-	return pipe(findFirstIndex(depthsAfter(rest), (depth) => depth === OUTSIDE), flatMap((length) => pipe(itemsIn(rest.slice(STEP, length)), map((items) => ({
+	return pipe(findFirstIndex(depthsAfter(rest), (depth) => depth === OUTSIDE), flatMap$2((length) => pipe(itemsIn(rest.slice(STEP, length)), map((items) => ({
 		before: tokens.slice(OUTSIDE, open),
 		items,
 		after: rest.slice(length + STEP)
 	})))));
 };
-const firstGroup = (tokens) => pipe(tokens, flatMap$1(({ mark }, at) => {
+const firstGroup = (tokens) => pipe(tokens, flatMap(({ mark }, at) => {
 	if (mark === OPEN) return [at];
 	return [];
 }), map$1(groupFrom(tokens)), firstSomeOf);
 const expanded = (tokens) => match(firstGroup(tokens), {
 	onNone: () => [tokens],
 	onSome: ({ before, items, after }) => {
-		const middles = pipe(items, flatMap$1(expanded));
+		const middles = pipe(items, flatMap(expanded));
 		const ends = expanded(after);
 		if (isGreaterThan(MOST_WORDS)(middles.length * ends.length)) return [tokens];
-		return pipe(middles, flatMap$1((middle) => pipe(ends, map$1((end) => [
+		return pipe(middles, flatMap((middle) => pipe(ends, map$1((end) => [
 			...before,
 			...middle,
 			...end
@@ -8524,7 +8545,7 @@ const expanded = (tokens) => match(firstGroup(tokens), {
 const partsOf = (tokens) => pipe(tokens, map$1(({ part }) => part));
 const bracedWords = (parts) => {
 	if (!pipe(parts, some$1(({ type }) => type === "BraceExpansion"))) return [parts];
-	return pipe(parts, flatMap$1(tokensOf), expanded, map$1(partsOf));
+	return pipe(parts, flatMap(tokensOf), expanded, map$1(partsOf));
 };
 const BLANKS = /[ \t\n]+/gu;
 const isVerbatim = (part) => part.type === "Literal" || part.type === "SingleQuoted" || part.type === "AnsiCQuoted";
@@ -8560,7 +8581,7 @@ const withBrokenBlanks = (value) => {
 };
 const brokenText = (variables) => (part) => {
 	const textOf = wordText(variables);
-	return pipe(liftPredicate(part, isExpansion), flatMap(valueOf({
+	return pipe(liftPredicate(part, isExpansion), flatMap$2(valueOf({
 		variables,
 		textOf
 	})), match({
@@ -8574,7 +8595,7 @@ const fieldsOf = (variables) => (parts) => {
 };
 const wordFields = (variables) => (word) => {
 	if (isUndefined(word.parts)) return [word.value];
-	return pipe(bracedWords(word.parts), flatMap$1(fieldsOf(variables)));
+	return pipe(bracedWords(word.parts), flatMap(fieldsOf(variables)));
 };
 const documentText = (variables) => ({ body, delimiter }) => {
 	if (isNotUndefined(delimiter) && delimiter.quoted || isUndefined(body.parts)) return body.text;
@@ -8608,7 +8629,7 @@ const withArray = (variables, name, elements) => changed(variables, isOutside(na
 	...pipe(elements, map$1((element, at) => [elementKey(name, String(at)), element])),
 	...joinedAs(elementKey(name, ALL), elements, "\0")
 ]);
-const elementsOf = (variables, elements) => pipe(elements, flatMap$1(wordFields(variables)));
+const elementsOf = (variables, elements) => pipe(elements, flatMap(wordFields(variables)));
 const heldElements = (variables, { name, append }) => {
 	const key = elementKey(name, ALL);
 	return pipe(fromNullishOr(variables.get(key)), filter(() => append === true), match({
@@ -8686,7 +8707,7 @@ const inPlace = (text) => ({
 	text,
 	parameters: none()
 });
-const givenScript = (args) => pipe(findFirstIndex(args, hasLetter(SCRIPT_LETTER)), map((at) => drop(args, afterOptions(args, at + NEXT$3, SHELL_OPTIONS))), flatMap(matchLeft({
+const givenScript = (args) => pipe(findFirstIndex(args, hasLetter(SCRIPT_LETTER)), map((at) => drop(args, afterOptions(args, at + NEXT$3, SHELL_OPTIONS))), flatMap$2(matchLeft({
 	onEmpty: () => none(),
 	onNonEmpty: (text, parameters) => some({
 		text,
@@ -8703,11 +8724,11 @@ const readScript = (name, stdin) => (args) => pipe(stdin, filter(() => pipe(args
 	text,
 	parameters: some([name, ...shellOperands(args)])
 })));
-const namedScript = (variables) => (operands) => pipe(head(operands), flatMap((file) => outputOfFile(variables, file)), map((text) => ({
+const namedScript = (variables) => (operands) => pipe(head(operands), flatMap$2((file) => outputOfFile(variables, file)), map((text) => ({
 	text,
 	parameters: some(operands)
 })));
-const trappedScript = (args) => pipe(some(operandsOf(args)), filter((operands) => operands.length >= TRAP_WORDS), filter(() => !pipe(head(args), exists((arg) => isOption(arg) && arg !== "--"))), flatMap(head), map(inPlace));
+const trappedScript = (args) => pipe(some(operandsOf(args)), filter((operands) => operands.length >= TRAP_WORDS), filter(() => !pipe(head(args), exists((arg) => isOption(arg) && arg !== "--"))), flatMap$2(head), map(inPlace));
 const shellScript = ({ name, args }, { stdin, variables }) => {
 	const operands = shellOperands(args);
 	return pipe(givenScript(args), orElse$2(() => namedScript(variables)(operands)), orElse$2(() => readScript(name, stdin)(args)));
@@ -8740,8 +8761,8 @@ const READERS = (() => new Map([
 	[EVALUATOR, evaluated],
 	[TRAPPER, ({ args }) => trappedScript(args)]
 ]))();
-const scriptOf = (program, simple) => pipe(fromNullishOr(READERS.get(program.name)), flatMap((read) => read(program, simple)));
-const nestedScripts = (simple) => pipe(programOf(simple.words), flatMap((program) => scriptOf(program, simple)), orElse$2(() => pipe(launchFrom(simple.words), flatMap(({ script }) => script), map(inPlace))), filter(({ text }) => isNonEmpty(text)), map(({ text, parameters }) => ({
+const scriptOf = (program, simple) => pipe(fromNullishOr(READERS.get(program.name)), flatMap$2((read) => read(program, simple)));
+const nestedScripts = (simple) => pipe(programOf(simple.words), flatMap$2((program) => scriptOf(program, simple)), orElse$2(() => pipe(launchFrom(simple.words), flatMap$2(({ script }) => script), map(inPlace))), filter(({ text }) => isNonEmpty(text)), map(({ text, parameters }) => ({
 	text,
 	variables: match(parameters, {
 		onNone: () => simple.variables,
@@ -8763,7 +8784,7 @@ const echoed = (args) => {
 	if (pipe(args, takeWhile(isEchoOption), some$1(hasLetter(ESCAPE_LETTER)))) return unescaped(text);
 	return text;
 };
-const filled = (pieces, values) => pipe(pieces, flatMap$1((piece, at) => [piece, values.at(at) ?? ""]), join(""));
+const filled = (pieces, values) => pipe(pieces, flatMap((piece, at) => [piece, values.at(at) ?? ""]), join(""));
 const formatted = (args) => pipe(args, dropWhile((arg) => arg === "--"), matchLeft({
 	onEmpty: () => none(),
 	onNonEmpty: (format, values) => {
@@ -8788,7 +8809,7 @@ const PRINTERS = (() => new Map([
 ]))();
 const printedBy = ({ words, stdin }) => pipe(programOf(words), match({
 	onNone: nothing,
-	onSome: ({ name, args }) => pipe(fromNullishOr(PRINTERS.get(name)), flatMap((print) => print(args, stdin)))
+	onSome: ({ name, args }) => pipe(fromNullishOr(PRINTERS.get(name)), flatMap$2((print) => print(args, stdin)))
 }));
 const printedTogether = (first, second) => pipe(all([first, second]), map((texts) => pipe(texts, filter$1(isNonEmpty), join("\n"))));
 const WRITE_REDIRECTS = (() => new Set([
@@ -8802,7 +8823,7 @@ const DUPLICATING_REDIRECT = ">&";
 const READING_REDIRECT = "<";
 const DESCRIPTOR = /^(?:\d+-?|-)$/u;
 const isWriting = (variables) => ({ operator, target }) => WRITE_REDIRECTS.has(operator) || operator === DUPLICATING_REDIRECT && isNotUndefined(target) && !DESCRIPTOR.test(wordText(variables)(target));
-const writeTargets = (variables) => (redirects) => pipe(redirects, flatMap$1((redirect) => {
+const writeTargets = (variables) => (redirects) => pipe(redirects, flatMap((redirect) => {
 	if (redirect.type === "Redirect" && isWriting(variables)(redirect)) return pipe(fromNullishOr(redirect.target), map(wordText(variables)), toArray);
 	return [];
 }));
@@ -8810,7 +8831,7 @@ const textOf = (variables) => (redirect) => {
 	if (redirect.type === "HereDoc") return some(documentText(variables)(redirect));
 	const target = fromNullishOr(redirect.target);
 	if (redirect.type === "HereString") return pipe(target, map(wordText(variables)));
-	return pipe(target, filter(() => redirect.operator === READING_REDIRECT), flatMap(({ text }) => outputOfFile(variables, text)));
+	return pipe(target, filter(() => redirect.operator === READING_REDIRECT), flatMap$2(({ text }) => outputOfFile(variables, text)));
 };
 const givenText = (variables) => (redirects) => pipe(redirects, map$1(textOf(variables)), getSomes, last);
 const NEXT$2 = 1;
@@ -8887,15 +8908,15 @@ const walkedInTurn = (context, items, walk) => reduce(fromIterable(items), nothi
 const withOutputs = (variables, outputs) => {
 	if (outputs.size === NO_OUTPUTS.size) return variables;
 	const others = pipe([...variables], filter$1(([key]) => !outputs.has(key)));
-	const printed = pipe([...outputs], flatMap$1(([key, output]) => pipe(output, map((text) => [key, replace(LAST_LINE_BREAKS, "")(text)]), toArray)));
+	const printed = pipe([...outputs], flatMap(([key, output]) => pipe(output, map((text) => [key, replace(LAST_LINE_BREAKS, "")(text)]), toArray)));
 	return new Map([...others, ...printed]);
 };
 const wordsOf = (variables, command) => [
 	...pipe(command.prefix, filter$1(isAssignment), map$1(assignmentText(variables))),
-	...pipe(fromNullishOr(command.name), toArray, flatMap$1(wordFields(variables))),
-	...pipe(command.args, flatMap$1(argumentFields(variables)))
+	...pipe(fromNullishOr(command.name), toArray, flatMap(wordFields(variables))),
+	...pipe(command.args, flatMap(argumentFields(variables)))
 ];
-const keptAfter = (variables, words, command) => pipe(programOf(words), flatMap(({ name, args }) => {
+const keptAfter = (variables, words, command) => pipe(programOf(words), flatMap$2(({ name, args }) => {
 	if (FORGETTERS.has(name)) return some(forgotten(variables, args));
 	if (ENTERERS.has(name)) {
 		const at = afterOptions(args, FIRST$1, NO_VALUES);
@@ -8948,8 +8969,8 @@ const walkedRedirected = (walk, context, node) => {
 };
 const passedOn = (simple) => [...simple.words, ...simple.redirectTargets];
 const passedBy = (stage, simples) => {
-	if (stage.type === "Command") return pipe(simples, take(NEXT$2), flatMap$1(passedOn));
-	return pipe(simples, flatMap$1(passedOn));
+	if (stage.type === "Command") return pipe(simples, take(NEXT$2), flatMap(passedOn));
+	return pipe(simples, flatMap(passedOn));
 };
 const stagedIn = (walk, context) => (arriving, stage) => {
 	const staged = walk({
@@ -8970,7 +8991,7 @@ const walkedPipeline = (walk, context, { commands }) => {
 	}, stagedIn(walk, context)));
 	return {
 		variables: context.variables,
-		simples: pipe(staged, flatMap$1(({ simples }) => simples)),
+		simples: pipe(staged, flatMap(({ simples }) => simples)),
 		outputs: NO_OUTPUTS,
 		printed: last.stdin
 	};
@@ -8978,7 +8999,7 @@ const walkedPipeline = (walk, context, { commands }) => {
 const walkedFor = (walk, context, { name, wordlist, body }) => {
 	const listed = walkedInTurn(context, wordlist ?? [], walk);
 	const variables = withOutputs(context.variables, listed.outputs);
-	const values = pipe(wordlist ?? [], flatMap$1(wordFields(variables)));
+	const values = pipe(wordlist ?? [], flatMap(wordFields(variables)));
 	const repeats = Math.floor(context.repeats / Math.max(values.length, NEXT$2));
 	if (repeats < NEXT$2 || isReadonlyArrayEmpty(values)) {
 		const once = walk({
@@ -9156,7 +9177,7 @@ const WRITERS = (() => new Map([
 ]))();
 const writtenBy = ({ words, redirectTargets, variables }) => {
 	const isFed = exists(launchFrom(words), ({ fed }) => fed);
-	const byProgram = pipe(programOf(words), flatMap(({ name, args }) => pipe(fromNullishOr(WRITERS.get(name)), map((write) => write(args, isFed)))), getOrElse(() => []));
+	const byProgram = pipe(programOf(words), flatMap$2(({ name, args }) => pipe(fromNullishOr(WRITERS.get(name)), map((write) => write(args, isFed)))), getOrElse(() => []));
 	return pipe([...redirectTargets, ...byProgram], map$1(fromDirectory(variables)), dedupe);
 };
 const MAX_NESTING = 4;
@@ -9172,9 +9193,9 @@ const fedWords = ({ input, ...simple }) => {
 };
 const commandsAt = (command, depth, context) => {
 	const own = pipe(simpleCommandsOf(parse(command), context), map$1(fedWords));
-	const direct = [...own, ...pipe(own, flatMap$1(foundCommands))];
+	const direct = [...own, ...pipe(own, flatMap(foundCommands))];
 	if (depth >= MAX_NESTING) return direct;
-	const nested = pipe(direct, flatMap$1((simple) => pipe(nestedScripts(simple), flatMap$1(({ text, variables }) => commandsAt(text, depth + NEXT, {
+	const nested = pipe(direct, flatMap((simple) => pipe(nestedScripts(simple), flatMap(({ text, variables }) => commandsAt(text, depth + NEXT, {
 		variables,
 		repeats: simple.repeats,
 		stdin: none(),

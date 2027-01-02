@@ -12,4 +12,6 @@ export class AnswerAsk extends commandService<AnswerAsk>()({
   impact: "reversible",
   args: AnswerAskInput.fields,
   invalidates: () => [ViewArtifact],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

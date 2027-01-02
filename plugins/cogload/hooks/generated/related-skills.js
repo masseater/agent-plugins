@@ -1,11 +1,11 @@
 import { i as __toESM, n as __exportAll, t as __commonJSMin } from "./rolldown-runtime.js";
 import { enableCompileCache, findPackageJSON, setSourceMapsSupport, createRequire as __createRequire } from "node:module";
-import { $ as interruptible, $i as divideUnsafe, $o as flip, A as exit$1, An as effect, Ao as filter, B as fnUntraced, Bn as unwrap, Bo as isNone, Ca as flatMap$2, Cc as flow$2, Co as make$7, Ct as promise, D as die, Da as getSomes, Dc as pipe, Do as all$1, E as contextWith, Ea as get$2, Eo as omit, Et as provideService, F as filter$2, Fa as isReadonlyArrayNonEmpty, Fn as orDie$1, Fs as hasProperty, G as forkScoped, Ga as some$1, Gn as closeUnsafe, Go as match, Gs as isNumber$1, Gt as suspend, Hi as ParentSpan, Hn as addFinalizer, Ho as liftPredicate, Hs as isNotUndefined, Ht as sleep, I as filterOrFail, Ia as join, In as provide$1, Is as isBoolean, J as fromResult, Jn as makeUnsafe$3, Jo as some, Jt as tapCause, K as fromNullishOr, Kn as forkUnsafe, Ko as none, Ks as isObject, Kt as sync, L as flatMap$3, La as last, Ln as provideMerge, Lo as fromUndefinedOr, M as failCause$1, Mn as effectDiscard, Mo as flatMap$1, Mr as hasInterrupts, Mt as retryOrElse, Nn as launch$1, No as flatMapNullishOr, Nr as hasInterruptsOnly, Oa as groupBy, Oo as contains$1, Or as findError, Ot as raceFirst, Pa as isReadonlyArrayEmpty, Pn as mergeAll, Po as flatten, Pr as interruptors, Pt as runForkWith, Q as interrupt$1, Qt as timeoutOrElse, Rn as succeed$2, Ro as getOrElse, Rt as scope, Sc as dual, Sn as spaced, So as getUnsafe, Sr as StackTrace, St as orElseSucceed, T as context$1, Ta as fromIterable, To as merge, Tt as provideContext, U as forkChild, Un as addFinalizerExit, Uo as liftThrowable, Ut as succeed, V as forEach, Vi as DisablePropagation, Vn as Scope, Vo as isSome, Vt as serviceOption, W as forkIn, Wi as externalSpan, Wn as close$1, Wo as map$2, Ws as isNullish, Wt as succeedNone, X as ignore, Xa as zip, Xs as isTagged, Xt as timeout, Y as gen, Ya as take, Yn as provide$2, Yo as toArray, Yr as squash, Ys as isString, Yt as tapError, Z as ignoreCause, Zi as TaggedError, Zo as Number$1, Zs as isUndefined, Zt as timeoutOption, _ as catchDefect, _o as add, _t as onExit, ac as pipeArguments, an as updateContext, ao as isResult, ar as isDeferred, at as makeSpanScoped, b as catchIf, ba as findFirst, bc as constVoid, bn as min, bo as getOrUndefined, bt as option, c as andThen, cc as symbol$1, cn as when, cr as succeed$3, d as asSome, dc as hash, dn as withParentSpan, do as try_, dr as failCause, ea as fromInputUnsafe, eo as fail, et as isEffect, f as asVoid, fc as number, fn as withSpan, fr as interrupt, g as catchCauseIf, ga as drop, gc as symbol$2, gn as exponential, go as Service, gt as onError, h as catchCause, ha as dedupeWith, ho as Reference, hr as isSuccess$1, ht as never, i as acquireRelease, in as uninterruptibleMask, io as isFailure, is as mapInput, j as fail$1, ja as isArray, jn as effectContext, jo as firstSomeOf, jr as hasDies, k as ensuring, ka as head, ki as reportCauseUnsafe, kn as build, ko as exists, kt as repeat, l as annotateLogs, ln as whileLoop, lr as die$1, m as callback, ma as dedupe, mc as string$2, mr as isFailure$1, mt as matchEffect, nt as logError, o as addFinalizer$1, oa as min$1, on as useSpan, oo as isSuccess, or as isDoneUnsafe, ot as map, pa as contains, pc as optimize, pr as isExit, pt as matchCauseEffect, q as fromOption, qa as sortBy, qi as encode, qn as make$8, qo as orElse$2, r as systemError, rn as uninterruptible, ro as getSuccess, rt as logFatal, sc as equals, sn as void_, so as map$1, sr as makeUnsafe$1, st as mapBoth, tc as assignProperty, to as flatMap, tr as _await, tt as logDebug, u as as, ua as toMillis, uc as combine, un as withFiber, uo as succeed$1, ur as fail$2, us as PipeInspectableProto, ut as mapError, vc as constTrue, vo as empty, w as catch_, wa as flatten$1, wc as identity, wn as catchDone, wo as makeUnsafe$2, ws as BaseProto, wt as provide, x as catchReason, xc as constant, xo as getOrUndefinedUnsafe, xt as orDie, ya as filter$1, yc as constUndefined, yo as get$1, yr as void_$1, yt as onInterrupt, z as fn, za as map$3, zn as sync$1, zt as scoped } from "./PlatformError.js";
-import { B as set$1, C as run, E as runForEachArray, G as bounded, H as makeUnsafe$4, J as failCause$2, K as end, N as unwrap$1, Q as offerAll, U as fromInputUnsafe$1, W as isGreaterThan, X as make$11, Z as offer, d as fromQueue, dt as interrupt$2, h as make$10, i as decodeText$2, it as takeAll, m as isStream, pt as runIn, r as FileSystem, rt as take$1, t as layer$1, tt as shutdownUnsafe, ut as getCurrent, x as provideContext$1, y as mkString, z as make$9 } from "./NodeFileSystem.js";
-import { i as Path, t as layer$2 } from "./NodePath.js";
-import { A as argumentKind, D as provide$3, E as make$12, I as Stdio, M as variadic$1, X as fromInput, Y as empty$1, _ as make$13, a as HttpClientErrorSchema, ct as value$3, dt as get$3, et as merge$1, ft as keys, gt as values, ht as toEntries, j as isParam, k as String$2, lt as filter$3, mt as mapKeys, pt as map$4, st as make$14, ut as fromEntries } from "./HttpClientError.js";
-import { A as Any, At as indexOf$1, B as Int, Bt as takeRight, Ct as defaultParseOptions, Dt as makeUnsafe$5, Et as make$16, F as Defect, Ft as replaceAll, G as NonEmptyString, Gt as sumAll, H as Literals, Ht as trim, I as Error$1, It as slice, J as String$3, K as NullOr, Kt as Clock, L as Exit, Lt as split, M as Boolean$1, Mt as isNonEmpty, Nt as lastIndexOf, Ot as endsWith, P as Class, Pt as match$1, Rt as startsWith, St as withDecodingDefaultKey, U as Never, V as Literal, Vt as toLowerCase, W as NonEmptyArray, Wt as round, X as Struct, Z as TaggedError$1, _t as optionalKey, a as SqlClient, at as decodeSync, ct as encodeEffect, d as SqlError, dt as fromJsonString, et as Union, f as classifySqliteError, ft as is, gt as optional, ht as make$15, it as decodeEffect, j as ArraySchema, jt as isEmpty, kt as includes, lt as encodeSync, mt as isSchema, n as layerSql, nt as Void, ot as decodeUnknownEffect, q as Record, qt as currentTimeMillis, r as toSchemaStore, rt as declare, st as decodeUnknownOption, t as KeyValueStore, tt as Unknown, u as ConnectionError, ut as encodeUnknownEffect, v as NonEmptyString$1, vt as tag$2, wt as defaultFormatter, xt as toJsonSchemaDocument, yt as toCodecJson, z as Finite, zt as takeLeft } from "./KeyValueStore.js";
-import { c as reasonOf$1, d as withoutLeadingNewline, l as sha256Of, n as localStore$1, o as layer$3, s as dot, u as textOf } from "./local-state-dda0a95d.js";
+import { $ as interruptible, A as exit$1, Aa as head, Ai as reportCauseUnsafe, An as effect, Ao as exists, B as fnUntraced, Ba as map$3, Bn as unwrap, Bo as getOrUndefined, Cc as dual, Co as getUnsafe, Ct as promise, D as die, Da as get$2, Do as omit, Dr as fail$1, E as contextWith, Ea as fromIterable, Eo as merge, Et as provideService, F as filter$2, Fa as isReadonlyArrayEmpty, Fn as orDie$1, Fo as flatten, G as forkScoped, Gi as externalSpan, Gn as closeUnsafe, Go as map$2, Gs as isNullish, Gt as suspend, Hi as DisablePropagation, Hn as addFinalizer, Ho as isSome, Ht as sleep, I as filterOrFail, Ia as isReadonlyArrayNonEmpty, In as provide$2, Is as hasProperty, J as fromResult, Ja as sortBy, Ji as encode, Jn as makeUnsafe$3, Jo as orElse$2, Jt as tapCause, K as fromNullishOr, Ka as some$1, Kn as forkUnsafe, Ko as match, Ks as isNumber$1, Kt as sync, L as flatMap$2, La as join, Ls as isBoolean, M as failCause$1, Ma as isArray, Mn as effectDiscard, Mo as firstSomeOf, Mr as hasInterrupts, Mt as retryOrElse, Nn as launch$1, No as flatMap$3, Nr as hasInterruptsOnly, Oa as getSomes, Oc as pipe, Oo as all$1, Or as findError, Ot as raceFirst, Pn as mergeAll, Po as flatMapNullishOr, Pr as interruptors, Pt as runForkWith, Q as interrupt$1, Qi as TaggedError, Qo as Number$1, Qt as timeoutOrElse, Ra as last, Rn as succeed$2, Ro as fromUndefinedOr, Rt as scope, S as catchTag, Sc as constant, Sn as spaced, So as getOrUndefinedUnsafe, Sr as StackTrace, St as orElseSucceed, T as context$1, Ta as flatten$1, Tc as identity, To as makeUnsafe$2, Ts as BaseProto, Tt as provideContext, U as forkChild, Ui as ParentSpan, Un as addFinalizerExit, Uo as liftPredicate, Us as isNotUndefined, Ut as succeed, V as forEach, Vn as Scope, Vo as isNone, Vt as serviceOption, W as forkIn, Wn as close$1, Wo as liftThrowable, Wt as succeedNone, X as ignore, Xa as take, Xo as toArray, Xs as isString, Xt as timeout, Y as gen, Yn as provide$1, Yo as some, Yr as squash, Yt as tapError, Z as ignoreCause, Za as zip, Zs as isTagged, Zt as timeoutOption, _ as catchDefect, _a as drop, _c as symbol$2, _o as Service, _t as onExit, an as updateContext, ao as isFailure, ar as isDeferred, as as mapInput, at as makeSpanScoped, b as catchIf, ba as filter$1, bc as constUndefined, bn as min, bo as get$1, bt as option, c as andThen, cc as equals, cn as when, co as map$1, cr as succeed$3, d as asSome, da as toMillis, dc as combine, dn as withParentSpan, do as succeed$1, dr as failCause, ds as PipeInspectableProto, ea as divideUnsafe, es as flip, et as isEffect, f as asVoid, fc as hash, fn as withSpan, fo as try_, fr as interrupt, g as catchCauseIf, ga as dedupeWith, gn as exponential, go as Reference, gt as onError, h as catchCause, ha as dedupe, hc as string$2, hr as isSuccess$1, ht as never, i as acquireRelease, in as uninterruptibleMask, io as getSuccess, it as logWarning, j as fail$2, jn as effectContext, jo as filter, jr as hasDies, k as ensuring, ka as groupBy, kn as build, ko as contains$1, kt as repeat, l as annotateLogs, lc as symbol$1, ln as whileLoop, lr as die$1, m as callback, ma as contains, mc as optimize, mr as isFailure$1, mt as matchEffect, nc as assignProperty, no as flatMap, nt as logError, o as addFinalizer$1, oc as pipeArguments, on as useSpan, oo as isResult, or as isDoneUnsafe, ot as map, pc as number, pr as isExit, pt as matchCauseEffect, q as fromOption, qn as make$8, qo as none, qs as isObject, rn as uninterruptible, rt as logFatal, sa as min$1, sn as void_, so as isSuccess, sr as makeUnsafe$1, ta as fromInputUnsafe, to as fail, tr as _await, tt as logDebug, u as as, un as withFiber, ur as fail$3, ut as mapError, vo as add, w as catch_, wa as flatMap$1, wc as flow$2, wn as catchDone, wo as make$7, wt as provide, x as catchReason, xa as findFirst, xc as constVoid, xo as getOrUndefined$1, xt as orDie, yc as constTrue, yo as empty, yr as void_$1, yt as onInterrupt, z as fn, zn as sync$1, zo as getOrElse, zt as scoped } from "./PlatformError.js";
+import { B as set$1, C as run, E as runForEachArray, G as bounded, H as makeUnsafe$4, J as failCause$2, K as end, N as unwrap$1, Q as offerAll, U as fromInputUnsafe$1, W as isGreaterThan, X as make$11, Z as offer, d as fromQueue, dt as interrupt$2, h as make$10, i as decodeText$2, it as takeAll, m as isStream, pt as runIn, r as FileSystem, rt as take$1, tt as shutdownUnsafe, ut as getCurrent, x as provideContext$1, y as mkString, z as make$9 } from "./NodeFileSystem.js";
+import { $ as fromInput, A as argumentKind, B as LogToStderr, D as provide$3, E as make$12, I as Stdio, M as variadic$1, Q as empty$1, _ as make$13, _t as mapKeys, a as HttpClientErrorSchema, dt as value$3, ft as filter$3, gt as map$4, ht as keys, j as isParam, k as String$2, mt as get$3, pt as fromEntries, rt as merge$1, ut as make$14, vt as toEntries, yt as values } from "./HttpClientError.js";
+import { i as Path } from "./NodePath.js";
+import { A as Any, At as indexOf$1, B as Int, Ct as defaultParseOptions, Dt as makeUnsafe$5, Et as make$16, F as Defect, Ft as replaceAll, G as NonEmptyString, Gt as sumAll, H as Literals, Ht as trim, I as Error$1, It as slice, J as String$3, K as NullOr, Kt as Clock, L as Exit, Lt as split, M as Boolean$1, Mt as isNonEmpty, Nt as lastIndexOf, Ot as endsWith, P as Class, Pt as match$1, Rt as startsWith, St as withDecodingDefaultKey, U as Never, V as Literal, Vt as toLowerCase, W as NonEmptyArray, Wt as round, X as Struct, Z as TaggedError$1, _t as optionalKey, a as SqlClient, at as decodeSync, ct as encodeEffect, dt as fromJsonString, et as Union, ft as is, gt as optional, ht as make$15, it as decodeEffect, j as ArraySchema, jt as isEmpty, kt as includes, lt as encodeSync, mt as isSchema, nt as Void, ot as decodeUnknownEffect, q as Record, qt as currentTimeMillis, r as toSchemaStore, rt as declare, st as decodeUnknownOption, t as KeyValueStore, tt as Unknown, ut as encodeUnknownEffect, vt as tag$2, wt as defaultFormatter, xt as toJsonSchemaDocument, yt as toCodecJson, z as Finite, zt as takeLeft } from "./KeyValueStore.js";
+import { c as withoutLeadingNewline, i as placeOf, n as localStore, o as dot, r as once, s as textOf, t as localDirectory } from "./local-state-dda0a95d.js";
 import { homedir } from "node:os";
 function __require() {
 	const require = __createRequire(import.meta.url);
@@ -893,31 +893,46 @@ const CLAUDE_NAMES = {
 	lookup_skill: "Skill",
 	lookup_skills: "Skill"
 };
-const START$2 = 0;
+const FIRST_LINE = 1;
+const INCLUSIVE = 1;
 const EAGER_MCP_SEPARATOR = "_";
-const splitPrefixed = (prefix, separator, tool) => {
-	if (!startsWith(prefix)(tool)) return none();
-	const rest = slice(prefix.length)(tool);
-	return pipe(indexOf$1(separator)(rest), flatMap$1((at) => {
-		const server = slice(START$2, at)(rest);
-		const name = slice(at + separator.length)(rest);
-		return liftPredicate([server, name], () => isNonEmpty(server) && isNonEmpty(name));
-	}));
-};
 const stringArg = (args, key) => pipe(get$3(args, key), filter((value) => typeof value === "string"), getOrElse(() => ""));
-const eagerMcpName = (tool) => map$2(splitPrefixed(EAGER_MCP_PREFIX, EAGER_MCP_SEPARATOR, tool), ([server, name]) => `${MCP_PREFIX$1}${server}${MCP_SEPARATOR}${name}`);
-const claudeToolOf = (tool, args) => {
-	if (tool === LAZY_MCP) return `${MCP_PREFIX$1}${stringArg(args, "ServerName")}${MCP_SEPARATOR}${stringArg(args, "ToolName")}`;
-	return pipe(get$3(CLAUDE_NAMES, tool), orElse$2(() => eagerMcpName(tool)), getOrElse(() => tool));
+const numberArg = (args, key) => pipe(get$3(args, key), filter(isNumber$1));
+const claudeMcpName = (server, name) => `${MCP_PREFIX$1}${server}${MCP_SEPARATOR}${name}`;
+const eagerMcpNames = (tool) => {
+	if (!startsWith(EAGER_MCP_PREFIX)(tool) || startsWith(MCP_PREFIX$1)(tool)) return [];
+	const words = pipe(tool, slice(4), split(EAGER_MCP_SEPARATOR));
+	return pipe(words, map$3((_word, at) => {
+		const server = pipe(words, take(at), join(EAGER_MCP_SEPARATOR));
+		const name = pipe(words, drop(at), join(EAGER_MCP_SEPARATOR));
+		return liftPredicate(claudeMcpName(server, name), () => isNonEmpty(server) && isNonEmpty(name));
+	}), getSomes);
+};
+const eagerMcpName = (tool, accepts) => {
+	const names = eagerMcpNames(tool);
+	return pipe(findFirst(names, accepts), orElse$2(() => head(names)));
+};
+const claudeToolOf = (tool, args, accepts) => {
+	if (tool === LAZY_MCP) return claudeMcpName(stringArg(args, "ServerName"), stringArg(args, "ToolName"));
+	return pipe(get$3(CLAUDE_NAMES, tool), orElse$2(() => eagerMcpName(tool, accepts)), getOrElse(() => tool));
 };
 const defined = (entries) => pipe(entries, filter$3(isNotUndefined));
 const objectArg = (args, key) => pipe(get$3(args, key), filter((value) => typeof value === "object" && value !== null && !isArray(value)), getOrElse(() => ({})));
+const linesOf$1 = (args) => {
+	const start = numberArg(args, "StartLine");
+	const first = getOrElse(start, () => FIRST_LINE);
+	const limit = pipe(numberArg(args, "EndLine"), filter((last) => last >= first), map$2((last) => last - first + INCLUSIVE));
+	return {
+		offset: getOrUndefined(start),
+		limit: getOrUndefined(limit)
+	};
+};
 const claudeToolInputOf = (tool, args) => {
 	switch (tool) {
 		case "run_command": return { command: stringArg(args, "CommandLine") };
 		case "read_file": return defined({
 			file_path: stringArg(args, "Path"),
-			offset: args["StartLine"]
+			...linesOf$1(args)
 		});
 		case "write_file": return {
 			file_path: stringArg(args, "Path"),
@@ -1154,13 +1169,13 @@ const hasAntigravityArguments = (tool, args) => pipe(get$3(ANTIGRAVITY_ARGUMENTS
 	onNone: () => true,
 	onSome: (key) => hasProperty(args, key)
 }));
-const nativeCallOf = ({ tool_name: tool = "", tool_input: given }) => pipe(liftPredicate(given, isFields), filter((args) => hasAntigravityArguments(tool, args)), match({
+const nativeCallOf = ({ tool_name: tool = "", tool_input: given }, accepts) => pipe(liftPredicate(given, isFields), filter((args) => hasAntigravityArguments(tool, args)), match({
 	onNone: () => ({
 		tool_name: tool,
 		tool_input: given
 	}),
 	onSome: (args) => ({
-		tool_name: claudeToolOf(tool, args),
+		tool_name: claudeToolOf(tool, args, accepts),
 		tool_input: claudeToolInputOf(tool, args)
 	})
 }));
@@ -1210,7 +1225,7 @@ const profiledCallsOf = (native, profile) => {
 				file_path: input.path
 			}
 		}],
-		"file.modify": ({ input }) => pipe(input.operations, flatMap$2(modifiedBy(fields))),
+		"file.modify": ({ input }) => pipe(input.operations, flatMap$1(modifiedBy(fields))),
 		"web.fetch": ({ input }) => [{
 			tool_name: "WebFetch",
 			tool_input: {
@@ -1228,16 +1243,16 @@ const profiledCallsOf = (native, profile) => {
 		})))
 	}));
 };
-const claudeCallsOf = (input) => {
-	const native = nativeCallOf(input);
+const claudeCallsOf = (input, accepts) => {
+	const native = nativeCallOf(input, accepts);
 	return match(profileOf(input), {
 		onNone: () => [native],
 		onSome: (profile) => profiledCallsOf(native, profile)
 	});
 };
 const decodeJson = (() => decodeEffect(fromJsonString(Unknown)))();
-const readInput = (() => Stdio.pipe(flatMap$3((stdio) => stdio.stdin.pipe(decodeText$2, mkString, orDie)), flatMap$3(decodeJson)))();
-const writeAnswer = (text) => Stdio.pipe(flatMap$3((stdio) => make$10(text).pipe(run(stdio.stdout()), orDie)));
+const readInput = (() => Stdio.pipe(flatMap$2((stdio) => stdio.stdin.pipe(decodeText$2, mkString, orDie)), flatMap$2(decodeJson)))();
+const writeAnswer = (text) => Stdio.pipe(flatMap$2((stdio) => make$10(text).pipe(run(stdio.stdout()), orDie)));
 const schemaOf = (on) => (event) => pipe(fromUndefinedOr(on[event]), map$2(() => HookInputs[event]));
 const EVENTS$1 = (() => keys(HookInputs))();
 const inputSchemaOf = (on) => {
@@ -1256,10 +1271,14 @@ const isFor = (on) => (input) => pipe(eventCallOf(input), exists(({ hook_event_n
 	onNone: () => true,
 	onSome: (tools) => listed(tools, tool)
 }))));
-const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap$1(({ hook_event_name: event, tool_name: tool, source }) => all$1([pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.matcher)), fromUndefinedOr(tool ?? source)])), match({
+const matcherAllows = (on, input) => pipe(eventCallOf(input), flatMap$3(({ hook_event_name: event, tool_name: tool, source }) => all$1([pipe(fromUndefinedOr(on[event]), flatMapNullishOr((trigger) => trigger.matcher)), fromUndefinedOr(tool ?? source)])), match({
 	onNone: () => true,
 	onSome: ([matcher, value]) => matchesOf(matcher)(value)
 }));
+const acceptsTool = (on, event) => (tool) => {
+	const { tools = [tool], matcher = "" } = on[event] ?? {};
+	return contains(tools, tool) && matchesOf(matcher)(tool);
+};
 const takes = (triggers, event) => isSome(fromUndefinedOr(triggers[event]));
 const nonEmpty = (text) => pipe(text, filter(isNonEmpty));
 const specificField = (output, key) => pipe(fromUndefinedOr(output.hookSpecificOutput), filter(hasProperty(key)), map$2((specific) => specific[key]), filter(isString));
@@ -1269,7 +1288,7 @@ const isBlocking = (output) => output.decision === "block" || output.continue ==
 const UNEXPLAINED = "A hook of a plugin stopped this without giving a reason.";
 const CONTEXT_SEPARATOR = "\n\n";
 const responseOf$1 = (input) => pipe(profileOf(input), flatMapNullishOr(({ result }) => result), getOrElse(() => input.tool_result));
-const toolCallsOf = (input) => pipe(claudeCallsOf(input), map$3((call) => ({
+const toolCallsOf = (input, accepts) => pipe(claudeCallsOf(input, accepts), map$3((call) => ({
 	...call,
 	tool_use_id: input.tool_use_id ?? ""
 })));
@@ -1278,12 +1297,12 @@ const FIELDS$1 = {
 	UserPromptSubmit: (input) => [{ prompt: input.prompt ?? "" }],
 	Stop: (input) => [{ stop_hook_active: input.continuation_active ?? false }],
 	PreToolUse: toolCallsOf,
-	PostToolUse: (input) => pipe(toolCallsOf(input), map$3((call) => ({
+	PostToolUse: (input, accepts) => pipe(toolCallsOf(input, accepts), map$3((call) => ({
 		...call,
 		tool_response: responseOf$1(input)
 	})))
 };
-const claudeInputsOf = (input) => pipe(FIELDS$1[input.hook_event_name](input), map$3((fields) => ({
+const claudeInputsOf = (input, accepts) => pipe(FIELDS$1[input.hook_event_name](input, accepts), map$3((fields) => ({
 	session_id: input.session_id,
 	transcript_path: "",
 	cwd: input.cwd,
@@ -1337,12 +1356,12 @@ const combinedAnswer = (answers) => {
 	return firstSomeOf([
 		findFirst(given, (output) => "reason" in output),
 		joined(contexts),
-		pipe(liftPredicate(given, ({ length }) => length === answers.length), flatMap$1(head))
+		pipe(liftPredicate(given, ({ length }) => length === answers.length), flatMap$3(head))
 	]);
 };
 const decodePortable = (() => decodeUnknownEffect(PortableInputSchema))();
 const encodePortable = (() => encodeEffect(fromJsonString(PortableOutputSchema)))();
-const runPortable = (hook, input) => forEach(claudeInputsOf(input), (fields) => gen(function* runForAgentPlugins() {
+const runPortable = (hook, input) => forEach(claudeInputsOf(input, acceptsTool(hook.on, input.hook_event_name)), (fields) => gen(function* runForAgentPlugins() {
 	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(fields);
 	if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) return none();
 	const output = yield* hook.run(decoded);
@@ -1379,20 +1398,20 @@ const fieldOf$1 = (key, value) => match(value, {
 	onSome: (found) => ({ [key]: found })
 });
 const cwdOf = (input) => pipe(nonEmpty(fromUndefinedOr(input.cwd)), orElse$2(() => head(input.workspacePaths ?? [])), getOrElse(() => ""));
-const toolCallOf = (input) => {
+const toolCallOf = (input, accepts) => {
 	const call = input.toolCall ?? {
 		id: "",
 		name: ""
 	};
 	const args = call.args ?? {};
 	return {
-		tool_name: claudeToolOf(call.name, args),
+		tool_name: claudeToolOf(call.name, args, accepts),
 		tool_input: claudeToolInputOf(call.name, args),
 		tool_use_id: call.id
 	};
 };
-const responseOf = (input) => ({
-	...toolCallOf(input),
+const responseOf = (input, accepts) => ({
+	...toolCallOf(input, accepts),
 	tool_response: fieldOf$1("error", nonEmpty(fromUndefinedOr(input.error)))
 });
 const FIELDS = {
@@ -1405,12 +1424,12 @@ const FIELDS = {
 	PreToolUse: toolCallOf,
 	PostToolUse: responseOf
 };
-const claudeInputOf = (input, event) => ({
+const claudeInputOf = (input, event, accepts) => ({
 	session_id: input.conversationId ?? "",
 	transcript_path: input.transcriptPath ?? "",
 	cwd: cwdOf(input),
 	hook_event_name: event,
-	...pipe(fromUndefinedOr(FIELDS[event]), map$2((fields) => fields(input)), getOrElse(() => ({})))
+	...pipe(fromUndefinedOr(FIELDS[event]), map$2((fields) => fields(input, accepts)), getOrElse(() => ({})))
 });
 const NEUTRAL = { PreToolUse: ALLOW };
 const neutralOutputOf = (event) => NEUTRAL[event] ?? SILENT$1;
@@ -1419,7 +1438,7 @@ const terminated = (reason) => ({
 	injectSteps: [{ errorMessage: { userMessage: reason } }],
 	terminationBehavior: "terminate"
 });
-const permissionOf = (output) => pipe(specificField(output, "permissionDecision"), flatMap$1((decision) => get$3(DECISIONS, decision)), map$2((decision) => ({
+const permissionOf = (output) => pipe(specificField(output, "permissionDecision"), flatMap$3((decision) => get$3(DECISIONS, decision)), map$2((decision) => ({
 	decision,
 	...fieldOf$1("reason", firstSomeOf([specificField(output, "permissionDecisionReason"), fromUndefinedOr(output.reason)]))
 })));
@@ -1456,7 +1475,7 @@ const ANSWERS = {
 const antigravityOutputOf = (event, output, input) => pipe(fromUndefinedOr(ANSWERS[event]), map$2((answer) => answer(output, input)), getOrElse(() => SILENT$1));
 const decodeAntigravity = (() => decodeUnknownEffect(AntigravityInputSchema))();
 const encodeAntigravity = (() => encodeEffect(fromJsonString(AntigravityOutputSchema)))();
-const prompts = (() => localStore$1({
+const prompts = (() => localStore({
 	owner: "agent-effect-plugins",
 	name: "pre-invocation"
 }))();
@@ -1466,6 +1485,7 @@ const PromptSeen = (() => fromJsonString(Struct({
 })))();
 const UNNUMBERED = -1;
 const follows = ({ prompt, invocation }) => (before) => before.prompt === prompt && (invocation === UNNUMBERED || invocation > before.invocation);
+const runAgain = (failure) => logWarning("The last prompt of Antigravity cannot be kept, so this hook runs on every invocation of a turn.", fail$1(failure)).pipe(provideService(LogToStderr, true), as(true));
 const freshPrompt = (entry, input) => {
 	const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
 	const now = {
@@ -1479,12 +1499,12 @@ const freshPrompt = (entry, input) => {
 			const before = yield* store.get(key);
 			const text = yield* encodeEffect(PromptSeen)(now);
 			yield* store.set(key, text);
-			return !pipe(fromUndefinedOr(before), flatMap$1(decodeUnknownOption(PromptSeen)), exists(follows(now)));
+			return !pipe(fromUndefinedOr(before), flatMap$3(decodeUnknownOption(PromptSeen)), exists(follows(now)));
 		}));
-	}).pipe(provide([prompts]), orElseSucceed(() => true));
+	}).pipe(provide([prompts]), catchTag(["SqlError", "KeyValueStoreError"], runAgain));
 };
 const runAntigravity = (hook, input, event) => gen(function* runForAntigravity() {
-	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(claudeInputOf(input, event));
+	const decoded = yield* decodeUnknownEffect(inputSchemaOf(hook.on))(claudeInputOf(input, event, acceptsTool(hook.on, event)));
 	if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) return neutralOutputOf(event);
 	return yield* hook.run(decoded).pipe(map((output) => antigravityOutputOf(event, answerOf(output), input)));
 });
@@ -1502,7 +1522,7 @@ const handleAntigravity = (hook, raw) => gen(function* handleForAntigravity() {
 		onNone: () => succeed({}),
 		onSome: (event) => answerAntigravity(hook, input, event)
 	});
-	yield* encodeAntigravity(answer).pipe(orDie, flatMap$3(writeAnswer));
+	yield* encodeAntigravity(answer).pipe(orDie, flatMap$2(writeAnswer));
 });
 const SILENT = "{}";
 const encodeAnswer = (() => encodeEffect(fromJsonString(HookOutputSchema)))();
@@ -1542,7 +1562,7 @@ const InstalledEntry = (() => Struct({
 }))();
 const InstalledPlugins = (() => Struct({ plugins: Record(String$3, ArraySchema(InstalledEntry)) }))();
 const decodeInstalled = (() => decodeUnknownEffect(fromJsonString(InstalledPlugins)))();
-const flattened = (installed) => pipe(toEntries(installed.plugins), flatMap$2(([id, entries]) => pipe(entries, map$3((entry) => ({
+const flattened = (installed) => pipe(toEntries(installed.plugins), flatMap$1(([id, entries]) => pipe(entries, map$3((entry) => ({
 	id,
 	installPath: entry.installPath,
 	version: entry.version,
@@ -1551,127 +1571,9 @@ const flattened = (installed) => pipe(toEntries(installed.plugins), flatMap$2(([
 const installedPluginsIn = (() => fn(function* installedPluginsIn(home) {
 	const fs = yield* FileSystem;
 	const file = (yield* Path).join(home, ".claude", "plugins", "installed_plugins.json");
-	return yield* fs.readFileString(file).pipe(flatMap$3(decodeInstalled), map(flattened), orElseSucceed(() => []));
+	return yield* fs.readFileString(file).pipe(flatMap$2(decodeInstalled), map(flattened), orElseSucceed(() => []));
 }))();
 const installedPlugins = (() => suspend(() => installedPluginsIn(homedir())))();
-const disconnected = (cause) => SqlError.make({ reason: ConnectionError.make({
-	cause,
-	operation: "connect"
-}) });
-const databaseAt = (file, options = {}) => unwrap(gen(function* database() {
-	const fs = yield* FileSystem;
-	const path = yield* Path;
-	yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(mapError(disconnected));
-	return layer$3({
-		...options,
-		filename: file
-	});
-}));
-const CACHE_DIRECTORY = ".cache";
-const UNSAFE_CHARACTERS = /[^\w.@+-]+/gu;
-const REPLACEMENT = "-";
-const UNUSABLE_NAMES = [
-	"",
-	".",
-	".."
-];
-const NAME_LENGTH = 180;
-const MARK_LENGTH = 12;
-const readableOf = (name) => pipe(name, split(UNSAFE_CHARACTERS), filter$1(isNonEmpty), join(REPLACEMENT), takeRight(NAME_LENGTH));
-const segmentOf = (name) => gen(function* segment() {
-	const readable = readableOf(name);
-	if (readable === name && !contains(UNUSABLE_NAMES, name)) return name;
-	const { name: stem, ext } = (yield* Path).parse(readable);
-	const digest = yield* sha256Of(name);
-	return `${stem}${REPLACEMENT}${takeLeft(MARK_LENGTH)(digest)}${ext}`;
-});
-const cacheRoot = (() => gen(function* cacheRoot() {
-	const path = yield* Path;
-	return yield* NonEmptyString$1("XDG_CACHE_HOME").pipe(orElseSucceed(() => path.join(homedir(), CACHE_DIRECTORY)));
-}))();
-const placeOf = (place) => gen(function* placed() {
-	const path = yield* Path;
-	const name = yield* segmentOf(place.name);
-	if ("in" in place) return path.join(place.in, name);
-	const root = yield* cacheRoot;
-	const owner = yield* segmentOf(place.owner);
-	return path.join(root, owner, name);
-});
-const LOCK_EXTENSION = ".lock";
-const NO_WAIT = "0 millis";
-const unusable$1 = (file) => ({ reason: { cause } }) => systemError({
-	_tag: "BadResource",
-	module: "localState",
-	method: "lock",
-	pathOrDescriptor: file,
-	description: reasonOf$1(cause),
-	cause
-});
-const isHeldElsewhere = ({ reason }) => isTagged(reason, "LockTimeoutError");
-const claimOf = (file) => SqlClient.pipe(flatMap$3((sql) => sql`BEGIN IMMEDIATE`), as(true), catchIf(isHeldElsewhere, () => succeed(false)), mapError(unusable$1(file)));
-const lockOf = (place) => gen(function* lock() {
-	const file = yield* placeOf({
-		...place,
-		name: `${place.name}${LOCK_EXTENSION}`
-	});
-	return yield* databaseAt(file, {
-		disableWAL: true,
-		busyTimeout: NO_WAIT
-	}).pipe(build, mapBoth({
-		onFailure: unusable$1(file),
-		onSuccess: (database) => provideContext(claimOf(file), database)
-	}));
-});
-const RETRY_EVERY = "200 millis";
-const FILLING_EXTENSION = ".filling";
-const UNTIL_HELD = (() => ({
-	schedule: spaced(RETRY_EVERY),
-	until: (held) => held
-}))();
-const claimedBy = (place) => lockOf(place).pipe(flatMap$3(repeat(UNTIL_HELD)), asVoid);
-const stagingFor = (target) => gen(function* staging() {
-	const fs = yield* FileSystem;
-	const filling = `${target}${FILLING_EXTENSION}`;
-	const cleared = fs.remove(filling, {
-		recursive: true,
-		force: true
-	});
-	yield* acquireRelease(cleared, () => ignore(cleared));
-	yield* fs.makeDirectory(filling);
-	return yield* fs.makeTempDirectory({ directory: filling });
-});
-const filledOnce = (place, target, fill) => gen(function* fillOnce() {
-	const fs = yield* FileSystem;
-	yield* claimedBy(place);
-	if (yield* fs.exists(target)) return;
-	const path = yield* Path;
-	const staging = yield* stagingFor(target);
-	const content = path.join(staging, path.basename(target));
-	yield* fs.makeDirectory(content);
-	yield* fill(content);
-	yield* fs.rename(content, target);
-}).pipe(scoped);
-const localDirectory = ({ fill, ...place }) => gen(function* directory() {
-	const fs = yield* FileSystem;
-	const target = yield* placeOf(place);
-	if (isUndefined(fill)) yield* fs.makeDirectory(target, { recursive: true });
-	else if (!(yield* fs.exists(target))) yield* filledOnce(place, target, fill);
-	return target;
-});
-const once = (place, work) => gen(function* locked() {
-	const claimed = yield* lockOf(place);
-	return yield* when(work, claimed);
-}).pipe(scoped);
-const STORE_EXTENSION = ".db";
-const unusable = (file) => ({ reason: { cause, operation } }) => SqlError.make({ reason: classifySqliteError(cause, {
-	message: `the store ${file} cannot be used: ${reasonOf$1(cause)}`,
-	operation
-}) });
-const storeAt = (file) => layerSql().pipe(provideMerge(databaseAt(file)), provide$1([layer$1, layer$2]), build, mapError(unusable(file)), effectContext);
-const localStore = (place) => unwrap(placeOf({
-	...place,
-	name: `${place.name}${STORE_EXTENSION}`
-}).pipe(map(storeAt), provide([layer$2])));
 const OWNER = "node-repo";
 const LOG_EXTENSION = ".log";
 const LONGEST_LOG = (() => fromInputUnsafe$1("1 MiB"))();
@@ -1680,7 +1582,7 @@ const logOf = (file) => placeOf({
 	owner: OWNER,
 	name: `${file}${LOG_EXTENSION}`
 });
-const isFull = (log) => FileSystem.pipe(flatMap$3((fs) => fs.stat(log)), map(({ size }) => isGreaterThan(size, LONGEST_LOG)), orElseSucceed(() => false));
+const isFull = (log) => FileSystem.pipe(flatMap$2((fs) => fs.stat(log)), map(({ size }) => isGreaterThan(size, LONGEST_LOG)), orElseSucceed(() => false));
 const descriptorOf = (() => decodeUnknownEffect(Struct({ fd: Int })))();
 const openedLog = (log) => gen(function* openLog() {
 	const fs = yield* FileSystem;
@@ -1920,7 +1822,7 @@ var SocketUpgradeError = class SocketUpgradeError extends Error$1("effect/socket
 	_tag: tag$2("SocketUpgradeError"),
 	cause: optional(Defect())
 }) {
-	static unsupported = () => fail$1(new SocketError({ reason: new SocketUpgradeError({}) }));
+	static unsupported = () => fail$2(new SocketError({ reason: new SocketUpgradeError({}) }));
 	get message() {
 		return this.cause === void 0 ? `Socket does not support TLS upgrade` : `An error occurred during TLS upgrade`;
 	}
@@ -1976,7 +1878,7 @@ const makeWebSocket$1 = (url, options) => WebSocketConstructor.use((makeWs) => f
 const isPausable = (ws) => "pause" in ws && typeof ws.pause === "function";
 const needsDrain = (ws) => isPausable(ws) && ws.readyState === 1 && ws.bufferedAmount > defaultHighWaterMark;
 const sendAndDrain = (ws, chunk) => callback((resume) => {
-	ws.send(chunk, (cause) => resume(cause ? fail$1(new SocketError({ reason: new SocketWriteError({ cause }) })) : void_));
+	ws.send(chunk, (cause) => resume(cause ? fail$2(new SocketError({ reason: new SocketWriteError({ cause }) })) : void_));
 });
 const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 	let currentWS;
@@ -1990,7 +1892,7 @@ const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 	} : () => latch.closeUnsafe();
 	const connect = gen(function* () {
 		const scope$4 = yield* scope;
-		const ws = yield* provide$2(acquire, scope$4);
+		const ws = yield* provide$1(acquire, scope$4);
 		if ("binaryType" in ws) ws.binaryType = "arraybuffer";
 		const pausable = isPausable(ws);
 		const highWaterMark = options?.highWaterMark ?? (pausable ? defaultHighWaterMark : void 0);
@@ -2048,12 +1950,12 @@ const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 				const { cleanup, resume } = openWaiter;
 				openWaiter = void 0;
 				cleanup();
-				resume(fail$1(error));
+				resume(fail$2(error));
 			}
 			if (waiter !== void 0) {
 				const resume = waiter;
 				waiter = void 0;
-				resume(buffer.length > 0 ? succeed(takeBuffer()) : fail$1(error));
+				resume(buffer.length > 0 ? succeed(takeBuffer()) : fail$2(error));
 			}
 		}
 		function onMessage(event) {
@@ -2093,8 +1995,8 @@ const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 			currentWS = void 0;
 			terminate(error);
 		}));
-		if (terminalError !== void 0) return yield* fail$1(terminalError);
-		if (ws.readyState >= 2) return yield* fail$1(error ?? closeError(1006));
+		if (terminalError !== void 0) return yield* fail$2(terminalError);
+		if (ws.readyState >= 2) return yield* fail$2(error ?? closeError(1006));
 		if (!open) {
 			yield* callback((resume) => {
 				const onOpen = () => {
@@ -2115,21 +2017,21 @@ const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 				});
 			}).pipe(timeoutOrElse({
 				duration: options?.openTimeout ?? 1e4,
-				orElse: () => fail$1(new SocketError({ reason: new SocketOpenError({
+				orElse: () => fail$2(new SocketError({ reason: new SocketOpenError({
 					kind: "Timeout",
 					cause: new Error("timeout waiting for \"open\"")
 				}) }))
 			}));
 			open = true;
 		}
-		if (terminalError !== void 0) return yield* fail$1(terminalError);
+		if (terminalError !== void 0) return yield* fail$2(terminalError);
 		if (error === void 0 && bufferSize < highWaterMark) resumeWebSocket();
 		currentWS = ws;
 		latch.openUnsafe();
 		return {
 			pull: callback((resume) => {
 				if (buffer.length > 0) return resume(succeed(takeBuffer()));
-				if (error !== void 0) return resume(fail$1(error));
+				if (error !== void 0) return resume(fail$2(error));
 				waiter = resume;
 				return sync(() => {
 					if (waiter === resume) waiter = void 0;
@@ -2138,9 +2040,9 @@ const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 			upgrade: SocketUpgradeError.unsupported
 		};
 	}).pipe(updateContext((input) => merge(acquireContext, input)));
-	const reader = disableReconnects ? suspend(() => terminalError !== void 0 ? fail$1(terminalError) : tapError(connect, (error) => sync(() => terminate(error)))) : connect;
+	const reader = disableReconnects ? suspend(() => terminalError !== void 0 ? fail$2(terminalError) : tapError(connect, (error) => sync(() => terminate(error)))) : connect;
 	const writeAll = (chunks) => suspend(() => {
-		if (terminalError !== void 0) return fail$1(terminalError);
+		if (terminalError !== void 0) return fail$2(terminalError);
 		const ws = currentWS;
 		if (ws === void 0) return latch.whenOpen(writeAll(chunks));
 		try {
@@ -2152,7 +2054,7 @@ const fromWebSocket = (acquire, options) => withFiber((fiber) => {
 			else ws.send(chunk);
 			return void_;
 		} catch (cause) {
-			return fail$1(new SocketError({ reason: new SocketWriteError({ cause }) }));
+			return fail$2(new SocketError({ reason: new SocketWriteError({ cause }) }));
 		}
 	});
 	const write = (chunk) => writeAll([chunk]);
@@ -2763,7 +2665,7 @@ const makeNoSerialization$1 = fnUntraced(function* (group, options) {
 				const requestId = message.requestId;
 				const entry = entries.get(requestId);
 				if (!entry || entry._tag !== "Queue") return void_;
-				return offerAll(entry.queue, message.values).pipe(supportsAck ? flatMap$3((dropped) => dropped.length > 0 ? void_ : options.onFromClient({
+				return offerAll(entry.queue, message.values).pipe(supportsAck ? flatMap$2((dropped) => dropped.length > 0 ? void_ : options.onFromClient({
 					message: {
 						_tag: "Ack",
 						requestId: message.requestId
@@ -2841,7 +2743,7 @@ const make$2 = fnUntraced(function* (group, options) {
 						discard: message.discard === true
 					};
 					entries.set(message.id, entry);
-					return entry.schemas.encodePayload(message.payload).pipe(provideContext(entry.context), orDie, flatMap$3((payload) => {
+					return entry.schemas.encodePayload(message.payload).pipe(provideContext(entry.context), orDie, flatMap$2((payload) => {
 						if (isDoneUnsafe(closing)) {
 							entries.delete(message.id);
 							return interrupt$1;
@@ -2872,7 +2774,7 @@ const make$2 = fnUntraced(function* (group, options) {
 				const entry = entries.get(requestId);
 				if (!entry || isNone(entry.schemas.decodeChunk)) return void_;
 				const decodeChunk = entry.schemas.decodeChunk.value;
-				return uninterruptibleMask((restore) => restore(decodeChunk(message.values).pipe(provideContext(entry.context), orDie, flatMap$3((chunk) => {
+				return uninterruptibleMask((restore) => restore(decodeChunk(message.values).pipe(provideContext(entry.context), orDie, flatMap$2((chunk) => {
 					const deliver = write({
 						_tag: "Chunk",
 						clientId: 0,
@@ -2921,7 +2823,7 @@ const make$2 = fnUntraced(function* (group, options) {
 					defect: decodeDefect(message.defect)
 				});
 			case "ClientProtocolError": {
-				const exit = fail$2(message.error);
+				const exit = fail$3(message.error);
 				const requestIds = message.requestIds === void 0 ? Array.from(entries.keys()) : message.requestIds.map(RequestId).filter((requestId) => entries.has(requestId));
 				for (const requestId of requestIds) entries.delete(requestId);
 				return forEach(requestIds, (requestId) => write({
@@ -3016,7 +2918,7 @@ const makeProtocolSocket = (options) => Protocol$1.make(fnUntraced(function* (wr
 				step: constVoid
 			});
 		} catch (cause) {
-			const fail = fail$1(new SocketError({ reason: new SocketReadError({ cause }) }));
+			const fail = fail$2(new SocketError({ reason: new SocketReadError({ cause }) }));
 			return andThen(logError("Error decoding RPC message", cause), isTagged(cause, "MaxBufferSizeExceeded") ? andThen(ignore(writer.write(new CloseEvent(1009))), fail) : fail);
 		}
 	};
@@ -3034,7 +2936,7 @@ const makeProtocolSocket = (options) => Protocol$1.make(fnUntraced(function* (wr
 				const frames = yield* pull;
 				for (let i = 0; i < frames.length; i++) yield* processData(frames[i]);
 			}
-		}).pipe(scoped, raceFirst(pinger.timeout), andThen(() => connected ? onPingTimeout : void_), andThen(() => fail$1(new SocketError({ reason: new SocketReadError({ cause: new Error("ping timeout") }) }))));
+		}).pipe(scoped, raceFirst(pinger.timeout), andThen(() => connected ? onPingTimeout : void_), andThen(() => fail$2(new SocketError({ reason: new SocketReadError({ cause: new Error("ping timeout") }) }))));
 	}).pipe(isSome(hooks) ? ensuring(hooks.value.onDisconnect) : identity, tapCause((cause) => {
 		const error = findError(cause);
 		const hasError = isSuccess(error);
@@ -3057,7 +2959,7 @@ const makeProtocolSocket = (options) => Protocol$1.make(fnUntraced(function* (wr
 	});
 	return {
 		send(clientId, request) {
-			if (currentError) return fail$1(currentError);
+			if (currentError) return fail$2(currentError);
 			if (request._tag === "Interrupt") requestClientMap.delete(request.requestId);
 			if (request._tag !== "Request") return write(request);
 			if (request.discard === true && !supportsControlMessages) return andThen(write(request), () => writeResponse(clientId, discardAck(request.id)));
@@ -3399,7 +3301,7 @@ const makeNoSerialization = fnUntraced(function* (group, options) {
 			acknowledged = true;
 			return ack;
 		}), handler);
-		const withMiddleware = rpc.middlewares.size === 0 ? handler : isStream ? flatMap$3(exit$1(applyMiddleware(services, handler, metadata)), (exit) => writeFailure ? failCause$1(writeFailure) : exit) : applyMiddleware(services, handler, metadata);
+		const withMiddleware = rpc.middlewares.size === 0 ? handler : isStream ? flatMap$2(exit$1(applyMiddleware(services, handler, metadata)), (exit) => writeFailure ? failCause$1(writeFailure) : exit) : applyMiddleware(services, handler, metadata);
 		let responded = false;
 		const scope = makeUnsafe$3();
 		let deferred = void 0;
@@ -3422,7 +3324,7 @@ const makeNoSerialization = fnUntraced(function* (group, options) {
 		const tracing = get$1(rpc.annotations, TracingEnabled);
 		if (enableTracing && (tracing === "both" || tracing === "server")) {
 			const method = methodName(groupTracing, request.tag);
-			const parentSpan = getOrUndefined(requestFiber.context, ParentSpan);
+			const parentSpan = getOrUndefined$1(requestFiber.context, ParentSpan);
 			effect = withSpan(effect, spanName(spanPrefix, method), {
 				captureStackTrace: false,
 				kind: "server",
@@ -3477,13 +3379,13 @@ const makeNoSerialization = fnUntraced(function* (group, options) {
 				client.latches.set(request.id, latch);
 			}
 		}
-		if (isEffect(stream)) return stream.pipe(flatMap$3((queue) => whileLoop({
+		if (isEffect(stream)) return stream.pipe(flatMap$2((queue) => whileLoop({
 			while: constTrue,
-			body: constant(flatMap$3(takeAll(queue), (values) => {
+			body: constant(flatMap$2(takeAll(queue), (values) => {
 				const write = writeChunk(values);
 				if (!latch) return write;
 				latch.closeUnsafe();
-				return flatMap$3(write, () => latch.await);
+				return flatMap$2(write, () => latch.await);
 			})),
 			step: constVoid
 		})), catchDone(() => void_), scoped);
@@ -3585,7 +3487,7 @@ const make = fnUntraced(function* (group, options) {
 					return end(response.clientId);
 			}
 		}
-	}).pipe(provide$2(scope));
+	}).pipe(provide$1(scope));
 	const onDisconnect = options?.onDisconnect;
 	const handleDisconnect = onDisconnect ? (clientId) => andThen(server.disconnect(clientId), ignoreCause(suspend(() => onDisconnect(clientId)), {
 		log: "Unhandled",
@@ -3593,7 +3495,7 @@ const make = fnUntraced(function* (group, options) {
 	}).pipe(forkIn(scope))) : server.disconnect;
 	yield* forkChild(whileLoop({
 		while: constTrue,
-		body: constant(flatMap$3(take$1(disconnects), (clientId) => {
+		body: constant(flatMap$2(take$1(disconnects), (clientId) => {
 			clients.delete(clientId);
 			return handleDisconnect(clientId);
 		})),
@@ -3639,7 +3541,7 @@ const make = fnUntraced(function* (group, options) {
 	const handleEncode = (client, requestId, schemas, effect, tag) => {
 		const collector = schemas.collector;
 		let encodeFailed = false;
-		const write = isExit(effect) && isSuccess$1(effect) ? send(client.id, responseEnvelope(requestId, tag, effect.value), collector && collector.clearUnsafe()) : flatMap$3(catch_(provideContext(collector ? provideService(effect, Collector, collector) : effect, schemas.context), (error) => {
+		const write = isExit(effect) && isSuccess$1(effect) ? send(client.id, responseEnvelope(requestId, tag, effect.value), collector && collector.clearUnsafe()) : flatMap$2(catch_(provideContext(collector ? provideService(effect, Collector, collector) : effect, schemas.context), (error) => {
 			encodeFailed = true;
 			return die(`Failed to encode response for RPC "${schemas.tag}": ${defaultFormatter(error.issue)}`);
 		}), (value) => send(client.id, responseEnvelope(requestId, tag, value), collector && collector.clearUnsafe()));
@@ -3655,7 +3557,7 @@ const make = fnUntraced(function* (group, options) {
 			}));
 		}));
 	};
-	const sendRequestDefect = (client, requestId, encodeExit, defect) => catchCause(flatMap$3(encodeExit(die$1(defect)), (exit) => send(client.id, responseEnvelope(requestId, "Exit", exit))), (cause) => sendDefect(client, squash(cause)));
+	const sendRequestDefect = (client, requestId, encodeExit, defect) => catchCause(flatMap$2(encodeExit(die$1(defect)), (exit) => send(client.id, responseEnvelope(requestId, "Exit", exit))), (cause) => sendDefect(client, squash(cause)));
 	const sendDefect = (client, defect) => catchCause(send(client.id, ResponseDefectEncoded(encodeDefectUnsafe(defect))), (cause) => annotateLogs(logDebug(cause), {
 		module: "RpcServer",
 		method: "sendDefect"
@@ -3797,7 +3699,7 @@ const makeSocketProtocol = gen(function* () {
 				});
 			} catch (cause) {
 				const sendDefect = ignoreCause(suspend(() => write(ResponseDefectEncoded(encodeDefectUnsafe(cause)))));
-				return logError("Error decoding RPC message", cause).pipe(andThen(sendDefect), andThen(isTagged(cause, "MaxBufferSizeExceeded") ? andThen(ignore(writer.write(new CloseEvent(1009, String(cause)))), fail$1(new SocketError({ reason: new SocketCloseError({ code: 1009 }) }))) : void_));
+				return logError("Error decoding RPC message", cause).pipe(andThen(sendDefect), andThen(isTagged(cause, "MaxBufferSizeExceeded") ? andThen(ignore(writer.write(new CloseEvent(1009, String(cause)))), fail$2(new SocketError({ reason: new SocketCloseError({ code: 1009 }) }))) : void_));
 			}
 		};
 		yield* gen(function* () {
@@ -3853,8 +3755,8 @@ const endpointContract = () => CONTRACT;
 const decodeEndpoint = (() => decodeUnknownEffect(fromJsonString(ServerEndpoint)))();
 const urlOf = ({ port, token }) => `ws://${HOST}:${port.toString()}/?${TOKEN_PARAMETER}=${encodeURIComponent(token)}`;
 const urlIn = (text) => decodeEndpoint(text).pipe(map(urlOf));
-const protocolLayer = (url, { retryTransientErrors, ...open }) => layerProtocolSocket({ retryTransientErrors }).pipe(provide$1(layerJsonRpc()), provide$1(layerWebSocket$1(url, open)), provide$1(layerWebSocketConstructorGlobal));
-const clientOf = (rpcs, protocol) => build(protocol).pipe(flatMap$3((context) => make$2(rpcs).pipe(provideContext(context))));
+const protocolLayer = (url, { retryTransientErrors, ...open }) => layerProtocolSocket({ retryTransientErrors }).pipe(provide$2(layerJsonRpc()), provide$2(layerWebSocket$1(url, open)), provide$2(layerWebSocketConstructorGlobal));
+const clientOf = (rpcs, protocol) => build(protocol).pipe(flatMap$2((context) => make$2(rpcs).pipe(provideContext(context))));
 const connectOnce = (rpcs, url, openTimeout) => clientOf(rpcs, protocolLayer(url, {
 	retryTransientErrors: false,
 	openTimeout
@@ -6463,7 +6365,7 @@ const layerWebSocket = flow$2(fnUntraced(function* (options) {
 	});
 	yield* callback((resume) => {
 		server.once("error", (error) => {
-			resume(fail$1(new SocketServerError({ reason: new SocketServerOpenError({ cause: error }) })));
+			resume(fail$2(new SocketServerError({ reason: new SocketServerOpenError({ cause: error }) })));
 		});
 		server.once("listening", () => {
 			resume(void_);
@@ -6480,7 +6382,7 @@ const layerWebSocket = flow$2(fnUntraced(function* (options) {
 			context = add(context, WebSocket$1, conn);
 			pipe(fromWebSocket(acquireRelease(succeed(conn), (conn) => sync(() => {
 				conn.close();
-			})), { disableReconnects: true }), flatMap$3(handler), ignoreCause({
+			})), { disableReconnects: true }), flatMap$2(handler), ignoreCause({
 				log: "Unhandled",
 				message: "Unhandled error in SocketServer"
 			}), runForkWith(context), trackFiber);
@@ -6511,7 +6413,7 @@ const serverTokenLayer = (() => sync$1(ServerToken, () => {
 	const expected = encoder.encode(token);
 	return ServerToken.of({
 		token: make$14(token),
-		presentedBy: ({ req: { url } }) => pipe(fromUndefinedOr(url), flatMap$1(tokenIn), exists((given) => timingSafeEqual(encoder.encode(given), expected)))
+		presentedBy: ({ req: { url } }) => pipe(fromUndefinedOr(url), flatMap$3(tokenIn), exists((given) => timingSafeEqual(encoder.encode(given), expected)))
 	});
 }))();
 const OWNER_ONLY = 384;
@@ -6534,7 +6436,7 @@ const endpointFileLayer = (directory) => effectDiscard(gen(function* endpointFil
 	const remove = fs.remove(file).pipe(ignore);
 	yield* fs.makeDirectory(directory, { recursive: true });
 	yield* remove;
-	const removeOwn = fs.readFileString(file).pipe(flatMap$3((found) => when(remove, succeed(found === text))), ignore);
+	const removeOwn = fs.readFileString(file).pipe(flatMap$2((found) => when(remove, succeed(found === text))), ignore);
 	yield* acquireRelease(fs.writeFileString(file, text, { mode: OWNER_ONLY }), () => removeOwn);
 }).pipe(orDie));
 const ANY_PORT = 0;
@@ -6546,11 +6448,11 @@ const socketServerLayer = (() => unwrap(gen(function* socketServer() {
 		verifyClient: presentedBy
 	});
 })).pipe(orDie$1))();
-const transportLayer = (directory) => mergeAll(layerProtocolSocketServer, endpointFileLayer(directory)).pipe(provide$1(layerJsonRpc()), provide$1(socketServerLayer), provide$1(serverTokenLayer));
+const transportLayer = (directory) => mergeAll(layerProtocolSocketServer, endpointFileLayer(directory)).pipe(provide$2(layerJsonRpc()), provide$2(socketServerLayer), provide$2(serverTokenLayer));
 const serveIn = ({ directory, rpcs, handlers, until }) => gen(function* serving() {
 	const transport = yield* build(transportLayer(directory));
 	const [protocol, stopped] = yield* until(get$1(transport, Protocol));
-	const server = layer(rpcs).pipe(provide$1(handlers), provide$1(succeed$2(Protocol, protocol)));
+	const server = layer(rpcs).pipe(provide$2(handlers), provide$2(succeed$2(Protocol, protocol)));
 	yield* launch$1(server).pipe(raceFirst(stopped));
 }).pipe(scoped);
 const LONGEST_CHECK = (() => fromInputUnsafe("1 minute"))();
@@ -6558,7 +6460,7 @@ const NOBODY = 0;
 const watchedProtocol = (protocol) => gen(function* watched() {
 	const started = yield* currentTimeMillis;
 	const lastAsked = yield* make$5(started);
-	const asked = currentTimeMillis.pipe(flatMap$3((now) => set(lastAsked, now)));
+	const asked = currentTimeMillis.pipe(flatMap$2((now) => set(lastAsked, now)));
 	return {
 		lastAsked,
 		protocol: Protocol.of({
@@ -6593,7 +6495,7 @@ const contractOf = (rpcs) => {
 		payloadSchema,
 		successSchema,
 		errorSchema
-	], flatMap$2((schema) => shapesOf(schema)))]));
+	], flatMap$1((schema) => shapesOf(schema)))]));
 };
 const manifestOf = (main) => gen(function* manifest() {
 	const fs = yield* FileSystem;
@@ -6628,10 +6530,10 @@ const addressIn = (() => fn(function* addressIn(directory) {
 	return yield* urlIn(text);
 }))();
 const openingWithin = (within) => fromInputUnsafe(within).pipe(divideUnsafe(OPENING_SHARE), min$1(LONGEST_OPENING));
-const askedIn = (directory, rpcs, { question, within }) => addressIn(directory).pipe(option, flatMap$3(match({
+const askedIn = (directory, rpcs, { question, within }) => addressIn(directory).pipe(option, flatMap$2(match({
 	onNone: () => succeedNone,
 	onSome: (address) => {
-		const reached = connectOnce(rpcs, address, openingWithin(within)).pipe(flatMap$3(question), asSome, catchIf(isUnreachable, () => succeedNone));
+		const reached = connectOnce(rpcs, address, openingWithin(within)).pipe(flatMap$2(question), asSome, catchIf(isUnreachable, () => succeedNone));
 		return scoped(reached);
 	}
 })));
@@ -6640,7 +6542,7 @@ const localServer = ({ owner, rpcs, main, stopAfter }) => {
 		owner,
 		name
 	})));
-	const directory = placed.pipe(flatMap$3(localDirectory), orDie);
+	const directory = placed.pipe(flatMap$2(localDirectory), orDie);
 	const until = (protocol) => watchedProtocol(protocol).pipe(map((watched) => [watched.protocol, untilIdle(stopAfter)(watched)]));
 	return {
 		serve: (handlers) => gen(function* serve() {
@@ -19367,8 +19269,8 @@ const parsedYaml = liftThrowable((block) => (0, import_dist.parse)(block));
 const decodeFields = decodeUnknownOption(Record(String$3, Unknown));
 const flatText = (value) => trim(replaceAll(SPACES$1, " ")(String(value)));
 const scalarsOf = (record) => pipe(record, filter$3(isScalar), map$4(flatText));
-const metadataOf = (record) => pipe(get$3(record, "metadata"), flatMap$1(decodeFields), map$2(scalarsOf), map$2(mapKeys((key) => `metadata.${key}`)), getOrElse(noGroups));
-const fieldsIn = (block) => pipe(parsedYaml(block), flatMap$1(decodeFields), map$2((record) => ({
+const metadataOf = (record) => pipe(get$3(record, "metadata"), flatMap$3(decodeFields), map$2(scalarsOf), map$2(mapKeys((key) => `metadata.${key}`)), getOrElse(noGroups));
+const fieldsIn = (block) => pipe(parsedYaml(block), flatMap$3(decodeFields), map$2((record) => ({
 	...scalarsOf(record),
 	...metadataOf(record)
 })), getOrElse(noGroups));
@@ -19377,7 +19279,7 @@ const frontmatterOf = (text) => {
 		extensions: [frontmatter(["yaml"])],
 		mdastExtensions: [frontmatterFromMarkdown(["yaml"])]
 	});
-	return pipe(head(tree.children), filter((node) => node.type === "yaml"), flatMap$1((node) => pipe(fromUndefinedOr(node.position), flatMap$1((position) => fromUndefinedOr(position.end.offset)), map$2((endOffset) => ({
+	return pipe(head(tree.children), filter((node) => node.type === "yaml"), flatMap$3((node) => pipe(fromUndefinedOr(node.position), flatMap$3((position) => fromUndefinedOr(position.end.offset)), map$2((endOffset) => ({
 		fields: fieldsIn(node.value),
 		body: withoutLeadingNewline(slice(endOffset)(text))
 	})))), getOrElse(() => ({
@@ -19532,7 +19434,7 @@ const listedName = (skill) => match(skill.owner, {
 	onNone: () => skill.name,
 	onSome: () => skill.file
 });
-const chosen = (group, listed) => pipe(prefixOf(listed), flatMap$1((prefix) => findFirst(group, (skill) => includes(`/${prefix}/`)(skill.file))), orElse$2(() => head(group)));
+const chosen = (group, listed) => pipe(prefixOf(listed), flatMap$3((prefix) => findFirst(group, (skill) => includes(`/${prefix}/`)(skill.file))), orElse$2(() => head(group)));
 const listedAs = (skill, listed) => ({
 	...skill,
 	listed
@@ -19540,8 +19442,8 @@ const listedAs = (skill, listed) => ({
 const docsFor = (skills, owner) => pipe(skills, filter$1((doc) => contains$1(doc.owner, owner.name) && startsWith(ownerDirectory(owner))(doc.file)), map$3((doc) => listedAs(doc, doc.file)));
 const matchListing = (skills, names) => {
 	const byName = pipe(skills, filter$1((skill) => isNone(skill.owner)), groupBy((skill) => skill.name));
-	const listed = pipe(names, map$3((name) => pipe(get$3(byName, baseName(name)), flatMap$1((group) => chosen(group, name)), map$2((skill) => listedAs(skill, name)))), getSomes);
-	const docs = pipe(listed, flatMap$2((skill) => docsFor(skills, skill)));
+	const listed = pipe(names, map$3((name) => pipe(get$3(byName, baseName(name)), flatMap$3((group) => chosen(group, name)), map$2((skill) => listedAs(skill, name)))), getSomes);
+	const docs = pipe(listed, flatMap$1((skill) => docsFor(skills, skill)));
 	return [...listed, ...docs];
 };
 const relatedStore = localStore({
@@ -26768,7 +26670,7 @@ const runTokens = (run) => {
 	if (chars.length < PAIR) return pipe(liftPredicate(run, (single) => !HIRAGANA_ONLY.test(single)), toArray);
 	return bigramsOf(chars);
 };
-const japaneseTokens = (text) => pipe(match$1(JAPANESE)(text), map$2((runs) => [...runs]), getOrElse(() => []), flatMap$2(runTokens));
+const japaneseTokens = (text) => pipe(match$1(JAPANESE)(text), map$2((runs) => [...runs]), getOrElse(() => []), flatMap$1(runTokens));
 const tokenize = (text) => [...latinTokens(text), ...japaneseTokens(text)];
 const K1 = 1.2;
 const LENGTH_WEIGHT = .75;
@@ -26790,7 +26692,7 @@ const averageOf = (docs) => {
 };
 const indexOf = (texts) => {
 	const docs = pipe(texts, map$3(fieldOf));
-	const frequency = pipe(docs, flatMap$2((doc) => keys(doc.counts)), countsOf);
+	const frequency = pipe(docs, flatMap$1((doc) => keys(doc.counts)), countsOf);
 	return {
 		docs,
 		averageLength: averageOf(docs),
@@ -26854,7 +26756,7 @@ const promptWords = (prompt) => {
 	return pipe(join(chunks, " "), replaceAll(SPACES, " "), trim);
 };
 const promptQuery = (input) => pipe(liftPredicate(promptWords(input.prompt), isNonEmpty), filter((prompt) => !startsWith("/")(prompt)), map$2((prompt) => ({ text: takeLeft(prompt, QUERY_CHARS) })));
-const queryOf = (input) => flatMap$1(liftPredicate(input, ({ hook_event_name: event }) => event === "UserPromptSubmit"), promptQuery);
+const queryOf = (input) => flatMap$3(liftPredicate(input, ({ hook_event_name: event }) => event === "UserPromptSubmit"), promptQuery);
 const firstOfEachName = (hits) => dedupeWith(hits, (left, right) => left.item.name === right.item.name);
 const pick = (skills, query, skip) => {
 	const hits = pipe(rank(skills, query.text), filter$1((hit) => !skip(hit.item)), firstOfEachName);
@@ -26931,7 +26833,7 @@ const decodeText = decodeUnknownOption(TextBlock);
 const blockUses = (block) => [...pipe(decodeCall(block), map$2((call) => strip(call.input.skill)), toArray), ...pipe(decodeText(block), map$2((text) => commandsIn(text.text)), getOrElse(() => []))];
 const usedIn = (content) => {
 	if (isString(content)) return commandsIn(content);
-	if (isArray(content)) return pipe(content, flatMap$2(blockUses));
+	if (isArray(content)) return pipe(content, flatMap$1(blockUses));
 	return [];
 };
 const listDefault = ArraySchema(Unknown).pipe(withDecodingDefaultKey(succeed([])));
@@ -26966,9 +26868,9 @@ const mentionsSkills = (line) => pipe(MENTIONS, some$1((mention) => includes(men
 const readSession = (text) => {
 	const views = pipe(split("\n")(text), filter$1(mentionsSkills), map$3((line) => decodeLine(line)), getSomes, map$3(lineView));
 	return {
-		listed: pipe(views, flatMap$2((view) => view.listed), dedupe),
-		used: new Set(pipe(views, flatMap$2((view) => view.used))),
-		described: new Set(pipe(views, flatMap$2((view) => view.described)))
+		listed: pipe(views, flatMap$1((view) => view.listed), dedupe),
+		used: new Set(pipe(views, flatMap$1((view) => view.used))),
+		described: new Set(pipe(views, flatMap$1((view) => view.described)))
 	};
 };
 const readSessionFile = fn(function* readSessionFile(file) {

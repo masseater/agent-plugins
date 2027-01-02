@@ -9,6 +9,15 @@ const AskOption = Schema.Struct({
   description: Schema.optionalKey(Schema.String),
 });
 
+/** @hime5 artifact-host.contract.feedback.anchor-limit */
+const ANCHOR_LIMIT = 262_144;
+
+/** @hime5 artifact-host.contract.feedback.written */
+const Written = Schema.String.check(Schema.isMaxLength(ANCHOR_LIMIT));
+
+/** @hime5 artifact-host.contract.feedback.filled */
+const Filled = Written.check(Schema.isNonEmpty());
+
 /**
  * @hime5 artifact-host.contract.feedback.feedback-anchor
  * @stability experimental
@@ -16,20 +25,20 @@ const AskOption = Schema.Struct({
 export const FeedbackAnchor = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("text"),
-    targetPath: Schema.optionalKey(Schema.NonEmptyString),
-    quote: Schema.NonEmptyString,
-    selector: Schema.optionalKey(Schema.NonEmptyString),
+    targetPath: Schema.optionalKey(Filled),
+    quote: Filled,
+    selector: Schema.optionalKey(Filled),
   }),
   Schema.Struct({
     kind: Schema.Literal("element"),
-    targetPath: Schema.optionalKey(Schema.NonEmptyString),
-    selector: Schema.NonEmptyString,
-    tagName: Schema.NonEmptyString,
-    accessibleLabel: Schema.optionalKey(Schema.String),
+    targetPath: Schema.optionalKey(Filled),
+    selector: Filled,
+    tagName: Filled,
+    accessibleLabel: Schema.optionalKey(Written),
   }),
   Schema.Struct({
     kind: Schema.Literal("file"),
-    targetPath: Schema.NonEmptyString,
+    targetPath: Filled,
     pageNumber: Schema.optionalKey(Schema.Finite),
   }),
 ]);
@@ -77,7 +86,7 @@ const BODY_LIMIT = 8000;
 const Body = Schema.NonEmptyString.check(Schema.isMaxLength(BODY_LIMIT));
 
 /** @hime5 artifact-host.contract.feedback.consumer */
-const consumer = { consumerId: Schema.optionalKey(Schema.NonEmptyString) };
+const consumer = { consumerId: Schema.optionalKey(Filled) };
 
 /**
  * @hime5 artifact-host.contract.feedback.comment-input
@@ -87,7 +96,7 @@ export const CommentInput = Schema.Struct({
   slug: ArtifactSlug,
   body: Body,
   revision: Schema.optionalKey(Schema.Finite),
-  threadId: Schema.optionalKey(Schema.NonEmptyString),
+  threadId: Schema.optionalKey(Filled),
   anchor: Schema.optionalKey(FeedbackAnchor),
   sendToAi: Schema.optionalKey(Schema.Boolean),
   ...consumer,
@@ -99,7 +108,7 @@ export const CommentInput = Schema.Struct({
  */
 export const ResolveInput = Schema.Struct({
   slug: ArtifactSlug,
-  threadId: Schema.NonEmptyString,
+  threadId: Filled,
   resolved: Schema.Boolean,
 });
 
@@ -109,7 +118,7 @@ export const ResolveInput = Schema.Struct({
  */
 export const ReplyInput = Schema.Struct({
   slug: ArtifactSlug,
-  threadId: Schema.NonEmptyString,
+  threadId: Filled,
   body: Schema.optionalKey(Body),
   resolved: Schema.optionalKey(Schema.Boolean),
   ...consumer,

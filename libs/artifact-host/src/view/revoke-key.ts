@@ -1,5 +1,6 @@
 import { commandService, confirmationSchema, publicAccess } from "@r_masseater/plover";
-import { Schema } from "effect";
+
+import { ShortName } from "#/contract/index.ts";
 
 import { ListKeys } from "./list-keys.ts";
 import { REQUESTS } from "./requests.ts";
@@ -9,6 +10,8 @@ export class RevokeKey extends commandService<RevokeKey>()({
   access: publicAccess(),
   limits: { rateLimit: REQUESTS },
   impact: "destructive",
-  args: { id: Schema.String, confirmation: confirmationSchema() },
+  args: { id: ShortName, confirmation: confirmationSchema() },
   invalidates: () => [ListKeys],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

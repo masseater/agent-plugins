@@ -1,3 +1,6 @@
+/// <reference path="../../node_modules/.plover/site-config.d.ts" />
+
+import type { ArtifactRoute as routes } from "#/screen/index.ts";
 import type {
   AddComment as service0,
   AnswerAsk as service1,
@@ -30,7 +33,6 @@ import type {
 } from "#/viewing/reads.server.ts";
 
 import type { app } from "#/app.ts";
-import type { theme } from "#/theme.ts";
 
 /** @stability experimental */
 export type { Register } from "@r_masseater/plover/register";
@@ -63,7 +65,7 @@ declare module "@r_masseater/plover/register" {
       | typeof server9
       | typeof server10
       | typeof server11;
-    readonly theme: typeof theme;
+    readonly routes: typeof routes;
   }
 }
 

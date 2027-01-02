@@ -12,4 +12,6 @@ export class DecideReview extends commandService<DecideReview>()({
   impact: "reversible",
   args: DecideReviewInput.fields,
   invalidates: () => [ViewArtifact],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

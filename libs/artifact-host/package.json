@@ -49,11 +49,16 @@
     "access": "public",
     "provenance": true
   },
+  "scripts": {
+    "prepare": "vp test list --filesOnly"
+  },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@alchemy.run/cloudflare-runtime": "catalog:",
     "@cloudflare/workers-types": "catalog:",
+    "@distilled.cloud/cloudflare": "catalog:",
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@effect/sql-d1": "catalog:",
     "@effect/vitest": "catalog:",
     "@expo-google-fonts/noto-sans-jp": "catalog:",
@@ -65,7 +70,6 @@
     "@r_masseater/plover": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
     "@r_masseater/tarnivel": "catalog:",
-    "@r_masseater/worker-runtime": "workspace:*",
     "@r_masseater/workers-otel": "catalog:",
     "@types/node": "catalog:",
     "acorn": "catalog:",
@@ -87,7 +91,7 @@
   "peerDependencies": {
     "@alchemy.run/cloudflare": "^2.0.0-beta.88",
     "alchemy": "^2.0.0-beta.88",
-    "effect": "^4.2.2"
+    "effect": "^4.2.3"
   },
   "engines": {
     "node": ">=26.13.1"

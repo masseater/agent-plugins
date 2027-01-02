@@ -1,4 +1,4 @@
-import { localRuntime } from "@r_masseater/worker-runtime";
+import { localRuntime } from "@r_masseater/kelvorin/worker";
 import { Effect, Schema } from "effect";
 import { HttpClient } from "effect/http";
 import type { HttpClientError } from "effect/http";

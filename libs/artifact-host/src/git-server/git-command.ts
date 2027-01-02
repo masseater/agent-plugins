@@ -1,14 +1,14 @@
 import { Effect, Option, Stream, pipe } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-/** @hime5 worker-runtime.git-server.git-command.command */
+/** @hime5 artifact-host.git-server.git-command.command */
 type Command = Readonly<{
   args: readonly string[];
   env?: Readonly<Record<string, string>>;
   input?: Uint8Array;
 }>;
 
-/** @hime5 worker-runtime.git-server.git-command.success */
+/** @hime5 artifact-host.git-server.git-command.success */
 const SUCCESS = 0;
 
 /** @stability experimental */

@@ -16,4 +16,6 @@ export class SetPageState extends commandService<SetPageState>()({
     values: Schema.Record(SetStateInput.fields.key, SetStateInput.fields.value),
   },
   invalidates: () => [],
+  optimistic: false,
+  notice: { success: "none" },
 }) {}

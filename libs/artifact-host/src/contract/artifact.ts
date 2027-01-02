@@ -3,6 +3,9 @@ import { Schema } from "effect";
 /** @hime5 artifact-host.contract.artifact.slug-pattern */
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/u;
 
+/** @hime5 artifact-host.contract.artifact.slug-limit */
+const SLUG_LIMIT = 48;
+
 /** @hime5 artifact-host.contract.artifact.name-limit */
 const NAME_LIMIT = 200;
 
@@ -13,7 +16,10 @@ const isHttpsOrigin = (value: string): boolean =>
  * @hime5 artifact-host.contract.artifact.artifact-slug
  * @stability experimental
  */
-export const ArtifactSlug = Schema.NonEmptyString.check(Schema.isPattern(SLUG_PATTERN));
+export const ArtifactSlug = Schema.NonEmptyString.check(
+  Schema.isMaxLength(SLUG_LIMIT),
+  Schema.isPattern(SLUG_PATTERN),
+);
 
 /**
  * @hime5 artifact-host.contract.artifact.short-name

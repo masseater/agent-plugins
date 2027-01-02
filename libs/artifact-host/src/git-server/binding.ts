@@ -2,7 +2,7 @@ import { Array as Arr, pipe } from "effect";
 
 import { METHODS } from "./call.ts";
 
-/** @hime5 worker-runtime.git-server.binding.calls-path */
+/** @hime5 artifact-host.git-server.binding.calls-path */
 export const CALLS_PATH = "/calls";
 
 export const bindingTo = (origin: string): string => `

@@ -1,7 +1,7 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import type { CallToolResult } from "@modelcontextprotocol/client";
-import { localRuntime, servedWorker } from "@r_masseater/worker-runtime";
-import { Array as Arr, Effect, MutableRef, Schema } from "effect";
+import { localRuntime, modulesIn, servedWorker } from "@r_masseater/kelvorin/worker";
+import { Array as Arr, Effect, MutableRef, Path, Schema } from "effect";
 import { HttpClient } from "effect/http";
 import { expect, test } from "vite-plus/test";
 
@@ -23,9 +23,10 @@ const deployed = Effect.gen(function* deploy() {
   const { Holon, HolonData } = yield* plan;
   const { token, certs } = yield* keys;
   const woken = MutableRef.make<readonly string[]>([]);
+  const path = yield* Path.Path;
   const { url } = yield* servedWorker({
     name: "holon",
-    main: Holon.main,
+    modules: yield* modulesIn(path.dirname(Holon.main), path.basename(Holon.main)),
     compatibility: Holon.compatibility,
     vars: {
       ACCESS_TEAM_DOMAIN: SIGN_IN.teamDomain,

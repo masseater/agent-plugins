@@ -3,6 +3,9 @@ import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { plover } from "@r_masseater/plover/vite";
 import { defineConfig } from "vite-plus";
 
+import { SITE_NAME } from "./src/site-name.ts";
+import { theme } from "./src/theme.ts";
+
 /** @hime5 artifact-host.vite-config.viewer */
 const VIEWER = `import Pages from "${import.meta.dirname}/dist/ssr/index.js";
 export const viewerOf = (context, env) => {
@@ -30,7 +33,14 @@ export default defineConfig({
       build: { command: ["vp build", "vp pack"], cache: lockedCache() },
     },
   },
-  plugins: [plover()],
+  plugins: [
+    plover({
+      name: SITE_NAME,
+      theme,
+      visibility: "owner",
+      optOut: { login: "Cloudflare Access signs people in" },
+    }),
+  ],
   pack: [
     ...(await library({ directory: import.meta.dirname, outDir: "dist/lib" })),
     {
