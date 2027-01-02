@@ -60,7 +60,7 @@ const codePathExists = (basesOf: Bases): Rule =>
         const spans = pipe(
           descendants(context.root),
           Arr.filter((node) => node.type === tag().code),
-          Arr.map((node) => ({ node, path: node.data.text })),
+          Arr.map((node) => ({ node, path: node.data.value })),
           Arr.filter(({ path }) => looksLikePath(path)),
         );
         for (const { node, path } of spans) {
