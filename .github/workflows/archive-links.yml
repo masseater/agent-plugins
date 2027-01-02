@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@41d01bd968c3cb5ac2c5ff0edee6a58e81f89318
+      - uses: masseater/ecosystems/.github/shared-actions/setup@871cbc05e65bc248de8800eec8799fe749677195
         with:
           cache: "true"
           toolchain: "none"

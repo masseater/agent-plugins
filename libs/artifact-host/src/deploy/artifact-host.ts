@@ -22,7 +22,17 @@ const OBSERVABILITY = {
  * @stability experimental
  */
 export const artifactHost = Effect.fn(function* artifactHost(props: ArtifactHostProps) {
-  const { name, domain, owners, webhook, contentDomain, signIn, placement, cpuMs = CPU_MS } = props;
+  const {
+    name,
+    domain,
+    owners,
+    webhook,
+    screening,
+    contentDomain,
+    signIn,
+    placement,
+    cpuMs = CPU_MS,
+  } = props;
   const { Worker } = yield* Effect.promise(() => import("@alchemy.run/cloudflare/Workers"));
   const url = `https://${domain}`;
   const env = {
@@ -34,6 +44,7 @@ export const artifactHost = Effect.fn(function* artifactHost(props: ArtifactHost
     ...Rec.getSomes({
       CONTENT_DOMAIN: Option.fromUndefinedOr(contentDomain).pipe(Option.map((at) => at.name)),
       EVENT_WEBHOOK_URL: Option.fromUndefinedOr(webhook).pipe(Option.map((to) => to.url)),
+      AI_GATEWAY_URL: Option.fromUndefinedOr(screening).pipe(Option.map((through) => through.url)),
     }),
   };
   const worker = yield* Worker("ArtifactHost", {

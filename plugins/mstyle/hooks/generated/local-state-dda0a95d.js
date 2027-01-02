@@ -1,5 +1,5 @@
 import { Ai as isZero, As as isTagged, Bi as contains, Ct as repeat, Di as fromInputUnsafe, Do as none, Dr as FiberImpl, Eo as match, F as flatMap, Fi as seconds, G as gen, Go as PipeInspectableProto, Gs as hash, Hr as fiberInterrupt, Ii as toMillis, It as succeed$1, Ji as filter, K as ignore, Kt as tryPromise, Li as zero, Lr as exitHasInterrupts, Mr as contextWith, Mt as scoped, Ni as minutes, Oi as infinity, On as unwrap, Rt as suspend, Si as encode, So as isSome, Tn as provideMerge, To as map$2, Tt as retry, Ur as fiberJoin, Vs as equals, Xi as findFirst, Xn as isSuccess, Yo as exitDie, _a as map, _t as provide$1, a as acquireUseRelease, ac as pipe, bo as getOrUndefined, br as pretty, c as andThen, ca as isArray, ci as succeed, cs as toJson, dr as isCause, ec as dual, en as when, eo as Service, et as map$1, f as asVoid, fn as spaced, gs as hasProperty, gt as promise, ht as orElseSucceed, i as acquireRelease, ii as onExitUnsafe, js as isUndefined, ki as isFinite, ko as some, ks as isString, ls as format, ma as last, mi as void_, nc as identity, nn as withFiber$1, ns as withFiber, oo as make$2, pa as join, pi as updateContext, qt as try_, r as systemError, ri as onExitPrimitive, ro as get$2, rt as mapError, so as merge, sr as findErrorOption, ss as NodeInspectSymbol, to as add, tt as mapBoth, u as as, v as catchIf, vt as provideContext, wn as provide, wr as ClockRef, xn as effectContext, xo as isNone, yn as build, yo as getOrElse, zs as pipeArguments, zt as sync } from "./PlatformError.js";
-import { Ct as startsWith, Nt as monotonicTimeNanos, St as split, Tt as takeRight, a as SqlClient, c as defaultTransforms, d as SqlError, f as classifySqliteError, gt as isNonEmpty, i as SafeIntegers, l as makeCompilerSqlite, n as layerSql, o as make$4, p as layer$1, s as makeSqliteAcquirers, u as ConnectionError, ut as make$3, v as NonEmptyString, wt as takeLeft, xt as slice } from "./KeyValueStore.js";
+import { Ct as startsWith, Nt as monotonicTimeNanos, St as split, Tt as takeRight, a as SqlClient, c as defaultTransforms, d as SqlError, f as classifySqliteError, ft as endsWith, gt as isNonEmpty, i as SafeIntegers, l as makeCompilerSqlite, n as layerSql, o as make$4, p as layer$1, s as makeSqliteAcquirers, u as ConnectionError, ut as make$3, v as NonEmptyString, wt as takeLeft, xt as slice } from "./KeyValueStore.js";
 import { a as die, r as FileSystem, t as layer$2 } from "./NodeFileSystem.js";
 import { i as Path, t as layer$3 } from "./NodePath.js";
 import { DatabaseSync, backup } from "node:sqlite";
@@ -256,8 +256,13 @@ const textOf = (node) => pipe(node.childNodes, map((child) => {
 	return "";
 }), join(""));
 const attributeOf = (name) => (element) => pipe(element.attrs, findFirst((attribute) => attribute.name === name), map$2(({ value }) => value));
+const NONE$3 = 0;
 const segments = (path) => split(path, "/");
 const baseName = (path) => pipe(segments(path), filter(isNonEmpty), last, getOrElse(() => ""));
+const withoutSuffix = (suffix) => (text) => {
+	if (endsWith(suffix)(text)) return slice(NONE$3, text.length - suffix.length)(text);
+	return text;
+};
 const CRLF = "\r\n";
 const LF = "\n";
 const withoutLeadingNewline = (text) => pipe([CRLF, LF], findFirst((newline) => startsWith(newline)(text)), match({
@@ -554,4 +559,4 @@ const localStore = (place) => unwrap(placeOf({
 	...place,
 	name: `${place.name}${STORE_EXTENSION}`
 }).pipe(map$1(storeAt), provide$1([layer$3])));
-export { storeAt as a, textOf as c, placeOf as i, withoutLeadingNewline as l, localStore as n, attributeOf as o, once as r, baseName as s, localDirectory as t };
+export { storeAt as a, textOf as c, placeOf as i, withoutLeadingNewline as l, localStore as n, attributeOf as o, once as r, baseName as s, localDirectory as t, withoutSuffix as u };
