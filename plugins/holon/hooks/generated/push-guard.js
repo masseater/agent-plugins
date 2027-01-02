@@ -3,7 +3,7 @@ import { $a as contains$1, Aa as getSuccess, Bs as dual, Ca as takeWhile, F as f
 import { A as values, C as isLessThan, D as keys, E as get$1, S as isGreaterThan, T as filter$2, a as argumentKind, d as Stdio, h as LogToStderr, i as String$2, n as provide$1, o as isParam, s as variadic$1, t as make } from "./Command.js";
 import { $ as decodeUnknownEffect, A as ArraySchema, B as Literals, Dt as currentTimeMillis, H as NullOr, I as Finite, K as Struct, L as Int, Q as decodeEffect, R as Json, St as startsWith, Tt as trim, U as Record, V as NonEmptyString, W as String$3, X as Union, Z as Unknown, _t as padStart, a as SqlClient, bt as slice, dt as codePointAt, et as decodeUnknownOption, ft as endsWith, gt as isNonEmpty, ht as isEmpty, j as Boolean, mt as indexOf, nt as fromJsonString, ot as optionalKey, pt as includes, q as TaggedError, r as toSchemaStore, rt as is, t as KeyValueStore, tt as encodeEffect, vt as replace, xt as split, yt as replaceAll, z as Literal } from "./KeyValueStore.js";
 import { S as run, h as make$1, i as decodeText, y as mkString } from "./NodeFileSystem.js";
-import { n as localStore } from "./local-state-dda0a95d.js";
+import { n as localStore, o as baseName, s as withoutSuffix } from "./local-state-dda0a95d.js";
 enableCompileCache();
 const { launch } = await import("./run-main-c723e8d2.js");
 setSourceMapsSupport(true, { nodeModules: true });
@@ -8061,13 +8061,6 @@ var Parser = class {
 			commands
 		};
 	}
-};
-const NONE$3 = 0;
-const segments = (path) => split(path, "/");
-const baseName = (path) => pipe(segments(path), filter$1(isNonEmpty), last, getOrElse(() => ""));
-const withoutSuffix = (suffix) => (text) => {
-	if (endsWith(suffix)(text)) return slice(NONE$3, text.length - suffix.length)(text);
-	return text;
 };
 const FIRST_CHARACTER = 0;
 const INDEX_START = "[";

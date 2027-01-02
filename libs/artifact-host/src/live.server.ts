@@ -28,6 +28,8 @@ export type WorkerBindings = Readonly<{
   EVENT_WEBHOOK_URL?: string;
   EVENT_WEBHOOK_SECRET?: string;
   OPENROUTER_API_KEY?: string;
+  AI_GATEWAY_URL?: string;
+  AI_GATEWAY_TOKEN?: string;
 }>;
 
 const given = (value: string | undefined): Option.Option<string> =>
@@ -82,6 +84,13 @@ const settingsOf = (bindings: WorkerBindings): HostSettings => ({
   }),
 });
 
+const screeningOf = (bindings: WorkerBindings): Parameters<typeof screenerLayer>[0] =>
+  Option.all({
+    apiKey: given(bindings.OPENROUTER_API_KEY),
+    url: given(bindings.AI_GATEWAY_URL),
+    token: given(bindings.AI_GATEWAY_TOKEN),
+  });
+
 const background: HostShape["background"] = (work) =>
   Effect.sync(() => {
     waitUntil(work.pipe(run));
@@ -95,7 +104,7 @@ const layerFrom = (bindings: WorkerBindings): Layer.Layer<Database | Host> => {
       blobs: bindings.BLOBS,
       settings: settingsOf(bindings),
     },
-    screenerLayer(given(bindings.OPENROUTER_API_KEY)),
+    screenerLayer(screeningOf(bindings)),
   );
   return Layer.mergeAll(databaseOf(bindings.DB), host);
 };

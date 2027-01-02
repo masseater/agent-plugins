@@ -7,10 +7,10 @@ catalog:
   "@anthropic-ai/claude-agent-sdk": 0.3.358
   "@anthropic-ai/claude-code": 2.1.358
   "@commitlint/config-conventional": 21.3.0
-  "@r_masseater/agent-effect-plugins": 0.27.1
+  "@r_masseater/agent-effect-plugins": 0.28.0
   "@r_masseater/msch": 0.221.0
   "@r_masseater/node-repo": 0.21.4
-  fallow: 4.1.0
+  fallow: 4.2.0
   rolldown: 1.6.0
   oxc-resolver: 11.25.1
   pathe: 2.0.3
@@ -20,8 +20,8 @@ catalog:
   "@effect/vitest": 4.2.3
   "@types/node": 26.6.12
   effect: 4.2.3
-  fallow-type-aware: 4.1.0
-  tsrs: 7.1.0
+  fallow-type-aware: 4.2.0
+  tsrs: 7.1.2
   typescript: 7.1.2
   "@effect/platform-node-shared": 4.2.3
   "@effect/sql-sqlite-node": 4.2.3
@@ -43,7 +43,7 @@ catalog:
   mdast-util-to-string: 4.0.0
   micromark-extension-frontmatter: 2.0.0
   micromark-extension-gfm-footnote: 2.1.0
-  oxc-parser: 0.164.0
+  oxc-parser: 0.165.1
   publint: 0.3.25
   "@bufbuild/protobuf": 2.17.0
   string-width: 9.0.0
@@ -70,26 +70,26 @@ catalog:
   "@alchemy.run/cloudflare-runtime": 2.0.0-beta.88
   standardwebhooks: 1.4.2
   "@distilled.cloud/cloudflare": 1.0.0-rc.23
-  "@cloudflare/workers-types": 5.20261223.1
+  "@cloudflare/workers-types": 5.20261229.1
   "@effect/sql-d1": 4.2.3
   "@modelcontextprotocol/client": 2.6.0
   "@modelcontextprotocol/server": 2.6.0
-  "@r_masseater/injection-bisect": 0.19.12
-  "@r_masseater/kelvorin": 0.4.0
-  "@r_masseater/plover": 0.15.0
+  "@r_masseater/injection-bisect": 0.20.0
+  "@r_masseater/kelvorin": 0.4.2
+  "@r_masseater/plover": 0.16.1
   "@r_masseater/tarnivel": 0.1.1
-  "@r_masseater/workers-otel": 0.24.0
+  "@r_masseater/workers-otel": 0.25.0
   acorn: 8.19.2
   alchemy: 2.0.0-beta.88
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6
   jose: 6.3.1
-  lucide: 1.96.0
+  lucide: 1.98.0
   micromark: 4.0.3
   playwright-core: 1.66.1
   "@expo-google-fonts/noto-sans-jp": 0.4.4
-  "@fontsource-variable/noto-sans-jp": 6.0.0
-  shiki: 4.8.2
+  "@fontsource-variable/noto-sans-jp": 6.0.2
+  shiki: 4.8.3
 
 registry: https://npm.flatt.tech/
 
@@ -185,6 +185,6 @@ patchedDependencies:
   "alchemy@2.0.0-beta.88": patches/alchemy@2.0.0-beta.88.patch # exit: npm:alchemy@>2.0.0-beta.88
   "@alchemy.run/cloudflare@2.0.0-beta.88": patches/@alchemy.run__cloudflare@2.0.0-beta.88.patch # exit: npm:@alchemy.run/cloudflare@>2.0.0-beta.88
   "effect@^4.2.2": patches/effect.patch # exit: npm:effect@>=4.3.0
-  "@r_masseater/kelvorin@0.4.0": patches/@r_masseater__kelvorin@0.4.0.patch # exit: npm:@r_masseater/kelvorin@>0.4.0
+  "@effect/tsgo@>=0.81.1 <1": patches/effect-tsgo.patch # exit: npm:@effect/tsgo@>0.81.1
 cargo:
   enabled: true

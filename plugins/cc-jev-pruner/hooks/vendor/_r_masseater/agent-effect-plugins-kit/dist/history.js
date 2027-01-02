@@ -8,7 +8,7 @@ import { toEntries } from "../../../effect/dist/Record.js";
 import { Finite, TaggedError } from "../../../effect/dist/Schema.js";
 import { isEmpty, isNonEmpty, length, match as match$1, replaceAll, slice, takeLeft, takeRight, trim } from "../../../effect/dist/String.js";
 import { pipe } from "../../../effect/dist/Function.js";
-import { toJson } from "../../quinvaro/dist/index2.js";
+import { toJson } from "../../quinvaro/dist/index.js";
 const FIRST$1 = 0;
 const ONE$1 = 1;
 const isPinned = (messages, recent) => (index) => index === FIRST$1 || index >= messages.length - recent;

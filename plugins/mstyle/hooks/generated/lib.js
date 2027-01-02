@@ -2,7 +2,7 @@ import { n as __exportAll, r as __toESM, t as __commonJSMin } from "./rolldown-r
 import { $a as Reference, $i as flatMap$1, Ao as toArray, Bi as contains, Bt as tap, Co as liftPredicate, Da as some$1, Do as none, Eo as match, Es as isObject, F as flatMap, G as gen, Gi as empty, Go as PipeInspectableProto, Hi as drop, Ht as tapError, Is as ownEnumerableKeys, It as succeed, Ja as succeed$1, Ji as filter$1, K as ignore, L as fn, Ma as takeRight, Mt as scoped, N as filter$2, Na as takeWhile, Oo as orElse$2, P as filterOrFail, Pa as zip, Po as flip, Q as logWarning, Ra as fail, Rt as suspend, Si as encode, So as isSome, Ss as isNotUndefined, St as reduce$1, T as die, Ta as reduce, To as map$1, Ts as isNumber$1, Ua as isResult, Ui as dropRight, Ut as timeout, Va as getSuccess, Vi as dedupe, Wa as isSuccess, Wi as dropWhile, Xi as findFirst, Ya as try_, Yi as filterMap, Z as logError, Zi as findFirstIndex, _a as map$2, _o as fromNullishOr, _s as isBoolean, _t as provide, aa as head, ac as pipe, b as catchTag, ba as matchLeft, bn as effect, bo as getOrUndefined, ca as isArray, da as isReadonlyArrayEmpty, do as contains$1, ea as flatten, ec as dual, en as when$2, eo as Service, et as map, fa as isReadonlyArrayNonEmpty, fo as exists, go as flatMapNullishOr, gs as hasProperty, gt as promise, h as catchCause, ha as lastNonEmpty, ho as flatMap$2, ht as orElseSucceed, ja as take, jo as Number$1, js as isUndefined, ka as sortWith, ko as some, ks as isString, lo as all$1, ma as last, mo as firstSomeOf, mt as orDie, na as get$1, nc as identity, oa as headNonEmpty, or as fail$1, pa as join, po as filter, pt as option, qi as every$1, ra as getSomes, ta as fromIterable, u as as, uo as as$1, va as mapAccum, vo as fromUndefinedOr, wa as range, xa as matchRight, xo as isNone, yo as getOrElse, yt as provideService, z as forEach, za as failVoid, zi as chunksOf, zo as mapInput, zs as pipeArguments, zt as sync } from "./PlatformError.js";
 import { E as LogToStderr, F as now, H as get$2, J as set, K as map$3, L as clamp, N as formatIso, R as isGreaterThan, S as Stdio, V as filter$3, W as keys, X as values, Y as toEntries, _ as isParam, f as make$1, g as argumentKind, h as String$2, k as error, p as provide$1, q as remove, r as make$2, s as ChildProcessSpawner, v as variadic$1, z as isLessThan } from "./ChildProcess.js";
 import { $ as encodeEffect, A as ArraySchema, At as trimStart, B as NullOr, C as map$4, Ct as startsWith, D as withDefault, Dt as toUpperCase, Et as toLowerCase, G as TaggedError, H as String$3, I as Finite, J as Union, L as Literal, Ot as trim, Q as decodeUnknownOption, R as Literals, St as split, V as Record, W as Struct, X as decodeEffect, Y as Unknown, Z as decodeUnknownEffect, _t as lastIndexOf, a as SqlClient, at as optionalKey, b as String$4, bt as replaceAll, ct as withDecodingDefaultKey, dt as codePointAt, et as fromJsonString, ft as endsWith, gt as isNonEmpty, ht as isEmpty, j as Boolean$1, kt as trimEnd$1, mt as indexOf, pt as includes, r as toSchemaStore, rt as mutable, t as KeyValueStore, tt as is, vt as padStart, w as option$1, wt as takeLeft, xt as slice, yt as replace, z as NonEmptyString } from "./KeyValueStore.js";
-import { c as textOf$2, l as withoutLeadingNewline, n as localStore, o as attributeOf, s as baseName$5 } from "./local-state-dda0a95d.js";
+import { c as textOf$2, l as withoutLeadingNewline, n as localStore, o as attributeOf, s as baseName$4, u as withoutSuffix } from "./local-state-dda0a95d.js";
 import { L as make$3, S as run, h as make$4, i as decodeText, r as FileSystem, y as mkString } from "./NodeFileSystem.js";
 import { i as Path } from "./NodePath.js";
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
@@ -8029,13 +8029,6 @@ var Parser$1 = class {
 		};
 	}
 };
-const NONE$3 = 0;
-const segments = (path) => split(path, "/");
-const baseName$4 = (path) => pipe(segments(path), filter$1(isNonEmpty), last, getOrElse(() => ""));
-const withoutSuffix = (suffix) => (text) => {
-	if (endsWith(suffix)(text)) return slice(NONE$3, text.length - suffix.length)(text);
-	return text;
-};
 const FIRST_CHARACTER = 0;
 const INDEX_START = "[";
 const APPEND_SIGN = "+";
@@ -9735,23 +9728,23 @@ var require_parse = __commonJSMin(((exports, module) => {
 	var ansiCAt = new RegExp("\\$'" + ANSI_C_BODY + "(?:(')|\\\\?$)", "g");
 	var ANSI_C_LETTERS = "abeEfnrtv";
 	var ANSI_C_CHARS = "\x07\b\x1B\x1B\f\n\r	\v";
-	var hash = /^#$/;
 	var SQ = "'";
 	var DQ = "\"";
 	var DS = "$";
+	var BT = "`";
 	var TOKEN = "";
 	var mult = 4294967296;
 	for (var i = 0; i < 4; i++) TOKEN += (mult * Math.random()).toString(16);
 	var startsWithToken = new RegExp("^" + TOKEN);
 	function matchAll(s, r) {
-		var origIndex = r.lastIndex;
+		r.lastIndex = 0;
 		var matches = [];
 		var matchObj;
 		while (matchObj = r.exec(s)) {
 			matches[matches.length] = matchObj;
 			if (r.lastIndex === matchObj.index) r.lastIndex += 1;
 		}
-		r.lastIndex = origIndex;
+		r.lastIndex = 0;
 		return matches;
 	}
 	function getVar(env, pre, key) {
@@ -9784,19 +9777,40 @@ var require_parse = __commonJSMin(((exports, module) => {
 		ansiCAt.lastIndex = i;
 		return !!ansiCAt.exec(s)[1];
 	}
+	var chunkerBS = "";
+	var chunker = /(?:)/g;
+	var continuable = /(?:)/g;
+	var escapes = /(?:)/g;
 	function parseInternal(string, env, opts) {
 		if (!opts) opts = {};
 		var BS = opts.escape || "\\";
 		var ifs = opts.splitUnquoted === true ? " 	\n" : typeof opts.splitUnquoted === "string" ? opts.splitUnquoted : "";
-		var BAREWORD = "(\\" + BS + "['\"$\\" + BS + META + "]|\\$\\$|\\$(?!" + ANSI_C_QUOTE.slice(2) + ")|[^\\s'\"$" + META + "])+";
-		var DOUBLE_QUOTE = "\"(?:\\" + BS + "[\\s\\S]|[^\"\\" + BS + "])*\"";
-		var matches = matchAll(string, new RegExp(["(" + CONTROL + ")", "(" + ANSI_C_QUOTE + "|" + BAREWORD + "|" + DOUBLE_QUOTE + "|" + SINGLE_QUOTE + ")+"].join("|"), "g"));
+		if (BS !== chunkerBS) {
+			var BAREWORD = "(\\" + BS + "['\"$\\" + BS + META + "]|\\$\\$|\\$(?!" + ANSI_C_QUOTE.slice(2) + ")|[^ \\t\\n\\r\\v\\f'\"$" + META + "])+";
+			var DOUBLE_QUOTE = "\"(?:\\" + BS + "[\\s\\S]|[^\"\\" + BS + "])*\"";
+			chunker = new RegExp([
+				"(" + CONTROL + ")",
+				"#[^\\n]*",
+				"(" + ANSI_C_QUOTE + "|" + BAREWORD + "|" + DOUBLE_QUOTE + "|" + SINGLE_QUOTE + ")+"
+			].join("|"), "g");
+			continuable = new RegExp([
+				"(^|[\\n\\r\\v\\f" + META + "])(?:\\" + BS + "\\n)*(#[^\\n]*)",
+				"\\$\\$|" + ANSI_C_QUOTE + "|" + DOUBLE_QUOTE + "|" + SINGLE_QUOTE,
+				"\\" + BS + "[\\s\\S]"
+			].join("|"), "g");
+			escapes = new RegExp("(\\" + BS + "[^\\n])|\\" + BS + "\\n", "g");
+			chunkerBS = BS;
+		}
+		if (typeof string === "string" && string.indexOf(BS + "\n") >= 0) string = string.replace(continuable, function(m, before, comment) {
+			if (comment) return before + comment;
+			return m.charAt(0) === DQ || m === BS + "\n" ? m.replace(escapes, "$1") : m;
+		});
+		var matches = matchAll(string, chunker);
 		if (matches.length === 0) return [];
 		if (!env) env = {};
-		var commented = false;
 		return matches.map(function(match) {
 			var s = match[0];
-			if (!s || commented) return;
+			if (s.charAt(0) === "#") return { comment: s.slice(1) };
 			if (controlRE.test(s)) return { op: s };
 			var quote = false;
 			var esc = false;
@@ -9805,6 +9819,7 @@ var require_parse = __commonJSMin(((exports, module) => {
 			var sawQuote = false;
 			var pendingNw = null;
 			var isGlob = false;
+			var sawObject = false;
 			var i;
 			function parseEnvVar() {
 				i += 1;
@@ -9839,24 +9854,35 @@ var require_parse = __commonJSMin(((exports, module) => {
 				}
 				return getVar(env, "", varname);
 			}
+			function pushWord() {
+				if (out !== "" || !sawObject) words[words.length] = isGlob ? {
+					op: "glob",
+					pattern: out
+				} : out;
+				out = "";
+				isGlob = false;
+				sawObject = false;
+			}
 			function flushRun() {
 				if (pendingNw === null) return;
-				if (pendingNw === 0) {
-					if (out !== "") {
-						words[words.length] = out;
-						out = "";
-					}
-				} else {
-					words[words.length] = out;
-					out = "";
-					for (var fe = 1; fe < pendingNw; fe += 1) words[words.length] = "";
-				}
+				if (pendingNw > 0 || out !== "" || sawObject) pushWord();
+				for (var fe = 1; fe < pendingNw; fe += 1) words[words.length] = "";
 				pendingNw = null;
+			}
+			function append(value) {
+				flushRun();
+				if (!startsWithToken.test(value)) {
+					out += value;
+					return;
+				}
+				if (out !== "") pushWord();
+				words[words.length] = value;
+				sawObject = true;
 			}
 			for (i = 0; i < s.length; i++) {
 				var c = s.charAt(i);
 				if (ifs && c !== DS) flushRun();
-				isGlob = isGlob || !quote && (c === "*" || c === "?");
+				isGlob = isGlob || !esc && !quote && (c === "*" || c === "?");
 				if (esc) {
 					out += c;
 					esc = false;
@@ -9866,20 +9892,15 @@ var require_parse = __commonJSMin(((exports, module) => {
 					else if (c === BS) {
 						i += 1;
 						c = s.charAt(i);
-						if (c === DQ || c === BS || c === DS) out += c;
+						if (c === DQ || c === BS || c === DS || c === BT) out += c;
 						else out += BS + c;
-					} else if (c === DS) out += parseEnvVar();
+					} else if (c === DS) append(parseEnvVar());
 					else out += c;
 				} else if (c === DQ || c === SQ) {
 					quote = c;
 					sawQuote = true;
 				} else if (controlRE.test(c)) return { op: s };
-				else if (hash.test(c)) {
-					commented = true;
-					var commentObj = { comment: string.slice(match.index + i + 1) };
-					if (out.length) return [out, commentObj];
-					return [commentObj];
-				} else if (c === BS) esc = true;
+				else if (c === BS) esc = true;
 				else if (c === DS && s.charAt(i + 1) === SQ && closesAnsiC(s, i)) {
 					flushRun();
 					sawQuote = true;
@@ -9887,7 +9908,7 @@ var require_parse = __commonJSMin(((exports, module) => {
 					i = ansiCAt.lastIndex - 1;
 				} else if (c === DS) {
 					var value = parseEnvVar();
-					if (!ifs) out += value;
+					if (!ifs || startsWithToken.test(value)) append(value);
 					else for (var vi = 0; vi < value.length; vi += 1) {
 						var vc = value.charAt(vi);
 						if (ifs.indexOf(vc) < 0) {
@@ -9898,22 +9919,10 @@ var require_parse = __commonJSMin(((exports, module) => {
 					}
 				} else out += c;
 			}
-			if (isGlob) return {
-				op: "glob",
-				pattern: out
-			};
-			if (ifs) {
-				if (pendingNw !== null && pendingNw > 0) {
-					words[words.length] = out;
-					out = "";
-					for (var te = 1; te < pendingNw; te += 1) words[words.length] = "";
-				}
-				if (out !== "" || sawQuote && words.length === 0) words[words.length] = out;
-				return words;
-			}
-			return out;
+			flushRun();
+			if (out !== "" || !ifs || sawQuote && words.length === 0) pushWord();
+			return words;
 		}).reduce(function(prev, arg) {
-			if (typeof arg === "undefined") return prev;
 			[].concat(arg).forEach(function(entry) {
 				prev[prev.length] = entry;
 			});
@@ -9923,21 +9932,9 @@ var require_parse = __commonJSMin(((exports, module) => {
 	module.exports = function parse(s, env, opts) {
 		var mapped = parseInternal(s, env, opts);
 		if (typeof env !== "function") return mapped;
-		return mapped.reduce(function(acc, s) {
-			if (typeof s === "object") {
-				acc[acc.length] = s;
-				return acc;
-			}
-			var xs = s.split(RegExp("(" + TOKEN + ".*?" + TOKEN + ")", "g"));
-			if (xs.length === 1) {
-				acc[acc.length] = xs[0];
-				return acc;
-			}
-			xs.filter(Boolean).forEach(function(x) {
-				acc[acc.length] = startsWithToken.test(x) ? JSON.parse(x.split(TOKEN)[1]) : x;
-			});
-			return acc;
-		}, []);
+		return mapped.map(function(entry) {
+			return typeof entry === "string" && startsWithToken.test(entry) ? JSON.parse(entry.split(TOKEN)[1]) : entry;
+		});
 	};
 }));
 var import_shell_quote = __commonJSMin(((exports) => {
@@ -19607,15 +19604,15 @@ const stripArgumentsLine = (body) => {
 };
 const pluginRootOf = (dir) => {
 	const parent = posixDirname(dir);
-	if (baseName$5(parent) !== "skills") return none();
+	if (baseName$4(parent) !== "skills") return none();
 	const root = posixDirname(parent);
 	return liftPredicate(root, (value) => isNonEmpty(value) && value !== "." && value !== "/");
 };
 const syncedDataOf = (root) => {
 	const synced = posixDirname(posixDirname(root));
 	const plugins = posixDirname(synced);
-	const folder = baseName$5(root);
-	return pipe(liftPredicate(stripGeneration(folder), () => baseName$5(synced) === "synced" && baseName$5(plugins) === "plugins"), map$1((name) => `${plugins}/data/${name}-synced`));
+	const folder = baseName$4(root);
+	return pipe(liftPredicate(stripGeneration(folder), () => baseName$4(synced) === "synced" && baseName$4(plugins) === "plugins"), map$1((name) => `${plugins}/data/${name}-synced`));
 };
 const foldersOf = (dir) => {
 	const root = pluginRootOf(dir);
@@ -26957,7 +26954,7 @@ const called = (state, line) => {
 const loaded = fn(function* loaded(state, line) {
 	const delivered = deliveredOf(textOfContent(line.message.content));
 	if (isNone(delivered)) return state;
-	const name = pipe(get$2(state.pending, line.sourceToolUseID), getOrElse(() => baseName$5(delivered.value.dir)));
+	const name = pipe(get$2(state.pending, line.sourceToolUseID), getOrElse(() => baseName$4(delivered.value.dir)));
 	const rest = {
 		...state,
 		pending: remove(state.pending, line.sourceToolUseID)

@@ -10,9 +10,9 @@
     "@anthropic-ai/claude-agent-sdk": "0.3.358",
     "@effect/platform-node": "4.2.3",
     "@effect/sql-sqlite-node": "4.2.3",
-    "@huggingface/transformers": "4.3.2",
-    "@r_masseater/agent-effect-plugins": "0.27.1",
-    "@r_masseater/agent-effect-plugins-kit": "0.4.3",
+    "@huggingface/transformers": "4.4.0",
+    "@r_masseater/agent-effect-plugins": "0.28.0",
+    "@r_masseater/agent-effect-plugins-kit": "0.5.0",
     "@r_masseater/local-rpc-server": "0.1.2",
     "@r_masseater/node-repo": "0.21.4",
     "@r_masseater/quinvaro": "0.5.6",
@@ -23,7 +23,7 @@
     "mdast-util-to-string": "4.0.0",
     "micromark-extension-frontmatter": "2.0.0",
     "parse5": "8.1.1",
-    "shell-quote": "1.12.0",
+    "shell-quote": "1.12.1",
     "yaml": "2.9.1"
   },
   "peerDependencies": {
