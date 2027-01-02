@@ -1,6 +1,6 @@
 ---
 name: lessons-effect
-description: Effect のコードから IndexedDB のように応答をイベントで返す API を呼ぶとき、負荷が高いときだけ Effect の処理が終わらないときに読む。
+description: Effect のコードから IndexedDB のように応答をイベントで返す API を呼ぶとき、負荷が高いときだけ Effect の処理が終わらないとき、`Effect.gen` を返す関数を `Effect.fn` にまとめて書き換えるとき、`globalThis.fetch` を差し替えるコードを直すときに読む。
 ---
 
 # lessons-effect
@@ -13,3 +13,21 @@ description: Effect のコードから IndexedDB のように応答をイベン�
 | 原因       | `Effect.try` で要求を出し、`Effect.flatMap` の先の `Effect.callback` で `success` を待っていた。Effect は一定の手順ごとに実行を譲るので、2 つの手順の間で譲ると、待ち始める前にイベントが届いて消える。                                           |
 | 避け方     | 要求を出す処理も `Effect.callback` の中に入れ、同じ同期処理の中で `addEventListener` まで済ませる。再発テストは `Effect.provideService(Scheduler.MaxOpsBeforeYield, 1)` で 1 手順ごとに譲らせ、多数の要求を `concurrency: "unbounded"` で並べる。 |
 | 根拠       | <https://github.com/masseater/nicovault/pull/6> 。同じ再発テストを Chromium で流すと、直す前のコードは 15 秒で時間切れになり、直した後は通った（effect 4.2.3、2,000 件の読み取り）。                                                              |
+
+## `Effect.gen` を返す関数を `Effect.fn` へまとめて書き換えると、スパンが増えたり消えたりする
+
+| 項目       | 内容                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 起きたこと | plover で msch の指摘に従って関数をまとめて書き換えると、リクエストごとに内部の関数のスパンが大量に記録された。一方で、テストが名前で探していたスパン（`plover.build` など）は消えた。                 |
+| 原因       | `Effect.fn` は呼ぶたびにスパンを記録し、effect へのパッチがあると名前を渡さなくても関数の名前が付く。元の `Effect.gen` はスパンを記録しない。消えた分は、書き換えで `Effect.withSpan` を落としていた。 |
+| 避け方     | スパンの要らない関数は `Effect.fnUntraced` にする。元の `Effect.withSpan` は残す。書き換えの後に、スパンを確かめるテストを必ず流す。                                                                   |
+| 根拠       | <https://github.com/masseater/plover/pull/290> 。183 個の関数を `Effect.fnUntraced` にし、落としたスパンを `Effect.withSpan` で戻した（effect 4.2.3）。                                                |
+
+## 元の `fetch` をオブジェクトの項目に入れて `page.original(...)` と呼ぶと、ブラウザでだけ落ちる
+
+| 項目       | 内容                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起きたこと | `fetch` を計測用に差し替えるコードを、元の `fetch` をオブジェクトに入れて呼ぶ形に直すと、ブラウザで「Illegal invocation」になり、ログインとエラーの送信が止まった。 |
+| 原因       | ブラウザの `fetch` は `this` が `window` か `undefined` でないと動かない。オブジェクトの項目として呼ぶと、`this` がそのオブジェクトになる。                         |
+| 避け方     | `const { original } = page;` で取り出してから `original(...)` と呼ぶ。                                                                                              |
+| 根拠       | <https://github.com/masseater/plover/pull/290> 。ブラウザで動かす plover-todo のテストで見つけた。                                                                  |
